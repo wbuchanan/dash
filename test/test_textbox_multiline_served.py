@@ -9,9 +9,15 @@ import pytest  # noqa: F401
 
 import test_textbox_multiline as _src
 from split_helpers import helpers_of
-from test_textbox_multiline import (  # noqa: F401
-    _AP, _BT, _both_modes, _cq, _legend_both_modes, _page_legend_labels,
-    _page_titles, _twoway_line, dr, time, warnings)
+from textbox_multiline_helpers import _AP, _BT, _both_modes, _cq
+from test_textbox_multiline import (
+    _legend_both_modes,
+    _page_legend_labels,
+    _page_titles,
+    _twoway_line,
+    dr,
+    time,
+    warnings)
 
 
 class TestBothModesDrawTheTextAsTyped:

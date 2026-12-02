@@ -47,7 +47,8 @@ sys.path.insert(0, _HERE)
 from bokeh.models import Axis, Legend, Title  # noqa: E402
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
 
 MODES = ("saved", "served")
 _FIXTURE = os.path.join(_HERE, "fixtures", "edge_title_truth.json")
@@ -67,8 +68,8 @@ def _lab(k):
 def _figs(mode, go, plots=None, scheme="s2color"):
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        figs, _c = tp._figures_in(mode, tp._spec(
-            plots or [tp._sc()], {"scheme": scheme}, go))
+        figs, _c = tp_h._figures_in(mode, tp_h._spec(
+            plots or [tp_h._sc()], {"scheme": scheme}, go))
     return figs, [str(w.message) for w in caught] + list(_c or [])
 
 
@@ -185,7 +186,7 @@ class TestRingOrder:
     def test_legend_and_note_stay_outside(self, mode):
         f, _c = _fig(mode, {"b1title": '"B1"', "b2title": '"B2"',
                             "note": '"N"', "caption": '"C"'},
-                     [tp._sc(), tp._sc(yvar="price")])
+                     [tp_h._sc(), tp_h._sc(yvar="price")])
         kinds = []
         for m in f.below:
             if isinstance(m, Axis):
@@ -201,7 +202,7 @@ class TestRingOrder:
     def test_a_legend_at_twelve_is_outside_t1_t2(self, mode):
         f, _c = _fig(mode, {"t1title": '"T1"', "t2title": '"T2"',
                             "legend": "position(12)"},
-                     [tp._sc(), tp._sc(yvar="price")])
+                     [tp_h._sc(), tp_h._sc(yvar="price")])
         legs = _index(f, "above", lambda m: isinstance(m, Legend))
         (_s1, i1, _a), = _edges(f, "t1title")
         (_s2, i2, _b), = _edges(f, "t2title")
@@ -212,10 +213,10 @@ class TestRingOrder:
         """yaxis(2): axis 2 on the right, R1 outside it (yaxis2); yaxis(3)
         too: axes 1 to 3 all on the left, L1 outside axis 3's title
         (yaxis3)."""
-        plots = [tp._sc(), tp.plot_for("scatter", yvar="price", xvar="weight",
+        plots = [tp_h._sc(), plot_for("scatter", yvar="price", xvar="weight",
                                        options={"yaxis": "2"})]
         if n == 3:
-            plots.append(tp.plot_for("scatter", yvar="rep", xvar="weight",
+            plots.append(plot_for("scatter", yvar="rep", xvar="weight",
                                      options={"yaxis": "3"}))
         f, _c = _fig(mode, {"l1title": '"L1"', "r1title": '"R1"'}, plots)
         sides = (("l1title", "left"),) if n == 3 else \

@@ -9,8 +9,8 @@ import pytest  # noqa: F401
 
 import test_figure_geometry as _src
 from split_helpers import helpers_of
-from test_figure_geometry import (  # noqa: F401
-    _MODES, _ONE, _truth, tbk)
+from figure_geometry_helpers import _truth
+from test_figure_geometry import _MODES, _ONE, tbk
 
 
 class TestSizeUnits(helpers_of(_src.TestSizeUnits)):

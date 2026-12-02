@@ -27,10 +27,10 @@ sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from conftest import exec_app, load_app  # noqa: E402
-from test_date_axis_residuals import _digest  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from date_axis_residuals_helpers import _digest  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 
 @pytest.fixture(scope="module")

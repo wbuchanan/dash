@@ -29,12 +29,13 @@ sys.path.insert(0, os.path.dirname(_HERE))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_scheme_resolution as tsr  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+import scheme_resolution_helpers as tsr  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 MODES = tsr.MODES
-T = dr.OptionTranslator
+from style_names_helpers import (  # noqa: E402,F401
+    T, _alpha, _got, _hex, _notes, _one, _op, _want)
 SP = dr.SchemeParser
 
 _FIX = os.path.join(_HERE, "fixtures")
@@ -48,9 +49,6 @@ S2_REFLINE, P1, ST_P2 = "#2d6d66", "#1a85ff", "#d41159"
 W = {k: T.translate_lwidth(k) for k in (".3", ".2", ".15")}
 
 
-def _hex(c):
-    return c.lower() if isinstance(c, str) else c
-
 
 def _draw(plots, scheme="stcolor", mode="standalone", graph=None):
     """What *mode* drew for one graph of *plots*: (renderers, notes)."""
@@ -62,23 +60,6 @@ def _draw(plots, scheme="stcolor", mode="standalone", graph=None):
           if isinstance(r, GlyphRenderer)]
     return rs, [m for m in d.warnings if m.startswith("dash")]
 
-
-def _one(rs, kind, k=0):
-    gs = [r.glyph for r in rs if type(r.glyph).__name__ == kind]
-    assert len(gs) > k, f"no {kind} drawn"
-    return gs[k]
-
-
-def _notes(fn):
-    """The ``dash: named style`` notes *fn* raises, with the per-render
-    de-duplication reset first."""
-    dr._dash_reset_notes()
-    with warnings.catch_warnings(record=True) as got:
-        warnings.simplefilter("always")
-        fn()
-    return [str(w.message) for w in got
-            if "named style" in str(w.message)
-            or "not found in scheme" in str(w.message)]
 
 
 # ---------------------------------------------------------------------------
@@ -397,7 +378,7 @@ class TestAdversarial:
 @pytest.mark.parametrize("mode", MODES)
 class TestAfterAFilterMove:
     def test_served_style_survives_a_move(self, mode, tmp_path):
-        import test_served_linked_views as lv
+        import served_linked_views_helpers as lv
         spec = lv._spec([lv._graph("g1", plots=[
             plot_for("line", {"lstyle": "refline"})], scheme="s2color")],
             [lv._filter("range")], link="")
@@ -414,7 +395,7 @@ class TestAfterAFilterMove:
             return
         # Saved: a computed layer keeps the style on the stale cue.
         from conftest import render_models
-        from test_adversarial_matrix import _write_inputs
+        from adversarial_matrix_helpers import _write_inputs
         spec = lv._spec([lv._graph("g1", plots=[
             plot_for("lfit", {"lstyle": "refline"})], scheme="s2color")],
             [lv._filter("range")], link="")
@@ -436,61 +417,6 @@ class TestAfterAFilterMove:
 _TOKENS = {"pstyle": ("series.marker", "series.line", "series.area"),
            "mstyle": ("marker",), "lstyle": ("line",), "astyle": ("area",)}
 
-
-def _op(v):
-    return None if v is None or v >= 100 else round(v / 100.0, 2)
-
-
-def _alpha(a):
-    return None if a is None or a >= 1.0 else round(a, 2)
-
-
-def _want(rec, role):
-    """twoway's record for *role* in dash's units."""
-    if role == "line":
-        r = rec["line"]
-        return {"line": None if r["none"] else r["color"],
-                "line_alpha": None if r["none"] else _op(r["opacity"]),
-                "line_width": round(T.translate_lwidth(str(r["width"])), 3),
-                "line_dash": list(T.translate_lpattern(r["pattern"]))}
-    if role == "area":
-        r = rec["area"]
-        out = {"fill": None if r["fill_none"] else r["fill"],
-               "fill_alpha": None if r["fill_none"] else _op(
-                   r["fill_opacity"]),
-               "intensity": round(r["intensity"] / 100.0, 3),
-               "line": None if r["line_none"] else r["line"]}
-        if not r["line_none"]:
-            out["line_width"] = round(
-                T.translate_lwidth(str(r["line_width"])), 3)
-        return out
-    r = rec["marker"]
-    if r["symbol"] == "none":
-        return {"symbol": "none"}
-    return {"fill": None if r["fill_none"] else r["fill"],
-            "line": None if r["line_none"] else r["line"],
-            "line_width": round(T.translate_lwidth(str(r["line_width"])), 3),
-            "symbol": T.translate_msymbol(r["symbol"]),
-            "size": round(T.translate_msize(str(r["size"])), 3)}
-
-
-def _got(b, role, want):
-    if role == "marker" and want == {"symbol": "none"}:
-        return {"symbol": "none" if b["fill"] is None and b["line"] is None
-                else b["symbol"]}
-    out = {}
-    for k in want:
-        v = b.get(k)
-        if k in ("line", "fill"):
-            v = _hex(v)
-        elif k in ("line_alpha", "fill_alpha"):
-            v = _alpha(v)
-        elif k in ("line_width", "size", "intensity"):
-            v = round(float(v or 0.0), 3)
-        elif k == "line_dash":
-            v = list(v or [])
-        out[k] = v
-    return out
 
 
 #: N rows dash does not draw as twoway does, each for a filed reason.

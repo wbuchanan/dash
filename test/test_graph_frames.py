@@ -24,27 +24,23 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr
 from conftest import load_app, make_data_json, render_models
-from test_server_layer_defects import plot_for
+from server_layer_defects_helpers import plot_for
 
 # WP-47 MS-15: the marker labels are Text glyph renderers; a reader of the
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 _HELP = os.path.join(_HERE, "..", "dash.sthlp")
@@ -56,10 +52,7 @@ def _help():
         return fh.read()
 
 
-def _between(text, start, end):
-    i = text.index(start)
-    j = text.index(end, i + len(start))
-    return text[i:j]
+from common_helpers import _between  # noqa: E402,F401
 
 
 class TestTheHelp:

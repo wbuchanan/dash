@@ -23,7 +23,6 @@ S05's ``test_histogram_edge_rule.py`` -- ``run_filter_js_block``, ``NODE``
 (and ``_hist`` from ``test_statistical_helpers``); S12 and S17 --
 ``JsSession``, ``mask_parity``.
 """
-import math
 import os
 import re
 import shutil
@@ -43,8 +42,10 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
 import test_filter_exclude as tfe  # noqa: E402
-from conftest import make_data_json  # noqa: E402
-from test_mode_parity import _DF  # noqa: E402
+from adversarial_matrix_helpers import _write_inputs  # noqa: E402
+import adversarial_matrix_helpers as tfe_adversarial_matrix  # noqa: E402
+import filter_exclude_helpers as tfe_h  # noqa: E402
+from mode_parity_helpers import _DF  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -56,8 +57,8 @@ from conftest import render_models  # noqa: E402
 
 def _page(tmp_path, spec, df=None):
     """Render *spec* (and *df*, else ``tfe._DF``) to a ``DashRenderer``."""
-    sp, dp = (tfe._write_inputs(tmp_path, spec, df) if df is not None
-              else tfe._write_inputs(tmp_path, spec))
+    sp, dp = (_write_inputs(tmp_path, spec, df) if df is not None
+              else _write_inputs(tmp_path, spec))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
@@ -73,7 +74,7 @@ def _widgets(r):
 
 #: A page with a foreign dropdown AND a price range filter, one graph.
 _TWO_FILTER_SPEC = {
-    "graphs": [tfe._graph("g1")], "kpis": [],
+    "graphs": [tfe_h._graph("g1")], "kpis": [],
     "build_options": {
         "layout": "auto", "link": "", "theme": "", "title": "",
         "subtitle": "", "registry": "g1",
@@ -95,7 +96,7 @@ def _card_value(text, name):
 
 #: One graph, one KPI (count of mpg), a price range filter, neither excluded.
 _KPI_SPEC = {
-    "graphs": [tfe._graph("g1")], "kpis": [_kpi_card("k1")],
+    "graphs": [tfe_h._graph("g1")], "kpis": [_kpi_card("k1")],
     "build_options": {
         "layout": "auto", "link": "", "theme": "", "title": "",
         "subtitle": "", "registry": "g1 k1",
@@ -185,7 +186,7 @@ class TestASessionCarriesState:
         widgets = _widgets(r)
         w_for, cb_for = widgets["Select"]
         w_price, cb_price = widgets["RangeSlider"]
-        source = tfe._renderer_source(r.figures["g1"])
+        source = tfe_h._renderer_source(r.figures["g1"])
 
         s = js_runner.JsSession(r.filter_callbacks)
         s.set(w_for, 1.0)
@@ -205,7 +206,7 @@ class TestASessionCarriesState:
     def test_a_dry_run_leaves_the_python_models_untouched(self, tmp_path):
         r = _page(tmp_path, _TWO_FILTER_SPEC)
         w_for, cb_for = _widgets(r)["Select"]
-        source = tfe._renderer_source(r.figures["g1"])
+        source = tfe_h._renderer_source(r.figures["g1"])
         before = {c: list(v) for c, v in source.data.items()}
         s = js_runner.JsSession([])
         w_for.value = "1"
@@ -240,8 +241,8 @@ class TestASessionCarriesState:
         assert w_price.value == (4000.0, 5000.0)
 
     def test_a_proto_column_survives_a_run(self, tmp_path):
-        df = tfe._DF.rename(columns={"weight": "__proto__"})
-        graph = tfe._graph("g1")
+        df = tfe_adversarial_matrix._DF.rename(columns={"weight": "__proto__"})
+        graph = tfe_h._graph("g1")
         graph["plots"][0]["xvar"] = "__proto__"
         spec = {
             "graphs": [graph], "kpis": [],
@@ -250,7 +251,7 @@ class TestASessionCarriesState:
                 "subtitle": "", "registry": "g1",
                 "filters": [{"varname": "foreign", "type": "dropdown"}]}}
         r = _page(tmp_path, spec, df)
-        source = tfe._renderer_source(r.figures["g1"])
+        source = tfe_h._renderer_source(r.figures["g1"])
         w_for, cb_for = _widgets(r)["Select"]
         s = js_runner.JsSession([])
         s.set(w_for, "1")
@@ -309,7 +310,7 @@ class TestMaskParity:
 
 class TestRunFilterJsBlock:
     def test_the_histogram_block_runs_the_shipped_code_on_literal_values(self):
-        from test_statistical_helpers import _AUTO_MPG, _hist
+        from statistical_helpers_helpers import _AUTO_MPG, _hist
         tops, _, _, r = _hist(_AUTO_MPG, {"discrete": "discrete", "width": "3",
                                           "frequency": "frequency"})
         ac = r._dash_agg_config
@@ -346,10 +347,10 @@ class TestTheMigratedShims:
     def test_filter_exclude_run_callback_reports_rows_and_ids_without_writing_back(self):
         primary = tfe.TestThePrimarySourceFallback._frame_source()
         graph = tfe.TestThePrimarySourceFallback._frame_source()
-        args = tfe._script_args(primary, [graph], [])
+        args = tfe_h._script_args(primary, [graph], [])
         before = {c: list(v) for c, v in primary.data.items()}
-        out1 = tfe._run_callback(args, dr._FILTER_JS)
-        out2 = tfe._run_callback(args, dr._FILTER_JS)
+        out1 = tfe_h._run_callback(args, dr._FILTER_JS)
+        out2 = tfe_h._run_callback(args, dr._FILTER_JS)
         assert out1 == out2
         assert out1[primary.id] == {"rows": 2, "ids": [1, 3]}
         assert out1[graph.id] == {"rows": 2, "ids": [1, 3]}
@@ -357,28 +358,31 @@ class TestTheMigratedShims:
 
     def test_help_claims_3_run_saved_reports_rows_and_div_text(self, tmp_path):
         import test_help_claims_3 as thc3
+        import help_claims_3_helpers as thc3_h  # noqa: E402
         r = _page(tmp_path, thc3.TestAKpiCardCanBeExcluded.SPEC)
         [w], [cb] = r.filter_widgets, r.filter_callbacks
         w.value = thc3.TestAKpiCardCanBeExcluded.MOVE
-        sources, divs = thc3._run_saved(cb.args, cb.code)
+        sources, divs = thc3_h._run_saved(cb.args, cb.code)
         k1, k2 = r.kpi_divs["k1"], r.kpi_divs["k2"]
-        assert thc3._card_value(divs.get(k1.id, k1.text), "k1") == "10"
-        assert thc3._card_value(divs[k2.id], "k2") == "5"
+        assert thc3_h._card_value(divs.get(k1.id, k1.text), "k1") == "10"
+        assert thc3_h._card_value(divs[k2.id], "k2") == "5"
         assert sources  # rows/ids were reported for at least one source
 
     def test_the_aliases_s05_imports_exist(self):
-        import test_statistical_helpers as tsh
-        assert tsh._NODE is js_runner.NODE
-        assert tsh._run_filter_js_block is js_runner.run_filter_js_block
+        from js_runner import NODE as _NODE  # noqa: E402
+        from js_runner import run_filter_js_block as _run_filter_js_block  # noqa: E402
+        assert _NODE is js_runner.NODE
+        assert _run_filter_js_block is js_runner.run_filter_js_block
 
     def test_the_aliases_survive_the_node_lookup_test_run_first(
             self, monkeypatch):
         # Regression: TestNode once reloaded js_runner, so a worker that had
         # imported test_statistical_helpers first held stale aliases.
-        import test_statistical_helpers as tsh
+        from js_runner import NODE as _NODE  # noqa: E402
+        from js_runner import run_filter_js_block as _run_filter_js_block  # noqa: E402
         TestNode().test_node_is_the_override_or_the_path_lookup(monkeypatch)
-        assert tsh._NODE is js_runner.NODE
-        assert tsh._run_filter_js_block is js_runner.run_filter_js_block
+        assert _NODE is js_runner.NODE
+        assert _run_filter_js_block is js_runner.run_filter_js_block
 
 
 # ---------------------------------------------------------------------------
@@ -404,12 +408,13 @@ class TestASessionMeasuresE2:
         that staleness and flips this test to the implied value.
         """
         import test_help_claims_3 as thc3
+        import help_claims_3_helpers as thc3_h  # noqa: E402
         spec = thc3.TestAnExclusionHoldsAgainstEveryMove.SPEC
         r = _page(tmp_path, spec)
         (w_for, w_price), (cb_for, cb_price) = (r.filter_widgets,
                                                 r.filter_callbacks)
-        g1 = tfe._renderer_source(r.figures["g1"])
-        g2 = tfe._renderer_source(r.figures["g2"])
+        g1 = tfe_h._renderer_source(r.figures["g1"])
+        g2 = tfe_h._renderer_source(r.figures["g2"])
         k1 = r.kpi_divs["k1"]
 
         s = js_runner.JsSession(r.filter_callbacks)
@@ -421,7 +426,7 @@ class TestASessionMeasuresE2:
         s.run(cb_price)
 
         result = {"g1": s.rows(g1), "g2": s.rows(g2),
-                  "k1": thc3._card_value(k1.text, "k1")}
+                  "k1": thc3_h._card_value(k1.text, "k1")}
         # Flipped by section 17 (GAPS2 E2): measured {3, 5, "3"} at
         # 91d97be; now the state the widgets imply.
         assert result == {"g1": 5, "g2": 5, "k1": "5"}

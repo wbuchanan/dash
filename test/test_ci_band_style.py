@@ -47,7 +47,6 @@ import warnings
 from decimal import Decimal, ROUND_HALF_UP
 
 import numpy as np
-import pandas as pd
 import pytest
 from bokeh.models import ColumnDataSource
 from bokeh.plotting import figure
@@ -126,33 +125,8 @@ def _dash(pattern_name):
     return list(dr.OptionTranslator.translate_lpattern(pattern_name))
 
 
-def _hex(c):
-    return str(c).lower()
-
-
-_N = 40
-_DF = pd.DataFrame({
-    "x": np.linspace(1.0, 40.0, _N),
-    "y": np.sin(np.linspace(0, 3, _N)) * 10 + 20 + np.linspace(0, 5, _N),
-    "y2": np.cos(np.linspace(0, 3, _N)) * 10 + 30,
-})
-
-
-def _parts(renderers):
-    kinds = {}
-    for r in renderers:
-        kinds.setdefault(type(getattr(r, "glyph", None)).__name__, []).append(r)
-    return kinds
-
-
-def _draw(ptype, scheme, opts, idx=0):
-    gm = GlyphMapper(scheme=SchemeParser(scheme))
-    fig = figure()
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        getattr(gm, "map_" + ptype)(fig, ColumnDataSource(_DF), "y", "x",
-                                    dict(opts), color_idx=idx)
-    return fig
+from ci_band_style_helpers import (  # noqa: E402,F401
+    _DF, _N, _draw, _hex, _parts)
 
 
 def _check(fig, want, var, scheme=""):

@@ -38,8 +38,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_help_claims_4 as hc4  # noqa: E402
-from test_filter_exclude import _node  # noqa: E402
+import help_claims_4_helpers as hc4  # noqa: E402
+from filter_exclude_helpers import _node  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "kpi_weights_truth.json")
 

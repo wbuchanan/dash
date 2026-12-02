@@ -97,7 +97,7 @@ class TestBothModes:
 
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_left_border(self, mode):
-        import test_tabs_layout_edges as T
+        import tabs_layout_edges_helpers as T
 
         def border(go):
             sp = T._spec(["g1"])

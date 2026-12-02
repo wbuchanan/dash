@@ -10,9 +10,8 @@ import pytest  # noqa: F401
 import test_lpoly_rot as _src
 from split_helpers import helpers_of
 
-from test_lpoly_rot import (  # noqa: F401
-    _auto_df, _plot, _row, _sample, _served_doc, _spec, dr, exec_app,
-    warnings)
+from lpoly_rot_helpers import _auto_df, _plot, _served_doc, _spec
+from test_lpoly_rot import _row, _sample, dr, exec_app, warnings
 
 
 class TestTheServedAppCarriesTheRule:

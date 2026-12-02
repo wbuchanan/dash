@@ -36,10 +36,15 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_join_order import (_figs_of, _saved, _saved_move,  # noqa: E402
-                             _served, _served_figs, _served_move)
+from join_order_helpers import (
+    _figs_of,
+    _saved,
+    _saved_move,
+    _served,
+    _served_figs,
+    _served_move)
 
 MODES = ("saved", "served")
 

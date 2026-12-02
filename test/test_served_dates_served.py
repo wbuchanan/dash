@@ -9,14 +9,53 @@ import pytest  # noqa: F401
 
 import test_served_dates as _src
 from split_helpers import helpers_of
-from test_served_dates import (  # noqa: F401
-    DateRangeSlider, DateSlider, DatetimeAxis, Div, FixedTicker,
-    Range1d, RangeSlider, Select, _COMPUTED, _DATES, _DAY, _HALF_GAP,
-    _ISO, _JAN4_2001, _KIND_POINTS, _LINE, _LO_MS, _MS, _PAST, _SCATTER,
-    _both, _bounds_for, _card, _drawn, _figs, _filter, _fire, _frame,
-    _hover_formatters, _hover_tooltips, _kind_frame, _kpi, _outside,
-    _plot_for, _saved, _served, _served_fig, _served_widgets, _spans,
-    _spec, _spread_frame, _x_extents, dr, json, math, np, os, pd,
+from served_dates_helpers import _figs, _fire, _served_fig
+from test_served_dates import (
+    DateRangeSlider,
+    DateSlider,
+    DatetimeAxis,
+    Div,
+    FixedTicker,
+    Range1d,
+    RangeSlider,
+    Select,
+    _COMPUTED,
+    _DATES,
+    _DAY,
+    _HALF_GAP,
+    _ISO,
+    _JAN4_2001,
+    _KIND_POINTS,
+    _LINE,
+    _LO_MS,
+    _MS,
+    _PAST,
+    _SCATTER,
+    _both,
+    _bounds_for,
+    _card,
+    _drawn,
+    _filter,
+    _frame,
+    _hover_formatters,
+    _hover_tooltips,
+    _kind_frame,
+    _kpi,
+    _outside,
+    _plot_for,
+    _saved,
+    _served,
+    _served_widgets,
+    _spans,
+    _spec,
+    _spread_frame,
+    _x_extents,
+    dr,
+    json,
+    math,
+    np,
+    os,
+    pd,
     warnings)
 
 
@@ -318,7 +357,7 @@ class TestOneColumnReader(helpers_of(_src.TestOneColumnReader)):
     def test_the_app_loads_through_the_saved_reader(self, tmp_path):
         """The served app carries the saved loader's column reader and
         calls it, where it coerced every column with pd.to_numeric."""
-        from test_date_range import _write
+        from date_range_helpers import _write
         sp, dp = _write(tmp_path, _spec(_LINE), _frame())
         ap = os.path.join(str(tmp_path), "app.py")
         with warnings.catch_warnings():

@@ -40,22 +40,19 @@ import warnings
 
 import pytest
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+from minor_ticks_helpers import (  # noqa: E402,F401
+    P, _FIXTURE, _FORMATS, _HERE, _SC, _T, _args, _axis, _fh, _figs,
+    _minor, tb)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
-import test_default_axes as tda  # noqa: E402
+from conftest import render_models  # noqa: E402
+import default_axes_helpers as tda_h  # noqa: E402
 
-tb = tda.tb
-P = tb._plot
 _MODES = ("saved", "served")
 _ROOT = os.path.join(_HERE, "..")
-_FIXTURE = os.path.join(_HERE, "fixtures", "minor_tick_truth.json")
-with open(_FIXTURE, encoding="utf-8") as _fh:
-    _T = json.load(_fh)
-_SC = [P("scatter", "mpg", "weight")]
 _KEYS = ("m_between5", "m_between_default", "m_between_uneven",
          "m_between_even_list", "m_between_label", "m_between_count",
          "m_between_foreign", "m_explicit", "m_count", "m_minmax",
@@ -66,36 +63,6 @@ _KEYS = ("m_between5", "m_between_default", "m_between_uneven",
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
-#: auto's display formats, so the axes write what twoway writes.
-_FORMATS = {"weight": "%8.0gc", "mpg": "%8.0g", "price": "%8.0gc"}
-
-
-def _figs(mode, go, plots=None, filt=""):
-    return tda._figs(mode, tda._spec(plots or _SC, go, filt=filt,
-                                     formats=_FORMATS))
-
-
-def _axis(fig, which, name="default"):
-    return tda._axis(fig, which, name)
-
-
-def _args(fig, which, name="default"):
-    from bokeh.models import CustomJSTicker
-    t = _axis(fig, which, name).ticker
-    return dict(t.args or {}) if isinstance(t, CustomJSTicker) else {}
-
-
-def _minor(fig, which, name="default"):
-    """Every minor position the axis's ticker returns before the range
-    filter: xtick()'s extra, the explicit minor ones and the placed
-    ``##N`` ones."""
-    a = _args(fig, which, name)
-    out = list(a.get("extra") or []) + list(a.get("mextra") or [])
-    fx = a.get("mfixed")
-    if fx is not None:
-        out += list(fx.ticks or [])
-    return sorted(set(float(v) for v in out))
 
 
 def _labels(fig, which, axis_no="1"):
@@ -226,7 +193,7 @@ class TestMinorTicksAreDrawn:
         assert a.get("mextra") == [1500.0, 2500.0]
         assert "extra" not in a
         # twoway widens the scale to an explicit minor tick (m_explicit).
-        assert tda._inner(f, "x")[0] == pytest.approx(
+        assert tda_h._inner(f, "x")[0] == pytest.approx(
             _T["m_explicit"]["scale"][0])
 
     @pytest.mark.parametrize("mode", _MODES)
@@ -241,7 +208,7 @@ class TestMinorTicksAreDrawn:
     @pytest.mark.parametrize("mode", _MODES)
     def test_widens_the_scale(self, mode):
         f = _figs(mode, {"xmtick": "6000"})[0]
-        assert tda._inner(f, "x")[1] == pytest.approx(
+        assert tda_h._inner(f, "x")[1] == pytest.approx(
             _T["m_widen"]["scale"][1])
 
 
@@ -269,7 +236,7 @@ class TestBetweenRule:
         key = "m_between_uneven"
         f = _figs(mode, {"xlabel": "1000 2000 4000", "xmtick": "##5"})[0]
         assert _minor(f, "x") == _T[key]["positions"]
-        assert tda._inner(f, "x")[0] == pytest.approx(_T[key]["scale"][0])
+        assert tda_h._inner(f, "x")[0] == pytest.approx(_T[key]["scale"][0])
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_an_even_list_is_read_as_its_rule(self, mode):
@@ -281,7 +248,7 @@ class TestBetweenRule:
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_a_date_axis_with_uneven_majors_draws_none(self, mode, tmp_path):
-        import test_date_range as tdr
+        import date_range_helpers as tdr
         spec = tdr._spec([P("scatter", "close", "date")],
                          graph_options={"xmtick": "##2"})
         df = tdr._frame([14977.0 + 30 * i for i in range(40)])
@@ -340,7 +307,7 @@ class TestMinorLabels:
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_date_axis_text(self, mode, tmp_path):
-        import test_date_range as tdr
+        import date_range_helpers as tdr
         spec = tdr._spec([P("scatter", "close", "date")],
                          graph_options={"xmlabel": "14978"})
         df = tdr._frame([14977.0 + i for i in range(5)])
@@ -432,8 +399,8 @@ class TestXtickIsUnchanged:
 
 class TestAfterAMove:
     def _moved(self, mode, go):
-        spec = tda._spec(_SC, go, filt=tda._DROP[0])
-        figs = tda._after(mode, spec, tda._DROP[1], tda._DROP[2])
+        spec = tda_h._spec(_SC, go, filt=tda_h._DROP[0])
+        figs = tda_h._after(mode, spec, tda_h._DROP[1], tda_h._DROP[2])
         return figs[0]
 
     @pytest.mark.parametrize("mode", _MODES)
@@ -465,12 +432,12 @@ class TestTheLabelTextAfterAMove:
     valuelabel.  Both now write the page's dash_minor_text."""
 
     def _rows(self, plots, go, dp=None):
-        spec = tda._spec(plots, go, filt=tda._DROP[0], formats=_FORMATS)
+        spec = tda_h._spec(plots, go, filt=tda_h._DROP[0], formats=_FORMATS)
         if dp:
             spec["build_options"]["dp"] = dp
-        first = _label_rows(tda._figs("saved", spec)[0], "x")
-        after = _label_rows(tda._after("saved", spec, tda._DROP[1],
-                                       tda._DROP[2])[0], "x")
+        first = _label_rows(tda_h._figs("saved", spec)[0], "x")
+        after = _label_rows(tda_h._after("saved", spec, tda_h._DROP[1],
+                                       tda_h._DROP[2])[0], "x")
         return first, after
 
     def test_a_label_format_keeps_the_documents_decimal_mark(self):
@@ -491,13 +458,13 @@ class TestTheLabelTextAfterAMove:
     def test_a_zoom_writes_them_too(self):
         # The zoom code carries the page's format writer when it writes
         # ##N labels, so they read as the first draw writes them.
-        spec = tda._spec(_SC, {"ymlabel": "##2, format(%9.1f)"},
+        spec = tda_h._spec(_SC, {"ymlabel": "##2, format(%9.1f)"},
                          formats=_FORMATS)
         spec["build_options"]["dp"] = "comma"
-        f = tda._saved(spec).figures["g1"]
+        f = tda_h._saved(spec).figures["g1"]
         rng = f.y_range
         rng.start, rng.end = 20.0, 30.0
-        cb = tda._zoom_cb(rng)
+        cb = tda_h._zoom_cb(rng)
         assert "function dash_fmt_text(" in cb.code
         js_runner.JsSession([cb]).run(cb, cb_obj=rng)
         rows = _label_rows(f, "y")
@@ -508,12 +475,12 @@ class TestTheLabelTextAfterAMove:
 class TestZoom:
     @pytest.mark.parametrize("mode", _MODES)
     def test_between_follows_a_zoom(self, mode):
-        spec = tda._spec(_SC, {"ymtick": "##2"})
-        f = (tda._saved(spec).figures["g1"] if mode == "saved"
-             else tb._figs_of(tda._served(spec).roots)[0])
+        spec = tda_h._spec(_SC, {"ymtick": "##2"})
+        f = (tda_h._saved(spec).figures["g1"] if mode == "saved"
+             else tb._figs_of(tda_h._served(spec).roots)[0])
         rng = f.y_range
         rng.start, rng.end = 20.0, 30.0
-        cb = tda._zoom_cb(rng)
+        cb = tda_h._zoom_cb(rng)
         js_runner.JsSession([cb]).run(cb, cb_obj=rng)
         majors = dr._dash_natscale_ticks(20.0, 30.0, 5)
         step = (majors[1] - majors[0]) / 2.0
@@ -546,39 +513,39 @@ class TestSilentWhenHonoured:
         assert f"_dash_pending' {option}\"" not in ado
 
     def test_no_renderer_note(self):
-        spec = tda._spec(_SC, {"xmtick": "##5", "xmlabel": "1500 2500",
+        spec = tda_h._spec(_SC, {"xmtick": "##5", "xmlabel": "1500 2500",
                                "ymtick": "15 25", "ymlabel": "##2"})
-        tag, sp, dp = tda._write(spec)
+        tag, sp, dp = tda_h._write(spec)
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             rr = dr.DashRenderer(sp, dp)
-            tda.render_models(rr)
+            render_models(rr)
         assert not [str(w.message) for w in caught
                     if "mtick" in str(w.message) or "mlabel" in str(w.message)]
 
 
 class TestMajorBetweenIsIgnored:
     def test_noted_and_default(self):
-        spec = tda._spec(_SC, {"xlabel": "##5"})
+        spec = tda_h._spec(_SC, {"xlabel": "##5"})
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            tag, sp, dp = tda._write(spec)
+            tag, sp, dp = tda_h._write(spec)
             rr = dr.DashRenderer(sp, dp)
-            tda.render_models(rr)
+            render_models(rr)
         msgs = [str(w.message) for w in caught]
         assert any(_T["m_refusal"]["note"] in m for m in msgs), msgs
         f = rr.figures["g1"]
         # Flipped (WP-31 D6): a lone ##5 draws what xlabel(none) draws,
         # no labels or ticks (test/fixtures/axis_look_truth.json
         # dh_xlabel), not the default ticks.
-        assert list(tda._ticks(f, "x")) == []
+        assert list(tda_h._ticks(f, "x")) == []
 
 
 class TestLabelTextIsACanvasSink:
     def test_raw_in_column_only(self, tmp_path):
         hostile = "<img src=x onerror=alert(1)>"
-        spec = tda._spec(_SC, {"xmlabel": '2000 "%s"' % hostile})
-        tag, sp, dp = tda._write(spec)
+        spec = tda_h._spec(_SC, {"xmlabel": '2000 "%s"' % hostile})
+        tag, sp, dp = tda_h._write(spec)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             rr = dr.DashRenderer(sp, dp, str(tmp_path / "o.html"))

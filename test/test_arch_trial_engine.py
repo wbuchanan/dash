@@ -85,7 +85,7 @@ class TestRelDiff:
 
 
 def test_designs_are_test_js_fit_refits_nine():
-    import test_js_fit_refit
+    import js_fit_refit_helpers as test_js_fit_refit
     mine = t.designs()
     theirs = test_js_fit_refit._designs()
     assert [d[0] for d in mine] == [d[0] for d in theirs]
@@ -123,7 +123,7 @@ class TestEngineRun:
 
 def test_roles_harness_takes_the_text_without_running_node():
     import js_runner
-    import test_js_fit_refit as fr
+    import js_fit_refit_helpers as fr
     import pandas as pd
     df = pd.DataFrame({"x": np.arange(1.0, 31.0),
                        "y": np.arange(1.0, 31.0) ** 0.5})

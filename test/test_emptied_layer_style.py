@@ -18,7 +18,6 @@ import sys
 import warnings
 
 import pytest
-from bokeh.document import Document
 from bokeh.models import ColumnDataSource, Legend
 from bokeh.plotting import figure as bk_figure
 
@@ -27,9 +26,9 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from test_mode_parity import _served, _spec, _standalone  # noqa: E402
-from test_mode_parity import _EMPTIED_LAYERS  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import _served, _spec, _standalone  # noqa: E402
+from mode_parity_helpers import _EMPTIED_LAYERS  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "emptied_layer_truth.json")
 _QUAL = {0: "price > 20000", 1: "price >= 11385", 2: "price >= 10000"}

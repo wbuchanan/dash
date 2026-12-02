@@ -360,7 +360,7 @@ class TestServedDefaultBandwidth:
     where Stata draws 50."""
 
     def _moved(self, tmp_path, plot, df):
-        import test_lpoly_rot as tl
+        import lpoly_rot_helpers as tl
         spec = tl._spec([plot], bo={"filter": "foreign, type(dropdown)"})
         doc, _w, _ap = tl._served_doc(tmp_path, spec, df)
         with warnings.catch_warnings(record=True) as caught:
@@ -369,7 +369,7 @@ class TestServedDefaultBandwidth:
         return tl._lp(tl._doc_sources(doc)), [str(w.message) for w in caught]
 
     def test_served_default_is_statas(self, tmp_path):
-        import test_lpoly_rot as tl
+        import lpoly_rot_helpers as tl
         lines, _ = self._moved(
             tmp_path, tl._plot(kernel="biweight", degree=2), tl._auto_df())
         drawn = [(x, y) for x, y in lines if len(x)]
@@ -381,7 +381,7 @@ class TestServedDefaultBandwidth:
 
     def test_a_served_recompute_reaches_the_floor_and_overflow_paths(
             self, tmp_path):
-        import test_lpoly_rot as tl
+        import lpoly_rot_helpers as tl
         # Stata, 01oct2026, `lpoly mpg <x> if foreign==1, degree(2)':
         # weight*1e-7 and weight*1e25 give r(bwidth) = . (a zero line);
         # weight*1e22 there gives 4.1305e21 and draws nothing (ngrid 0),

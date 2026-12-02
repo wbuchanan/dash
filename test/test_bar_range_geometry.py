@@ -42,25 +42,19 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_saved_filter_layers as tsfl  # noqa: E402
-from conftest import make_data_json, load_app  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+import saved_filter_layers_helpers as tsfl  # noqa: E402
+from conftest import load_app  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "bar_geometry_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:
     _T = json.load(_fh)
 
 _MODES = ("saved", "served")
-_DAY = 86_400_000.0
-_DROPDOWN = "foreign, type(dropdown)"
-
-#: The fixture's x columns, as typed in the extractor.
-_X = {"s1": [1.0, 2, 3, 4, 5], "s01": [.1, .2, .3, .4, .5],
-      "s5": [5.0, 10, 15, 20, 25], "su": [1.0, 1.5, 4, 10, 11]}
-_Y = [3.0, 4, 2, 5, 1]
-_LO = [1.0, 2, 1, 3, 0]
-_HI = [4.0, 5, 3, 6, 2]
+from bar_range_geometry_helpers import (  # noqa: E402,F401
+    _DAY, _DROPDOWN, _HI, _LO, _N, _X, _Y, _bar, _figs, _frame, _glyphs,
+    _gm, _scatter_size, _spec, _vbar, _width_value, _write)
 
 
 # ---------------------------------------------------------------------------
@@ -69,25 +63,6 @@ _HI = [4.0, 5, 3, 6, 2]
 
 from conftest import render_models  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
-
-
-def _spec(plots, formats=None, bo=None):
-    b = {"formats": dict(formats or {})}
-    b.update(bo or {})
-    return tp._spec(plots, b)
-
-
-def _write(tmp_path, spec, df):
-    sp = os.path.join(str(tmp_path), "spec.json")
-    dp = os.path.join(str(tmp_path), "data.json")
-    with open(sp, "w", encoding="utf-8") as fh:
-        json.dump(spec, fh)
-    with open(dp, "w", encoding="utf-8") as fh:
-        json.dump(make_data_json(df), fh)
-    return sp, dp
-
-
-_N = [0]
 
 
 def _frac_units(ms, kind):
@@ -99,83 +74,9 @@ def _frac_units(ms, kind):
     return p + (np.asarray(ms, dtype=float) - a) / (b - a)
 
 
-def _figs(mode, tmp_path, spec, df):
-    """(figures, notes) of *spec* over *df* in *mode*.  A served app is
-    imported outside the warning capture."""
-    sp, dp = _write(tmp_path, spec, df)
-    if mode == "saved":
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            r = dr.DashRenderer(sp, dp, os.path.join(str(tmp_path), "o.html"))
-            render_models(r)
-        return list(r.figures.values()), [str(w.message) for w in caught]
-    _N[0] += 1
-    ap = os.path.join(str(tmp_path), "app_%d.py" % _N[0])
-    with warnings.catch_warnings(record=True) as built:
-        warnings.simplefilter("always")
-        dr.ServerAppBuilder(sp, dp).build(ap)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        mod = load_app(ap, "_bg_app_%d" % _N[0], draw=False)
-    # The import's own render fills the global document; clear it so a
-    # loop of builds stays as fast as one.
-    from bokeh.io import curdoc
-    curdoc().clear()
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        doc = Document()
-        mod.make_document(doc)
-    figs = [m for m in tp._walk_models(doc) if type(m).__name__ == "figure"]
-    return figs, [str(w.message) for w in list(built) + list(caught)]
-
-
-def _glyphs(figs, name):
-    return [r for f in figs for r in drawn_renderers(f)
-            if type(getattr(r, "glyph", None)).__name__ == name]
-
-
-def _vbar(figs):
-    [r] = _glyphs(figs, "VBar")
-    return r
-
-
-def _frame(xs, extra=None):
-    d = {"x": list(xs), "y": _Y[:len(xs)], "lo": _LO[:len(xs)],
-         "hi": _HI[:len(xs)]}
-    d.update(extra or {})
-    return pd.DataFrame(d)
-
-
-def _bar(t, xvar="x", **o):
-    if t == "bar":
-        return {"type": "bar", "yvar": "y", "xvar": xvar, "options": o}
-    return {"type": t, "yvar1": "lo", "yvar2": "hi", "xvar": xvar,
-            "options": o}
-
-
-def _gm(date_vars=None, scheme="s2color"):
-    gm = dr.GlyphMapper(scheme=dr.SchemeParser(scheme))
-    gm.date_vars = dict(date_vars or {})
-    return gm
-
-
-def _width_value(r):
-    w = r.glyph.width
-    return float(getattr(w, "value", w))
-
-
 def _caps(figs):
     return [r for f in figs for r in drawn_renderers(f)
             if "dash_cap" in (getattr(r, "tags", None) or [])]
-
-
-def _scatter_size(mode, tmp_path, msize=None, scheme_df=None):
-    o = {"msize": msize} if msize is not None else {}
-    figs, _ = _figs(mode, tmp_path, _spec([{"type": "scatter", "yvar": "y",
-                                            "xvar": "x", "options": o}]),
-                    _frame(_X["s1"]))
-    [s] = _glyphs(figs, "Scatter")
-    return float(s.glyph.size)
 
 
 # ---------------------------------------------------------------------------
@@ -669,7 +570,7 @@ def _db_check(key, row, f, r, bad, ticks=True):
     if sc is None or any(abs(a - b) > 1e-9 * span for a, b in zip(sc, want)):
         bad.append("%s: scale %s, twoway %s" % (key, sc, want))
     if ticks:
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         got_t = tda._ticks(f, "y", name)
         want_t = tda._steps(row["ticks"])
         if got_t is None or [round(v, 9) for v in got_t] != want_t:
@@ -718,7 +619,7 @@ class TestTheDefaultBaseIsTwoways:
     def test_auto(self, mode, tmp_path):
         """auto.* and auto3.*: `<t> mpg weight' (in 1/3) on the auto data
         stands where twoway stands it (10; 17)."""
-        import test_by_scales as tb
+        import by_scales_helpers as tb
         bad = []
         auto = tb._frame("auto")
         for which, df in (("auto", auto), ("auto3", auto.iloc[:3])):
@@ -762,7 +663,7 @@ class TestTheBaseAfterAMove:
         """`bar ydown x1' with a range filter on x1: moved to x1 <= 3 the
         base is twoway's `if x1<=3' (12), moved back it is 10, saved (the
         page's own script under node) and served."""
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         want = (_DB["bases"]["bar_ydown_if"]["drawn_base"],
                 _DB["bases"]["bar_ydown"]["drawn_base"])
         bad = []
@@ -780,7 +681,6 @@ class TestTheBaseAfterAMove:
                     [f] = tda._move_saved(r, "RangeSlider", v)
                     got.append(_db_base(_db_based(f)[0]))
             else:
-                import test_mode_parity as mp
                 _N[0] += 1
                 ap = os.path.join(str(tmp_path), "app_%d.py" % _N[0])
                 with warnings.catch_warnings():

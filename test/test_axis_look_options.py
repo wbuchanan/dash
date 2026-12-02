@@ -39,54 +39,21 @@ While iterating: ``python3 -m pytest test/test_axis_look_options.py -q``.
 import json
 import os
 import sys
-import warnings
 
 import pytest
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+from axis_look_options_helpers import (  # noqa: E402,F401
+    P, _FIXTURE, _FORMATS, _HERE, _SC, _T, _axis, _fh, _figs, _grid, tb)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
-import test_default_axes as tda  # noqa: E402
+import default_axes_helpers as tda  # noqa: E402
 
-tb = tda.tb
-P = tb._plot
 _MODES = ("saved", "served")
-_FIXTURE = os.path.join(_HERE, "fixtures", "axis_look_truth.json")
-with open(_FIXTURE, encoding="utf-8") as _fh:
-    _T = json.load(_fh)
-_SC = [P("scatter", "mpg", "weight")]
-_FORMATS = {"weight": "%8.0gc", "mpg": "%8.0g", "turn": "%8.0g"}
 _UNITS_PER_PT = 10.0
 T = dr.OptionTranslator
-
-
-def _figs(mode, go, plots=None):
-    """The first figure and every warning the build printed (the saved
-    renderer is built here, not through test_default_axes, which silences
-    them)."""
-    from conftest import render_models
-    spec = tda._spec(plots or _SC, go, formats=_FORMATS)
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
-        if mode == "saved":
-            _tag, sp, dp = tda._write(spec, "auto")
-            r = render_models(dr.DashRenderer(sp, dp))
-            figs = tb._panels(list(r.figures.values()))
-        else:
-            figs = tda._figs(mode, spec)
-    return figs[0], [str(x.message) for x in w]
-
-
-def _axis(f, letter):
-    return tda._axis(f, letter)
-
-
-def _grid(f, letter):
-    return [g for g in (f.xgrid if letter == "x" else f.ygrid)
-            if getattr(g, letter + "_range_name", "default") == "default"][0]
 
 
 def _twins(f, side):

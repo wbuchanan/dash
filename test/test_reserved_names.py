@@ -49,7 +49,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr
 from dash_render import DashRenderer
 from by_panel_probe import panel_label
-from test_adversarial_matrix import _SCATTER, _load_app, _write_inputs
+from adversarial_matrix_helpers import _SCATTER, _load_app, _write_inputs
 
 _SEQ = itertools.count()
 

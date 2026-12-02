@@ -34,7 +34,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import make_data_json, make_spec  # noqa: E402
-from test_server_layer_defects import ALL_TYPES, _DF, plot_for  # noqa: E402
+from server_layer_defects_helpers import ALL_TYPES, _DF, plot_for  # noqa: E402
 
 #: The functions the app must carry as the renderer's own code: the tables,
 #: the two adders and the layer source.

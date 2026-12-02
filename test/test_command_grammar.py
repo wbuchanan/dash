@@ -76,7 +76,7 @@ def _figures(tmp_path, mode, title=""):
     """The figures one mode draws for a graph with no plot
     (test_bare_dash.py's reader)."""
     sys.path.insert(0, _HERE)
-    from test_bare_dash import _figures as _bare_figures
+    from bare_dash_helpers import _figures as _bare_figures
     return _bare_figures(tmp_path, mode, title=title)
 
 

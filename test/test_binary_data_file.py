@@ -31,8 +31,8 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import exec_app, make_spec  # noqa: E402
-from test_extended_missing import _Missing, _Sfi  # noqa: E402
-from test_string_value_export import ADVERSARIAL, FakeSfi  # noqa: E402
+from extended_missing_helpers import _Missing, _Sfi  # noqa: E402
+from string_value_export_helpers import ADVERSARIAL, FakeSfi  # noqa: E402
 
 
 def _fake():

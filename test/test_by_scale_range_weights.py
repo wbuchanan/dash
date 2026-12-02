@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_by_grid as tbg  # noqa: E402
+import by_grid_helpers as tbg  # noqa: E402
 from by_panel_probe import by_grid, is_chrome, panel_label_title  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "by_scale_range_truth.json")

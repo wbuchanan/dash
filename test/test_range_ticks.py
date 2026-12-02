@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_default_axes as da  # noqa: E402
+import default_axes_helpers as da  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "range_ticks_truth.json")
 _AXIS_TRUTH = os.path.join(_HERE, "fixtures", "axis_truth.json")
@@ -201,7 +201,7 @@ class TestTheHelp:
     def test_the_range_sentence(self):
         """dash.sthlp states the rule (HR-10's range part) and no longer
         says range() widens the ticks."""
-        import test_help_claims_1 as hc
+        import help_claims_1_helpers as hc
         text = " ".join(hc._between(
             # Flipped (WP-34 AX-3): 34-09 reworded the paragraph's opening
             # ("Every count axis is asked so at build"); the rule is unchanged.

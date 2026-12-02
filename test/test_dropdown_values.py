@@ -25,7 +25,6 @@ Run this file alone while iterating: ``python3 -m pytest
 test/test_dropdown_values.py -q`` (CLAUDE.md rule 11).
 """
 import json
-import math
 import os
 import sys
 import warnings
@@ -40,12 +39,10 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from js_runner import JsSession, mask_parity  # noqa: E402
-from test_display_format_sites import _saved_mask  # noqa: E402
-import test_filter_exclude as tfe  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_adversarial_matrix import _write_inputs  # noqa: E402
-from test_help_claims_3 import _card_value, _kpi_card  # noqa: E402
-from conftest import make_data_json, make_spec  # noqa: E402
+from display_format_sites_helpers import _saved_mask  # noqa: E402
+from adversarial_matrix_helpers import _write_inputs  # noqa: E402
+from help_claims_3_helpers import _card_value, _kpi_card  # noqa: E402
+from conftest import make_spec  # noqa: E402
 
 _NAN = float("nan")
 

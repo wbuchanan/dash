@@ -29,7 +29,6 @@ import threading
 import time
 import warnings
 
-import pandas as pd
 import pytest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,17 +40,8 @@ import dash_render as dr  # noqa: E402
 from serve_token_probe import FakeStdin  # noqa: E402  (WP-29 P0.12a)
 from conftest import make_data_json  # noqa: E402
 
-_DF = pd.DataFrame({"mpg": [22.0, 18.0, 25.0],
-                    "weight": [2930.0, 3350.0, 2200.0]})
-_SPEC = {
-    "graphs": [{"name": "g1", "graph_options": {"name": "g1"},
-                "plots": [{"type": "scatter", "yvar": "mpg",
-                           "xvar": "weight", "options": {}}],
-                "options": {}}],
-    "kpis": [],
-    "build_options": {"layout": "auto", "registry": "g1", "level": "95",
-                      "formats": {}},
-}
+from serve_launcher_helpers import (  # noqa: E402,F401
+    _DF, _SPEC, _free_port)
 
 
 @pytest.fixture(autouse=True)
@@ -62,12 +52,6 @@ def _an_app_to_read(tmp_path, monkeypatch):
     folder."""
     (tmp_path / "app.py").write_text("# a stand-in app\n")
     monkeypatch.chdir(tmp_path)
-
-
-def _free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
 
 
 class _HeldSocket:

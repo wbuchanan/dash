@@ -17,7 +17,7 @@ pytestmark = pytest.mark.release
 
 class TestTheBrowserDrawsOneScale(helpers_of(_src.TestTheBrowserDrawsOneScale)):
     def test_served_document_initial_and_after_a_move(self):
-        import test_mode_parity as mp
+        import mode_parity_helpers as mp
         from bokeh.models import RangeSlider
         spec = tb._spec(tb.SC, {"by": "foreign"}, filt=_SLIDER)
         doc, _b, _s = tb._served_doc(spec)

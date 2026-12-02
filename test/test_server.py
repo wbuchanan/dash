@@ -74,12 +74,10 @@ from conftest import MarkerLabels, mlabel_sets  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
 def _mls_all(objs):
@@ -4964,7 +4962,7 @@ class TestProxiedRateLimiterBucket:
         _here = os.path.dirname(os.path.abspath(__file__))
         if _here not in sys.path:
             sys.path.insert(0, _here)
-        from test_adversarial_matrix import _Req, _health, _session, _texts
+        from adversarial_matrix_helpers import _Req, _health, _session, _texts
         return _Req, _health, _session, _texts
 
     def _served_ns(self, dr_module, auto_df, tmp_path):

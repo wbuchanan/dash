@@ -595,8 +595,8 @@ class TestTheMoveKeepsIt:
         return sorted(out, key=str)
 
     def _spec(self):
-        from test_mode_parity import _spec as mp_spec
-        from test_server_layer_defects import plot_for
+        from mode_parity_helpers import _spec as mp_spec
+        from server_layer_defects_helpers import plot_for
         return mp_spec([plot_for("scatter"), plot_for("lfit")],
                        {"filter": "foreign, type(dropdown)"}, dict(self._GO))
 
@@ -608,7 +608,7 @@ class TestTheMoveKeepsIt:
         assert after == before
 
     def test_saved_after_a_move(self):
-        import test_saved_filter_layers as sfl
+        import saved_filter_layers_helpers as sfl
         r = sfl._render(self._spec())
         before = self._look(r._last_layout_root.references())
         sfl._move(r, ("Select", "Foreign"))

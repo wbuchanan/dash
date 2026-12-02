@@ -26,10 +26,10 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_bar_range_geometry as bg  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_saved_filter_layers as tsfl  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import bar_range_geometry_helpers as bg  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+import saved_filter_layers_helpers as tsfl  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "rbar_dot_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:

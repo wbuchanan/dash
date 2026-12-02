@@ -33,9 +33,10 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(_HERE))
 sys.path.insert(0, _HERE)
 
-import test_graph_text as tg  # noqa: E402
+from mode_parity_helpers import _DF  # noqa: E402
+import graph_text_helpers as tg_h  # noqa: E402
 from bokeh.models import Title  # noqa: E402
-from test_mode_parity import _sc, _spec  # noqa: E402
+from mode_parity_helpers import _sc, _spec  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "smcl_runs_truth.json")
 
@@ -112,8 +113,8 @@ _KINDS = {
 
 
 def _notes(mode, plots, go, ml=None):
-    df = tg._df(ml=ml)
-    _, w = tg._models(mode, _spec(plots, graph_options=go), tg._data(df))
+    df = tg_h._df(ml=ml)
+    _, w = tg_h._models(mode, _spec(plots, graph_options=go), tg_h._data(df))
     return [str(x) for x in w if _NOTE in str(x)]
 
 
@@ -150,7 +151,7 @@ class TestTheFixture:
         assert r["sub_shift"] == pytest.approx(-0.1428, abs=1e-3)
 
 
-@pytest.mark.parametrize("mode", tg.MODES)
+@pytest.mark.parametrize("mode", tg_h.MODES)
 class TestRunsDrawn:
 
     @pytest.mark.parametrize("kind", sorted(_KINDS))
@@ -180,16 +181,16 @@ class TestRunsDrawn:
         assert [r["t"] for r in TRUTH["ytitle.unicode"]["texts"][0]["runs"]
                 ] == ["m", "2"]
         assert _notes(mode, [_sc()], {"ytitle": '"m{sup:2}"'}) == []
-        models, _ = tg._models(
+        models, _ = tg_h._models(
             mode, _spec([_sc()], graph_options={"title": '"m{sup:2}"'}),
-            tg._data(tg._df()))
-        assert "m²" in [m.text for m in tg._of(models, Title)]
+            tg_h._data(tg_h._df()))
+        assert "m²" in [m.text for m in tg_h._of(models, Title)]
 
     def test_marker_label_note(self, mode):
         """A marker label holding "a {bf:b}" is drawn in one style with one
         note naming the marker label (twoway: mlabel_part)."""
         notes = _notes(mode, [_sc(mlabel="ml")], {},
-                       ml=["a {bf:b}"] * len(tg._DF))
+                       ml=["a {bf:b}"] * len(_DF))
         assert len(notes) == 1
         assert "part of a marker label is drawn in that text's own style" \
             in notes[0]
@@ -230,7 +231,7 @@ class TestHelp:
         g = text.index("{marker graph_text}")
         assert "{help dash##partial_markup:" in text[g:g + 600]
 
-    @pytest.mark.parametrize("mode", tg.MODES)
+    @pytest.mark.parametrize("mode", tg_h.MODES)
     def test_quoted_note_is_dashs(self, mode):
         _text, item = self._item()
         (note,) = _notes(mode, [_sc()], {"title": '"a {bf:b} c"'})

@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_bar_range_geometry as bg  # noqa: E402
+import bar_range_geometry_helpers as bg  # noqa: E402
 
 _REPO = os.path.join(_HERE, "..")
 with open(os.path.join(_HERE, "fixtures", "area_cmissing_truth.json"),

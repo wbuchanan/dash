@@ -24,22 +24,18 @@ import sys
 
 import pytest
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+from figure_geometry_helpers import (  # noqa: E402,F401
+    _FIX, _HERE, _truth)
 sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_by_axes_keys as tbk  # noqa: E402
+import by_axes_keys_helpers as tbk  # noqa: E402
 from js_runner import requires_node, run_js  # noqa: E402
 
 _MODES = ("saved", "served")
-_FIX = os.path.join(_HERE, "fixtures", "figure_geometry_truth.json")
 _ONE = tbk._ONE
 
-
-def _truth():
-    with open(_FIX, encoding="utf-8") as fh:
-        return json.load(fh)["probes"]
 
 
 def _figs(mode, go, scheme="stcolor"):
@@ -506,7 +502,7 @@ class TestGraphRegion:
         saved page took that view for a by() panel's and gave the figure
         neither its box nor its graph margin.  It is drawn as the linked
         graph beside it is, in both modes."""
-        import test_mode_parity as tp
+        import mode_parity_helpers as tp
         [p] = [p for p in tp.CORPUS if p.values[0]
                == "colorvar() on a linked graph with its own if"]
         if mode == "saved":

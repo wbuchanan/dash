@@ -56,8 +56,8 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import load_app  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 MODES = ("standalone", "served")
 FIXTURE = os.path.join(_HERE, "fixtures", "scheme_truth.json")
@@ -169,13 +169,8 @@ def _glyph_colors(fig):
     return out
 
 
-def _user_scheme(tmp_path, monkeypatch, name, lines):
-    """Write a self-contained user .scheme file and make its directory the
-    working directory, which is where a file reference is looked for."""
-    path = tmp_path / name
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    monkeypatch.chdir(tmp_path)
-    return name
+from scheme_review_fixes_helpers import (  # noqa: E402,F401
+    _user_scheme)
 
 
 def _truth(scheme, key):

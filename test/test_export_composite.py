@@ -41,8 +41,8 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
 import responsive_probe  # noqa: E402
-import test_export_svg as tsvg  # noqa: E402
-import test_toolbar as tt  # noqa: E402
+import export_svg_helpers as tsvg  # noqa: E402
+import toolbar_helpers as tt  # noqa: E402
 
 _PNG = "dash_composite_png"
 _SVG = "dash_svg_save"
@@ -762,7 +762,7 @@ class TestInChrome:
     def test_an_open_table_is_drawn_in_the_composite(self):
         """D39 (D-53d): Save as SVG and Save dashboard draw an open data
         table's titles and rows where the table sits."""
-        import test_data_table as tdt
+        import data_table_helpers as tdt
         cb = _cb()
         _t, sp, dp = tdt._write(tdt._table_spec({"table": "open"}))
         with warnings.catch_warnings():

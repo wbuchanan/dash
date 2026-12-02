@@ -39,8 +39,8 @@ from bokeh.io import curdoc  # noqa: E402
 
 import dash_render as dr  # noqa: E402
 from conftest import make_data_json, make_spec  # noqa: E402
-from test_csp_browser import _CspProbe, _POINT_JS, _TOOLTIP_JS  # noqa: E402
-from test_server_serves import _Launched  # noqa: E402
+from csp_browser_helpers import _CspProbe, _POINT_JS, _TOOLTIP_JS  # noqa: E402
+from server_serves_helpers import _Launched  # noqa: E402
 
 PAYLOAD = "<img src=x onerror=\"document.title='PWNED'\">Y label"
 

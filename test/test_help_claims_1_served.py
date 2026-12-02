@@ -9,11 +9,27 @@ import pytest  # noqa: F401
 
 import test_help_claims_1 as _src
 from split_helpers import helpers_of
-from test_help_claims_1 import (  # noqa: F401
-    HoverTool, _ROOT, _check_tooltips, _differences, _fields,
-    _free_port, _health, _layer_mpgs, _move_to_foreign, _prose,
-    _saved_figures, _served_figures, _warned, os, plot_for, signal,
-    subprocess, sys, time, tp)
+from help_claims_1_helpers import _ROOT
+from test_help_claims_1 import (
+    HoverTool,
+    _check_tooltips,
+    _differences,
+    _fields,
+    _free_port,
+    _health,
+    _layer_mpgs,
+    _move_to_foreign,
+    _prose,
+    _saved_figures,
+    _served_figures,
+    _warned,
+    os,
+    plot_for,
+    signal,
+    subprocess,
+    sys,
+    time,
+    tp)
 
 pytestmark = pytest.mark.batch
 

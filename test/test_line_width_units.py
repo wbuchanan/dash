@@ -40,8 +40,8 @@ import dash_render as dr  # noqa: E402
 from bokeh.document import Document  # noqa: E402
 from bokeh.plotting import figure as _Figure  # noqa: E402
 from conftest import load_app  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 T = dr.OptionTranslator
 _PX = 2.88 * 4 / 3
@@ -455,7 +455,7 @@ class TestNothingSerialisesAWidthAsText:
 
 class TestTheLineWidthRulesAreUnitAware:
     def test_the_four_line_options_carry_u(self):
-        from test_option_validation import _parse_rules, _BLOCK
+        from option_validation_helpers import _parse_rules, _BLOCK
         rules = _parse_rules(_BLOCK)
         got = {o: ps for o, k, ps, ts in rules if "u" in ps}
         assert got == {o: ("0", "10000", "u") for o in

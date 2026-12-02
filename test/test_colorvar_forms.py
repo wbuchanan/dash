@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from bokeh.models import ColorBar, ColumnDataSource, CustomJS, Legend
-from bokeh.models.tickers import BasicTicker, FixedTicker
+from bokeh.models.tickers import FixedTicker
 from bokeh.plotting import figure
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,8 +30,9 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from conftest import make_spec, make_data_json, exec_app  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
+from conftest import make_data_json, exec_app  # noqa: E402
 import colour_bins as cb  # noqa: E402
 import page_calls  # noqa: E402
 
@@ -68,53 +69,19 @@ def _bins(options, values):
     return cb.colour_values(rend), list(cb.colour_mapper(rend).factors)
 
 
-def _both(bo=None, go=None, plots=None):
-    """(saved renderer, served document, saved warnings, served warnings)."""
-    spec = tp._spec(plots or [tp.plot_for("scatter")], bo, go)
-    r, std_w = tp._standalone(spec)
-    doc, srv_w = tp._served(spec)
-    return r, doc, std_w, srv_w
+from colorvar_forms_helpers import (  # noqa: E402,F401
+    _Range, _both, _colorbar, _key_cells)
 
 
 def _saved_only(bo=None, go=None, plots=None):
     """(saved renderer, saved warnings): the saved page's half of _both."""
-    spec = tp._spec(plots or [tp.plot_for("scatter")], bo, go)
-    return tp._standalone(spec)
-
-
-class _Range:
-    def __init__(self, lo, hi):
-        self.low, self.high = lo, hi
+    spec = tp_h._spec(plots or [plot_for("scatter")], bo, go)
+    return tp_h._standalone(spec)
 
 
 class _Item:
     def __init__(self, text):
         self.label = text
-
-
-def _key_cells(fig_or_doc):
-    cell = getattr(fig_or_doc, "_dash_key_cell", None)
-    if cell is not None:
-        return [cell]
-    return cb.axis_key_cells(fig_or_doc)
-
-
-def _colorbar(fig_or_doc):
-    """The colour key's axis, read as the bar it replaced.
-
-    Flipped (WP-42 CV-3): dash's colour key was a Legend or ColorBar;
-    twoway draws swatches beside a z axis (CV-3): the key cell's z axis --
-    its ticker, labels and title -- and its line's ends as the range."""
-    (cell,) = _key_cells(fig_or_doc)
-    ax = cell._dash_key_axis
-    out = type("_KeyBar", (), {})()
-    out.ticker = ax.ticker
-    out.major_label_overrides = dict(ax.major_label_overrides or {})
-    out.color_mapper = _Range(*ax.bounds)
-    out.title = cb.key_title(cell)
-    out.label = cell._dash_key_title
-    out.axis = ax
-    return out
 
 
 def _colorvar_legend(fig_or_doc):
@@ -283,7 +250,7 @@ class TestZOptions:
     """``ztitle()``/``zlabel()``/``zscale()`` on the colour key."""
 
     def test_ztitle_titles_the_discrete_key(self):
-        plots = [tp.plot_for("scatter", {"colorvar": "rep",
+        plots = [plot_for("scatter", {"colorvar": "rep",
                                          "colordiscrete": "colordiscrete"})]
         r, std_w = _saved_only(go={"ztitle": "Repair"}, plots=plots)
         std_fig = list(r.figures.values())[0]
@@ -292,14 +259,14 @@ class TestZOptions:
         assert not any("ztitle" in w for w in std_w)
 
     def test_ztitle_titles_the_colour_bar(self):
-        plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+        plots = [plot_for("scatter", {"colorvar": "price"})]
         r, std_w = _saved_only(go={"ztitle": "Repair"}, plots=plots)
         std_fig = list(r.figures.values())[0]
         assert _colorbar(std_fig).title == "Repair"
         assert not any("ztitle" in w for w in std_w)
 
     def test_zlabel_ticks_the_colour_bar(self):
-        plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+        plots = [plot_for("scatter", {"colorvar": "price"})]
 
         r, _sw = _saved_only(go={"zlabel": "4000(4000)16000"}, plots=plots)
         bar = _colorbar(list(r.figures.values())[0])
@@ -323,14 +290,14 @@ class TestZOptions:
         assert list(bar3.ticker.ticks) == []
 
     def test_zscale_range_widens_log_switches_reverse_flips(self):
-        plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+        plots = [plot_for("scatter", {"colorvar": "price"})]
 
         r, _sw = _saved_only(go={"zscale": "range(0 20000)"}, plots=plots)
         bar = _colorbar(list(r.figures.values())[0])
         assert bar.color_mapper.low == 0.0
         assert bar.color_mapper.high == 20000.0
 
-        lo0, hi0 = float(tp._DF["price"].min()), float(tp._DF["price"].max())
+        lo0, hi0 = float(tp_h._DF["price"].min()), float(tp_h._DF["price"].max())
         r2, _sw2 = _saved_only(go={"zscale": "range(5000 6000)"},
                                plots=plots)
         bar2 = _colorbar(list(r2.figures.values())[0])
@@ -365,7 +332,7 @@ class TestZOptions:
         assert _ticks(rev_bar) == _ticks(default_bar)
 
     def test_a_z_option_on_a_discrete_key_is_named_once(self):
-        plots = [tp.plot_for("scatter", {"colorvar": "rep",
+        plots = [plot_for("scatter", {"colorvar": "rep",
                                          "colordiscrete": "colordiscrete"})]
         # Flipped (WP-42 CV-15): zlabel(1(1)5) was named, the discrete key
         # having no axis; twoway draws it on the key's z axis (C24), and
@@ -379,7 +346,7 @@ class TestZOptions:
                                   plots=plots)
         assert len([w for w in std_w1 if "zlabel" in w]) == 1
 
-        plots_by = [tp.plot_for("scatter", {"colorvar": "rep",
+        plots_by = [plot_for("scatter", {"colorvar": "rep",
                                             "colordiscrete": "colordiscrete"})]
         _r2, std_w2 = _saved_only(
             go={"zlabel": "1(1)5, angle(45)", "by": "foreign"},
@@ -387,7 +354,7 @@ class TestZOptions:
         assert len([w for w in std_w2 if "zlabel" in w]) == 1
 
     def test_an_unknown_z_sub_option_is_named(self):
-        plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+        plots = [plot_for("scatter", {"colorvar": "price"})]
 
         _r, std_w = _saved_only(
             go={"ztitle": '"Repair", orientation(vertical)'}, plots=plots)
@@ -412,13 +379,13 @@ class TestZOptions:
         # WP-30 P1.12a: _textbox_size returns the CSS string; twoway's
         # size(large) is 14 pt ('14pt').
         large = dr._textbox_size({'size': 'large'}, None)
-        bar_plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+        bar_plots = [plot_for("scatter", {"colorvar": "price"})]
         r, _sw = _saved_only(go={"ztitle": ", size(large)"}, plots=bar_plots)
         bar = _colorbar(list(r.figures.values())[0])
         assert bar.title == "price"
         # Flipped (WP-42 CV-3): the key cell's z title.
         assert bar.label.text_font_size == large
-        disc = [tp.plot_for("scatter", {"colorvar": "rep",
+        disc = [plot_for("scatter", {"colorvar": "rep",
                                         "colordiscrete": "colordiscrete"})]
         r, _sw = _saved_only(go={"ztitle": ", color(red)"}, plots=disc)
         leg = _colorvar_legend(list(r.figures.values())[0])
@@ -436,7 +403,7 @@ class TestZTitleIsData:
         """The saved page's half (the served application's is in
         test_colorvar_forms_served.py)."""
         payload = "<b>x</b> & y"
-        plots = [tp.plot_for("scatter", {"colorvar": "price"})]
+        plots = [plot_for("scatter", {"colorvar": "price"})]
         r, _sw = _saved_only(go={"ztitle": '"%s"' % payload}, plots=plots)
         std_fig = list(r.figures.values())[0]
         assert _colorbar(std_fig).title == payload
@@ -479,8 +446,8 @@ def _apply(options, values, domain=None, extra=None):
 def _served_ns(spec):
     """(namespace, document) of one session of the generated app: the
     test_date_range._served pattern, so a test can read _DASH_MAPPER."""
-    tag, sp, dp = tp._write(spec)
-    ap = os.path.join(tp._TMP, f"app_ns_{tag}.py")
+    tag, sp, dp = tp_h._write(spec)
+    ap = os.path.join(tp_h._TMP, f"app_ns_{tag}.py")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(ap)
@@ -500,22 +467,22 @@ def _session(ns):
 
 
 def _saved_root(spec):
-    r, _ = tp._standalone(spec)
+    r, _ = tp_h._standalone(spec)
     return r, r._last_layout_root
 
 
 def _fire_select(doc, label):
-    ws = [w for w in tp._widgets_of(doc) if isinstance(w, Select)]
+    ws = [w for w in tp_h._widgets_of(doc) if isinstance(w, Select)]
     assert ws, "no Select widget"
     raw = [v for v, lab in ws[0].options if lab == label]
-    tp._fire(ws[0], raw[0])
+    tp_h._fire(ws[0], raw[0])
 
 
 def _fire_range(doc, value):
-    ws = [w for w in tp._widgets_of(doc)
+    ws = [w for w in tp_h._widgets_of(doc)
           if type(w).__name__ == "RangeSlider"]
     assert ws, "no RangeSlider widget"
-    tp._fire(ws[0], value)
+    tp_h._fire(ws[0], value)
 
 
 class TestTheColourBinsHelpers:
@@ -734,10 +701,10 @@ class TestApplyColorvarOverADomain:
 
 
 def _two_price_layers():
-    return tp._spec([
-        tp.plot_for("scatter", {"colorvar": "price"},
+    return tp_h._spec([
+        plot_for("scatter", {"colorvar": "price"},
                     if_expr="foreign == 1"),
-        tp.plot_for("scatter", {"colorvar": "price"})])
+        plot_for("scatter", {"colorvar": "price"})])
 
 
 class TestTheDomainIsReset:
@@ -750,7 +717,7 @@ class TestTheDomainIsReset:
         if mode == "saved":
             _r, root = _saved_root(spec)
         else:
-            root, _ = tp._served(spec)
+            root, _ = tp_h._served(spec)
         bars = cb.colour_bars(root)
         # Flipped (WP-42 CV-6): a key a layer was wrong because twoway
         # draws one colour key, the last layer's (colorvar_parts_truth.json
@@ -784,7 +751,7 @@ class TestTheDomainIsReset:
             raise RuntimeError("boom")
 
         if mode == "saved":
-            tag, sp, dp = tp._write(spec)
+            tag, sp, dp = tp_h._write(spec)
             r = dr.DashRenderer(sp, dp)
             monkeypatch.setattr(r.mapper, "map_scatter", _boom)
             with warnings.catch_warnings():
@@ -826,18 +793,18 @@ class TestTheColourFieldName:
     @pytest.mark.parametrize("mode", ["saved", "served-after-move"])
     def test_a_user_variable_named_like_the_old_field_is_untouched(
             self, mode, monkeypatch):
-        frame = tp._DF.copy()
+        frame = tp_h._DF.copy()
         frame["_cvar_price_bin"] = [float(i) for i in range(len(frame))]
-        monkeypatch.setattr(tp, "_DF", frame)
-        spec = tp._spec([
-            tp.plot_for("scatter", {"colorvar": "price",
+        monkeypatch.setattr(tp_h, "_DF", frame)
+        spec = tp_h._spec([
+            plot_for("scatter", {"colorvar": "price",
                                     "colorlevels": "3"}),
-            tp.plot_for("scatter", {"colorvar": "_cvar_price_bin"})],
+            plot_for("scatter", {"colorvar": "_cvar_price_bin"})],
             {"filter": "foreign, type(dropdown)"})
         if mode == "saved":
             _r, root = _saved_root(spec)
         else:
-            root, _ = tp._served(spec)
+            root, _ = tp_h._served(spec)
             _fire_select(root, "Foreign")
         rends = cb.colour_renderers(root)
         assert len(rends) == 2
@@ -858,13 +825,13 @@ class TestTheColourFieldName:
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_two_colorvar_layers_on_one_graph_keep_their_own_bins(self,
                                                                   mode):
-        spec = tp._spec([
-            tp.plot_for("scatter", {"colorvar": "price",
+        spec = tp_h._spec([
+            plot_for("scatter", {"colorvar": "price",
                                     "colorlevels": "3"}),
-            tp.plot_for("scatter", {"colorvar": "price",
+            plot_for("scatter", {"colorvar": "price",
                                     "colorlevels": "5"})])
         root = (_saved_root(spec)[1] if mode == "saved"
-                else tp._served(spec)[0])
+                else tp_h._served(spec)[0])
         rends = cb.colour_renderers(root)
         assert len(rends) == 2
         # One source holds one column per layer; two sources may each
@@ -878,11 +845,11 @@ class TestTheColourFieldName:
 
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_two_linked_graphs_keep_their_own_bins(self, mode):
-        spec = tp._spec(None, {"link": "g1 g2",
+        spec = tp_h._spec(None, {"link": "g1 g2",
                                "filter": "price, type(range)"}, None,
-                        [("g1", [tp.plot_for("scatter", {
+                        [("g1", [plot_for("scatter", {
                             "colorvar": "price", "colorlevels": "3"})]),
-                         ("g2", [tp.plot_for("scatter", {
+                         ("g2", [plot_for("scatter", {
                              "colorvar": "price", "colorlevels": "5"})])])
 
         def check(root):
@@ -908,7 +875,7 @@ class TestTheColourFieldName:
                                    r.filter_callbacks[i].args)
             check(root)
         else:
-            doc, _ = tp._served(spec)
+            doc, _ = tp_h._served(spec)
             check(doc)
             _fire_range(doc, (4500.0, 11385.0))
             check(doc)
@@ -921,17 +888,17 @@ class TestAValueLabelCalledMissing:
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_a_label_is_a_level_and_missing_is_missing(self, mode,
                                                        monkeypatch):
-        frame = tp._DF.copy()
+        frame = tp_h._DF.copy()
         frame.loc[0, "rep"] = np.nan
-        monkeypatch.setattr(tp, "_DF", frame)
-        monkeypatch.setattr(tp, "_VALUE_LABELS", dict(
-            tp._VALUE_LABELS, replab={"3": "__missing__", "4": "four"}))
-        monkeypatch.setattr(tp, "_LABEL_NAMES", dict(
-            tp._LABEL_NAMES, rep="replab"))
-        spec = tp._spec([tp.plot_for("scatter", {
+        monkeypatch.setattr(tp_h, "_DF", frame)
+        monkeypatch.setattr(tp_h, "_VALUE_LABELS", dict(
+            tp_h._VALUE_LABELS, replab={"3": "__missing__", "4": "four"}))
+        monkeypatch.setattr(tp_h, "_LABEL_NAMES", dict(
+            tp_h._LABEL_NAMES, rep="replab"))
+        spec = tp_h._spec([plot_for("scatter", {
             "colorvar": "rep", "colordiscrete": "colordiscrete"})])
         root = (_saved_root(spec)[1] if mode == "saved"
-                else tp._served(spec)[0])
+                else tp_h._served(spec)[0])
         (rend,) = cb.colour_renderers(root)
         m = cb.colour_mapper(rend)
         assert list(m.factors) == ["__missing__", "four", "5"]
@@ -950,9 +917,9 @@ class TestOneKeyPerLayer:
 
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_rconnected_draws_one_key(self, mode):
-        spec = tp._spec([tp.plot_for("rconnected", {"colorvar": "price"})])
+        spec = tp_h._spec([plot_for("rconnected", {"colorvar": "price"})])
         root = (_saved_root(spec)[1] if mode == "saved"
-                else tp._served(spec)[0])
+                else tp_h._served(spec)[0])
         assert cb.colour_keys(root) == 1
         scat = [r for r in cb.colour_renderers(root)
                 if type(r.glyph).__name__ == "Scatter"]
@@ -1042,17 +1009,15 @@ class TestTheKeptColourRows:
         """The saved page's plan holds every colour row with its identity
         and value, the rows with no weight included (the served
         application's half is in test_colorvar_forms_served.py)."""
-        monkeypatch.setattr(tp, "_DF", tp._MISSING_X_DF)
-        spec = tp._spec([tp._sc(colorvar="mpg")],
+        monkeypatch.setattr(tp_h, "_DF", tp_h._MISSING_X_DF)
+        spec = tp_h._spec([tp_h._sc(colorvar="mpg")],
                         {"filter": "price, type(range)"})
-        r, _ = tp._standalone(spec)
+        r, _ = tp_h._standalone(spec)
         plans = dr._dash_cvar_plans([r._last_layout_root])
         assert len(plans) == 1
         rows = plans[0]["rows"].data
         assert len(rows["id"]) == 10 and plans[0]["graph"] is None
-        assert sorted(rows["v"]) == sorted(tp._MISSING_X_DF["mpg"])
-
-
+        assert sorted(rows["v"]) == sorted(tp_h._MISSING_X_DF["mpg"])
 
 
 class TestTheKeysG:

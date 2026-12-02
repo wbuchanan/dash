@@ -9,8 +9,13 @@ import pytest  # noqa: F401
 
 import test_value_labels_drawn as _src
 from split_helpers import helpers_of
-from test_value_labels_drawn import (  # noqa: F401
-    _MODES, _figures, _hover_rows, _rep_frame, _sc, tp)
+from test_value_labels_drawn import (
+    _MODES,
+    _figures,
+    _hover_rows,
+    _rep_frame,
+    _sc)
+import mode_parity_helpers as tp  # noqa: E402
 
 
 class TestHoverShowsValueLabels(helpers_of(_src.TestHoverShowsValueLabels)):

@@ -52,10 +52,16 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr
 from dash_render import DashRenderer
-from test_adversarial_matrix import (_DF, _SCATTER, _app_source, _load_app,
-                                     _session, _unthrottled, _write_inputs)
-from test_csp import _file_context
-from test_server_layer_defects import plot_for
+from adversarial_matrix_helpers import (
+    _DF,
+    _SCATTER,
+    _app_source,
+    _load_app,
+    _session,
+    _unthrottled,
+    _write_inputs)
+from csp_helpers import _file_context
+from server_layer_defects_helpers import plot_for
 from conftest import drawn_renderers  # noqa: E402
 
 _SEQ = itertools.count()
@@ -65,32 +71,9 @@ _SEQ = itertools.count()
 # Specs, the saved page and the served session
 # ---------------------------------------------------------------------------
 
-def _graph(name, **go):
-    """A scatter titled with its own name, so a served figure says which
-    graph it is: the app's figure dictionary is local to make_document."""
-    opts = {"name": name, "title": name}
-    opts.update(go)
-    return {"plots": [dict(_SCATTER)], "graph_options": opts,
-            "if_expr": "", "in_expr": ""}
+from served_bs_layout_helpers import (  # noqa: E402,F401
+    _graph, _kpi, _spec)
 
-
-def _kpi(name):
-    return {"name": name, "stat": "mean", "var": "mpg", "fmt": "%9.2f",
-            "title": name, "subtitle": "", "color": "", "bgcolor": "",
-            "update": "filter", "if_expr": "", "in_expr": ""}
-
-
-def _spec(graphs, kpis=(), layout="bs", graph_options=None, **bo):
-    """Graphs then KPI cards, registered in that order, under *layout*.
-    *graph_options* is ``{graph name: {option: value}}``."""
-    build = {"layout": layout, "link": "", "theme": "", "title": "",
-             "subtitle": "", "registry": " ".join(list(graphs) + list(kpis)),
-             "tabs": "", "filter_position": "top"}
-    build.update(bo)
-    return {"graphs": [_graph(g, **(graph_options or {}).get(g, {}))
-                       for g in graphs],
-            "kpis": [_kpi(k) for k in kpis],
-            "build_options": build}
 
 
 def _saved(tmp_path, spec):
@@ -161,7 +144,7 @@ def _saved_rows(r, page):
     # draws its graph's shape at any size (DECISIONS A-1).
     from bokeh.document import Document as _Doc
     from bokeh.models import Column
-    from test_embedded_rows import _page_docs
+    from embedded_rows_helpers import _page_docs
     # Flipped (WP-45 GW-6): the figure was the column's first child; a box
     # now has its graph region column (the scheme's margin) between, so a
     # column takes the name of the first child that has one, however deep.

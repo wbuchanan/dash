@@ -38,7 +38,6 @@ import numpy as np
 import pandas as pd
 import pytest
 from bokeh.document import Document
-from bokeh.models import ColumnDataSource
 from bokeh.plotting import figure
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -50,7 +49,7 @@ import dash_render as dr  # noqa: E402
 GM = dr.GlyphMapper
 
 from js_runner import run_filter_js_block, NODE
-from test_statistical_helpers import _hist
+from statistical_helpers_helpers import _hist
 from conftest import make_data_json
 
 _DATA_DIR = os.path.join(_HERE, "fixtures", "data")

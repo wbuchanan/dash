@@ -14,7 +14,7 @@ import pytest
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
-from test_server_serves import _Launched, _Served  # noqa: E402
+from server_serves_helpers import _Launched, _Served  # noqa: E402
 
 pytestmark = pytest.mark.serve
 

@@ -38,9 +38,9 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, REPO)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 FIXTURE = os.path.join(HERE, "fixtures", "weighted_markers_truth.json")
@@ -421,8 +421,8 @@ class TestAfterAMove:
         leaves the weighted markers and the caption as they were.
         Flipped (WP-31 H1, DECISIONS A23): the move dimmed them and showed
         the caption while the page kept the build's sizes."""
-        import test_saved_stale_cue as sc
-        from test_saved_filter_layers import _render
+        import saved_stale_cue_helpers as sc
+        from saved_filter_layers_helpers import _render
         r = _render(_wspec("scatter", filt=self._FILT))
         assert not [m for m in r._last_layout_root.references()
                     if "dash_stale_cue" in (getattr(m, "tags", None) or [])]
@@ -460,7 +460,7 @@ class TestTheAdoText:
 class TestScheme:
     def test_max_wted_symsize(self, tmp_path, monkeypatch):
         assert dr.SchemeParser("s2color").max_wted_symsize == 10.0
-        from test_scheme_review_fixes import _user_scheme
+        from scheme_review_fixes_helpers import _user_scheme
         _user_scheme(tmp_path, monkeypatch, "wcap.scheme",
                      ["#include s2color", "numstyle max_wted_symsize 5"])
         assert dr.SchemeParser("wcap").max_wted_symsize == 5.0

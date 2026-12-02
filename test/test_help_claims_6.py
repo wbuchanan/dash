@@ -58,10 +58,13 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import make_spec  # noqa: E402
-from test_adversarial_matrix import (  # noqa: E402
-    _app_source, _load_app, _write_inputs)
-from test_statistical_helpers import (  # noqa: E402
-    _AUTO_FOREIGN, _AUTO_MPG, _AUTO_PRICE, _AUTO_REP78, _AUTO_WEIGHT)
+from adversarial_matrix_helpers import _app_source, _load_app, _write_inputs
+from statistical_helpers_helpers import (
+    _AUTO_FOREIGN,
+    _AUTO_MPG,
+    _AUTO_PRICE,
+    _AUTO_REP78,
+    _AUTO_WEIGHT)
 
 _HELP = os.path.join(_ROOT, "dash.sthlp")
 _RENDER = os.path.join(_ROOT, "dash_render.py")

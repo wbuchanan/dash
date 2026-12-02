@@ -27,7 +27,7 @@ class TestModuleReaders(helpers_of(_src.TestModuleReaders)):
 class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
     def test_the_served_app_redraws_the_same_colours(self, tmp_path,
                                                      monkeypatch):
-        import test_served_linked_views as lv
+        import served_linked_views_helpers as lv
         name = _scheme_file(tmp_path, monkeypatch, "cgmove",
                             ["color p1 navy*.5"])
         graphs = [lv._graph("g1", [plot_for("scatter",

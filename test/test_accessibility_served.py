@@ -9,11 +9,27 @@ import pytest  # noqa: F401
 
 import test_accessibility as _src
 from split_helpers import helpers_of
-from test_accessibility import (  # noqa: F401
-    Button, DataTable, MultiChoice, RangeSlider, SPEC_A, SPEC_B, Select,
-    Slider, Tabs, Toggle, _SCATTER, _attrs, _both, _cards, _figures,
-    _hooks_of, _kpi, _render_pair, _served_models, _spec,
-    _standalone_page, dr)
+from accessibility_helpers import SPEC_A, SPEC_B, _SCATTER
+from test_accessibility import (
+    Button,
+    DataTable,
+    MultiChoice,
+    RangeSlider,
+    Select,
+    Slider,
+    Tabs,
+    Toggle,
+    _attrs,
+    _both,
+    _cards,
+    _figures,
+    _hooks_of,
+    _kpi,
+    _render_pair,
+    _served_models,
+    _spec,
+    _standalone_page,
+    dr)
 
 
 class TestFigureNames(helpers_of(_src.TestFigureNames)):

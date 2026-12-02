@@ -9,7 +9,7 @@ import pytest  # noqa: F401
 
 import test_pcycle_fraction as _src
 from split_helpers import helpers_of
-from test_colorvar_options import tmp  # noqa: F401  (the fixture)
+from colorvar_options_helpers import tmp  # noqa: F401  (the fixture)
 
 
 class TestTheStyles(helpers_of(_src.TestTheStyles)):

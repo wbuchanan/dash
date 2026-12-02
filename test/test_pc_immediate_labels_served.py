@@ -18,8 +18,13 @@ class TestHeadlabel(helpers_of(_src.TestHeadlabel)):
         """The served app's own widget callback: after a move the labels
         kept are at their second points."""
         from bokeh.plotting import figure as _Figure
-        from test_mode_parity import (_DF as PDF, _fire, _served, _spec,
-                                      _walk_models, _widgets_of)
+        from mode_parity_helpers import (
+            _DF as PDF,
+            _fire,
+            _served,
+            _spec,
+            _walk_models,
+            _widgets_of)
         spec = _spec([plot_for("pcscatter", {"mlabel": "rep",
                                              "headlabel": "headlabel"})],
                      {"filter": "price, type(range)"})

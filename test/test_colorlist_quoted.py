@@ -17,7 +17,6 @@ import json
 import os
 import sys
 
-import pandas as pd
 import pytest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,10 +24,11 @@ sys.path.insert(0, os.path.dirname(_HERE))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_by_axes_keys as tbk  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import by_grid_helpers as tg  # noqa: E402
+import by_axes_keys_helpers as tbk_h  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from conftest import make_data_json  # noqa: E402
-from test_colorvar_key import _surface  # noqa: E402
+from colorvar_key_helpers import _surface  # noqa: E402
 
 _MODES = ("saved", "served")
 _FIX = os.path.join(_HERE, "fixtures", "colorlist_truth.json")
@@ -110,7 +110,7 @@ class TestColorlist:
                           "options": {"colorvar": "price",
                                       "colorlevels": "8",
                                       "colorlist": _L8}}])
-        roots, notes, _o = tbk._build(mode, spec, _auto())
+        roots, notes, _o = tbk_h._build(mode, spec, _auto())
         want = [_hex(t.strip('"'))
                 for t in dr._dash_by_tokens(_L8, top_quotes=True)]
         assert set(want) == set(_truth()["L8"]["style_fills"]) - _CHROME
@@ -124,7 +124,7 @@ class TestColorlist:
                                       "colordiscrete": "yes",
                                       "colorlist":
                                           '"255 0 0" green "0 0 255"'}}])
-        roots, notes, _o = tbk._build(mode, spec)
+        roots, notes, _o = tbk_h._build(mode, spec)
         assert _key_colours(roots)[:3] == ["#ff0000", "#008000", "#0000ff"]
         assert not [n for n in notes if "class color" in n], notes
 
@@ -135,7 +135,7 @@ def test_ccolors(mode):
                       "xvar": "lon",
                       "options": {"levels": "3",
                                   "ccolors": '"255 0 0" "0 255 0" "0 0 255"'}}])
-    roots, notes, _o = tbk._build(mode, spec, make_data_json(_surface()))
+    roots, notes, _o = tbk_h._build(mode, spec, make_data_json(_surface()))
     assert _key_colours(roots)[:3] == ["#ff0000", "#00ff00", "#0000ff"]
     assert not [n for n in notes if "class color" in n], notes
 
@@ -176,7 +176,7 @@ def _drawn(rec, key="fills"):
 
 def _g7_data():
     """The build data with twoway's g7 = 1 + mod(_n - 1, 7)."""
-    data = tbk.tg._data()
+    data = tg._data()
     for i, row in enumerate(data["values"], start=1):
         row["g7"] = float(1 + (i - 1) % 7)
     data["variableNames"].append("g7")
@@ -235,7 +235,7 @@ class TestShortList:
             spec = _scatter({"colorvar": "rep78", "colordiscrete": "yes",
                              "colorlist": _listed(rec)},
                             "stcolor" if key.startswith("QS") else "s2color")
-            roots, _n, _o = tbk._build(mode, spec)
+            roots, _n, _o = tbk_h._build(mode, spec)
             got = (_key_colours(roots)[:5], _marker_palette(roots)[:5])
             if not (_near(got[0], want) and _near(got[1], want)):
                 bad.append((key, _listed(rec), want, got))
@@ -256,7 +256,7 @@ class TestShortList:
             spec = _scatter({"colorvar": "g7", "colordiscrete": "yes",
                              "colorlist": _listed(rec)},
                             "stcolor" if key.startswith("QS") else "s2color")
-            roots, _n, _o = tbk._build(mode, spec, data)
+            roots, _n, _o = tbk_h._build(mode, spec, data)
             pal = _marker_palette(roots)[:7]
             got = {}
             for lv in range(1, 8):
@@ -269,12 +269,12 @@ class TestShortList:
         # QC_*: colorvar(price) colorlevels(5).  QC_0 is the rule's five
         # colours; each level keeps its count when a list recolours it.
         p = _truth()
-        base = _key_colours(tbk._build(mode, _scatter(
+        base = _key_colours(tbk_h._build(mode, _scatter(
             {"colorvar": "price", "colorlevels": "5"}), _price_data())[0])[:5]
         assert set(base) == set(_drawn(p["QC_0"]))
         per_level = [_drawn(p["QC_0"])[c] for c in base]
         for key in ("QC_2q", "QC_2u"):
-            roots, _n, _o = tbk._build(mode, _scatter(
+            roots, _n, _o = tbk_h._build(mode, _scatter(
                 {"colorvar": "price", "colorlevels": "5",
                  "colorlist": _listed(p[key])}), _price_data())
             got = {}
@@ -316,5 +316,5 @@ def test_contour_draws_the_extended_list(mode):
     assert len(set(want)) == 4
     spec = tp._spec([{"type": "contour", "zvar": "temp", "yvar": "lat",
                       "xvar": "lon", "options": opts}], {"scheme": "s2color"})
-    roots, _n, _o = tbk._build(mode, spec, make_data_json(_surface()))
+    roots, _n, _o = tbk_h._build(mode, spec, make_data_json(_surface()))
     assert _key_colours(roots)[:5] == want

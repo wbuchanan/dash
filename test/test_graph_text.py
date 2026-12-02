@@ -23,17 +23,13 @@ off the rest of its own styled run on its own line.
 import ast
 import base64
 import html
-import itertools
 import json
 import os
 import re
 import sys
-import tempfile
 import time
 import warnings
 
-import numpy as np
-import pandas as pd
 import pytest
 
 # WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
@@ -46,19 +42,21 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from bokeh.core.properties import field  # noqa: E402
-from bokeh.document import Document  # noqa: E402
 from bokeh.models import (ColorBar, CustomJSTickFormatter,  # noqa: E402
                           FixedTicker, HoverTool, Label, LabelSet, Legend,
                           LegendItem, LinearAxis, Select, Title)
 from bokeh.plotting import figure  # noqa: E402
 
-from conftest import load_app, make_data_json  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_label_sinks import (_TEX_DELIM_RE, _TAG_RE, PAYLOADS,  # noqa: E402
-                              _build, hostile_inputs, tag)
-from test_mode_parity import (_DF, _fire, _sc, _spec,  # noqa: E402
-                              _widgets_of)
-from test_server_layer_defects import plot_for  # noqa: E402
+from label_sinks_helpers import (
+    _TEX_DELIM_RE,
+    _TAG_RE,
+    PAYLOADS,
+    _build,
+    hostile_inputs,
+    tag)
+from mode_parity_helpers import _DF, _fire, _sc, _spec, _widgets_of
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 # WP-47 MS-15: the marker labels are Text glyph renderers; a reader of the
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
@@ -68,17 +66,13 @@ from conftest import MarkerLabels, mlabel_sets  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "graph_text_truth.json")
@@ -103,94 +97,9 @@ def _need_truth():
 # Building both modes from one spec and its data
 # ---------------------------------------------------------------------------
 
-_SEQ = itertools.count()
-_TMP = tempfile.mkdtemp(prefix="dash_graph_text_")
-_VL = {"origin": {"0": "{it:Dom}", "1": "{&alpha}For"}}
-_LN = {"foreign": "origin"}
-
-
-def _df(ml=None):
-    df = _DF.copy()
-    df["ml"] = ml or ["{bf:Bx}" if f == 0 else "{&beta}b"
-                      for f in df["foreign"]]
-    return df
-
-
-def _data(df, vl=None, ln=None, varlabels=None, strings=("ml",)):
-    d = make_data_json(df, _VL if vl is None else vl,
-                       _LN if ln is None else ln, varlabels)
-    sj = d["StataJSON"]
-    for c in strings:
-        if c in df.columns:
-            sj["variableIsString"][c] = True
-            sj["variableTypeIsString"][c] = True
-    return d
-
-
-def _paths(spec, data):
-    n = next(_SEQ)
-    sp = os.path.join(_TMP, f"spec_{n}.json")
-    dp = os.path.join(_TMP, f"data_{n}.json")
-    with open(sp, "w") as fh:
-        json.dump(spec, fh)
-    with open(dp, "w") as fh:
-        json.dump(data, fh)
-    return n, sp, dp
-
-
-def _saved(spec, data):
-    """(renderer, warnings, page)."""
-    _, sp, dp = _paths(spec, data)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        r = dr.DashRenderer(sp, dp)
-        page = r.render()
-    return r, [str(w.message) for w in caught], page
-
-
-def _served(spec, data):
-    """(document, warnings, source)."""
-    n, sp, dp = _paths(spec, data)
-    ap = os.path.join(_TMP, f"app_{n}.py")
-    with warnings.catch_warnings(record=True) as built:
-        warnings.simplefilter("always")
-        dr.ServerAppBuilder(sp, dp).build(ap)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        mod = load_app(ap, f"_graph_text_app_{n}", draw=False)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        doc = Document()
-        mod.make_document(doc)
-    with open(ap, encoding="utf-8") as fh:
-        src = fh.read()
-    return doc, [str(w.message) for w in list(built) + list(caught)], src
-
-
-def _models(mode, spec, data):
-    """(models, warnings) of one mode's build."""
-    if mode == "standalone":
-        r, w, _ = _saved(spec, data)
-        seen = {}
-        for f in r.figures.values():
-            for m in f.references():
-                seen[id(m)] = m
-        for wd in r.filter_widgets:
-            seen[id(wd)] = wd
-        root = getattr(r, "_last_layout_root", None)
-        if root is not None:
-            for m in root.references():
-                seen[id(m)] = m
-        return list(seen.values()), w
-    doc, w, _ = _served(spec, data)
-    return list(doc.models), w
-
-
-MODES = ("standalone", "served")
-
-
-def _of(models, cls):
-    return [m for m in models if isinstance(m, cls)]
+from graph_text_helpers import (  # noqa: E402,F401
+    MODES, _LN, _SEQ, _TMP, _VL, _data, _df, _models, _of, _paths, _saved,
+    _served)
 
 
 def _title_texts(models):
@@ -939,7 +848,7 @@ class TestAfterAFilterMove:
 
     @requires_node
     def test_saved_marker_labels_after_the_move(self):
-        from test_saved_filter_layers import _run
+        from saved_filter_layers_helpers import _run
         spec = _spec([_sc(mlabel="ml")],
                      {"filter": "foreign, type(dropdown)"})
         r, _, _ = _saved(spec, _data(_df()))
@@ -962,7 +871,7 @@ class TestAfterAFilterMove:
                       "legend": 'label(2 "{it:k}")'})
         data = _data(_df())
         if mode == "standalone":
-            from test_saved_filter_layers import _run
+            from saved_filter_layers_helpers import _run
             r, _, _ = _saved(spec, data)
             w = [x for x in r.filter_widgets if isinstance(x, Select)][0]
             w.value = [v for v, t in w.options if t == "Dom"][0]
@@ -1078,7 +987,7 @@ def _chrome():
     if responsive_probe.find_chrome() is None:
         pytest.skip("headless Chrome is not installed; set DASH_CHROME "
                     "(a skip is red under DASH_STRICT=1)")
-    from test_stale_cue_browser import _run_chrome
+    from stale_cue_browser_helpers import _run_chrome
     return _run_chrome
 
 

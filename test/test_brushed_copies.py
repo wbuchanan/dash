@@ -22,7 +22,6 @@ import dataclasses
 import os
 import sys
 import types
-import warnings
 
 import numpy as np
 import pytest
@@ -35,7 +34,7 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-from test_size_units import _build, _figure, _sc  # noqa: E402
+from size_units_helpers import _build, _figure, _sc  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 _MODES = ("saved", "served")
@@ -127,9 +126,12 @@ def _assert_no_brighter(fig, what):
 
 def _pair(mode, tmp_path, plots2):
     """A linked pair (test_help_claims_4's helpers); g2 draws *plots2*."""
-    from test_help_claims_4 import (_pair_spec, _saved, _served_app,
-                                    _served_session)
-    from test_adversarial_matrix import _DF
+    from help_claims_4_helpers import (
+        _pair_spec,
+        _saved,
+        _served_app,
+        _served_session)
+    from adversarial_matrix_helpers import _DF
     spec = _pair_spec(link="g1 g2", plots2=plots2)
     if mode == "saved":
         r = _saved(tmp_path, spec, _DF)
@@ -310,7 +312,7 @@ class TestBrushedCopiesFollowTheGlyph:
                               bo={"filter": "weight, type(range)"})
         [fig] = figs
         if mode == "served":
-            from test_served_linked_views import _fire
+            from served_linked_views_helpers import _fire
             _fire(doc, "weight", (2000.0, 3500.0))
         _assert_copies_same(fig, "after a move")
 
@@ -321,12 +323,12 @@ class TestBrushedCopiesFollowTheGlyph:
         the kept rows, so no copy is left at the build's width.  The move
         to Foreign changes the kept rows' smallest weight gap (70 to 210),
         which moved the drawn width and left the copies behind."""
-        import test_mode_parity as tp
+        import mode_parity_helpers as tp
         plots = [{"type": "bar", "yvar": "mpg", "xvar": "weight",
                   "options": {}}]
         spec = tp._spec(plots, {"filter": "foreign, type(dropdown)"})
         if mode == "saved":
-            import test_saved_filter_layers as tsfl
+            import saved_filter_layers_helpers as tsfl
             r = tsfl._render(spec)
             tsfl._move(r, ("Select", "Foreign"))
             figs = list(r.figures.values())
@@ -361,10 +363,10 @@ class TestBrushedCopiesFollowTheGlyph:
             assert r.muted_glyph.fill_alpha == pytest.approx(0.2)
 
     def test_the_stale_cue_still_rebuilds_the_muted_glyph(self):
-        from test_saved_stale_cue import _layer_rends
-        from test_mode_parity import _spec
-        from test_saved_filter_layers import _render
-        from test_server_layer_defects import plot_for
+        from saved_stale_cue_helpers import _layer_rends
+        from mode_parity_helpers import _spec
+        from saved_filter_layers_helpers import _render
+        from server_layer_defects_helpers import plot_for
         # fpfit recast(line): a fit the saved page still marks (lfit is
         # refitted since WP-31 F1a, fpfit since F1g; a recast fit is not,
         # GAPS3 C16).

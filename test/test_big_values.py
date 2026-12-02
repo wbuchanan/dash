@@ -31,10 +31,11 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.dirname(_HERE))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_option_validation as tov  # noqa: E402
+import server_layer_defects_helpers as tp_server_layer_defects  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
+import option_validation_helpers as tov  # noqa: E402
 from conftest import render_models  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "big_values_truth.json"),
           encoding="utf-8") as _fh:
@@ -124,7 +125,7 @@ def _fingerprint(model):
 
 def _saved(plots, go):
     """(fingerprint of the saved figure, its warnings)."""
-    _, sp, dp = tov._write(tp._spec(plots, None, go))
+    _, sp, dp = tov._write(tp_h._spec(plots, None, go))
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         r = dr.DashRenderer(sp, dp)
@@ -222,7 +223,7 @@ _LEGEND_UNREAD = sorted(
 
 def _legend_sig(fig):
     """The legend's side, place and the room the figure leaves for it."""
-    import test_style_words as tsw
+    import style_words_helpers as tsw
     return (tsw._sig(fig), fig.min_border_left, fig.min_border_right,
             fig.min_border_top, fig.min_border_bottom)
 
@@ -244,8 +245,8 @@ class TestTheLegendClock:
     @pytest.mark.parametrize("mode", ("saved", "served"))
     @pytest.mark.parametrize("value", _LEGEND_UNREAD)
     def test_an_unread_position_is_drawn_at_12(self, value, mode):
-        import test_style_words as tsw
-        plots = [tp._sc(), tp.plot_for("scatter", yvar="price")]
+        import style_words_helpers as tsw
+        plots = [tp_h._sc(), tp_server_layer_defects.plot_for("scatter", yvar="price")]
         f12, _ = tsw._figs(mode, {"legend": "position(12)"}, plots)
         fv, _ = tsw._figs(mode, {"legend": "position(%s)" % value}, plots)
         assert _legend_sig(fv) == _legend_sig(f12), value
@@ -265,7 +266,7 @@ class TestTheLegendClock:
     @pytest.mark.parametrize("value", ["13", "1e308", "06"])
     def test_the_room_is_taken_at_12(self, value):
         sch = dr.SchemeParser.resolve_or_fallback("s2color", "test")
-        plots = [tp._sc(), tp.plot_for("scatter", yvar="price")]
+        plots = [tp_h._sc(), tp_server_layer_defects.plot_for("scatter", yvar="price")]
         ref = dr._dash_legend_room_rs(sch, {"legend": "position(12)"}, plots)
         got = dr._dash_legend_room_rs(
             sch, {"legend": "position(%s)" % value}, plots)
@@ -334,7 +335,7 @@ class TestTheMsizeBound:
     @pytest.mark.parametrize("mode", ("saved", "served"))
     @pytest.mark.parametrize("raw", ("1e300", "-1e300", "1e8"))
     def test_drawn_as_msize_0_in_silence(self, mode, raw, tmp_path):
-        from test_size_units import _figure_notes, _marker
+        from size_units_helpers import _figure_notes, _marker
         plot = {"type": "scatter", "yvar": "mpg", "xvar": "weight"}
         fig0, _ = _figure_notes(mode, tmp_path,
                                 [dict(plot, options={"msize": "0"})])

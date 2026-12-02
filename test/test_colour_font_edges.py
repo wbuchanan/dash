@@ -42,9 +42,7 @@ _HELP = os.path.join(_HERE, "..", "dash.sthlp")
 _I_ROWS = sorted(k for k in ROWS if k.startswith("I_"))
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _rgb_and_k(value):
@@ -183,8 +181,8 @@ def _font_page(mode, face=None):
     subtitle, marker labels, an added text and a second y (a legend);
     build option fontface *face* when given (injected: no graph set)."""
     import copy
-    import test_by_axes_keys as tk
-    import test_by_grid as tg
+    import by_axes_keys_helpers as tk
+    import by_grid_helpers as tg
     data = copy.deepcopy(tg._data())
     for row in data["values"]:
         row["lab"] = "car"

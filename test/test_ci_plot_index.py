@@ -448,7 +448,7 @@ class TestTheHelp:
     def test_the_nofit_sentence(self):
         """WP-34 PIC-3: the legend's numbering sentence says a nofit ci fit
         is one plot (dash.sthlp, the legend section)."""
-        from test_help_claims_1 import _between, _help
+        from help_claims_1_helpers import _between, _help
         text = " ".join(_between(_help(), "Keys are numbered as",
                                  "{cmd:label(}").split())
         assert ("a confidence-interval fit such as {cmd:lfitci} is two, its "

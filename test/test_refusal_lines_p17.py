@@ -22,15 +22,10 @@ _HELP = os.path.join(_ROOT, "dash.sthlp")
 _FIXTURE = os.path.join(_HERE, "fixtures", "refusal_line_truth.json")
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
-def _between(text, start, end):
-    i = text.index(start)
-    j = text.index(end, i + len(start))
-    return text[i:j]
+from common_helpers import _between  # noqa: E402,F401
 
 
 def _prose(text):

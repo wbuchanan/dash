@@ -39,7 +39,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import responsive_probe  # noqa: E402
 from conftest import auto_df, load_app, make_data_json  # noqa: E402
-from test_scale_frame import _INSETS_JS, _ScaleProbe, _spec  # noqa: E402
+from scale_frame_helpers import _INSETS_JS, _ScaleProbe, _spec  # noqa: E402
 
 if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME)",

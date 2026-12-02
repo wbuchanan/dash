@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr
-import test_tabs_layout_edges as T
+import tabs_layout_edges_helpers as T
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "legend_remainder_truth.json")
 _TRUTH = json.load(open(_FIXTURE))

@@ -27,7 +27,6 @@ import json
 import os
 import re
 import sys
-import time
 import warnings
 
 import numpy as np
@@ -43,12 +42,12 @@ sys.path.insert(0, _ROOT)
 
 import dash_render as dr  # noqa: E402
 import page_calls  # noqa: E402
-import test_bar_range_geometry as bg  # noqa: E402
-import test_horizontal_moves as hm  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_saved_filter_layers as sf  # noqa: E402
+import bar_range_geometry_helpers as bg  # noqa: E402
+import horizontal_moves_helpers as hm  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+import saved_filter_layers_helpers as sf  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 

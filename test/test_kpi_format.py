@@ -29,7 +29,8 @@ sys.path.insert(0, os.path.dirname(_HERE))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_help_claims_4 as hc4  # noqa: E402
+from adversarial_matrix_helpers import _write_inputs  # noqa: E402
+import help_claims_4_helpers as hc4_h  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "format_truth.json")
 _KPI_TRUTH = os.path.join(_HERE, "fixtures", "kpi_pctile_truth.json")
@@ -85,7 +86,7 @@ def _expected(row):
 def _frame():
     with open(_KPI_TRUTH, encoding="utf-8") as fh:
         truth = json.load(fh)
-    df = hc4._auto(truth)
+    df = hc4_h._auto(truth)
     n = len(df)
     df["when"] = np.arange(14611, 14611 + n, dtype=float)
     stamp = pd.Timestamp("1960-01-01") + pd.to_timedelta(df["when"], unit="D")
@@ -139,7 +140,7 @@ def df():
 
 @pytest.fixture(scope="module")
 def saved(tmp_path_factory, df):
-    return [hc4._saved(tmp_path_factory.mktemp("kf_saved"),
+    return [hc4_h._saved(tmp_path_factory.mktemp("kf_saved"),
                        _spec(_row_kpis(p)), df) for p in _PAGES]
 
 
@@ -147,13 +148,13 @@ def saved(tmp_path_factory, df):
 def saved_cards(saved):
     out = {}
     for r in saved:
-        out.update(hc4._cards(d.text for d in r.kpi_divs.values()))
+        out.update(hc4_h._cards(d.text for d in r.kpi_divs.values()))
     return out
 
 
 @pytest.fixture(scope="module")
 def served(tmp_path_factory, df):
-    return [hc4._served_app(tmp_path_factory.mktemp("kf_served"),
+    return [hc4_h._served_app(tmp_path_factory.mktemp("kf_served"),
                             _spec(_row_kpis(p)), df) for p in _PAGES]
 
 
@@ -161,7 +162,7 @@ def served(tmp_path_factory, df):
 def served_cards(served):
     out = {}
     for ns in served:
-        out.update(hc4._served_cards(hc4._served_session(ns)))
+        out.update(hc4_h._served_cards(hc4_h._served_session(ns)))
     return out
 
 
@@ -169,7 +170,7 @@ def served_cards(served):
 def saved_moved(saved, df):
     out = {}
     for r in saved:
-        out.update(hc4._saved_filter_move(r, 0, float(df["mpg"].min())))
+        out.update(hc4_h._saved_filter_move(r, 0, float(df["mpg"].min())))
     return out
 
 
@@ -177,7 +178,7 @@ def saved_moved(saved, df):
 def served_moved(served, df):
     out = {}
     for ns in served:
-        out.update(hc4._served_filter_move(ns, "mpg",
+        out.update(hc4_h._served_filter_move(ns, "mpg",
                                            float(df["mpg"].min())))
     return out
 
@@ -227,8 +228,8 @@ class TestAfterAMove:
         want = {"km": dr._dash_fmt_text(kept["price"].mean(), "%10.0g"),
                 "kd": dr._dash_fmt_text(kept["when"].max(), "%td"),
                 "kn": dr._dash_fmt_text(kept["price"].mean(), "%8.0gc")}
-        r = hc4._saved(tmp_path, _spec(kpis), df)
-        got = hc4._saved_filter_move(r, 0, 25.0)
+        r = hc4_h._saved(tmp_path, _spec(kpis), df)
+        got = hc4_h._saved_filter_move(r, 0, 25.0)
         assert {k: got[k] for k in want} == want
 
 
@@ -246,8 +247,8 @@ class TestAfterABrush:
         sel = df.iloc[[0, 1, 2]]
         want = {"km": dr._dash_fmt_text(sel["price"].mean(), "%10.0g"),
                 "kd": dr._dash_fmt_text(sel["when"].max(), "%tdCCYY-NN-DD")}
-        r = hc4._saved(tmp_path, _spec(kpis), df)
-        got = hc4._saved_brush(r, "g1", [0, 1, 2])
+        r = hc4_h._saved(tmp_path, _spec(kpis), df)
+        got = hc4_h._saved_brush(r, "g1", [0, 1, 2])
         assert {k: got[k] for k in want} == want
 
 
@@ -263,10 +264,10 @@ class TestMissing:
         kpis = [_kpi("kp", "mean", "price", "", "price > 1e9", "both"),
                 _kpi("kd", "max", "when", "", "price > 1e9", "both")]
         want = {"kp": ".", "kd": "."}
-        r = hc4._saved(tmp_path, _spec(kpis), df)
-        opened = hc4._cards(d.text for d in r.kpi_divs.values())
-        moved = hc4._saved_filter_move(r, 0, float(df["mpg"].min()))
-        brushed = hc4._saved_brush(r, "g1", [0, 1, 2])
+        r = hc4_h._saved(tmp_path, _spec(kpis), df)
+        opened = hc4_h._cards(d.text for d in r.kpi_divs.values())
+        moved = hc4_h._saved_filter_move(r, 0, float(df["mpg"].min()))
+        brushed = hc4_h._saved_brush(r, "g1", [0, 1, 2])
         for where, got in (("saved first paint", opened),
                            ("saved move", moved), ("saved brush", brushed)):
             assert {k: got.get(k) for k in want} == want, where
@@ -280,14 +281,14 @@ class TestRefusedOnACard:
         test_kpi_format_served.py)."""
         kpis = [_kpi("kx", "mean", "price", "%21x")]
         want = dr._dash_fmt_text(df["price"].mean(), "%9.0g")
-        sp, dp = hc4._write_inputs(tmp_path, _spec(kpis), df)
+        sp, dp = _write_inputs(tmp_path, _spec(kpis), df)
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             r = dr.DashRenderer(sp, dp)
             render_models(r)
         notes = [str(x.message) for x in w if "%21x" in str(x.message)]
         assert len(notes) == 1 and "kx" in notes[0], notes
-        assert hc4._cards(d.text for d in r.kpi_divs.values())["kx"] == want
+        assert hc4_h._cards(d.text for d in r.kpi_divs.values())["kx"] == want
 
 
 
@@ -329,20 +330,20 @@ class TestEscaping:
 
     def test_the_js_rebuild_escapes_the_card_text(self, tmp_path, df):
         kpis = [_kpi("kd", "max", "when", _BOLD)]
-        r = hc4._saved(tmp_path, _spec(kpis), df)
+        r = hc4_h._saved(tmp_path, _spec(kpis), df)
         opened = r.kpi_divs["kd"].text
         assert "&lt;b&gt;" in opened and "<b>" not in opened
         cb = r.filter_callbacks[0]
         w = r.filter_widgets[0]
         w.value = float(df["mpg"].min())
-        texts = hc4._run_js(cb.args, cb.code)
+        texts = hc4_h._run_js(cb.args, cb.code)
         card = [t for t in texts.values() if 'id="kpi_val_kd"' in (t or "")]
         assert len(card) == 1
         assert "&lt;b&gt;" in card[0] and "<b>" not in card[0]
 
     def test_the_format_never_reaches_code_or_style(self, tmp_path, df):
         kpis = [_kpi("kd", "max", "when", _BOLD)]
-        r = hc4._saved(tmp_path, _spec(kpis), df)
+        r = hc4_h._saved(tmp_path, _spec(kpis), df)
         cb = r.filter_callbacks[0]
         assert _BOLD not in cb.code
         cfg = json.loads(cb.args["kpi_config_json"])
@@ -363,7 +364,7 @@ class TestConfig:
     def test_the_config_carries_fmt_and_storage_and_not_the_legacy_fields(
             self, tmp_path, df):
         kpis = [_kpi("kd", "max", "when", ""), _kpi("kp", "mean", "price", "")]
-        r = hc4._saved(tmp_path, _spec(kpis), df)
+        r = hc4_h._saved(tmp_path, _spec(kpis), df)
         cfg = json.loads(r.filter_callbacks[0].args["kpi_config_json"])
         for c in cfg:
             for key in ("fmt", "storage", "datekind", "use"):

@@ -40,10 +40,9 @@ sys.path.insert(0, _ROOT)
 
 import dash_render as dr  # noqa: E402
 from conftest import render_models  # noqa: E402
-import test_bar_range_geometry as bg  # noqa: E402
-import test_horizontal_moves as hm  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_saved_filter_layers as sf  # noqa: E402
+import bar_range_geometry_helpers as bg  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+import saved_filter_layers_helpers as sf  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "contour_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:
@@ -67,16 +66,9 @@ def _figs(mode, tmp_path, plots, go=None, df=None):
     return bg._figs(mode, tmp_path, spec, _AUTO if df is None else df)
 
 
-def _contours(fig):
-    return [r for r in fig.renderers if type(r).__name__ == "ContourRenderer"]
+from contour_layers_helpers import (  # noqa: E402,F401
+    _CUT_PROBES, _bars, _contours)
 
-
-def _bars(fig):
-    # Flipped (WP-42 CV-3): dash's colour key was a Legend or ColorBar;
-    # twoway draws swatches beside a z axis (CV-3): the figure's key cell,
-    # read as its title, ticks, level edges and side (colour_bins.KeyView).
-    import colour_bins
-    return colour_bins.key_views(fig)
 
 
 def _hex(c):
@@ -92,21 +84,6 @@ def _close_rgb(a, b, tol=1):
                for i in (1, 3, 5))
 
 
-#: The fixture's draw probes: (options, graph options) dash is given.
-_CUT_PROBES = {
-    "default": ({}, {}),
-    "ccuts": ({"ccuts": "15 20 25 30"}, {}),
-    "ccuts_unsorted": ({"ccuts": "30 15 25 20"}, {}),
-    "levels5": ({"levels": "5"}, {}),
-    "levels5_minmax": ({"levels": "5", "minmax": "minmax"}, {}),
-    "levels1": ({"levels": "1"}, {}),
-    "levels2": ({"levels": "2"}, {}),
-    "minmax_alone": ({"minmax": "minmax"}, {}),
-    "zlabel5": ({}, {"zlabel": "#5"}),
-    "zlabel_list": ({}, {"zlabel": "15(5)35"}),
-    "zlabel_plain": ({}, {"zlabel": "15 20 25 30 35"}),
-    "zlabel_minmax": ({}, {"zlabel": "minmax"}),
-}
 
 _COLOUR_PROBES = {
     "default": {},

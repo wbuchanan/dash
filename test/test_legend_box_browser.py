@@ -33,8 +33,8 @@ with open(os.path.join(_HERE, "fixtures", "legend_keyrow_truth.json"),
     _ROWS = json.load(_fh)
 
 import responsive_probe  # noqa: E402
-import test_by_axes_keys as bk  # noqa: E402
-import test_by_axes_keys_browser as kb  # noqa: E402
+import by_axes_keys_helpers as bk  # noqa: E402
+import by_axes_keys_browser_helpers as kb  # noqa: E402
 
 if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME); "
@@ -505,7 +505,7 @@ class TestBmarginInChrome:
         """legend(bmargin()): the plot region gives way and the box moves
         as twoway's do, each side reserved (legend_box_truth.json
         bm_t20 .. pos0_bm), within 2.5 px at 1400 px."""
-        import test_legend_box as lb
+        import legend_box_helpers as lb
         opts = []
         for _r, base, opt in lb._BM_ROWS:
             opts += [_BM_BASE[base], opt]

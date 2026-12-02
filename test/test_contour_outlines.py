@@ -25,10 +25,7 @@ import json
 import os
 import re
 import sys
-import warnings
 
-import numpy as np
-import pandas as pd
 import pytest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,10 +33,9 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_contour_gen as cg  # noqa: E402
-import test_horizontal_moves as hm  # noqa: E402
-import test_join_order as jo  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import contour_gen_helpers as cg  # noqa: E402
+import horizontal_moves_helpers as hm  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from js_runner import requires_node  # noqa: E402
 import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 
@@ -59,13 +55,8 @@ def _program(name):
     return m.group(0)
 
 
-def _scatter_df(n=60):
-    """Scattered points: dash fits the surface itself."""
-    rng = np.random.default_rng(20261029)
-    df = pd.DataFrame({"x": rng.uniform(0, 10, n), "y": rng.uniform(0, 10, n)})
-    df["z"] = np.sin(df["x"] / 2) + np.cos(df["y"] / 3)
-    df["half"] = (df["y"] >= 5).astype(float)
-    return df
+from contour_outlines_helpers import (  # noqa: E402,F401
+    _draw, _scatter_df)
 
 
 def _layer(kind, opts=None):
@@ -78,18 +69,7 @@ def _layer(kind, opts=None):
     return cg._plot("contour", o), _scatter_df()
 
 
-def _bars(fig):
-    # Flipped (WP-42 CV-3): dash's colour key was a ContourColorBar;
-    # twoway draws swatches beside a z axis (CV-3): the figure's key cell
-    # (colour_bins.KeyView).
-    import colour_bins
-    return colour_bins.key_views(fig)
-
-
-def _draw(mode, plot, df):
-    figs, msgs = cg._figs_msgs(mode, tp._spec([plot]), df)
-    [fig] = figs
-    return fig, msgs
+from common_helpers import _bars  # noqa: E402,F401
 
 
 def _fill(fig):

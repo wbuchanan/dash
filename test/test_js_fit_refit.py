@@ -34,10 +34,9 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
 from js_runner import requires_node, run_js  # noqa: E402
-from test_mode_parity import (_DF, _fire, _served, _spec,  # noqa: E402
-                              _widgets_of)
-from test_saved_filter_layers import _MOVES, _move, _render  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import _DF, _fire, _served, _spec, _widgets_of
+from saved_filter_layers_helpers import _MOVES, _move, _render  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _E = float(dr._STATA_EPOCH_UNIX_MS)
 #: The D-10.a keys every fit config carries.
@@ -58,23 +57,9 @@ _FRAME["y"] = (40.0 - 0.006 * _FRAME["x"] + 6e-7 * _FRAME["x"] ** 2
                + np.round(_RNG.normal(0.0, 2.0, 30), 2))
 
 
-def _gm(date_vars=None):
-    gm = dr.GlyphMapper()
-    gm.date_vars = dict(date_vars or {})
-    return gm
+from js_fit_refit_helpers import (  # noqa: E402,F401
+    _designs, _fit_js, _gm, _js_batch, _map, _rows)
 
-
-def _map(ptype, df, opts=None, xvar="x", yvar="y", date_vars=None):
-    """The mapper's renderer for *ptype* on *df*, warnings silenced."""
-    gm = _gm(date_vars)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        return getattr(gm, "map_" + ptype)(
-            figure(), ColumnDataSource(df), yvar, xvar, dict(opts or {}))
-
-
-def _fit_js():
-    return js_runner.fit_helpers_js()
 
 
 def _js(expr):
@@ -336,22 +321,6 @@ class TestCiOutline:
         assert dr._dash_js("dash_ci_outline", *cols) == [[], []]
 
 
-def _designs():
-    mpg = [22.0, 17.0, 22.0, 20.0, 15.0, 18.0, 26.0, 20.0]
-    w = [3.0, 3.0, 4.0, 2.0, 5.0, 3.0, 4.0, 1.0]
-    one = np.arange(1.0, 9.0)
-    return [
-        ("unweighted", one, mpg, None, None),
-        ("aw", one, mpg, w, "aw"),
-        ("fw", one, mpg, w, "fw"),
-        ("pw", one, mpg, w, "pw"),
-        ("constant x", np.full(8, 2.0), mpg, None, None),
-        ("two values 1 3", np.array([1.0, 3.0] * 4), mpg, None, None),
-        ("two values -1 2", np.array([-1.0, 2.0] * 4), mpg, None, None),
-        ("1e7 offset", 1e7 + one, mpg, None, None),
-        ("5-minute tc", 1.3e12 + 300000.0 * np.arange(8.0), mpg, w, "aw"),
-    ]
-
 
 def _lfit_design(x, xg):
     mu = float(np.mean(x))
@@ -411,15 +380,6 @@ class TestTPpf:
 # ---------------------------------------------------------------------------
 # The two branches against the Python mappers
 # ---------------------------------------------------------------------------
-
-def _rows(df, opts, xvar="x", yvar="y"):
-    """x, y, w in Stata units as the mapper fits them."""
-    gm = _gm()
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        x, y, w, _wt = gm._layer_units(ColumnDataSource(df), None, opts,
-                                       "lfit", xvar, yvar)
-    return x, y, w
 
 
 def _branch_case(ptype, df, opts):
@@ -561,7 +521,7 @@ class TestTheSavedPageRefits:
         _move(r, _MOVES[0][2])
         w = [x for x in r.filter_widgets if type(x).__name__ == "Select"][0]
         w.value = getattr(w, "_dash_sentinel", "__all__")
-        from test_saved_filter_layers import _run
+        from saved_filter_layers_helpers import _run
         _run(r.filter_callbacks[0].code, r.filter_callbacks[0].args)
         back = _fit_data(r.figures["g1"].renderers)
         np.testing.assert_allclose(back[1], built[1], rtol=1e-9)
@@ -1192,13 +1152,6 @@ def _lp_sample(rec):
 def _lp_list(v):
     return None if v is None else [float(e) for e in v]
 
-
-def _js_batch(fn, calls):
-    """Run ``fn(*args)`` of the fit helpers on each argument list in
-    *calls*, in ONE node process; NaN comes back as None."""
-    return run_js(_fit_js() + "\nconst _calls = " + json.dumps(calls)
-                  + ";\nprocess.stdout.write(JSON.stringify(_calls.map("
-                  + "a => " + fn + "(...a))));")
 
 
 _ROT_CACHE = {}
@@ -1984,7 +1937,7 @@ class TestTheSavedLpolyciRefits:
 def _assert_exact_fit_marked(r, key="g1"):
     """The lpoly/lpolyci layer of *key* is dimmed, keyed "(unfiltered)"
     and the caption shown."""
-    from test_saved_stale_cue import _items_of as _its, _one_cue as _cue1
+    from saved_stale_cue_helpers import _items_of as _its, _one_cue as _cue1
     f = r.figures[key]
     rends = [x for x in f.renderers
              if getattr(x, "_dash_frozen", None) is not None]

@@ -11,8 +11,8 @@ import test_colorvar_steps as _src
 from test_colorvar_steps import (  # noqa: F401  (fixtures of the reused tests)
     schemes, tmp)
 from split_helpers import helpers_of
-from test_colorvar_steps import (  # noqa: F401
-    _cvar_state, dr, js_runner, json, tp)
+from test_colorvar_steps import _cvar_state, dr, js_runner, json
+import mode_parity_helpers as tp  # noqa: E402
 
 
 class TestTheStepmapRelevel(helpers_of(_src.TestTheStepmapRelevel)):

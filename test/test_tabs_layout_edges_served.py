@@ -9,8 +9,8 @@ import pytest  # noqa: F401
 
 import test_tabs_layout_edges as _src
 from split_helpers import helpers_of
-from test_tabs_layout_edges import (  # noqa: F401
-    _TMP, _spec, _write, dr, os, warnings)
+from tabs_layout_edges_helpers import _TMP, _spec, _write
+from test_tabs_layout_edges import dr, os, warnings
 
 
 class TestSameCell(helpers_of(_src.TestSameCell)):

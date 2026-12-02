@@ -29,7 +29,6 @@ shaft's source; the size travels with each row in ``__dash_head_px``.
 import json
 import math
 import os
-import pathlib
 import re
 import sys
 import tempfile
@@ -52,29 +51,25 @@ from js_runner import requires_node, run_js  # noqa: E402
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 _FIX = os.path.join(_HERE, "fixtures", "arrowhead_truth.json")
 with open(_FIX, encoding="utf-8") as _fh:
     TRUTH = json.load(_fh)
 
-#: The extract script's five rows, y1 x1 y2 x2.
-ROWS = [(1, 1, 2, 2), (2, 1, 3, 3), (3, 2, 4, 2), (4, 3, 5, 4), (5, 4, 6, 6)]
+from arrowheads_helpers import (  # noqa: E402,F401
+    ROWS, _rows_data)
 TYPES = ["pcarrow", "pcbarrow", "pcarrowi"]
 _ENDS = {"pcarrow": 1, "pcbarrow": 2, "pcarrowi": 1}
 
@@ -169,11 +164,6 @@ def _angle(u, v):
 
 def _sub(p, q):
     return (p[0] - q[0], p[1] - q[1])
-
-
-def _rows_data(rows=ROWS):
-    return {"y1": [float(r[0]) for r in rows], "x1": [float(r[1]) for r in rows],
-            "y2": [float(r[2]) for r in rows], "x2": [float(r[3]) for r in rows]}
 
 
 class TestTheFixture:
@@ -343,7 +333,10 @@ class TestTheScriptHoldsNoFigure:
         derived source the page's filter script lists carries it, so a
         figure there made every figure of a page reachable from every
         other (test_bare_intensity.py read other graphs' colours)."""
-        from test_server_layer_defects import make_spec, plot_for, standalone
+        from server_layer_defects_helpers import (
+            make_spec,
+            plot_for,
+            standalone)
         spec = make_spec([plot_for("pcarrow")],
                          build_options={"filter": "foreign, type(dropdown)"})
         figs, _, _ = standalone(tmp_path, spec)
@@ -540,14 +533,14 @@ class TestOnePointRows:
 
 def _head_src_after(spec, move, mode):
     if mode == "saved":
-        import test_saved_filter_layers as sfl
+        import saved_filter_layers_helpers as sfl
         r = sfl._render(spec)
         sfl._move(r, move)
         cbs = []
         for f in r.figures.values():
             cbs += _head_cbs(f)
     else:
-        import test_mode_parity as mp
+        import mode_parity_helpers as mp
         doc, _ = mp._served(spec)
         kind, want = move
         ws = [w for w in mp._widgets_of(doc) if type(w).__name__ == kind]
@@ -567,8 +560,8 @@ class TestTheHeadHoldsAcrossAMove:
     every kept row, in both modes."""
 
     def _spec(self):
-        from test_mode_parity import _spec
-        from test_server_layer_defects import plot_for
+        from mode_parity_helpers import _spec
+        from server_layer_defects_helpers import plot_for
         return _spec([plot_for("pcarrow", {"msize": "large"})],
                      {"filter": "foreign, type(dropdown)"})
 
@@ -711,7 +704,10 @@ def _chrome_ok():
                     "DASH_STRICT=1")
 class TestInChrome:
     def test_the_saved_page_draws_twoways_head(self, tmp_path):
-        from test_server_layer_defects import make_spec, plot_for, standalone
+        from server_layer_defects_helpers import (
+            make_spec,
+            plot_for,
+            standalone)
         _, page, _ = standalone(tmp_path, make_spec([plot_for("pcbarrow")]))
         got = chrome_heads(page)
         assert not got.get("err"), got

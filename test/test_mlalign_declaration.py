@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-import test_abbreviations as ab  # noqa: E402
+import abbreviations_helpers as ab  # noqa: E402
 import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 import table_reads  # noqa: E402  (ARCH-3: the lists the tables write)
 

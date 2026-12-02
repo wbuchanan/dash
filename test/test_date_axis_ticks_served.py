@@ -18,7 +18,7 @@ class TestTheServedCopy:
     def test_names_and_constant(self, tmp_path):
         spec = _spec([_L("line", "close", "date")], formats=_FMT,
                      filters=[_filter("range", "v")])
-        from test_date_range import _write
+        from date_range_helpers import _write
         sp, dp = _write(tmp_path, spec, _DF)
         ap = os.path.join(str(tmp_path), "app.py")
         dr.ServerAppBuilder(sp, dp).build(ap)

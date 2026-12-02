@@ -32,9 +32,7 @@ EXTRAS = ("ar", "ba", "sp", "lfi", "qfi", "low", "lpo", "fp", "kde", "dr",
           "tsl", "tsrl", "msp")
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _table():

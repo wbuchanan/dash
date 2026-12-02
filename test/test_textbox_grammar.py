@@ -42,9 +42,8 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import make_data_json, make_spec  # noqa: E402
-from test_textbox_multiline import (  # noqa: E402
-    _both_modes, _drawn, _cq, _PLOT, _DF)
-from test_dual_axis import _lone_figure, _axes  # noqa: E402
+from textbox_multiline_helpers import _both_modes, _drawn, _cq, _PLOT, _DF
+from dual_axis_helpers import _lone_figure, _axes  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "text_truth.json")
 

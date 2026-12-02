@@ -9,9 +9,20 @@ import pytest  # noqa: F401
 
 import test_series_labels as _src
 from split_helpers import helpers_of
-from test_series_labels import (  # noqa: F401
-    Axis, Plot, _filter, _fire, _served_doc, _spec, _summary,
-    _write_data, dr, json, load_app, plot_for, warnings)
+from series_labels_helpers import _summary
+from test_series_labels import (
+    Axis,
+    Plot,
+    _filter,
+    _fire,
+    _served_doc,
+    _spec,
+    _write_data,
+    dr,
+    json,
+    load_app,
+    plot_for,
+    warnings)
 
 
 #: The groups its twin's tests run in (conftest reads this name).

@@ -30,7 +30,6 @@ This file holds the renderer's half of that contract:
 """
 import json
 import os
-import re
 import sys
 import time
 import warnings
@@ -38,7 +37,7 @@ import warnings
 import numpy as np
 import pandas as pd
 import pytest
-from bokeh.models import HoverTool, Select
+from bokeh.models import HoverTool
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
@@ -46,9 +45,10 @@ sys.path.insert(0, _HERE)
 
 from conftest import exec_app  # noqa: E402
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 import test_served_filter_move as sfm  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import served_filter_move_helpers as sfm_h  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 
 # ===========================================================================
@@ -241,7 +241,7 @@ class TestAServedFilterMoveKeepsALayersColumn:
 
     @pytest.fixture(autouse=True)
     def _on_auto(self, monkeypatch):
-        auto = _with_quals(sfm._auto(), __dashq1=range(40, 61))
+        auto = _with_quals(sfm_h._auto(), __dashq1=range(40, 61))
         monkeypatch.setattr(tp, "_DF", auto)
 
     _SPEC = tp._spec(graphs=[_graph([_plot("scatter", "__dashq1"),

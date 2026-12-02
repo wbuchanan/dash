@@ -24,8 +24,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_by_axes_keys as tk  # noqa: E402
-import test_by_remainder as tr  # noqa: E402
+import by_axes_keys_helpers as tk  # noqa: E402
+import by_remainder_helpers as tr  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "by_layout_truth.json")
 _MODES = ("saved", "served")
@@ -218,7 +218,7 @@ addEventListener('load', () => setTimeout(() => {
 
 def _measure(mode, go, plots=None, widths=(1400,), scheme="stcolor"):
     """``{width: [figure records]}`` of one by() graph in Chrome."""
-    import test_by_axes_keys_browser as kb
+    import by_axes_keys_browser_helpers as kb
     spec = tk._spec([tk._graph("g1", plots or tk._ONE, go, title=False)],
                     scheme=scheme)
     got = kb._measure(mode, spec, _LAYOUT_JS, widths)
@@ -586,7 +586,7 @@ def test_beside_strips_as_twoway(mode):
     each other, each bar against its frame and that wide within 1 px, and
     each label's ink centred on its bar within 2 px (a label cut at a
     canvas edge is not)."""
-    import test_by_axes_keys_browser as kb
+    import by_axes_keys_browser_helpers as kb
     p = _probe("Y11")
     regions = [r for r in p["rects"][3:] if r["fill"] == "#ffffff"
                and r["stroke"] is None]
@@ -730,7 +730,7 @@ def _skip_before_bokeh_39():
 
 def _strips_measured(mode, go, widths=(1400,)):
     """``{width: state}`` of ``_STRIPS_JS`` for one stcolor by() graph."""
-    import test_by_axes_keys_browser as kb
+    import by_axes_keys_browser_helpers as kb
     spec = tk._spec([tk._graph("g1", tk._ONE, go, title=False)],
                     scheme="stcolor")
     return {w: r["st"] for w, r in kb._measure(mode, spec, _STRIPS_JS,
@@ -967,7 +967,7 @@ def test_left_strips_in_the_png():
     strip has a clear canvas reaching over the y title's opaque one
     (before: the first label's half over the y title's cell was missing
     from the picture, 482 dark pixels where the page has 777)."""
-    import test_by_axes_keys_browser as kb
+    import by_axes_keys_browser_helpers as kb
     _skip_before_bokeh_39()
     spec = tk._spec([tk._graph("g1", tk._ONE, {
         "by": "foreign", "subtitle": ", position(9)"}, title=False)],
@@ -1365,7 +1365,7 @@ def test_y_title_and_its_gap_as_twoway(mode, pid):
     62.4 against twoway's 28.5 .. 56.3, its labels from 96.4 against
     101.6)."""
     import json as _json
-    import test_by_axes_keys_browser as kb
+    import by_axes_keys_browser_helpers as kb
     p = _probe(pid)
     (title,) = [t for t in p["texts"] if t.get("rot")]
     labs = [t for t in p["texts"] if t.get("anchor") == "end"]

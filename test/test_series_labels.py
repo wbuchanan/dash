@@ -38,13 +38,12 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 
 import dash_render as dr  # noqa: E402
-from by_panel_probe import grid_cells, side_title  # noqa: E402
+from by_panel_probe import grid_cells  # noqa: E402
 from conftest import group_by_params, load_app  # noqa: E402
-from test_served_linked_views import _fire  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from served_linked_views_helpers import _fire  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
-from test_unlabelled_variables import (_filter, _spec, _text,  # noqa: E402
-                                       _write_data)
+from unlabelled_variables_helpers import _filter, _spec, _text, _write_data
 
 _FIX_PATH = os.path.join(HERE, "fixtures", "series_label_truth.json")
 with open(_FIX_PATH, encoding="utf-8") as _fh:
@@ -60,7 +59,8 @@ _AUTO_LABELS = _FIX["data"]["auto"]["variableLabels"]
 #: P1.15c) matches: dash shows no legend for its one key either.
 _NOT_YET_KEYS = {}
 
-_SIDES = (("left", "y1"), ("right", "y2"), ("below", "x1"), ("above", "x2"))
+from series_labels_helpers import (  # noqa: E402,F401
+    _SIDES, _summary)
 
 
 # ---------------------------------------------------------------------------
@@ -120,33 +120,6 @@ def _note_of(fig):
         if type(m).__name__ == "Title" and t in _FIX["probes"]:
             return t
     return None
-
-
-def _summary(figs):
-    """``{"keys": [...], "y1": ..., "y2": ..., "x1": ..., "x2": ...}`` over
-    *figs*: the sorted keys of the visible series legend (one list, ``[]``
-    when none is shown; distinct lists joined when panels differ) and the
-    distinct non-empty axis titles on each side, joined by ``;``.  A by()
-    grid's title cells (WP-30 P1.15c) title its first y and x axes."""
-    keys, sides = set(), dict((k, set()) for _a, k in _SIDES)
-    for f in figs:
-        st = side_title(f)
-        if st is not None and st[1]:
-            sides[st[0] + "1"].add(st[1])
-        for lg in f.select({"type": Legend}):
-            if (getattr(lg, "name", "") == dr._COLORVAR_LEGEND_NAME
-                    or lg.visible is False or not lg.items):
-                continue
-            keys.add(tuple(sorted(str(_text(i.label)) for i in lg.items)))
-        for attr, k in _SIDES:
-            for a in getattr(f, attr):
-                lab = getattr(a, "axis_label", None)
-                if lab not in (None, ""):
-                    sides[k].add(str(lab))
-    out = {"keys": list(sorted(keys)[0]) if len(keys) == 1
-           else [";".join(k) for k in sorted(keys)]}
-    out.update((k, ";".join(sorted(v))) for k, v in sides.items())
-    return out
 
 
 #: The two probe classes read one build per (mode, group): on one worker

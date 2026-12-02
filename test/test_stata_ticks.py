@@ -34,10 +34,11 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import page_calls  # noqa: E402
 import js_runner  # noqa: E402
-import test_default_axes as tda  # noqa: E402
-from test_by_scales import _major_ticks  # noqa: E402
-from test_date_range import _filter, _saved, _served, _spec  # noqa: E402
-from test_date_axis_residuals import _L  # noqa: E402
+import by_scales_helpers as tb  # noqa: E402
+import default_axes_helpers as tda_h  # noqa: E402
+from by_scales_helpers import _major_ticks  # noqa: E402
+from date_range_helpers import _filter, _saved, _served, _spec  # noqa: E402
+from date_axis_residuals_helpers import _L  # noqa: E402
 
 MODES = ("saved", "served")
 with open(os.path.join(_HERE, "fixtures", "stata_ticks_truth.json"),
@@ -106,9 +107,9 @@ def _build(tmp_path, mode, plots, go, table=None, filt=None):
         spec["build_options"]["stata_ticks"] = table
     if mode == "saved":
         r, _w = _saved(tmp_path, spec, _DF)
-        return r, tda.tb._panels(list(r.figures.values()))
+        return r, tb._panels(list(r.figures.values()))
     doc, _w = _served(tmp_path, spec, _DF)
-    return doc, tda.tb._panels(tda.tb._figs_of(doc.roots))
+    return doc, tb._panels(tb._figs_of(doc.roots))
 
 
 def _axis(fig, which):
@@ -384,10 +385,10 @@ class TestTheRowRule:
         spec["build_options"]["stata_ticks"] = list(tab.values())
         if mode == "saved":
             r, _w = _saved(tmp_path, spec, _RR)
-            figs = tda.tb._panels(list(r.figures.values()))
+            figs = tb._panels(list(r.figures.values()))
         else:
             doc, _w = _served(tmp_path, spec, _RR)
-            figs = tda.tb._panels(tda.tb._figs_of(doc.roots))
+            figs = tb._panels(tb._figs_of(doc.roots))
         for letter in ("x", "y"):
             assert _major_ticks(_axis(figs[0], letter)) == tab[letter][4], \
                 letter
@@ -420,8 +421,8 @@ class TestHorizontal:
 
 def _move(mode, obj, value):
     if mode == "saved":
-        return tda._move_saved(obj, "RangeSlider", value)
-    return tda._move_served(obj, "RangeSlider", value)
+        return tda_h._move_saved(obj, "RangeSlider", value)
+    return tda_h._move_served(obj, "RangeSlider", value)
 
 
 class TestAfterAMove:
@@ -662,74 +663,9 @@ class TestTickMinmaxAndSharedTicks:
 # built inside Stata (_dash_stata_oracle behind _dash_stata_or_model).
 # ---------------------------------------------------------------------------
 
-#: The smallest value sfi reads as a Stata missing value.
-_STATA_MISSING = 8.98846567431158e307
+from stata_ticks_helpers import (  # noqa: E402,F401
+    _FakeStata, _STATA_MISSING, _ends, _oracle_reset)
 
-
-class _FakeStata:
-    """A stand-in ``sfi`` whose ``SFIToolkit.stata`` is callable: it records
-    each command and answers ``capture _natscale a b n`` with *answer(a, b,
-    n)* -- ``(r(min), r(max), r(delta), r(n))``, or None for rc 459 with
-    r() cleared.  *fail* raises inside ``stata`` for a command holding it."""
-
-    def __init__(self, answer=None, fail=None):
-        self.cmds = []
-        sc, gl, st = {}, {}, {"rc": 0}
-        me = self
-
-        def stata(cmd):
-            me.cmds.append(cmd)
-            if fail and fail in cmd:
-                raise RuntimeError("stata failed")
-            m = re.match(r"capture _natscale (\S+) (\S+) (\d+)\Z", cmd)
-            if m or cmd.startswith("capture _tsnatscale "):
-                for k in ("min", "max", "delta", "n"):
-                    sc.pop("r(%s)" % k, None)
-                gl.pop("r(list)", None)
-                got = (answer(float(m.group(1)), float(m.group(2)),
-                              int(m.group(3))) if m and answer else None)
-                st["rc"] = 459 if got is None else 0
-                if got is not None:
-                    sc.update(zip(("r(min)", "r(max)", "r(delta)", "r(n)"),
-                                  got))
-                return
-            m = re.match(r"scalar (__dashrc[0-9a-f]+) = _rc\Z", cmd)
-            if m:
-                sc[m.group(1)] = float(st["rc"])
-                return
-            m = re.match(r"capture scalar drop (\S+)\Z", cmd)
-            if m:
-                sc.pop(m.group(1), None)
-
-        class SFIToolkit:
-            pass
-
-        SFIToolkit.stata = staticmethod(stata)
-
-        class Scalar:
-            getValue = staticmethod(lambda n: sc.get(n))
-
-        class Macro:
-            getGlobal = staticmethod(lambda n: gl.get(n, ""))
-            getLocal = staticmethod(lambda n: "")
-            setGlobal = staticmethod(lambda n, v: gl.__setitem__(n, v))
-
-        class Missing:
-            isMissing = staticmethod(
-                lambda v: v is not None and abs(v) >= _STATA_MISSING)
-
-        self.SFIToolkit, self.Scalar, self.Macro = SFIToolkit, Scalar, Macro
-        self.Missing = Missing
-        self._sc, self._gl, self._st = sc, gl, st
-
-
-def _ends(a, b, n):
-    """An answer no model gives: the range's two ends."""
-    return (a, b, b - a, 2.0)
-
-
-def _oracle_reset(on=False):
-    dr._DASH_STATA_ORACLE.update(on=on, calls=0, cache={}, rows=[])
 
 
 @pytest.fixture
@@ -849,7 +785,7 @@ class TestTheOracle:
         monkeypatch.setattr(dr.DashRenderer, "render", spy)
         monkeypatch.setitem(sys.modules, "sfi", _FakeSfi()
                             if fake_kind == "plain" else _FakeStata(_ends))
-        _tag, sp, dp = tda._write(tda._spec(tda.tb.SC))
+        _tag, sp, dp = tda_h._write(tda_h._spec(tb.SC))
         out = str(tmp_path / "o.html")
         with _quiet():
             if fake_kind == "raises":
@@ -911,7 +847,7 @@ def _plan_stata(o):
 
 
 def _auto_lohi(var):
-    s = tda._frame("auto")[var]
+    s = tda_h._frame("auto")[var]
     return float(s.min()), float(s.max())
 
 
@@ -963,7 +899,7 @@ def _served_main(tmp_path, monkeypatch, spec, fake):
     import base64
     from bokeh.document import Document
     from conftest import load_app
-    _tag, sp, dp = tda._write(spec)
+    _tag, sp, dp = tda_h._write(spec)
     ap = str(tmp_path / ("app_%d.py" % _tag))
     monkeypatch.setitem(sys.modules, "sfi", fake)
     with _quiet():
@@ -984,13 +920,13 @@ def _saved_on(spec):
     """The saved renderer, built with the oracle on (as main() runs it)."""
     _oracle_reset(True)
     try:
-        r = tda._saved(spec)
+        r = tda_h._saved(spec)
     finally:
         _oracle_reset(False)
     return r
 
 
-_P_ = tda.P
+_P_ = tda_h.P
 _KEY_SPECS = {
     "colorvar": ([_P_("line", "mpg", "weight", colorvar="turn",
                       sort="sort")], {}, "turn"),
@@ -1011,18 +947,18 @@ class TestBuildTicksAskStata:
         colour key draw Stata's answer (here the range's ends), and the
         plan carries it."""
         if case == "by":
-            r = tda._saved(tda._spec([_P_("scatter", "price", "mpg")],
+            r = tda_h._saved(tda_h._spec([_P_("scatter", "price", "mpg")],
                                      {"by": "foreign"}))
-            figs = tda.tb._panels(list(r.figures.values()))
+            figs = tb._panels(list(r.figures.values()))
             e = _count_entry(figs[0], "y")
-            assert tda._ticks(figs[0], "y") == _ends_of(e)
+            assert tda_h._ticks(figs[0], "y") == _ends_of(e)
         elif case == "histogram":
-            r = tda._saved(tda._spec([_P_("histogram", "mpg")]))
-            figs = tda.tb._panels(list(r.figures.values()))
+            r = tda_h._saved(tda_h._spec([_P_("histogram", "mpg")]))
+            figs = tb._panels(list(r.figures.values()))
             e = _count_entry(figs[0], "x")
-            assert tda._ticks(figs[0], "x") == _ends_of(e)
+            assert tda_h._ticks(figs[0], "x") == _ends_of(e)
         else:
-            r = tda._saved(tda._spec(*_KEY_SPECS["colorvar"][:2]))
+            r = tda_h._saved(tda_h._spec(*_KEY_SPECS["colorvar"][:2]))
             figs = list(r.figures.values())
             assert _keys(figs) == [list(_auto_lohi("turn"))]
         if case != "colorvar":
@@ -1034,23 +970,23 @@ class TestBuildTicksAskStata:
     def test_move_back(self, oracle):
         """A move falls to the model; a move back to all rows restores the
         oracle's answer the plan carries (the saved page, under node)."""
-        spec = tda._spec([_P_("scatter", "price", "mpg")],
+        spec = tda_h._spec([_P_("scatter", "price", "mpg")],
                          filt="price, type(range)")
-        r = tda._saved(spec)
+        r = tda_h._saved(spec)
         _oracle_reset(False)
-        f = tda.tb._panels(list(r.figures.values()))[0]
+        f = tb._panels(list(r.figures.values()))[0]
         want = _ends_of(_count_entry(f, "y"))
-        assert tda._ticks(f, "y") == want
-        figs = tda._move_saved(r, "RangeSlider", (3291.0, 7075.5))
-        assert tda._ticks(figs[0], "y") != want
-        figs = tda._move_saved(r, "RangeSlider", _auto_lohi("price"))
-        assert tda._ticks(figs[0], "y") == want
+        assert tda_h._ticks(f, "y") == want
+        figs = tda_h._move_saved(r, "RangeSlider", (3291.0, 7075.5))
+        assert tda_h._ticks(figs[0], "y") != want
+        figs = tda_h._move_saved(r, "RangeSlider", _auto_lohi("price"))
+        assert tda_h._ticks(figs[0], "y") == want
 
 
     def test_each_graph_keeps_its_own_rows(self, oracle):
-        g1 = tda.tb._graph("g1", [_P_("scatter", "price", "mpg")])
-        g2 = tda.tb._graph("g2", [_P_("scatter", "turn", "weight")])
-        r = tda._saved(tda.tb._spec(graphs=[g1, g2]))
+        g1 = tb._graph("g1", [_P_("scatter", "price", "mpg")])
+        g2 = tb._graph("g2", [_P_("scatter", "turn", "weight")])
+        r = tda_h._saved(tb._spec(graphs=[g1, g2]))
         lo = {g: [] for g in ("g1", "g2")}
         for name, f in r.figures.items():
             for e in f._dash_count_entries:
@@ -1065,15 +1001,15 @@ class TestBuildTicksAskStata:
         """At build the saved page's colour keys draw Stata's answers
         (DECISIONS A-16, A-19)."""
         plots, go, var = _KEY_SPECS[case]
-        spec = tda._spec(plots, go)
+        spec = tda_h._spec(plots, go)
         monkeypatch.setitem(sys.modules, "sfi", _FakeStata(_ends))
         saved = _keys(list(_saved_on(spec).figures.values()))
         assert saved == [list(_auto_lohi(var))]
 
     def test_served_minor_counts_match_saved(self, tmp_path, monkeypatch):
-        spec = tda._spec([_P_("scatter", "price", "mpg")], {"ymtick": "#4"})
+        spec = tda_h._spec([_P_("scatter", "price", "mpg")], {"ymtick": "#4"})
         monkeypatch.setitem(sys.modules, "sfi", _FakeStata(_ends))
-        saved = tda.tb._panels(list(_saved_on(spec).figures.values()))
+        saved = tb._panels(list(_saved_on(spec).figures.values()))
         assert _minor_pos(saved[0], "y") == list(_auto_lohi("price"))
 
 
@@ -1106,10 +1042,10 @@ class TestTheKeyTables:
                                         "apply_colorvar" else "zlabel"]
             n = 5 if case == "apply_colorvar" else 3
         lo, hi = _auto_lohi(var)
-        spec = tda._spec(plots, go)
+        spec = tda_h._spec(plots, go)
         spec["build_options"]["stata_ticks"] = [[lo, hi, n, "", [lo, hi]]]
-        figs = list(tda._saved(spec).figures.values())
-        bare = list(tda._saved(tda._spec(plots, go)).figures.values())
+        figs = list(tda_h._saved(spec).figures.values())
+        bare = list(tda_h._saved(tda_h._spec(plots, go)).figures.values())
         if case == "minor_counts":
             assert _minor_pos(figs[0], "y") == [lo, hi]
             assert _minor_pos(bare[0], "y") == \

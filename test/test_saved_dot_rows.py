@@ -26,9 +26,9 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import page_calls  # noqa: E402
 from js_runner import requires_node, run_js  # noqa: E402
-from test_mode_parity import _spec  # noqa: E402
-from test_saved_filter_layers import _MOVES, _move, _render  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import _spec  # noqa: E402
+from saved_filter_layers_helpers import _MOVES, _move, _render  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 
 def _js_positions():

@@ -14,7 +14,7 @@ from split_helpers import helpers_of
 class TestTheMoveKeepsIt(helpers_of(_src.TestTheMoveKeepsIt)):
     def test_served_after_a_move(self):
         # _served imports the generated app outside its warning capture.
-        from test_mode_parity import _fire, _served, _widgets_of
+        from mode_parity_helpers import _fire, _served, _widgets_of
         from bokeh.models import Select
         doc, _ = _served(self._spec())
 

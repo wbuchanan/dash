@@ -27,19 +27,21 @@ kept no rows: its options were "2001-01-02 00:00:00" and the script
 compared them with the column's epoch milliseconds.
 """
 import copy
-import itertools
-import json
 import math
 import os
 import sys
-import tempfile
 import warnings
 
 import numpy as np
 import pandas as pd
 import pytest
-from bokeh.models import (BooleanFilter, ColumnDataSource, CustomJS, Div,
-                          LabelSet, Line, Select)
+from bokeh.models import (
+    BooleanFilter,
+    ColumnDataSource,
+    CustomJS,
+    LabelSet,
+    Line,
+    Select)
 
 # WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
 pytestmark = pytest.mark.batch
@@ -51,28 +53,23 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import page_calls  # noqa: E402
 from js_runner import JsSession  # noqa: E402
-from conftest import make_data_json, load_app  # noqa: E402
-from test_mode_parity import (_DF, _LABEL_NAMES, _VALUE_LABELS,  # noqa: E402
-                              _arrows_of, _assert_heads_on_shafts, _diff,
-                              _explain, _kpi, _layout_tree, _spec)
-from test_mode_parity import _served_after_move  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from conftest import load_app  # noqa: E402
+from mode_parity_helpers import (
+    _DF,
+    _arrows_of,
+    _assert_heads_on_shafts,
+    _diff,
+    _explain,
+    _kpi,
+    _layout_tree,
+    _spec)
+from mode_parity_helpers import _served_after_move  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
-_SEQ = itertools.count()
-_TMP = tempfile.mkdtemp(prefix="dash_saved_moves_")
+from saved_filter_layers_helpers import (  # noqa: E402,F401
+    _MOVES, _SEQ, _TMP, _move, _profile, _render, _run, _saved_after_move,
+    _saved_move, _saved_of_rows, _write)
 
-#: (label, filter(), widget kind, the value the widget is moved to -- a
-#: Select by its option's LABEL --, the rows it keeps as an ``if``).  Each
-#: keeps five of _DF's ten observations (2, 4, 6, 8, 10 for Foreign; 2, 4,
-#: 5, 6, 7, 8, 10 by price >= 4500 ...), so every layer has rows to lose.
-_MOVES = [
-    ("dropdown to Foreign", "foreign, type(dropdown)", ("Select", "Foreign"),
-     "foreign == 1"),
-    ("range to 4500-11385", "price, type(range)",
-     ("RangeSlider", (4500.0, 11385.0)), "price >= 4500 & price <= 11385"),
-    ("slider to 4500", "price, type(slider)", ("Slider", 4500.0),
-     "price >= 4500"),
-]
 
 #: Every plot type that draws one mark per observation.  The fitted and
 #: binned types are recomputed by the script from the rows (agg_sources) or
@@ -89,112 +86,23 @@ _ROW_TYPES = ["scatter", "line", "tsline", "connected", "area", "bar",
 # The page's own callback, run under node (test/js_runner.py, WP-28 S03)
 # ---------------------------------------------------------------------------
 
-from conftest import memo_build, render_models  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 # WP-47 MS-15: the marker labels are Text glyph renderers; a reader of the
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
-
-
-def _run(code, args, cb_obj=None):
-    """Run *code* under node with *args*; write what it left in every
-    ColumnDataSource, BooleanFilter and Div back into the Python models."""
-    return JsSession([]).run_code(code, args, cb_obj)
-
-
-def _write(spec, df):
-    tag = next(_SEQ)
-    sp = os.path.join(_TMP, f"spec_{tag}.json")
-    dp = os.path.join(_TMP, f"data_{tag}.json")
-    with open(sp, "w") as fh:
-        json.dump(spec, fh)
-    with open(dp, "w") as fh:
-        json.dump(make_data_json(df, _VALUE_LABELS, _LABEL_NAMES), fh)
-    return sp, dp
-
-
-def _render(spec, df=_DF):
-    sp, dp = _write(spec, df)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        r = dr.DashRenderer(sp, dp)
-        render_models(r)
-    return r
-
-
-def _profile(r):
-    figs = []
-    _layout_tree(r._last_layout_root, figs)
-    # The arrowheads too: they were one fixed Arrow annotation per row,
-    # outside the profile, so a move left them where they were drawn and
-    # every pcarrow case here passed (BUGS.md, 24sep2026).
-    return [{"glyphs": f["glyphs"],
-             "labels": [a for a in f["annotations"]
-                        if a["kind"] in ("LabelSet", "MarkerLabel")],
-             "arrows": _arrows_of(f["annotations"])} for f in figs]
-
-
-def _move(r, action):
-    """Move the page's widget and run the page's own callback for it."""
-    kind, want = action
-    ws = [w for w in r.filter_widgets if type(w).__name__ == kind]
-    assert len(ws) == 1, f"{len(ws)} {kind} widgets on the page"
-    w = ws[0]
-    if isinstance(w, Select):
-        raw = [v for v, lab in w.options if lab == want]
-        assert raw, f"no option labelled {want!r}: {w.options}"
-        w.value = raw[0]
-    else:
-        w.value = want
-    cb = r.filter_callbacks[r.filter_widgets.index(w)]
-    assert cb.code == dr._FILTER_JS
-    _run(cb.code, cb.args)
-
-
-@memo_build()
-def _saved_move(spec, action, df=_DF):
-    """``(before, after)``: the page's profile as drawn and after the move,
-    from one render (WP-50 50-03: TestEveryLayerFollowsAMove's two checks
-    drew the page twice); *before* is a copy, so the move cannot reach it."""
-    r = _render(spec, df)
-    before = copy.deepcopy(_profile(r))
-    _move(r, action)
-    return before, _profile(r)
-
-
-def _saved_after_move(spec, action, df=_DF):
-    return _saved_move(spec, action, df)[1]
-
-
-@memo_build()
-def _saved_of_rows(spec, if_expr, df=_DF):
-    """The saved page drawn from the rows the move keeps."""
-    q = json.loads(json.dumps(spec))
-    q["build_options"]["filter"] = ""
-    for g in q["graphs"]:
-        own = (g.get("if_expr") or "").strip()
-        g["if_expr"] = f"({own}) & ({if_expr})" if own else if_expr
-    for k in q["kpis"]:
-        own = (k.get("if_expr") or "").strip()
-        k["if_expr"] = f"({own}) & ({if_expr})" if own else if_expr
-    return _profile(_render(q, df))
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 def _assert_same(name, after, oracle):
@@ -1097,7 +1005,7 @@ class TestALinkedJitteredScatterServed:
 
     @staticmethod
     def _rows(sc):
-        from test_mode_parity import _drawn
+        from mode_parity_helpers import _drawn
         return _drawn(sc)[1]
 
     @staticmethod
@@ -1299,7 +1207,7 @@ def _after_move_root(spec, mode):
     """The page's layout root after the range move, in either mode, and
     before it (a fresh render)."""
     import colour_bins as cb  # noqa: F401
-    import test_mode_parity as tp
+    import mode_parity_helpers as tp
     if mode == "saved":
         before = _render(spec)
         r = _render(spec)

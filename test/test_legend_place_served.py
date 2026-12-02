@@ -10,8 +10,8 @@ import pytest  # noqa: F401
 import test_legend_place as _src
 from split_helpers import helpers_of
 
-from test_legend_place import (  # noqa: F401
-    MODES, TRUTH, _by_cell_sig)
+from legend_place_helpers import _by_cell_sig
+from test_legend_place import MODES, TRUTH
 
 pytestmark = pytest.mark.batch
 

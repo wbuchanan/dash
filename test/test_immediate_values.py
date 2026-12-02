@@ -36,7 +36,7 @@ import warnings
 
 import pytest
 from bokeh.document import Document
-from bokeh.models import ColumnDataSource, LabelSet, Plot
+from bokeh.models import LabelSet, Plot
 from bokeh.models.glyphs import Scatter, Segment
 from bokeh.plotting import figure
 
@@ -46,8 +46,11 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import make_spec  # noqa: E402
-from test_adversarial_matrix import (_app_source, _load_app,  # noqa: E402
-                                     _session, _write_inputs)
+from adversarial_matrix_helpers import (
+    _app_source,
+    _load_app,
+    _session,
+    _write_inputs)
 
 NAN = float("nan")
 # WP-30 P1.12a (Evidence E5, twoway measured): under s2color a label sits
@@ -63,21 +66,17 @@ from conftest import render_models  # noqa: E402
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 def _labelsets(fig):

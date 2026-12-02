@@ -38,9 +38,14 @@ from dash_render import SchemeParser  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
 from conftest import stroke_field  # noqa: E402
 from js_runner import JsSession, requires_node  # noqa: E402
-from test_mode_parity import (_DF, _LABEL_NAMES, _VALUE_LABELS,  # noqa: E402
-                              _fire, _spec, _widgets_of)
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import (
+    _DF,
+    _LABEL_NAMES,
+    _VALUE_LABELS,
+    _fire,
+    _spec,
+    _widgets_of)
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "area_outline_truth.json"),
           encoding="utf-8") as _fh:
@@ -425,7 +430,7 @@ class TestTheOutline:
         fill alone is the recount target, and the ring follows the
         recounted fill (the saved page through the fill source's script,
         the served app through its redraw)."""
-        from test_saved_filter_layers import _MOVES as _SMOVES
+        from saved_filter_layers_helpers import _MOVES as _SMOVES
         mv = _SMOVES[1]
         spec = _spec([plot_for("kdensity", {"recast": "area",
                                             "range": "10 45"})],
@@ -442,7 +447,7 @@ class TestTheOutline:
         assert getattr(sw, "_dash_agg_config", None) is None
         before = list(fill.data_source.data["y"])
         if mode == "saved":
-            from test_saved_filter_layers import _move, _run
+            from saved_filter_layers_helpers import _move, _run
             _move(owner, mv[2])
             (cb,) = [c for c in fill.data_source.js_property_callbacks[
                 "change:data"] if getattr(c, "name", "") == "dash_area_ring"]

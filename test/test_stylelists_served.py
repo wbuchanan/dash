@@ -50,7 +50,7 @@ class TestBothModesDrawTwowaysSeries:
 
 class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
     def test_served_range_move_keeps_each_series_style(self):
-        import test_served_filter_move as sfm
+        import served_filter_move_helpers as sfm
         spec = mp._spec(_plots("T01"), build_options={
             "scheme": "s2color", "filter": "weight, type(range)"})
         doc, _w = mp._served(spec)

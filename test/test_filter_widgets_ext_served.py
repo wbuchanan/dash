@@ -9,10 +9,23 @@ import pytest  # noqa: F401
 
 import test_filter_widgets_ext as _src
 from split_helpers import helpers_of
-from test_filter_widgets_ext import (  # noqa: F401
-    ButtonClick, ColumnDataSource, _F, _FOUR, _MASK_CASES, _py_mask,
-    _resets, _saved, _saved_models, _saved_specs, _served,
-    _served_filters, _spec, dr, pd)
+from filter_widgets_ext_helpers import (
+    _F,
+    _saved,
+    _served,
+    _served_filters,
+    _spec)
+from test_filter_widgets_ext import (
+    ButtonClick,
+    ColumnDataSource,
+    _FOUR,
+    _MASK_CASES,
+    _py_mask,
+    _resets,
+    _saved_models,
+    _saved_specs,
+    dr,
+    pd)
 
 
 class TestMulti(helpers_of(_src.TestMulti)):

@@ -32,8 +32,8 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
 from conftest import is_key_proxy  # noqa: E402
-from test_server_layer_defects import _figures_of, make_spec  # noqa: E402
-from test_colorvar_steps import _colour_of, _hex, _rgb  # noqa: E402
+from server_layer_defects_helpers import _figures_of, make_spec  # noqa: E402
+from colorvar_steps_helpers import _colour_of, _hex, _rgb  # noqa: E402
 
 _FIX = os.path.join(_HERE, "fixtures", "colorvar_parts_truth.json")
 with open(_FIX, encoding="utf-8") as _fh:
@@ -472,7 +472,7 @@ class TestTheProxySwatch:
                      if it.visible and any(_rows(r) for r in it.renderers)]
             assert "Mileage (mpg)" not in keyed and "Price" in keyed
             return
-        import test_mode_parity as tp
+        import mode_parity_helpers as tp
         spec = make_spec(plots, build_options={"filter": "foreign"})
         sp, dp = tmp / "cvp_emptied_s.json", tmp / "cvp_emptied_d.json"
         sp.write_text(json.dumps(spec))

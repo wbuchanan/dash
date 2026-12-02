@@ -11,11 +11,28 @@ import test_graph_text as _src
 from test_graph_text import (  # noqa: F401  (fixtures of the reused tests)
     sink_builds)
 from split_helpers import helpers_of
-from test_graph_text import (  # noqa: F401
-    MODES, Select, _CTRL_PAYLOAD, _CTRL_RE, _DF, _SMCL_KEYS, _ctrl_spec,
-    _ctrl_want, _data, _df, _fire, _gt_notes, _json_strings, _labelsets,
-    _models, _page_json, _saved, _sc, _served, _spec, _widgets_of, ast,
-    base64, dr, json, re)
+from graph_text_helpers import MODES, _data, _df, _models, _saved, _served
+from test_graph_text import (
+    Select,
+    _CTRL_PAYLOAD,
+    _CTRL_RE,
+    _DF,
+    _SMCL_KEYS,
+    _ctrl_spec,
+    _ctrl_want,
+    _fire,
+    _gt_notes,
+    _json_strings,
+    _labelsets,
+    _page_json,
+    _sc,
+    _spec,
+    _widgets_of,
+    ast,
+    base64,
+    dr,
+    json,
+    re)
 
 pytestmark = pytest.mark.batch
 

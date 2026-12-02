@@ -15,7 +15,6 @@ since WP-31 D4; the regex and both modes are pinned here as guards).
 import json
 import os
 import sys
-import warnings
 
 import pytest
 from bokeh.models import Legend, Title
@@ -25,7 +24,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr
-import test_tabs_layout_edges as T
+import tabs_layout_edges_helpers as T
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "tabs_legend_edges_truth.json")
 _TRUTH = json.load(open(_FIXTURE))

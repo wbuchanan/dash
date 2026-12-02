@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_default_axes as tda  # noqa: E402
+import default_axes_helpers as tda  # noqa: E402
 
 P = tda.P
 _MODES = ("saved", "served")

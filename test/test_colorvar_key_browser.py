@@ -23,10 +23,10 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import responsive_probe  # noqa: E402
-import test_colorvar_key as tck  # noqa: E402
-import test_colorvar_truth as tct  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_mode_parity import plot_for  # noqa: E402
+import colorvar_key_helpers as tck  # noqa: E402
+import colorvar_truth_helpers as tct  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME); "
@@ -308,7 +308,7 @@ import json  # noqa: E402
 import time  # noqa: E402
 
 import range_probe  # noqa: E402
-import test_contour_gen as _cg  # noqa: E402
+import contour_gen_helpers as _cg  # noqa: E402
 
 _WINDOW_TRUTH = os.path.join(_HERE, "fixtures", "colorvar_window_truth.json")
 

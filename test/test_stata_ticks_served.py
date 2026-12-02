@@ -9,9 +9,21 @@ import pytest  # noqa: F401
 
 import test_stata_ticks as _src
 from split_helpers import helpers_of
-from test_stata_ticks import (  # noqa: F401
-    _FakeStata, _KEY_SPECS, _P_, _auto_lohi, _count_entry, _ends,
-    _ends_of, _keys, _minor_pos, _saved_on, _served_main, dr, sys, tda)
+from stata_ticks_helpers import _FakeStata, _ends
+from test_stata_ticks import (
+    _KEY_SPECS,
+    _P_,
+    _auto_lohi,
+    _count_entry,
+    _ends_of,
+    _keys,
+    _minor_pos,
+    _saved_on,
+    _served_main,
+    dr,
+    sys)
+import by_scales_helpers as tb  # noqa: E402
+import default_axes_helpers as tda  # noqa: E402
 
 
 class TestBuildTicksAskStata(helpers_of(_src.TestBuildTicksAskStata)):
@@ -31,9 +43,9 @@ class TestBuildTicksAskStata(helpers_of(_src.TestBuildTicksAskStata)):
         assert '_DASH_STATA_ORACLE = {"on": False, "calls": 0, ' \
             '"cache": {}, "rows": []}' in src
         assert "'on': True" not in src
-        served = tda.tb._panels(tda.tb._figs_of(doc.roots))
+        served = tb._panels(tb._figs_of(doc.roots))
         monkeypatch.setitem(sys.modules, "sfi", _FakeStata(_ends))
-        saved = tda.tb._panels(list(_saved_on(spec).figures.values()))
+        saved = tb._panels(list(_saved_on(spec).figures.values()))
         assert [tda._ticks(f, "y") for f in served] == \
             [tda._ticks(f, "y") for f in saved]
         assert tda._ticks(served[0], "y") == _ends_of(
@@ -51,16 +63,16 @@ class TestBuildTicksAskStata(helpers_of(_src.TestBuildTicksAskStata)):
         monkeypatch.setitem(sys.modules, "sfi", _FakeStata(_ends))
         saved = _keys(list(_saved_on(spec).figures.values()))
         assert saved == [list(_auto_lohi(var))]
-        assert _keys(tda.tb._figs_of(doc.roots)) == saved
+        assert _keys(tb._figs_of(doc.roots)) == saved
 
     def test_served_minor_counts_match_saved(self, tmp_path, monkeypatch):
         spec = tda._spec([_P_("scatter", "price", "mpg")], {"ymtick": "#4"})
         doc, _s, _src = _served_main(tmp_path, monkeypatch, spec,
                                      _FakeStata(_ends))
         monkeypatch.setitem(sys.modules, "sfi", _FakeStata(_ends))
-        saved = tda.tb._panels(list(_saved_on(spec).figures.values()))
+        saved = tb._panels(list(_saved_on(spec).figures.values()))
         assert _minor_pos(saved[0], "y") == list(_auto_lohi("price"))
-        served = tda.tb._panels(tda.tb._figs_of(doc.roots))
+        served = tb._panels(tb._figs_of(doc.roots))
         assert _minor_pos(served[0], "y") == _minor_pos(saved[0], "y")
 
     @pytest.mark.parametrize("case", ["colorvar", "contour"])

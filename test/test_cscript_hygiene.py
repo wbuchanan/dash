@@ -150,9 +150,7 @@ def cscript(request):
         return request.param, fh.read()
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 # The guards below keyed on literal text -- "capture python: pass",
@@ -1443,7 +1441,7 @@ class TestTheWpTruthScripts:
     @pytest.mark.parametrize("path", _WP_TRUTHS, ids=os.path.basename)
     def test_each_block_names_a_row_of_its_own_section(self, path):
         sys.path.insert(0, _HERE)
-        import test_tracking_documents as T
+        import tracking_documents_helpers as T
         wp = _wp_of(path)
         blocks, _bad = _wp_blocks(_read(path), wp)
         bad = []

@@ -9,16 +9,59 @@ import pytest  # noqa: F401
 
 import test_help_claims_4 as _src
 from split_helpers import helpers_of
-from test_help_claims_4 import (  # noqa: F401
-    Div, TEST_TOKEN, _AGG_CASES, _AGG_FILTERS, _AGG_MOVE, _BIG_FILTERS,
-    _BIG_MOVES, _DATE_STATS, _HERE, _MOVES, _SEQ,
-    _agg_renderers, _agg_spec, _agrees, _as_page_date, _auto, _big_df,
-    _big_spec, _big_want, _cards, _date_df, _date_spec, _free_port,
-    _kname, _kpi_spec, _load_app, _modes_spec, _pair_spec, _saved,
-    _saved_filter_move, _served_app, _served_brush, _served_cards,
-    _served_filter_move, _served_session, _served_widget, _stata_value,
-    _write_inputs, dr, drawn_renderers, exec_app, json, np, os, r_fig,
-    re, subprocess, sys, time, truth, warnings)
+from help_claims_4_helpers import (
+    _HERE,
+    _SEQ,
+    _agrees,
+    _auto,
+    _cards,
+    _kname,
+    _kpi_spec,
+    _pair_spec,
+    _saved,
+    _saved_filter_move,
+    _served_app,
+    _served_brush,
+    _served_cards,
+    _served_filter_move,
+    _served_session,
+    _served_widget,
+    truth)
+from test_help_claims_4 import (
+    Div,
+    TEST_TOKEN,
+    _AGG_CASES,
+    _AGG_FILTERS,
+    _AGG_MOVE,
+    _BIG_FILTERS,
+    _BIG_MOVES,
+    _DATE_STATS,
+    _MOVES,
+    _agg_renderers,
+    _agg_spec,
+    _as_page_date,
+    _big_df,
+    _big_spec,
+    _big_want,
+    _date_df,
+    _date_spec,
+    _free_port,
+    _load_app,
+    _modes_spec,
+    _stata_value,
+    _write_inputs,
+    dr,
+    drawn_renderers,
+    exec_app,
+    json,
+    np,
+    os,
+    r_fig,
+    re,
+    subprocess,
+    sys,
+    time,
+    warnings)
 
 pytestmark = pytest.mark.batch
 
@@ -328,7 +371,7 @@ class TestUnderBokehServe(helpers_of(_src.TestUnderBokehServe)):
         client, the launcher's route refuses the second and later sessions
         from one address; bokeh serve's refuses none."""
         from bokeh.application.handlers.code import CodeHandler
-        from test_adversarial_matrix import _Req, _SessionDoc, _app_source
+        from adversarial_matrix_helpers import _Req, _SessionDoc, _app_source
         src = _app_source(tmp_path, _pair_spec(), _auto(truth))
         line = [ln for ln in src.split("\n")
                 if ln.startswith("_RATE_LIMIT_RPM = ")]
@@ -365,7 +408,7 @@ class TestUnderBokehServe(helpers_of(_src.TestUnderBokehServe)):
 
     @pytest.mark.serve
     def test_there_is_no_health_route(self, tmp_path):
-        from test_server_serves import _Served, _build_app
+        from server_serves_helpers import _Served, _build_app
         app = _build_app(str(tmp_path))
         with _Served(app) as srv:
             assert srv.status("/app") == 200
@@ -374,7 +417,7 @@ class TestUnderBokehServe(helpers_of(_src.TestUnderBokehServe)):
 
 class TestOneRecomputationAtATime(helpers_of(_src.TestOneRecomputationAtATime)):
     def test_the_launcher_asks_for_one_process(self, tmp_path, truth):
-        from test_adversarial_matrix import _app_source
+        from adversarial_matrix_helpers import _app_source
         ns = _load_app(_app_source(tmp_path, _pair_spec(), _auto(truth)),
                        "hc4_procs_%d" % next(_SEQ))
         seen = {}
@@ -392,7 +435,7 @@ class TestOneRecomputationAtATime(helpers_of(_src.TestOneRecomputationAtATime)):
 class TestTheLauncherOpensABrowserOnlyWhenAsked(helpers_of(_src.TestTheLauncherOpensABrowserOnlyWhenAsked)):
     def test_show_and_timeout(self, tmp_path, truth, monkeypatch):
         import bokeh.server.server as bss
-        from test_adversarial_matrix import _app_source
+        from adversarial_matrix_helpers import _app_source
         seen = {}
 
         class _Loop:
@@ -462,7 +505,7 @@ class TestTheLauncherOpensABrowserOnlyWhenAsked(helpers_of(_src.TestTheLauncherO
 class TestTheLauncherServes(helpers_of(_src.TestTheLauncherServes)):
     def test_a_refused_session_gets_the_refusal_page(self, tmp_path):
         from bokeh.client import pull_session
-        from test_server_serves import _Launched, _build_app
+        from server_serves_helpers import _Launched, _build_app
         app = _build_app(str(tmp_path))
         with _Launched(app, ["--sessions-per-client", "1"]) as srv:
             # _Launched spent the one session when it waited for the app.
@@ -486,7 +529,7 @@ class TestTheLauncherServes(helpers_of(_src.TestTheLauncherServes)):
         (tornado's websocket_connect sets Upgrade, Connection and the
         Sec-WebSocket headers only), and it is served the dashboard."""
         from bokeh.client import pull_session
-        from test_server_serves import _Launched, _build_app
+        from server_serves_helpers import _Launched, _build_app
         app = _build_app(str(tmp_path))
         with _Launched(app) as srv:
             session = pull_session(url=srv.url("/", token=False),
@@ -507,7 +550,7 @@ class TestTheLauncherServes(helpers_of(_src.TestTheLauncherServes)):
         """WP-28 E14: the served page now declares the same viewport meta
         the saved page declares (test_geometry.py), through the served
         template (dr._dash_served_template)."""
-        from test_server_serves import _Launched, _build_app
+        from server_serves_helpers import _Launched, _build_app
         app = _build_app(str(tmp_path))
         with _Launched(app) as srv:
             status, page = srv.get("/")

@@ -8,13 +8,14 @@ import warnings
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
 from bokeh.embed import json_item  # noqa: E402
 from conftest import render_models  # noqa: E402
 
 
 def _renderer():
-    _, sp, dp = tp._write(tp._spec([tp._sc(), tp.plot_for("lfit")]))
+    _, sp, dp = tp_h._write(tp_h._spec([tp_h._sc(), plot_for("lfit")]))
     return dr.DashRenderer(sp, dp)
 
 

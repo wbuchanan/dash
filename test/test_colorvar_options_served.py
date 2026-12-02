@@ -8,8 +8,6 @@ kinds share, are in test_colorvar_options.py.
 import pytest  # noqa: F401
 
 import test_colorvar_options as _src
-from test_colorvar_options import (  # noqa: F401  (fixtures of the reused tests)
-    tmp)
 from split_helpers import helpers_of
 
 

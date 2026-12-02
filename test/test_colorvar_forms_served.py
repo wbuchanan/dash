@@ -9,10 +9,24 @@ import pytest  # noqa: F401
 
 import test_colorvar_forms as _src
 from split_helpers import helpers_of
-from test_colorvar_forms import (  # noqa: F401
-    ColumnDataSource, CustomJS, FixedTicker, LinearColorMapper,
-    _bins_plans, _both, _colorbar, _colorvar_legend, _fire_range,
-    _saved_root, cb, dr, figure, json, make_data_json, np, pd, tp)
+from colorvar_forms_helpers import _both, _colorbar
+from test_colorvar_forms import (
+    ColumnDataSource,
+    CustomJS,
+    FixedTicker,
+    LinearColorMapper,
+    _bins_plans,
+    _colorvar_legend,
+    _fire_range,
+    _saved_root,
+    cb,
+    dr,
+    figure,
+    json,
+    make_data_json,
+    np,
+    pd)
+import mode_parity_helpers as tp  # noqa: E402
 
 
 class TestZOptions(helpers_of(_src.TestZOptions)):

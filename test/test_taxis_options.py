@@ -37,9 +37,9 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from bokeh.models import DatetimeAxis, GlyphRenderer, Plot, Span  # noqa: E402
-from test_date_range import _filter, _saved, _served, _spec  # noqa: E402
-from test_saved_filter_layers import _move  # noqa: E402
-from test_served_filter_move import _move as _served_move  # noqa: E402
+from date_range_helpers import _filter, _saved, _served, _spec  # noqa: E402
+from saved_filter_layers_helpers import _move  # noqa: E402
+from served_filter_move_helpers import _move as _served_move  # noqa: E402
 import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 
 _FIX = json.load(open(os.path.join(_ROOT, "test", "fixtures",

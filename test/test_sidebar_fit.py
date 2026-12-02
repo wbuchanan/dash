@@ -23,11 +23,11 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from bokeh.models import Div, Widget  # noqa: E402
-from test_adversarial_matrix import _write_inputs  # noqa: E402
-from test_served_bs_layout import _spec  # noqa: E402
+from adversarial_matrix_helpers import _write_inputs  # noqa: E402
+from served_bs_layout_helpers import _spec  # noqa: E402
 
-#: A dropdown, a range slider and a threshold slider.
-FILTERS = "foreign || price, type(range) || mpg, type(slider)"
+from sidebar_fit_helpers import (  # noqa: E402,F401
+    FILTERS)
 
 
 def _inputs(models):

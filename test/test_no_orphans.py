@@ -47,7 +47,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, _HERE)
 
-import test_program_coverage_map as _units_parse  # noqa: E402
+import program_coverage_map_helpers as _units_parse  # noqa: E402
 
 _ADO_FILES = ("dash.ado", "dash_setup.ado")
 _MATA_FILE = "dash_parse.mata"

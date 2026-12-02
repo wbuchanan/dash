@@ -10,7 +10,6 @@ twoway's reading is test/fixtures/axis_truth.json, group g16_valuelabel.
 import os
 import re
 import sys
-import warnings
 
 import pytest
 
@@ -19,10 +18,16 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_axis_label_grammar import (  # noqa: E402
-    _MODES, _figures, _rep_frame, _sc, _xaxis, _ticks, truth)
-from test_server_layer_defects import plot_for  # noqa: E402
+import server_layer_defects_helpers as tp_server_layer_defects  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
+from axis_label_grammar_helpers import (
+    _MODES,
+    _figures,
+    _rep_frame,
+    _sc,
+    _xaxis,
+    _ticks,
+    truth)
 
 _LABELS = {1.0: "Poor", 2.0: "Fair", 3.0: "Average", 4.0: "Good",
            5.0: "Excellent"}
@@ -148,18 +153,18 @@ def _hover_rows(fig):
 
 class TestHoverShowsValueLabels:
     def _both(self, go, plots=None):
-        spec = tp._spec(plots or [tp.plot_for("scatter")], None, go)
-        r, _ = tp._standalone(spec)
-        doc, _ = tp._served(spec)
+        spec = tp_h._spec(plots or [tp_server_layer_defects.plot_for("scatter")], None, go)
+        r, _ = tp_h._standalone(spec)
+        doc, _ = tp_h._served(spec)
         saved = list(r.figures.values())[0]
-        served = [m for m in tp._walk_models(doc)
+        served = [m for m in tp_h._walk_models(doc)
                   if type(m).__name__ == "figure"][0]
         return saved, served
 
     def _saved_fig(self, go, plots=None):
         """The saved figure of ``_both``."""
-        spec = tp._spec(plots or [tp.plot_for("scatter")], None, go)
-        r, _ = tp._standalone(spec)
+        spec = tp_h._spec(plots or [tp_server_layer_defects.plot_for("scatter")], None, go)
+        r, _ = tp_h._standalone(spec)
         return list(r.figures.values())[0]
 
     def test_hover_foreign_shows_domestic_and_foreign(self):
@@ -172,7 +177,7 @@ class TestHoverShowsValueLabels:
 
     def test_the_column_is_on_every_source_the_tooltip_attaches_to(self):
         fig = self._saved_fig({"hover": "foreign"},
-                              [tp.plot_for("scatter"), tp.plot_for("bar")])
+                              [tp_server_layer_defects.plot_for("scatter"), tp_server_layer_defects.plot_for("bar")])
         from bokeh.models import HoverTool
         for t in [t for t in fig.tools if isinstance(t, HoverTool)]:
             fields = [v for _k, v in t.tooltips]
@@ -194,8 +199,8 @@ class TestHoverShowsValueLabels:
             "__dash_hover_foreign"]
 
     def test_the_saved_snapshot_carries_the_column(self):
-        spec = tp._spec([tp.plot_for("scatter")], None, {"hover": "foreign"})
-        _r, _w, page = tp._standalone_page(spec)
+        spec = tp_h._spec([tp_server_layer_defects.plot_for("scatter")], None, {"hover": "foreign"})
+        _r, _w, page = tp_h._standalone_page(spec)
         assert "__dash_hover_foreign" in page
         assert "Domestic" in page
 
@@ -239,36 +244,36 @@ class TestHoverShowsValueLabels:
         return [len(src.data["__dash_hover_foreign"]) for src in srcs]
 
     def _moved(self, plots, go, filt, action):
-        from test_saved_filter_layers import _move, _render
-        spec = tp._spec(plots, {"filter": filt},
+        from saved_filter_layers_helpers import _move, _render
+        spec = tp_h._spec(plots, {"filter": filt},
                         dict({"hover": "foreign"}, **(go or {})))
         r = _render(spec)
         _move(r, action)
         return self._hover_sources(r)
 
     def test_a_hover_only_column_follows_a_saved_filter_move(self):
-        srcs = self._moved([tp.plot_for("scatter")], None,
+        srcs = self._moved([tp_server_layer_defects.plot_for("scatter")], None,
                            "rep, type(dropdown)", ("Select", "3"))
         assert self._aligned(srcs) == [4]
         assert list(srcs[0].data["__dash_hover_foreign"]) == [
             "Domestic", "Domestic", "Foreign", "Domestic"]
 
     def test_a_hover_only_column_follows_a_move_under_by(self):
-        srcs = self._moved([tp.plot_for("scatter")], {"by": "rep"},
+        srcs = self._moved([tp_server_layer_defects.plot_for("scatter")], {"by": "rep"},
                            "price, type(range)",
                            ("RangeSlider", (4500.0, 11385.0)))
         assert self._aligned(srcs) == [0, 4, 2]
 
     def test_a_hover_only_column_follows_a_move_on_a_second_axis(self):
         srcs = self._moved(
-            [tp.plot_for("scatter"),
-             tp.plot_for("scatter", {"yaxis": "2"}, yvar="price",
+            [tp_server_layer_defects.plot_for("scatter"),
+             tp_server_layer_defects.plot_for("scatter", {"yaxis": "2"}, yvar="price",
                          xvar="weight")], None,
             "price, type(range)", ("RangeSlider", (4500.0, 11385.0)))
         assert self._aligned(srcs) == [6]
 
     def test_a_hover_only_column_follows_a_move_on_a_line(self):
-        srcs = self._moved([tp.plot_for("line")], None,
+        srcs = self._moved([tp_server_layer_defects.plot_for("line")], None,
                            "price, type(range)",
                            ("RangeSlider", (4500.0, 11385.0)))
         assert self._aligned(srcs) == [6]

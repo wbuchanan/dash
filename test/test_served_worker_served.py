@@ -9,10 +9,26 @@ import pytest  # noqa: F401
 
 import test_served_worker as _src
 from split_helpers import helpers_of
-from test_served_worker import (  # noqa: F401
-    Document, TEST_TOKEN, _SEQ, _Stall, _WORKER_AUDIT, _build, _closure,
-    _fresh, _kpi_text, _move, _move_cb, _select, _slot_of, _sources,
-    _sync_after, app_src, ast, live, ns, sys, threading, time, types)
+from served_worker_helpers import _SEQ, _fresh, app_src, live, ns
+from test_served_worker import (
+    Document,
+    TEST_TOKEN,
+    _Stall,
+    _WORKER_AUDIT,
+    _build,
+    _closure,
+    _kpi_text,
+    _move,
+    _move_cb,
+    _select,
+    _slot_of,
+    _sources,
+    _sync_after,
+    ast,
+    sys,
+    threading,
+    time,
+    types)
 
 
 class TestTheQueue(helpers_of(_src.TestTheQueue)):

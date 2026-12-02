@@ -30,7 +30,6 @@ import logging
 import os
 import re
 import shutil
-import signal
 import socket
 import stat
 import struct
@@ -61,38 +60,31 @@ from serve_token_probe import (TEST_TOKEN, FakeStdin, LINK_RE,  # noqa: E402
                                drop_holder, link_path_in, read_link,
                                token_args)
 from conftest import exec_app, make_spec  # noqa: E402
-from test_adversarial_matrix import (_SCATTER, _LiveApp,  # noqa: E402
-                                     _SessionDoc, _app_source,
-                                     _launcher_said, _load_app)
-from test_server_serves import _build_app  # noqa: E402
+from adversarial_matrix_helpers import (
+    _SCATTER,
+    _LiveApp,
+    _SessionDoc,
+    _app_source,
+    _launcher_said,
+    _load_app)
+from server_serves_helpers import _build_app  # noqa: E402
 
 T = TEST_TOKEN
 _KEY43 = re.compile(r"[A-Za-z0-9_-]{43}")
 _SEQ = iter(range(10 ** 6))
-_LOGGERS = ("tornado.access", "tornado.general", "tornado.application")
+from serve_token_helpers import (  # noqa: E402,F401
+    _LOGGERS, _Proc, _app_cmd, _drop_filters, _free_port, _run_main,
+    _status)
 
 
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
 
-def _free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
 
 def _req(args, remote_ip="10.0.0.1", **headers):
     return types.SimpleNamespace(remote_ip=remote_ip, headers=headers,
                                  arguments=args)
-
-
-def _drop_filters():
-    for name in _LOGGERS:
-        lg = logging.getLogger(name)
-        for f in list(lg.filters):
-            if getattr(f, "_dash_redacts_queries", False):
-                lg.removeFilter(f)
 
 
 @pytest.fixture(autouse=True)
@@ -202,17 +194,6 @@ def _fake_doc(sockname=("::1", 5123, 0, 0), url="/app", ws=False):
         request=types.SimpleNamespace(arguments={}, connection=conn)))
 
 
-def _status(url, headers=None):
-    req = urllib.request.Request(url, headers=headers or {})
-    try:
-        with urllib.request.urlopen(req, timeout=15) as r:
-            return r.status, r.read().decode("utf-8", "replace"), r.headers, \
-                r.reason
-    except urllib.error.HTTPError as e:
-        return e.code, e.read().decode("utf-8", "replace"), e.headers, \
-            e.reason
-
-
 def _pull_rows(url, key=None):
     """(rows of mpg, the document's Div text) of a pulled session."""
     from bokeh.client import pull_session
@@ -276,92 +257,6 @@ def _ws(port, origin, jwt=None, path="", key=T):
         elif size == 127:
             size = struct.unpack(">Q", _take(8))[0]
         return 101, json.loads(_take(size))["msgtype"]
-
-
-class _Proc:
-    """A live process (the app, ``bokeh serve`` or a patched start), its
-    output kept by a reader thread; stopped with SIGINT, so its ``finally``
-    and ``atexit`` run, then killed if it will not stop."""
-
-    def __init__(self, cmd, env=None, ready="/health", port=None, cwd=None):
-        self.cmd = cmd
-        self.port = port
-        self.ready = ready
-        self.cwd = cwd
-        self.env = {k: v for k, v in os.environ.items()
-                    if k not in ("DASH_SERVE_TOKEN", "BOKEH_ALLOW_WS_ORIGIN")}
-        for k, v in (env or {}).items():
-            if v is None:
-                self.env.pop(k, None)
-            else:
-                self.env[k] = v
-        self.lines = []
-        self.proc = None
-
-    def _read(self):
-        for line in iter(self.proc.stdout.readline, ""):
-            self.lines.append(line.rstrip("\n"))
-
-    def said(self):
-        return "\n".join(self.lines)
-
-    def __enter__(self):
-        self.proc = subprocess.Popen(
-            self.cmd, env=self.env, cwd=self.cwd, stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-            errors="replace")
-        threading.Thread(target=self._read, daemon=True).start()
-        try:
-            deadline = time.monotonic() + 60
-            while True:
-                st = _status("http://127.0.0.1:%d%s" % (self.port,
-                                                        self.ready))[0] \
-                    if self._listening() else None
-                if st == 200:
-                    break
-                if self.proc.poll() is not None:
-                    time.sleep(0.3)
-                    raise AssertionError("exited early:\n" + self.said())
-                if time.monotonic() > deadline:
-                    raise AssertionError("never answered:\n" + self.said())
-                time.sleep(0.2)
-        except BaseException:
-            self.stop()
-            raise
-        return self
-
-    def _listening(self):
-        try:
-            with socket.create_connection(("127.0.0.1", self.port), 1):
-                return True
-        except OSError:
-            return False
-
-    def stop(self):
-        if self.proc is not None and self.proc.poll() is None:
-            self.proc.send_signal(signal.SIGINT)
-            try:
-                self.proc.wait(timeout=15)
-            except subprocess.TimeoutExpired:
-                self.proc.kill()
-                self.proc.wait(timeout=15)
-        time.sleep(0.2)
-
-    def __exit__(self, *exc):
-        self.stop()
-        return False
-
-    def wait_for(self, pred, seconds=15):
-        t0 = time.monotonic()
-        while time.monotonic() - t0 < seconds:
-            if pred(self.said()):
-                return True
-            time.sleep(0.1)
-        return pred(self.said())
-
-
-def _app_cmd(app, port, *extra):
-    return [sys.executable, app, "--port", str(port)] + list(extra)
 
 
 def _bs_cmd(app, port, allow_127=True, *extra):
@@ -964,7 +859,7 @@ class TestTheSessionGate:
     def test_a_refused_session_keeps_the_policy(self, ns):
         doc = _session(ns, _SessionDoc(_req({})))
         assert _refused(doc)
-        from test_csp import _page_for
+        from csp_helpers import _page_for
         assert doc.template is not None
         assert "Content-Security-Policy" in _page_for(doc)
 
@@ -987,49 +882,6 @@ class TestTheSessionGate:
         drop_holder()
         assert _refused(run(token_args()))
         assert dr._dash_token_valid(sys.modules["_dash_serve_key"].key)
-
-
-# ===========================================================================
-# The generated app: Gate A, the self-made key, __main__
-# ===========================================================================
-def _run_main(src, argv, monkeypatch, seen):
-    """Run the app's ``__main__`` with Bokeh's Server replaced by a recorder
-    and its loop by a fake that records ``call_later``."""
-    import bokeh.server.server as bss
-
-    class _Loop:
-        def add_callback(self, fn, *a):
-            seen.setdefault("callbacks", []).append(
-                getattr(fn, "__name__", ""))
-
-        def call_later(self, delay, fn, *a):
-            seen.setdefault("later", []).append((delay, fn) + a)
-
-        def start(self):
-            seen["loop_started"] = True
-
-        def stop(self):
-            pass
-
-    class _Server:
-        def __init__(self, apps, **kw):
-            seen["kw"] = kw
-            self.io_loop = _Loop()
-
-        def start(self):
-            seen["started"] = True
-
-        def show(self, *a):
-            seen["show"] = True
-
-        def stop(self):
-            seen["stopped"] = True
-
-    monkeypatch.setattr(bss, "Server", _Server)
-    monkeypatch.setattr(sys, "argv", argv)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        exec_app(src, "app.py", {"__name__": "__main__"})
 
 
 def _main_text(src):
@@ -1877,7 +1729,7 @@ class TestTheServedAppRequiresItsToken:
 
     def test_a_refusal_carries_the_headers_and_reflects_nothing(
             self, live_app_path):
-        from test_csp import _assert_headers
+        from csp_helpers import _assert_headers
         with _keyed_live(live_app_path) as app:
             st, body, headers, _ = _status(
                 "http://127.0.0.1:%d/?token=%%3Cscript%%3E" % app.port)
@@ -1967,7 +1819,7 @@ class TestTheServedAppRequiresItsToken:
 
     def test_dash_serve_prints_an_unwritable_link_once_and_keeps_serving(
             self, tmp_path, monkeypatch):
-        from test_serve_lifecycle import _built_app, _kill_listeners
+        from serve_lifecycle_helpers import _built_app, _kill_listeners
         app = _built_app(tmp_path)
         run_dir = tmp_path / "run"
         run_dir.mkdir(mode=0o700)

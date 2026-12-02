@@ -17,10 +17,8 @@ and the served app (ServerAppBuilder); both run the same GlyphMapper.
 """
 from __future__ import annotations
 
-import datetime
 import itertools
 import json
-import math
 import os
 import sys
 import warnings
@@ -37,7 +35,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import colour_bins as cb  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
-from test_server_layer_defects import _figures_of, make_spec  # noqa: E402
+from server_layer_defects_helpers import _figures_of, make_spec  # noqa: E402
 
 _FIX = os.path.join(_HERE, "fixtures", "colorvar_steps_truth.json")
 with open(_FIX, encoding="utf-8") as _fh:
@@ -107,44 +105,8 @@ def _figs(tmp, mode, plots, df, go=None, bo=None):
     return figs
 
 
-def _hex(c):
-    c = str(c).strip().lower()
-    if c.startswith("#") and len(c) == 9:
-        c = c[:7]
-    return c
-
-
-def _ms(value):
-    """A number, or a date the page holds as a datetime as epoch ms."""
-    if type(value).__name__ == "datetime64":
-        return float(value.astype("datetime64[ms]").astype("int64"))
-    if isinstance(value, datetime.datetime):
-        if value.tzinfo is not None:
-            value = value.replace(tzinfo=None) - value.utcoffset()
-        return (value - datetime.datetime(1970, 1, 1)).total_seconds() * 1e3
-    return float(value)
-
-
-def _colour_of(mapper, value):
-    """The colour Bokeh draws *value* in through *mapper* (BokehJS's
-    linear and log scan: equal bins over low .. high, closed below)."""
-    if value is None or (isinstance(value, float) and value != value):
-        return _hex(mapper.nan_color)
-    pal = [_hex(c) for c in mapper.palette]
-    name = type(mapper).__name__
-    if name == "CategoricalColorMapper":
-        fac = list(mapper.factors)
-        return pal[fac.index(value)] if value in fac else _hex(
-            mapper.nan_color)
-    v, lo, hi = _ms(value), _ms(mapper.low), _ms(mapper.high)
-    if name == "LogColorMapper":
-        v, lo, hi = math.log(v), math.log(lo), math.log(hi)
-    if v < lo:
-        return pal[0]
-    if v > hi:
-        return pal[-1]
-    k = int((v - lo) / (hi - lo) * len(pal))
-    return pal[min(k, len(pal) - 1)]
+from colorvar_steps_helpers import (  # noqa: E402,F401
+    _colour_of, _hex, _ms, _rgb)
 
 
 def _drawn(figs):
@@ -163,11 +125,6 @@ def _canonical(labels):
         seen.setdefault(lab, len(seen))
         out.append(seen[lab])
     return out
-
-
-def _rgb(h):
-    h = h.lstrip("#")
-    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
 def _close(got, want):
@@ -290,7 +247,8 @@ class TestTheKey:
 # (Python) alike, and as a build over the kept rows draws them.
 # ---------------------------------------------------------------------------
 
-import test_mode_parity as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
 import js_runner  # noqa: E402
 
 
@@ -315,9 +273,9 @@ class TestTheStepmapRelevel:
 
 
     def test_the_plan_is_a_stepmap(self):
-        spec = tp._spec([tp.plot_for("scatter", {"colorvar": "price"})],
+        spec = tp_h._spec([plot_for("scatter", {"colorvar": "price"})],
                         {"filter": "foreign, type(dropdown)"})
-        r, _ = tp._standalone(spec)
+        r, _ = tp_h._standalone(spec)
         [plan] = dr._dash_cvar_plans([r._last_layout_root])
         assert plan["kind"] == "stepmap"
         # Flipped (WP-42 CV-3): dash's colour key was a ColorBar with a
@@ -339,23 +297,23 @@ class TestTheStepmapRelevel:
 
     @pytest.mark.parametrize("ptype", ["scatter", "bar"])
     def test_python_and_js_agree(self, ptype):
-        spec = tp._spec([tp.plot_for(ptype, {"colorvar": "price"})],
+        spec = tp_h._spec([plot_for(ptype, {"colorvar": "price"})],
                         {"filter": "foreign, type(dropdown)"})
         oracle = json.loads(json.dumps(spec))
         oracle["build_options"]["filter"] = ""
         for g in oracle["graphs"]:
             g["if_expr"] = "foreign == 1"
-        r0, _ = tp._standalone(oracle)
+        r0, _ = tp_h._standalone(oracle)
         want = _cvar_state(r0._last_layout_root.references())
-        before, _ = tp._standalone(spec)
+        before, _ = tp_h._standalone(spec)
         assert want != _cvar_state(before._last_layout_root.references())
         # Saved (JS twin, under node).
-        r, _ = tp._standalone(spec)
+        r, _ = tp_h._standalone(spec)
         w, cbk = [(w, c) for w, c in zip(r.filter_widgets,
                                          r.filter_callbacks)
                   if type(w).__name__ == "Select"][0]
         session = js_runner.JsSession(r.filter_callbacks)
-        session.set(w, tp._move_widget_value(w, "Select", "Foreign"))
+        session.set(w, tp_h._move_widget_value(w, "Select", "Foreign"))
         session.run(cbk)
         assert _cvar_state(r._last_layout_root.references()) == want
 

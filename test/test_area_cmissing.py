@@ -48,15 +48,19 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_bar_range_geometry as bg  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import bar_range_geometry_helpers as bg  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from conftest import render_models  # noqa: E402
 # Flipped (WP-47 basic:PT-4): an outline's x and y are the inset
 # expression over its source; stroke_field reads the columns it draws.
 from conftest import stroke_field  # noqa: E402
 from js_runner import fit_helpers_js, requires_node, run_js  # noqa: E402
-from test_join_order import (_saved_figs, _saved_move, _served_figs,  # noqa: E402
-                             _served_move, _write)
+from join_order_helpers import (
+    _saved_figs,
+    _saved_move,
+    _served_figs,
+    _served_move,
+    _write)
 
 _REPO = os.path.join(_HERE, "..")
 with open(os.path.join(_HERE, "fixtures", "area_cmissing_truth.json"),

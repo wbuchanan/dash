@@ -23,7 +23,7 @@ if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME)",
                 allow_module_level=True)
 
-import test_notebook_frame_chrome as nfc  # noqa: E402
+import notebook_frame_chrome_helpers as nfc  # noqa: E402
 
 pytestmark = pytest.mark.release
 

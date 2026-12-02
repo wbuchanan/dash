@@ -9,9 +9,16 @@ import pytest  # noqa: F401
 
 import test_default_axes as _src
 from split_helpers import helpers_of
-from test_default_axes import (  # noqa: F401
-    P, _DROP, _RANGE, _SC, _SLIDE, _after, _axes_of, _same_axes, _spec,
-    dr, np, tb, time)
+from default_axes_helpers import (
+    P,
+    _DROP,
+    _RANGE,
+    _SC,
+    _after,
+    _axes_of,
+    _same_axes,
+    _spec)
+from test_default_axes import _SLIDE, dr, np, tb, time
 
 pytestmark = pytest.mark.batch
 

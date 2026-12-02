@@ -9,10 +9,21 @@ import pytest  # noqa: F401
 
 import test_link_groups_brush as _src
 from split_helpers import helpers_of
-from test_link_groups_brush import (  # noqa: F401
-    DataTable, _DF, _FOUR, _card_value, _glyph_renderers, _graph,
-    _hist_renderer, _kpi, _ns_alphas, _saved, _served, _served_figs,
-    _spec, dr, np)
+from link_groups_brush_helpers import _card_value, _glyph_renderers
+from test_link_groups_brush import (
+    DataTable,
+    _DF,
+    _FOUR,
+    _graph,
+    _hist_renderer,
+    _kpi,
+    _ns_alphas,
+    _saved,
+    _served,
+    _served_figs,
+    _spec,
+    dr,
+    np)
 
 
 class TestLinkGroups(helpers_of(_src.TestLinkGroups)):

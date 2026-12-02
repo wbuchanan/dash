@@ -37,8 +37,8 @@ _ROOT = os.path.join(_HERE, "..")
 sys.path.insert(0, _HERE)
 sys.path.insert(0, _ROOT)
 
-import test_bar_range_geometry as bg  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import bar_range_geometry_helpers as bg  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "zero_obs_truth.json")
 _MODES = ("saved", "served")
@@ -112,12 +112,7 @@ def _figs(mode, tmp_path, plots):
     return bg._figs(mode, tmp_path, spec, _EMPTY)
 
 
-def _bars(fig):
-    # Flipped (WP-42 CV-3): dash's colour key was a Legend or ColorBar;
-    # twoway draws swatches beside a z axis (CV-3): the figure's key cell,
-    # read as its title, ticks, level edges and side (colour_bins.KeyView).
-    import colour_bins
-    return colour_bins.key_views(fig)
+from common_helpers import _bars  # noqa: E402,F401
 
 
 class TestAnEmptyContour:

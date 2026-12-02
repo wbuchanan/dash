@@ -9,8 +9,9 @@ import pytest  # noqa: F401
 
 import test_added_text as _src
 from split_helpers import helpers_of
-from test_added_text import (  # noqa: F401
-    _at, _spec, dr, jo, sfl, tp, warnings)
+from added_text_helpers import _at, _spec
+from test_added_text import dr, jo, sfl, warnings
+import mode_parity_helpers as tp  # noqa: E402
 
 
 class TestFilterMove(helpers_of(_src.TestFilterMove)):

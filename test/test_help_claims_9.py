@@ -290,9 +290,9 @@ class TestRecastHorizontalDifference:
         import sys
         sys.path.insert(0, _HERE)
         sys.path.insert(0, _ROOT)
-        import test_join_order as jo
-        import test_mode_parity as tp
-        from test_server_layer_defects import plot_for
+        import join_order_helpers as jo
+        import mode_parity_helpers as tp
+        from server_layer_defects_helpers import plot_for
         from conftest import drawn_renderers
         spec = tp._spec(plots=[plot_for(
             "histogram", {"recast": "bar", "horizontal": "horizontal"})])

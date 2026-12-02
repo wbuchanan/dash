@@ -17,35 +17,20 @@ import sys
 
 import pytest
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+from legend_box_helpers import (  # noqa: E402,F401
+    KEYS, ROWS, SCHEMES, TRUTH, _BM_ROWS, _GAP, _HERE, _TEXT, _U,
+    _bm_twoway, _fh, _legend_region, _rects, _region_box)
 sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_legend_geometry as G  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+from mode_parity_helpers import _figures_in  # noqa: E402
+from mode_parity_helpers import _spec  # noqa: E402
+from conftest import drawn_renderers  # noqa: E402
+import legend_geometry_helpers as G_h  # noqa: E402
 
 MODES = ("saved", "served")
-with open(os.path.join(_HERE, "fixtures", "legend_box_truth.json"),
-          encoding="utf-8") as _fh:
-    TRUTH = json.load(_fh)
-
-with open(os.path.join(_HERE, "fixtures", "legend_keyrow_truth.json"),
-          encoding="utf-8") as _fh:
-    ROWS = json.load(_fh)
-with open(os.path.join(_HERE, "fixtures", "scheme_truth.json"),
-          encoding="utf-8") as _fh:
-    SCHEMES = json.load(_fh)
-
-#: The key texts of the fixture's three scatters.
-KEYS = ("Mileage (mpg)", "Price", "Turn circle (ft.)")
-
-
-def _rects(key):
-    """The fixture row *key*'s rects smaller than the canvas, as
-    ``(x0, y0, x1, y1, style)``."""
-    row = TRUTH[key]
-    return [(r["x"], r["y"], r["x"] + r["w"], r["y"] + r["h"], r["style"])
-            for r in row["rects"] if r["w"] < row["viewbox"][2] - 1]
 
 
 def _key_frames(key):
@@ -61,14 +46,6 @@ def _key_frames(key):
             out.append(r)
     return out
 
-
-def _legend_region(key):
-    """The legend's region box (fill and line) of row *key*: the rects
-    holding every key text."""
-    texts = [t for t in TRUTH[key]["texts"] if t["text"] in KEYS]
-    return [r for r in _rects(key)
-            if all(r[0] <= t["x"] <= r[2] and r[1] <= t["y"] <= r[3]
-                   for t in texts)]
 
 
 class TestTheFixture:
@@ -102,9 +79,9 @@ class TestNobox:
     def test_changes_nothing(self, mode, scheme):
         """legend(nobox) and legend(box): the region box's line and fill
         are the default's (legend_box_truth.json nobox, box)."""
-        _f, ref, _ = G._fig_legend(mode, G.THREE, "", scheme=scheme)
+        _f, ref, _ = G_h._fig_legend(mode, G_h.THREE, "", scheme=scheme)
         for opt in ("nobox", "box"):
-            _f, lg, caught = G._fig_legend(mode, G.THREE, opt,
+            _f, lg, caught = G_h._fig_legend(mode, G_h.THREE, opt,
                                            scheme=scheme)
             assert lg.border_line_color == ref.border_line_color, opt
             assert lg.background_fill_color == ref.background_fill_color, \
@@ -133,7 +110,7 @@ class TestTheRegionIsOpaque:
     @pytest.mark.parametrize("scheme", ["s2color", "stcolor"])
     def test_drawn_opaque(self, mode, scheme):
         for opt in ("", 'region(fcolor("255 0 255"))', "position(12)"):
-            _f, lg, _ = G._fig_legend(mode, G.THREE, opt, scheme=scheme)
+            _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, opt, scheme=scheme)
             assert lg.border_line_alpha == 1.0, (opt, scheme)
             assert lg.background_fill_alpha == 1.0, (opt, scheme)
 
@@ -234,7 +211,7 @@ class TestKeyText:
         "margin(large)", "linegap(5)", "tstyle(heading)"])
     def test_no_note(self, mode, opt):
         """Every key-text textbox option is drawn: no note names it."""
-        _f, _lg, caught = G._fig_legend(mode, G.THREE, opt)
+        _f, _lg, caught = G_h._fig_legend(mode, G_h.THREE, opt)
         assert not [w for w in caught if "not implemented" in w
                     or "legend(" in w], caught
 
@@ -244,15 +221,15 @@ class TestKeyText:
         changes nothing (twoway's key text box is its text's width)."""
         sch = dr.SchemeParser.resolve_or_fallback("s2color", "test")
         size, colour = sch.textbox_style("heading")
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "tstyle(heading)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "tstyle(heading)")
         assert _font_pt(lg) == pytest.approx(
             dr.OptionTranslator.css_to_pt(size), abs=0.01)
         assert lg.label_text_color == colour
-        _f, small, _ = G._fig_legend(mode, G.THREE,
+        _f, small, _ = G_h._fig_legend(mode, G_h.THREE,
                                      "tstyle(heading) size(small)")
-        _f, ref, _ = G._fig_legend(mode, G.THREE, "size(small)")
+        _f, ref, _ = G_h._fig_legend(mode, G_h.THREE, "size(small)")
         assert small.label_text_font_size == ref.label_text_font_size
-        _f, j, _ = G._fig_legend(mode, G.THREE, "cols(1) justification(right)")
+        _f, j, _ = G_h._fig_legend(mode, G_h.THREE, "cols(1) justification(right)")
         assert _sheet(j) == ""
 
     @pytest.mark.parametrize("opt,fill,line", [
@@ -265,7 +242,7 @@ class TestKeyText:
         """box frames every key text behind it, in the scheme's text box
         fill and line or bcolor()/fcolor()/lcolor() (legend_box_truth.json
         box, box_bcolor, box_fcolor, holes_box)."""
-        _f, lg, _ = G._fig_legend(mode, G.THREE, opt)
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, opt)
         css = _sheet(lg)
         assert _em(css, "background-color", "before") == fill
         assert line in (_em(css, "outline", "before") or "")
@@ -275,7 +252,7 @@ class TestKeyText:
         """lwidth(thick) lines the frame inside at thick's width; a
         dashed lpattern() draws no line (box_lcolor, box_lpattern)."""
         T = dr.OptionTranslator
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "box lwidth(thick)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "box lwidth(thick)")
         css = _sheet(lg)
         w = float(_em(css, "outline", "before").split()[0][:-2])
         want = T.translate_lwidth("thick", None, 4.0) / (
@@ -283,17 +260,17 @@ class TestKeyText:
         assert w == pytest.approx(want, rel=0.01)
         assert _em(css, "outline-offset", "before") == "-%s" % \
             _em(css, "outline", "before").split()[0]
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "box lpattern(dash)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "box lpattern(dash)")
         assert _em(_sheet(lg), "outline", "before") is None
 
     @pytest.mark.parametrize("scheme,fill", [("stcolor", "#ffffff")])
     def test_scheme_fill(self, mode, scheme, fill):
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "box", scheme=scheme)
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "box", scheme=scheme)
         assert _em(_sheet(lg), "background-color", "before") == fill
 
     def test_no_frame_without_box(self, mode):
         """bcolor() without box draws nothing (bcolor_only)."""
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "bcolor(gs14)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "bcolor(gs14)")
         assert "::before" not in _sheet(lg)
 
     def test_margin_reserved(self, mode):
@@ -302,7 +279,7 @@ class TestKeyText:
         (box_margin_large); without box too (margin_large)."""
         T = dr.OptionTranslator
         for opt in ("margin(large)", "box margin(large)"):
-            _f, lg, _ = G._fig_legend(mode, G.THREE, opt)
+            _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, opt)
             em = 8 * T.PT_PER_RS / _font_pt(lg)
             pad = _em(_sheet(lg), "padding").split()
             assert [float(p[:-2]) for p in pad] == pytest.approx([em] * 4,
@@ -315,14 +292,14 @@ class TestKeyText:
         """alignment() moves the text by its measured share of the text
         size (align_top/_bottom up, align_baseline down, middle the
         default); with box the frame stays (box_align_top)."""
-        _f, lg, _ = G._fig_legend(mode, G.THREE, opt)
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, opt)
         css = _sheet(lg)
         if shift is None:
             assert _em(css, "top") is None
         else:
             assert float(_em(css, "top")[:-2]) == pytest.approx(shift,
                                                                 abs=0.002)
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "box " + opt)
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "box " + opt)
         if shift is not None:
             css = _sheet(lg)
             assert "%.4gem" % (-shift) in _em(css, "top", "before")
@@ -331,7 +308,7 @@ class TestKeyText:
         """linegap(5) spreads a key text's lines 5 units further than
         the text size (linegap5)."""
         T = dr.OptionTranslator
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "linegap(5)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "linegap(5)")
         want = 1.0 + 5 * T.PT_PER_RS / _font_pt(lg)
         assert float(_em(_sheet(lg), "line-height")) == pytest.approx(
             want, rel=0.001)
@@ -342,16 +319,16 @@ class TestKeyText:
         negative margin-block), and a one-line text keeps its height
         (legend_keyrow_truth.json lg5_cols1 == s_cols1; lg5_two_cols1)."""
         T = dr.OptionTranslator
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "linegap(5)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "linegap(5)")
         half = 5 * T.PT_PER_RS / _font_pt(lg) / 2
         assert _em(_sheet(lg), "margin-block") == "%.4gem" % -half
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "margin(large)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "margin(large)")
         assert _em(_sheet(lg), "margin-block") is None
 
     def test_by_cell(self, mode):
         """by()'s legend cell carries the key-text sheet."""
-        figs = G.tp._figures_in(mode, G.tp._spec(
-            G.THREE, {"scheme": "s2color"},
+        figs = _figures_in(mode, _spec(
+            G_h.THREE, {"scheme": "s2color"},
             {"by": "foreign", "legend": "box"}))[0]
         from bokeh.models import Legend
         cells = [m for f in figs for m in f.select({"type": Legend})
@@ -368,7 +345,7 @@ class TestKeyText:
             return [(getattr(ss, "tags", None) or [""])[0]
                     for ss in lg.stylesheets]
         for opt in ("", "box", "linegap(5)"):
-            _f, lg, _ = G._fig_legend(mode, G.THREE, opt)
+            _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, opt)
             assert _sheet(lg, "dash_legend_keyrow") == \
                 ".bk-grid .bk-item .bk-label{line-height:1;}"
             t = tags(lg)
@@ -376,8 +353,8 @@ class TestKeyText:
             if opt:
                 assert t.index("dash_legend_keyrow") < \
                     t.index("dash_legend_keytext"), t
-        figs = G.tp._figures_in(mode, G.tp._spec(
-            G.THREE, {"scheme": "s2color"}, {"by": "foreign"}))[0]
+        figs = _figures_in(mode, _spec(
+            G_h.THREE, {"scheme": "s2color"}, {"by": "foreign"}))[0]
         from bokeh.models import Legend
         cells = [m for f in figs for m in f.select({"type": Legend})
                  if str(m.name or "").endswith("_key")]
@@ -421,9 +398,6 @@ def _trimmed(lg):
     return [n for n in range(1, len(lg.items) + 1)
             if _key_rule(lg, n, "glyph", "margin-block") == "-5000px"]
 
-
-#: One relative unit in fixture SVG units; s2color's text and row gap.
-_U, _TEXT, _GAP = 28.8, 99.99, 1.3888 * 28.8
 
 
 class TestKeyRowSymysizeFixture:
@@ -515,33 +489,33 @@ class TestKeyRowSymysize:
     its marker's height (legend_keyrow_truth.json)."""
 
     def test_markers(self, mode):
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "cols(1) symysize(6)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "cols(1) symysize(6)")
         assert lg.glyph_height == lg.glyph_width == 7
         assert "margin-block" not in _sheet(lg, "dash_legend_keybox")
 
     def test_lines(self, mode):
-        _f, lg, _ = G._fig_legend(mode, [G._ln(), G._ln("price"),
-                                         G._ln("rep")], "cols(1) symysize(6)")
-        assert lg.glyph_height == G._px(6) == 23
+        _f, lg, _ = G_h._fig_legend(mode, [G_h._ln(), G_h._ln("price"),
+                                         G_h._ln("rep")], "cols(1) symysize(6)")
+        assert lg.glyph_height == G_h._px(6) == 23
         assert "margin-block" not in _sheet(lg, "dash_legend_keybox")
 
     def test_mixed(self, mode):
         """A line key's symysize(6) canvas: the markers' rows are their
         texts'; at the default symysize() nothing is trimmed."""
-        plots = [G._sc(), G._ln("price"), G._sc("rep")]
-        _f, lg, _ = G._fig_legend(mode, plots, "cols(1) symysize(6)")
+        plots = [G_h._sc(), G_h._ln("price"), G_h._sc("rep")]
+        _f, lg, _ = G_h._fig_legend(mode, plots, "cols(1) symysize(6)")
         assert lg.glyph_height == 23
         assert _trimmed(lg) == [1, 3]
         assert _key_rule(lg, 1, "label", "min-height") is None
-        _f, lg, _ = G._fig_legend(mode, plots, "cols(1)")
+        _f, lg, _ = G_h._fig_legend(mode, plots, "cols(1)")
         assert _trimmed(lg) == []
 
     def test_large_marker(self, mode):
         """msize(*5): its row is its marker's size (a least height of its
         size in em of the key text), the other markers' their texts'."""
-        fig, lg, _ = G._fig_legend(mode, [G._sc(msize="*5"), G._sc("price"),
-                                          G._sc("rep")], "cols(1)")
-        g = G.drawn_renderers(fig)[0].glyph
+        fig, lg, _ = G_h._fig_legend(mode, [G_h._sc(msize="*5"), G_h._sc("price"),
+                                          G_h._sc("rep")], "cols(1)")
+        g = drawn_renderers(fig)[0].glyph
         assert lg.glyph_height == int(round(g.size + g.line_width)) > 13
         assert _trimmed(lg) == [1, 2, 3]
         fs = _font_pt(lg) * dr.OptionTranslator.PX_PER_PT
@@ -557,11 +531,11 @@ class TestKeyRowSymysize:
         clipped to that row, so an area is drawn no taller than it
         (legend_keyrow_truth.json m_cols1_msz5, a_cols1_msz5,
         m_cols1_msz5_def, a_cols1_msz5_def)."""
-        area = G.plot_for("area", {}, yvar="price", xvar="weight")
-        for mid in (G._ln("price"), area):
-            plots = [G._sc(msize="*5"), mid, G._sc("rep")]
-            _f, lg, _ = G._fig_legend(mode, plots, "cols(1) symysize(6)")
-            gh, sy = lg.glyph_height, G._px(6)
+        area = plot_for("area", {}, yvar="price", xvar="weight")
+        for mid in (G_h._ln("price"), area):
+            plots = [G_h._sc(msize="*5"), mid, G_h._sc("rep")]
+            _f, lg, _ = G_h._fig_legend(mode, plots, "cols(1) symysize(6)")
+            gh, sy = lg.glyph_height, G_h._px(6)
             assert gh > sy == 23
             assert _trimmed(lg) == [1, 2, 3]
             fs = _font_pt(lg) * dr.OptionTranslator.PX_PER_PT
@@ -571,19 +545,19 @@ class TestKeyRowSymysize:
                 "inset(%.4g%% 0%%)" % (100.0 * (gh - sy) / 2 / gh)
             # The default symysize(), 13 px, is under the text: the row
             # is the text's, the clip to it.
-            _f, lg, _ = G._fig_legend(mode, plots, "cols(1)")
+            _f, lg, _ = G_h._fig_legend(mode, plots, "cols(1)")
             gh = lg.glyph_height
             assert _trimmed(lg) == [1, 2, 3]
             assert _key_rule(lg, 2, "label", "min-height") is None
             fs = _font_pt(lg) * dr.OptionTranslator.PX_PER_PT
-            assert G._px(3.4722) < fs
+            assert G_h._px(3.4722) < fs
             assert _key_rule(lg, 2, "glyph", "clip-path") == \
                 "inset(%.4g%% 0%%)" % (100.0 * (gh - fs) / 2 / gh)
 
     def test_by_cell(self, mode):
         """by()'s legend cell carries the trims."""
-        figs = G.tp._figures_in(mode, G.tp._spec(
-            [G._sc(), G._ln("price"), G._sc("rep")], {"scheme": "s2color"},
+        figs = _figures_in(mode, _spec(
+            [G_h._sc(), G_h._ln("price"), G_h._sc("rep")], {"scheme": "s2color"},
             {"by": "foreign", "legend": "cols(1) symysize(6)"}))[0]
         from bokeh.models import Legend
         cells = [m for f in figs for m in f.select({"type": Legend})
@@ -594,13 +568,6 @@ class TestKeyRowSymysize:
 # ---------------------------------------------------------------------------
 # LT-6: the legend's layout and region style sub-options
 # ---------------------------------------------------------------------------
-
-def _region_box(key):
-    """The legend's fill rect in row *key* (the smallest filled rect
-    holding every key text), as (x0, y0, x1, y1)."""
-    rs = [r for r in _legend_region(key) if "fill:none" not in r[4]]
-    return min(rs, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))[:4] \
-        if rs else None
 
 
 def _layout_decl(lg, prop):
@@ -664,11 +631,11 @@ class TestLayout:
     def test_style(self, mode):
         """style(column) lays the keys in one column; style(default) is
         the default; style(bogus) is noted with twoway's words."""
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "style(column)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "style(column)")
         assert lg.ncols == 1 and lg.nrows == 3
-        _f, lg, caught = G._fig_legend(mode, G.THREE, "style(default)")
+        _f, lg, caught = G_h._fig_legend(mode, G_h.THREE, "style(default)")
         assert lg.ncols == 2 and not caught
-        _f, lg, caught = G._fig_legend(mode, G.THREE, "style(bogus)")
+        _f, lg, caught = G_h._fig_legend(mode, G_h.THREE, "style(bogus)")
         assert lg.ncols == 2
         assert any("named style bogus not found in class legendstyle"
                    in w for w in caught), caught
@@ -678,7 +645,7 @@ class TestLayout:
         plus its margins, the keys centred, in px at the 4-inch reference
         times the width scale's factor."""
         T = dr.OptionTranslator
-        _f, lg, caught = G._fig_legend(mode, G.THREE, "width(60) height(30)")
+        _f, lg, caught = G_h._fig_legend(mode, G_h.THREE, "width(60) height(30)")
         assert not [w for w in caught if "legend(" in w], caught
         pad = lg.padding
         w = 60 * T.PT_PER_RS * T.PX_PER_PT + 2 * pad
@@ -694,24 +661,24 @@ class TestLayout:
         """xoffset(5) moves the box 5 units right, yoffset(5) 5 up."""
         T = dr.OptionTranslator
         u = 5 * T.PT_PER_RS * T.PX_PER_PT
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "xoffset(5) yoffset(5)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "xoffset(5) yoffset(5)")
         assert _layout_decl(lg, "translate") == (
             "calc(%.4gpx * var(--dash-k, 1)) calc(%.4gpx * var(--dash-k, 1))"
             % (u, -u))
 
     def test_showindex(self, mode):
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "showindex")
-        assert [G._text(i) for i in lg.items][:2] == ["1:mpg", "2:price"]
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "showindex")
+        assert [G_h._text(i) for i in lg.items][:2] == ["1:mpg", "2:price"]
 
     @pytest.mark.parametrize("case", ["none", "lstyle", "outside", "inside"])
     def test_region_styles(self, mode, case):
         T = dr.OptionTranslator
-        _f, ref, _ = G._fig_legend(mode, G.THREE, "region(lwidth(thick))")
+        _f, ref, _ = G_h._fig_legend(mode, G_h.THREE, "region(lwidth(thick))")
         opt = {"none": "region(style(none))",
                "lstyle": "region(lstyle(p1))",
                "outside": "region(lwidth(thick) lalign(outside))",
                "inside": "region(lwidth(thick) lalign(inside))"}[case]
-        _f, lg, caught = G._fig_legend(mode, G.THREE, opt)
+        _f, lg, caught = G_h._fig_legend(mode, G_h.THREE, opt)
         assert not [w for w in caught if "legend(" in w], caught
         if case == "none":
             assert lg.border_line_color is None
@@ -727,8 +694,8 @@ class TestLayout:
 
     def test_by_cell(self, mode):
         """by()'s legend cell carries the layout sheet."""
-        figs = G.tp._figures_in(mode, G.tp._spec(
-            G.THREE, {"scheme": "s2color"},
+        figs = _figures_in(mode, _spec(
+            G_h.THREE, {"scheme": "s2color"},
             {"by": "foreign", "legend": "xoffset(5)"}))[0]
         from bokeh.models import Legend
         cells = [m for f in figs for m in f.select({"type": Legend})
@@ -834,36 +801,36 @@ class TestZyx2:
     legend_* keys, rows(), cols() and the size options winning."""
 
     def test_markers(self, mode):
-        _f, lg, caught = G._fig_legend(mode, G.THREE, "style(zyx2)")
+        _f, lg, caught = G_h._fig_legend(mode, G_h.THREE, "style(zyx2)")
         assert not [w for w in caught if "zyx2" in w or "legend(" in w], \
             caught
         assert (lg.ncols, lg.nrows) == (1, 3)
         assert lg.spacing == 0
-        assert lg.label_standoff == G._px(1.3888) == 5
+        assert lg.label_standoff == G_h._px(1.3888) == 5
 
     def test_lines(self, mode):
-        lines = [G._ln(), G._ln("price"), G._ln("rep")]
-        _f, lg, _ = G._fig_legend(mode, lines, "style(zyx2)")
+        lines = [G_h._ln(), G_h._ln("price"), G_h._ln("rep")]
+        _f, lg, _ = G_h._fig_legend(mode, lines, "style(zyx2)")
         assert (lg.glyph_width, lg.glyph_height) == (
-            G._px(9.7222), G._px(3.8194)) == (37, 15)
-        _f, lg, _ = G._fig_legend(mode, lines, "style(zyx2) symxsize(5)")
-        assert lg.glyph_width == G._px(5)
+            G_h._px(9.7222), G_h._px(3.8194)) == (37, 15)
+        _f, lg, _ = G_h._fig_legend(mode, lines, "style(zyx2) symxsize(5)")
+        assert lg.glyph_width == G_h._px(5)
 
     def test_options_win(self, mode):
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "style(zyx2) cols(2)")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "style(zyx2) cols(2)")
         assert (lg.ncols, lg.nrows) == (2, 2)
-        _f, lg, _ = G._fig_legend(mode, G.THREE,
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE,
                                   "style(zyx2) keygap(5) rowgap(3)")
-        assert (lg.label_standoff, lg.spacing) == (G._px(5), G._px(3))
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "style(zyx2) style(default)")
+        assert (lg.label_standoff, lg.spacing) == (G_h._px(5), G_h._px(3))
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "style(zyx2) style(default)")
         assert (lg.ncols, lg.spacing, lg.label_standoff) == (
-            2, G._px(1.3888), G._px(2.0833))
+            2, G_h._px(1.3888), G_h._px(2.0833))
 
     def test_stcolor(self, mode):
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "style(zyx2)",
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "style(zyx2)",
                                   scheme="stcolor")
         assert (lg.ncols, lg.spacing, lg.label_standoff) == (
-            1, G._px(1.3888), G._px(1.3888))
+            1, G_h._px(1.3888), G_h._px(1.3888))
 
 
 # ---------------------------------------------------------------------------
@@ -920,7 +887,7 @@ def test_bexpand_help_item():
     assert "from 959 to 2265 units" in item
 
 
-@pytest.mark.parametrize("mode", G.MODES)
+@pytest.mark.parametrize("mode", G_h.MODES)
 class TestBexpandNamed:
     """LT-7 documented (ruling D72, 05nov2026): dash does not draw bexpand
     on title(), subtitle(), note(), caption() or legend() and names it in
@@ -934,23 +901,23 @@ class TestBexpandNamed:
                                      "caption", "t1title"])
     @pytest.mark.parametrize("sub", ["box bexpand", "bexpand"])
     def test_title_family(self, mode, opt, sub):
-        import test_textbox_placement as tp
+        import textbox_placement_helpers as tp
         _f, caught = tp._fig(mode, {opt: '"T", %s' % sub})
         named = [str(w) for w in caught if "not implemented" in str(w)
                  and "bexpand" in str(w)]
         assert len(named) == 1 and ("%s()" % opt) in named[0], caught
 
     def test_title_nobexpand_silent(self, mode):
-        import test_textbox_placement as tp
+        import textbox_placement_helpers as tp
         _f, caught = tp._fig(mode, {"title": '"T", box nobexpand'})
         assert not [w for w in caught if "bexpand" in str(w)], caught
 
     def test_legend(self, mode):
-        _fig, _lg, caught = G._fig_legend(mode, G.TWO, "bexpand")
+        _fig, _lg, caught = G_h._fig_legend(mode, G_h.TWO, "bexpand")
         named = [str(w) for w in caught if "not implemented" in str(w)
                  and "bexpand" in str(w)]
         assert len(named) == 1 and "legend()" in named[0], caught
-        _fig, _lg, caught = G._fig_legend(mode, G.TWO, "nobexpand")
+        _fig, _lg, caught = G_h._fig_legend(mode, G_h.TWO, "nobexpand")
         assert not [w for w in caught if "bexpand" in str(w)], caught
 
 
@@ -958,7 +925,6 @@ class TestBexpandNamed:
 # LT-10: every marginstyle form; the legend's region margin per side
 # ---------------------------------------------------------------------------
 
-_U = 28.8          # SVG units a Stata unit
 _PXU = 2.88 * 4.0 / 3.0   # px a Stata unit at dash's 4-inch reference
 
 
@@ -996,7 +962,7 @@ class TestMargins:
     def test_textbox_forms(self, mode, form, sides):
         """title("T", box margin(<form>)): read, no note; the Title's
         padding is each side in px (left, right, bottom, top)."""
-        fig, caught = G._build(mode, [G._sc()], go={
+        fig, caught = G_h._build(mode, [G_h._sc()], go={
             "title": '"T", box margin(%s)' % form})
         assert not [w for w in caught if "margin" in w], caught
         p = fig.title.padding
@@ -1006,18 +972,18 @@ class TestMargins:
     def test_legend_four_sides(self, mode):
         """region(margin(l=20)) and region(margin(1 20 1 1)): the
         legend's padding is (left, right, top, bottom), each side kept."""
-        _f, lg, caught = G._fig_legend(mode, G.THREE, "region(margin(l=20))")
+        _f, lg, caught = G_h._fig_legend(mode, G_h.THREE, "region(margin(l=20))")
         assert not [w for w in caught if "margin" in w], caught
         assert lg.padding == (int(round(20 * _PXU)), 5, 5, 5)
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "region(margin(1 20 1 1))")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "region(margin(1 20 1 1))")
         assert lg.padding == (int(round(_PXU)), int(round(20 * _PXU)),
                               int(round(_PXU)), int(round(_PXU)))
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "region(margin(zero))")
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "region(margin(zero))")
         assert lg.padding == 0
 
     def test_legend_sides_scale(self, mode):
         """scale(1.5) multiplies each side of a four-sided padding."""
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "region(margin(l=20))",
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "region(margin(l=20))",
                                   go={"scale": "1.5"})
         assert lg.padding == tuple(int(round(v * 1.5)) for v in
                                    (int(round(20 * _PXU)), 5, 5, 5))
@@ -1025,7 +991,7 @@ class TestMargins:
     def test_text_margin(self, mode):
         """text(30 3000 "Peak", box margin(l=10)): read, no note; the
         Label's left padding is 10 units (x_box_ml10)."""
-        import test_added_text as tat
+        import added_text_helpers as tat
         caught = []
         spec = tat._spec([tat._at(30, 3000, ["Peak"], "box margin(l=10)")])
         (fig,) = tat._figs(spec, mode, None, caught)
@@ -1038,40 +1004,6 @@ class TestMargins:
 # S3 batch 3: bmargin() per side (BUGS.md "legend(bmargin()) and a title's
 # bmargin() keep only the largest side; twoway reserves each side")
 # ---------------------------------------------------------------------------
-
-#: (row, its baseline row, legend() text): every side and placement
-#: measured (legend_box_truth.json).
-_BM_ROWS = [
-    ("bm_t20", "ctl", "bmargin(t=20)"),
-    ("bm_b20", "ctl", "bmargin(b=20)"),
-    ("bm_l20", "ctl", "bmargin(l=20)"),
-    ("bm_4", "ctl", "bmargin(1 20 5 10)"),
-    ("p3_bm_t20", "p3", "pos(3) bmargin(t=20)"),
-    ("p3_bm_r20", "p3", "pos(3) bmargin(r=20)"),
-    ("p3_bm_l20", "p3", "pos(3) bmargin(l=20)"),
-    ("p2_bm_l20", "p2", "pos(2) cols(1) bmargin(l=20)"),
-    ("p5_bm_r20", "p5", "pos(5) cols(1) bmargin(r=20)"),
-    ("p5_bm_t20", "p5", "pos(5) cols(1) bmargin(t=20)"),
-    ("p7_bm_l20", "p7", "pos(7) cols(1) bmargin(l=20)"),
-    ("p9_bm_r20", "p9", "pos(9) cols(1) bmargin(r=20)"),
-    ("p12_bm_b20", "p12", "pos(12) bmargin(b=20)"),
-    ("p1_bm_t20", "p1", "pos(1) cols(1) bmargin(t=20)"),
-    ("r0_bm", "r0", "ring(0) bmargin(l=20 t=10)"),
-    ("r0_p5_bm", "r0_p5", "ring(0) pos(5) cols(1) bmargin(r=20 b=10)"),
-    ("r0_p11_bm", "r0_p11", "ring(0) pos(11) cols(1) bmargin(l=20 t=10)"),
-    ("pos0_bm", "pos0", "pos(0) cols(1) bmargin(l=20 b=10)"),
-]
-
-
-def _bm_twoway(row, base):
-    """twoway's change from *base* to *row*, in Stata units: the plot
-    region's sides (left, right, bottom, top; SVG y down) and the legend
-    box's move (dx, dy; dy down)."""
-    pa, pb = TRUTH[base]["plot"], TRUTH[row]["plot"]
-    sides = tuple((pb[s] - pa[s]) / _U
-                  for s in ("left", "right", "bottom", "top"))
-    ba, bb = _region_box(base), _region_box(row)
-    return sides, ((bb[0] - ba[0]) / _U, (bb[1] - ba[1]) / _U)
 
 
 class TestBmarginFixture:
@@ -1189,8 +1121,8 @@ class TestBmargin:
                     "r0_p5": "ring(0) pos(5) cols(1)",
                     "r0_p11": "ring(0) pos(11) cols(1)",
                     "pos0": "pos(0) cols(1)"}[base]
-        fig, lg, caught = G._fig_legend(mode, G.THREE, opt)
-        _f0, lg0, _ = G._fig_legend(mode, G.THREE, base_opt)
+        fig, lg, caught = G_h._fig_legend(mode, G_h.THREE, opt)
+        _f0, lg0, _ = G_h._fig_legend(mode, G_h.THREE, base_opt)
         assert not [w for w in caught if "bmargin" in w or "margin" in w], \
             caught
         plot, move = _bm_bokeh(fig, lg, lg0)
@@ -1202,8 +1134,8 @@ class TestBmargin:
 
     def test_scale(self, mode):
         """scale(1.5) multiplies the margin and the box's move."""
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "bmargin(b=20)")
-        _f, lg2, _ = G._fig_legend(mode, G.THREE, "bmargin(b=20)",
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "bmargin(b=20)")
+        _f, lg2, _ = G_h._fig_legend(mode, G_h.THREE, "bmargin(b=20)",
                                    go={"scale": "1.5"})
         assert abs(lg2.margin - 1.5 * lg.margin) <= 1
         (x1, y1), (x2, y2) = _bm_translate(lg), _bm_translate(lg2)
@@ -1213,8 +1145,8 @@ class TestBmargin:
         """xoffset() and yoffset() add to bmargin()'s move."""
         T = dr.OptionTranslator
         u = 5 * T.PT_PER_RS * T.PX_PER_PT
-        _f, lg, _ = G._fig_legend(mode, G.THREE, "bmargin(l=20)")
-        _f, lg2, _ = G._fig_legend(mode, G.THREE,
+        _f, lg, _ = G_h._fig_legend(mode, G_h.THREE, "bmargin(l=20)")
+        _f, lg2, _ = G_h._fig_legend(mode, G_h.THREE,
                                    "bmargin(l=20) xoffset(5) yoffset(5)")
         (x1, y1), (x2, y2) = _bm_translate(lg), _bm_translate(lg2)
         assert abs(x2 - x1 - u) < 0.01 and abs(y2 - y1 + u) < 0.01
@@ -1278,8 +1210,8 @@ class TestTitleBmargin:
     def test_without_box(self, mode, row, base, option, value):
         """Without box: no note, and the box's room is the plain one's."""
         text = value[1]
-        fig, caught = G._build(mode, [G._sc()], go={option: value})
-        fig0, _ = G._build(mode, [G._sc()], go={option: '"%s"' % text})
+        fig, caught = G_h._build(mode, [G_h._sc()], go={option: value})
+        fig0, _ = G_h._build(mode, [G_h._sc()], go={option: '"%s"' % text})
         assert not [w for w in caught if "margin" in w], caught
         m, m0 = _title_model(fig, option, text), _title_model(
             fig0, option, text)
@@ -1294,8 +1226,8 @@ class TestTitleBmargin:
         over the size that the plain box's standoff, clamped at 0, could
         not take back (_DASH_TITLE_LINE_EXCESS)."""
         text = value[1]
-        fig, caught = G._build(mode, [G._sc()], go={option: value})
-        fig0, _ = G._build(mode, [G._sc()],
+        fig, caught = G_h._build(mode, [G_h._sc()], go={option: value})
+        fig0, _ = G_h._build(mode, [G_h._sc()],
                            go={option: '"%s", box' % text})
         assert not [w for w in caught if "margin" in w], caught
         m, m0 = _title_model(fig, option, text), _title_model(

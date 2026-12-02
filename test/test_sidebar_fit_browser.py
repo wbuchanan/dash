@@ -28,9 +28,9 @@ if responsive_probe.find_chrome() is None:
 
 import dash_render as dr  # noqa: E402
 from scripts.corpus import dash_run  # noqa: E402
-from test_adversarial_matrix import _write_inputs  # noqa: E402
-from test_served_bs_layout import _spec  # noqa: E402
-from test_sidebar_fit import FILTERS  # noqa: E402
+from adversarial_matrix_helpers import _write_inputs  # noqa: E402
+from served_bs_layout_helpers import _spec  # noqa: E402
+from sidebar_fit_helpers import FILTERS  # noqa: E402
 
 # Headless Chrome: the release tier (WP-30 D), never the batch gate.
 pytestmark = pytest.mark.release

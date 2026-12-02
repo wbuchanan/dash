@@ -9,14 +9,42 @@ import pytest  # noqa: F401
 
 import test_csp as _src
 from split_helpers import helpers_of
-from test_csp import (  # noqa: F401
-    Document, SERVED_META, SERVED_META_TEXT, SERVED_TEXT,
-    STANDALONE_TEXT, _assert_first, _assert_headers,
-    _assert_no_other_origin, _assert_policy, _assert_scripts_carry,
-    _assert_served_policy, _directives, _fetch, _file_context,
-    _free_port, _in_own_loop, _page_for, _script_elements, _script_srcs,
-    _the_meta_policy, _the_page_nonce, app, ast, bokeh_served, dr,
-    inspect, json, launched, mimetypes, os, pages, re, subprocess, sys,
+from csp_helpers import (
+    _assert_headers,
+    _assert_no_other_origin,
+    _assert_policy,
+    _directives,
+    _file_context,
+    _page_for,
+    _script_elements,
+    _the_meta_policy)
+from test_csp import (
+    Document,
+    SERVED_META,
+    SERVED_META_TEXT,
+    SERVED_TEXT,
+    STANDALONE_TEXT,
+    _assert_first,
+    _assert_scripts_carry,
+    _assert_served_policy,
+    _fetch,
+    _free_port,
+    _in_own_loop,
+    _script_srcs,
+    _the_page_nonce,
+    app,
+    ast,
+    bokeh_served,
+    dr,
+    inspect,
+    json,
+    launched,
+    mimetypes,
+    os,
+    pages,
+    re,
+    subprocess,
+    sys,
     textwrap)
 
 

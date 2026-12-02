@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import dash_render as dr  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_js_fit_refit import _js_batch  # noqa: E402
+from js_fit_refit_helpers import _js_batch  # noqa: E402
 
 _ROOT = os.path.join(os.path.dirname(__file__), "..")
 _FIX = os.path.join(os.path.dirname(__file__), "fixtures",
@@ -290,8 +290,8 @@ class TestLpolyHighDegree:
         # the saved page does not refit such a layer and marks it.
         assert dr._dash_stale_kind(ptype, {"degree": "8"}) == "fit"
         assert dr._dash_stale_kind(ptype, {"degree": "7"}) is None
-        import test_mode_parity as tp
-        from test_server_layer_defects import plot_for
+        import mode_parity_helpers as tp
+        from server_layer_defects_helpers import plot_for
         r, _w = tp._standalone(tp._spec(
             [plot_for(ptype, {"degree": "8", "bwidth": "800"})],
             {"filter": "foreign, type(dropdown)"}))

@@ -33,8 +33,13 @@ import dash_render as dr  # noqa: E402
 from bokeh.models import (Arrow, CustomJS, FixedTicker, Plot,  # noqa: E402
                           Range1d)
 from js_runner import run_js  # noqa: E402
-from test_mode_parity import (_fire, _sc, _served, _spec,  # noqa: E402
-                              _standalone, _widgets_of)
+from mode_parity_helpers import (
+    _fire,
+    _sc,
+    _served,
+    _spec,
+    _standalone,
+    _widgets_of)
 
 _FIX = json.load(open(os.path.join(_ROOT, "test", "fixtures",
                                    "refline_frame_truth.json"),

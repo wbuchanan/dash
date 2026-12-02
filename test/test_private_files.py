@@ -36,7 +36,6 @@ import os
 import re
 import shutil
 import signal
-import socket
 import stat
 import subprocess
 import sys
@@ -55,8 +54,8 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import make_data_json  # noqa: E402
-from test_serve_launcher import _DF, _SPEC, _free_port  # noqa: E402
-from test_string_value_export import _fake_auto, _write  # noqa: E402
+from serve_launcher_helpers import _DF, _SPEC, _free_port  # noqa: E402
+from string_value_export_helpers import _fake_auto, _write  # noqa: E402
 
 _ADO = os.path.join(_ROOT, "dash.ado")
 _HLP = os.path.join(_ROOT, "dash.sthlp")
@@ -1407,7 +1406,7 @@ print("ok")
         assert two is not None and two is not one
 
     def test_dash_clear_prunes_through_the_slice(self):
-        from test_program_coverage_map import _ado_programs, _logical_lines
+        from program_coverage_map_helpers import _ado_programs, _logical_lines
         with open(_ADO, encoding="utf-8") as fh:
             text = fh.read()
         first, last = _ado_programs(text)["_dash_tmp_clear"]

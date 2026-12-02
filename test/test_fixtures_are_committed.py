@@ -46,7 +46,6 @@ import json
 import os
 import re
 import subprocess
-import sys
 
 import pytest
 
@@ -520,10 +519,8 @@ GENERATORS = {
     "zero_obs_truth.json": "scripts/extract_zero_obs_truth.do",
 }
 
-#: The five _meta keys every JSON fixture carries (WP-32 regenerated the 50
-#: that lacked one through their generators).
-META_KEYS = ("stata_version", "born_date", "dash_commit", "extracted",
-             "source")
+from fixtures_are_committed_helpers import (  # noqa: E402,F401
+    META_KEYS)
 
 #: Fixtures whose generator GENERATORS names but which is not yet written:
 #: such a fixture keeps its old _meta and probe paths, and
@@ -597,6 +594,10 @@ class TestEveryFixtureHasMeta:
     def test_every_fixture_has_meta(self, rel):
         missing = [k for k in META_KEYS if k not in _meta(_load(rel))]
         assert not missing, f"{rel}: _meta lacks {missing}"
+        # each key holds something: the per-file "stamp" tests asserted
+        # this fixture by fixture until ARCH-6 (TR-6.1)
+        blank = [k for k in META_KEYS if not _meta(_load(rel))[k]]
+        assert not blank, f"{rel}: _meta holds nothing under {blank}"
         assert _meta(_load(rel))["source"] == GENERATORS[rel]
 
     def test_the_pending_generator_is_still_pending(self):

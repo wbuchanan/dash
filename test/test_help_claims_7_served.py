@@ -18,7 +18,7 @@ pytestmark = pytest.mark.batch
 
 class TestAStringColorvar(helpers_of(_src.TestAStringColorvar)):
     def test_one_colour_per_value(self):
-        import test_twoway_option_parity as tw
+        import twoway_option_parity_helpers as tw
         r, doc, _, _ = tw._both([plot_for("scatter", {"colorvar": "make"})])
         for fig in tw._figures(r, doc):
             assert _colour_mapped(fig) == {"field": True, "bar": False,
@@ -34,7 +34,7 @@ class TestAStringColorvar(helpers_of(_src.TestAStringColorvar)):
         key ten entries, D five times over.  One level per distinct value,
         and an empty string -- Stata's missing string -- drawn in
         colormissing() under "(missing)", as a missing number is."""
-        import test_twoway_option_parity as tw
+        import twoway_option_parity_helpers as tw
         df = tw._DF.copy()
         df["make"] = ["D", "F", "D", "F", "D", "F", "D", "F", "", "F"]
         monkeypatch.setattr(tw, "_DF", df)

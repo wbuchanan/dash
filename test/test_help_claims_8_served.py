@@ -30,7 +30,7 @@ class TestAnUnsupportedOptionIsInertWhenServed(helpers_of(_src.TestAnUnsupported
 
     def test_the_fingerprint_sees_a_live_option(self, tmp_path):
         """Guards the guard: mcolor() must change it."""
-        from test_unsupported_report_is_true import _DF as UDF
+        from unsupported_report_is_true_helpers import _DF as UDF
         fps = []
         for col in ("red", "blue"):
             spec = _one_graph([{"type": "scatter", "yvar": "mpg",

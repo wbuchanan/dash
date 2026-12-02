@@ -35,8 +35,8 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, _ROOT)
 
 import dash_render as dr  # noqa: E402
-import test_bar_range_geometry as bg  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import bar_range_geometry_helpers as bg  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "rbar_dot_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:
@@ -163,7 +163,7 @@ class TestTheSavedPlan:
     def test_the_page_reads_base_as_a_base(self):
         """The saved page's re-finish (bconsts) holds base(), so a filter
         move keeps the widened axis."""
-        import test_saved_filter_layers as tsfl
+        import saved_filter_layers_helpers as tsfl
         r = tsfl._render(tp._spec([_dot(base="50")],
                                   {"filter": bg._DROPDOWN}))
         plan, _models = dr._dash_axis_plan(r.figures, {})

@@ -9,8 +9,8 @@ import pytest  # noqa: F401
 
 import test_webgl_backend as _src
 from split_helpers import helpers_of
-from test_webgl_backend import (  # noqa: F401
-    _backends, _data, _graph, _plot, _spec, _std, dr)
+from webgl_backend_helpers import _data, _graph, _plot, _spec
+from test_webgl_backend import _backends, _std, dr
 
 
 class TestTheSwitchCountsDrawnRows(helpers_of(_src.TestTheSwitchCountsDrawnRows)):

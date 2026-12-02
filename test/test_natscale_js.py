@@ -158,8 +158,8 @@ class TestJsFinishEqualsPython:
         """Seeded moves over built saved pages: the page's filter callback
         (node) re-finishes the axes as the Python finisher does over the
         same written data."""
-        import test_default_axes as tda
-        import test_by_scales as tb
+        import default_axes_helpers as tda
+        import by_scales_helpers as tb
         P = tb._plot
         rnd = random.Random(2132)
         bad = []

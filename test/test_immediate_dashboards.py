@@ -64,7 +64,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import make_data_json  # noqa: E402
-from test_adversarial_matrix import _load_app  # noqa: E402
+from adversarial_matrix_helpers import _load_app  # noqa: E402
 
 #: The data file dash.ado writes for a dashboard that exports no variable.
 _EMPTY_DATA = ('{"values":[],"variableIsString":{},"variableNames":[],'

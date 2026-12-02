@@ -22,7 +22,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
-from test_abbreviations import _program_body  # noqa: E402
+from abbreviations_helpers import _program_body  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "colour_width_edges_truth.json"),
           encoding="utf-8") as _fh:

@@ -20,7 +20,6 @@ five tool objects to every figure it drew, so every toolbar in a served
 document held the same instances (``TestTheServedApp``); neither mode had box
 zoom, undo, redo or a save button.
 """
-import itertools
 import json
 import os
 import re
@@ -40,16 +39,12 @@ sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr
-import test_mode_parity as tp
-from test_adversarial_matrix import (_app_source, _load_app, _session,
-                                     _write_inputs)
-from test_server_layer_defects import plot_for
+from server_layer_defects_helpers import plot_for
 
-_SEQ = itertools.count()
+from toolbar_helpers import (  # noqa: E402,F401
+    _CORPUS, _HIST, _LINE, _NINE, _SCATTER, _SEQ, _graph, _kpi, _names,
+    _saved, _served, _spec)
 
-#: The nine tools every figure carries, in toolbar order.
-_NINE = ("PanTool", "WheelZoomTool", "BoxZoomTool", "BoxSelectTool",
-         "LassoSelectTool", "UndoTool", "RedoTool", "ResetTool", "SaveTool")
 
 #: Each tool's row label in the help's toolbar table, by its Bokeh alias.
 _HELP_LABELS = {"pan": "Pan", "wheel_zoom": "Wheel zoom",
@@ -64,69 +59,6 @@ _ACTIVE = ("active_drag", "active_scroll", "active_tap", "active_multi",
 # ---------------------------------------------------------------------------
 # Specs and renders
 # ---------------------------------------------------------------------------
-
-_SCATTER = {"type": "scatter", "yvar": "mpg", "xvar": "weight", "options": {}}
-_LINE = {"type": "line", "yvar": "price", "xvar": "weight", "options": {}}
-_HIST = {"type": "histogram", "var": "mpg", "options": {}}
-
-
-def _graph(name, plots=None, **gopts):
-    go = {"name": name}
-    go.update(gopts)
-    return {"name": name, "graph_options": go, "options": dict(go),
-            "plots": [dict(p) for p in (plots or [_SCATTER])],
-            "if_expr": "", "in_expr": ""}
-
-
-def _kpi(name="k1"):
-    return {"name": name, "stat": "mean", "var": "mpg", "fmt": "%9.2f",
-            "title": "Mean mpg", "subtitle": "", "color": "", "bgcolor": "",
-            "update": "filter", "if_expr": "", "in_expr": ""}
-
-
-def _spec(graphs, kpis=(), **build):
-    """A master spec; the registry is the graphs then the KPIs."""
-    bo = {"layout": "auto", "link": "", "filter": "", "theme": "default",
-          "title": "", "subtitle": "", "tabs": "", "filter_position": "top",
-          "registry": " ".join([g["name"] for g in graphs] +
-                               [k["name"] for k in kpis])}
-    bo.update(build)
-    return {"graphs": list(graphs), "kpis": list(kpis), "build_options": bo}
-
-
-#: Every kind of grid the dashboard builds, and the cells that go in one.
-_CORPUS = {
-    "two graphs": lambda: _spec([_graph("g1"), _graph("g2", [_LINE])]),
-    "a by() graph beside a graph": lambda: _spec(
-        [_graph("g1", by="foreign"), _graph("g2", [_LINE])]),
-    "tabs, one graph left over": lambda: _spec(
-        [_graph("g1"), _graph("g2", [_LINE]), _graph("g3", [_HIST])],
-        tabs="A: g1 / B: g2"),
-    "a by() graph in a tab": lambda: _spec(
-        [_graph("g1", by="foreign"), _graph("g2", [_LINE])], tabs="A: g1"),
-    "a KPI, a filter and a link": lambda: _spec(
-        [_graph("g1"), _graph("g2", [_LINE])], kpis=[_kpi()],
-        link="g1 g2", filter="foreign, type(dropdown)"),
-    "layout() placement": lambda: _spec(
-        [_graph("g1"), _graph("g2", [_LINE])], layout="g2:1,1 g1:1,2"),
-}
-
-
-def _saved(tmp_path, spec):
-    """``(renderer, html)`` from the saved-dashboard renderer."""
-    sp, dp = _write_inputs(tmp_path, spec)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        r = dr.DashRenderer(sp, dp)
-        html = r.render()
-    return r, html
-
-
-def _served(tmp_path, spec):
-    """``(document, namespace, source)``: one session of the generated app."""
-    src = _app_source(tmp_path, spec)
-    ns = _load_app(src, "toolbar_%d" % next(_SEQ))
-    return _session(ns), ns, src
 
 
 def _walk(model):
@@ -167,10 +99,6 @@ def _figures(models):
 
 def _grids(models):
     return [m for m in models if isinstance(m, GridPlot)]
-
-
-def _names(fig):
-    return [type(t).__name__ for t in fig.tools]
 
 
 def _saves_of(model):
@@ -692,7 +620,7 @@ class TestTheByPng:
 
     @pytest.mark.parametrize("mode", ("saved", "served"))
     def test_the_hook(self, mode):
-        import test_by_axes_keys as bk
+        import by_axes_keys_helpers as bk
         one = bk._graph("g1", bk._ONE, {"by": "foreign"})
         for graphs, n in (([one], 1), ([bk._graph("g1", bk._ONE, {})], 0),
                           ([one, bk._graph("g2", bk._ONE, {"by": "rep78"})],
@@ -721,7 +649,7 @@ class TestTheByPng:
         box, and graphregion(fcolor(red)) under the scheme's own line; a
         box whose outline is its fill's colour (the scheme's line on its
         own fill) is left out, so a plain page is as before."""
-        import test_by_axes_keys as bk
+        import by_axes_keys_helpers as bk
         for go, sch, n in (
                 ({"graphregion": "lcolor(black)"}, "s2color", 1),
                 ({"graphregion": "lcolor(black)"}, "stcolor", 1),
@@ -747,27 +675,28 @@ class TestTheByPng:
 
     @pytest.mark.parametrize("where", ("auto", "bs", "served"))
     def test_wired_in_every_page(self, where):
-        import test_by_axes_keys as bk
+        import by_grid_helpers as tg  # noqa: E402
+        import by_axes_keys_helpers as bk_h  # noqa: E402
         from bokeh.io import curdoc
         # S3 batch 17: a lone graph whose graph region outline is not its
         # fill's colour runs the hook too (its region box's outline).
         for go, n in (({"by": "foreign"}, 1), ({}, 0),
                       ({"graphregion": "lcolor(black)"}, 1)):
-            spec = bk._spec([bk._graph("g1", bk._ONE, go)])
+            spec = bk_h._spec([bk_h._graph("g1", bk_h._ONE, go)])
             if where == "served":
-                _roots, _notes, doc = bk._build("served", spec)
+                _roots, _notes, doc = bk_h._build("served", spec)
                 got = sum(getattr(h, "name", "") == "dash_by_png"
                           for h in doc.callbacks._js_event_callbacks.get(
                               "document_ready", []))
             else:
                 spec["build_options"]["layout"] = where
-                tag = next(bk._SEQ)
-                a = os.path.join(bk._TMP, "bp_%d.json" % tag)
-                b = os.path.join(bk._TMP, "bpd_%d.json" % tag)
+                tag = next(bk_h._SEQ)
+                a = os.path.join(bk_h._TMP, "bp_%d.json" % tag)
+                b = os.path.join(bk_h._TMP, "bpd_%d.json" % tag)
                 with open(a, "w") as fh:
                     json.dump(spec, fh)
                 with open(b, "w") as fh:
-                    json.dump(bk.tg._data(), fh)
+                    json.dump(tg._data(), fh)
                 try:
                     with warnings.catch_warnings():
                         warnings.simplefilter("ignore")

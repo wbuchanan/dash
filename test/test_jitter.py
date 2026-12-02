@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # This directory too, for test_abbreviations' syntax reader.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dash_render as dr
-from dash_render import GlyphMapper, OptionTranslator, DashRenderer
+from dash_render import GlyphMapper
 
 from bokeh.plotting import figure
 from bokeh.models import ColumnDataSource
@@ -383,7 +383,7 @@ class TestStatasOwnSeedSpelling:
         )
         # Nor may the trailing `*' take it: an option the syntax does not
         # declare lands in _dash_unknown, the note's other half.
-        from test_abbreviations import _program_body, _syntax_options
+        from abbreviations_helpers import _program_body, _syntax_options
         body = _program_body(src, "_dash_parse_plot_opts")
         declared = {full for _, full in _syntax_options(body)}
         assert "jitterseed" in declared and "jseed" in declared, (

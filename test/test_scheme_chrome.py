@@ -43,8 +43,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 from bokeh.models import Axis, Label, Legend, Node, Title  # noqa: E402
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_scheme_resolution import each  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
+from scheme_resolution_helpers import each  # noqa: E402
 
 MODES = ("saved", "served")
 _FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures",
@@ -58,7 +59,7 @@ pytestmark = pytest.mark.release
 def _spec(scheme, graph_opts=None, plots=None):
     """A one-graph spec of the parity corpus's auto-like frame, a scatter
     layer unless *plots* says otherwise."""
-    return tp._spec(plots or [tp._sc()], {"scheme": scheme}, graph_opts or {})
+    return tp_h._spec(plots or [tp_h._sc()], {"scheme": scheme}, graph_opts or {})
 
 
 def _user(tmp_path, monkeypatch, name, body):
@@ -71,7 +72,7 @@ def _user(tmp_path, monkeypatch, name, body):
 
 
 def _figs(mode, spec):
-    figs, _caught = tp._figures_in(mode, spec)
+    figs, _caught = tp_h._figures_in(mode, spec)
     return figs
 
 
@@ -103,7 +104,7 @@ _FULL = {"title": "TTL", "subtitle": "SUB", "note": "NTE", "caption": "CAP",
 
 
 def _y2(scheme, go=None):
-    return _spec(scheme, go, [tp._sc(), tp.plot_for(
+    return _spec(scheme, go, [tp_h._sc(), plot_for(
         "line", yvar="price", xvar="weight", options={"yaxis": "2"})])
 
 
@@ -167,10 +168,10 @@ class TestAxisTitlesAreUpright:
 
     def test_second_axis_titles_are_normal(self, mode):
         f = _fig(mode, _spec("s2color", {"ytitle2": "P"}, [
-            tp._sc(),
-            tp.plot_for("line", yvar="price", xvar="weight",
+            tp_h._sc(),
+            plot_for("line", yvar="price", xvar="weight",
                         options={"yaxis": "2"}),
-            tp.plot_for("line", yvar="mpg", xvar="price",
+            plot_for("line", yvar="mpg", xvar="price",
                         options={"xaxis": "2"})]))
         _s, y2 = _axis2(f)
         _s, x2 = _axis2(f, "x2", "x_range_name")
@@ -216,7 +217,7 @@ class TestTextboxesSitAtTheirClock:
     def test_the_legend_stays_nearest_the_plot(self, mode):
         f = _fig(mode, _spec("s2color", {"legend": "position(12)",
                                          "subtitle": "SUB"},
-                             [tp._sc(), tp.plot_for("lfit")]))
+                             [tp_h._sc(), plot_for("lfit")]))
         kinds = [type(r).__name__ for r in f.above
                  if isinstance(r, (Legend, Title))
                  and "dash_stale_cue" not in (r.tags or [])]
@@ -358,7 +359,7 @@ class TestChromeAfterAMove:
 
     def test_no_saved_script_writes_chrome(self):
         from bokeh.models import CustomJS
-        r, _c, _page = tp._standalone_page(_spec("s2color", _FULL))
+        r, _c, _page = tp_h._standalone_page(_spec("s2color", _FULL))
         codes = [m.code for f in r.figures.values()
                  for m in f.document.models if isinstance(m, CustomJS)] \
             if all(getattr(f, "document", None) for f in r.figures.values()) \

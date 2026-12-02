@@ -20,8 +20,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import responsive_probe  # noqa: E402
-import test_by_axes_keys as bk  # noqa: E402
-import test_by_axes_keys_browser as kb  # noqa: E402
+import by_axes_keys_helpers as bk  # noqa: E402
+import by_axes_keys_browser_helpers as kb  # noqa: E402
 
 if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME); "
@@ -474,7 +474,7 @@ def test_emptied_layer_draws_no_key():
 
 def _shp(t, **o):
     """*t*'s plot over the columns the probe pages carry."""
-    from test_server_layer_defects import plot_for
+    from server_layer_defects_helpers import plot_for
     p = plot_for(t, dict(o))
     return {k: (v.replace("price", "headroom").replace("foreign", "headroom")
                 if isinstance(v, str) else v) for k, v in p.items()}
@@ -527,7 +527,7 @@ class TestKeyShapesInChrome:
             from bokeh.embed import file_html
             from bokeh.models import Select
             from bokeh.resources import INLINE
-            from test_mode_parity import _fire
+            from mode_parity_helpers import _fire
             spec = bk._spec([bk._graph("g0", [lay, _sc("headroom")], {},
                                        title=False)], scheme="s2color",
                             filt="foreign")

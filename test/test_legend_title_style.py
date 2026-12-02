@@ -23,7 +23,7 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_legend_geometry as G  # noqa: E402
+import legend_geometry_helpers as G  # noqa: E402
 
 MODES = ("saved", "served")
 _FIXTURE = os.path.join(_HERE, "fixtures", "legend_title_truth.json")
@@ -462,26 +462,27 @@ class TestTitlePngHook:
 
     @pytest.mark.parametrize("where", ("auto", "bs", "served"))
     def test_wired_in_every_page(self, where):
-        import test_by_axes_keys as bk
+        import by_grid_helpers as tg  # noqa: E402
+        import by_axes_keys_helpers as bk_h  # noqa: E402
         from bokeh.io import curdoc
         for opt, n in (('title("T", box)', 1), ('title("T")', 0)):
-            spec = bk._spec([bk._graph("g1", bk._TWO, {"legend": opt},
+            spec = bk_h._spec([bk_h._graph("g1", bk_h._TWO, {"legend": opt},
                                        title=False)], scheme="s2color")
             if where == "served":
-                _roots, _notes, doc = bk._build("served", spec)
+                _roots, _notes, doc = bk_h._build("served", spec)
                 hooks = doc.callbacks._js_event_callbacks.get(
                     "document_ready", [])
                 got = sum(getattr(h, "name", "") == "dash_legend_title_png"
                           for h in hooks)
             else:
                 spec["build_options"]["layout"] = where
-                tag = next(bk._SEQ)
-                a = os.path.join(bk._TMP, "lt_%d.json" % tag)
-                b = os.path.join(bk._TMP, "ltd_%d.json" % tag)
+                tag = next(bk_h._SEQ)
+                a = os.path.join(bk_h._TMP, "lt_%d.json" % tag)
+                b = os.path.join(bk_h._TMP, "ltd_%d.json" % tag)
                 with open(a, "w") as fh:
                     json.dump(spec, fh)
                 with open(b, "w") as fh:
-                    json.dump(bk.tg._data(), fh)
+                    json.dump(tg._data(), fh)
                 try:
                     page = dr.DashRenderer(a, b).render()
                 finally:
@@ -514,7 +515,7 @@ class TestByLegend:
     @pytest.mark.parametrize("mode", MODES)
     def test_cell_carries_the_title_block(self, mode):
         from bokeh.models import Legend
-        import test_mode_parity as tp
+        import mode_parity_helpers as tp
         spec = tp._spec(G.TWO, {"scheme": "s2color"},
                         {"by": "rep", "legend": 'title("T") subtitle("S")'})
         if mode == "saved":

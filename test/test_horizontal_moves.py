@@ -42,12 +42,12 @@ sys.path.insert(0, os.path.dirname(_HERE))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_join_order as jo  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_saved_filter_layers as sf  # noqa: E402
+import join_order_helpers as jo  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+import saved_filter_layers_helpers as sf  # noqa: E402
 from conftest import stroke_args_turned  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 MODES = ("saved", "served")
 #: A saved move runs the page's own callback under node.
@@ -73,11 +73,8 @@ def _opts(t, extra=None):
     return o
 
 
-def _figs(spec, mode, df=None):
-    df = tp._DF if df is None else df
-    if mode == "saved":
-        return jo._saved_figs(jo._saved(spec, df))
-    return jo._served_figs(jo._served(spec, df))
+from horizontal_moves_helpers import (  # noqa: E402,F401
+    _figs, _kept, _moved, _qualified, _saved_moved, _served_moved)
 
 
 def _hovers(fig):
@@ -283,45 +280,6 @@ def _geometry(figs):
                                           (None, None)))})
     return out
 
-
-def _qualified(spec, if_expr):
-    q = json.loads(json.dumps(spec))
-    q["build_options"]["filter"] = ""
-    for g in q["graphs"]:
-        own = (g.get("if_expr") or "").strip()
-        g["if_expr"] = f"({own}) & ({if_expr})" if own else if_expr
-    return q
-
-
-def _saved_moved(spec, action, df=None):
-    df = tp._DF if df is None else df
-    r = jo._saved(spec, df, labels=True)
-    sf._move(r, action)
-    return r, jo._saved_figs(r)
-
-
-def _served_moved(spec, action, df=None):
-    df = tp._DF if df is None else df
-    doc = jo._served(spec, df, labels=True)
-    kind, want = action
-    [w] = [w for w in tp._widgets_of(doc) if type(w).__name__ == kind]
-    if kind == "Select":
-        want = [v for v, lab in w.options if lab == want][0]
-    tp._fire(w, want)
-    return doc, jo._served_figs(doc)
-
-
-def _moved(spec, action, mode, df=None):
-    return (_saved_moved if mode == "saved" else _served_moved)(
-        spec, action, df)[1]
-
-
-def _kept(spec, oracle, mode, df=None):
-    df = tp._DF if df is None else df
-    q = _qualified(spec, oracle)
-    if mode == "saved":
-        return jo._saved_figs(jo._saved(q, df, labels=True))
-    return jo._served_figs(jo._served(q, df, labels=True))
 
 
 def _mismatches(after, kept, label):

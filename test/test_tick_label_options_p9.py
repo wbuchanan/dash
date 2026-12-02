@@ -32,9 +32,10 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_default_axes as tda  # noqa: E402
+import by_scales_helpers as tda_tb  # noqa: E402
+import default_axes_helpers as tda_h  # noqa: E402
 
-tb = tda.tb
+tb = tda_tb
 P = tb._plot
 _MODES = ("saved", "served")
 _FIXTURE = os.path.join(_HERE, "fixtures", "tick_style_truth.json")
@@ -47,15 +48,15 @@ _FORMATS = {"weight": "%8.0gc", "mpg": "%8.0g"}
 def _figs(mode, go, plots=None, scheme=""):
     """The first figure and every warning the build printed."""
     from conftest import render_models
-    spec = tda._spec(plots or _SC, go, scheme=scheme, formats=_FORMATS)
+    spec = tda_h._spec(plots or _SC, go, scheme=scheme, formats=_FORMATS)
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
         if mode == "saved":
-            _tag, sp, dp = tda._write(spec, "auto")
+            _tag, sp, dp = tda_h._write(spec, "auto")
             r = render_models(dr.DashRenderer(sp, dp))
             figs = tb._panels(list(r.figures.values()))
         else:
-            figs = tda._figs(mode, spec)
+            figs = tda_h._figs(mode, spec)
     return figs[0], [str(x.message) for x in w]
 
 
@@ -94,7 +95,7 @@ class TestCustom:
         plain, _m = _figs(mode, {})
         f, msgs = _figs(mode, {"ylabel": '25 "x", add custom '
                                          'labcolor(red) labsize(large)'})
-        ax, ax0 = tda._axis(f, "y"), tda._axis(plain, "y")
+        ax, ax0 = tda_h._axis(f, "y"), tda_h._axis(plain, "y")
         # Ruling D73: Bokeh draws one label look per axis, so dash draws
         # the custom option's edits on every label of the axis (twoway
         # styles the custom tick alone), documented and not named.
@@ -126,7 +127,7 @@ class TestCustom:
             {"#ff0000"}
         f, msgs = _figs(mode, {"ylabel": "10 20 30 40, custom "
                                          "labcolor(red)"})
-        assert tda._axis(f, "y").major_label_text_color == "#ff0000"
+        assert tda_h._axis(f, "y").major_label_text_color == "#ff0000"
         assert not [m for m in msgs if "not implemented" in m], msgs
 
 
@@ -216,7 +217,7 @@ class TestLabelWords:
         )
         for go, labels, grid in cases:
             f, msgs = _figs(mode, go)
-            assert _shows_labels(tda._axis(f, "y")) is labels, go
+            assert _shows_labels(tda_h._axis(f, "y")) is labels, go
             assert _drawn_grid(f, "y") is grid, go
             assert not [m for m in msgs if "not implemented" in m], (go, msgs)
         f0, _m = _figs(mode, {})
@@ -235,11 +236,11 @@ class TestLabelWords:
             _T["plain_stcolor"]["plotregion"]
         f, msgs = _figs(mode, {"ylabel": ", labelminlen(10)",
                                "xlabel": ", labelminlen(10)"})
-        fy = tda._axis(f, "y").formatter
+        fy = tda_h._axis(f, "y").formatter
         assert isinstance(fy, CustomJSTickFormatter)
         assert fy.code == dr._DASH_LABEL_MINLEN_JS
         assert fy.args["n"] == 10 and fy.args["side"] == "start"
-        fx = tda._axis(f, "x").formatter
+        fx = tda_h._axis(f, "x").formatter
         assert not (isinstance(fx, CustomJSTickFormatter)
                     and fx.code == dr._DASH_LABEL_MINLEN_JS)
         assert not [m for m in msgs if "not implemented" in m], msgs
@@ -277,17 +278,17 @@ _needs_base = pytest.mark.skipif(
 def _sfigs(mode, go):
     """The first figure and notes, under stcolor (the fixture's scheme)
     with Stata's style files on the ado-path, as dash.ado passes them."""
-    orig = tda._spec
+    orig = tda_h._spec
 
     def spec(*a, **k):
         s = orig(*a, **k)
         s["build_options"]["scheme_dirs"] = [_BASE]
         return s
-    tda._spec = spec
+    tda_h._spec = spec
     try:
         return _figs(mode, go, scheme="stcolor")
     finally:
-        tda._spec = orig
+        tda_h._spec = orig
 
 
 def _grid_looks(row):
@@ -316,7 +317,7 @@ class TestStyleNames:
     def test_each(self, mode):
         T0 = _T["plain_stcolor"]
         plain, _m = _sfigs(mode, {})
-        ay0 = tda._axis(plain, "y")
+        ay0 = tda_h._axis(plain, "y")
         # major_notick: no tick, the labels half a tick nearer (twoway's
         # notickgap tiny for tickgap half_tiny: the region moves 22.6 of
         # the 45.1-unit tick).
@@ -327,7 +328,7 @@ class TestStyleNames:
             shift = T0["plotregion"]["left"] - _T[key]["plotregion"]["left"]
             assert shift / tick_len == pytest.approx(0.5, abs=0.02), key
             f, msgs = _sfigs(mode, {"ylabel": ", " + go})
-            ay = tda._axis(f, "y")
+            ay = tda_h._axis(f, "y")
             assert ay.major_tick_out == 0 and ay.major_tick_in == 0, go
             d0 = ay0.major_tick_out + ay0.major_label_standoff
             d1 = ay.major_tick_out + ay.major_label_standoff
@@ -339,7 +340,7 @@ class TestStyleNames:
                         ("ax8_style_nolabel", "style(major_vert_nolabel)")):
             assert not _ylabel_fills(_T[key]), key
             f, msgs = _sfigs(mode, {"ylabel": ", " + go})
-            assert not _shows_labels(tda._axis(f, "y")), go
+            assert not _shows_labels(tda_h._axis(f, "y")), go
             assert not [m for m in msgs if "dash:" in m], (go, msgs)
 
     def test_grid_and_line_styles(self, mode):
@@ -371,14 +372,14 @@ class TestStyleNames:
                                   "ax14_tlstyle_foreground"))
         assert t0 == t1
         f, msgs = _sfigs(mode, {"ylabel": ", tlstyle(foreground)"})
-        ay, ay0 = tda._axis(f, "y"), tda._axis(plain, "y")
+        ay, ay0 = tda_h._axis(f, "y"), tda_h._axis(plain, "y")
         assert (ay.major_tick_line_color, ay.major_tick_line_width) == \
             (ay0.major_tick_line_color, ay0.major_tick_line_width)
         assert not [m for m in msgs if "dash:" in m], msgs
 
     def test_labstyle(self, mode):
         plain, _m = _sfigs(mode, {})
-        s0 = float(tda._axis(plain, "y").major_label_text_font_size[:-2])
+        s0 = float(tda_h._axis(plain, "y").major_label_text_font_size[:-2])
         for key, name in (("ax14_labstyle_heading", "heading"),
                           ("ax14_labstyle_small_body", "small_body")):
             row = _T[key]
@@ -387,7 +388,7 @@ class TestStyleNames:
             assert {t["anchor"] for t in labs} == {"middle"}
             ratio = labs[0]["size"] / 112.56
             f, msgs = _sfigs(mode, {"ylabel": ", labstyle(%s)" % name})
-            ay = tda._axis(f, "y")
+            ay = tda_h._axis(f, "y")
             s1 = float(ay.major_label_text_font_size[:-2])
             assert s1 / s0 == pytest.approx(ratio, abs=0.03), name
             assert ay.major_label_text_align == "center", name
@@ -401,7 +402,7 @@ class TestStyleNames:
             f, msgs = _sfigs(mode, {"ylabel": ", " + go})
             assert _note_of(_T[key]) in msgs, (go, msgs)
             assert not [m for m in msgs if "not implemented" in m], msgs
-            assert _shows_labels(tda._axis(f, "y"))
+            assert _shows_labels(tda_h._axis(f, "y"))
 
 
 @pytest.mark.parametrize("mode", _MODES)
@@ -571,7 +572,7 @@ class TestFormats:
         for key, fmt in _FMT_AXES:
             row = _T[key]
             f, msgs = _figs(mode, {"ylabel": ", format(%s)" % fmt})
-            fm = tda._axis(f, "y").formatter
+            fm = tda_h._axis(f, "y").formatter
             assert fm.args["fmt"] == fmt, (key, fm.args)
             got = [dr._dash_fmt_text(v, fm.args["fmt"])
                    for v in (10, 20, 30, 40)]
@@ -628,7 +629,7 @@ def _drawn_ticks(f, letter):
     ticker's code and its formatter's code run under node (labels: the
     position's text, "" where none is written)."""
     import js_runner
-    ax = tda._axis(f, letter)
+    ax = tda_h._axis(f, letter)
     rng = f.x_range if letter == "x" else f.y_range
     fm = ax.formatter
     fdesc = {"code": getattr(fm, "code", ""),
@@ -687,7 +688,7 @@ class TestTickLengths:
         go = {letter + "tick": " ".join("%g" % v for v in only),
               letter + "mtick": " ".join("%g" % v for v in minor)}
         f, _msgs = _figs(mode, go)
-        ax = tda._axis(f, letter)
+        ax = tda_h._axis(f, letter)
         maj, mnr, labs = _drawn_ticks(f, letter)
         assert sorted(maj) == sorted(labels + only)
         assert sorted(mnr) == minor

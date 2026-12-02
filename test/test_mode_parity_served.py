@@ -8,31 +8,95 @@ kinds share, are in test_mode_parity.py.
 import pytest  # noqa: F401
 
 import test_mode_parity as _src
+import mode_parity_helpers as _src_h  # noqa: E402
 from test_mode_parity import (  # noqa: F401
     DATE_CORPUS, pytest)
 from split_helpers import helpers_of
 import page_calls  # noqa: E402
-from test_mode_parity import (  # noqa: F401
-    ADO_SCHEME_CORPUS, CORPUS, HoverTool, MOVE_CORPUS, Select,
-    _ADO_BACKGROUND, _AXES_FOUND_AFTER_MOVE, _Agree, _BRUSH_MOVES,
-    _BS_NARROW, _BY_CASES, _DF, _EXPORT_SPEC, _HOVER_HONOURED,
-    _JS_ORACLE_CASES, _LAUNCHED, _MISSING_DF, _MISSING_X_KEYS, _MOVES,
-    _MOVE_CORPUS_NAMES, _MULTI_MOVES, _NOTES_FOUND_AFTER_MOVE,
-    _P123A_MOVE_SPECS, _P123A_SPECS, _P123A_W, _allowed, _arrows_of,
-    _assert_each_layer_names_its_own, _assert_heads_on_shafts,
-    _assert_rows_align, _bs_saved_narrow, _bs_served_narrow,
-    _by_keys_of, _colour_key_profile, _diff, _explain, _figures_in,
-    _fire, _is_stale_status, _key_ticks_of, _key_truth_of,
-    _labels_a_layer, _launched_profiles, _layout_tree, _legends_of,
-    _move_widget_value, _num, _observations, _own_spec, _p123a_figs,
-    _p123a_units, _partition, _render_pair, _saved_exports,
-    _saved_js_after_move, _saved_js_after_moves, _saved_js_brush,
-    _saved_notes_after_move, _saved_with_qualifier, _sc, _served,
-    _served_after_move, _served_after_moves, _served_brush,
-    _served_exports, _served_notes_after_move, _spec, _standalone,
-    _standalone_page, _t, _tab_contents, _tools_showing, _widgets_of,
-    _wire_profile, _without_served_cue, _without_stale_cue, copy, dr,
-    json, math, mock, plot_for, sys)
+from mode_parity_helpers import (
+    CORPUS,
+    MOVE_CORPUS,
+    _DF,
+    _MOVES,
+    _P123A_MOVE_SPECS,
+    _P123A_W,
+    _allowed,
+    _arrows_of,
+    _assert_heads_on_shafts,
+    _diff,
+    _explain,
+    _figures_in,
+    _fire,
+    _is_stale_status,
+    _layout_tree,
+    _move_widget_value,
+    _num,
+    _render_pair,
+    _saved_js_after_move,
+    _saved_with_qualifier,
+    _sc,
+    _served,
+    _served_after_move,
+    _spec,
+    _standalone,
+    _standalone_page,
+    _widgets_of)
+from test_mode_parity import (
+    ADO_SCHEME_CORPUS,
+    HoverTool,
+    Select,
+    _ADO_BACKGROUND,
+    _AXES_FOUND_AFTER_MOVE,
+    _Agree,
+    _BRUSH_MOVES,
+    _BS_NARROW,
+    _BY_CASES,
+    _EXPORT_SPEC,
+    _HOVER_HONOURED,
+    _JS_ORACLE_CASES,
+    _LAUNCHED,
+    _MISSING_DF,
+    _MISSING_X_KEYS,
+    _MOVE_CORPUS_NAMES,
+    _MULTI_MOVES,
+    _NOTES_FOUND_AFTER_MOVE,
+    _P123A_SPECS,
+    _assert_each_layer_names_its_own,
+    _assert_rows_align,
+    _bs_saved_narrow,
+    _bs_served_narrow,
+    _by_keys_of,
+    _colour_key_profile,
+    _key_ticks_of,
+    _key_truth_of,
+    _labels_a_layer,
+    _launched_profiles,
+    _legends_of,
+    _observations,
+    _own_spec,
+    _p123a_figs,
+    _p123a_units,
+    _partition,
+    _saved_exports,
+    _saved_js_after_moves,
+    _saved_js_brush,
+    _saved_notes_after_move,
+    _served_after_moves,
+    _served_brush,
+    _served_exports,
+    _served_notes_after_move,
+    _t,
+    _tab_contents,
+    _tools_showing,
+    _wire_profile,
+    _without_served_cue,
+    _without_stale_cue,
+    copy,
+    dr,
+    json,
+    math,
+    mock,
+    plot_for)
 
 pytestmark = pytest.mark.batch
 
@@ -492,7 +556,7 @@ class TestTheServedAppHasNoStaleCue:
         ("lfitci", "price, type(slider)", ("Slider", 4500.0), None),
     ], ids=["lfit dropdown", "histogram by() range", "lfitci slider"])
     def test_no_model_tagged_dash_stale(self, t, filt, move, go):
-        from test_server_layer_defects import plot_for
+        from server_layer_defects_helpers import plot_for
         spec = _spec([_sc(), plot_for(t)], {"filter": filt}, go)
         doc, _ = _served(spec)
         kind, want = move
@@ -511,7 +575,7 @@ class TestTheServedAppHasNoStaleCue:
 class TestTheStaleStatusSkip(helpers_of(_src.TestTheStaleStatusSkip)):
     def test_a_saved_page_with_a_fit_and_a_filter_compares_equal_to_its_served_twin(
             self):
-        from test_server_layer_defects import plot_for
+        from server_layer_defects_helpers import plot_for
         # fpfit recast(line): a fit the saved page still marks (lfit is
         # refitted since WP-31 F1a and fpfit since F1g, and their pages have
         # no status Div; a recast fit is not refitted, GAPS3 C16).
@@ -561,7 +625,7 @@ class TestAMissingDropdownMoveAgrees:
 
     @pytest.fixture
     def moved(self, monkeypatch):
-        monkeypatch.setattr(_src, "_DF", _MISSING_DF)
+        monkeypatch.setattr(_src_h, "_DF", _MISSING_DF)
         spec = _spec([plot_for("scatter")],
                      {"filter": "rep, type(dropdown)"}, None, None, None, "")
         before = _served_after_move(spec, ("Select", "All"))
@@ -855,7 +919,7 @@ class TestAColourKeyCountsTheKeptRowsMissingXOrY:
         key = json.dumps([spec, move, oracle], sort_keys=True) + str(id(df))
         if key in self._DONE:
             return self._DONE[key]
-        monkeypatch.setattr(_src, "_DF", df)
+        monkeypatch.setattr(_src_h, "_DF", df)
         q = json.loads(json.dumps(spec))
         q["build_options"]["filter"] = ""
         for g in q["graphs"]:

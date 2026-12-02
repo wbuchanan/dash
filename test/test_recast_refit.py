@@ -16,7 +16,6 @@ recast layer keeps exactly that cue (``test_cue_as_the_unrecast_layer``).
 """
 import os
 import sys
-import warnings
 
 import numpy as np
 import pytest
@@ -26,9 +25,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import dash_render as dr  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_mode_parity import _spec  # noqa: E402
-from test_saved_filter_layers import _MOVES, _move, _render  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import _spec  # noqa: E402
+from saved_filter_layers_helpers import _MOVES, _move, _render  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 #: The recast targets whose source is the computed points' (dot draws its

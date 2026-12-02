@@ -26,10 +26,9 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_colorvar_options as tco  # noqa: E402
+import colorvar_options_helpers as tco  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
-from test_server_layer_defects import (_figures_of, make_spec,  # noqa: E402
-                                       plot_for)
+from server_layer_defects_helpers import _figures_of, make_spec, plot_for
 
 with open(os.path.join(_HERE, "fixtures", "user_scheme_rule_truth.json"),
           encoding="utf-8") as _fh:

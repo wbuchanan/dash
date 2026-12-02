@@ -29,10 +29,10 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.dirname(_HERE))
 
 import dash_render as dr  # noqa: E402
-import test_option_validation as tov  # noqa: E402
-import test_style_value_notes as tsv  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
-from test_size_units import _figure_notes, _marker  # noqa: E402
+import option_validation_helpers as tov  # noqa: E402
+import style_value_notes_helpers as tsv  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+from size_units_helpers import _figure_notes, _marker  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "note_repeat_truth.json"),
           encoding="utf-8") as _fh:
@@ -276,17 +276,8 @@ class TestMsize:
 # repeat: a note once a by() panel and once a twoway plot
 # ===========================================================================
 
-def _saved_go(plots, go=None):
-    """The saved page's warnings for *plots* under graph options *go*."""
-    import warnings
-    import test_mode_parity as tp
-    from conftest import render_models
-    _, sp, dp = tov._write(tp._spec(plots, None, go))
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        r = dr.DashRenderer(sp, dp)
-        render_models(r)
-    return sorted(str(w.message) for w in caught)
+from note_repeat_helpers import (  # noqa: E402,F401
+    _modes, _saved_go)
 
 
 #: The places the fixture measures that the test data draws: one plot,
@@ -434,31 +425,6 @@ def _in_order(warns):
     return out
 
 
-def _modes(plots, go, extra):
-    """(saved, served): each mode's warnings in the order raised, for one
-    graph with graph-level keys *extra* (``repeat_notes``, ``by_notes``)
-    as dash.ado writes them.  The served app's are its document's."""
-    import warnings
-    from bokeh.document import Document
-    import test_mode_parity as tp
-    from conftest import load_app, render_models
-    spec = tp._spec(graphs=[("g1", plots, go, extra)])
-    _, sp, dp = tov._write(spec)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        render_models(dr.DashRenderer(sp, dp))
-    saved = [str(w.message) for w in caught]
-    tag, sp, dp = tov._write(spec)
-    ap = os.path.join(tov._TMP, "app_nrep_%s.py" % tag)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        dr.ServerAppBuilder(sp, dp).build(ap)
-        mod = load_app(ap, "_nrep_%s" % tag, draw=False)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        mod.make_document(Document())
-    return saved, [str(w.message) for w in caught]
-
 
 def _saved_mode(plots, go, extra):
     """The saved-page half of _modes: the saved page's warnings in the
@@ -466,7 +432,7 @@ def _saved_mode(plots, go, extra):
     (``repeat_notes``, ``by_notes``, ``held_notes``) as dash.ado writes
     them."""
     import warnings
-    import test_mode_parity as tp
+    import mode_parity_helpers as tp
     from conftest import render_models
     spec = tp._spec(graphs=[("g1", plots, go, extra)])
     _, sp, dp = tov._write(spec)
@@ -753,7 +719,7 @@ class TestDrawnOrder:
         a graph whose figure printed them prints none again
         (_dash_main_noting, _dash_held_on_failure)."""
         import warnings
-        import test_mode_parity as tp
+        import mode_parity_helpers as tp
         plots, _, keys = _ORDER_CASES["two_y"]
         spec = tp._spec(graphs=[("g1", plots, None, {
             "held_notes": _held_rows("one|two_y", keys)})])

@@ -17,7 +17,6 @@ import json
 import os
 import re
 import sys
-import warnings
 
 import pytest
 
@@ -27,7 +26,7 @@ sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_added_text as tat  # noqa: E402
+import added_text_helpers as tat  # noqa: E402
 
 MODES = ("saved", "served")
 

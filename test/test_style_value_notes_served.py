@@ -9,8 +9,9 @@ import pytest  # noqa: F401
 
 import test_style_value_notes as _src
 from split_helpers import helpers_of
-from test_style_value_notes import (  # noqa: F401
-    T, _OPTIONS, _lines, _opt, plot_for, tov)
+from style_value_notes_helpers import T, _lines
+from test_style_value_notes import _OPTIONS, _opt, plot_for
+import test_option_validation as tov  # noqa: E402
 
 
 class TestBothModes(helpers_of(_src.TestBothModes)):

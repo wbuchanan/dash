@@ -53,28 +53,23 @@ import dash_render as dr  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 from js_runner import requires_node, run_js  # noqa: E402
-from test_server_layer_defects import (_figures_of, make_spec,  # noqa: E402
-                                       plot_for)
+from server_layer_defects_helpers import _figures_of, make_spec, plot_for
 
 # WP-47 MS-15: the marker labels are Text glyph renderers; a reader of the
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 _FIX = os.path.join(_HERE, "fixtures", "colorvar_types_truth.json")
@@ -342,7 +337,7 @@ class TestArrowHeads:
 
     @requires_node
     def test_the_head_script_writes_the_colour_column(self):
-        import test_arrowheads as ta
+        import arrowheads_helpers as ta
         data = ta._rows_data()
         data["__dash_cvar1_z"] = ["a", "b", "c", "d", "e"]
         out = _run_heads_cc(data, "__dash_cvar1_z")

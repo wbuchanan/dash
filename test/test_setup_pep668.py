@@ -24,7 +24,6 @@ import importlib.util
 import json
 import os
 import re
-import shutil
 import site
 import stat
 import subprocess
@@ -566,7 +565,7 @@ MINS = {"python": "3.13", "packaging": "", "bokeh": "3.8", "numpy": "2.3", "pand
         "mini-racer": "0.14"}
 # WP-30 P1.33: the Python minimum is dash_setup.ado's own floor, never a copy.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from test_version_floor import _setup_ado_floor  # noqa: E402
+from version_floor_helpers import _setup_ado_floor  # noqa: E402
 MINS = dict(MINS, python=_setup_ado_floor()[0])
 
 

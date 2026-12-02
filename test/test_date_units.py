@@ -38,9 +38,9 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
-import test_date_range as tdr  # noqa: E402
-import test_help_claims_4 as hc4  # noqa: E402
-import test_served_dates as tsd  # noqa: E402
+import date_range_helpers as tdr  # noqa: E402
+import help_claims_4_helpers as hc4  # noqa: E402
+import served_dates_helpers as tsd  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "date_units_truth.json")
 _TRUTH_CACHE = {}

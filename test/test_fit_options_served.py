@@ -109,7 +109,7 @@ class TestTheServedStaleCue(helpers_of(_src.TestTheServedStaleCue)):
 class TestTheServedCopy:
 
     def test_names_defined(self):
-        from test_mode_parity import _write
+        from mode_parity_helpers import _write
         _, sp, dp = _write(_spec([plot_for("lfit")]))
         ap = sp[:-5] + "_app.py"
         with warnings.catch_warnings():

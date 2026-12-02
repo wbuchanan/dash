@@ -9,8 +9,8 @@ import pytest  # noqa: F401
 
 import test_label_sinks as _src
 from split_helpers import helpers_of
-from test_label_sinks import (  # noqa: F401
-    PAYLOADS, _TAG_RE, _bundle_allows_html, ast, built, io, tokenize)
+from label_sinks_helpers import PAYLOADS, _TAG_RE
+from test_label_sinks import _bundle_allows_html, ast, built, io, tokenize
 
 #: The groups its twin's tests run in (conftest reads this name).
 xdist_group_of = _src.xdist_group_of
@@ -64,8 +64,8 @@ class TestServedSource(helpers_of(_src.TestServedSource)):
 
 class TestMultiChoiceLabels(helpers_of(_src.TestMultiChoiceLabels)):
     def test_multichoice_labels_are_text(self, tmp_path):
-        from test_filter_widgets_ext import _saved, _served, _served_filters
-        from test_filter_widgets_ext import _spec as _fspec
+        from filter_widgets_ext_helpers import _saved, _served, _served_filters
+        from filter_widgets_ext_helpers import _spec as _fspec
         vl = {"rl": {"1": "<b>x</b>", "2": "Men's \"best\""}}
         vln = {"rep": "rl"}
         escaped = _bundle_allows_html()

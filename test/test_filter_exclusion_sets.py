@@ -23,10 +23,12 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
-import test_filter_exclude as tfe  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_help_claims_3 import (TestAnExclusionHoldsAgainstEveryMove as  # noqa: E402
-                                _Seq, _card_value, _kpi_card)
+from adversarial_matrix_helpers import _write_inputs  # noqa: E402
+from adversarial_matrix_helpers import _load_app  # noqa: E402
+import filter_exclude_helpers as tfe_h  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from help_claims_3_helpers import _card_value, _kpi_card
+from test_help_claims_3 import TestAnExclusionHoldsAgainstEveryMove as _Seq
 
 
 from conftest import render_models  # noqa: E402
@@ -46,7 +48,7 @@ def _two_filter_spec(graphs, kpis=(), price_excl=(), link=""):
 
 def _render(tmp_path, spec):
     tmp_path.mkdir(parents=True, exist_ok=True)
-    sp, dp = tfe._write_inputs(tmp_path, spec)
+    sp, dp = _write_inputs(tmp_path, spec)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp)
@@ -65,7 +67,7 @@ def _saved_after(tmp_path, spec, order):
                     else (w_price, cb_price, _Seq.PRICE))
         s.set(w, v)
         s.run(cb)
-    out = {tfe._key(f): tfe._rows(tfe._renderer_source(f))
+    out = {tfe_h._key(f): tfe_h._rows(tfe_h._renderer_source(f))
            for f in r.figures.values()}
     for name, div in r.kpi_divs.items():
         out[name] = _card_value(div.text, name)
@@ -76,13 +78,13 @@ def _served_after(tmp_path, spec, order):
     from bokeh.document import Document
     from bokeh.models import Div
     tmp_path.mkdir(parents=True, exist_ok=True)
-    sp, dp = tfe._write_inputs(tmp_path, spec)
+    sp, dp = _write_inputs(tmp_path, spec)
     app = os.path.join(str(tmp_path), "app_%s.py" % "_".join(order))
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         dr.ServerAppBuilder(sp, dp).build(app)
     with open(app, encoding="utf-8") as fh:
-        ns = tfe._load_app(fh.read(), "e2_%s" % "_".join(order))
+        ns = _load_app(fh.read(), "e2_%s" % "_".join(order))
     doc = Document()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -92,7 +94,7 @@ def _served_after(tmp_path, spec, order):
         for which in order:
             tp._fire(*((w_for, 1.0) if which == "foreign"
                        else (w_price, _Seq.PRICE)))
-    out = tfe._served_rows(doc)
+    out = tfe_h._served_rows(doc)
     for d in doc.select({"type": Div}):
         for name in ("k1", "k2"):
             v = _card_value(d.text, name)
@@ -116,7 +118,7 @@ class TestAnExcludedKpi:
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_an_excluded_kpi_is_recomputed_by_the_filters_that_apply_to_it(
             self, tmp_path, mode):
-        spec = _two_filter_spec([tfe._graph("g1")],
+        spec = _two_filter_spec([tfe_h._graph("g1")],
                                 [_kpi_card("k1"), _kpi_card("k2")],
                                 price_excl=["k1"])
         run = _saved_after if mode == "saved" else _served_after
@@ -129,11 +131,11 @@ class TestALinkGroupIsOneTarget:
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_a_link_group_is_one_target(self, tmp_path, mode):
         run = _saved_after if mode == "saved" else _served_after
-        one = _two_filter_spec([tfe._graph("g1"), tfe._graph("g2")],
+        one = _two_filter_spec([tfe_h._graph("g1"), tfe_h._graph("g2")],
                                price_excl=["g1"], link="g1 g2")
         got = run(tmp_path / "one", one, ["price", "foreign"])
         assert (got["g1"], got["g2"]) == (3, 3)
-        both = _two_filter_spec([tfe._graph("g1"), tfe._graph("g2")],
+        both = _two_filter_spec([tfe_h._graph("g1"), tfe_h._graph("g2")],
                                 price_excl=["g1", "g2"], link="g1 g2")
         got = run(tmp_path / "both", both, ["price", "foreign"])
         assert (got["g1"], got["g2"]) == (5, 5)
@@ -144,8 +146,8 @@ class TestAByPanelFollowsItsOwner:
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_a_by_panel_follows_its_owner_across_moves(self, tmp_path, mode):
         run = _saved_after if mode == "saved" else _served_after
-        spec = _two_filter_spec([tfe._graph("g1", by="foreign"),
-                                 tfe._graph("g2")], price_excl=["g1"])
+        spec = _two_filter_spec([tfe_h._graph("g1", by="foreign"),
+                                 tfe_h._graph("g2")], price_excl=["g1"])
         got = run(tmp_path, spec, ["price", "foreign"])
         # Flipped (WP-30 P1.15a): panels keyed "g1 <label>" (tfe._key);
         # "g1 — 0" was the title, which held the label.
@@ -157,8 +159,8 @@ class TestTheCallbackArgs:
 
     def test_every_source_is_filtered_or_protected_and_use_is_recorded(
             self, tmp_path):
-        spec = _two_filter_spec([tfe._graph("g1"), tfe._graph("g2"),
-                                 tfe._graph("g3")], price_excl=["g1"])
+        spec = _two_filter_spec([tfe_h._graph("g1"), tfe_h._graph("g2"),
+                                 tfe_h._graph("g3")], price_excl=["g1"])
         spec["build_options"]["filters"][0]["exclude"] = ["g3"]
         spec["build_options"]["filters"][1]["exclude"] = ["g1", "g3"]
         r = _render(tmp_path, spec)

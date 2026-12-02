@@ -19,7 +19,6 @@ import sys
 import time
 import warnings
 
-import numpy as np
 import pandas as pd
 import pytest
 from bokeh.document import Document
@@ -32,9 +31,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
 from conftest import make_data_json, load_app  # noqa: E402
-from test_dual_axis import _lone_figure, _axes  # noqa: E402
-from test_colorvar_forms import _both, _colorbar  # noqa: E402
-from test_served_linked_views import _fire  # noqa: E402
+from dual_axis_helpers import _lone_figure, _axes  # noqa: E402
+from served_linked_views_helpers import _fire  # noqa: E402
 
 MODES = ("saved", "served")
 _ONE = [{"type": "scatter", "yvar": "y1", "xvar": "x", "options": {}}]
@@ -605,8 +603,6 @@ def _axis_of(fig, side):
     assert axes, side
     return (axes[0].axis_label, axes[0].axis_label_text_font_size,
             axes[0].axis_label_text_color)
-
-
 
 
 class TestTheFixtureIsPinned:

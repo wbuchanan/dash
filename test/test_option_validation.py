@@ -26,34 +26,30 @@ with exactly one warning that names the option, and the two modes raise the
 same list -- the served app copies ``GlyphMapper`` and ``OptionTranslator``
 by source, so the note helper must travel with them.
 """
-import itertools
 import json
 import os
 import re
 import sys
-import tempfile
 import warnings
 
-import pandas as pd
 import pytest
 
 import ado_reads
 from bokeh.document import Document
 from bokeh.models import LabelSet
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+from option_validation_helpers import (  # noqa: E402,F401
+    _ADO, _BEGIN, _BLOCK, _DF, _END, _HERE, _SEQ, _TMP, _TOKEN, _ado,
+    _class_count, _parse_rules, _table_block, _write)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from conftest import make_data_json, load_app  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_abbreviations import _program_body, _syntax_options  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from conftest import load_app  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from abbreviations_helpers import _program_body, _syntax_options  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
-_ADO = os.path.join(_HERE, "..", "dash.ado")
-_BEGIN = "// BEGIN option-validation table (WP-15)"
-_END = "// END option-validation table (WP-15)"
 
 # scheme since WP-17: the table's `scheme=scheme' (a shipped scheme, a
 # theme or a .scheme file in the working directory).  Checked against the
@@ -127,16 +123,6 @@ CONTRACT_KPI_RULES = "fmt=format"
 GRAPH_OPTIONS = {"xsize", "ysize", "aspectratio", "hover", "by", "scheme"}
 KPI_OPTIONS = {"fmt"}
 
-# option=kind[,p1[,p2[,p3]]][@type1|type2]
-# The kind is any word.  It listed the kinds this file knew, so a rule of
-# any other kind was never parsed and the kind check could not fail: the
-# real rule `scheme=scheme' was invisible to every test here (measured
-# 24sep2026: 42 rules parsed, 43 tokens in the table).
-_TOKEN = re.compile(
-    r"(?<![\w`'\"])([a-z][a-z0-9]*)="
-    r"([a-z]+)"
-    r"((?:,[^\s\"'`@]*)?)((?:@[a-z0-9|]+)?)(?![\w])")
-
 
 from conftest import render_models  # noqa: E402
 
@@ -144,40 +130,17 @@ from conftest import render_models  # noqa: E402
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
-
-
-def _ado():
-    with open(_ADO, encoding="utf-8") as fh:
-        return fh.read()
-
-
-def _parse_rules(text):
-    """``[(option, kind, (p1, p2, ...), (type, ...)), ...]`` from rule text.
-
-    Stata comments are dropped first: the table's own header spells the
-    grammar as ``option=kind[,p1...]``, which is not a rule."""
-    text = re.sub(r"(?m)(^|\s)//.*$", r"\1", text)
-    out = []
-    for opt, kind, params, types in _TOKEN.findall(text):
-        ps = tuple(params[1:].split(",")) if params else ()
-        ts = tuple(types[1:].split("|")) if types else ()
-        out.append((opt, kind, ps, ts))
-    return out
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 def _unparse(rule):
@@ -185,17 +148,6 @@ def _unparse(rule):
     opt, kind, ps, ts = rule
     return (f"{opt}={kind}" + ("," + ",".join(ps) if ps else "")
             + ("@" + "|".join(ts) if ts else ""))
-
-
-def _table_block():
-    src = _ado()
-    if _BEGIN not in src or _END not in src:
-        return None
-    i = src.index(_BEGIN)
-    return src[i:src.index(_END, i)]
-
-
-_BLOCK = _table_block()
 
 
 @pytest.fixture
@@ -662,40 +614,6 @@ class TestTheNewProgramsKeepTheirConstraints:
 # (b), (c), (d): the renderer, in both modes
 # ---------------------------------------------------------------------------
 
-#: The parity frame in test_mode_parity has no string variable, and the
-#: cases below label with one (``mlabel(make)``), so the two modes are
-#: rendered here the way test_suboption_warnings._both renders them, over a
-#: frame that has ``make``.
-_DF = pd.DataFrame({
-    "mpg": [22.0, 17.0, 25.0, 30.0, 21.0, 19.0, 14.0, 28.0, 16.0, 23.0],
-    "weight": [2930.0, 3350.0, 2200.0, 1800.0, 3000.0, 3100.0, 4080.0,
-               2010.0, 3600.0, 2650.0],
-    "foreign": [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0],
-    "price": [4099.0, 4749.0, 3799.0, 4816.0, 5788.0, 4453.0, 5189.0,
-              10372.0, 4082.0, 11385.0],
-    "make": ["AMC Concord", "AMC Pacer", "AMC Spirit", "Buick Century",
-             "Buick Electra", "Buick LeSabre", "Buick Opel", "Buick Regal",
-             "Buick Riviera", "Buick Skylark"],
-})
-_SEQ = itertools.count()
-_TMP = tempfile.mkdtemp(prefix="dash_optval_")
-
-
-def _write(spec):
-    tag = next(_SEQ)
-    sp = os.path.join(_TMP, f"spec_{tag}.json")
-    dp = os.path.join(_TMP, f"data_{tag}.json")
-    with open(sp, "w") as fh:
-        json.dump(spec, fh)
-    data = make_data_json(_DF)
-    # make_data_json marks every column numeric; real jsonio marks make as
-    # a string, and the served app coerces an unmarked column to NaN.
-    for key in ("variableIsString", "variableTypeIsString"):
-        data["StataJSON"][key]["make"] = True
-    with open(dp, "w") as fh:
-        json.dump(data, fh)
-    return tag, sp, dp
-
 
 def _both(plots, go=None, kpis=None):
     """(renderer, document, standalone warnings, served warnings)."""
@@ -761,13 +679,6 @@ _CLASS_NOTE = {"msymbol": ("symbol", 1), "mlabsize": ("gsize", 1),
                "msangle": ("anglestyle", 1), "mlabangle": ("anglestyle", 1),
                "fintensity": ("intensity", 1),
                "mlabposition": ("clockdir", 1), "mlabgap": ("gsize", 1)}
-
-
-def _class_count(warns, value, cls):
-    """How many of *warns* are twoway's class sentence for *value*."""
-    return len([w for w in warns if re.fullmatch(
-        r"dash(?: twoway#[0-9]+)?: named style %s not found in class %s, "
-        r"default attributes used" % (re.escape(value), cls), w)])
 
 
 def _scheme_count(warns):

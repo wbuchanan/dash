@@ -9,9 +9,17 @@ import pytest  # noqa: F401
 
 import test_unread_scheme_directives as _src
 from split_helpers import helpers_of
-from test_unread_scheme_directives import (  # noqa: F401
-    W33S, _missing, _user_scheme, ast, dr, os, plot_for, tlv, tp,
+from test_unread_scheme_directives import (
+    W33S,
+    _missing,
+    _user_scheme,
+    ast,
+    dr,
+    os,
+    plot_for,
+    tp,
     warnings)
+import served_linked_views_helpers as tlv  # noqa: E402
 
 
 class TestUnreadDirectivesAreRetained(helpers_of(_src.TestUnreadDirectivesAreRetained)):

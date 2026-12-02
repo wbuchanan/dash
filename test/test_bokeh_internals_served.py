@@ -131,7 +131,8 @@ class TestTheKeyCheckFailsClosed(helpers_of(_src.TestTheKeyCheckFailsClosed)):
     def test_the_launcher_stops_with_the_message(self, app, tmp_path):
         """python app.py: a changed template or hook stops the server
         before it listens, exit status 2, one message."""
-        from test_server_serves import TEST_TOKEN, _free_port
+        from server_serves_helpers import _free_port
+        from serve_token_probe import TEST_TOKEN
         patches = {
             "preamble": "bokeh.core.templates.FILE = bokeh.core.templates."
                         "FILE.environment.from_string(%r)"

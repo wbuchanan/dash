@@ -23,7 +23,7 @@ import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
-from test_varlabel_options import T, ado_text  # noqa: E402
+from varlabel_options_helpers import T, ado_text  # noqa: E402
 
 
 class TestTheRule:

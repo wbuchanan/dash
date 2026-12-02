@@ -29,7 +29,7 @@ import warnings
 
 import numpy as np
 import pytest
-from bokeh.models import GlyphRenderer, Legend, Plot, Scatter
+from bokeh.models import GlyphRenderer, Plot, Scatter
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
@@ -37,11 +37,16 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_mode_parity import (_DF, _fire, _served, _spec,  # noqa: E402
-                              _standalone, _widgets_of)
-from test_saved_filter_layers import _MOVES, _render  # noqa: E402
-from test_saved_stale_cue import _act, _one_cue, _text  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import (
+    _DF,
+    _fire,
+    _served,
+    _spec,
+    _standalone,
+    _widgets_of)
+from saved_filter_layers_helpers import _MOVES, _render  # noqa: E402
+from saved_stale_cue_helpers import _act, _one_cue  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 _ROOT = os.path.dirname(_HERE)
@@ -60,23 +65,8 @@ def _ado():
         return fh.read()
 
 
-def _layer(mode, plots, bo=None):
-    """``(renderers of figure g1, legend labels, warnings)`` in *mode*."""
-    spec = _spec(plots, bo)
-    if mode == "saved":
-        r, w = _standalone(spec)
-        fig = r.figures["g1"]
-    else:
-        doc, w = _served(spec)
-        figs = [m for m in doc.models if isinstance(m, Plot)
-                and any(isinstance(x, GlyphRenderer) for x in drawn_renderers(m))]
-        assert len(figs) == 1, len(figs)
-        fig = figs[0]
-    rends = [x for x in drawn_renderers(fig) if isinstance(x, GlyphRenderer)]
-    labels = [_text(i.label) for side in (fig.center, fig.above, fig.below,
-                                          fig.left, fig.right)
-              for L in side if isinstance(L, Legend) for i in L.items]
-    return rends, labels, w
+from fit_options_helpers import (  # noqa: E402,F401
+    _layer)
 
 
 def _xs(r):

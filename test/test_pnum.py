@@ -23,7 +23,7 @@ import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
-from test_abbreviations import _program_body  # noqa: E402
+from abbreviations_helpers import _program_body  # noqa: E402
 
 _ROOT = os.path.join(_HERE, "..")
 _ADO = os.path.join(_ROOT, "dash.ado")
@@ -31,9 +31,7 @@ _MATA = os.path.join(_ROOT, "dash_parse.mata")
 _FIX = os.path.join(_HERE, "fixtures", "pnum_truth.json")
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _mata_body(src, name):

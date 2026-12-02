@@ -33,8 +33,15 @@ import sys
 import warnings
 
 import pytest
-from bokeh.models import (Div, GlyphRenderer, GridPlot, HoverTool, RangeSlider,
-                          Select, Slider, Tabs, ToolProxy)
+from bokeh.models import (
+    Div,
+    GlyphRenderer,
+    GridPlot,
+    HoverTool,
+    RangeSlider,
+    Select,
+    Tabs,
+    ToolProxy)
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
@@ -42,13 +49,14 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
-import test_filter_exclude as tfe  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_adversarial_matrix import _app_source  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from adversarial_matrix_helpers import _write_inputs  # noqa: E402
+import filter_exclude_helpers as tfe_h  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from adversarial_matrix_helpers import _app_source  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _HELP = os.path.join(_HERE, "..", "dash.sthlp")
-_FIGURE = tfe._FIGURE
+_FIGURE = tfe_h._FIGURE
 
 
 from conftest import figure_in, render_models  # noqa: E402
@@ -171,7 +179,7 @@ class TestBothModesShowTheLabelAsWritten:
 
 def _two_graphs(raw):
     """g1 and g2, scatter mpg weight, with the raw filter text *raw*."""
-    return {"graphs": [tfe._graph("g1"), tfe._graph("g2")], "kpis": [],
+    return {"graphs": [tfe_h._graph("g1"), tfe_h._graph("g2")], "kpis": [],
             "build_options": {"layout": "auto", "link": "", "theme": "",
                               "title": "", "subtitle": "", "filter": raw,
                               "registry": "g1 g2"}}
@@ -184,7 +192,7 @@ class TestAnApostropheInALabelLeavesExcludeAlone:
     MOVE = (4000.0, 5000.0)
 
     def test_saved(self, tmp_path):
-        before, after, r, _ = tfe._saved(tmp_path, _two_graphs(self.RAW),
+        before, after, r, _ = tfe_h._saved(tmp_path, _two_graphs(self.RAW),
                                          self.MOVE)
         assert [w.title for w in r.filter_widgets] == ["Bob's cars"]
         assert before == {"g1": 10, "g2": 10}
@@ -221,7 +229,7 @@ class TestAdversarialFilterText:
         raw = 'price, type(range) label("a) exclude(g2) label(b")'
         got, _ = _parse(raw)
         assert got == [("price", "range", [], "a) exclude(g2) label(b")]
-        _, s_after, _, _ = tfe._saved(tmp_path, _two_graphs(raw),
+        _, s_after, _, _ = tfe_h._saved(tmp_path, _two_graphs(raw),
                                       (4000.0, 5000.0))
         assert s_after == {"g1": 5, "g2": 5}
 
@@ -247,7 +255,7 @@ class TestARangeKeepsBothOfItsEnds:
     """type(range) keeps lo <= x <= hi, both ends included, in both modes:
     of the ten prices, 4099, 4453, 4749 and 4816 lie in [4099, 4816]."""
 
-    SPEC = {"graphs": [tfe._graph("g1")], "kpis": [],
+    SPEC = {"graphs": [tfe_h._graph("g1")], "kpis": [],
             "build_options": {"layout": "auto", "link": "", "theme": "",
                               "title": "", "subtitle": "",
                               "filters": [{"varname": "price",
@@ -255,45 +263,23 @@ class TestARangeKeepsBothOfItsEnds:
                               "registry": "g1"}}
 
     def test_saved(self, tmp_path):
-        _, after, _, _ = tfe._saved(tmp_path, self.SPEC, (4099.0, 4816.0))
+        _, after, _, _ = tfe_h._saved(tmp_path, self.SPEC, (4099.0, 4816.0))
         assert after == {"g1": 4}
 
 
-def _kpi_card(name, stat="count", var="mpg"):
-    return {"name": name, "stat": stat, "var": var, "fmt": "%9.0f",
-            "title": name, "subtitle": "", "color": "", "bgcolor": "",
-            "update": "filter", "if_expr": "", "in_expr": ""}
-
-
-def _card_value(text, name):
-    m = re.search(r'id="kpi_val_%s"[^>]*>([^<]*)<' % re.escape(name),
-                  text or "")
-    return m.group(1) if m else None
+from help_claims_3_helpers import (  # noqa: E402,F401
+    _card_value, _kpi_card, _run_saved)
 
 
 # The saved page's filter callback under node (test/js_runner.py, WP-28
 # S03): a dry run, reporting each Div's text as well as each source's rows.
-
-def _run_saved(args, code):
-    """``(rows by source id, text by Div id)`` after *code* ran."""
-    out = js_runner.JsSession([]).run_code(code, args, commit=False)
-    sources, divs = {}, {}
-    for mid, state in out.items():
-        if "data" in state:
-            cols = list(state["data"].keys())
-            rows = len(state["data"][cols[0]]) if cols else 0
-            sources[mid] = {"rows": rows,
-                            "ids": state["data"].get(dr._ROW_ID_COLUMN)}
-        elif "text" in state:
-            divs[mid] = state["text"]
-    return sources, divs
 
 
 class TestAKpiCardCanBeExcluded:
     """filter(price, ... exclude(k1)): a price move leaves card k1 alone and
     recounts k2, in both modes."""
 
-    SPEC = {"graphs": [tfe._graph("g1")],
+    SPEC = {"graphs": [tfe_h._graph("g1")],
             "kpis": [_kpi_card("k1"), _kpi_card("k2")],
             "build_options": {
                 "layout": "auto", "link": "", "theme": "", "title": "",
@@ -303,7 +289,7 @@ class TestAKpiCardCanBeExcluded:
     MOVE = (4000.0, 5000.0)
 
     def test_saved(self, tmp_path):
-        sp, dp = tfe._write_inputs(tmp_path, self.SPEC)
+        sp, dp = _write_inputs(tmp_path, self.SPEC)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             r = dr.DashRenderer(sp, dp)
@@ -322,11 +308,11 @@ class TestAnExcludedMemberOfALinkGroupIsFilteredWithIt:
     both alone (test_filter_exclude.py)."""
 
     def _spec(self):
-        return tfe._spec([tfe._graph("g1"), tfe._graph("g2")], "dropdown",
+        return tfe_h._spec([tfe_h._graph("g1"), tfe_h._graph("g2")], "dropdown",
                          ["g1"], link="g1 g2")
 
     def test_saved(self, tmp_path):
-        _, after, _, _ = tfe._saved(tmp_path, self._spec(), 1.0)
+        _, after, _, _ = tfe_h._saved(tmp_path, self._spec(), 1.0)
         assert after == {"g1": 5, "g2": 5}
 
 
@@ -342,7 +328,7 @@ class TestAnExclusionHoldsAgainstEveryMove:
     in [4000, 5000] as well, 3 remain.  k1 counts mpg.
     """
 
-    SPEC = {"graphs": [tfe._graph("g1"), tfe._graph("g2")],
+    SPEC = {"graphs": [tfe_h._graph("g1"), tfe_h._graph("g2")],
             "kpis": [_kpi_card("k1")],
             "build_options": {
                 "layout": "auto", "link": "", "theme": "", "title": "",
@@ -355,7 +341,7 @@ class TestAnExclusionHoldsAgainstEveryMove:
               {"g1": 5, "g2": 5, "k1": "5"}, {"g1": 10, "g2": 10, "k1": "10"}]
 
     def test_saved(self, tmp_path):
-        sp, dp = tfe._write_inputs(tmp_path, self.SPEC)
+        sp, dp = _write_inputs(tmp_path, self.SPEC)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             r = dr.DashRenderer(sp, dp)
@@ -366,7 +352,7 @@ class TestAnExclusionHoldsAgainstEveryMove:
         k1 = r.kpi_divs["k1"]
 
         def state():
-            out = {f.title.text: tfe._rows(tfe._renderer_source(f))
+            out = {f.title.text: tfe_h._rows(tfe_h._renderer_source(f))
                    for f in r.figures.values()}
             out["k1"] = _card_value(k1.text, "k1")
             return out

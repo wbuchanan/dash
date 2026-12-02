@@ -25,9 +25,7 @@ import math
 import os
 import re
 import sys
-import tempfile
 import warnings
-import itertools
 
 import numpy as np
 import pandas as pd
@@ -35,16 +33,17 @@ import pytest
 from bokeh.document import Document
 from bokeh.models import ColumnDataSource, LabelSet
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+from mlabvposition_helpers import (  # noqa: E402,F401
+    _ALLOW, _DATA, _FIX, _HERE, _SEQ, _TMP, _field, _plot, _program,
+    _saved, _served, _write)
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from conftest import load_app, make_data_json, render_models  # noqa: E402
-from test_mode_parity import _spec as _mp_spec  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
-import test_unsupported_report_is_true as _uri  # noqa: E402
+from conftest import load_app  # noqa: E402
+from mode_parity_helpers import _spec as _mp_spec  # noqa: E402
+import unsupported_report_is_true_helpers as _uri  # noqa: E402
 
 # WP-47 MS-15: the marker labels are Text glyph renderers; a reader of the
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
@@ -55,82 +54,23 @@ import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
-_FIX = json.load(open(os.path.join(_HERE, "fixtures",
-                                   "mlabvpos_truth.json"),
-                      encoding="utf-8"))
-_DATA = pd.DataFrame(_FIX["_meta"]["data"]).astype(
-    {c: float for c in ("x", "y", "pos", "bpos", "dpos", "p9", "g", "y2",
-                        "x2", "y3")} | {"lab": object, "spos": object})
 _ADO = open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8").read()
 _MATA = open(os.path.join(_ROOT, "dash_parse.mata"), encoding="utf-8").read()
 _HELP = open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8").read()
-_SEQ = itertools.count()
-_TMP = tempfile.mkdtemp(prefix="dash_mlabvpos_")
 _CLOCK = dr.GlyphMapper._MLABEL_CLOCK
-
-
-def _plot(ptype, options, **vars_):
-    if ptype.startswith("pc"):
-        p = {"type": ptype, "y1var": "y", "x1var": "x", "y2var": "y3",
-             "x2var": "x2"}
-    else:
-        p = {"type": ptype, "yvar": "y", "xvar": "x"}
-    p.update(vars_)
-    p["options"] = dict(options)
-    return p
-
-
-def _write(spec, df):
-    tag = next(_SEQ)
-    sp = os.path.join(_TMP, f"spec_{tag}.json")
-    dp = os.path.join(_TMP, f"data_{tag}.json")
-    with open(sp, "w") as fh:
-        json.dump(spec, fh)
-    data = make_data_json(df)
-    for c in df.columns:
-        if df[c].dtype == object:
-            data["StataJSON"]["variableIsString"][c] = True
-            data["StataJSON"]["variableTypeIsString"][c] = True
-    with open(dp, "w") as fh:
-        json.dump(data, fh)
-    return tag, sp, dp
 
 
 def _spec(plots, go=None, bo=None):
     return _mp_spec(plots, dict({"scheme": "stcolor"}, **(bo or {})), go)
-
-
-def _saved(spec, df=_DATA):
-    _, sp, dp = _write(spec, df)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        r = render_models(dr.DashRenderer(sp, dp))
-    return list(r._last_layout_root.references())
-
-
-def _served(spec, df=_DATA):
-    tag, sp, dp = _write(spec, df)
-    ap = os.path.join(_TMP, f"app_{tag}.py")
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        dr.ServerAppBuilder(sp, dp).build(ap)
-        mod = load_app(ap, f"_mlabvpos_{tag}", draw=False)
-        doc = Document()
-        mod.make_document(doc)
-    return [m for root in doc.roots for m in root.references()]
 
 
 def _models(mode, plots, go=None, bo=None, df=_DATA):
@@ -150,14 +90,6 @@ def _rows(ls, prop):
         return list(ls.source.data[f])
     val = getattr(v, "value", v)
     return [val] * n
-
-
-def _field(v):
-    if isinstance(v, str):
-        return v
-    if isinstance(v, dict):
-        return v.get("field")
-    return getattr(v, "field", None)
 
 
 def _clock_of(xo, yo, align, baseline):
@@ -224,12 +156,6 @@ class TestTheFixture:
 # The spec carries it
 # ---------------------------------------------------------------------------
 
-def _program(text, name):
-    m = re.search(r"^program define " + name + r"\b.*?^end\b", text,
-                  re.S | re.M)
-    assert m, name
-    return m.group(0)
-
 
 class TestTheSpecCarriesIt:
     def test_the_parser_writes_it(self):
@@ -260,12 +186,6 @@ class TestTheSpecCarriesIt:
 _DECL = re.compile(r"\b([A-Z][A-Za-z0-9]*)\s*\(")
 _FLAG = re.compile(r"\b(?:no)?([A-Z][A-Za-z0-9]*)\b")
 
-#: Declared, and on purpose not written to the spec.
-#: Flipped (WP-30 P1.24 part 2): mlabtextstyle left it, serialised as a
-#: style list.
-# Flipped (WP-31 D5): xoverhangs and yoverhangs ("P2.13 (Sizing)") were
-# allowed to reach no spec; they are drawn and written now.
-_ALLOW = {}
 # table2: TABLE2() is table's argument form, folded onto s(table) by
 # _dash_table_fold (WP-31 H2t).
 _GRAPH_ALIASES = {"pbgc", "xla2", "xsc2", "xti2", "yla2", "ysc2", "yti2",

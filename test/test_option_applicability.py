@@ -31,7 +31,7 @@ sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from test_abbreviations import _program_body  # noqa: E402
+from abbreviations_helpers import _program_body  # noqa: E402
 
 _ADO = os.path.join(_ROOT, "dash.ado")
 _FIXTURE = os.path.join(_HERE, "fixtures", "applicability_truth.json")
@@ -158,7 +158,7 @@ class TestNothingRefusedIsAlsoNamed:
     def test_plot_values(self):
         """PLOT_VALUES probes an option as accepted and not honoured on its
         type; on a type twoway refuses it on, dash now refuses it."""
-        from test_unsupported_report_is_true import PLOT_VALUES
+        from unsupported_report_is_true_helpers import PLOT_VALUES
         table = _table()
         bad = {o: v[2] for o, v in PLOT_VALUES.items()
                if o in table and v[2] not in table[o]}

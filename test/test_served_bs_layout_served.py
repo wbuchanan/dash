@@ -9,13 +9,44 @@ import pytest  # noqa: F401
 
 import test_served_bs_layout as _src
 from split_helpers import helpers_of
-from test_served_bs_layout import (  # noqa: F401
-    Column, Div, Document, GridBox, GridPlot, Row, Tabs, _DF, _SEQ,
-    _app_source, _at_large_breakpoint, _file_context, _load_app, _name,
-    _panels, _range_spec, _saved, _saved_by_cell, _saved_rows, _served,
-    _served_by_cell, _served_cells, _served_grid, _session, _spec,
-    _unthrottled, _write_inputs, dr, drawn_renderers, figure, inspect,
-    json, os, re, textwrap, time, warnings)
+from served_bs_layout_helpers import _spec
+from test_served_bs_layout import (
+    Column,
+    Div,
+    Document,
+    GridBox,
+    GridPlot,
+    Row,
+    Tabs,
+    _DF,
+    _SEQ,
+    _app_source,
+    _at_large_breakpoint,
+    _file_context,
+    _load_app,
+    _name,
+    _panels,
+    _range_spec,
+    _saved,
+    _saved_by_cell,
+    _saved_rows,
+    _served,
+    _served_by_cell,
+    _served_cells,
+    _served_grid,
+    _session,
+    _unthrottled,
+    _write_inputs,
+    dr,
+    drawn_renderers,
+    figure,
+    inspect,
+    json,
+    os,
+    re,
+    textwrap,
+    time,
+    warnings)
 
 pytestmark = pytest.mark.batch
 
@@ -401,7 +432,7 @@ class TestAdversarialServedBs(helpers_of(_src.TestAdversarialServedBs)):
 
 class TestUnderBokehServe(helpers_of(_src.TestUnderBokehServe)):
     def test_the_pulled_document_holds_the_grid(self, tmp_path):
-        from test_server_serves import _pull, _Served
+        from server_serves_helpers import _pull, _Served
         spec = _spec(["g1", "g2", "g3"], ["k1"],
                      layout="bs: k1=4 g1=8 / g2=6 g3=6")
         sp, dp = _write_inputs(tmp_path, spec)

@@ -33,25 +33,22 @@ import json
 import os
 import sys
 import tempfile
-import warnings
 
 import pytest
 
 # WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
 pytestmark = pytest.mark.batch
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+from by_remainder_helpers import (  # noqa: E402,F401
+    _FIX, _FIXTURE, _HERE, _box, _data, _fix, _probe)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_by_axes_keys as tk  # noqa: E402
-import test_by_grid as tg  # noqa: E402
+import by_axes_keys_helpers as tk  # noqa: E402
 from by_panel_probe import panel_label, panel_label_title  # noqa: E402
 
-_FIXTURE = os.path.join(_HERE, "fixtures", "by_remainder_truth.json")
 _MODES = ("saved", "served")
-_FIX = None
 _BUILT = {}
 _SEQ = itertools.count()
 _TMP = tempfile.mkdtemp(prefix="dash_by_remainder_")
@@ -61,37 +58,6 @@ _TMP = tempfile.mkdtemp(prefix="dash_by_remainder_")
 #: for it.
 _ONE_BUILD = [pytest.param(m, marks=pytest.mark.xdist_group(
     "by-remainder-" + m)) for m in _MODES]
-
-
-def _fix():
-    global _FIX
-    if _FIX is None:
-        with open(_FIXTURE, encoding="utf-8") as fh:
-            _FIX = json.load(fh)
-    return _FIX
-
-
-def _probe(pid):
-    return _fix()["probes"][pid]
-
-
-def _data():
-    """by_grid's auto data with g4 = mod(_n, 4) and onee = 1 labelled
-    "" (the extractor's empty value label)."""
-    data = tg._data()
-    for i, row in enumerate(data["values"], start=1):
-        row["g4"] = float(i % 4)
-        row["onee"] = 1.0
-    for v in ("g4", "onee"):
-        data["variableNames"].append(v)
-        data["storageTypes"][v] = "float"
-        data["variableIsString"][v] = False
-        data["variableLabels"][v] = ""
-    data["numberOfVariables"] += 2
-    data["variableIndices"] = list(range(1, data["numberOfVariables"] + 1))
-    data["valueLabels"]["brempty"] = {"1": ""}
-    data["valueLabelNames"]["onee"] = "brempty"
-    return data
 
 
 #: The graphs one build per mode draws: name -> (plots, graph options).
@@ -413,16 +379,6 @@ class TestSubtitleFormat:
         assert not [n for n in _notes(mode) if "subtitleformat" in n]
 
 
-def _box(fig):
-    from bokeh.models import ColorBar
-    # WP-41 BY-18: at 2-4 and 8-10 o'clock the box is beside the region.
-    for s in ("above", "below", "left", "right"):
-        for m in getattr(fig, s):
-            if isinstance(m, ColorBar) and m.name == "dash_by_label_box":
-                return m
-    return None
-
-
 class TestLabelBox:
     @pytest.mark.parametrize("mode", _ONE_BUILD)
     def test_box_colours(self, mode):
@@ -497,7 +453,7 @@ class TestOnePanel:
 # ---- the emptied panel ------------------------------------------------------
 
 def _move_spec():
-    import test_mode_parity as tp
+    import mode_parity_helpers as tp
     return tp._spec(plots=[{"type": "scatter", "yvar": "mpg",
                             "xvar": "weight", "options": {}}],
                     graph_options={"by": "foreign"},
@@ -510,13 +466,13 @@ def _saved_panels(r):
 
 class TestEmptiedPanels:
     def test_saved_hidden(self):
-        import test_saved_filter_layers as sl
+        import saved_filter_layers_helpers as sl
         r = sl._render(_move_spec())
         sl._move(r, ("Slider", 11000.0))
         assert [f.visible for f in _saved_panels(r)] == [False, True]
 
     def test_saved_restored(self):
-        import test_saved_filter_layers as sl
+        import saved_filter_layers_helpers as sl
         r = sl._render(_move_spec())
         sl._move(r, ("Slider", 11000.0))
         sl._move(r, ("Slider", 3000.0))
@@ -524,8 +480,9 @@ class TestEmptiedPanels:
 
     def _served(self):
         import test_mode_parity as tp
-        doc, _w = tp._served(_move_spec())
-        sliders = [w for w in tp._widgets_of(doc)
+        import mode_parity_helpers as tp_h  # noqa: E402
+        doc, _w = tp_h._served(_move_spec())
+        sliders = [w for w in tp_h._widgets_of(doc)
                    if type(w).__name__ == "Slider"]
         from bokeh.plotting import figure as _figure
         panels = [m for m in doc.select({"type": _figure})
@@ -535,7 +492,7 @@ class TestEmptiedPanels:
 
 
     def test_a_hidden_panel_keeps_its_cell(self):
-        import test_saved_filter_layers as sl
+        import saved_filter_layers_helpers as sl
         r = sl._render(_move_spec())
         before = None
         from bokeh.models import GridPlot
@@ -576,7 +533,7 @@ class TestTheWiring:
     def test_builder_defaults(self):
         """Pages without a by() graph carry no panel args (their saved
         bytes are unchanged); a by() page carries the three."""
-        import test_saved_filter_layers as sl
+        import saved_filter_layers_helpers as sl
         r = sl._render(_move_spec())
         args = r.filter_callbacks[0].args
         assert json.loads(args["by_panels_json"]) == [[0, [0]], [1, [1]]]

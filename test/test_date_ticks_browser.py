@@ -31,10 +31,10 @@ import responsive_probe  # noqa: E402
 
 #: Headless Chrome: the release tier, not the default run (WP-30 D).
 pytestmark = pytest.mark.release
-from test_mode_parity import _DF, _spec  # noqa: E402
-from test_saved_filter_layers import _write  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
-from test_stale_cue_browser import _run_chrome  # noqa: E402
+from mode_parity_helpers import _DF, _spec  # noqa: E402
+from saved_filter_layers_helpers import _write  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+from stale_cue_browser_helpers import _run_chrome  # noqa: E402
 
 _PROBE = r"""
 <script>

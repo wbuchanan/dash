@@ -25,8 +25,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 from bokeh.models import Axis, LinearAxis, Plot, Select  # noqa: E402
 
@@ -40,30 +40,8 @@ def _y2_plots():
             plot_for("scatter", {"yaxis": "2"}, yvar="price")]
 
 
-def _figs(mode, go, plots=None, scheme="s2color"):
-    """(figures with axes, warnings) one mode draws; by() head and foot
-    cells, which carry no axes, are skipped."""
-    spec = tp._spec(plots or [plot_for("scatter")], {"scheme": scheme}, go)
-    if mode == "saved":
-        r, caught = tp._standalone(spec)
-        found = list(r._last_layout_root.select({"type": Plot}))
-    else:
-        doc, caught = tp._served(spec)
-        found = list(doc.select({"type": Plot}))
-    # Flipped (WP-41 VF-6): a by() row's outer y axis cell
-    # (dash_by_yaxis_<r>) holds a copy of a panel's axis; it is not a
-    # panel, as the head and foot cells are not.
-    out = [p for p in found
-           if not str(getattr(p, "name", "") or "").startswith("dash_by_")
-           and any(isinstance(a, Axis) for side in ("left", "right", "below",
-                                                    "above")
-                   for a in getattr(p, side))]
-    # WP-30 P1.15c: by() panels draw different axes (twoway's outer-axes
-    # rule), so two builds' panels are paired in label order, not in
-    # select()'s unordered one.
-    from by_panel_probe import panel_label
-    out.sort(key=panel_label)
-    return out, caught
+from axis_suboptions_helpers import (  # noqa: E402,F401
+    _figs, _notes)
 
 
 def _axis(fig, letter="y", number=1):
@@ -89,9 +67,6 @@ def _y(mode, go, plots=None, scheme="s2color"):
     figs, caught = _figs(mode, go, plots, scheme)
     return figs[0], _axis(figs[0]), caught
 
-
-def _notes(caught, text):
-    return [w for w in caught if text in w]
 
 
 # ===========================================================================
@@ -494,7 +469,7 @@ class TestAfterAFilterMove:
                         {"scheme": "s2color",
                          "filter": "foreign, type(dropdown)"}, _MOVE_GO)
         if mode == "saved":
-            import test_saved_filter_layers as sfl
+            import saved_filter_layers_helpers as sfl
             r, _c = tp._standalone(spec)
             sfl._move(r, ("Select", "Foreign"))
             figs = list(r._last_layout_root.select({"type": Plot}))

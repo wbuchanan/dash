@@ -47,7 +47,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr
 from dash_render import DashRenderer
-from test_adversarial_matrix import _SCATTER, _load_app, _write_inputs
+from adversarial_matrix_helpers import _SCATTER, _load_app, _write_inputs
 from conftest import figure_in  # noqa: E402
 
 _SEQ = itertools.count()

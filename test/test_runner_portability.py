@@ -785,8 +785,8 @@ class TestTheStataTree:
 
     def test_every_reader_uses_it(self):
         import conftest
-        import test_help_claims_1 as h1
-        import test_help_claims_8 as h8
+        import help_claims_1_helpers as h1
+        import help_claims_8_helpers as h8
         assert h1._STATA_BASE == conftest.stata_base()
         assert h1._STATA_PLUS == conftest.stata_plus()
         assert h8._STATA_BASE == conftest.stata_base()

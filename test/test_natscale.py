@@ -58,11 +58,8 @@ def _truth():
 
 _T = _truth()
 
-#: The drawn axes the model does not reproduce (measured 24sep2026): natscale
-#: leaves the lowest tick off (price #4) or reports its r(max) as the data's
-#: maximum and steps 20 from 0 (trunk #2, #3), where the model keeps one
-#: tick more.
-_KNOWN = {("auto", "price", 4), ("auto", "trunk", 2), ("auto", "trunk", 3)}
+from natscale_helpers import (  # noqa: E402,F401
+    _KNOWN)
 
 
 def _same(a, b, step):

@@ -29,7 +29,7 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_bar_range_geometry as bg  # noqa: E402
+import bar_range_geometry_helpers as bg  # noqa: E402
 from js_runner import requires_node  # noqa: E402
 import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 
@@ -485,14 +485,15 @@ class TestBoundaryAfterASavedMove:
     def test_a_move_redraws_it(self):
         """Flipped (WP-31 H6): the page draws the curve on the kept rows'
         [min - h, max + h], as twoway does, and marks nothing."""
-        import test_saved_stale_cue as sc
-        from test_mode_parity import _spec
-        from test_server_layer_defects import plot_for
-        r = sc._render(_spec(
+        from saved_filter_layers_helpers import _render  # noqa: E402
+        import saved_stale_cue_helpers as sc_h  # noqa: E402
+        from mode_parity_helpers import _spec
+        from server_layer_defects_helpers import plot_for
+        r = _render(_spec(
             [plot_for("scatter"),
              plot_for("kdensity", {"boundary": "boundary", "area": "74"})],
             {"filter": "foreign, type(dropdown)"}))
         rends = r.figures["g1"].renderers
         assert not any(hasattr(x, "_dash_frozen") for x in rends)
-        sc._act(r, ("Select", "Foreign"))
+        sc_h._act(r, ("Select", "Foreign"))
         assert not any(x.muted for x in rends)

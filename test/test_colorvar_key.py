@@ -17,30 +17,20 @@ import os
 import sys
 
 import numpy as np
-import pandas as pd
 import pytest
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+from colorvar_key_helpers import (  # noqa: E402,F401
+    _HERE, _KEY_FIXTURE, _KEY_OPTS, _P_OPTS, _key_truth, _surface)
 sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_by_axes_keys as tbk  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import by_grid_helpers as tg  # noqa: E402
+import by_axes_keys_helpers as tbk_h  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from conftest import make_data_json  # noqa: E402
 
 _MODES = ("saved", "served")
-
-
-def _surface():
-    """A two-date surface: z = x + y on a 6 x 6 grid, each date its own
-    offset (sysuse surface's shape, small)."""
-    xs, ys = np.meshgrid(np.arange(6.0), np.arange(6.0))
-    rows = []
-    for d, off in ((1.0, 0.0), (2.0, 3.0)):
-        for x, y in zip(xs.ravel(), ys.ravel()):
-            rows.append({"date": d, "lon": x, "lat": y, "temp": x + y + off})
-    return pd.DataFrame(rows)
 
 
 def _contour_bars(model):
@@ -56,8 +46,8 @@ def _by_build(mode, by):
                     None, {"by": by, "name": "g1"})
     data = make_data_json(_surface(),
                           variable_labels={"temp": "Temperature"})
-    roots, _notes, _owner = tbk._build(mode, spec, data)
-    (grid,) = tbk._grids(roots).values()
+    roots, _notes, _owner = tbk_h._build(mode, spec, data)
+    (grid,) = tbk_h._grids(roots).values()
     return grid
 
 
@@ -68,19 +58,19 @@ class TestTheByContourKey:
     def test_no_key_under_by(self, mode):
         """by(date): no panel keeps a key and no key cell is drawn."""
         grid = _by_build(mode, "date")
-        for f in tbk._panels(grid):
+        for f in tbk_h._panels(grid):
             assert not _contour_bars(f)
-        assert tbk._cell(grid, "dash_by_clegend") is None
+        assert tbk_h._cell(grid, "dash_by_clegend") is None
 
     def test_one_key_under_clegend_on(self, mode):
         """by(date, clegend(on)): one key at the right of the panels,
         none on a panel, titled with z's label."""
         grid = _by_build(mode, "date, clegend(on)")
-        for f in tbk._panels(grid):
+        for f in tbk_h._panels(grid):
             assert not _contour_bars(f)
-        cell = tbk._cell(grid, "dash_by_clegend")
+        cell = tbk_h._cell(grid, "dash_by_clegend")
         assert cell is not None
-        assert tbk._cell_side(grid, cell) == "right"
+        assert tbk_h._cell_side(grid, cell) == "right"
         # Flipped (WP-42 CV-3): dash's colour key was a ContourColorBar;
         # twoway draws swatches beside a z axis (CV-3): panel 1's key
         # cell, titled with z's label.
@@ -90,11 +80,11 @@ class TestTheByContourKey:
     def test_one_key_below_under_pos6(self, mode):
         """by(date, clegend(on pos(6))): the one key below the panels."""
         grid = _by_build(mode, "date, clegend(on pos(6))")
-        for f in tbk._panels(grid):
+        for f in tbk_h._panels(grid):
             assert not _contour_bars(f)
-        cell = tbk._cell(grid, "dash_by_clegend")
+        cell = tbk_h._cell(grid, "dash_by_clegend")
         assert cell is not None
-        assert tbk._cell_side(grid, cell) == "below"
+        assert tbk_h._cell_side(grid, cell) == "below"
         # Flipped (WP-42 CV-3): the key cell (see above).
         assert "dash_key_cell" in (cell[0].tags or [])
 
@@ -107,7 +97,6 @@ class TestTheByContourKey:
 
 import json  # noqa: E402
 
-_KEY_FIXTURE = os.path.join(_HERE, "fixtures", "colorvar_key_truth.json")
 
 #: The swatch each plot type keys its levels with (S_<type>): a marker
 #: (circle), a rect, a line, a marker on a line, or no key at all.
@@ -120,11 +109,6 @@ _SWATCH_KIND = {
     "pccapsym": "marker", "pcarrow": "rect", "pcbarrow": "rect",
     "pcscatter": "marker",
 }
-
-
-def _key_truth():
-    with open(_KEY_FIXTURE, encoding="utf-8") as fh:
-        return json.load(fh)
 
 
 def _key_texts(rec):
@@ -181,8 +165,8 @@ class TestTwowaysKey:
 # below), and plain contourline draws no legend and prints nothing (CL_ctl).
 # ---------------------------------------------------------------------------
 
-import test_contour_gen as _cg  # noqa: E402
-import test_contour_outlines as _co  # noqa: E402
+import contour_gen_helpers as _cg  # noqa: E402
+import contour_outlines_helpers as _co  # noqa: E402
 
 _CMODES = ("std", "srv")
 
@@ -251,20 +235,9 @@ class TestContourlineLegend:
 
 import math  # noqa: E402
 
-import test_colorvar_truth as _tct  # noqa: E402
+import colorvar_truth_helpers as _tct  # noqa: E402
 import colour_bins as cb  # noqa: E402
-from test_mode_parity import plot_for  # noqa: E402
-
-#: The probes' plot options (colorvar_key_truth.json "command").
-_KEY_OPTS = {
-    "K1": {"colorvar": "rep78", "colordiscrete": "colordiscrete"},
-    "K2": {"colorvar": "foreign", "colordiscrete": "colordiscrete"},
-    "K3": {"colorvar": "rep78", "colorlevels": "3"},
-    "K4": {"colorvar": "rep78", "colorcuts": "2 4"},
-    "K8": {"colorvar": "rep78", "colordiscrete": "colordiscrete",
-           "colorcuts": "3 4", "colorotherlabel": '"rest"'},
-    "K_cont": {"colorvar": "price"},
-}
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 
 def _key_cells(root):
@@ -553,7 +526,7 @@ class TestZTickFamily:
                           "xvar": "lon", "options": {}}], None,
                         {"ztick": "5", "zmlabel": "7", "zmtick": "1(2)15"})
         data = make_data_json(_surface())
-        roots, _n, _o = tbk._build(mode, spec, data)
+        roots, _n, _o = tbk_h._build(mode, spec, data)
         cells = [m for r_ in roots for m in r_.references()
                  if "dash_key_cell" in (getattr(m, "tags", None) or [])]
         (cell,) = cells
@@ -819,7 +792,6 @@ _EXTRA_MOVES = {
 }
 
 
-
 @pytest.mark.parametrize("name", [
     "scatter colordiscrete, range to 4500-11385",
     "scatter colorlevels(4), rep dropdown to 3",
@@ -895,15 +867,15 @@ addEventListener('load', () => setTimeout(() => {
 
 def _keyed_page(mode, tmp):
     import warnings as _w
-    import test_sizing as ts
-    spec = tbk._spec([tbk._graph("g1", [tbk._p("scatter", colorvar="weight")],
+    from conftest import load_app  # noqa: E402
+    spec = tbk_h._spec([tbk_h._graph("g1", [tbk_h._p("scatter", colorvar="weight")],
                                  {}, title=False)], scheme="stcolor")
     sp = os.path.join(tmp, "s.json")
     dp = os.path.join(tmp, "d.json")
     with open(sp, "w", encoding="utf-8") as fh:
         json.dump(spec, fh)
     with open(dp, "w", encoding="utf-8") as fh:
-        json.dump(tbk.tg._data(), fh)
+        json.dump(tg._data(), fh)
     with _w.catch_warnings():
         _w.simplefilter("ignore")
         if mode == "saved":
@@ -913,7 +885,7 @@ def _keyed_page(mode, tmp):
         from bokeh.resources import INLINE
         ap = os.path.join(tmp, "a.py")
         dr.ServerAppBuilder(sp, dp).build(ap)
-        mod = ts.load_app(ap, "_cvk_app_%s" % mode, draw=False)
+        mod = load_app(ap, "_cvk_app_%s" % mode, draw=False)
         doc = Document()
         mod.make_document(doc)
         return file_html(doc, INLINE, "served")
@@ -1153,10 +1125,10 @@ class TestIlegendsKeys:
     ilegends)`` exports two keys titled Price; by(foreign) none)."""
 
     def test_each_panel_draws_its_key(self, mode):
-        spec = tbk._spec([tbk._graph("g1", [tbk._p("scatter",
+        spec = tbk_h._spec([tbk_h._graph("g1", [tbk_h._p("scatter",
                                                    colorvar="headroom")],
                                      {"by": "foreign, ilegends"})])
-        roots, _n, _o = tbk._build(mode, spec)
+        roots, _n, _o = tbk_h._build(mode, spec)
         grids = [m for r in roots for m in r.references()
                  if type(m).__name__ == "GridPlot"
                  and any(type(c[0]).__name__ == "Row" for c in m.children)]
@@ -1168,7 +1140,7 @@ class TestIlegendsKeys:
             f, cell = r.children
             assert type(f).__name__ == "figure"
             assert "dash_key_cell" in (cell.tags or [])
-        assert tbk._cell(grid, "dash_by_clegend") is None
+        assert tbk_h._cell(grid, "dash_by_clegend") is None
 
 
 _WINDOW = os.path.join(_HERE, "fixtures", "colorvar_window_truth.json")
@@ -1514,25 +1486,6 @@ def test_the_save_button_writes_the_key_too(mode):
 # note() and caption() drawn on the key cell (colorvar_key_truth.json P_*),
 # nothing named.
 # ---------------------------------------------------------------------------
-
-_P_OPTS = {
-    "P_alt": "altaxis",
-    "P_reg": "region(fcolor(gs14) lcolor(red))",
-    "P_bm": "bmargin(large)",
-    "P_bm_m": "bmargin(medium)",
-    "P_bm_v": "bmargin(vlarge)",
-    "P_sub": 'subtitle("S") note("N") caption("C")',
-    "P_bp_7": "ring(0) position(7) bplacement(sw)",
-    "P_bp_7c": "ring(0) position(7)",
-    "P_bp_n": "bplacement(north)",
-    "P_bp_s": "bplacement(south)",
-    "K1": "",
-    "P_ti": 'title("Z")',
-    "P_tbx": 'title("Z", box)',
-    "P_tbx2": 'title("Price in dollars", box)',
-    "P_tbx3": 'title("WWW", box)',
-    "P_tbx4": 'title("iii", box)',
-}
 
 
 def _p_build(mode, pid):

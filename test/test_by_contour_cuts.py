@@ -36,10 +36,10 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
 from js_runner import requires_node, run_js  # noqa: E402
-import test_contour_gen as cgt  # noqa: E402
-import test_horizontal_moves as hm  # noqa: E402
-import test_join_order as jo  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import contour_gen_helpers as cgt  # noqa: E402
+import horizontal_moves_helpers as hm  # noqa: E402
+import join_order_helpers as jo  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "by_contour_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:

@@ -24,10 +24,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_scheme_resolution import MODES, _draw  # noqa: E402
-from test_scheme_review_fixes import _user_scheme  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from scheme_resolution_helpers import MODES, _draw  # noqa: E402
+from scheme_review_fixes_helpers import _user_scheme  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 _FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures",
@@ -112,7 +112,7 @@ class TestTheSchemeCycle:
         """`color p#markline' -> pmarkline -> p# -> p, with its opacity."""
         sp = dr.SchemeParser("sttrans")
         assert sp.default_markline(0) == ("#1a476f", pytest.approx(0.2))
-        from test_scheme_resolution import _props_scheme
+        from scheme_resolution_helpers import _props_scheme
         sp = _props_scheme({"color p": "red", "color pmarkline": "blue%40"})
         assert sp.default_markline(3) == ("#0000ff", pytest.approx(0.4))
 

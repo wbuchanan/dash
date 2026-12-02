@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(_HERE))
 
 import dash_render as dr  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
-from test_varlabel_options import figs, sc  # noqa: E402
+from varlabel_options_helpers import figs, sc  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "stroke_align_truth.json"),
           encoding="utf-8") as _fh:
@@ -244,7 +244,7 @@ class TestSilence:
 # basic:PT-4: bars, histogram bins and rbar
 # ---------------------------------------------------------------------------
 from js_runner import requires_node, run_js  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 
 def _expr_js(args, data, n):
@@ -760,7 +760,7 @@ class TestTheRuleDates:
         # TR-47-03.9: a date drawn on a y axis that is no date axis (a
         # number beside it): the outline expression applies the date
         # transform _dash_layer_in_axis_units gave the fill.
-        import test_date_axis_residuals as tda
+        import date_axis_residuals_helpers as tda
         for plot, fill_cls, prop in (
                 (tda._L("bar", "date", "obs"), "VBar", "top"),
                 (tda._L("area", "date", "obs"), "VArea", "y2"),
@@ -791,8 +791,8 @@ class TestAfterASavedMove:
         # The outline draws over the fill's own source, so a move's rows
         # are its rows: its edges, run in node over the moved source, are
         # the moved bars' edges moved g px.
-        import test_join_order as jo
-        import test_mode_parity as tp
+        import join_order_helpers as jo
+        import mode_parity_helpers as tp
         spec = tp._spec([plot_for("bar", {"lwidth": "vthick"})],
                         {"filter": "foreign, type(dropdown)"})
         r = jo._saved_move(spec, tp._DF.copy(), jo._FOREIGN)

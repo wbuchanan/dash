@@ -29,7 +29,6 @@ import json
 import math
 import os
 import sys
-import warnings
 
 import pytest
 
@@ -38,7 +37,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
 
 MODES = ("saved", "served")
 _FIXTURE = os.path.join(_HERE, "fixtures", "style_words_truth.json")
@@ -155,58 +155,11 @@ class TestTheReaders:
 
 # ---- the Python sites ------------------------------------------------------
 
-def _figs(mode, go, plots=None):
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        figs, _c = tp._figures_in(mode, tp._spec(
-            plots or [tp._sc()], {"scheme": "s2color"}, go))
-    assert len(figs) == 1, len(figs)
-    return figs[0], [str(w.message) for w in caught] + list(_c or [])
+from style_words_helpers import (  # noqa: E402,F401
+    _figs, _sig, _val)
 
 
-def _val(v):
-    if isinstance(v, float):
-        return round(v, 9)
-    if isinstance(v, (int, str, type(None), bool)):
-        return v
-    if hasattr(v, "properties_with_values"):
-        # A model (a Node, a transform): its own values, not its id.
-        return (type(v).__name__, tuple(sorted(
-            (k, _val(x)) for k, x in v.properties_with_values(
-                include_defaults=False).items())))
-    return str(v)
-
-
-def _sig(fig):
-    """Where and how the figure draws its annotations: per panel, each
-    model's type, text, angle, location, offsets, alignment and its axis
-    label's orientation."""
-    out = []
-    for side in ("center", "above", "below", "left", "right"):
-        for m in getattr(fig, side):
-            t = type(m).__name__
-            if t in ("BoxAnnotation", "Span"):
-                continue
-            row = [side, t]
-            for p in ("text", "angle", "location", "x_offset", "y_offset",
-                      "text_align", "align", "axis_label",
-                      "axis_label_orientation", "orientation", "x", "y",
-                      "x_units", "y_units", "anchor"):
-                if p in m.properties():
-                    row.append((p, _val(getattr(m, p))))
-            out.append(tuple(row))
-    for r in fig.renderers:
-        g = getattr(r, "glyph", None)
-        if type(g).__name__ != "Text":
-            continue
-        out.append(("glyph", "Text") + tuple(
-            (p, _val(getattr(g, p))) for p in (
-                "angle", "x_offset", "y_offset", "text_align",
-                "text_baseline")))
-    return out
-
-
-_LEG = [tp._sc(), tp.plot_for("scatter", yvar="price")]
+_LEG = [tp_h._sc(), plot_for("scatter", yvar="price")]
 _ML = {"mlabel": "foreign"}
 
 #: (id, graph options with the word, the same with the canonical spelling,
@@ -266,9 +219,9 @@ class TestTheSites:
     @pytest.mark.parametrize("case,word,canon,base",
                              [pytest.param(*c, id=c[0]) for c in _PLOT_SITES])
     def test_plot_case(self, case, word, canon, base, mode):
-        fw, ww = _figs(mode, {}, [tp._sc(**word)])
-        fc, _wc = _figs(mode, {}, [tp._sc(**canon)])
-        fb, _wb = _figs(mode, {}, [tp._sc(**base)])
+        fw, ww = _figs(mode, {}, [tp_h._sc(**word)])
+        fc, _wc = _figs(mode, {}, [tp_h._sc(**canon)])
+        fb, _wb = _figs(mode, {}, [tp_h._sc(**base)])
         assert _sig(fw) == _sig(fc), case
         assert _sig(fc) != _sig(fb), case
         assert not [w for w in ww if "clock position" in w
@@ -325,7 +278,7 @@ class TestTheNotes:
         sub = {k: v.replace("@", row["word"]) for k, v in tmpl.items()}
         dr._DASH_NOTED.clear()
         if kind == "plot":
-            _f, caught = _figs("saved", {}, [tp._sc(**sub)])
+            _f, caught = _figs("saved", {}, [tp_h._sc(**sub)])
         else:
             _f, caught = _figs("saved", sub)
         got = _noted(caught, row["word"])

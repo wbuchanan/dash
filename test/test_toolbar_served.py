@@ -9,12 +9,33 @@ import pytest  # noqa: F401
 
 import test_toolbar as _src
 from split_helpers import helpers_of
-from test_toolbar import (  # noqa: F401
-    SaveTool, Tabs, WheelZoomTool, _CORPUS, _LINE,
-    _assert_grid_saves_as_dashboard, _assert_nine_tools,
-    _assert_no_shared_tools, _fig, _figures, _graph, _grids, _names,
-    _page_save_filenames, _save_of, _saved, _saved_models, _saves_of,
-    _served, _served_models, _spec, _walk, dr, plot_for, tp)
+from toolbar_helpers import (
+    _CORPUS,
+    _LINE,
+    _graph,
+    _names,
+    _saved,
+    _served,
+    _spec)
+from test_toolbar import (
+    SaveTool,
+    Tabs,
+    WheelZoomTool,
+    _assert_grid_saves_as_dashboard,
+    _assert_nine_tools,
+    _assert_no_shared_tools,
+    _fig,
+    _figures,
+    _grids,
+    _page_save_filenames,
+    _save_of,
+    _saved_models,
+    _saves_of,
+    _served_models,
+    _walk,
+    dr,
+    plot_for)
+import mode_parity_helpers as tp  # noqa: E402
 
 
 class TestTheServedApp(helpers_of(_src.TestTheServedApp)):

@@ -10,9 +10,17 @@ import pytest  # noqa: F401
 import test_mlabvposition as _src
 from split_helpers import helpers_of
 
-from test_mlabvposition import (  # noqa: F401
-    Document, _DATA, _FIX, _TMP, _clocks_of, _models, _plot, _spec,
-    _want, _write, dr, load_app, os, warnings)
+from mlabvposition_helpers import _DATA, _FIX, _TMP, _plot, _write
+from test_mlabvposition import (
+    Document,
+    _clocks_of,
+    _models,
+    _spec,
+    _want,
+    dr,
+    load_app,
+    os,
+    warnings)
 
 
 class TestTheImmediateTypes:
@@ -31,7 +39,7 @@ class TestTheImmediateTypes:
 class TestAfterAFilterMove:
     @pytest.mark.parametrize("case", ["linked", "unlinked", "pcarrow"])
     def test_served_moves(self, case):
-        import test_served_filter_move as sfm
+        import served_filter_move_helpers as sfm
         df = _DATA.assign(rep=_DATA["pos"])
         ptype = "pcarrow" if case == "pcarrow" else "scatter"
         plots = [_plot(ptype, {"mlabel": "lab", "mlabvposition": "pos"})]

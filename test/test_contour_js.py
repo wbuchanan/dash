@@ -78,10 +78,11 @@ def _contour_grid(x, y):
                                    np.asarray(x, dtype=float)), dtype=float),
             np.asarray(dr._dash_js("dash_contour_grid",
                                    np.asarray(y, dtype=float)), dtype=float))
-from js_runner import requires_node, run_js  # noqa: E402
-import test_horizontal_moves as hm  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_saved_filter_layers as sf  # noqa: E402
+from js_runner import requires_node  # noqa: E402
+import join_order_helpers as jo  # noqa: E402
+import horizontal_moves_helpers as hm_h  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+import saved_filter_layers_helpers as sf  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "contour_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:
@@ -96,12 +97,8 @@ def _f(v):
                           for e in np.ravel(np.asarray(v, dtype=float))) + "]"
 
 
-def _js(code):
-    """Run *code* after the page's helpers; it writes JSON with out()."""
-    return run_js(js_runner.fit_helpers_js()
-                  + "\nconst out = (v) => process.stdout.write(JSON.stringify("
-                  "v, (k, x) => (typeof x === 'number' && !Number.isFinite(x))"
-                  " ? null : x));\n" + code)
+from contour_js_helpers import (  # noqa: E402,F401
+    _even_odd, _grid, _js, _layer_data, _page_df, _page_spec, _raster)
 
 
 def _nan(a):
@@ -122,34 +119,6 @@ def _js_surface(x, y, z, interp, cap=1000):
                % (_f(x), _f(y), _f(z), json.dumps(interp), cap))
 
 
-def _even_odd(px, py, X, Y):
-    """The points (X, Y) inside the ring (px, py), by the even-odd rule."""
-    px, py = np.asarray(px, float), np.asarray(py, float)
-    inside = np.zeros(X.shape, bool)
-    j = len(px) - 1
-    for i in range(len(px)):
-        xi, yi, xj, yj = px[i], py[i], px[j], py[j]
-        cross = (yi > Y) != (yj > Y)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            xc = (xj - xi) * (Y - yi) / (yj - yi) + xi
-        inside ^= cross & (X < xc)
-        j = i
-    return inside
-
-
-def _raster(xs, ys, X, Y):
-    """Each point's band index (-1 outside every band); each polygon's
-    rings are filled even-odd, as BokehJS fills MultiPolygons."""
-    lab = np.full(X.shape, -1)
-    for k, (bx, by) in enumerate(zip(xs, ys)):
-        m = np.zeros(X.shape, bool)
-        for pxs, pys in zip(bx, by):
-            for rx, ry in zip(pxs, pys):
-                m ^= _even_odd(rx, ry, X, Y)
-        lab[m] = k
-    return lab
-
-
 def _area(rx, ry):
     """The shoelace signed area of one ring."""
     rx, ry = np.asarray(rx, float), np.asarray(ry, float)
@@ -160,12 +129,6 @@ def _band_areas(xs, ys):
     return np.array([sum(_area(rx, ry) for pxs, pys in zip(bx, by)
                          for rx, ry in zip(pxs, pys))
                      for bx, by in zip(xs, ys)])
-
-
-def _grid(gx, gy, n=300):
-    xs = np.linspace(min(gx), max(gx), n + 1)
-    ys = np.linspace(min(gy), max(gy), n + 1)
-    return np.meshgrid((xs[:-1] + xs[1:]) / 2, (ys[:-1] + ys[1:]) / 2)
 
 
 def _levels(gz, cuts):
@@ -644,33 +607,6 @@ class TestTheBuildCutsWithThePage:
 # The page
 # ---------------------------------------------------------------------------
 
-def _page_df(n=60, seed=3):
-    """tp._DF's columns over *n* rows, so the parity corpus's filters
-    apply; price is cut over the (weight, mpg) plane."""
-    rng = np.random.default_rng(seed)
-    mpg = np.round(rng.uniform(12, 41, n), 1)
-    weight = np.round(rng.uniform(1760, 4840, n), 0)
-    return pd.DataFrame({
-        "mpg": mpg, "weight": weight,
-        "foreign": (rng.uniform(size=n) < 0.5).astype(float),
-        "price": np.round(3000 + 2 * weight - 80 * mpg
-                          + rng.normal(0, 300, n), 0),
-        "rep": rng.integers(1, 6, n).astype(float),
-        "when": 15340.0 + np.arange(n)})
-
-
-def _page_spec(ptype, opts=None, filt=None):
-    return tp._spec([{"type": ptype, "zvar": "price", "yvar": "mpg",
-                      "xvar": "weight", "options": dict(opts or {})}],
-                    {"filter": filt or sf._MOVES[0][1]})
-
-
-def _layer_data(figs, part):
-    [cr] = [r for r in figs[0].renderers
-            if type(r).__name__ == "ContourRenderer"]
-    return (cr.fill_renderer if part == "fill"
-            else cr.line_renderer).data_source.data
-
 
 @requires_node
 class TestWholePage:
@@ -684,8 +620,8 @@ class TestWholePage:
         _label, filt, action, oracle = move
         df = _page_df()
         spec = _page_spec(ptype, {"ccuts": "6000 8000 10000"}, filt)
-        r, after = hm._saved_moved(spec, action, df)
-        kept = hm._kept(spec, oracle, "saved", df=df)
+        r, after = hm_h._saved_moved(spec, action, df)
+        kept = hm_h._kept(spec, oracle, "saved", df=df)
         part = "fill" if ptype == "contour" else "line"
         a, b = _layer_data(after, part), _layer_data(kept, part)
         if part == "fill":
@@ -715,13 +651,13 @@ class TestStale:
         assert dr._dash_stale_kind("contour", {}) is None
         assert dr._dash_stale_kind("contourline", {}) is None
         # within the cap: refit, not tagged
-        r = hm.jo._saved(_page_spec("contour"), _page_df(), labels=True)
+        r = jo._saved(_page_spec("contour"), _page_df(), labels=True)
         assert not r.frozen_layer_registry
         # above it: tagged frozen with the grid kind
         n = dr._DASH_CONTOUR_EXACT_MAX + 1
         big = _page_df(n, seed=5)
         big["weight"] = big["weight"] + np.arange(n) * 1e-3
-        r = hm.jo._saved(_page_spec("contour"), big, labels=True)
+        r = jo._saved(_page_spec("contour"), big, labels=True)
         [(tag, rends)] = [e for g in r.frozen_layer_registry.values()
                           for e in g]
         assert tag["kind"] == "grid" and tag["type"] == "contour"
@@ -733,7 +669,7 @@ class TestRegistration:
     @pytest.mark.parametrize("ptype,part", [("contour", "fill"),
                                             ("contourline", "line")])
     def test_one_entry(self, ptype, part):
-        r = hm.jo._saved(_page_spec(ptype), _page_df(), labels=True)
+        r = jo._saved(_page_spec(ptype), _page_df(), labels=True)
         entries = [e for g in r.agg_source_registry.values() for e in g]
         [(src, cfg)] = entries
         assert cfg["type"] == ptype and cfg["part"] == part
@@ -799,7 +735,7 @@ class TestDates:
         in the date's own units, drawn at the axis's positions."""
         df = _date_df(kind)
         spec = _date_spec(kind, "contour", sf._MOVES[0][1])
-        figs = hm.jo._saved_figs(hm.jo._saved(spec, df, labels=True))
+        figs = jo._saved_figs(jo._saved(spec, df, labels=True))
         d = _layer_data(figs, "fill")
         S = dr._dash_contour_surface(df["when"], df["mpg"], df["price"])
         gx = _units_to_axis(S["gx"], kind)
@@ -820,8 +756,8 @@ class TestDates:
         _label, filt, action, oracle = sf._MOVES[0]
         df = _date_df(kind)
         spec = _date_spec(kind, ptype, filt)
-        _r, saved = hm._saved_moved(spec, action, df)
-        kept = hm._kept(spec, oracle, "saved", df=df)
+        _r, saved = hm_h._saved_moved(spec, action, df)
+        kept = hm_h._kept(spec, oracle, "saved", df=df)
         part = "fill" if ptype == "contour" else "line"
         a, k = (_layer_data(f, part) for f in (saved, kept))
         if part == "fill":
@@ -865,7 +801,7 @@ class TestDateZ:
 
     def test_the_build_cuts_in_days(self):
         df = _zdate_df()
-        figs = hm.jo._saved_figs(hm.jo._saved(_zdate_spec("contour", sf._MOVES[0][1]), df,
+        figs = jo._saved_figs(jo._saved(_zdate_spec("contour", sf._MOVES[0][1]), df,
                                               labels=True))
         [cr] = [r for r in figs[0].renderers
                 if type(r).__name__ == "ContourRenderer"]
@@ -892,8 +828,8 @@ class TestDateZ:
         _label, filt, action, oracle = sf._MOVES[0]
         df = _zdate_df()
         spec = _zdate_spec(ptype, filt)
-        _r, saved = hm._saved_moved(spec, action, df)
-        kept = hm._kept(spec, oracle, "saved", df=df)
+        _r, saved = hm_h._saved_moved(spec, action, df)
+        kept = hm_h._kept(spec, oracle, "saved", df=df)
         part = "fill" if ptype == "contour" else "line"
         a, k = (_layer_data(f, part) for f in (saved, kept))
         key = "lower_levels" if part == "fill" else "levels"

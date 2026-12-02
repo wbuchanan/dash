@@ -9,8 +9,8 @@ import pytest  # noqa: F401
 
 import test_by_text as _src
 from split_helpers import helpers_of
-from test_by_text import (  # noqa: F401
-    _spec, _write, dr, warnings)
+from by_text_helpers import _spec, _write
+from test_by_text import dr, warnings
 
 #: The groups its twin's tests run in (conftest reads this name).
 xdist_group_of = _src.xdist_group_of

@@ -46,9 +46,7 @@ def gen():
     return _load(GEN, "make_requirements_lock_test")
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _entry(name, version, marker="", n=1):

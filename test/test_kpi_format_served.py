@@ -9,9 +9,21 @@ import pytest  # noqa: F401
 
 import test_kpi_format as _src
 from split_helpers import helpers_of
-from test_kpi_format import (  # noqa: F401
-    _BY_ID, _IDS, _NAMES, _expected, _kpi, _spec, df, dr, hc4,
-    render_models, served, served_cards, served_moved, warnings)
+from test_kpi_format import (
+    _BY_ID,
+    _IDS,
+    _NAMES,
+    _expected,
+    _kpi,
+    _spec,
+    df,
+    dr,
+    render_models,
+    served,
+    served_cards,
+    served_moved,
+    warnings)
+import help_claims_4_helpers as hc4  # noqa: E402
 
 
 class TestFirstPaint(helpers_of(_src.TestFirstPaint)):

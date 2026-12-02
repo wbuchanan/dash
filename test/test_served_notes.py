@@ -32,8 +32,12 @@ sys.path.insert(0, _HERE)
 
 from conftest import exec_app  # noqa: E402
 import dash_render as dr
-from test_server_layer_defects import (make_spec, plot_for, served,
-                                       standalone, _write)
+from server_layer_defects_helpers import (
+    make_spec,
+    plot_for,
+    served,
+    standalone,
+    _write)
 
 _SPEC = make_spec([
     plot_for("scatter", {"mcolor": "notacolor", "msymbol": "weird"}),

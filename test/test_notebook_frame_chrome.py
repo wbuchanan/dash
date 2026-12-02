@@ -59,8 +59,8 @@ def _tmp():
         _TMP.append(tempfile.mkdtemp(prefix="dash_nb_chrome_"))
     return _TMP[0]
 
-_AUTO = {"autoAttach": True, "waitForDebuggerOnStart": True,
-         "flatten": True}
+from notebook_frame_chrome_helpers import (  # noqa: E402,F401
+    FrameProbe, _AUTO, _FRAME_READY_JS, _SHOWN_TOOLBARS_JS)
 
 #: The sealed frame's sandbox (index M11).
 _SANDBOX = "allow-scripts allow-downloads allow-popups"
@@ -84,122 +84,9 @@ _TOOLBAR_JS = r"""
 })()
 """
 
-#: Each drawn Toolbar view's [autohide, computed visibility], found as the
-#: page's script finds them (Bokeh.index's root views' children(),
-#: toolbar_view and child_views); only views whose element is in the page.
-_SHOWN_TOOLBARS_JS = r"""
-(function () {
-  var out = [], done = new Set();
-  var walk = function (v) {
-    if (!v || done.has(v)) return;
-    done.add(v);
-    if (v.model && v.model.type === "Toolbar" && v.el && v.el.isConnected)
-      out.push([v.model.autohide, getComputedStyle(v.el).visibility]);
-    if (typeof v.children === "function") for (var c of v.children()) walk(c);
-    if (v.toolbar_view) walk(v.toolbar_view);
-    if (v.child_views) for (var k of v.child_views) walk(k);
-  };
-  if (window.Bokeh && Bokeh.index) for (var v of Bokeh.index) walk(v);
-  return JSON.stringify(out);
-})()
-"""
-
-_FRAME_READY_JS = ("document.readyState === 'complete' && !!window.Bokeh "
-                   "&& Bokeh.documents.length > 0 && "
-                   "Bokeh.index.roots.length > 0 && "
-                   "JSON.parse(%s).length > 0" % _SHOWN_TOOLBARS_JS.strip())
-
-
-class FrameProbe(range_probe.RangeProbe):
-    """A top page holding sealed frames, each reached through the session
-    Chrome attaches it on (A-2)."""
-
-    def __init__(self, path, timeout=60):
-        super().__init__(path, timeout=timeout)
-        self.sessions = []
-
-    def __enter__(self):
-        port = range_probe._free_port()
-        self._profile = tempfile.mkdtemp(prefix="dash_nb_probe_")
-        self._proc = subprocess.Popen(
-            responsive_probe.chrome_argv(self.chrome) + [
-                "--headless=new", "--no-first-run",
-                "--no-default-browser-check", *self.CHROME_GPU_FLAGS,
-                "--user-data-dir=" + self._profile,
-                "--remote-debugging-port=%d" % port,
-                "--window-size=1200,900", "about:blank"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        try:
-            import asyncio
-            url = self._page_ws(port)
-            self._loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(self._loop)
-            self._ws = self._run(self._connect(url))
-            self._send("Runtime.enable")
-            self._send("Page.enable")
-            self._send("Target.setAutoAttach", _AUTO)
-            self._send("Page.navigate", {"url": "file://" + self.path})
-            self._wait_for("document.readyState === 'complete'")
-        except BaseException:
-            self.__exit__(None, None, None)
-            raise
-        return self
-
-    async def _call(self, method, params, session=None):
-        self._seq += 1
-        mid = self._seq
-        msg = {"id": mid, "method": method, "params": params or {}}
-        if session:
-            msg["sessionId"] = session
-        await self._ws.write_message(json.dumps(msg))
-        while True:
-            raw = await self._ws.read_message()
-            if raw is None:
-                raise RuntimeError("Chrome closed the DevTools connection")
-            m = json.loads(raw)
-            if m.get("method") == "Target.attachedToTarget":
-                sid = m["params"]["sessionId"]
-                self.sessions.append(sid)
-                for meth, p in (("Runtime.enable", {}), ("Log.enable", {}),
-                                ("Target.setAutoAttach", _AUTO),
-                                ("Runtime.runIfWaitingForDebugger", {})):
-                    self._seq += 1
-                    await self._ws.write_message(json.dumps(
-                        {"id": self._seq, "method": meth, "params": p,
-                         "sessionId": sid}))
-            elif m.get("method") == "Runtime.exceptionThrown":
-                d = m.get("params", {}).get("exceptionDetails", {})
-                self._errors.append(
-                    (d.get("exception") or {}).get("description")
-                    or d.get("text") or "exception")
-            if m.get("id") == mid:
-                return m
-
-    def eval_in(self, session, expression):
-        msg = self._run(self._call("Runtime.evaluate", {
-            "expression": expression, "returnByValue": True}, session))
-        res = msg.get("result", {})
-        if "exceptionDetails" in res:
-            d = res["exceptionDetails"]
-            raise RuntimeError((d.get("exception") or {}).get("description")
-                               or d.get("text") or "evaluation failed")
-        return res.get("result", {}).get("value")
-
-    def wait_frames(self, n=1):
-        """The sessions of the first *n* frames, once each has drawn."""
-        end = time.time() + self.timeout
-        while time.time() < end:
-            self._eval("0")       # reads the attach events
-            if len(self.sessions) >= n and all(
-                    self.eval_in(s, _FRAME_READY_JS)
-                    for s in self.sessions[:n]):
-                return self.sessions[:n]
-            time.sleep(0.2)
-        raise RuntimeError("the frames did not draw")
-
 
 def _render(spec):
-    import test_default_axes as tda
+    import default_axes_helpers as tda
     _tag, sp, dp = tda._write(spec)
     out = os.path.join(_tmp(), "page_%d.html" % next(_SEQ))
     with warnings.catch_warnings():
@@ -232,7 +119,7 @@ class TestTheToolbarAfterAHiddenLoad:
     toolbar back."""
 
     def test_full_width_once_shown(self):
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         _out, page = _render(tda._spec(tda._SC))
         box = "width:700px;height:520px;border:0"
         widths = {}
@@ -287,7 +174,7 @@ class TestTheToolbarDrawnWhileHidden:
     the whole toolbar comes back."""
 
     def test_full_width_once_shown(self):
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         _out, page = _render(tda._spec(tda._SC))
         box = "width:700px;height:520px;border:0"
         style = "document.getElementById('f').setAttribute('style', %s), 1"
@@ -318,7 +205,7 @@ class TestTheKernelToolbar:
         # page's top-right corner ("Named two", G3 recheck, 20nov2026).
         # Both page paths: the plain layout and layout(bs).  At the base
         # the kernel's plain page read [[False, "visible"]].
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         got = {}
         for how in ("console", "kernel"):
             if how == "kernel":
@@ -388,7 +275,7 @@ def _metrics(p, w, h=900):
 def _measured_page(spec):
     """The saved page and its frame facts, as _dash_main_body records
     them in a kernel."""
-    import test_default_axes as tda
+    import default_axes_helpers as tda
     _tag, sp, dp = tda._write(spec)
     out = os.path.join(_tmp(), "page_%d.html" % next(_SEQ))
     with warnings.catch_warnings():
@@ -447,19 +334,19 @@ class TestTheFrameFitsThePage:
         # F-3 (20nov2026): below the lg breakpoint (992 px) a bs page was
         # taller than its frame and the page scrolled inside it; its frame
         # now keeps 992 px and the column scrolls sideways.
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         spec = tda._spec(tda._SC)
         spec["build_options"]["layout"] = "bs"
         self._check(spec)
 
     def test_a_fixed_page(self):
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         self._check(tda._spec(tda._SC, {"xsize": "6", "ysize": "4"}))
 
     def test_a_stretching_page(self):
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         self._check(tda._spec(tda._SC))
 
     def test_a_by_page(self):
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         self._check(tda._spec(tda._SC, {"by": "foreign"}))

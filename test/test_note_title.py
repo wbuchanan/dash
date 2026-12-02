@@ -32,9 +32,9 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.dirname(_HERE))
 
 import dash_render as dr  # noqa: E402
-import test_option_validation as tov  # noqa: E402
-from test_note_repeat import _modes, _saved_go  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import option_validation_helpers as tov  # noqa: E402
+from note_repeat_helpers import _modes, _saved_go  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "note_title_truth.json"),
           encoding="utf-8") as _fh:
@@ -76,7 +76,7 @@ def _saved_notes(plots, go, extra):
     warnings in the order raised, for one graph with graph-level keys
     *extra* (``repeat_notes``, ``by_notes``) as dash.ado writes them."""
     import warnings
-    import test_mode_parity as tp
+    import mode_parity_helpers as tp
     from conftest import render_models
     spec = tp._spec(graphs=[("g1", plots, go, extra)])
     _, sp, dp = tov._write(spec)

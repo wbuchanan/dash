@@ -37,18 +37,16 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_join_order as jo  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import join_order_helpers as jo  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from conftest import make_data_json, render_models  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _ADO = os.path.join(_HERE, "..", "dash.ado")
 _HELP = os.path.join(_HERE, "..", "dash.sthlp")
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _program(name):

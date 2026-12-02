@@ -251,7 +251,7 @@ class TestThePanelArrangement(helpers_of(_src.TestThePanelArrangement)):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             dr.ServerAppBuilder(sp, dp).build(ap)
-            from test_adversarial_matrix import _load_app, _session
+            from adversarial_matrix_helpers import _load_app, _session
             with open(ap, encoding="utf-8") as fh:
                 ns = _load_app(fh.read(), f"arr_{tag}")
             srows, sspy = self._spy(ns)
@@ -297,7 +297,7 @@ class TestTheSubOptionsDashDoesNotImplement(helpers_of(_src.TestTheSubOptionsDas
         with warnings.catch_warnings(record=True) as built:
             warnings.simplefilter("always")
             dr.ServerAppBuilder(sp, dp).build(ap)
-        from test_adversarial_matrix import _load_app
+        from adversarial_matrix_helpers import _load_app
         with open(ap, encoding="utf-8") as fh:
             ns = _load_app(fh.read(), f"sub_{tag}")
         with warnings.catch_warnings(record=True) as session:

@@ -54,12 +54,15 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_bar_range_geometry as bg  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import bar_range_geometry_helpers as bg  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from conftest import stroke_field  # noqa: E402
 from js_runner import fit_helpers_js, requires_node, run_js  # noqa: E402
-from test_join_order import (_saved_figs, _saved_move, _served_figs,  # noqa: E402
-                             _served_move)
+from join_order_helpers import (
+    _saved_figs,
+    _saved_move,
+    _served_figs,
+    _served_move)
 
 with open(os.path.join(_HERE, "fixtures", "rarea_gap_truth.json"),
           encoding="utf-8") as _fh:

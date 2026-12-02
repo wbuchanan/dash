@@ -9,10 +9,20 @@ import pytest  # noqa: F401
 
 import test_saved_filter_layers as _src
 from split_helpers import helpers_of
-from test_saved_filter_layers import (  # noqa: F401
-    Select, _DF, _DF_MISSING, _MOVES, _diff, _explain,
-    _linked_layer_if_spec, _saved_after_move, _served_after_move,
-    _served_doc, _spec, _write, dr, pd, plot_for)
+from saved_filter_layers_helpers import _MOVES, _saved_after_move, _write
+from test_saved_filter_layers import (
+    Select,
+    _DF,
+    _DF_MISSING,
+    _diff,
+    _explain,
+    _linked_layer_if_spec,
+    _served_after_move,
+    _served_doc,
+    _spec,
+    dr,
+    pd,
+    plot_for)
 
 #: The groups its twin's tests run in (conftest reads this name).
 xdist_group_of = _src.xdist_group_of
@@ -38,7 +48,7 @@ class TestALinkedJitteredScatterServed(helpers_of(_src.TestALinkedJitteredScatte
         assert all(got[o] == pytest.approx(want[o]) for o in want)
 
     def test_a_move_keeps_its_rows_where_they_were(self):
-        from test_mode_parity import _fire, _widgets_of
+        from mode_parity_helpers import _fire, _widgets_of
         t = self._T()
         doc = _served_doc(t._spec({"filter": _MOVES[0][1]}), _DF_MISSING)
         g1 = self._scatters(doc)["g1"]
@@ -53,7 +63,7 @@ class TestALinkedJitteredScatterServed(helpers_of(_src.TestALinkedJitteredScatte
 
 class TestAnUnlinkedJitteredScatterServed(helpers_of(_src.TestAnUnlinkedJitteredScatterServed)):
     def test_a_move_keeps_its_rows_where_they_were(self):
-        from test_mode_parity import _fire, _widgets_of
+        from mode_parity_helpers import _fire, _widgets_of
         doc = _served_doc(self._spec({"filter": _MOVES[0][1]}), _DF_MISSING)
         g1 = self._S._scatters(doc)["g1"]
         before = self._S._points(g1, self._S._rows(g1))

@@ -24,9 +24,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_scheme_resolution import MODES, _draw  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from scheme_resolution_helpers import MODES, _draw  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
 
 _FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures",

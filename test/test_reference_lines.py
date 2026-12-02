@@ -35,9 +35,13 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 from bokeh.models import Plot, Span  # noqa: E402
 from bokeh.plotting import figure as bokeh_figure  # noqa: E402
-from test_mode_parity import (_sc, _served, _served_after_move,  # noqa: E402
-                              _spec, _standalone)
-from test_saved_filter_layers import _move, _render  # noqa: E402
+from mode_parity_helpers import (
+    _sc,
+    _served,
+    _served_after_move,
+    _spec,
+    _standalone)
+from saved_filter_layers_helpers import _move, _render  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
 
 _FIX = json.load(open(os.path.join(_ROOT, "test", "fixtures",

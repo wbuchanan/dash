@@ -62,9 +62,9 @@ import dash_render as dr
 from conftest import make_data_json, make_spec
 # The served app's own source, loaded as a namespace and given a Document --
 # the helpers test_help_claims_6.py renders both modes with.
-from test_adversarial_matrix import _app_source, _load_app, _write_inputs
+from adversarial_matrix_helpers import _app_source, _load_app, _write_inputs
 # sysuse auto's mpg, weight and foreign, in the dataset's order.
-from test_statistical_helpers import _AUTO_FOREIGN, _AUTO_MPG, _AUTO_WEIGHT
+from statistical_helpers_helpers import _AUTO_FOREIGN, _AUTO_MPG, _AUTO_WEIGHT
 
 # g==0 is y = x exactly; g==1 is y ~= 50 + 2x.  Any statistic computed on the
 # whole frame is far from the one computed on g==0 alone, so a layer that

@@ -34,7 +34,6 @@ decides this file's rules:
 import json
 import os
 import sys
-import warnings
 
 import pytest
 
@@ -43,74 +42,22 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
-MODES = ("saved", "served")
+from legend_geometry_helpers import (  # noqa: E402,F401
+    MODES, THREE, TWO, _PX_PER_UNIT, _build, _fig_legend, _legend, _ln,
+    _panel_of, _px, _sc, _text)
 _FIXTURE = os.path.join(_HERE, "fixtures", "legend_geometry_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:
     TRUTH = json.load(_fh)
 
-#: One Stata relative unit in pixels at dash's 4-inch reference.
-_PX_PER_UNIT = 2.88 * 4.0 / 3.0
 #: One Stata relative unit in the fixture's SVG pixels.
 _SVG_PER_UNIT = 28.8
 
 
-def _px(units):
-    return int(round(units * _PX_PER_UNIT))
-
-
-def _sc(y="mpg", **o):
-    return plot_for("scatter", dict(o), yvar=y, xvar="weight")
-
-
-def _ln(y="mpg", **o):
-    return plot_for("line", dict(o), yvar=y, xvar="weight")
-
-
-TWO = [_sc(), _sc("price")]
-THREE = [_sc(), _sc("price"), _sc("rep")]
 FOUR = [_sc(), _sc("price"), _sc("rep"), _sc("foreign")]
 LINES = [_ln(), _ln("price")]
-
-
-def _build(mode, plots, legend="", scheme="s2color", go=None):
-    """``(fig, warnings)``: the one figure *mode* draws."""
-    g = dict(go or {})
-    if legend:
-        g["legend"] = legend
-    spec = tp._spec(plots, {"scheme": scheme}, g)
-    figs, caught = tp._figures_in(mode, spec)
-    assert len(figs) == 1, len(figs)
-    return figs[0], [str(w) for w in caught]
-
-
-def _legend(fig):
-    from bokeh.models import Legend
-    lgs = [m for m in fig.select({"type": Legend})
-           if str(getattr(m, "name", "") or "") != dr._COLORVAR_LEGEND_NAME]
-    assert len(lgs) == 1, lgs
-    return lgs[0]
-
-
-def _panel_of(fig, lg):
-    for side in ("above", "below", "left", "right", "center"):
-        if lg in list(getattr(fig, side)):
-            return side
-    return None
-
-
-def _text(it):
-    lab = it.label
-    return lab.get("value") if isinstance(lab, dict) else getattr(
-        lab, "value", lab)
-
-
-def _fig_legend(mode, plots, legend="", **kw):
-    fig, caught = _build(mode, plots, legend, **kw)
-    return fig, _legend(fig), caught
 
 
 class TestTheFixture:
@@ -499,7 +446,7 @@ class TestByCellLegend:
         """by()'s one legend is a copy of panel 1's: it takes the new key
         geometry (WP-31 D4)."""
         from bokeh.models import Legend
-        import test_by_axes_keys as tbk
+        import by_axes_keys_helpers as tbk
         plots = tbk._TWO
         spec = tbk._spec([tbk._graph(
             "g1", plots, {"by": "foreign",

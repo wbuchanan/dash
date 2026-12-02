@@ -27,7 +27,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import conftest as C  # noqa: E402
-import test_label_sinks  # noqa: E402
+import label_sinks_helpers as test_label_sinks  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "floor_matrix.sh")
@@ -39,9 +39,7 @@ PINS = {"requirements-stata.txt": "stata", "requirements-dev.txt": "dev"}
 _LINE = re.compile(r"^[A-Za-z0-9_.-]+==[0-9][0-9A-Za-z.]*$")
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _pins(name):

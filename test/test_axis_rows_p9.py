@@ -39,9 +39,10 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_default_axes as tda  # noqa: E402
-from test_by_scales import _major_ticks  # noqa: E402
-from test_date_range import _filter, _saved, _served, _spec  # noqa: E402
+import by_scales_helpers as tb  # noqa: E402
+import default_axes_helpers as tda_h  # noqa: E402
+from by_scales_helpers import _major_ticks  # noqa: E402
+from date_range_helpers import _filter, _saved, _served, _spec  # noqa: E402
 
 MODES = ("saved", "served")
 with open(os.path.join(_HERE, "fixtures", "axis_rows_truth.json"),
@@ -133,9 +134,9 @@ def _build(mode, tmp_path, plots, df, fmts, table=None, filters=None):
         spec["build_options"]["stata_ticks"] = table
     if mode == "saved":
         r, _w = _saved(tmp_path, spec, df)
-        return r, tda.tb._panels(list(r.figures.values()))
+        return r, tb._panels(list(r.figures.values()))
     doc, _w = _served(tmp_path, spec, df)
-    return doc, tda.tb._panels(tda.tb._figs_of(doc.roots))
+    return doc, tb._panels(tb._figs_of(doc.roots))
 
 
 def _axis(fig, letter):
@@ -330,7 +331,7 @@ class TestTheBarHalfBar:
         plots = [{"type": "bar", "yvar": "y", "xvar": xvar, "options": {}}]
         obj, figs = _build(mode, tmp_path, plots, df, _fmts(df, dates),
                            filters=[_filter("range", "yy")])
-        mv = tda._move_saved if mode == "saved" else tda._move_served
+        mv = tda_h._move_saved if mode == "saved" else tda_h._move_served
         for value, key in moves:
             figs = mv(obj, "RangeSlider", value)
             got = _dash_scale(figs[0], "x", dates.get(xvar))
@@ -351,7 +352,7 @@ class TestAfterAMove:
         obj, figs = _build(mode, tmp_path, plots, df, _fmts(df, dates),
                            filters=[_filter("range", "yy")])
         assert _major_ticks(_axis(figs[0], "x")) == [0, 20, 40, 60, 80, 100]
-        mv = tda._move_saved if mode == "saved" else tda._move_served
+        mv = tda_h._move_saved if mode == "saved" else tda_h._move_served
         figs = mv(obj, "RangeSlider", (1.0, 60.0))
         assert _major_ticks(_axis(figs[0], "x")) == [0, 20, 40, 60]
         figs = mv(obj, "RangeSlider", (1.0, 100.0))
@@ -434,7 +435,7 @@ class TestTheHelpers:
 class TestTheBarSpan:
     @staticmethod
     def _gm():
-        return tda.tb._mapper() if hasattr(tda.tb, "_mapper") else \
+        return tb._mapper() if hasattr(tb, "_mapper") else \
             dr.GlyphMapper(dr.SchemeParser("s2color"), dr.OptionTranslator())
 
     def test_bar_offset_span(self):
@@ -518,7 +519,7 @@ class TestTheBarSpan:
 class TestTheHelp:
     @staticmethod
     def _text():
-        from test_help_claims_1 import _help
+        from help_claims_1_helpers import _help
         return " ".join(_help().split())
 
     def test_the_rows_sentence(self):

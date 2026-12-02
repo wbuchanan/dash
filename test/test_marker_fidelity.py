@@ -32,31 +32,27 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import dash_render as dr  # noqa: E402
 import page_calls  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from js_runner import run_js  # noqa: E402
-from test_scheme_resolution import MODES, _draw  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from scheme_resolution_helpers import MODES, _draw  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 # WP-47 MS-15: the marker labels are Text glyph renderers; a reader of the
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 _FIX = os.path.join(os.path.dirname(__file__), "fixtures")
@@ -712,7 +708,7 @@ def _sp500_45():
 
 
 def _dot_layer(mode, tmp_path, options):
-    import test_bar_range_geometry as bg
+    import bar_range_geometry_helpers as bg
     p = {"type": "dot", "yvar": "close", "xvar": "date",
          "options": dict(options)}
     figs, _ = bg._figs(mode, tmp_path, bg._spec([p]), _sp500_45())
@@ -1123,7 +1119,6 @@ class TestStyleKeys:
             _miss("graphstyle graph"), _miss("graphstyle"), _K_NOTES[-1]]
         assert len(TRUTH["S14Z_09"]["lines"]) == 47
         assert len(TRUTH["S14Z_12"]["lines"]) == 7
-
 
 
 def _s18_own(target, base, lines):

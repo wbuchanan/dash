@@ -84,7 +84,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dash_render import OptionTranslator, SchemeParser  # noqa: E402
-from test_scheme_resolution import each  # noqa: E402
+from scheme_resolution_helpers import each  # noqa: E402
 
 
 # ===========================================================================
@@ -116,17 +116,8 @@ ALPHA_TOL = 1e-6
 #: Tolerance for graph size in inches.
 SIZE_TOL = 1e-9
 
-#: The 26 schemes Stata ships in BASE/s, every one of which dash translates.
-EXPECTED_SCHEMES = (
-    "stcolor", "stcolor_alt", "stgcolor", "stmono1", "stmono2", "stsj",
-    "s2color", "s2mono", "s2gcolor", "s1color", "s1mono", "s1rcolor",
-    "economist", "sj",
-    # WP-17: the six that were missing.
-    "s2manual", "s1manual", "s2gmanual", "s2color8", "sttrans", "stgcolor_alt",
-    # WP-30 P1.25a: StataCorp's six internal schemes
-    "meta", "stcolor_meta", "stcolor_mv", "stcoloralias", "stgcolor_meta",
-    "stgcolor_mv",
-)
+from scheme_fidelity_helpers import (  # noqa: E402,F401
+    EXPECTED_SCHEMES)
 
 #: The six WP-17 added, kept apart so their tests can name them.
 WP17_SCHEMES = (

@@ -13,7 +13,6 @@ the spec as ``"_dash_prefix"``, which both renderers read
 the Stata side live.
 """
 import itertools
-import json
 import os
 import re
 import sys
@@ -32,7 +31,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 from conftest import render_models  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
-from test_adversarial_matrix import _load_app, _write_inputs  # noqa: E402
+from adversarial_matrix_helpers import _load_app, _write_inputs  # noqa: E402
 
 _SEQ = itertools.count()
 

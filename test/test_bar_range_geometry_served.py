@@ -9,8 +9,8 @@ import pytest  # noqa: F401
 
 import test_bar_range_geometry as _src
 from split_helpers import helpers_of
-from test_bar_range_geometry import (  # noqa: F401
-    _DROPDOWN, _caps, _write, dr, os, plot_for, tp, tsfl, warnings)
+from bar_range_geometry_helpers import _DROPDOWN, _write
+from test_bar_range_geometry import _caps, dr, os, plot_for, tp, tsfl, warnings
 
 
 class TestTheWidthHoldsAcrossAMove(helpers_of(_src.TestTheWidthHoldsAcrossAMove)):

@@ -21,8 +21,8 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-from test_varlabel_options import T, MODES, figs, sc  # noqa: E402
-from test_msangle_mlabstyle import _labelsets  # noqa: E402
+from varlabel_options_helpers import T, MODES, figs, sc  # noqa: E402
+from msangle_mlabstyle_helpers import _labelsets  # noqa: E402
 
 
 def _anchor(fs):

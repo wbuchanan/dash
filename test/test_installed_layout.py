@@ -90,7 +90,7 @@ pytestmark = pytest.mark.batch
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
-from test_packaging import REPO_ROOT, load_staged_render  # noqa: E402
+from packaging_helpers import REPO_ROOT, load_staged_render  # noqa: E402
 
 #: The fourteen schemes shipped when the install was measured, and the letter
 #: directory Stata filed each one under -- taken from that install, not from

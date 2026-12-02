@@ -19,7 +19,7 @@ import warnings
 
 import pandas as pd
 import pytest
-from bokeh.models import ColumnDataSource, LabelSet
+from bokeh.models import ColumnDataSource
 from bokeh.plotting import figure
 
 # WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
@@ -30,9 +30,9 @@ sys.path.insert(0, os.path.dirname(_HERE))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_join_order as jo  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import join_order_helpers as jo  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "horizontal_truth.json")
 _ADO = os.path.join(os.path.dirname(_HERE), "dash.ado")
@@ -548,7 +548,7 @@ class TestUprightIsUntouched:
         """Guard: without the flag, every type's normalised saved page is
         the one built with ``vertical`` and the one built while the
         transposition raises (it never runs)."""
-        from test_varlist_expansion import normalise_bokeh_html
+        from varlist_expansion_helpers import normalise_bokeh_html
         types = sorted(dr._dash_plot_type_names())
 
         def page(extra):

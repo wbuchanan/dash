@@ -55,22 +55,17 @@ from conftest import drawn_renderers  # noqa: E402
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
-
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 def _render(plots, df, *, graph_if="", graph_in=""):
@@ -158,41 +153,9 @@ def _all_label_sets(fig):
     return out
 
 
-# Bokeh mints a fresh "pNNNN" id for every model and a fresh document UUID on
-# every render.  Nothing else about the page is random, so normalising those
-# two token families makes two renders byte-comparable.
-_BOKEH_ID_RE = re.compile(r"\b[pP]\d{3,7}\b")
-_UUID_RE = re.compile(
-    r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}"
-    r"-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"
-)
-_DOC_VERSION_RE = re.compile(r'("UUID":\{"version":")[^"]*(")')
-_DOC_JSON_RE = re.compile(
-    r'<script type="application/json"[^>]*>(.*?)</script>', re.S
-)
-
-
-def normalise_bokeh_html(html: str) -> str:
-    """Return the page's Bokeh document JSON with per-run ids normalised away.
-
-    The bundled BokehJS blob is excluded deliberately: it is a copy of the
-    installed library, so including it would turn this guard into a Bokeh
-    version check instead of a check on what dash generates.
-    """
-    match = _DOC_JSON_RE.search(html)
-    if match is None:
-        raise AssertionError(
-            "no Bokeh document JSON found in the generated HTML"
-        )
-    doc = match.group(1)
-    doc = _BOKEH_ID_RE.sub("ID", doc)
-    doc = _UUID_RE.sub("UUID", doc)
-    # The document records the Bokeh version that wrote it, and that is
-    # the only difference between this page under bokeh 3.8.0 (the version
-    # Stata's Python ships) and 3.9.0 (the development interpreter's):
-    # measured 24sep2026, WP-25, when the suite first ran under both.
-    doc = _DOC_VERSION_RE.sub(r"\1VERSION\2", doc)
-    return doc.strip()
+from varlist_expansion_helpers import (  # noqa: E402,F401
+    _BOKEH_ID_RE, _DOC_JSON_RE, _DOC_VERSION_RE, _UUID_RE,
+    normalise_bokeh_html)
 
 
 # ============================================================

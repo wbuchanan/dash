@@ -18,7 +18,6 @@ process, ``bokeh serve``) is built inline, as before.
 import os
 import sys
 import threading
-import time
 import warnings
 
 import pytest
@@ -28,8 +27,8 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
-import test_served_worker as tw  # noqa: E402
-from test_date_axis_residuals import _digest  # noqa: E402
+import served_worker_helpers as tw  # noqa: E402
+from date_axis_residuals_helpers import _digest  # noqa: E402
 
 app_src = tw.app_src
 ns = tw.ns

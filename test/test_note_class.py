@@ -23,7 +23,6 @@ measured in test/fixtures/note_class_truth.json
 """
 import json
 import os
-import re
 import sys
 import warnings
 
@@ -34,11 +33,11 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.dirname(_HERE))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_option_validation as tov  # noqa: E402
-import test_style_value_notes as tsv  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+import option_validation_helpers as tov  # noqa: E402
+import style_value_notes_helpers as tsv  # noqa: E402
 from conftest import render_models  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "note_class_truth.json"),
           encoding="utf-8") as _fh:

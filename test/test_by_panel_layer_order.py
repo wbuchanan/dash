@@ -24,8 +24,8 @@ import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
 from conftest import render_models  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_mode_parity import _spec, _write  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import _spec, _write  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 PLAIN = plot_for("scatter")
 WITH_IF = plot_for("scatter", if_expr="price > 4000")

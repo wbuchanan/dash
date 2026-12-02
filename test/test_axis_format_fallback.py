@@ -44,9 +44,14 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 from bokeh.models import (CustomJSTickFormatter, LinearAxis,  # noqa: E402
                           LogAxis, RangeSlider)
-from test_display_format_sites import (MODES, build, js_texts,  # noqa: E402
-                                       spec_of, _graph, _scatter)
-from test_mode_parity import _fire  # noqa: E402
+from display_format_sites_helpers import (
+    MODES,
+    build,
+    js_texts,
+    spec_of,
+    _graph,
+    _scatter)
+from mode_parity_helpers import _fire  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
 
 FIXTURE = os.path.join(_ROOT, "test", "fixtures", "axis_format_truth.json")

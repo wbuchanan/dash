@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr
 from conftest import make_data_json
-from test_string_value_export import FakeSfi
+from string_value_export_helpers import FakeSfi
 
 
 def _written_labels(tmp_path, var_labels=None):

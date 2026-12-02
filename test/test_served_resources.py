@@ -24,10 +24,19 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 from conftest import exec_app, make_spec  # noqa: E402
 from serve_token_probe import TEST_TOKEN  # noqa: E402
-from test_adversarial_matrix import (_SCATTER, _app_source,  # noqa: E402
-                                     _kpi, _load_app, _unthrottled)
-from test_serve_token import (_app_cmd, _drop_filters, _free_port,  # noqa: E402
-                              _Proc, _run_main, _status)
+from adversarial_matrix_helpers import (
+    _SCATTER,
+    _app_source,
+    _kpi,
+    _load_app,
+    _unthrottled)
+from serve_token_helpers import (
+    _app_cmd,
+    _drop_filters,
+    _free_port,
+    _Proc,
+    _run_main,
+    _status)
 
 _SEQ = iter(range(10 ** 6))
 _LOWESS = {"type": "lowess", "yvar": "mpg", "xvar": "weight", "options": {}}
@@ -176,8 +185,8 @@ class TestTheSavedPageIsUnchanged:
         estimator memo) lives in the generated app only; a saved page with a
         lowess layer, a filter and a KPI is the same page as at af9676f."""
         from conftest import render_models
-        from test_adversarial_matrix import _write_inputs
-        from test_date_axis_residuals import _digest
+        from adversarial_matrix_helpers import _write_inputs
+        from date_axis_residuals_helpers import _digest
         sp, dp = _write_inputs(tmp_path, make_spec(
             [dict(_SCATTER), dict(_LOWESS)],
             filters=[{"varname": "foreign", "type": "dropdown"}],

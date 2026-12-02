@@ -36,8 +36,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_bar_range_geometry as bg  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import bar_range_geometry_helpers as bg  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "recast_flag_truth.json"),
@@ -197,7 +197,7 @@ class TestTheBars:
     def test_the_saved_page_plans_no_half_bar(self):
         """The saved page's re-finish reads no bar width for it, so a
         filter move keeps the axis unwidened."""
-        import test_saved_filter_layers as tsfl
+        import saved_filter_layers_helpers as tsfl
 
         def _x_bars(plot):
             r = tsfl._render(tp._spec([plot], {"scheme": "stcolor"}),

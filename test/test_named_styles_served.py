@@ -17,7 +17,7 @@ pytestmark = pytest.mark.batch
 
 class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
     def test_served_style_survives_a_move(self, tmp_path):
-        import test_served_linked_views as lv
+        import served_linked_views_helpers as lv
         spec = lv._spec([lv._graph("g1", plots=[
             plot_for("scatter", {"pstyle": "p3"})], scheme="stcolor")],
             [lv._filter("range")], link="")

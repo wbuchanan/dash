@@ -48,12 +48,10 @@ import json
 import os
 import re
 import signal
-import socket
 import subprocess
 import sys
 import time
 import urllib.request
-import warnings
 
 import pytest
 from bokeh.models import HoverTool, Plot
@@ -61,42 +59,20 @@ from bokeh.models import HoverTool, Plot
 # WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
 pytestmark = pytest.mark.batch
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.dirname(_HERE)
+from help_claims_1_helpers import (  # noqa: E402,F401
+    _HELP, _HERE, _ROOT, _STATA_BASE, _STATA_PLUS, _between, _help, _read)
 sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_abbreviations import _program_body, _syntax_options  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
-from conftest import stata_base, stata_plus  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from abbreviations_helpers import _program_body, _syntax_options  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
-_HELP = os.path.join(_ROOT, "dash.sthlp")
 _ADO = os.path.join(_ROOT, "dash.ado")
 _MATA = os.path.join(_ROOT, "dash_parse.mata")
 
-#: Stata's own directories, where the help files a "see also" link names
-#: live: the base ado tree, one directory per first letter, and PLUS
-#: (DASH_STATA_BASE and DASH_STATA_PLUS, WP-30 P1.34).
-_STATA_BASE = stata_base()
-_STATA_PLUS = stata_plus()
 _TWOWAY_CLASS = os.path.join(_STATA_BASE, "t", "twowaygraph_g.class")
-
-
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
-
-
-def _help():
-    return _read(_HELP)
-
-
-def _between(text, start, end):
-    i = text.index(start)
-    j = text.index(end, i + len(start))
-    return text[i:j]
 
 
 def _syntax():
@@ -627,10 +603,7 @@ class TestTheSavedPageNeedsNoNetwork:
 # 5b. Syntax: "Launch Bokeh Server (blocking -- press Ctrl+C to stop)"
 # ===========================================================================
 
-def _free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+from common_helpers import _free_port  # noqa: E402,F401
 
 
 def _health(port):

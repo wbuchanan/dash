@@ -56,10 +56,9 @@ sys.path.insert(0, REPO)
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
 from conftest import load_app, render_models  # noqa: E402
-from test_saved_filter_layers import _move  # noqa: E402
-from test_series_labels import _summary  # noqa: E402
+from saved_filter_layers_helpers import _move  # noqa: E402
+from series_labels_helpers import _summary  # noqa: E402
 
 with open(os.path.join(HERE, "fixtures", "ts_operator_truth.json"),
           encoding="utf-8") as _fh:
@@ -439,7 +438,7 @@ _DATE_UNIT = {"gn": "q", "spd": "d"}
 
 def _x_ticks(figs, pid):
     """The x axis's major ticks in Stata units of the probe's x."""
-    from test_by_scales import _major_ticks
+    from by_scales_helpers import _major_ticks
     ax = [a for f in figs for a in f.below if hasattr(a, "ticker")][0]
     ticks = _major_ticks(ax)
     if ticks is None:
@@ -474,7 +473,7 @@ class TestTheDateAxisTicks:
     def test_move_back(self, pid):
         """The saved page restores Stata's ticks after a move back to all
         the rows (the JS extent reads the rows the export summarized)."""
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         spec, data = _moved_spec(pid, "gnp96, type(range)")
         _, sp, dp = _write(spec, data)
         with warnings.catch_warnings():
@@ -497,7 +496,7 @@ class TestTheHelp:
         """WP-34 TR-4: the date-axis paragraph says an axis is asked of Stata
         over the rows each variable is read over (WP-44 AX-19), with
         twoway's help example."""
-        from test_help_claims_1 import _between, _help
+        from help_claims_1_helpers import _between, _help
         para = " ".join(_between(
             _help(), "A {cmd:%td}, {cmd:%tw}", "The model agrees").split())
         # Flipped (WP-44 AX-19): each variable over the layer's rows.
@@ -534,7 +533,7 @@ class TestTheCsv:
 
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_the_header_is_the_expression(self, mode):
-        from test_export import _saved_file, _served_file
+        from export_helpers import _saved_file, _served_file
         spec, data = _inputs("T03")
         spec["build_options"]["csv"] = "1"
         if mode == "saved":

@@ -20,7 +20,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import responsive_probe  # noqa: E402
-import test_by_text as bt  # noqa: E402
+import dash_render as dr  # noqa: E402
+import by_text_helpers as bt_h  # noqa: E402
 
 if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME); "
@@ -49,7 +50,7 @@ window.addEventListener('load', () => setTimeout(() => {
 </script>
 """
 
-_SPEC = bt._spec({"title": '"T"',
+_SPEC = bt_h._spec({"title": '"T"',
                   "by": 'foreign rep78, total title("X") note("N")'})
 
 
@@ -59,11 +60,11 @@ pytestmark = pytest.mark.release
 
 def _page(mode):
     if mode == "saved":
-        _tag, sp, dp = bt._write(_SPEC)
-        return bt.dr.DashRenderer(sp, dp).render()
+        _tag, sp, dp = bt_h._write(_SPEC)
+        return dr.DashRenderer(sp, dp).render()
     from bokeh.embed import file_html
     from bokeh.resources import INLINE
-    return file_html(list(bt._draw("served", _SPEC).roots), INLINE, "served")
+    return file_html(list(bt_h._draw("served", _SPEC).roots), INLINE, "served")
 
 
 @pytest.fixture(scope="module")
@@ -129,12 +130,12 @@ def _chrome_boxes(mode, pid, text):
     height (stcolor's 7.5 x 4.5 in graph: 3240 of 5400), dash's anchored
     edge and box bottom over the by() grid's, at 1400 px; *n* the number
     of Titles dash draws with that text."""
-    import test_by_axes_keys_browser as kb
-    import test_legend_span_browser as lsb
-    p = bt._truth()["probes"][pid]
+    import by_axes_keys_browser_helpers as kb
+    import legend_span_browser_helpers as lsb
+    p = bt_h._truth()["probes"][pid]
     (t,) = [t for t in p["svg"] if t["text"] == text]
     w = float(p["canvas"])
-    spec = bt._probe_spec(p)
+    spec = bt_h._probe_spec(p)
     spec["build_options"]["scheme"] = \
         spec["build_options"]["scheme"] or "stcolor"
     st = kb._measure(mode, spec, lsb._BY_JS)[1400]["wide"]
@@ -245,13 +246,13 @@ class TestRing0BesideInChrome:
     @pytest.mark.parametrize("pid,dx", [("bp71", 0.02), ("c3_rows", 0.02),
                                         ("c9", 0.03)])
     def test_at_the_arrays_side_middle(self, mode, pid, dx):
-        import test_by_axes_keys_browser as kb
-        p = (bt._truth() if pid.startswith("bp")
-             else bt._ring0_truth())["probes"][pid]
+        import by_axes_keys_browser_helpers as kb
+        p = (bt_h._truth() if pid.startswith("bp")
+             else bt_h._ring0_truth())["probes"][pid]
         (t,) = [t for t in p["svg"] if t["text"] == "NNN"]
         w = float(p["canvas"])
         wx, wy = t["x"] / w, (t["y"] - 0.358 * t["size"]) / (w * 0.6)
-        spec = bt._probe_spec(p)
+        spec = bt_h._probe_spec(p)
         spec["build_options"]["scheme"] = \
             spec["build_options"]["scheme"] or "stcolor"
         st = kb._measure(mode, spec, _BESIDE_JS)[1400]["wide"]

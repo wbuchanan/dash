@@ -40,7 +40,7 @@ sys.path.insert(0, REPO)
 
 import dash_render as dr  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
-from test_server_layer_defects import make_spec, plot_for  # noqa: E402
+from server_layer_defects_helpers import make_spec, plot_for  # noqa: E402
 
 FIXTURE = os.path.join(HERE, "fixtures", "weight_operator_truth.json")
 with open(FIXTURE, encoding="utf-8") as _fh:

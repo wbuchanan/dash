@@ -25,7 +25,7 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
 
 _MODES = ("saved", "served")
@@ -71,12 +71,7 @@ def _figs(mode, tmp_path, ptype, z, y, x, rows):
     return [m for m in tp._walk_models(doc) if type(m).__name__ == "figure"]
 
 
-def _bars(fig):
-    # Flipped (WP-42 CV-3): dash's colour key was a Legend or ColorBar;
-    # twoway draws swatches beside a z axis (CV-3): the figure's key cell,
-    # read as its title, ticks, level edges and side (colour_bins.KeyView).
-    import colour_bins
-    return colour_bins.key_views(fig)
+from common_helpers import _bars  # noqa: E402,F401
 
 
 @pytest.mark.parametrize("mode", _MODES)

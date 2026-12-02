@@ -24,8 +24,8 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
-import test_by_axes_keys as tk  # noqa: E402
-import test_by_remainder as tr  # noqa: E402
+import by_axes_keys_helpers as tk  # noqa: E402
+import by_remainder_helpers as tr  # noqa: E402
 from by_panel_probe import panel_label_title  # noqa: E402
 
 from conftest import group_by_params  # noqa: E402

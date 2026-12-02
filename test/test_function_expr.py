@@ -56,7 +56,8 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import load_app  # noqa: E402
-import test_mode_parity as mp  # noqa: E402
+from conftest import make_data_json  # noqa: E402
+import mode_parity_helpers as mp_h  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "function_expr_truth.json")
 _SEQ = itertools.count()
@@ -160,8 +161,8 @@ def _write(spec, raw=None):
     with open(sp, "w", encoding="utf-8") as fh:
         fh.write(text)
     with open(dp, "w") as fh:
-        json.dump(mp.make_data_json(mp._DF, mp._VALUE_LABELS,
-                                    mp._LABEL_NAMES), fh)
+        json.dump(make_data_json(mp_h._DF, mp_h._VALUE_LABELS,
+                                    mp_h._LABEL_NAMES), fh)
     return tag, sp, dp
 
 
@@ -241,7 +242,7 @@ def _empty_notes(warns, gname="g1"):
 
 def _draw(mode, expr, rng="0 2", n="3", points=None, raw=None, fp=None,
           bo=None):
-    spec = mp._spec([_fn_plot(expr, rng, n, points)], build_options=bo)
+    spec = mp_h._spec([_fn_plot(expr, rng, n, points)], build_options=bo)
     if fp is not None:
         spec["function_points"] = fp
     models, warns, mod = _render(mode, spec, raw)
@@ -295,7 +296,7 @@ class TestStoredPoints:
         assert list(x) == [0.0, 1.0, 2.0]
 
     def test_the_points_survive_a_filter_move(self, mode):
-        spec = mp._spec([_fn_plot("2^3^x"), mp._sc()],
+        spec = mp_h._spec([_fn_plot("2^3^x"), mp_h._sc()],
                         build_options={"filter": "foreign, type(dropdown)"})
         spec["function_points"] = {
             "g1": {"1": {"x0": 0, "dx": 1, "y": [1, 8, 64]}}}
@@ -316,10 +317,10 @@ class TestStoredPoints:
                                    for u in vals)
             return
         doc = mod._dash_test_doc
-        sel = [w for w in mp._widgets_of(doc) if isinstance(w, Select)]
+        sel = [w for w in mp_h._widgets_of(doc) if isinstance(w, Select)]
         assert sel, "no Select in the served document"
         raw = [v for v, lab in sel[0].options if lab == "Foreign"]
-        mp._fire(sel[0], raw[0])
+        mp_h._fire(sel[0], raw[0])
         after = []
         for root in doc.roots:
             after.extend(root.references())
@@ -353,7 +354,7 @@ class TestStoredPoints:
                     target._stata_fn_parse = real
             return undo
 
-        spec = mp._spec([_fn_plot("__import__('os').system('true')",
+        spec = mp_h._spec([_fn_plot("__import__('os').system('true')",
                                   points={"x0": 0, "dx": 1,
                                           "y": [1, 8, 64]})])
         models, _w, _ = _render(mode, spec, spy=spy)
@@ -361,7 +362,7 @@ class TestStoredPoints:
         assert list(y) == [1.0, 8.0, 64.0]
         assert calls == []
         # The instrument is live: a points-free layer IS parsed.
-        spec2 = mp._spec([_fn_plot("x")])
+        spec2 = mp_h._spec([_fn_plot("x")])
         _render(mode, spec2, spy=spy)
         assert calls == ["x"]
 
@@ -567,7 +568,7 @@ def _probe_spec(probes, with_points):
         plot = _fn_plot(p["expr"].split("=", 1)[1].strip(), rng, p["n"],
                         _points_of(p) if with_points else None)
         graphs.append((p["id"], [plot], {"title": p["id"]}))
-    return mp._spec(graphs=graphs)
+    return mp_h._spec(graphs=graphs)
 
 
 def _render_probes(mode, probes, with_points, chunk=40):
@@ -861,7 +862,7 @@ class TestTheNeedsPointsMark:
 
     @pytest.mark.parametrize("mode", MODES)
     def test_the_mark_is_never_serialised(self, mode):
-        spec = mp._spec([_fn_plot("normalden(x)")])
+        spec = mp_h._spec([_fn_plot("normalden(x)")])
         models, _w, mod = _render(mode, spec)
         doc = (next(m.document for m in models if m.document is not None)
                if mode == "saved" else mod._dash_test_doc)

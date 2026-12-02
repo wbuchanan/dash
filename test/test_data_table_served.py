@@ -9,10 +9,21 @@ import pytest  # noqa: F401
 
 import test_data_table as _src
 from split_helpers import helpers_of
-from test_data_table import (  # noqa: F401
-    CustomJS, DataTable, Select, _DF, _TMP, _models, _one, _rows,
-    _saved, _served, _table_cells, _table_spec, _write, dr, os,
-    tempfile, warnings)
+from data_table_helpers import _DF, _TMP, _table_spec, _write
+from test_data_table import (
+    CustomJS,
+    DataTable,
+    Select,
+    _models,
+    _one,
+    _rows,
+    _saved,
+    _served,
+    _table_cells,
+    dr,
+    os,
+    tempfile,
+    warnings)
 
 
 class TestATableIsDrawn(helpers_of(_src.TestATableIsDrawn)):
@@ -80,7 +91,7 @@ class TestTheView(helpers_of(_src.TestTheView)):
         assert _DF["mpg"][0] <= 22
 
     def test_a_layer_if_table_follows_a_served_move(self):
-        from test_mode_parity import _fire, _widgets_of
+        from mode_parity_helpers import _fire, _widgets_of
         doc = _served(self._layer_if({"table": "on", "hover": "foreign"},
                                      {"filter": "foreign, type(dropdown)"}))
         dt = _one(doc)[2]
@@ -91,7 +102,7 @@ class TestTheView(helpers_of(_src.TestTheView)):
             dr._dash_fmt_text(v, "%8.0g") for v in keep["mpg"]]
 
     def test_a_linked_table_follows_a_served_move(self):
-        from test_mode_parity import _fire, _widgets_of
+        from mode_parity_helpers import _fire, _widgets_of
         doc = _served(self._linked({"table": "on", "hover": "foreign"},
                                    {"filter": "foreign, type(dropdown)"}))
         dt = _one(doc)[2]
@@ -105,7 +116,7 @@ class TestTheView(helpers_of(_src.TestTheView)):
                                     {"table": "on", "by": "foreign"}],
                              ids=["plain", "by"])
     def test_a_served_move_rewrites_the_table(self, go):
-        from test_mode_parity import _fire, _widgets_of
+        from mode_parity_helpers import _fire, _widgets_of
         doc = _served(_table_spec(dict(go, hover="foreign"),
                                   {"filter": "foreign, type(dropdown)"}))
         dt = _one(doc)[2]
@@ -194,8 +205,8 @@ class TestTheTableFollowsAMove(helpers_of(_src.TestTheTableFollowsAMove)):
         if responsive_probe.find_chrome() is None:
             pytest.skip("headless Chrome is not installed; set DASH_CHROME "
                         "(a skip is red under DASH_STRICT=1)")
-        from test_csp_browser import _CspProbe
-        from test_server_serves import _Served
+        from csp_browser_helpers import _CspProbe
+        from server_serves_helpers import _Served
         tag, sp, dp = _write(_table_spec(
             {"table": "on", "hover": "foreign"},
             {"filter": "foreign, type(dropdown)"}))

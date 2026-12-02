@@ -8,8 +8,6 @@ kinds share, are in test_scheme_linewidth.py.
 import pytest  # noqa: F401
 
 import test_scheme_linewidth as _src
-from test_scheme_linewidth import (  # noqa: F401  (fixtures of the reused tests)
-    wd)
 from split_helpers import helpers_of
 
 

@@ -9,9 +9,8 @@ import pytest  # noqa: F401
 
 import test_filter_exclude as _src
 from split_helpers import helpers_of
-from test_filter_exclude import (  # noqa: F401
-    _ALL, _KEPT, _MOVES, _PARITY, _graph, _ordered, _saved, _served,
-    _spec)
+from filter_exclude_helpers import _MOVES, _graph, _saved, _spec
+from test_filter_exclude import _ALL, _KEPT, _PARITY, _ordered, _served
 
 
 class TestTheServedAppLeavesAnExcludedGraphAlone(helpers_of(_src.TestTheServedAppLeavesAnExcludedGraphAlone)):

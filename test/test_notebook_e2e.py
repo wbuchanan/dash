@@ -26,10 +26,8 @@ module level; nbformat is imported where it is used.
 """
 import html
 import os
-import re
 import subprocess
 import sys
-import time
 
 import pytest
 
@@ -41,20 +39,13 @@ sys.path.insert(0, _HERE)
 import notebook_kernel as NK  # noqa: E402
 
 _GENERATOR = os.path.join(NK.REPO, "scripts", "make_notebook_e2e.py")
-_FIXTURES = os.path.join(NK.REPO, "test", "fixtures")
-#: The four notebooks, in the order they run (pref2 after pref1).
-FIXTURE_FILES = ("notebook_e2e.ipynb", "notebook_e2e_plain.ipynb",
-                 "notebook_e2e_pref1.ipynb", "notebook_e2e_pref2.ipynb")
-STEMS = tuple(f[:-len(".ipynb")] for f in FIXTURE_FILES)
-_STARTUP = os.path.join("ipython", "profile_default", "startup",
-                        "60-dash-notebook.py")
+from notebook_e2e_helpers import (  # noqa: E402,F401
+    FIXTURE_FILES, STEMS, _FIXTURES, _FRAME_TITLES, _INNER_DO, _SANDBOX,
+    _SAVED_FRAMES, _STARTUP, _STATA_RC, _base, _cell, _covered, _frames,
+    _joined, _outs, _pyexec_lines, _read_text, _substitute, _titles,
+    executed_runs, runs)
 _STARTUP_MARKER = ("# written by dash_setup; dash_setup, nonotebook "
                    "removes it")
-_SANDBOX = 'sandbox="allow-scripts allow-downloads allow-popups"'
-_STATA_RC = os.path.expanduser("~/.stata19/console/stata19.rc")
-#: The do-file the dofile cell runs, written into the run folder.
-_INNER_DO = ('twoway scatter mpg weight, title("Inner")\n'
-             'graph export "inner.png", replace\n')
 
 # ---------------------------------------------------------------------------
 # index.md's exact user-visible text, built once
@@ -114,17 +105,6 @@ _SAVED = "dash: dashboard saved to "
 _PREVIEW = "dash: this page is a temporary preview"
 _GRAPH_WINDOW = "graph export writes the graph in Stata's Graph window"
 
-#: The frames of the executed notebook_e2e.ipynb, in output order (the
-#: page Chrome opens; R1-27).  A row added to that notebook updates it.
-_FRAME_TITLES = ["Switch one", "Loop 3", "Rule build", "Rule build two",
-                 "BS build", "Quiet one", "Qui one", "Skip one",
-                 "Program one", "Program one", "Before error"]
-#: The frames whose page dash build named, as {title: file in the run
-#: folder}: their lines name it.
-_SAVED_FRAMES = {"Rule build": "rule_build.html",
-                 "Rule build two": "rule_build2.html",
-                 "BS build": "bs_build.html"}
-
 
 def _BAD_DISPLAY(value):
     return ('dash: global dash_nbdisplay must be empty, text or browser, '
@@ -170,17 +150,6 @@ def _failed(mode):
             "twoway draw it." % _WAY[mode])
 
 
-def _base(title, path):
-    base = 'dash graph "%s"' % title if title else "dash graph"
-    return base + (", saved to " + path if path else "")
-
-
-def _covered(title, path):
-    return (_base(title, path) + ".  Trust this notebook to see it: in "
-            "Notebook 7, File > Trust Notebook; in JupyterLab, Trust "
-            "Notebook in the command palette.")
-
-
 def _plain(title, path):
     if path:
         return (_base(title, path) + ".  Open the notebook in Jupyter, or "
@@ -192,112 +161,6 @@ def _textmode(title, path):
     if path:
         return _base(title, path) + "."
     return _base(title, path) + " (not kept: give saving() to keep the page)."
-
-
-# ---------------------------------------------------------------------------
-# Running the notebooks, once per process
-# ---------------------------------------------------------------------------
-def _pyexec_lines():
-    """The lines of Stata's console settings file naming pyexec (R1-36)."""
-    try:
-        with open(_STATA_RC, encoding="utf-8", errors="replace") as fh:
-            return [ln.rstrip("\n") for ln in fh if "pyexec" in ln]
-    except FileNotFoundError:
-        return []
-
-
-def _substitute(nb, work):
-    for cell in nb.cells:
-        cell.source = (cell.source.replace("@@REPO@@", NK.REPO)
-                       .replace("@@WORK@@", work)
-                       .replace("@@STATA_UTILITIES@@", NK.STATA_UTILITIES))
-    return nb
-
-
-def _read_text(path):
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return fh.read()
-    except FileNotFoundError:
-        return None
-
-
-def executed_runs(request, tmp_path_factory):
-    """``{stem: (executed notebook, run folder)}``, executed once per
-    process (D-51-07.c) and kept on ``request.config``: the four
-    notebooks in order, holding one Stata slot, each in a run folder of
-    its own except pref2, which shares pref1's (so its kernel finds
-    pref1's startup file).  Also kept there: the pyexec lines before the
-    runs, the start time, and pref1's startup file as pref1 left it."""
-    config = request.config
-    runs = getattr(config, "_dash_nb_e2e_runs", None)
-    if runs is not None:
-        return runs
-    import nbformat
-    config._dash_nb_e2e_start = time.time()
-    config._dash_nb_e2e_pyexec = _pyexec_lines()
-    keep = os.environ.get("DASH_NB_E2E_KEEP", "")
-    runs = {}
-    with NK.stata_slot():
-        for stem in STEMS:
-            if stem == "notebook_e2e_pref2":
-                work = runs["notebook_e2e_pref1"][1]
-            else:
-                work = os.path.realpath(str(tmp_path_factory.mktemp(stem)))
-            with open(os.path.join(work, "inner.do"), "w",
-                      encoding="utf-8") as fh:
-                fh.write(_INNER_DO)
-            nb = _substitute(nbformat.read(
-                os.path.join(_FIXTURES, stem + ".ipynb"), as_version=4), work)
-            out = NK.run_notebook(nb, work, timeout=600)
-            runs[stem] = (out, work)
-            if stem == "notebook_e2e_pref1":
-                config._dash_nb_e2e_pref1 = _read_text(
-                    os.path.join(work, _STARTUP))
-            if keep:
-                os.makedirs(keep, exist_ok=True)
-                NK.write_executed(out, os.path.join(keep, stem + ".ipynb"))
-    config._dash_nb_e2e_runs = runs
-    return runs
-
-
-@pytest.fixture(scope="module")
-def runs(request, tmp_path_factory):
-    return executed_runs(request, tmp_path_factory)
-
-
-# ---------------------------------------------------------------------------
-# Reading the outputs
-# ---------------------------------------------------------------------------
-def _cell(nb, tag):
-    found = [c for c in nb.cells if c.metadata.get("dash_e2e") == tag]
-    assert len(found) == 1, (tag, len(found))
-    return found[0]
-
-
-def _outs(nb, tag):
-    return list(_cell(nb, tag).outputs)
-
-
-def _joined(value):
-    return "".join(value) if isinstance(value, list) else str(value)
-
-
-def _frames(nb, tag):
-    """``[(output index, title)]`` of the outputs showing a sealed frame."""
-    out = []
-    for i, o in enumerate(_outs(nb, tag)):
-        h = _joined(o.get("data", {}).get("text/html", ""))
-        if "<iframe" not in h:
-            continue
-        assert _SANDBOX in h and 'srcdoc="' in h, (tag, i)
-        m = re.search(r'<iframe title="([^"]*)"', h)
-        out.append((i, html.unescape(m.group(1)) if m else None))
-    return out
-
-
-def _titles(nb, tag):
-    return [t for _i, t in _frames(nb, tag)]
 
 
 def _svgs(nb, tag):
@@ -355,18 +218,7 @@ def _all_text(nb):
     return "\n".join(parts)
 
 
-def _newer_than(folder, since):
-    """The files and folders under *folder* modified after *since*."""
-    found = []
-    for base, dirs, names in os.walk(folder):
-        for n in dirs + names:
-            p = os.path.join(base, n)
-            try:
-                if os.lstat(p).st_mtime > since:
-                    found.append(p)
-            except OSError:
-                pass
-    return found
+from common_helpers import _newer_than  # noqa: E402,F401
 
 
 # ---------------------------------------------------------------------------

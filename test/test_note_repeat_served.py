@@ -9,9 +9,20 @@ import pytest  # noqa: F401
 
 import test_note_repeat as _src
 from split_helpers import helpers_of
-from test_note_repeat import (  # noqa: F401
-    T, _ORDER_CASES, _drawn, _go, _held_rows, _in_order, _modes,
-    _parse_cases, _plots, _texts, plot_for, tov, tsv)
+from note_repeat_helpers import _modes
+from test_note_repeat import (
+    T,
+    _ORDER_CASES,
+    _drawn,
+    _go,
+    _held_rows,
+    _in_order,
+    _parse_cases,
+    _plots,
+    _texts,
+    plot_for,
+    tov,
+    tsv)
 
 
 class TestMsize(helpers_of(_src.TestMsize)):

@@ -10,7 +10,6 @@ each installed with ``monkeypatch.setitem(sys.modules, ...)``.  No
 IPython is needed, so this runs in every tier (PD-51.9).
 """
 import html
-import json
 import os
 import re
 import sys
@@ -357,7 +356,7 @@ class TestMeasure:
 
     def test_main_body_records_in_the_export_module(self, monkeypatch,
                                                     tmp_path):
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         _tag, sp, dp = tda._write(tda._spec(tda._SC))
         for kernel in (True, False):
             fake = types.ModuleType("_dash_render_export")
@@ -545,7 +544,7 @@ class TestKernelToolbar:
         # it until the pointer is over it, as a browser page does (D67;
         # index Q-12).  test_the_rows' rows, which read the removed
         # _dash_nb_autohide, are folded in here.
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         rows = [("no kernel", None, None),
                 ("a kernel, no global", _shell(), None),
                 ("a kernel, embed", _shell(), ""),
@@ -567,7 +566,7 @@ class TestKernelToolbar:
 
 class TestRerenderScript:
     def test_every_saved_page_carries_it_by_hash(self):
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         _tag, sp, dp = tda._write(tda._spec(tda._SC))
         bs = tda._spec(tda._SC)
         bs["build_options"]["layout"] = "bs"

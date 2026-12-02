@@ -34,9 +34,9 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
-import test_mode_parity as mp  # noqa: E402
-from test_abbreviations import _program_body  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as mp  # noqa: E402
+from abbreviations_helpers import _program_body  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 import dash_render as dr  # noqa: E402
 
@@ -145,9 +145,7 @@ def _twoway(case):
 _YVARS = ("mpg", "price", "rep")
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _plots(case):

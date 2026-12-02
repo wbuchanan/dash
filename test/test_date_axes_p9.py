@@ -25,12 +25,13 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_default_axes as tda  # noqa: E402
+import by_scales_helpers as tb  # noqa: E402
+import default_axes_helpers as tda_h  # noqa: E402
 from bokeh.models import DatetimeAxis, LogAxis  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
-from test_by_scales import _major_ticks  # noqa: E402
-from test_date_range import _filter, _saved, _served, _spec  # noqa: E402
-from test_display_format_sites import js_texts  # noqa: E402
+from by_scales_helpers import _major_ticks  # noqa: E402
+from date_range_helpers import _filter, _saved, _served, _spec  # noqa: E402
+from display_format_sites_helpers import js_texts  # noqa: E402
 
 MODES = ("saved", "served")
 with open(os.path.join(_HERE, "fixtures", "date_axis_rule_truth.json"),
@@ -144,7 +145,7 @@ def _build(tmp_path, mode, plots, go=None, filt=None, table=None):
         r, w = _saved(tmp_path, spec, _DF)
         return r, list(r.figures.values()), w
     doc, w = _served(tmp_path, spec, _DF)
-    return doc, tda.tb._panels(tda.tb._figs_of(doc.roots)), w
+    return doc, tb._panels(tb._figs_of(doc.roots)), w
 
 
 def _axis(fig, which):
@@ -308,9 +309,9 @@ class TestLogDate:
                                {"xscale": "log"}, "v")
         kept = (15050.0, 15250.0)
         if mode == "saved":
-            figs = tda._move_saved(obj, "RangeSlider", kept)
+            figs = tda_h._move_saved(obj, "RangeSlider", kept)
         else:
-            figs = tda._move_served(obj, "RangeSlider", kept)
+            figs = tda_h._move_served(obj, "RangeSlider", kept)
         ax = _axis(figs[0], "x")
         lo = float(_DF["date"][_DF["date"] >= kept[0]].min())
         hi = float(_DF["date"][_DF["date"] <= kept[1]].max())
@@ -362,7 +363,7 @@ def _tc_build(tmp_path, mode, df, var, filt=None):
         r, _w = _saved(tmp_path, spec, df)
         return r, list(r.figures.values())
     doc, _w = _served(tmp_path, spec, df)
-    return doc, tda.tb._panels(tda.tb._figs_of(doc.roots))
+    return doc, tb._panels(tb._figs_of(doc.roots))
 
 
 class TestTcTicks:
@@ -388,9 +389,9 @@ class TestTcTicks:
         obj, _figs = _tc_build(tmp_path, mode, df, var, "tv")
         kept = (float(df["t"][5]), float(df["t"][20]))
         if mode == "saved":
-            figs = tda._move_saved(obj, "RangeSlider", kept)
+            figs = tda_h._move_saved(obj, "RangeSlider", kept)
         else:
-            figs = tda._move_served(obj, "RangeSlider", kept)
+            figs = tda_h._move_served(obj, "RangeSlider", kept)
         raw = [_Cofc(v) for v in df["t"] if kept[0] <= v <= kept[1]]
         epoch = dr._STATA_EPOCH_UNIX_MS
         want = [v - 1000.0 * sum(1 for k, L in enumerate(_LEAP)

@@ -9,11 +9,34 @@ import pytest  # noqa: F401
 
 import test_help_claims_3 as _src
 from split_helpers import helpers_of
-from test_help_claims_3 import (  # noqa: F401
-    Div, GridPlot, HoverTool, RangeSlider, Select, Tabs, ToolProxy,
-    _FIGURE, _app_source, _card_value, _draws_from_group, _figures,
-    _graphs, _grid_shape, _linked, _parse, _two_graphs, dr, figure_in,
-    inspect, math, os, plot_for, tfe, tp, warnings)
+from help_claims_3_helpers import _card_value
+from test_help_claims_3 import (
+    Div,
+    GridPlot,
+    HoverTool,
+    RangeSlider,
+    Select,
+    Tabs,
+    ToolProxy,
+    _FIGURE,
+    _app_source,
+    _draws_from_group,
+    _figures,
+    _graphs,
+    _grid_shape,
+    _linked,
+    _parse,
+    _two_graphs,
+    dr,
+    figure_in,
+    inspect,
+    math,
+    os,
+    plot_for,
+    tp,
+    warnings)
+import filter_exclude_helpers as tfe  # noqa: E402
+import test_filter_exclude as tfe_t  # noqa: E402
 
 
 class TestBothModesShowTheLabelAsWritten:
@@ -35,7 +58,7 @@ class TestBothModesShowTheLabelAsWritten:
 
 class TestAnApostropheInALabelLeavesExcludeAlone(helpers_of(_src.TestAnApostropheInALabelLeavesExcludeAlone)):
     def test_served(self, tmp_path):
-        before, after = tfe._served(tmp_path, _two_graphs(self.RAW), "range",
+        before, after = tfe_t._served(tmp_path, _two_graphs(self.RAW), "range",
                                     self.MOVE)
         assert before == {"g1": 10, "g2": 10}
         assert after == {"g1": 5, "g2": 10}
@@ -50,7 +73,7 @@ class TestAdversarialFilterText(helpers_of(_src.TestAdversarialFilterText)):
         assert got == [("price", "range", [], "a) exclude(g2) label(b")]
         _, s_after, _, _ = tfe._saved(tmp_path, _two_graphs(raw),
                                       (4000.0, 5000.0))
-        _, v_after = tfe._served(tmp_path, _two_graphs(raw), "range",
+        _, v_after = tfe_t._served(tmp_path, _two_graphs(raw), "range",
                                  (4000.0, 5000.0))
         assert s_after == v_after == {"g1": 5, "g2": 5}
 
@@ -83,7 +106,7 @@ class TestADropdownIsTheTypeWhenNoneIsGiven:
 
 class TestARangeKeepsBothOfItsEnds(helpers_of(_src.TestARangeKeepsBothOfItsEnds)):
     def test_served(self, tmp_path):
-        _, after = tfe._served(tmp_path, self.SPEC, "range", (4099.0, 4816.0))
+        _, after = tfe_t._served(tmp_path, self.SPEC, "range", (4099.0, 4816.0))
         assert after == {"g1": 4}
 
 
@@ -134,7 +157,7 @@ class TestAKpiCardCanBeExcluded(helpers_of(_src.TestAKpiCardCanBeExcluded)):
 
 class TestAnExcludedMemberOfALinkGroupIsFilteredWithIt(helpers_of(_src.TestAnExcludedMemberOfALinkGroupIsFilteredWithIt)):
     def test_served(self, tmp_path):
-        _, after = tfe._served(tmp_path, self._spec(), "dropdown", 1.0)
+        _, after = tfe_t._served(tmp_path, self._spec(), "dropdown", 1.0)
         assert after == {"g1": 5, "g2": 5}
 
 

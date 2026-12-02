@@ -25,8 +25,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_by_axes_keys as tk  # noqa: E402
-import test_by_remainder as tr  # noqa: E402
+import by_axes_keys_helpers as tk  # noqa: E402
+import by_remainder_helpers as tr  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "bystyle_truth.json"),
           encoding="utf-8") as _fh:

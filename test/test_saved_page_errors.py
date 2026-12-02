@@ -20,13 +20,11 @@ test_mode_parity.py holds to the served app.
 import json
 import math
 import os
-import re
 import sys
 
 import numpy as np
 import pytest
-from bokeh.models import (ColumnDataSource, CustomJS, Div, RangeSlider,
-                          Select, Slider)
+from bokeh.models import CustomJS, Div, RangeSlider, Select, Slider
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
@@ -34,9 +32,9 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from js_runner import JsSession, fit_helpers_js, requires_node, run_js  # noqa: E402,E501
-import test_saved_filter_layers as sl  # noqa: E402
-from test_mode_parity import _DF, _diff, _spec  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import saved_filter_layers_helpers as sl  # noqa: E402
+from mode_parity_helpers import _DF, _diff, _spec  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _CATCH = "} catch (e) { dash_report_js_error(e); throw e; }"
 _FIRST = "const orig        = orig_source.data;"
@@ -184,7 +182,7 @@ class TestTheErrorDiv:
     def test_one_div_per_page(self):
         """One hidden Div, before the stale status Div (an fpfitci the page
         does not refit is marked) and before the reset button."""
-        from test_saved_stale_cue import _FROZEN_CI_OPTS
+        from saved_stale_cue_helpers import _FROZEN_CI_OPTS
         r = _page(filt="foreign, type(dropdown)",
                   plots=[plot_for("scatter"),
                          plot_for("fpfitci", _FROZEN_CI_OPTS)])
@@ -230,7 +228,7 @@ class TestTheWindowHooks:
 
     @pytest.mark.parametrize("layout", ["auto", "bs"])
     def test_wired_in_both_layouts(self, layout):
-        import test_csp as tc
+        import csp_helpers as tc
         page = tc._standalone_page(layout)
         assert page.count("window.onerror = function") == 1
         assert "document_ready" in page

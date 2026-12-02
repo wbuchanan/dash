@@ -9,8 +9,15 @@ import pytest  # noqa: F401
 
 import test_second_axis_moves as _src
 from split_helpers import helpers_of
-from test_second_axis_moves import (  # noqa: F401
-    _MOVES, _RANGE, _X2, _Y2, _close, _oracle, _served_moved, _spec)
+from second_axis_moves_helpers import _served_moved
+from test_second_axis_moves import (
+    _MOVES,
+    _RANGE,
+    _X2,
+    _Y2,
+    _close,
+    _oracle,
+    _spec)
 
 
 class TestTheRangeFollowsAMove(helpers_of(_src.TestTheRangeFollowsAMove)):

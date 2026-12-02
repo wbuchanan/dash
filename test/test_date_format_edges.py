@@ -102,7 +102,7 @@ class TestBusinessCalendars:
 
     @pytest.mark.parametrize("mode", ["saved", "served"])
     def test_tb_ticks(self, mode):
-        import test_mode_parity as tp
+        import mode_parity_helpers as tp
         spec = tp._spec([{"type": "scatter", "yvar": "mpg", "xvar": "rep",
                           "options": {}}],
                         {"formats": {"rep": "%tbu46"},

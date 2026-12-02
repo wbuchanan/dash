@@ -211,8 +211,8 @@ def served_state(app_path, moves=()):
     *moves* is ``[(variable, value)]`` fired through each widget's own
     callbacks."""
     from bokeh.document import Document
-    from test_adversarial_matrix import _load_app
-    import test_mode_parity as tp
+    from adversarial_matrix_helpers import _load_app
+    import mode_parity_helpers as tp
     with open(app_path, encoding="utf-8") as fh:
         src = fh.read()
     with warnings.catch_warnings():

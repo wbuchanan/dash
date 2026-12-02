@@ -94,18 +94,7 @@ def _marked(shell):
             if getattr(t, "_dash_magic_cleanup", False)]
 
 
-def _newer_than(folder, since):
-    """The files and folders under *folder* modified after *since*."""
-    found = []
-    for base, dirs, names in os.walk(folder):
-        for n in dirs + names:
-            p = os.path.join(base, n)
-            try:
-                if os.lstat(p).st_mtime > since:
-                    found.append(p)
-            except OSError:
-                pass
-    return found
+from common_helpers import _newer_than  # noqa: E402,F401
 
 
 @pytest.fixture(scope="module")

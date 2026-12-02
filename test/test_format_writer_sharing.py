@@ -9,7 +9,6 @@ so a page holds one tick writer and one tooltip writer per distinct
 help states the size (GAPS3 G5; closed by measurement and documentation).
 """
 import os
-import re
 import sys
 
 import pytest
@@ -19,8 +18,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import dash_render as dr  # noqa: E402
-import test_by_axes_keys as tk  # noqa: E402
-import test_by_grid as tg  # noqa: E402
+import by_axes_keys_helpers as tk  # noqa: E402
+import by_grid_helpers as tg  # noqa: E402
 
 MODES = ("saved", "served")
 _HELP = os.path.join(os.path.dirname(__file__), "..", "dash.sthlp")

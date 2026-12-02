@@ -17,7 +17,7 @@ class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
     def test_served_move_keeps_each_series_value(self):
         spec = mp._spec(_SERIES["LAB"] + [], {"filter": "price, type(range)"})
         doc, _ = mp._served(spec)
-        import test_served_filter_move as sfm
+        import served_filter_move_helpers as sfm
         before = [ls.source.data[_field(ls.text)]
                   for f in sfm._figures(doc) for ls in _labelsets(f)]
         sfm._move(doc, "RangeSlider", (4500.0, 11385.0))

@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_by_axes_keys as bk  # noqa: E402
+import by_axes_keys_helpers as bk  # noqa: E402
 from conftest import drawn_renderers, is_key_proxy  # noqa: E402
 
 MODES = ("saved", "served")
@@ -1178,7 +1178,7 @@ _PX_PER_UNIT = 2.88 * 4.0 / 3.0
 
 def _shape_plot(t, **o):
     """*t*'s plot over the auto columns this file's pages carry."""
-    from test_server_layer_defects import plot_for
+    from server_layer_defects_helpers import plot_for
     p = plot_for(t, dict(o))
     return {k: (v.replace("price", "headroom").replace("foreign", "headroom")
                 if isinstance(v, str) else v) for k, v in p.items()}

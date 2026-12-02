@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 
 _ROOT = os.path.join(os.path.dirname(__file__), "..")
 
@@ -34,16 +34,8 @@ def _fn_spec(points):
                     graph_options={"by": "foreign"})
 
 
-def _figures(model, out):
-    """Every figure under *model*, in layout order."""
-    if type(model).__name__.lower() == "figure":
-        out.append(model)
-        return out
-    for kid in getattr(model, "children", None) or []:
-        if isinstance(kid, tuple):
-            kid = kid[0]
-        _figures(kid, out)
-    return out
+from function_panels_helpers import (  # noqa: E402,F401
+    _figures)
 
 
 def _panel_ys(mode, spec):

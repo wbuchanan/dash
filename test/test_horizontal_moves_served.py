@@ -9,9 +9,16 @@ import pytest  # noqa: F401
 
 import test_horizontal_moves as _src
 from split_helpers import helpers_of
-from test_horizontal_moves import (  # noqa: F401
-    MODES, _H, _all_turned, _figs, _kept, _mismatches, _moved,
-    _turned_classes, plot_for, sf, tp)
+from horizontal_moves_helpers import _figs, _kept, _moved
+from test_horizontal_moves import (
+    MODES,
+    _H,
+    _all_turned,
+    _mismatches,
+    _turned_classes,
+    plot_for,
+    sf,
+    tp)
 
 pytestmark = pytest.mark.batch
 

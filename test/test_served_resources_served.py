@@ -256,7 +256,7 @@ class TestTheAppsCommandLine:
 class TestTheLauncherFlags(helpers_of(_src.TestTheLauncherFlags)):
     def test_launch_app_passes_them(self, tmp_path, monkeypatch):
         import subprocess
-        from test_serve_lifecycle import _built_app
+        from serve_lifecycle_helpers import _built_app
         from serve_token_probe import FakeStdin
         import io
         app = _built_app(tmp_path)

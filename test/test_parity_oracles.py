@@ -21,17 +21,18 @@ pytestmark = pytest.mark.skipif(js_runner.find_node() is None,
 class TestTheJsOracle:
 
     def test_it_reads_the_mutated_sources(self):
-        import test_mode_parity as mp
-        spec = mp._spec([mp.plot_for("scatter")],
+        from server_layer_defects_helpers import plot_for  # noqa: E402
+        import mode_parity_helpers as mp_h  # noqa: E402
+        spec = mp_h._spec([plot_for("scatter")],
                         {"filter": "price, type(slider)"})
-        before, _ = mp._standalone(spec)
+        before, _ = mp_h._standalone(spec)
         figs = []
-        mp._layout_tree(before._last_layout_root, figs)
+        mp_h._layout_tree(before._last_layout_root, figs)
         n_before = len(figs[0]["glyphs"][0]["coords"]["x"][1])
-        after = mp._saved_js_after_move(spec, ("Slider", 4500.0))
+        after = mp_h._saved_js_after_move(spec, ("Slider", 4500.0))
         x_after = after[0][0]["coords"]["x"][1]
-        kept = int((mp._DF["price"] >= 4500).sum())
+        kept = int((mp_h._DF["price"] >= 4500).sum())
         assert 0 < kept < n_before
         assert len(x_after) == kept
-        served, _ = mp._served_after_move(spec, ("Slider", 4500.0))
+        served, _ = mp_h._served_after_move(spec, ("Slider", 4500.0))
         assert after[0] == served[0]["glyphs"]

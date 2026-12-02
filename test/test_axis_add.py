@@ -27,14 +27,14 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import js_runner  # noqa: E402
-import test_axis2_suboptions as a2  # noqa: E402
-import test_axis_suboptions as tas  # noqa: E402
-import test_by_scales as tb  # noqa: E402
-import test_default_axes as tda  # noqa: E402
-from test_date_axis_residuals import _L  # noqa: E402
-from test_date_range import _filter, _saved, _served  # noqa: E402
-from test_date_range import _spec as _dspec  # noqa: E402
+import axis2_suboptions_helpers as a2  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import axis_suboptions_helpers as tas_h  # noqa: E402
+import by_scales_helpers as tb  # noqa: E402
+import default_axes_helpers as tda  # noqa: E402
+from date_axis_residuals_helpers import _L  # noqa: E402
+from date_range_helpers import _filter, _saved, _served  # noqa: E402
+from date_range_helpers import _spec as _dspec  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
 
 with open(os.path.join(_HERE, "fixtures", "axis_add_truth.json"),
@@ -319,9 +319,9 @@ class TestTheLookApplies:
 class TestTheColourKeyNamesIt:
     @pytest.mark.parametrize("mode", _MODES)
     def test_named_once(self, mode):
-        cv = [tas.plot_for("scatter", {"colorvar": "price"})]
-        _f, caught = tas._figs(mode, {"zlabel": "4000 8000, add"}, cv)
-        z = tas._notes(caught, "zlabel() sub-option")
+        cv = [plot_for("scatter", {"colorvar": "price"})]
+        _f, caught = tas_h._figs(mode, {"zlabel": "4000 8000, add"}, cv)
+        z = tas_h._notes(caught, "zlabel() sub-option")
         assert len(z) == 1 and z[0].split(":")[-1].split() == ["add"], caught
 
 

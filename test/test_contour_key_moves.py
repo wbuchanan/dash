@@ -23,10 +23,7 @@ BokehJS sizes a contour colour bar's range once, from its first levels.
 import json
 import os
 import sys
-import warnings
 
-import numpy as np
-import pandas as pd
 import pytest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,12 +31,11 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import js_runner  # noqa: E402
-from js_runner import requires_node, run_js  # noqa: E402
-import test_contour_js as cj  # noqa: E402
-import test_contour_layers as cl  # noqa: E402
-import test_horizontal_moves as hm  # noqa: E402
-import test_saved_filter_layers as sf  # noqa: E402
+from js_runner import requires_node  # noqa: E402
+import contour_js_helpers as cj  # noqa: E402
+import contour_layers_helpers as cl  # noqa: E402
+import horizontal_moves_helpers as hm  # noqa: E402
+import saved_filter_layers_helpers as sf  # noqa: E402
 
 #: (zmin, zmax) pairs the rule is run over.
 _RANGES = [(12.0, 41.0), (14.0, 35.0), (-3.25, 2.5), (3291.0, 15906.0),
@@ -208,24 +204,8 @@ class TestTheKeyTicksAreTwoways:
             if e0 <= float(t) <= e1}
 
 
-def _level_legend(figs):
-    """contourline's level legend (WP-42 LT-22): each drawn item's (label,
-    line colour, line width), highest level first."""
-    from bokeh.models import Legend
-    out = []
-    for f in figs:
-        for lg in f.select({"type": Legend}):
-            if lg.name != dr._COLORVAR_LEGEND_NAME:
-                continue
-            for it in lg.items:
-                lab = it.label
-                v = getattr(lab, "value", None)
-                if v is None and isinstance(lab, dict):
-                    v = lab.get("value")
-                g = it.renderers[0].glyph
-                out.append((str(lab if v is None else v), str(g.line_color),
-                            round(float(g.line_width), 6)))
-    return out
+from contour_key_moves_helpers import (  # noqa: E402,F401
+    _level_legend)
 
 
 class TestTheLevelLabelsAreText:

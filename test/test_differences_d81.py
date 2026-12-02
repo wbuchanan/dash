@@ -31,8 +31,7 @@ def _help():
         return fh.read()
 
 
-def _flat(text):
-    return " ".join(text.split())
+from common_helpers import _flat  # noqa: E402,F401
 
 
 #: (marker, item number, heading) of each item D81 adds.
@@ -108,7 +107,7 @@ class TestTheItems:
 
 def test_the_three_axes_are_the_known_misses():
     """Item 27's three axes are test_natscale.py's _KNOWN cases."""
-    import test_natscale as tn
+    import natscale_helpers as tn
     assert tn._KNOWN == {("auto", "price", 4), ("auto", "trunk", 2),
                          ("auto", "trunk", 3)}, tn._KNOWN
 
@@ -117,7 +116,7 @@ def test_the_three_axes_are_the_known_misses():
 def test_by_legend_pos0_is_drawn_as_without(mode):
     """Item 25: by(, legend(pos(0))) without at() puts the legend in the
     cell below the panels, as without pos(0)."""
-    import test_legend_place as lp
+    import legend_place_helpers as lp
     got, _n = lp._by_cell_sig(mode, "foreign, legend(pos(0))", "")
     want, _n = lp._by_cell_sig(mode, "foreign", "")
     assert got == want

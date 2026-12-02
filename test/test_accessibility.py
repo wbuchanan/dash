@@ -44,37 +44,17 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from test_mode_parity import (_kpi, _render_pair, _served, _spec,  # noqa: E402
-                              _standalone, _standalone_page)
+from mode_parity_helpers import (
+    _kpi,
+    _render_pair,
+    _served,
+    _spec,
+    _standalone,
+    _standalone_page)
 
-_SCATTER = {"type": "scatter", "yvar": "mpg", "xvar": "weight",
-            "options": {}}
-_LFIT = {"type": "lfit", "yvar": "mpg", "xvar": "weight", "options": {}}
-_HIST = {"type": "histogram", "var": "mpg", "options": {}}
+from accessibility_helpers import (  # noqa: E402,F401
+    SPEC_A, SPEC_B, _HIST, _LFIT, _SCATTER, _filters)
 
-
-def _filters(*rows):
-    return [dict({"exclude": [], "label": ""}, **r) for r in rows]
-
-
-#: Page A: a titled scatter and an untitled two-layer graph in two tabs, a
-#: dropdown filter and a KPI.
-SPEC_A = _spec(
-    graphs=[("g1", [_SCATTER], {"title": "Mileage by weight"}),
-            ("g2", [_SCATTER, _LFIT], {})],
-    kpis=[_kpi("k1", title="Average mileage")],
-    build_options={"tabs": "One: g1 / Two: g2",
-                   "filters": _filters({"varname": "foreign",
-                                        "type": "dropdown"})})
-
-#: Page B: a histogram, a scatter with its data table, a multi filter, a
-#: range read right to left and a slider.
-SPEC_B = _spec(
-    graphs=[("g1", [_HIST], {}), ("g2", [_SCATTER], {"table": "on"})],
-    build_options={"filters": _filters(
-        {"varname": "rep", "type": "multi"},
-        {"varname": "weight", "type": "range", "direction": "rtl"},
-        {"varname": "price", "type": "slider"})})
 
 
 def _saved_models(spec):
@@ -427,7 +407,7 @@ class TestKeyboardInChrome:
         if responsive_probe.find_chrome() is None:
             pytest.skip("headless Chrome is not installed (set "
                         "DASH_CHROME); a skip is red under DASH_STRICT=1")
-        from test_csp_browser import _CspProbe
+        from csp_browser_helpers import _CspProbe
         spec = _spec(
             graphs=[("g1", [_SCATTER], {}), ("g2", [_SCATTER], {}),
                     ("g3", [_SCATTER], {})],

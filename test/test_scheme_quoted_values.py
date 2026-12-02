@@ -33,7 +33,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import make_data_json  # noqa: E402
-from test_server_scheme import _build_doc, _first_glyph_colour  # noqa: E402
+from server_scheme_helpers import _build_doc, _first_glyph_colour  # noqa: E402
 
 
 from conftest import render_models  # noqa: E402

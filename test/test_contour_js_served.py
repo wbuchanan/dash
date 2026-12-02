@@ -9,9 +9,17 @@ import pytest  # noqa: F401
 
 import test_contour_js as _src
 from split_helpers import helpers_of
-from test_contour_js import (  # noqa: F401
-    _date_df, _date_spec, _grid, _layer_data, _nan, _poly_points,
-    _raster, _zdate_df, _zdate_spec, hm, np, sf)
+from contour_js_helpers import _grid, _layer_data, _raster
+from test_contour_js import (
+    _date_df,
+    _date_spec,
+    _nan,
+    _poly_points,
+    _zdate_df,
+    _zdate_spec,
+    np,
+    sf)
+import horizontal_moves_helpers as hm  # noqa: E402
 
 
 class TestDates(helpers_of(_src.TestDates)):

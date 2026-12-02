@@ -32,11 +32,15 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from conftest import render_models  # noqa: E402
-from js_runner import JsSession, requires_node, run_js  # noqa: E402
-from test_join_order import (_served, _served_figs, _served_move,  # noqa: E402
-                             _figs_of, _write)
+from js_runner import requires_node, run_js  # noqa: E402
+from join_order_helpers import (
+    _served,
+    _served_figs,
+    _served_move,
+    _figs_of,
+    _write)
 
 _REPO = os.path.join(_HERE, "..")
 with open(os.path.join(_HERE, "fixtures", "connect_truth.json"),
@@ -604,7 +608,7 @@ _MOVE_CASES = [
 class TestAfterASavedMove:
 
     def test_breaks_and_stairs_are_rebuilt(self):
-        from test_saved_filter_layers import _move
+        from saved_filter_layers_helpers import _move
         spec = _moved_spec([p for _, p in _MOVE_CASES])
         r = _saved_render(spec, _T)
         _move(r, ("Select", "Foreign"))
@@ -635,7 +639,7 @@ class TestAfterASavedMove:
     def test_the_brush_ignores_synthetic_rows(self):
         """A sum KPI after a move on a stepped line equals the plain
         line's: the synthetic rows reach no KPI."""
-        from test_saved_filter_layers import _move
+        from saved_filter_layers_helpers import _move
         outs = []
         for opts in ({}, {"connect": "stairstep"}):
             spec = tp._spec(graphs=[("g1", [_pl("line", **opts)], {}, {})],

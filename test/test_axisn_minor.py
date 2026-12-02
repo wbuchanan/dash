@@ -31,10 +31,10 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_saved_filter_layers import _MOVES, _move, _render  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from saved_filter_layers_helpers import _MOVES, _move, _render  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _FIX = os.path.join(_HERE, "fixtures", "axisn_minor_truth.json")
 with open(_FIX, encoding="utf-8") as _fh:
@@ -91,19 +91,8 @@ def _axis(fig, letter, name):
     return None
 
 
-def _minor_labels(fig, letter, num):
-    """Sorted positions of the visible minor labels of axis *num*."""
-    from bokeh.models import Label, LabelSet
-    pos = []
-    for m in fig.center + fig.left + fig.right + fig.above + fig.below:
-        if getattr(m, "name", None) != "dash_minor_labels" \
-                or list(m.tags or []) != [letter, str(num)]:
-            continue
-        if isinstance(m, LabelSet):
-            pos += [float(v) for v in m.source.data["pos"]]
-        elif isinstance(m, Label) and m.visible:
-            pos.append(float(m.x if letter == "x" else m.y))
-    return sorted(pos)
+from axisn_minor_helpers import (  # noqa: E402,F401
+    _minor_labels)
 
 
 def _midpoints(fig, ax, letter):

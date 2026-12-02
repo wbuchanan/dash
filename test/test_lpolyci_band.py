@@ -19,13 +19,12 @@ its own round-off -- no band, or a finite band that can be very wide
 import json
 import os
 import sys
-import time
 import warnings
 
 import numpy as np
 import pandas as pd
 import pytest
-from bokeh.models import ColumnDataSource, Legend
+from bokeh.models import Legend
 
 # WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
 pytestmark = pytest.mark.batch
@@ -36,7 +35,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import exec_app  # noqa: E402
-import test_lpoly_rot as tl  # noqa: E402
+import lpoly_rot_helpers as tl  # noqa: E402
 
 _FIX = os.path.join(_HERE, "fixtures", "lpolyci_truth.json")
 

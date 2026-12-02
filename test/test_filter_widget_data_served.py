@@ -9,10 +9,24 @@ import pytest  # noqa: F401
 
 import test_filter_widget_data as _src
 from split_helpers import helpers_of
-from test_filter_widget_data import (  # noqa: F401
-    ColumnDataSource, Div, _DM_FIRST_MS, _DM_LAST_MS, _SAVED_DATE_TYPE,
-    _SHAPES, _WANT_M, _WIDGETS, _both, _card_value, _div_texts_after,
-    _report, _saved, _served, _spec, dr, warnings)
+from filter_widget_data_helpers import _div_texts_after
+from test_filter_widget_data import (
+    ColumnDataSource,
+    Div,
+    _DM_FIRST_MS,
+    _DM_LAST_MS,
+    _SAVED_DATE_TYPE,
+    _SHAPES,
+    _WANT_M,
+    _WIDGETS,
+    _both,
+    _card_value,
+    _report,
+    _saved,
+    _served,
+    _spec,
+    dr,
+    warnings)
 
 
 class TestOneWidgetWhateverTheGraphsSelect(helpers_of(_src.TestOneWidgetWhateverTheGraphsSelect)):

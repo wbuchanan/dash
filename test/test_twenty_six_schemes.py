@@ -48,12 +48,18 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_ROOT, "scripts"))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_scheme_resolution import (  # noqa: E402
-    MODES, _ado_block, _ado_list, _draw, _extractor_schemes, _served, each)
-from test_server_layer_defects import plot_for  # noqa: E402
-from test_served_linked_views import _fire  # noqa: E402
-import test_ci_band_style as cb  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from scheme_resolution_helpers import (
+    MODES,
+    _ado_block,
+    _ado_list,
+    _draw,
+    _extractor_schemes,
+    _served,
+    each)
+from server_layer_defects_helpers import plot_for  # noqa: E402
+from served_linked_views_helpers import _fire  # noqa: E402
+import ci_band_style_helpers as cb  # noqa: E402
 
 SIX = ("meta", "stcolor_meta", "stcolor_mv", "stcoloralias",
        "stgcolor_meta", "stgcolor_mv")

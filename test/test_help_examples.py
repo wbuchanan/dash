@@ -1161,8 +1161,11 @@ class TestEveryLpolyExampleDrawsACurve:
         assert _lpoly_examples(groups), "no lpoly example found to check"
 
     def test_it_draws_a_curve_on_auto(self, groups):
-        from test_statistical_helpers import (  # noqa: E402
-            _AUTO_MPG, _AUTO_PRICE, _AUTO_WEIGHT, _lp_xy)
+        from statistical_helpers_helpers import (
+            _AUTO_MPG,
+            _AUTO_PRICE,
+            _AUTO_WEIGHT,
+            _lp_xy)
         auto = {"mpg": _AUTO_MPG, "price": _AUTO_PRICE,
                 "weight": _AUTO_WEIGHT}
         for c, ptype, y, x, bw in _lpoly_examples(groups):

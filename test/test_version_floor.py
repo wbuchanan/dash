@@ -32,39 +32,24 @@ import warnings
 
 import pytest
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.join(_HERE, "..")
+from version_floor_helpers import (  # noqa: E402,F401
+    _HERE, _ROOT, _read, _setup_ado_floor)
 sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import _BASELINES, make_data_json  # noqa: E402
-from test_program_coverage_map import _ado_programs, _logical_lines  # noqa: E402
+from program_coverage_map_helpers import _ado_programs, _logical_lines  # noqa: E402
 
 
-def _read(rel):
-    with open(os.path.join(_ROOT, rel), encoding="utf-8") as fh:
-        return fh.read()
 
-
-def _flat(text):
-    return " ".join(text.split())
+from common_helpers import _flat  # noqa: E402,F401
 
 
 def _stata_baseline():
     b = _BASELINES["stata"]
     return b["python"], b["bokeh"], b["numpy"], b["pandas"]
 
-
-def _setup_ado_floor():
-    text = _read("dash_setup.ado")
-    pymin = re.search(r'return local pymin "([^"]+)"', text)
-    bokeh = re.search(r'local\s+min_bokeh\s+"([^"]+)"', text)
-    numpy = re.search(r'local\s+min_numpy\s+"([^"]+)"', text)
-    pandas = re.search(r'local\s+min_pandas\s+"([^"]+)"', text)
-    assert pymin and bokeh and numpy and pandas, (
-        "the floor lines were not found in dash_setup.ado")
-    return pymin.group(1), bokeh.group(1), numpy.group(1), pandas.group(1)
 
 
 class TestTheFloorIsTheTestedBaseline:

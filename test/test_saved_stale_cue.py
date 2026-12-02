@@ -32,7 +32,6 @@ never from literals.  Node tests run the page's own script through
 ``js_runner.JsSession``, which commits muted, visible and label back.
 """
 import json
-import math
 import os
 import re
 import sys
@@ -41,9 +40,17 @@ import warnings
 import numpy as np
 import pandas as pd
 import pytest
-from bokeh.models import (ColumnDataSource, Div, GlyphRenderer, Legend,
-                          Line, Patch, RangeSlider, Select, Slider, Title,
-                          VArea)
+from bokeh.models import (
+    ColumnDataSource,
+    Div,
+    Legend,
+    Line,
+    Patch,
+    RangeSlider,
+    Select,
+    Slider,
+    Title,
+    VArea)
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
@@ -51,10 +58,9 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from js_runner import JsSession, requires_node  # noqa: E402
-from test_mode_parity import (_DF, _fire, _served, _spec,  # noqa: E402
-                              _layout_tree, _widgets_of)
-from test_saved_filter_layers import _MOVES, _render  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import _DF, _spec
+from saved_filter_layers_helpers import _MOVES, _render  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 #: The two layers a saved page computes at build and marks: the bins and
@@ -101,9 +107,9 @@ assert (dr._DASH_COMPUTED_ONLY_TYPES - dr._DASH_JS_REFIT_TYPES
 #: C16), so the layer keeps fpfit's sample and weight rules and the cue.
 _STAND_IN = "fpfit"
 _STAND_IN_OPTS = {"recast": "line"}
-#: A frozen ci layer: fpfitci whose band ciplot() draws as another type
-#: (WP-31 F1b's rule, GlyphMapper._fitci_redrawn), since F1g refits it.
-_FROZEN_CI_OPTS = {"ciplot": "rline"}
+from saved_stale_cue_helpers import (  # noqa: E402,F401
+    _FROZEN_CI_OPTS, _act, _items_of, _layer_rends, _legends, _one_cue,
+    _session, _set, _text, _widget)
 
 
 def _stand_in(options=None, **extra):
@@ -120,38 +126,6 @@ def _kind_of(t):
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _session(r):
-    """One shared JsSession per render, which commits."""
-    if not hasattr(r, "_stl_session"):
-        r._stl_session = JsSession(r.filter_callbacks)
-    return r._stl_session
-
-
-def _widget(r, kind):
-    ws = [w for w in r.filter_widgets if type(w).__name__ == kind]
-    assert len(ws) == 1, f"{len(ws)} {kind} widgets on the page"
-    return ws[0]
-
-
-def _set(r, kind, raw):
-    """Set a widget's RAW value and run its own callback under node."""
-    w = _widget(r, kind)
-    w.value = raw
-    cb = r.filter_callbacks[r.filter_widgets.index(w)]
-    assert cb.code == dr._FILTER_JS
-    _session(r).run(cb)
-
-
-def _act(r, action):
-    """A ``_MOVES`` action: ``(kind, want)``, a Select by option label."""
-    kind, want = action
-    if kind == "Select":
-        w = _widget(r, kind)
-        raw = [v for v, lab in w.options if lab == want]
-        assert raw, f"no option labelled {want!r}: {w.options}"
-        want = raw[0]
-    _set(r, kind, want)
-
 
 def _back(r, kind):
     """Every row again: a Select's sentinel, a RangeSlider's full span, a
@@ -163,17 +137,6 @@ def _back(r, kind):
         _set(r, kind, (w.start, w.end))
     else:
         _set(r, kind, w.start)
-
-
-def _legends(fig):
-    return [m for side in (fig.center, fig.above, fig.below, fig.left,
-                           fig.right) for m in side if isinstance(m, Legend)]
-
-
-def _text(label):
-    if isinstance(label, dict):
-        return label.get("value")
-    return getattr(label, "value", None)
 
 
 def _cue(r):
@@ -188,30 +151,6 @@ def _cue(r):
     status = (st.visible, st.text) if st is not None else None
     return {"titles": titles, "muted": muted, "labels": labels,
             "status": status}
-
-
-def _one_cue(r, key="g1"):
-    cues = [t for t in r.figures[key].above
-            if "dash_stale_cue" in (getattr(t, "tags", None) or [])]
-    assert len(cues) == 1, (
-        f"no Title tagged dash_stale_cue on {key} ({len(cues)} found)")
-    return cues[0]
-
-
-def _layer_rends(r, key="g1", start=1):
-    """The renderers of every layer from plot *start* on (the scatter is
-    plot 0 in most specs)."""
-    f = r.figures[key]
-    return [x for x in f.renderers if hasattr(x, "_dash_frozen")]
-
-
-def _items_of(fig, rends):
-    # Flipped (WP-43 LT-21): a painted marker key holds its layer's
-    # legend-only key proxy, which names its layer (_dash_key_for).
-    ids = {id(x) for x in rends}
-    return [i for L in _legends(fig) for i in L.items
-            if any(id(getattr(x, "_dash_key_for", x)) in ids
-                   for x in i.renderers)]
 
 
 def _all_models(r):
@@ -1128,7 +1067,7 @@ class TestThePageSize:
 
 
 def _html(spec, df=_DF):
-    from test_saved_filter_layers import _write
+    from saved_filter_layers_helpers import _write
     sp, dp = _write(spec, df)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -1199,7 +1138,7 @@ class TestTheCueAgainstHostileInput:
         assert "dash_stale_" not in js
 
     def test_the_brush_code_holds_no_stale_block(self):
-        from test_mode_parity import _kpi
+        from mode_parity_helpers import _kpi
         spec = _spec([plot_for("scatter"), _stand_in()],
                      {"filter": "foreign, type(dropdown)"},
                      kpis=[_kpi(update="brush")])
@@ -1233,7 +1172,7 @@ class TestBothLayouts:
                                 "price, type(range)",
                       "layout": layout, "filter_position": pos},
                      {"by": "foreign"})
-        from test_saved_filter_layers import _write
+        from saved_filter_layers_helpers import _write
         sp, dp = _write(spec, _DF)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")

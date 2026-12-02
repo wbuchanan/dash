@@ -62,7 +62,7 @@ import dash_render as dr  # noqa: E402
 from by_panel_probe import by_grid  # noqa: E402
 from conftest import load_app, render_models  # noqa: E402
 from known_differences import dead_rows, known_problems  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "by_types_truth.json")
 _SEQ = itertools.count()

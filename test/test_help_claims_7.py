@@ -32,10 +32,17 @@ import re
 import sys
 
 import pytest
-from bokeh.models import (BasicTicker, ColorBar, CustomJSTickFormatter,
-                          FixedTicker, Grid,
-                          HoverTool, Legend, LinearAxis, LogAxis,
-                          NumeralTickFormatter, Range1d)
+from bokeh.models import (
+    BasicTicker,
+    ColorBar,
+    CustomJSTickFormatter,
+    FixedTicker,
+    Grid,
+    HoverTool,
+    Legend,
+    LinearAxis,
+    LogAxis,
+    Range1d)
 from bokeh.plotting import figure
 
 # WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
@@ -46,29 +53,25 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 # WP-47 MS-15: the marker labels are Text glyph renderers; a reader of the
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 _MODES = ("saved", "served")
@@ -618,15 +621,16 @@ class TestAStringColorvar:
         """The saved figure of ``test_twoway_option_parity._both``: its
         data, drawn by the saved renderer alone."""
         import warnings
-        import test_twoway_option_parity as tw
-        _, sp, dp = tw._write(tp._spec(plots, None, None))
+        from conftest import render_models  # noqa: E402
+        import twoway_option_parity_helpers as tw_h  # noqa: E402
+        _, sp, dp = tw_h._write(tp._spec(plots, None, None))
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            r = tw.render_models(dr.DashRenderer(sp, dp))
+            r = render_models(dr.DashRenderer(sp, dp))
         return list(r.figures.values())[0]
 
     def test_one_colour_per_value(self):
-        import test_twoway_option_parity as tw
+        import twoway_option_parity_helpers as tw
         fig = self._saved_fig([plot_for("scatter", {"colorvar": "make"})])
         assert _colour_mapped(fig) == {"field": True, "bar": False,
                                        "key": True}
@@ -641,7 +645,7 @@ class TestAStringColorvar:
         key ten entries, D five times over.  One level per distinct value,
         and an empty string -- Stata's missing string -- drawn in
         colormissing() under "(missing)", as a missing number is."""
-        import test_twoway_option_parity as tw
+        import twoway_option_parity_helpers as tw
         df = tw._DF.copy()
         df["make"] = ["D", "F", "D", "F", "D", "F", "D", "F", "", "F"]
         monkeypatch.setattr(tw, "_DF", df)

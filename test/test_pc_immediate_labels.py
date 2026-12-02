@@ -19,7 +19,6 @@ import re
 import sys
 import warnings
 
-import pandas as pd
 import pytest
 from bokeh.models import ColumnDataSource, LabelSet
 from bokeh.plotting import figure
@@ -30,28 +29,28 @@ sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from test_server_layer_defects import (make_spec, plot_for,  # noqa: E402
-                                       served, standalone, _DF)
+from server_layer_defects_helpers import (
+    make_spec,
+    plot_for,
+    served,
+    standalone,
+    _DF)
 
 # WP-47 MS-15: the marker labels are Text glyph renderers; a reader of the
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "immediate_label_truth.json")
@@ -194,8 +193,8 @@ class TestHeadlabel:
     def test_saved_move_keeps_the_head(self):
         """The saved page's own filter callback, run under node: after a
         move the labels kept are still at their second points."""
-        from test_saved_filter_layers import _MOVES, _move, _render
-        from test_mode_parity import _DF as PDF, _spec
+        from saved_filter_layers_helpers import _MOVES, _move, _render
+        from mode_parity_helpers import _DF as PDF, _spec
         _name, filt, action, _oracle = _MOVES[1]
         spec = _spec([plot_for("pcscatter", {"mlabel": "rep",
                                              "headlabel": "headlabel"})],
@@ -234,7 +233,7 @@ class TestHeadlabel:
 
 class TestTheHelp:
     def test_the_arrow_options_sentence(self):
-        from test_help_claims_1 import _between, _help
+        from help_claims_1_helpers import _between, _help
         s = " ".join(_between(_help(), "{opt headlabel} puts the marker labels",
                               "A range type takes").split())
         assert "taken in silence, as {cmd:twoway} takes it" in s
@@ -244,7 +243,7 @@ class TestTheHelp:
         assert "named in the note" not in s
 
     def test_where_labels_are_drawn(self):
-        from test_help_claims_1 import _between, _help
+        from help_claims_1_helpers import _between, _help
         s = " ".join(_between(_help(), "{ul:Where labels are drawn.}",
                               "A paired-coordinate observation").split())
         assert "dash} names it in the note" not in s
@@ -340,7 +339,7 @@ class TestImmediateRecast:
 
 class TestTheImmediateHelp:
     def test_the_immediate_labels_paragraph(self):
-        from test_help_claims_1 import _between, _help
+        from help_claims_1_helpers import _between, _help
         s = " ".join(_between(_help(), "A label is drawn at\nits point",
                               "A list with no values at all").split())
         assert "draws no labels, as {cmd:twoway pci} draws none" not in s

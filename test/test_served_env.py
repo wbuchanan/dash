@@ -26,9 +26,8 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 from conftest import make_spec  # noqa: E402
 from serve_token_probe import TEST_TOKEN  # noqa: E402
-from test_adversarial_matrix import (_SCATTER, _app_source,  # noqa: E402
-                                     _load_app)
-from test_serve_token import _app_cmd, _free_port, _Proc, _status  # noqa: E402
+from adversarial_matrix_helpers import _SCATTER, _app_source, _load_app
+from serve_token_helpers import _app_cmd, _free_port, _Proc, _status  # noqa: E402
 
 _REFUSAL = ("dash: BOKEH_RESOURCES is set to 'cdn'; this app serves Bokeh "
             "from itself (mode server) and cannot run with another resource "
@@ -87,7 +86,7 @@ class TestBundleNote:
             "the page is larger than the shipped one but behaves the same")
 
     def test_minified_prints_once_saved(self, tmp_path, monkeypatch):
-        from test_adversarial_matrix import _write_inputs
+        from adversarial_matrix_helpers import _write_inputs
         monkeypatch.setenv("BOKEH_MINIFIED", "no")
         sp, dp = _write_inputs(tmp_path, make_spec([dict(_SCATTER)]))
         with warnings.catch_warnings(record=True) as got:

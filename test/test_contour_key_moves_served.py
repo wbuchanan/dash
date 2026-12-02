@@ -9,8 +9,15 @@ import pytest  # noqa: F401
 
 import test_contour_key_moves as _src
 from split_helpers import helpers_of
-from test_contour_key_moves import (  # noqa: F401
-    _FOLLOWING, _bar, _contour, _level_legend, _spec, cj, hm, sf)
+from contour_key_moves_helpers import _level_legend
+from test_contour_key_moves import (
+    _FOLLOWING,
+    _bar,
+    _contour,
+    _spec,
+    cj,
+    hm,
+    sf)
 
 
 class TestServed(helpers_of(_src.TestServed)):

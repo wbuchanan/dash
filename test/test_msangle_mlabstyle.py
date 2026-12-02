@@ -31,30 +31,26 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-from test_varlabel_options import T, MODES, ado_text, figs, sc  # noqa: E402
+from varlabel_options_helpers import T, MODES, ado_text, figs, sc  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
 # WP-47 MS-15: the marker labels are Text glyph renderers; a reader of the
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from msangle_mlabstyle_helpers import (  # noqa: E402,F401
+    _labelsets, _mls_select)
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
-
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 def _marker_angles(fs):
@@ -67,10 +63,6 @@ def _marker_angles(fs):
                 out.append(float(a if isinstance(a, (int, float))
                                  else getattr(a, "value", a)))
     return out
-
-
-def _labelsets(fs):
-    return [ls for f in fs for ls in _mls_select(f)]
 
 
 class TestMsangle:

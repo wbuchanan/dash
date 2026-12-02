@@ -25,12 +25,12 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
-from bokeh.models import ColorBar  # noqa: E402
 
-import test_colorvar_options as cvo  # noqa: E402
-from test_colorvar_options import tmp  # noqa: E402,F401  (the fixture)
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import colorvar_options_helpers as cvo_h  # noqa: E402
+from colorvar_options_helpers import tmp  # noqa: E402,F401  (the fixture)
 
-PROBES = cvo.PROBES
+PROBES = cvo_h.PROBES
 _REV = {"colorkeysreverse": "colorkeysreverse"}
 
 #: The key with colorkeysreverse and the same key without it.
@@ -67,14 +67,14 @@ def _bar_view(kv):
 
 class TestDashDrawsItSilently:
 
-    @pytest.mark.parametrize("mode", cvo.MODES)
+    @pytest.mark.parametrize("mode", cvo_h.MODES)
     @pytest.mark.parametrize("name", sorted(_BARS))
     def test_the_bar_is_unchanged_and_nothing_is_named(self, tmp, mode,
                                                        name):
         opts = _BARS[name]
-        plain_figs, _w0 = cvo._figs(tmp, mode, [cvo.plot_for("scatter",
+        plain_figs, _w0 = cvo_h._figs(tmp, mode, [plot_for("scatter",
                                                              dict(opts))])
-        rev_figs, w = cvo._figs(tmp, mode, [cvo.plot_for(
+        rev_figs, w = cvo_h._figs(tmp, mode, [plot_for(
             "scatter", dict(opts, **_REV))])
         assert _bar_view(_bar(rev_figs[0])) == _bar_view(_bar(plain_figs[0]))
         assert not [x for x in w if "colorkeysreverse" in x], w

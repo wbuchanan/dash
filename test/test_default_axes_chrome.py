@@ -22,7 +22,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import range_probe  # noqa: E402
 import responsive_probe  # noqa: E402
-import test_by_scales as tb  # noqa: E402
+import by_scales_helpers as tb  # noqa: E402
 
 if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME)",
@@ -70,7 +70,7 @@ _TICKS_JS = r"""
 
 
 def _page(spec, df=None):
-    import test_default_axes as tda
+    import default_axes_helpers as tda
     if df is None:
         _tag, sp, dp = tda._write(spec)
     else:
@@ -102,7 +102,7 @@ def _axis_ticks(rows, dim):
 
 class TestTheBrowserDrawsTwowaysAxes:
     def test_saved_before_and_after_a_move(self):
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         out = _page(tda._spec(tda._SC, filt="price, type(range)"))
         with range_probe.RangeProbe(out, timeout=120) as p:
             p.wait_settled(10)
@@ -118,7 +118,7 @@ class TestTheBrowserDrawsTwowaysAxes:
             assert p.js_errors() == []
 
     def test_a_zoom_keeps_labels(self):
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         out = _page(tda._spec(tda._SC))
         with range_probe.RangeProbe(out, timeout=120) as p:
             p.wait_settled(10)
@@ -179,7 +179,7 @@ class TestOffFill:
         """WP-44 AX-7: in BokehJS, yscale(off fill) keeps the plain axis's
         space -- its frame starts where the plain graph's does, the clear
         labels and title still measured -- and yscale(off) gives it up."""
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         left = {}
         for case, go in (("plain", {}), ("fill", {"yscale": "off fill"}),
                          ("off", {"yscale": "off"})):

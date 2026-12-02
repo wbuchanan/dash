@@ -9,9 +9,20 @@ import pytest  # noqa: F401
 
 import test_dropdown_values as _src
 from split_helpers import helpers_of
-from test_dropdown_values import (  # noqa: F401
-    JsSession, _write_inputs, dr, json, make_spec, mask_parity, np, os,
-    pd, render_models, tfe, tp, warnings)
+from test_dropdown_values import (
+    JsSession,
+    _write_inputs,
+    dr,
+    json,
+    make_spec,
+    mask_parity,
+    np,
+    os,
+    pd,
+    render_models,
+    warnings)
+import mode_parity_helpers as tp  # noqa: E402
+import filter_exclude_helpers as tfe  # noqa: E402
 
 
 class TestOneRule(helpers_of(_src.TestOneRule)):
@@ -125,7 +136,7 @@ class TestBothModes:
             warnings.simplefilter("ignore")
             dr.ServerAppBuilder(sp, dp).build(app)
         with open(app, encoding="utf-8") as fh:
-            from test_adversarial_matrix import _load_app
+            from adversarial_matrix_helpers import _load_app
             ns = _load_app(fh.read(), "dropdown_both")
         from bokeh.document import Document
         from bokeh.models import Select

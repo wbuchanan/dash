@@ -26,8 +26,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_by_scales as tb  # noqa: E402
-import test_default_axes as tda  # noqa: E402
+import by_scales_helpers as tb  # noqa: E402
+import default_axes_helpers as tda  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "margin_truth.json")
 _MODES = ("saved", "served")

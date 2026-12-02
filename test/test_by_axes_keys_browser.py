@@ -14,7 +14,6 @@ frame and ends on its top edge, drawn in the scheme's fill (s2color), and
 under s1color its outline is black.  The save button writes one file.
 Without Chrome these tests skip, as test_by_scales_chrome.py's do.
 """
-import json
 import os
 import sys
 
@@ -25,7 +24,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import responsive_probe  # noqa: E402
-import test_by_axes_keys as bk  # noqa: E402
+import by_axes_keys_helpers as bk  # noqa: E402
 
 if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME); "
@@ -127,29 +126,8 @@ addEventListener('load', () => setTimeout(() => {
 pytestmark = pytest.mark.release
 
 
-def _page(mode, spec):
-    if mode == "saved":
-        tag = next(bk._SEQ)
-        a = os.path.join(bk._TMP, "b_%d.json" % tag)
-        b = os.path.join(bk._TMP, "bd_%d.json" % tag)
-        with open(a, "w") as fh:
-            json.dump(spec, fh)
-        with open(b, "w") as fh:
-            json.dump(bk.tg._data(), fh)
-        return bk.dr.DashRenderer(a, b).render()
-    from bokeh.embed import file_html
-    from bokeh.resources import INLINE
-    _roots, _n, owner = bk._build(mode, spec)
-    return file_html(owner, INLINE, "served")
-
-
-def _measure(mode, spec, js, widths=(1400,)):
-    mp = pytest.MonkeyPatch()
-    mp.setattr(responsive_probe, "PROBE_JS", js)
-    try:
-        return responsive_probe.measure_many(_page(mode, spec), widths)
-    finally:
-        mp.undo()
+from by_axes_keys_browser_helpers import (  # noqa: E402,F401
+    _measure, _page)
 
 
 @pytest.mark.parametrize("mode", ("saved", "served"))

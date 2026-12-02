@@ -24,10 +24,10 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
-import test_mode_parity as tp  # noqa: E402
-from test_scheme_resolution import MODES, _draw  # noqa: E402
-from test_scheme_review_fixes import _user_scheme  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from scheme_resolution_helpers import MODES, _draw  # noqa: E402
+from scheme_review_fixes_helpers import _user_scheme  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 
 def _bar(fig):
@@ -134,14 +134,14 @@ _VALIGN_SHIFT = {"middle": 0.0, "top": 0.15, "bottom": 0.15,
 
 
 def _text_labels(go, bo, mode, opts=""):
-    import test_added_text as tat
+    import added_text_helpers as tat
     spec = tat._spec([tat._at(30, 3000, ["TXT"], opts)], go=go, bo=bo)
     return tat._all_labels(spec, "saved" if mode == "standalone" else
                            "served")
 
 
 def _shift_px(lab):
-    import test_added_text as tat
+    import added_text_helpers as tat
     return tat._pt(lab.text_font_size) * 96.0 / 72.0
 
 
@@ -274,20 +274,8 @@ def test_metas_legend_and_kpi_cards_have_no_outline(mode):
 # parsed and read by nothing").  Only BokehJS knows the frame's place in
 # the canvas, so the figure carries _DASH_SPAN_JS on its laid-out size.
 
-def _span_items(fig):
-    """[(model type, kind, side, location), ...] the span hook places."""
-    import dash_render as dr
-    cbs = {id(cb): cb for k in ("inner_width", "inner_height",
-                                "outer_width", "outer_height")
-           for cb in fig.js_property_callbacks.get("change:" + k, [])
-           if getattr(cb, "code", None) == dr._DASH_SPAN_JS}
-    assert len(cbs) <= 1
-    out = []
-    for cb in cbs.values():
-        assert cb.args["fig"] is fig
-        out += [(type(it[0]).__name__, it[1], it[2], it[3])
-                for it in cb.args["items"]]
-    return out
+from scheme_key_readers_helpers import (  # noqa: E402,F401
+    _span_items)
 
 
 def _two_keys():
@@ -423,7 +411,7 @@ def test_by_legend_span_places_the_cells_legend_on_the_grid(mode):
     on the whole graph, 2700 of 5400 against 2756.3 without): the legend
     cell carries the span hook, placed on the by() grid ("grid")."""
     import dash_render as dr
-    import test_by_axes_keys as bk
+    import by_axes_keys_helpers as bk
     from bokeh.models import Plot
 
     def cell_items(by):

@@ -9,8 +9,12 @@ import pytest  # noqa: F401
 
 import test_label_key_chrome as _src
 from split_helpers import helpers_of
-from test_label_key_chrome import (  # noqa: F401
-    _LABELLED, _key_chrome, _mls_select, plot_for, tlv)
+from test_label_key_chrome import (
+    _LABELLED,
+    _key_chrome,
+    _mls_select,
+    plot_for)
+import served_linked_views_helpers as tlv  # noqa: E402
 
 pytestmark = pytest.mark.release
 

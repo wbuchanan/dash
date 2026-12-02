@@ -17,7 +17,6 @@ otherwise the name.  A label of blanks is not empty and is drawn as given
 The data here are written by ``_dash_write_stata_data`` through
 ``FakeSfi``: byte for byte what Stata writes.
 """
-import itertools
 import json
 import os
 import re
@@ -37,27 +36,13 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 import dash_render as dr  # noqa: E402
 from by_panel_probe import side_title  # noqa: E402
 from conftest import load_app  # noqa: E402
-from test_string_value_export import FakeSfi  # noqa: E402
-from test_served_linked_views import _fire  # noqa: E402
+from string_value_export_helpers import FakeSfi  # noqa: E402
+from served_linked_views_helpers import _fire  # noqa: E402
 
 MODES = ("saved", "served")
-_SEQ = itertools.count()
+from unlabelled_variables_helpers import (  # noqa: E402,F401
+    _COLUMNS, _N, _NAMES, _SEQ, _filter, _spec, _text, _write_data)
 
-# ---------------------------------------------------------------------------
-# The data: 12 rows mirroring scripts/extract_unlabelled_truth.do's _zu_data.
-# ---------------------------------------------------------------------------
-_NAMES = ["x", "y", "y1", "y2", "z", "g", "t", "w"]
-_N = range(1, 13)
-_COLUMNS = {
-    "x": [2.0 * n for n in _N],
-    "y": [n + 0.5 for n in _N],
-    "y1": [float(n) for n in _N],
-    "y2": [n + 3.0 for n in _N],
-    "z": [float(n % 4) for n in _N],
-    "g": [float(n % 2) for n in _N],
-    "t": [14610.0 + n for n in _N],
-    "w": [1.5 * n for n in _N],
-}
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "unlabelled_truth.json")
 
@@ -81,15 +66,6 @@ def _rotated(pid):
     return [t for t, _x in _probe(pid)["rotated"]]
 
 
-def _write_data(tmp_path, labels=None):
-    path = str(tmp_path / f"data_{next(_SEQ)}.json")
-    dr._dash_write_stata_data(
-        path, " ".join(_NAMES),
-        sfi=FakeSfi(dict(_COLUMNS), {v: "double" for v in _NAMES},
-                    var_labels=dict(labels or {})))
-    return path
-
-
 def _plot(ptype, **kw):
     p = {"type": ptype, "options": kw.pop("options", {})}
     p.update(kw)
@@ -98,29 +74,6 @@ def _plot(ptype, **kw):
 
 def _sc(y="y", x="x", **o):
     return _plot("scatter", yvar=y, xvar=x, options=o)
-
-
-def _filter(var, ftype):
-    return {"var": var, "varname": var, "type": ftype, "exclude": [],
-            "label": ""}
-
-
-def _spec(graphs, filters=None):
-    """*graphs* is a list of (name, plots, graph_options)."""
-    gs = []
-    for name, plots, go in graphs:
-        go = dict(go or {})
-        go["name"] = name
-        gs.append({"name": name, "graph_options": go, "options": dict(go),
-                   "plots": plots, "if_expr": "", "in_expr": ""})
-    bo = {"layout": "auto", "link": "", "filter": "", "theme": "",
-          "scheme": "", "session_scheme": "", "title": "", "subtitle": "",
-          "registry": " ".join(g[0] for g in graphs), "tabs": "",
-          "filter_position": "top", "level": "95",
-          "formats": {"t": "%td"}}
-    if filters:
-        bo["filters"] = list(filters)
-    return {"graphs": gs, "kpis": [], "build_options": bo}
 
 
 def _one(plots, **go):
@@ -185,15 +138,6 @@ def _build(mode, tmp_path, spec, labels=None, dp=None):
     if mode == "saved":
         return _saved(tmp_path, spec, dp)
     return _served(tmp_path, spec, dp)
-
-
-def _text(v):
-    if isinstance(v, dict):
-        return v.get("value")
-    val = getattr(v, "value", None)
-    if val is not None:
-        return val
-    return v
 
 
 def _fig_profile(fig):

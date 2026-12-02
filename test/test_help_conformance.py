@@ -48,13 +48,15 @@ import os
 import re
 import sys
 
-import pytest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
-from test_abbreviations import (_folds, _program_body,  # noqa: E402
-                                _resolves_to, _syntax_options)
+from abbreviations_helpers import (
+    _folds,
+    _program_body,
+    _resolves_to,
+    _syntax_options)
 
 _ADO = os.path.join(_HERE, "..", "dash.ado")
 _MATA = os.path.join(_HERE, "..", "dash_parse.mata")

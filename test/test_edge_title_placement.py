@@ -35,7 +35,7 @@ sys.path.insert(0, _HERE)
 from bokeh.models import Axis, Title  # noqa: E402
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 
 MODES = ("saved", "served")
 

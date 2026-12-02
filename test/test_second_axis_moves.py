@@ -15,23 +15,20 @@ compared with the saved page's own callback run under node
 import json
 import os
 import sys
-import warnings
 
 import pytest
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+from second_axis_moves_helpers import (  # noqa: E402,F401
+    _FIXTURE, _HERE, _TRUTH, _extra, _extra_of_profile, _fh, _figs,
+    _profiles, _saved_moved, _served_moved, _sides)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from test_mode_parity import (_MOVES, _layout_tree, _sc, _served,  # noqa: E402
-                              _served_after_move, _spec)
-from test_saved_filter_layers import _move, _render  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import _MOVES, _sc, _spec
+from saved_filter_layers_helpers import _render  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
-_FIXTURE = os.path.join(_HERE, "fixtures", "axis2_move_truth.json")
-with open(_FIXTURE, encoding="utf-8") as _fh:
-    _TRUTH = json.load(_fh)
 
 #: auto's variable labels, as twoway titles the axes with them; dash's test
 #: frame has none, so it titles them with the names.
@@ -48,23 +45,6 @@ _EVERY = ("range over every row", "price, type(range)",
           ("RangeSlider", (0.0, 1e9)), "price >= 0")
 
 
-def _extra(fig):
-    """``{name: (start, end)}`` of a Bokeh figure's extra ranges."""
-    return {k: (float(v.start), float(v.end)) for k, v in
-            list(fig.extra_y_ranges.items())
-            + list(fig.extra_x_ranges.items())}
-
-
-def _extra_of_profile(p):
-    a = p["axes"]
-    return {k: (v["start"], v["end"])
-            for k, v in list(a["extra_y"].items()) + list(a["extra_x"].items())}
-
-
-def _figs(r):
-    return list(r.figures.values())
-
-
 def _oracle(spec, if_expr):
     """The saved renderer's extra ranges with *if_expr* on every graph."""
     q = json.loads(json.dumps(spec))
@@ -74,17 +54,6 @@ def _oracle(spec, if_expr):
     return [_extra(f) for f in _figs(_render(q))]
 
 
-def _saved_moved(spec, action):
-    r = _render(spec)
-    _move(r, action)
-    return [_extra(f) for f in _figs(r)]
-
-
-def _served_moved(spec, action):
-    figs, _ = _served_after_move(spec, action)
-    return [_extra_of_profile(f) for f in figs]
-
-
 def _close(a, b, tol=1e-9):
     assert len(a) == len(b), (a, b)
     for fa, fb in zip(a, b):
@@ -92,26 +61,6 @@ def _close(a, b, tol=1e-9):
         for k in fa:
             for x, y in zip(fa[k], fb[k]):
                 assert abs(x - y) <= tol * max(1.0, abs(y)), (k, a, b)
-
-
-def _profiles(mode, spec):
-    """The figure profiles of *spec* in *mode*."""
-    figs = []
-    if mode == "saved":
-        _layout_tree(_render(spec)._last_layout_root, figs)
-    else:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            doc, _ = _served(spec)
-        _layout_tree(doc.roots[0], figs)
-    return figs
-
-
-def _sides(profile, letter):
-    """``[(panel, title, range name)]`` of the visible axes of *letter*."""
-    which = 1 if letter == "y" else 0
-    return [(a["panel"], a["label"], a["range_names"][which])
-            for a in profile["axes"][letter] if a["visible"]]
 
 
 class TestTheFixture:
@@ -181,7 +130,7 @@ class TestTheRangeFollowsAMove:
         assert t == [3748.0, 14000.0]
         spec = _spec(_Y2, {"filter": _MOVES[0][1]})
         lo, hi = _saved_moved(spec, _MOVES[0][2])[0]["y2"]
-        import test_mode_parity as mp
+        import mode_parity_helpers as mp
         kept = mp._DF.loc[mp._DF["foreign"] == 1, "price"]
         assert lo < kept.min() and hi > kept.max()
 

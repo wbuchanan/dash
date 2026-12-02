@@ -9,9 +9,17 @@ import pytest  # noqa: F401
 
 import test_date_axis_residuals as _src
 from split_helpers import helpers_of
-from test_date_axis_residuals import (  # noqa: F401
-    ColumnDataSource, _DA, _DA_FMT, _L, _ms, _si, _spec, _write, dr,
-    figure, np, os, warnings)
+from date_axis_residuals_helpers import _DA, _DA_FMT, _L, _si
+from test_date_axis_residuals import (
+    ColumnDataSource,
+    _ms,
+    _spec,
+    _write,
+    dr,
+    figure,
+    np,
+    os,
+    warnings)
 
 pytestmark = pytest.mark.batch
 

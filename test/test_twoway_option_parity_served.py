@@ -9,10 +9,22 @@ import pytest  # noqa: F401
 
 import test_twoway_option_parity as _src
 from split_helpers import helpers_of
-from test_twoway_option_parity import (  # noqa: F401
-    _CI_TYPES, _CL_TYPES, _DF, _MLS, _both, _decoded_document_blob,
-    _figures, _glyphs, _hex, _labelset, _mls_center, _one_line, _texts,
-    dr, math, plot_for, tp)
+from twoway_option_parity_helpers import _DF, _both, _figures
+from test_twoway_option_parity import (
+    _CI_TYPES,
+    _CL_TYPES,
+    _MLS,
+    _decoded_document_blob,
+    _glyphs,
+    _hex,
+    _labelset,
+    _mls_center,
+    _one_line,
+    _texts,
+    dr,
+    math,
+    plot_for,
+    tp)
 
 
 def test_mlabformat_g_is_honoured_in_both_modes():

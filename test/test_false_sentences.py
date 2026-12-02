@@ -26,7 +26,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, _HERE)
 
-import test_tracking_documents as T  # noqa: E402
+import tracking_documents_helpers as T  # noqa: E402
 
 _HELP = os.path.join(_ROOT, "dash.sthlp")
 
@@ -38,19 +38,14 @@ def xdist_group_of(item):
     return "false-sentences"
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _help():
     return _read(_HELP)
 
 
-def _between(text, start, end):
-    i = text.index(start)
-    j = text.index(end, i + len(start))
-    return text[i:j]
+from common_helpers import _between  # noqa: E402,F401
 
 
 def _prose(text):

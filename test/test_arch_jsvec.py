@@ -500,7 +500,7 @@ class TestTheWeightedMoves:
     def test_the_first_case_sits_on_the_bar_count_s_edge(self):
         """Seeded change 7 turns round(sum) into floor(sum) + 1: 24 becomes
         25, and trunc(sqrt()) goes from 4 to 5."""
-        import test_mode_parity as p
+        import mode_parity_helpers as p
         df = p._DF
         kept = df[(df.price >= 4099) & (df.price <= 5788)]
         assert kept.rep.sum() == 24

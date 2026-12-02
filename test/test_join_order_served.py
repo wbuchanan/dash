@@ -9,11 +9,30 @@ import pytest  # noqa: F401
 
 import test_join_order as _src
 from split_helpers import helpers_of
-from test_join_order import (  # noqa: F401
-    HoverTool, _A, _FOREIGN, _FOREIGN_BY_PRICE, _FOREIGN_DATA, _JOIN,
-    _joined, _key_spec, _move_spec, _obs, _orders_cases, _record_case,
-    _saved, _saved_figs, _served, _served_figs, _served_module,
-    _served_move, _truth, _with, json, tp)
+from join_order_helpers import (
+    _FOREIGN,
+    _saved,
+    _saved_figs,
+    _served,
+    _served_figs,
+    _served_module,
+    _served_move)
+from test_join_order import (
+    HoverTool,
+    _A,
+    _FOREIGN_BY_PRICE,
+    _FOREIGN_DATA,
+    _JOIN,
+    _joined,
+    _key_spec,
+    _move_spec,
+    _obs,
+    _orders_cases,
+    _record_case,
+    _truth,
+    _with,
+    json,
+    tp)
 
 pytestmark = pytest.mark.batch
 

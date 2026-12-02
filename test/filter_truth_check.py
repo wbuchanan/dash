@@ -27,8 +27,8 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
 from conftest import make_data_json  # noqa: E402
-from test_adversarial_matrix import _load_app  # noqa: E402
-from test_help_claims_3 import _card_value  # noqa: E402
+from adversarial_matrix_helpers import _load_app  # noqa: E402
+from help_claims_3_helpers import _card_value  # noqa: E402
 
 
 from conftest import render_models  # noqa: E402
@@ -180,7 +180,7 @@ def spec_of(graphs, filters, kpis=()):
 def _figure_rows(root):
     """Rows drawn by each visible glyph renderer, per figure in layout
     order, as ``test_mode_parity._layout_tree`` profiles count them."""
-    import test_mode_parity as tp
+    import mode_parity_helpers as tp
     figs = []
     tp._layout_tree(root, figs)
     return [[g["rows"] for g in f["glyphs"] if g["visible"]] for f in figs]

@@ -9,10 +9,25 @@ import pytest  # noqa: F401
 
 import test_option_validation as _src
 from split_helpers import helpers_of
-from test_option_validation import (  # noqa: F401
-    STYLE_CASES, _CLASS_NOTE, _DF, _MLS, _TW_COLOUR, _both, _case_id,
-    _class_count, _figures, _mls_center, _naming, _scheme_count,
-    _the_one, _the_one_reading, _write, dr, plot_for, re, tp, warnings)
+from option_validation_helpers import _DF, _class_count, _write
+from test_option_validation import (
+    STYLE_CASES,
+    _CLASS_NOTE,
+    _MLS,
+    _TW_COLOUR,
+    _both,
+    _case_id,
+    _figures,
+    _mls_center,
+    _naming,
+    _scheme_count,
+    _the_one,
+    _the_one_reading,
+    dr,
+    plot_for,
+    re,
+    tp,
+    warnings)
 
 
 @pytest.mark.parametrize("ptype,opts,option", STYLE_CASES,

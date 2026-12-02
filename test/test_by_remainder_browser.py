@@ -22,8 +22,9 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import responsive_probe as rp  # noqa: E402
-import test_by_axes_keys as bk  # noqa: E402
-import test_by_remainder as tr  # noqa: E402
+import dash_render as dr  # noqa: E402
+import by_axes_keys_helpers as bk_h  # noqa: E402
+import by_remainder_helpers as tr  # noqa: E402
 
 if rp.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME); "
@@ -122,23 +123,23 @@ def _run(js, html):
 
 def _page(mode, spec, data):
     if mode == "saved":
-        tag = next(bk._SEQ)
-        a = os.path.join(bk._TMP, "r_%d.json" % tag)
-        b = os.path.join(bk._TMP, "rd_%d.json" % tag)
+        tag = next(bk_h._SEQ)
+        a = os.path.join(bk_h._TMP, "r_%d.json" % tag)
+        b = os.path.join(bk_h._TMP, "rd_%d.json" % tag)
         with open(a, "w") as fh:
             json.dump(spec, fh)
         with open(b, "w") as fh:
             json.dump(data, fh)
-        return bk.dr.DashRenderer(a, b).render()
+        return dr.DashRenderer(a, b).render()
     from bokeh.embed import file_html
     from bokeh.resources import INLINE
-    _r, _n, owner = bk._build(mode, spec, data=data)
+    _r, _n, owner = bk_h._build(mode, spec, data=data)
     return file_html(owner, INLINE, "served")
 
 
 @pytest.mark.parametrize("mode", ("saved", "served"))
 def test_click_hides_every_panel(mode):
-    spec = bk._spec([bk._graph("lg", bk._TWO,
+    spec = bk_h._spec([bk_h._graph("lg", bk_h._TWO,
                                {"by": "rep78, legend(ring(0))"})],
                     scheme="s2color")
     got = _run(_CLICK_JS, _page(mode, spec, tr._data()))
@@ -149,7 +150,7 @@ def test_click_hides_every_panel(mode):
 
 
 def test_a_hidden_panel_keeps_its_cell_blank():
-    import test_mode_parity as tp
+    import mode_parity_helpers as tp
     from conftest import make_data_json
     spec = tp._spec(plots=[{"type": "scatter", "yvar": "mpg",
                             "xvar": "weight", "options": {}}],

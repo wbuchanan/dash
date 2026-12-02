@@ -42,8 +42,7 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.dirname(_HERE))
 
 import dash_render as dr  # noqa: E402
-from test_varlabel_options import (DF, MODES, T, VL, axis_titles,  # noqa: E402
-                                   figs)
+from varlabel_options_helpers import DF, MODES, T, VL, axis_titles, figs
 
 E = T["empty"]
 _Q = "__dashq1"

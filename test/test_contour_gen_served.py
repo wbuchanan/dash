@@ -9,8 +9,8 @@ import pytest  # noqa: F401
 
 import test_contour_gen as _src
 from split_helpers import helpers_of
-from test_contour_gen import (  # noqa: F401
-    _T, _crs, _grid_df, _items_per_band, _obj, _plot, dr, jo, tp)
+from contour_gen_helpers import _T, _crs, _grid_df, _obj, _plot
+from test_contour_gen import _items_per_band, dr, jo, tp
 
 
 class TestTheHandOver(helpers_of(_src.TestTheHandOver)):

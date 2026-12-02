@@ -30,8 +30,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr
-import test_by_axes_keys as tk
-import test_by_remainder as tr
+import by_axes_keys_helpers as tk
+import by_remainder_helpers as tr
 
 MODES = ("saved", "served")
 _UNIT = dr.OptionTranslator.PT_PER_RS * dr.OptionTranslator.PX_PER_PT

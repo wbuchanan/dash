@@ -9,9 +9,16 @@ import pytest  # noqa: F401
 
 import test_hover_export as _src
 from split_helpers import helpers_of
-from test_hover_export import (  # noqa: F401
-    _app_path, _figures_of, _missing_extra, _served_doc, _string_data,
-    drawn_rows, make_data_json, os, tp)
+from test_hover_export import (
+    _app_path,
+    _figures_of,
+    _missing_extra,
+    _served_doc,
+    _string_data,
+    drawn_rows,
+    make_data_json,
+    os)
+import mode_parity_helpers as tp  # noqa: E402
 
 
 class TestNoByteLimit(helpers_of(_src.TestNoByteLimit)):

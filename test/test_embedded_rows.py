@@ -48,11 +48,12 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_served_filter_move as sfm  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from help_claims_4_helpers import _encode  # noqa: E402
+import served_filter_move_helpers as sfm_h  # noqa: E402
 from conftest import make_data_json  # noqa: E402
-from test_adversarial_matrix import _load_app  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from adversarial_matrix_helpers import _load_app  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "embedded_rows_truth.json")
 _STAT_FIXTURE = os.path.join(_HERE, "fixtures", "qualified_stat_truth.json")
@@ -222,34 +223,9 @@ def _collect_json(obj, nums, strs):
         strs.append(obj)
 
 
-_JSON_SCRIPT = re.compile(
-    r'<script type="application/json"[^>]*>(.*?)</script>', re.S)
+from embedded_rows_helpers import (  # noqa: E402,F401
+    _DOCS_JSON, _JSON_SCRIPT, _page_docs)
 
-
-_DOCS_JSON = re.compile(r"const docs_json = '(.*?)';\n", re.S)
-
-
-def _page_docs(page):
-    """Every Bokeh document a saved page embeds: the application/json
-    scripts of ``file_html``, and the ``docs_json`` literal of the
-    layout(bs) page's ``components``."""
-    out = []
-    for body in _JSON_SCRIPT.findall(page):
-        try:
-            out.append(json.loads(body))
-        except ValueError:
-            continue
-    # Flipped (WP-30 P1.5): docs_json read as plain JSON was wrong once
-    # every numeric axis carries Stata's writer, because it is a JavaScript
-    # string literal and the writer's code holds escaped quotes; the
-    # literal is unescaped first.
-    for body in _DOCS_JSON.findall(page):
-        try:
-            out.append(json.loads(body.encode("latin-1", "backslashreplace")
-                                   .decode("unicode_escape")))
-        except ValueError:
-            continue
-    return out
 
 
 def _page_values(page):
@@ -790,7 +766,7 @@ class TestTheRowsAreTheUnionOfTheQualifiers:
 
     def test_the_page_rows_are_statas_union_on_auto(self, monkeypatch):
         truth = _truth()["p1"]
-        monkeypatch.setattr(tp, "_DF", sfm._auto())
+        monkeypatch.setattr(tp, "_DF", sfm_h._auto())
         spec = tp._spec([plot_for("scatter", if_expr="foreign == 1"),
                          plot_for("scatter", if_expr="price > 10000")])
         r, _ = tp._standalone(spec)
@@ -837,7 +813,7 @@ class TestTheFilterWidgetSpansItsReach:
 
     def test_dropdown_values_both_modes(self, monkeypatch):
         want = ["All"] + ["%g" % v for v in _truth()["p4"]["rep78_if_foreign"]]
-        auto = sfm._auto().rename(columns={"rep78": "rep"})
+        auto = sfm_h._auto().rename(columns={"rep78": "rep"})
         # Flipped (WP-31 H2f): the levels alone were right until a dropdown
         # over a variable with a missing value in its reach listed
         # "(missing)" last; one foreign car's rep78 is missing.
@@ -953,8 +929,8 @@ class TestCsvDoesNotMoveTheDashboard:
         lb = [rb._page_labels[int(i)]
               for i in rb.sources["g1"].data[dr._ROW_ID_COLUMN]]
         assert la == lb
-        _, ca, _ = sfm._saved_selection(a, 0, [0], [[]])
-        _, cb_, _ = sfm._saved_selection(b, 0, [0], [[]])
+        _, ca, _ = sfm_h._saved_selection(a, 0, [0], [[]])
+        _, cb_, _ = sfm_h._saved_selection(b, 0, [0], [[]])
         assert ca == cb_
         assert _snapshot_rows(ra)["snapshot"] == 7
         assert _snapshot_rows(rb)["snapshot"] == 10
@@ -1001,21 +977,21 @@ class TestABrushCountsTheRowsTheGraphShows:
     def test_a_layers_own_in_after_a_move_both_modes(self):
         want = _truth()["p5"]["mpg_foreign_in_3_8"]["text"]
         mv = ("Select", "Foreign")
-        _, std, _ = sfm._saved_selection(self._SC_IN, 0, [0, 1, 2], ["move"],
+        _, std, _ = sfm_h._saved_selection(self._SC_IN, 0, [0, 1, 2], ["move"],
                                          mv)
         _NODE_RUNS.append(1)
         assert std == {"k1": want}, std
 
     def test_a_layers_own_in_cleared_both_modes(self):
         want = _truth()["p5"]["mpg_in_3_8"]["text"]
-        _, std, _ = sfm._saved_selection(self._SC_IN, 0, [0, 1], [[]])
+        _, std, _ = sfm_h._saved_selection(self._SC_IN, 0, [0, 1], [[]])
         _NODE_RUNS.append(1)
         assert std == {"k1": want}, std
 
     def test_a_qualified_link_groups_cleared_brush_both_modes(self,
                                                               monkeypatch):
         want = _truth()["p4"]["mpg_union"]["text"]
-        monkeypatch.setattr(tp, "_DF", sfm._auto())
+        monkeypatch.setattr(tp, "_DF", sfm_h._auto())
         spec = tp._spec(None, {"link": "g1 g2"},
                         graphs=[("g1", [plot_for("scatter")], None,
                                  {"if_expr": "foreign == 1", "in_expr": ""}),
@@ -1023,7 +999,7 @@ class TestABrushCountsTheRowsTheGraphShows:
                                  {"if_expr": "price > 10000",
                                   "in_expr": ""})],
                         kpis=[tp._kpi(update="brush")])
-        _, std, _ = sfm._saved_selection(spec, 0, [0, 1], [[]])
+        _, std, _ = sfm_h._saved_selection(spec, 0, [0, 1], [[]])
         _NODE_RUNS.append(1)
         assert std == {"k1": want}, std
 
@@ -1034,7 +1010,7 @@ class TestABrushCountsTheRowsTheGraphShows:
         for fig, f in ((0, 0.0), (1, 1.0)):
             rows = df[(df["foreign"] == f) & (df["price"] > 4500)]
             want = float(rows["mpg"].mean())
-            _, std, _ = sfm._saved_selection(spec, fig, [0], [[]])
+            _, std, _ = sfm_h._saved_selection(spec, fig, [0], [[]])
             _NODE_RUNS.append(1)
             assert abs(float(std["k1"]) - want) < 1e-4, (fig, std, want)
 
@@ -1120,7 +1096,7 @@ class TestAfterAMoveBothModesDrawTheSameRows:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             tp._fire(sw, (self._LO, float(sw.end)))
-        served = _scatter_rows(sfm._figures(doc), "index", labels)
+        served = _scatter_rows(sfm_h._figures(doc), "index", labels)
         assert saved == oracle, (saved, oracle)
         assert served == saved, ("served:", served, saved)
 
@@ -1277,7 +1253,7 @@ class TestTheServedIndexIsARank:
         (g,) = [x for x in drawn_renderers(fig) if isinstance(x, GlyphRenderer)]
         pos = _drawn_positions(g)[:2]
         _NODE_RUNS.append(1)
-        std_b, _, _ = sfm._saved_selection(spec, 0, pos, [])
+        std_b, _, _ = sfm_h._saved_selection(spec, 0, pos, [])
         assert std_b == {"k1": "23.5"}, std_b
 
     def test_a_qualified_card_after_a_move_both_modes(self):
@@ -1295,7 +1271,7 @@ class TestTheServedIndexIsARank:
         sess.set(w, (lo, hi))
         sess.run(cb)
         _NODE_RUNS.append(1)
-        std = sfm._cards(d.text for d in r.kpi_divs.values())
+        std = sfm_h._cards(d.text for d in r.kpi_divs.values())
         assert abs(float(std["k1"].replace(",", "")) - want) < 1e-3, std
 
 
@@ -1319,13 +1295,13 @@ def _sel_saved(spec, indices):
     models = {}
     payload = {"models": models, "brush": {}, "indices": list(indices),
                "then": [], "filter": None}
-    payload["brushed"] = sfm._encode(src, models)["__ref__"]
+    payload["brushed"] = _encode(src, models)["__ref__"]
     for lst in (src.selected.js_property_callbacks or {}).values():
         for cb in (lst if isinstance(lst, list) else [lst]):
             payload["brush"].setdefault(payload["brushed"], []).append(
-                {"args": sfm._encode(dict(cb.args), models), "code": cb.code})
-    out = sfm._run_node(payload, sfm._SEL_RUNNER)
-    return sfm._cards(out["brushed"]), sfm._cards(out["after"]), None
+                {"args": _encode(dict(cb.args), models), "code": cb.code})
+    out = sfm_h._run_node(payload, sfm_h._SEL_RUNNER)
+    return sfm_h._cards(out["brushed"]), sfm_h._cards(out["after"]), None
 
 
 def _sel_served(spec, indices):
@@ -1335,7 +1311,7 @@ def _sel_served(spec, indices):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         shared.selected.indices = list(indices)
-    return sfm._served_cards(doc)
+    return sfm_h._served_cards(doc)
 
 
 # ===========================================================================
@@ -1400,7 +1376,7 @@ def _auto_spec(plots, **kw):
 class TestWholeDataRulesStillRead:
     def test_lowess_adjust_reads_every_row(self, monkeypatch):
         t = _truth()["p6"]
-        monkeypatch.setattr(tp, "_DF", sfm._auto())
+        monkeypatch.setattr(tp, "_DF", sfm_h._auto())
         spec = tp._spec([plot_for("lowess", options={"adjust": "1"})],
                         if_expr="foreign == 1")
         r, _ = tp._standalone(spec)
@@ -1413,7 +1389,7 @@ class TestWholeDataRulesStillRead:
     def test_lpoly_grid_follows_the_datasets_n(self, monkeypatch):
         with open(_STAT_FIXTURE, encoding="utf-8") as fh:
             est = json.load(fh)["layers"]["lpoly"]["foreign1"]["estimation"]
-        monkeypatch.setattr(tp, "_DF", sfm._auto())
+        monkeypatch.setattr(tp, "_DF", sfm_h._auto())
         spec = tp._spec([plot_for("lpoly")], if_expr="foreign == 1")
         r, _ = tp._standalone(spec)
         (fig,) = r.figures.values()
@@ -1424,7 +1400,7 @@ class TestWholeDataRulesStillRead:
 
     def test_by_panels_are_twoways(self, monkeypatch):
         t = _truth()["p3"]
-        monkeypatch.setattr(tp, "_DF", sfm._auto())
+        monkeypatch.setattr(tp, "_DF", sfm_h._auto())
         # dash.ado puts a lone layer's if on its graph (E-2 D1).
         one = tp._spec([plot_for("scatter")], None, {"by": "foreign"},
                        if_expr="foreign == 0")
@@ -1437,7 +1413,7 @@ class TestWholeDataRulesStillRead:
 
     def test_missing_values_stay_selected(self, monkeypatch):
         t = _truth()["p2"]
-        auto = sfm._auto().rename(columns={"rep78": "rep"})
+        auto = sfm_h._auto().rename(columns={"rep78": "rep"})
         monkeypatch.setattr(tp, "_DF", auto)
         spec = tp._spec([plot_for("scatter", yvar="rep")],
                         if_expr="foreign == 0")
@@ -1460,7 +1436,7 @@ class TestWholeDataRulesStillRead:
     def test_a_text_in_qualifier_is_counted_on_the_whole_data(self,
                                                               monkeypatch):
         t = _truth()["p4"]
-        monkeypatch.setattr(tp, "_DF", sfm._auto())
+        monkeypatch.setattr(tp, "_DF", sfm_h._auto())
         spec = tp._spec([plot_for("scatter", in_expr="40/60")],
                         if_expr="foreign == 1")
         r, _ = tp._standalone(spec)

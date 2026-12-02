@@ -24,8 +24,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_by_scales as tb  # noqa: E402
-import test_default_axes as tda  # noqa: E402
+import by_scales_helpers as tb  # noqa: E402
+import default_axes_helpers as tda  # noqa: E402
 
 _MODES = ("saved", "served")
 P = tb._plot
@@ -123,7 +123,7 @@ class TestAfterAMove:
 
 class TestTheHelp:
     def test_the_count_sentence(self):
-        import test_help_claims_1 as hc
+        import help_claims_1_helpers as hc
         text = hc._between(
             " ".join(hc._help().split()),
             "With no {cmd:xlabel()} or {cmd:ylabel()} rule", "A zoom or pan")

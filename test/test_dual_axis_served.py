@@ -9,8 +9,8 @@ import pytest  # noqa: F401
 
 import test_dual_axis as _src
 from split_helpers import helpers_of
-from test_dual_axis import (  # noqa: F401
-    _LONE, _LONE_MODES, _axes, _lone_figure)
+from dual_axis_helpers import _axes, _lone_figure
+from test_dual_axis import _LONE, _LONE_MODES
 
 
 class TestTheLoneAxisRewrite(helpers_of(_src.TestTheLoneAxisRewrite)):

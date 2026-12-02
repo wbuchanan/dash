@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(_HERE, "..")))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from test_statistical_helpers import _ILLCOND_Y  # noqa: E402
+from statistical_helpers_helpers import _ILLCOND_Y  # noqa: E402
 
 _FIT = [14.6034335722325, 15.157056096501, 15.7106859888736, 16.2643232493647,
         16.8179678779707, 17.3716198746806, 17.9252792395091, 18.4789459724416,

@@ -9,16 +9,54 @@ import pytest  # noqa: F401
 
 import test_embedded_rows as _src
 from split_helpers import helpers_of
-from test_embedded_rows import (  # noqa: F401
-    GlyphRenderer, Q1, Q3, Select, _CASES, _COLOR_CASES, _DROPDOWN,
-    _IDS, _NODE_RUNS, _NUMBERED, _RANGE, _case, _doc_values,
-    _drawn_positions, _excluded_hits, _factors, _in_ranks,
-    _index_values_doc, _index_values_page, _legend_labels, _mask, _p,
-    _page_values, _saved, _saved_ids, _saved_widgets, _scatter_pairs,
-    _sel_saved, _sel_served, _sentinel_frame, _served,
-    _served_after_move, _served_widgets, _snapshot_rows, _sources,
-    _sspec, _truth, _widget_state, dr, drawn_renderers, js_runner, pd,
-    plot_for, sfm, tp, warnings)
+from test_embedded_rows import (
+    GlyphRenderer,
+    Q1,
+    Q3,
+    Select,
+    _CASES,
+    _COLOR_CASES,
+    _DROPDOWN,
+    _IDS,
+    _NODE_RUNS,
+    _NUMBERED,
+    _RANGE,
+    _case,
+    _doc_values,
+    _drawn_positions,
+    _excluded_hits,
+    _factors,
+    _in_ranks,
+    _index_values_doc,
+    _index_values_page,
+    _legend_labels,
+    _mask,
+    _p,
+    _page_values,
+    _saved,
+    _saved_ids,
+    _saved_widgets,
+    _scatter_pairs,
+    _sel_saved,
+    _sel_served,
+    _sentinel_frame,
+    _served,
+    _served_after_move,
+    _served_widgets,
+    _snapshot_rows,
+    _sources,
+    _sspec,
+    _truth,
+    _widget_state,
+    dr,
+    drawn_renderers,
+    js_runner,
+    pd,
+    plot_for,
+    tp,
+    warnings)
+import served_filter_move_helpers as sfm  # noqa: E402
+import test_served_filter_move as sfm_t  # noqa: E402
 
 pytestmark = pytest.mark.batch
 
@@ -235,7 +273,7 @@ class TestABrushCountsTheRowsTheGraphShows(helpers_of(_src.TestABrushCountsTheRo
         _, std, _ = sfm._saved_selection(self._SC_IN, 0, [0, 1, 2], ["move"],
                                          mv)
         assert std == {"k1": want}, std
-        _, srv, _ = sfm._served_selection(self._SC_IN, 0, [0, 1, 2],
+        _, srv, _ = sfm_t._served_selection(self._SC_IN, 0, [0, 1, 2],
                                           ["move"], mv)
         assert srv == {"k1": want}, ("served:", srv)
 
@@ -243,7 +281,7 @@ class TestABrushCountsTheRowsTheGraphShows(helpers_of(_src.TestABrushCountsTheRo
         want = _truth()["p5"]["mpg_in_3_8"]["text"]
         _, std, _ = sfm._saved_selection(self._SC_IN, 0, [0, 1], [[]])
         assert std == {"k1": want}, std
-        _, srv, _ = sfm._served_selection(self._SC_IN, 0, [0, 1], [[]])
+        _, srv, _ = sfm_t._served_selection(self._SC_IN, 0, [0, 1], [[]])
         assert srv == {"k1": want}, ("served:", srv)
 
     def test_a_qualified_link_groups_cleared_brush_both_modes(self,
@@ -259,7 +297,7 @@ class TestABrushCountsTheRowsTheGraphShows(helpers_of(_src.TestABrushCountsTheRo
                         kpis=[tp._kpi(update="brush")])
         _, std, _ = sfm._saved_selection(spec, 0, [0, 1], [[]])
         assert std == {"k1": want}, std
-        _, srv, _ = sfm._served_selection(spec, 0, [0, 1], [[]])
+        _, srv, _ = sfm_t._served_selection(spec, 0, [0, 1], [[]])
         assert srv == {"k1": want}, ("served:", srv)
 
     def test_a_by_panel_with_a_layer_qualifier_both_modes(self):
@@ -271,7 +309,7 @@ class TestABrushCountsTheRowsTheGraphShows(helpers_of(_src.TestABrushCountsTheRo
             want = float(rows["mpg"].mean())
             _, std, _ = sfm._saved_selection(spec, fig, [0], [[]])
             assert abs(float(std["k1"]) - want) < 1e-4, (fig, std, want)
-            _, srv, _ = sfm._served_selection(spec, fig, [0], [[]])
+            _, srv, _ = sfm_t._served_selection(spec, fig, [0], [[]])
             assert srv == std, ("served:", fig, srv, std)
 
 
@@ -409,7 +447,7 @@ class TestTheServedIndexIsARank(helpers_of(_src.TestTheServedIndexIsARank)):
         (sfig,) = sfm._figures(doc)
         (sg,) = [x for x in drawn_renderers(sfig) if isinstance(x, GlyphRenderer)]
         spos = _drawn_positions(sg)[:2]
-        srv, _, _ = sfm._served_selection(spec, 0, spos, [])
+        srv, _, _ = sfm_t._served_selection(spec, 0, spos, [])
         std_b, _, _ = sfm._saved_selection(spec, 0, pos, [])
         assert std_b == {"k1": "23.5"}, std_b
         assert srv == {"k1": "23.5"}, ("served:", srv)
@@ -440,7 +478,7 @@ class TestTheServedIndexIsARank(helpers_of(_src.TestTheServedIndexIsARank)):
         assert srv == std, ("served:", srv, std)
 
     def test_csv_makes_the_relabel_the_identity(self, tmp_path):
-        import test_export as te
+        import export_helpers as te
         spec = te._export_spec()
         spec["graphs"][0]["plots"][0]["in_expr"] = "2/3"
         r = te._saved(tmp_path, spec)

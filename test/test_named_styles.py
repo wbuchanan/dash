@@ -32,9 +32,9 @@ sys.path.insert(0, os.path.dirname(_HERE))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-import test_scheme_resolution as tsr  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+import scheme_resolution_helpers as tsr  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 MODES = tsr.MODES
 T = dr.OptionTranslator
@@ -367,8 +367,8 @@ class TestLegendAndStale:
     def test_a_computed_layer_keeps_its_style_on_the_stale_cue(self,
                                                                tmp_path):
         """Saved only: the stale cue is the saved page's (WP-29 P0.17)."""
-        import test_served_linked_views as lv
-        from test_adversarial_matrix import _write_inputs
+        import served_linked_views_helpers as lv
+        from adversarial_matrix_helpers import _write_inputs
         spec = lv._spec([lv._graph("g1", plots=[
             plot_for("lfit", {"lstyle": "p3"})], scheme="stcolor")],
             [lv._filter("range")], link="")
@@ -813,7 +813,7 @@ class TestTheEmptyPlanIsInert:
                    for p in g.get("plots", [])
                    if keys & set(p.get("options", {}))}
         assert holders <= own
-        from test_varlist_expansion import normalise_bokeh_html
+        from varlist_expansion_helpers import normalise_bokeh_html
 
         def both(spec):
             with warnings.catch_warnings():

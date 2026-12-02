@@ -41,6 +41,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
+# The helper modules (test/<x>_helpers.py) hold assertions that test files
+# held before ARCH-6: pytest rewrites theirs as it rewrites a test file's,
+# so a failure there still shows the values compared.
+pytest.register_assert_rewrite(*sorted(
+    _fn[:-3] for _fn in os.listdir(os.path.dirname(os.path.abspath(__file__)))
+    if _fn.endswith("_helpers.py") and not _fn.startswith("test_")))
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 # memory_guard and the other helpers beside this file.
 if os.path.dirname(os.path.abspath(__file__)) not in sys.path:

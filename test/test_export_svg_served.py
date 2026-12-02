@@ -9,8 +9,8 @@ import pytest  # noqa: F401
 
 import test_export_svg as _src
 from split_helpers import helpers_of
-from test_export_svg import (  # noqa: F401
-    Select, _cb, _export, _marked_spec, _marks, _write, dr, tt)
+from export_svg_helpers import _write
+from test_export_svg import Select, _cb, _export, _marked_spec, _marks, dr, tt
 
 
 class TestTheServedCopy:
@@ -25,7 +25,7 @@ class TestInChrome(helpers_of(_src.TestInChrome)):
     def test_served_doc_before_and_after_a_move(self, tmp_path):
         from bokeh.embed import file_html
         from bokeh.resources import INLINE
-        import test_mode_parity as mp
+        import mode_parity_helpers as mp
         cb = _cb()
         spec = _marked_spec(cb)
         src = tt._app_source(tmp_path, spec, cb._frame(20))

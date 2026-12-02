@@ -163,7 +163,7 @@ class TestTheWindowIsDeclaredOnce:
                 and "--require-hashes -r" not in l]
         assert len(pips) == 3 and all('"%s"' % SPEC in l for l in pips), pips
         assert '"%s"' % SPEC in _read("scripts/floor_matrix.sh")
-        import test_label_sinks
+        import label_sinks_helpers as test_label_sinks
         verified = {"%d.%d" % p for p in dr._DASH_BOKEH_VERIFIED}
         assert test_label_sinks.VERIFIED_BOKEH == verified
         assert all(b["bokeh"] in verified for b in _BASELINES.values())

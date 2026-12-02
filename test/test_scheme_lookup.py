@@ -41,9 +41,9 @@ sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_scheme_resolution import _served as _served_mod  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from scheme_resolution_helpers import _served as _served_mod  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 MODES = ("standalone", "served")
 R = "#include s2color\ncolor background red\ncolor p1 green\n"

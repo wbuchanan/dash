@@ -37,8 +37,7 @@ import warnings
 import pandas as pd
 import pytest
 from bokeh.document import Document
-from bokeh.models import (ColumnDataSource, HoverTool, LabelSet, Legend,
-                          Select)
+from bokeh.models import HoverTool, LabelSet, Legend, Select
 
 # WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
 pytestmark = pytest.mark.batch
@@ -50,8 +49,8 @@ sys.path.insert(0, _HERE)
 import dash_render as dr
 from conftest import make_data_json, load_app, memo_build
 from by_panel_probe import by_grid, chrome_texts, panel_label
-from test_server_layer_defects import ALL_TYPES, plot_for, make_spec, _walk
-from test_server_layer_defects import _once_dir
+from server_layer_defects_helpers import ALL_TYPES, plot_for, make_spec, _walk
+from server_layer_defects_helpers import _once_dir
 
 _SEQ = itertools.count()
 
@@ -77,21 +76,17 @@ from conftest import drawn_renderers  # noqa: E402
 # LabelSets they were reads them as conftest.MarkerLabels, beside any
 # other LabelSet.
 from bokeh.models import LabelSet  # noqa: E402
-from conftest import MarkerLabels, mlabel_sets  # noqa: E402
+from conftest import MarkerLabels  # noqa: E402
 _MLS = (LabelSet, MarkerLabels)
 
 
-def _mls_center(fig):
-    return list(fig.center) + mlabel_sets(fig)
+from common_helpers import _mls_center  # noqa: E402,F401
 
 
-def _mls_select(doc):
-    return list(doc.select({"type": LabelSet})) + mlabel_sets(doc)
+from common_helpers import _mls_select  # noqa: E402,F401
 
 
-def _mls_all(objs):
-    objs = list(objs)
-    return objs + mlabel_sets(objs)
+from common_helpers import _mls_all  # noqa: E402,F401
 
 
 def _write(tmp_path, spec, df=_DF):

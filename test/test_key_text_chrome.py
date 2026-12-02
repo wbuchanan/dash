@@ -23,8 +23,8 @@ sys.path.insert(0, _HERE)
 import range_probe  # noqa: E402
 import responsive_probe  # noqa: E402
 import dash_render as dr  # noqa: E402
-import test_date_axis_residuals as tdr  # noqa: E402
-from test_date_range import _spec, _write  # noqa: E402
+import date_axis_residuals_helpers as tdr  # noqa: E402
+from date_range_helpers import _spec, _write  # noqa: E402
 
 if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME); "

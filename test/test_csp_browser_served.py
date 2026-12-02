@@ -9,13 +9,33 @@ import pytest  # noqa: F401
 
 import test_csp_browser as _src
 from split_helpers import helpers_of
-from test_csp_browser import (  # noqa: F401
-    _CspProbe, _INJECTED, _LENGTHS_JS, _Launched, _MOVE_CLOSE_JS,
-    _MOVE_SELECT_JS, _READY_JS, _S05_JS, _TICKS_JS, _WORK, _X_RANGE_JS,
-    _check_labels_follow_the_frame, _check_labels_run_past_the_frame,
-    _check_markers_paint, _check_mixed, _check_off_date, _check_s05,
-    _check_zero_weights_paint, _date_app, _saved_page, _served_url,
-    _url, dr, json, os, servers, tempfile, time)
+from csp_browser_helpers import _CspProbe, _READY_JS, _url
+from test_csp_browser import (
+    _INJECTED,
+    _LENGTHS_JS,
+    _Launched,
+    _MOVE_CLOSE_JS,
+    _MOVE_SELECT_JS,
+    _S05_JS,
+    _TICKS_JS,
+    _WORK,
+    _X_RANGE_JS,
+    _check_labels_follow_the_frame,
+    _check_labels_run_past_the_frame,
+    _check_markers_paint,
+    _check_mixed,
+    _check_off_date,
+    _check_s05,
+    _check_zero_weights_paint,
+    _date_app,
+    _saved_page,
+    _served_url,
+    dr,
+    json,
+    os,
+    servers,
+    tempfile,
+    time)
 
 pytestmark = pytest.mark.release
 

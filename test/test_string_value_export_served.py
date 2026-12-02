@@ -7,9 +7,8 @@ kinds share, are in test_string_value_export.py.
 """
 import pytest  # noqa: F401
 
-from test_string_value_export import (  # noqa: F401
-    ADVERSARIAL, _fake_auto, _served_frame, _spec_file, _write, dr,
-    warnings)
+from string_value_export_helpers import ADVERSARIAL, _fake_auto, _write
+from test_string_value_export import _served_frame, _spec_file, dr, warnings
 
 
 @pytest.mark.parametrize("strl", [False, True], ids=["str", "strL"])

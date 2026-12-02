@@ -34,10 +34,7 @@ def _flat(text):
     return re.sub(r"\s+", " ", text)
 
 
-def _between(text, start, end):
-    i = text.index(start)
-    j = text.index(end, i + len(start))
-    return text[i:j]
+from common_helpers import _between  # noqa: E402,F401
 
 
 class TestSetupHelp:

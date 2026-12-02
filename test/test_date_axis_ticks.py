@@ -29,10 +29,11 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
-import test_default_axes as tda  # noqa: E402
-from test_by_scales import _major_ticks  # noqa: E402
-from test_date_range import _filter, _saved, _served, _spec  # noqa: E402
-from test_date_axis_residuals import _L  # noqa: E402
+import by_scales_helpers as tb  # noqa: E402
+import default_axes_helpers as tda_h  # noqa: E402
+from by_scales_helpers import _major_ticks  # noqa: E402
+from date_range_helpers import _filter, _saved, _served, _spec  # noqa: E402
+from date_axis_residuals_helpers import _L  # noqa: E402
 
 MODES = ("saved", "served")
 with open(os.path.join(_HERE, "fixtures", "date_axes_truth.json"),
@@ -127,7 +128,7 @@ def _build(tmp_path, mode, plots, go, filt=None):
         r, _w = _saved(tmp_path, spec, _DF)
         return r, list(r.figures.values())
     doc, _w = _served(tmp_path, spec, _DF)
-    return doc, tda.tb._panels(tda.tb._figs_of(doc.roots))
+    return doc, tb._panels(tb._figs_of(doc.roots))
 
 
 def _panels(figs):
@@ -244,8 +245,8 @@ _MOVES = (("IF1", "v", (_P["IF1"]["data_lo"], _P["IF1"]["data_hi"])),
 
 def _move(mode, obj, value):
     if mode == "saved":
-        return tda._move_saved(obj, "RangeSlider", value)
-    return tda._move_served(obj, "RangeSlider", value)
+        return tda_h._move_saved(obj, "RangeSlider", value)
+    return tda_h._move_served(obj, "RangeSlider", value)
 
 
 class TestAfterAFilterMove:
@@ -290,7 +291,7 @@ class TestZoom:
                          {})
         fig = figs[0]
         rng = fig.x_range
-        cb = tda._zoom_cb(rng)
+        cb = tda_h._zoom_cb(rng)
         lo, hi = float(rng.start), float(rng.end)
         mid = (lo + hi) / 2.0
         home = _major_ticks(_axis(fig, "x"))

@@ -16,7 +16,6 @@ over a table of rows (section 51-08 D-51-08.c).
 import os
 import re
 import sys
-import types
 
 import pytest
 
@@ -51,10 +50,7 @@ def _setup_help():
     return _read("dash_setup.sthlp")
 
 
-def _between(text, start, end):
-    i = text.index(start)
-    j = text.index(end, i + len(start))
-    return text[i:j]
+from common_helpers import _between  # noqa: E402,F401
 
 
 def _text(smcl):

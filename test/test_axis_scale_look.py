@@ -33,8 +33,8 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
-import test_axis_look_options as tal  # noqa: E402
-import test_default_axes as tda  # noqa: E402
+import axis_look_options_helpers as tal  # noqa: E402
+import default_axes_helpers as tda  # noqa: E402
 
 _MODES = ("saved", "served")
 _T = tal._T

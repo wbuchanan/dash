@@ -9,8 +9,8 @@ import pytest  # noqa: F401
 
 import test_scheme_chrome as _src
 from split_helpers import helpers_of
-from test_scheme_chrome import (  # noqa: F401
-    _FULL, _chrome_summary, _spec, tp)
+from test_scheme_chrome import _FULL, _chrome_summary, _spec
+import mode_parity_helpers as tp  # noqa: E402
 
 pytestmark = pytest.mark.release
 

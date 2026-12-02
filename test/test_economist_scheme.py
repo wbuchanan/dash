@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 
 MODES = ("saved", "served")
 
@@ -59,10 +59,7 @@ def _note(fig):
     return out
 
 
-def _between(text, start, end):
-    i = text.index(start)
-    j = text.index(end, i + len(start))
-    return text[i:j]
+from common_helpers import _between  # noqa: E402,F401
 
 
 class TestTheNoteIsMeasured:
@@ -1241,9 +1238,9 @@ def _tw_parts(scheme, ptype):
 def _dash_parts(fig):
     """(shaft, heads, markers): sets of dash's drawn widths in relative
     units (px / 3.84) of the layer's glyphs."""
-    import test_scheme_linewidth as tsl
+    from conftest import drawn_renderers  # noqa: E402
     shaft, heads, marks = set(), set(), set()
-    for r in tsl.drawn_renderers(fig):
+    for r in drawn_renderers(fig):
         g = getattr(r, "glyph", None)
         w = getattr(g, "line_width", None)
         if isinstance(w, bool) or not isinstance(w, (int, float)):
@@ -1259,7 +1256,7 @@ def _dash_parts(fig):
 
 
 def _one_layer(ptype):
-    import test_scheme_linewidth as tsl
+    import scheme_linewidth_helpers as tsl
     return tsl._layers(ptype)[:1]
 
 
@@ -1290,7 +1287,7 @@ class TestEconomistWidths:
     def test_type(self, wd, mode, ptype, scheme):
         """dash's shaft (rarea's bound lines) at twoway's drawn width,
         within 0.05 relative units, saved and served."""
-        import test_scheme_linewidth as tsl
+        import scheme_linewidth_helpers as tsl
         fig = tsl._figure(mode, wd, _one_layer(ptype), scheme)
         [want] = _tw_parts(scheme, ptype)[0]
         got = _dash_parts(fig)[0]
@@ -1302,7 +1299,7 @@ class TestEconomistWidths:
     def test_heads_and_markers(self, wd, mode, ptype):
         """The heads and marker outlines keep p# (1.2 under economist),
         as twoway draws them."""
-        import test_scheme_linewidth as tsl
+        import scheme_linewidth_helpers as tsl
         fig = tsl._figure(mode, wd, _one_layer(ptype), "economist")
         _s, heads, marks = _dash_parts(fig)
         _t, tw_heads, tw_marks = _tw_parts("economist", ptype)

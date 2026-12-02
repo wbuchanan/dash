@@ -44,9 +44,10 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
 from conftest import make_data_json  # noqa: E402
-from test_server_layer_defects import _figures_of, drawn_rows  # noqa: E402
+from server_layer_defects_helpers import _figures_of, drawn_rows  # noqa: E402
 
 _ROOT = os.path.join(_HERE, "..")
 _SEQ = itertools.count()
@@ -216,8 +217,8 @@ class TestBothRoutesExportHover:
 
 
 def _string_data():
-    df = tp._DF.assign(make=[("car %02d " % i).ljust(30, "x")
-                             for i in range(len(tp._DF))])
+    df = tp_h._DF.assign(make=[("car %02d " % i).ljust(30, "x")
+                             for i in range(len(tp_h._DF))])
     data = make_data_json(df)
     data["StataJSON"]["variableIsString"]["make"] = True
     data["StataJSON"]["variableTypeIsString"]["make"] = True
@@ -236,14 +237,14 @@ class TestNoByteLimit:
     def test_a_string_hover_variable_a_layer_shows_counts_saved(self):
         # Flipped: the refusal was wrong because the maintainer removed the
         # size caps (P4-3).
-        spec = tp._spec([tp.plot_for("scatter")], self._BO,
+        spec = tp_h._spec([plot_for("scatter")], self._BO,
                         {"hover": "make"})
         r = _saved(spec, _string_data())
         assert "g1" in r.figures
 
     def test_a_string_hover_variable_no_layer_shows_does_not_count_saved(
             self):
-        spec = tp._spec([tp.plot_for("histogram", var="mpg")], self._BO,
+        spec = tp_h._spec([plot_for("histogram", var="mpg")], self._BO,
                         {"hover": "make"})
         r = _saved(spec, _string_data())
         assert "g1" in r.figures
@@ -252,7 +253,7 @@ class TestNoByteLimit:
 def _missing_extra():
     df = pd.DataFrame({"y": [1.0, 2.0, 3.0], "x": [1.0, 2.0, 3.0],
                        "extra": [1.0, float("nan"), 3.0]})
-    spec = tp._spec([{"type": "scatter", "yvar": "y", "xvar": "x",
+    spec = tp_h._spec([{"type": "scatter", "yvar": "y", "xvar": "x",
                       "options": {}}], None, {"hover": "extra"})
     return spec, make_data_json(df)
 
@@ -281,9 +282,9 @@ class TestAnUnlabelledHoverOnlyVariable:
 
     @pytest.mark.parametrize("mode", ("saved", "served"))
     def test_its_row_label_follows_p0_3(self, mode):
-        data = make_data_json(tp._DF)
+        data = make_data_json(tp_h._DF)
         data["StataJSON"]["variableLabels"]["rep"] = ""
-        spec = tp._spec([tp.plot_for("scatter")], None, {"hover": "rep"})
+        spec = tp_h._spec([plot_for("scatter")], None, {"hover": "rep"})
         if mode == "saved":
             figs = list(_saved(spec, data).figures.values())
         else:

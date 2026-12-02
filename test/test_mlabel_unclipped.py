@@ -30,8 +30,8 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
-from test_marker_label_parity import _both  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from marker_label_parity_helpers import _both  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "mlabel_clip_truth.json")
 #: The levels BokehJS clips to the frame whatever the renderer.

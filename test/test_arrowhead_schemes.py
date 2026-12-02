@@ -389,7 +389,7 @@ def cert_head(specpath, datapath):
 def _page_heads(mode, scheme, opts):
     """(head px, barb px, head glyph type) of a pcarrow layer drawn in
     *mode* under *scheme*."""
-    import test_bar_range_geometry as bg
+    import bar_range_geometry_helpers as bg
     from conftest import drawn_renderers
     df = pd.DataFrame(ROWS, columns=["y1", "x1", "y2", "x2"])
     plot = {"type": "pcarrow", "y1var": "y1", "x1var": "x1",
@@ -716,7 +716,7 @@ def _filled_page(mode, tmp):
     filled magenta and outlined cyan (opt-p1-msize_x2|economist: a cyan
     band round a magenta inside), as the saved page or the served app's
     document written by file_html."""
-    import test_bar_range_geometry as bg
+    import bar_range_geometry_helpers as bg
     from conftest import load_app
     df = pd.DataFrame({"y1": [1.0], "x1": [1.0], "y2": [3.0], "x2": [2.0],
                        "ya": [3.0], "xa": [3.0], "yb": [1.0], "xb": [2.5]})

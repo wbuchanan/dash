@@ -17,7 +17,7 @@ pytestmark = pytest.mark.batch
 
 class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
     def test_the_served_app_redraws_the_same_colours(self, tmp_path):
-        import test_served_linked_views as lv
+        import served_linked_views_helpers as lv
         graphs = [
             lv._graph("g1", [plot_for("scatter")]),
             lv._graph("g2", [{"type": "bar", "yvar": "mpg",
@@ -52,7 +52,7 @@ class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
 
 class TestBothModesShareTheCode(helpers_of(_src.TestBothModesShareTheCode)):
     def test_the_served_mapper_has_the_reader(self):
-        from test_scheme_resolution import _served
+        from scheme_resolution_helpers import _served
         _, mod, _ = _served(tp._spec([plot_for("bar")], {}, {}))
         assert "inten200" in mod.SchemeParser._INTENSITY
         assert "max" in mod.SchemeParser._INTENSITY

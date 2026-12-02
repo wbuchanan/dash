@@ -459,7 +459,7 @@ class TestMain:
 
 def _page(tmp_path, spec, name="page.html"):
     import dash_render as dr
-    import test_default_axes as tda
+    import default_axes_helpers as tda
     _tag, sp, dp = tda._write(spec)
     out = str(tmp_path / name)
     with warnings.catch_warnings():
@@ -471,7 +471,7 @@ def _page(tmp_path, spec, name="page.html"):
 
 
 def _two_scatters():
-    import test_default_axes as tda
+    import default_axes_helpers as tda
     return tda._spec([tda.P("scatter", "mpg", "weight"), tda.P("scatter", "turn", "weight")])
 
 
@@ -566,7 +566,7 @@ class TestInChrome:
         draws its figure where and as large as the page does (the figure
         inside its graph margin, stcolor's 2.08% of the width a side), the
         dump naming the page's size and the figure's place on it."""
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         page = _page(tmp_path, tda._spec([tda.P("scatter", "mpg", "weight"),
                                           tda.P("scatter", "turn", "weight")], go,
                                          scheme="stcolor"))
@@ -595,7 +595,7 @@ class TestInChrome:
         """WP-42 CV-3: scatter mpg weight, colorvar(price) exported at 720
         x 432 is one SVG of that size, the key's tick labels among its
         texts."""
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         page = _page(tmp_path, tda._spec([tda.P("scatter", "mpg", "weight",
                                                 colorvar="price")]))
         with dash_run.CorpusProbe(page, timeout=120) as p:
@@ -615,7 +615,7 @@ class TestInChrome:
     def test_a_scatter_counts_the_points_it_draws(self, tmp_path):
         # D56: rep78 is missing for five cars; the source holds 74 rows, the
         # scatter draws 69 markers.
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         page = _page(tmp_path, tda._spec([tda.P("scatter", "rep78", "weight")]))
         with dash_run.CorpusProbe(page, timeout=120) as p:
             got = dash_run.export_page(p, page, 720, 432)
@@ -625,7 +625,7 @@ class TestInChrome:
 
     def test_each_axis_has_its_scale_and_tick_pixels(self, tmp_path):
         # D46: the dump names each axis's scale and where its ticks are drawn.
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         page = _page(tmp_path, tda._spec([tda.P("scatter", "price", "weight")],
                                          {"yscale": "log"}))
         with dash_run.CorpusProbe(page, timeout=120) as p:
@@ -641,7 +641,7 @@ class TestInChrome:
         assert all(frame[1] - 1 <= y <= frame[1] + frame[3] + 1 for y in axes[1]["tick_px"])
 
     def test_a_by_grid_is_letterboxed(self, tmp_path):
-        import test_default_axes as tda
+        import default_axes_helpers as tda
         page = _page(tmp_path, tda._spec([tda.P("scatter", "mpg", "weight")],
                                          {"by": "foreign"}))
         with dash_run.CorpusProbe(page, timeout=120) as p:

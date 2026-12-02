@@ -48,7 +48,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 from serve_token_probe import FakeStdin  # noqa: E402  (WP-29 P0.12a)
 from conftest import exec_app, make_data_json  # noqa: E402
-from test_serve_launcher import _DF, _SPEC, _free_port  # noqa: E402
+from serve_launcher_helpers import _DF, _SPEC, _free_port  # noqa: E402
 
 _RENDER = os.path.join(_ROOT, "dash_render.py")
 
@@ -126,19 +126,8 @@ def _wait_gone(port, seconds):
     return False
 
 
-def _kill_listeners(port):
-    """Kill whatever listens on *port*; quiet when lsof is absent."""
-    try:
-        out = subprocess.run(
-            ["lsof", "-t", "-iTCP:%d" % port, "-sTCP:LISTEN"],
-            capture_output=True, text=True, timeout=10).stdout
-    except (OSError, subprocess.SubprocessError):
-        return
-    for tok in out.split():
-        try:
-            os.kill(int(tok), signal.SIGKILL)
-        except (ValueError, OSError):
-            pass
+from serve_lifecycle_helpers import (  # noqa: E402,F401
+    _built_app, _kill_listeners)
 
 
 def _run_inputs(tmp_path):
@@ -151,17 +140,6 @@ def _run_inputs(tmp_path):
         json.dump(make_data_json(_DF), fh)
     return run
 
-
-def _built_app(tmp_path, name="app.py"):
-    sp = tmp_path / "spec_in.json"
-    dp = tmp_path / "data_in.json"
-    sp.write_text(json.dumps(_SPEC))
-    dp.write_text(json.dumps(make_data_json(_DF)))
-    out = str(tmp_path / name)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        dr.ServerAppBuilder(str(sp), str(dp)).build(out)
-    return out
 
 
 def _launcher(run, port, timeout_min=1):

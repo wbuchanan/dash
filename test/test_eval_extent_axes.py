@@ -31,9 +31,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import dash_render as dr  # noqa: E402
 import js_runner  # noqa: E402
-import test_by_scales as tb  # noqa: E402
-import test_mode_parity as tm  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import by_scales_helpers as tb  # noqa: E402
+import mode_parity_helpers as tm  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _MODES = ("saved", "served")
 _K25 = [2000.0, 2500.0, 3000.0, 3500.0, 4000.0]

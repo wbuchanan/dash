@@ -33,12 +33,19 @@ sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from bokeh.models import Arrow, Plot, Range1d, Span  # noqa: E402
+from bokeh.models import Arrow, Plot, Span  # noqa: E402
 from bokeh.plotting import figure as bokeh_figure  # noqa: E402
 from js_runner import run_js  # noqa: E402
-from test_mode_parity import (_P123A_W, _fire, _sc, _served,  # noqa: E402
-                              _spec, _standalone, _widgets_of, plot_for)
-from test_saved_filter_layers import _move, _render  # noqa: E402
+from mode_parity_helpers import (
+    _P123A_W,
+    _fire,
+    _sc,
+    _served,
+    _spec,
+    _standalone,
+    _widgets_of)
+from server_layer_defects_helpers import plot_for
+from saved_filter_layers_helpers import _move, _render  # noqa: E402
 
 _FIX = json.load(open(os.path.join(_ROOT, "test", "fixtures",
                                    "refline_extent_truth.json"),

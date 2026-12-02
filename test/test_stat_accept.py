@@ -21,7 +21,7 @@ import ado_reads
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
-from test_abbreviations import _program_body  # noqa: E402
+from abbreviations_helpers import _program_body  # noqa: E402
 
 _ROOT = os.path.join(_HERE, "..")
 _ADO = os.path.join(_ROOT, "dash.ado")
@@ -29,9 +29,7 @@ _MATA = os.path.join(_ROOT, "dash_parse.mata")
 _FIX = os.path.join(_HERE, "fixtures", "stat_accept_truth.json")
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _truth():
@@ -138,8 +136,8 @@ class TestTheEmptyFit:
     @pytest.mark.parametrize("mode", ["saved", "served"])
     @pytest.mark.parametrize("t", ["lfit", "qfit", "lfitci", "qfitci"])
     def test_no_note_for_n_minus_one(self, mode, t):
-        from test_fit_options import _layer
-        from test_server_layer_defects import plot_for
+        from fit_options_helpers import _layer
+        from server_layer_defects_helpers import plot_for
         d = _truth()
         assert d["n.%s.-1" % t]["rc"] == 0 and d["n.%s.-1" % t]["notes"] == []
         pts = _EMPTY_CI if t.endswith("ci") else _EMPTY

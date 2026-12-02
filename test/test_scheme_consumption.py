@@ -45,7 +45,7 @@ import dash_render
 from dash_render import DashRenderer, SchemeParser
 
 from conftest import make_spec, make_data_json, exec_app
-from test_scheme_resolution import each  # noqa: E402
+from scheme_resolution_helpers import each  # noqa: E402
 
 
 from conftest import render_models  # noqa: E402

@@ -28,8 +28,8 @@ if responsive_probe.find_chrome() is None:
 pytestmark = pytest.mark.release
 
 from scripts.corpus import gallery  # noqa: E402
-from test_corpus_gallery import _panel_rows, gallery_page_html  # noqa: E402
-from test_csp_browser import _CspProbe, _url  # noqa: E402
+from corpus_gallery_helpers import _panel_rows, gallery_page_html  # noqa: E402
+from csp_browser_helpers import _CspProbe, _url  # noqa: E402
 
 _PANELS_JS = r"""
 JSON.stringify((() => {
@@ -76,7 +76,7 @@ class TestInChrome:
     def test_frames_of_a_row_are_one_height_when_commands_wrap_apart(self):
         """A command that wraps to more lines than its neighbour's made its
         frame taller (19 px a line on the gallery's function page)."""
-        from test_corpus_gallery import _row
+        from corpus_gallery_helpers import _row
         r = _row("a-1")
         r["example"]["dash_cmd"] = "dash scatter mpg weight, " + " ".join(
             'note("line %d of a long command")' % k for k in range(12))

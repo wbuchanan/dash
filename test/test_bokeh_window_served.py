@@ -34,7 +34,8 @@ class TestTheServedAppChecksAtStart:
 
     @pytest.mark.serve
     def test_python_app_py_below_the_floor_stops(self, app, tmp_path):
-        from test_server_serves import TEST_TOKEN, _free_port
+        from server_serves_helpers import _free_port
+        from serve_token_probe import TEST_TOKEN
         p = subprocess.Popen(
             [sys.executable, _boot(tmp_path, app, "3.7.3"), "--port",
              str(_free_port())], stdout=subprocess.PIPE,
@@ -52,7 +53,7 @@ class TestTheServedAppChecksAtStart:
     @pytest.mark.serve
     def test_python_app_py_above_the_window_notes_once_and_serves(
             self, app, tmp_path):
-        from test_server_serves import _Launched
+        from server_serves_helpers import _Launched
         srv = _Launched(_boot(tmp_path, app, "3.10.0"))
         with srv:
             assert srv.get("/health")[0] == 200

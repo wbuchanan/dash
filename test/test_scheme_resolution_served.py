@@ -9,9 +9,15 @@ import pytest  # noqa: F401
 
 import test_scheme_resolution as _src
 from split_helpers import helpers_of
-from test_scheme_resolution import (  # noqa: F401
-    ALPHA_LISTS, STTRANS_ALPHA, _alphas_by_glyph, _draw, _served, _spec,
-    custom_cwd, plot_for, tp)
+from scheme_resolution_helpers import _draw, _served
+from test_scheme_resolution import (
+    ALPHA_LISTS,
+    STTRANS_ALPHA,
+    _alphas_by_glyph,
+    _spec,
+    custom_cwd,
+    plot_for,
+    tp)
 
 pytestmark = pytest.mark.batch
 

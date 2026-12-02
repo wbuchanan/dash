@@ -39,8 +39,8 @@ pytestmark = pytest.mark.release
 from bokeh.io import curdoc  # noqa: E402
 
 import dash_render as dr  # noqa: E402
-import test_csp_browser  # noqa: E402
-from test_webgl_backend import _data, _graph, _plot, _spec  # noqa: E402
+import csp_browser_helpers as test_csp_browser  # noqa: E402
+from webgl_backend_helpers import _data, _graph, _plot, _spec  # noqa: E402
 
 
 class _GlProbe(test_csp_browser._CspProbe):

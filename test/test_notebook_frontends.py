@@ -47,10 +47,16 @@ sys.path.insert(0, _HERE)
 
 import notebook_kernel as NK  # noqa: E402
 import responsive_probe  # noqa: E402
-from test_notebook_browser import _NotebookProbe  # noqa: E402
-from test_notebook_e2e import (_FIXTURES, _FRAME_TITLES,  # noqa: E402
-                               _INNER_DO, _SAVED_FRAMES, _covered,
-                               _substitute, _titles, executed_runs)
+from notebook_browser_helpers import _NotebookProbe  # noqa: E402
+from notebook_e2e_helpers import (
+    _FIXTURES,
+    _FRAME_TITLES,
+    _INNER_DO,
+    _SAVED_FRAMES,
+    _covered,
+    _substitute,
+    _titles,
+    executed_runs)
 
 #: The front-ends: JupyterLab's and Notebook 7's page of a notebook.
 FRONTS = {"lab": "lab/tree/", "nb7": "notebooks/"}

@@ -9,9 +9,19 @@ import pytest  # noqa: F401
 
 import test_display_format_sites as _src
 from split_helpers import helpers_of
-from test_display_format_sites import (  # noqa: F401
-    Div, F01, JsSession, RangeSlider, Slider, _DF, _fire, build, dr,
-    mask_parity, pd, re, widget_for)
+from display_format_sites_helpers import _DF, build
+from test_display_format_sites import (
+    Div,
+    F01,
+    JsSession,
+    RangeSlider,
+    Slider,
+    _fire,
+    dr,
+    mask_parity,
+    pd,
+    re,
+    widget_for)
 
 
 class TestDropdown(helpers_of(_src.TestDropdown)):

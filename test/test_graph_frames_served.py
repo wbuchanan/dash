@@ -40,7 +40,7 @@ class TestTheFramePage(helpers_of(_src.TestTheFramePage)):
         # split column holds 1.
         from bokeh.document import Document
         from bokeh.models import LabelSet, Select
-        from test_mode_parity import _fire, _widgets_of
+        from mode_parity_helpers import _fire, _widgets_of
         sp, dp = _frames_files(_frames_spec("foreign, type(dropdown)"))
         ap = os.path.join(os.path.dirname(sp), "app.py")
         dr.ServerAppBuilder(sp, dp).build(ap)

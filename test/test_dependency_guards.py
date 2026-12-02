@@ -429,7 +429,7 @@ def _build_app(tmp_path):
 
 def _body(name):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from test_program_coverage_map import _ado_programs, _logical_lines
+    from program_coverage_map_helpers import _ado_programs, _logical_lines
     with open(os.path.join(_S25_ROOT, "dash.ado"), encoding="utf-8") as fh:
         text = fh.read()
     progs = _ado_programs(text)
@@ -650,7 +650,7 @@ class TestTheGuardOrder:
         assert render[rp + 1] == "_dash_require_deps"
         # Every other program running python: reaches the guard first,
         # directly or through the loader or the private folder's opener.
-        from test_program_coverage_map import _ado_programs
+        from program_coverage_map_helpers import _ado_programs
         with open(os.path.join(_S25_ROOT, "dash.ado"), encoding="utf-8") as fh:
             names = _ado_programs(fh.read())
         late = []

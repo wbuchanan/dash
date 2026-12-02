@@ -30,8 +30,6 @@ settles the question empirically with a real local ``net install``.
 """
 from __future__ import annotations
 
-import importlib.util
-import itertools
 import json
 import os
 import re
@@ -44,7 +42,8 @@ import pytest
 # Repo layout
 # --------------------------------------------------------------------------
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from packaging_helpers import (  # noqa: E402,F401
+    REPO_ROOT, _LOAD_COUNTER, load_staged_render)
 PKG_FILE = os.path.join(REPO_ROOT, "dash.pkg")
 
 #: Sources that are shipped and therefore may reference other shipped files.
@@ -62,8 +61,6 @@ EXCLUDED_DIRS = frozenset({
 
 #: Extensions a runtime file reference can plausibly carry.
 _REF_EXTENSIONS = ("ado", "mata", "py", "sthlp", "scheme")
-
-_LOAD_COUNTER = itertools.count()
 
 
 # --------------------------------------------------------------------------
@@ -124,30 +121,6 @@ def stage_package(dest: str, layout: str = "flat") -> list[str]:
         shutil.copy2(src, target)
         staged.append(target)
     return staged
-
-
-def load_staged_render(install_dir: str):
-    """Import ``dash_render.py`` from *install_dir* by path, not from the repo.
-
-    A fresh module name per call keeps each staged copy independent of both the
-    repo's ``dash_render`` and of other staged copies, so ``_SCHEMES_DIR`` is
-    recomputed from the staged file's own location.
-    """
-    path = os.path.join(install_dir, "dash_render.py")
-    assert os.path.isfile(path), (
-        f"dash_render.py was not staged into {install_dir}; "
-        "check the f-lines in dash.pkg."
-    )
-    name = f"dash_render_staged_{next(_LOAD_COUNTER)}"
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    try:
-        spec.loader.exec_module(module)
-    except BaseException:
-        sys.modules.pop(name, None)
-        raise
-    return name, module
 
 
 def write_minimal_inputs(directory: str) -> tuple[str, str]:

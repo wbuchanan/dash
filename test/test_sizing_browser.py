@@ -28,7 +28,10 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import responsive_probe  # noqa: E402
-import test_sizing as ts  # noqa: E402
+from conftest import make_data_json  # noqa: E402
+from conftest import load_app  # noqa: E402
+import dash_render as dr  # noqa: E402
+import sizing_helpers as ts_h  # noqa: E402
 
 if responsive_probe.find_chrome() is None:
     pytest.skip("headless Chrome is not installed (set DASH_CHROME); "
@@ -90,8 +93,8 @@ def _page(mode, wd, gos, layout="auto"):
     scatter per graph option dict in *gos* (named g1, g2, ...), and its
     figures."""
     from bokeh.plotting import figure as _fcls
-    tag = next(ts._SEQ)
-    spec = ts._spec([ts._sc()], gos[0])
+    tag = next(ts_h._SEQ)
+    spec = ts_h._spec([ts_h._sc()], gos[0])
     graphs = []
     for i, go in enumerate(gos):
         # No title unless the probe gives one, as the twoway commands
@@ -110,11 +113,11 @@ def _page(mode, wd, gos, layout="auto"):
     with open(sp, "w", encoding="utf-8") as fh:
         json.dump(spec, fh)
     with open(dp, "w", encoding="utf-8") as fh:
-        json.dump(ts.make_data_json(ts._DF), fh)
+        json.dump(make_data_json(ts_h._DF), fh)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         if mode == "saved":
-            r = ts.dr.DashRenderer(sp, dp)
+            r = dr.DashRenderer(sp, dp)
             html = r.render()
             models = r._last_layout_root.references()
         else:
@@ -122,8 +125,8 @@ def _page(mode, wd, gos, layout="auto"):
             from bokeh.embed import file_html
             from bokeh.resources import INLINE
             ap = os.path.join(wd, "a%d.py" % tag)
-            ts.dr.ServerAppBuilder(sp, dp).build(ap)
-            mod = ts.load_app(ap, "_szb_app_%d" % tag, draw=False)
+            dr.ServerAppBuilder(sp, dp).build(ap)
+            mod = load_app(ap, "_szb_app_%d" % tag, draw=False)
             doc = Document()
             mod.make_document(doc)
             html = file_html(doc, INLINE, "served")
@@ -147,7 +150,7 @@ class TestFixedFrameInChrome:
         """Each probe, untitled and titled (D55), alone and, the same probe
         twice, in a two-cell layout(1 2), at 1400 and 375 px: host = box,
         frame above 0 px, at ratio #."""
-        for go in ts._FIXED + ts._FIXED_TITLED:
+        for go in ts_h._FIXED + ts_h._FIXED_TITLED:
             ar = float(go["aspectratio"])
             html, figs = _page(mode, tmp_path, [go])
             for w, rec in _frame_probe(html, figs[0].id).items():
@@ -223,26 +226,27 @@ class TestTheThreeCasesInChrome:
     @staticmethod
     def _page(mode, go, tmp_path):
         """*mode*'s page of ``scatter mpg weight, <go>`` under stcolor."""
-        import test_by_axes_keys as tbk
+        import by_grid_helpers as tg  # noqa: E402
+        import by_axes_keys_helpers as tbk_h  # noqa: E402
         from bokeh.document import Document
         from bokeh.embed import file_html
         from bokeh.resources import INLINE
-        spec = tbk._spec([tbk._graph("g1", tbk._ONE, go, title=False)],
+        spec = tbk_h._spec([tbk_h._graph("g1", tbk_h._ONE, go, title=False)],
                          scheme="stcolor")
-        tag = next(ts._SEQ)
+        tag = next(ts_h._SEQ)
         sp = os.path.join(str(tmp_path), "s%d.json" % tag)
         dp = os.path.join(str(tmp_path), "d%d.json" % tag)
         with open(sp, "w", encoding="utf-8") as fh:
             json.dump(spec, fh)
         with open(dp, "w", encoding="utf-8") as fh:
-            json.dump(tbk.tg._data(), fh)
+            json.dump(tg._data(), fh)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             if mode == "saved":
-                return ts.dr.DashRenderer(sp, dp).render()
+                return dr.DashRenderer(sp, dp).render()
             ap = os.path.join(str(tmp_path), "a%d.py" % tag)
-            ts.dr.ServerAppBuilder(sp, dp).build(ap)
-            mod = ts.load_app(ap, "_szs_app_%d" % tag, draw=False)
+            dr.ServerAppBuilder(sp, dp).build(ap)
+            mod = load_app(ap, "_szs_app_%d" % tag, draw=False)
             doc = Document()
             mod.make_document(doc)
             return file_html(doc, INLINE, "served")
@@ -430,29 +434,30 @@ class TestEveryLabelInsideInChrome:
         ("one", {}), ("colour", {}), ("one", {"by": "foreign"})],
         ids=["plain", "colorvar", "by"])
     def test_inside_the_canvas(self, plots, go, mode, tmp_path):
-        import test_by_axes_keys as tbk
-        p = tbk._ONE if plots == "one" else [
-            tbk._p("scatter", colorvar="weight")]
-        spec = tbk._spec([tbk._graph("g1", p, go, title=False)],
+        import by_grid_helpers as tg  # noqa: E402
+        import by_axes_keys_helpers as tbk_h  # noqa: E402
+        p = tbk_h._ONE if plots == "one" else [
+            tbk_h._p("scatter", colorvar="weight")]
+        spec = tbk_h._spec([tbk_h._graph("g1", p, go, title=False)],
                          scheme="stcolor")
-        tag = next(ts._SEQ)
+        tag = next(ts_h._SEQ)
         sp = os.path.join(str(tmp_path), "s%d.json" % tag)
         dp = os.path.join(str(tmp_path), "d%d.json" % tag)
         with open(sp, "w", encoding="utf-8") as fh:
             json.dump(spec, fh)
         with open(dp, "w", encoding="utf-8") as fh:
-            json.dump(tbk.tg._data(), fh)
+            json.dump(tg._data(), fh)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             if mode == "saved":
-                html = ts.dr.DashRenderer(sp, dp).render()
+                html = dr.DashRenderer(sp, dp).render()
             else:
                 from bokeh.document import Document
                 from bokeh.embed import file_html
                 from bokeh.resources import INLINE
                 ap = os.path.join(str(tmp_path), "a%d.py" % tag)
-                ts.dr.ServerAppBuilder(sp, dp).build(ap)
-                mod = ts.load_app(ap, "_szi_app_%d" % tag, draw=False)
+                dr.ServerAppBuilder(sp, dp).build(ap)
+                mod = load_app(ap, "_szi_app_%d" % tag, draw=False)
                 doc = Document()
                 mod.make_document(doc)
                 html = file_html(doc, INLINE, "served")
@@ -769,7 +774,7 @@ class TestPlotLineAlignInChrome:
                                           ("center", "I_plc"),
                                           ("outside", "I_plc")])
     def test_the_line(self, al, probe, mode, tmp_path):
-        import test_figure_geometry as tfg
+        import figure_geometry_helpers as tfg
         line = [r for r in tfg._truth()[probe]["rects"]
                 if r["stroke"] == "#ff0000"][0]
         k = 840.0 / 3240.0

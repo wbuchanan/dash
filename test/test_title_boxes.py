@@ -26,7 +26,8 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
 
 MODES = ("saved", "served")
 _FIXTURE = os.path.join(_HERE, "fixtures", "title_box_truth.json")
@@ -38,8 +39,8 @@ with open(_FIXTURE, encoding="utf-8") as _fh:
 def _figs(mode, go, plots=None, scheme="s2color"):
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        figs, _c = tp._figures_in(mode, tp._spec(
-            plots or [tp._sc()], {"scheme": scheme}, go))
+        figs, _c = tp_h._figures_in(mode, tp_h._spec(
+            plots or [tp_h._sc()], {"scheme": scheme}, go))
     return figs, [str(w.message) for w in caught] + list(_c or [])
 
 
@@ -329,7 +330,7 @@ class TestRings:
 
     @pytest.mark.parametrize("mode", MODES)
     def test_legend_fraction(self, mode):
-        plots = [tp._sc(), tp.plot_for("scatter", yvar="trunk",
+        plots = [tp_h._sc(), plot_for("scatter", yvar="trunk",
                                        xvar="weight")]
         f, _c = _fig(mode, {"note": '"N"',
                             "legend": "position(6) ring(4.5)"}, plots)
@@ -343,7 +344,7 @@ class TestRings:
                                              ("o", False), ("-1", True),
                                              ("outs", False)])
     def test_legend_words(self, mode, word, inside):
-        plots = [tp._sc(), tp.plot_for("scatter", yvar="trunk",
+        plots = [tp_h._sc(), plot_for("scatter", yvar="trunk",
                                        xvar="weight")]
         f, caught = _fig(mode, {"legend": "ring(%s)" % word}, plots)
         legs = [m for m in f.center if type(m).__name__ == "Legend"]
@@ -874,13 +875,13 @@ def _chrome(mode, go):
     import responsive_probe
     if responsive_probe.find_chrome() is None:
         pytest.skip("headless Chrome is not installed (set DASH_CHROME)")
-    spec = tp._spec([tp._sc()], {"scheme": "s2color"}, go)
+    spec = tp_h._spec([tp_h._sc()], {"scheme": "s2color"}, go)
     if mode == "saved":
-        page = tp._standalone_page(spec)[2]
+        page = tp_h._standalone_page(spec)[2]
     else:
         from bokeh.embed import file_html
         from bokeh.resources import INLINE
-        page = file_html(tp._served(spec)[0], INLINE, "served")
+        page = file_html(tp_h._served(spec)[0], INLINE, "served")
     mp = pytest.MonkeyPatch()
     mp.setattr(responsive_probe, "PROBE_JS", _CHROME_JS)
     try:
@@ -947,12 +948,12 @@ def _by_cells(mode, go):
     """{cell name: [models of its panels]} of a by() graph's dash_by_*
     cells."""
     from bokeh.models import Plot
-    spec = tp._spec([tp._sc()], {"scheme": "s2color"}, go)
+    spec = tp_h._spec([tp_h._sc()], {"scheme": "s2color"}, go)
     if mode == "saved":
-        r, _c = tp._standalone(spec)
+        r, _c = tp_h._standalone(spec)
         roots = [r._last_layout_root]
     else:
-        roots = tp._served(spec)[0].roots
+        roots = tp_h._served(spec)[0].roots
     out = {}
     for root in roots:
         for m in root.references():
@@ -1206,13 +1207,13 @@ def _chrome_pad(mode, go):
     import responsive_probe
     if responsive_probe.find_chrome() is None:
         pytest.skip("headless Chrome is not installed (set DASH_CHROME)")
-    spec = tp._spec([tp._sc()], {"scheme": "s2color"}, go)
+    spec = tp_h._spec([tp_h._sc()], {"scheme": "s2color"}, go)
     if mode == "saved":
-        page = tp._standalone_page(spec)[2]
+        page = tp_h._standalone_page(spec)[2]
     else:
         from bokeh.embed import file_html
         from bokeh.resources import INLINE
-        page = file_html(tp._served(spec)[0], INLINE, "served")
+        page = file_html(tp_h._served(spec)[0], INLINE, "served")
     mp = pytest.MonkeyPatch()
     mp.setattr(responsive_probe, "PROBE_JS", _PAD_JS)
     try:

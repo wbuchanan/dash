@@ -23,8 +23,8 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-from test_colorvar_options import _figs, tmp  # noqa: E402,F401
-from test_server_layer_defects import plot_for  # noqa: E402
+from colorvar_options_helpers import _figs, tmp  # noqa: E402,F401
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _FIX = os.path.join(_HERE, "fixtures", "pcycle_fraction_truth.json")
 _ADO = os.path.join(_HERE, "..", "dash.ado")

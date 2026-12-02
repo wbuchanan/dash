@@ -39,9 +39,20 @@ import warnings
 import numpy as np
 import pandas as pd
 import pytest
-from bokeh.models import (DatetimeAxis, Div, DateRangeSlider, DateSlider,
-                          FixedTicker, GlyphRenderer, HoverTool, LinearAxis,
-                          Plot, Range1d, RangeSlider, Select, Slider, Span)
+from bokeh.models import (
+    DatetimeAxis,
+    Div,
+    DateRangeSlider,
+    DateSlider,
+    FixedTicker,
+    GlyphRenderer,
+    HoverTool,
+    LinearAxis,
+    Range1d,
+    RangeSlider,
+    Select,
+    Slider,
+    Span)
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
@@ -49,30 +60,35 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
-from test_date_range import (_COMPUTED, _DATES, _HALF_GAP, _HI_MS,  # noqa: E402
-                             _bounds_for,
-                             _ISO, _LO_MS, _MS, _PAST, _card, _filter, _frame,
-                             _iso, _kpi, _outside, _plot_for, _saved, _served,
-                             _spec, _spread_frame, _x_extents)
+from date_range_helpers import (
+    _COMPUTED,
+    _DATES,
+    _HALF_GAP,
+    _bounds_for,
+    _ISO,
+    _LO_MS,
+    _MS,
+    _PAST,
+    _card,
+    _filter,
+    _frame,
+    _iso,
+    _kpi,
+    _outside,
+    _plot_for,
+    _saved,
+    _served,
+    _spec,
+    _spread_frame,
+    _x_extents)
 
 _DAY = 86_400_000.0
 _JAN1_2001 = 978307200000.0
 _JAN4_2001 = 978566400000.0
 
 
-def _figs(doc):
-    # Flipped (WP-30 P1.15a): a by() grid's chrome cells (bare Plots that
-    # hold its overall text, twoway's "Graphs by" note) are not figures.
-    # Flipped (WP-42 CV-3): a colour key cell (a bare Plot holding the
-    # key's z axis, beside the figure) is not a figure.
-    from by_panel_probe import is_chrome
-    return [p for p in doc.select({"type": Plot}) if not is_chrome(p)
-            and "dash_key_cell" not in (p.tags or [])]
-
-
-def _served_fig(doc):
-    (fig,) = _figs(doc)
-    return fig
+from served_dates_helpers import (  # noqa: E402,F401
+    _figs, _fire, _served_fig)
 
 
 def _hover_tooltips(fig):
@@ -88,15 +104,6 @@ def _hover_formatters(fig):
 def _served_widgets(doc, cls):
     return [w for w in doc.select({"type": cls})
             if hasattr(w, "_dash_var")]
-
-
-def _fire(widget, value):
-    """Set the widget and run the app's own change callbacks, as Bokeh does
-    after a browser event (test_mode_parity.py's rule)."""
-    widget.value = value
-    for key in ("value", "value_throttled"):
-        for cb in list(widget._callbacks.get(key, [])):
-            cb("value", None, value)
 
 
 def _drawn(fig, var="date"):

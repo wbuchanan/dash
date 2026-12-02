@@ -9,14 +9,19 @@ import pytest  # noqa: F401
 
 import test_by_scales as _src
 from split_helpers import helpers_of
-from test_by_scales import (  # noqa: F401
-    SC, _MODES, _MOVE, _close, _draw, _emulated_hull, _figs_of, _frame,
-    _one_object, _served_doc, _spec, dr)
+from by_scales_helpers import SC, _draw, _figs_of, _frame, _served_doc, _spec
+from test_by_scales import (
+    _MODES,
+    _MOVE,
+    _close,
+    _emulated_hull,
+    _one_object,
+    dr)
 
 
 class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
     def test_the_shared_range_spans_the_union_after_a_move_served(self):
-        import test_mode_parity as mp
+        import mode_parity_helpers as mp
         from bokeh.models import RangeSlider
         doc, _b, _s = _served_doc(_spec(SC, {"by": "foreign"},
                                         filt="price, type(range)"))

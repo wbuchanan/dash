@@ -29,7 +29,6 @@ import os
 import sys
 import warnings
 
-import pandas as pd
 import pytest
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,11 +36,14 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_default_axes as tda  # noqa: E402
-import test_date_axis_residuals as dar  # noqa: E402
-from test_display_format_sites import js_texts  # noqa: E402
+import by_scales_helpers as tda_tb  # noqa: E402
+import default_axes_helpers as tda_h  # noqa: E402
+from date_range_helpers import _spec  # noqa: E402
+from date_range_helpers import _saved  # noqa: E402
+import date_axis_residuals_helpers as dar_h  # noqa: E402
+from display_format_sites_helpers import js_texts  # noqa: E402
 
-tb = tda.tb
+tb = tda_tb
 P = tb._plot
 _MODES = ("saved", "served")
 with open(os.path.join(_HERE, "fixtures", "ax15_residual_truth.json"),
@@ -104,27 +106,27 @@ class TestTheTruth:
 # ---------------------------------------------------------------------------
 
 def _past_fig(tmp_path, mode, plots, rows, go=None):
-    sub = tmp_path / ("p%d" % next(dar._DA_SEQ))
+    sub = tmp_path / ("p%d" % next(dar_h._DA_SEQ))
     sub.mkdir()
-    spec = dar._spec(plots, formats=dar._DA_FMT, graph_options=go)
+    spec = _spec(plots, formats=dar_h._DA_FMT, graph_options=go)
     spec["build_options"]["stata_ticks_build"] = rows
     if mode == "saved":
-        r, w = dar._saved(sub, spec, dar._DA)
+        r, w = _saved(sub, spec, dar_h._DA)
         return list(r.figures.values())[0], w
-    doc, w = dar._served(sub, spec, dar._DA)
-    return dar.tb_panels(doc)[0], w
+    doc, w = dar_h._served(sub, spec, dar_h._DA)
+    return dar_h.tb_panels(doc)[0], w
 
 
 _PAST = [
     # (case, plots, go, fixture row, twoway's labels, side)
-    ("hi8", [dar._L("line", "close", "date"), dar._si((1300, 1e8))], None,
+    ("hi8", [dar_h._L("line", "close", "date"), dar_h._si((1300, 1e8))], None,
      "d_hi8", "past_hi8", "below"),
-    ("hi8 #8", [dar._L("line", "close", "date"), dar._si((1300, 1e8))],
+    ("hi8 #8", [dar_h._L("line", "close", "date"), dar_h._si((1300, 1e8))],
      {"xlabel": "#8"}, "d_hi8_n8", "past_hi8_n8", "below"),
-    ("year 10000", [dar._L("line", "close", "date"),
-                    dar._si((1300, 2936550))], None,
+    ("year 10000", [dar_h._L("line", "close", "date"),
+                    dar_h._si((1300, 2936550))], None,
      "d_hi10000", "past_hi10000", "below"),
-    ("y axis", [dar._L("line", "date", "close"), dar._si((1e8, 1300))],
+    ("y axis", [dar_h._L("line", "date", "close"), dar_h._si((1e8, 1300))],
      None, "d_hi8", None, "left"),
 ]
 
@@ -138,7 +140,7 @@ class TestPastDates:
         """Stata's _tsnatscale answer ticks the axis, and each tick is
         written as twoway writes it."""
         fig, _w = _past_fig(tmp_path, mode, plots, _rows(key), go)
-        ax = dar._da_axis(fig, side)
+        ax = dar_h._da_axis(fig, side)
         want = dr._dash_literal_to_ms(_TS[key]["list"], "td").tolist()
         assert list(ax.ticker.ticks) == want
         if graph:
@@ -148,9 +150,9 @@ class TestPastDates:
         """%ty past year 100: r(min) to r(max) by r(delta), year 0 at its
         own place (not 1900)."""
         fig, _w = _past_fig(
-            tmp_path, mode, [dar._L("line", "close", "yr"),
-                             dar._si((1300, -500))], _rows("y_lo_da"))
-        ax = dar._da_axis(fig, "below")
+            tmp_path, mode, [dar_h._L("line", "close", "yr"),
+                             dar_h._si((1300, -500))], _rows("y_lo_da"))
+        ax = dar_h._da_axis(fig, "below")
         want = dr._dash_literal_to_ms(_ts_ticks(_TS["y_lo_da"]),
                                       "ty").tolist()
         assert list(ax.ticker.ticks) == want
@@ -161,7 +163,7 @@ class TestTheOracle:
     def test_asks_tsnatscale_in_stata_numbers(self, monkeypatch, tmp_path):
         """Built inside Stata the page asks _tsnatscale over the axis's
         Stata numbers and draws its list."""
-        import test_stata_ticks as tst
+        import stata_ticks_helpers as tst
         fake = tst._FakeStata()
         orig = fake.SFIToolkit.stata
         row = _TS["d_hi8"]
@@ -180,11 +182,11 @@ class TestTheOracle:
         tst._oracle_reset(True)
         try:
             fig, _w = _past_fig(tmp_path, "saved", [
-                dar._L("line", "close", "date"), dar._si((1300, 1e8))], [])
+                dar_h._L("line", "close", "date"), dar_h._si((1300, 1e8))], [])
         finally:
             tst._oracle_reset(False)
         assert "capture _tsnatscale 14977 100000000 5, daily" in fake.cmds
-        ax = dar._da_axis(fig, "below")
+        ax = dar_h._da_axis(fig, "below")
         assert list(ax.ticker.ticks) == dr._dash_literal_to_ms(
             row["list"], "td").tolist()
 
@@ -192,7 +194,7 @@ class TestTheOracle:
         """_dash_stata_oracle_kept: Stata's answer, appended to a list
         table as the tick funnel (_dash_js_stata) appends it; None with the oracle
         off, and a table that is no list is left alone."""
-        import test_stata_ticks as tst
+        import stata_ticks_helpers as tst
         monkeypatch.setitem(sys.modules, "sfi",
                             tst._FakeStata(tst._ends))
         assert dr._dash_stata_oracle_kept([], 1.0, 9.0, 5, "") is None
@@ -213,7 +215,7 @@ class TestTheOracle:
         (BUGS.md "A by() page carried Stata's ticks for its shared scale
         once a panel").  A range asked again, at another count or in
         another unit, is its own row."""
-        import test_stata_ticks as tst
+        import stata_ticks_helpers as tst
         monkeypatch.setitem(sys.modules, "sfi",
                             tst._FakeStata(tst._ends))
         tst._oracle_reset(True)
@@ -236,7 +238,7 @@ class TestTheOracle:
         each hold their own, and the common step asked for the shared
         scale into the first panel's alone (BUGS.md "A by() page carried
         Stata's ticks for its shared scale once a panel")."""
-        import test_stata_ticks as tst
+        import stata_ticks_helpers as tst
         monkeypatch.setitem(sys.modules, "sfi",
                             tst._FakeStata(tst._ends))
         tst._oracle_reset(True)
@@ -278,15 +280,15 @@ class TestTheOracle:
 
 def _auto_figs(mode, plots, formats, go=None):
     from conftest import render_models
-    spec = tda._spec(plots, go or {}, formats=formats)
+    spec = tda_h._spec(plots, go or {}, formats=formats)
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
         if mode == "saved":
-            _tag, sp, dp = tda._write(spec, "auto")
+            _tag, sp, dp = tda_h._write(spec, "auto")
             r = render_models(dr.DashRenderer(sp, dp))
             figs = tb._panels(list(r.figures.values()))
         else:
-            figs = tda._figs(mode, spec)
+            figs = tda_h._figs(mode, spec)
     return figs[0], [str(x.message) for x in w]
 
 
@@ -311,8 +313,8 @@ def test_axis_dump_formats(mode, key, opts, fmts, letter):
     the axis as twoway labels it, with no note."""
     f, msgs = _auto_figs(mode, [P("scatter", "mpg", "weight", **opts)],
                          {**_BASE, **fmts})
-    ax = tda._axis(f, letter)
-    got = js_texts(ax.formatter, tda._ticks(f, letter), "tick")
+    ax = tda_h._axis(f, letter)
+    got = js_texts(ax.formatter, tda_h._ticks(f, letter), "tick")
     assert got == _labels(key, letter)
     assert not [m for m in msgs if "%9.0g" in m], msgs
 
@@ -329,20 +331,20 @@ class TestKeyFormats:
         """zlabel(, format(%21x)), %8L, %12s and %16H write the key as
         twoway writes it (key_cv21x, key_cv8L, key_cv12s; key_z21x and
         key_z16H on a contour), with no note."""
-        root, w, _o = dar._build(tmp_path, mode, [dar._sc("price")],
-                                 dar._PRICE, formats=_PRICE_FMT,
+        root, w, _o = dar_h._build(tmp_path, mode, [dar_h._sc("price")],
+                                 dar_h._PRICE, formats=_PRICE_FMT,
                                  go={"zlabel": ", format(%s)" % fmt})
-        ticks, _ov = dar._bar(root)
-        assert dar._bar_texts(root) == [
+        ticks, _ov = dar_h._bar(root)
+        assert dar_h._bar_texts(root) == [
             dr._dash_js("dash_fmt_dump", fmt, float(t), "period")
             for t in ticks]
         if key:
-            assert dar._bar_texts(root) == _labels(key, "right")
-        assert dar._znotes(w) == []
+            assert dar_h._bar_texts(root) == _labels(key, "right")
+        assert dar_h._znotes(w) == []
 
     def test_the_variables_format_is_not_the_keys(self, tmp_path, mode):
         """A colour variable in %21x keys in %8.0gc, as twoway keys it
         (key_cvvar21x, key_var21x)."""
-        root, _w, _o = dar._build(tmp_path, mode, [dar._sc("price")],
-                                  dar._PRICE, formats={"price": "%21x"})
-        assert dar._bar_texts(root) == _labels("key_cvvar21x", "right")
+        root, _w, _o = dar_h._build(tmp_path, mode, [dar_h._sc("price")],
+                                  dar_h._PRICE, formats={"price": "%21x"})
+        assert dar_h._bar_texts(root) == _labels("key_cvvar21x", "right")

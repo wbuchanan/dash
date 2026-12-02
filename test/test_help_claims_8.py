@@ -54,10 +54,13 @@ from bokeh.models import Plot                                    # noqa: E402
 from bokeh.models.tickers import (BasicTicker, CustomJSTicker,   # noqa: E402
                                   FixedTicker)
 
-from conftest import make_spec, stata_base                       # noqa: E402
+from conftest import make_spec                       # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
-from test_adversarial_matrix import (_app_source, _load_app,     # noqa: E402
-                                     _session, _write_inputs)
+from adversarial_matrix_helpers import (
+    _app_source,
+    _load_app,
+    _session,
+    _write_inputs)
 
 _HELP = os.path.join(_ROOT, "dash.sthlp")
 _SETUP_HELP = os.path.join(_ROOT, "dash_setup.sthlp")
@@ -67,9 +70,7 @@ _PKG = os.path.join(_ROOT, "dash.pkg")
 _TOC = os.path.join(_ROOT, "stata.toc")
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 # auto's weight span, so the default labels have room either side of the
@@ -575,8 +576,8 @@ class TestNoLayerNeedsScipyOrStatsmodels:
 # 3. Stata scheme support
 # ===========================================================================
 
-#: Stata's base ado tree: DASH_STATA_BASE, else StataNow's (WP-30 P1.34).
-_STATA_BASE = stata_base()
+from help_claims_8_helpers import (  # noqa: E402,F401
+    _STATA_BASE)
 
 
 def _stata_file(rel):
@@ -593,8 +594,7 @@ def _help_between(start, end, path=_HELP):
     return h[i:h.index(end, i)]
 
 
-def _flat(text):
-    return " ".join(text.split())
+from common_helpers import _flat  # noqa: E402,F401
 
 
 def _smcl_text(text):
@@ -735,7 +735,7 @@ class TestTheSchemeTableSaysWhatStataSays:
 
 def _two_layer(ptype, scheme, extra=None):
     """A black scatter first, then *ptype*, which takes the p2 cycle."""
-    from test_every_plot_type_draws import _plot_for
+    from every_plot_type_draws_helpers import _plot_for
     second = _plot_for(ptype)
     if ptype == "function":
         second = dict(second, expr="x")
@@ -756,7 +756,7 @@ def _layer_styles(mode, tmp_path, spec, tag):
 
     A glyph's outline drawn in a named colour (a histogram's white) is not
     a scheme colour and is left out."""
-    from test_every_plot_type_draws import _DATA
+    from every_plot_type_draws_helpers import _DATA
     df = pd.DataFrame(_DATA["values"])
     fig = _figure(mode, tmp_path, spec, df, tag)
     out = []
@@ -861,7 +861,7 @@ class TestARangeLineIsOneSeries:
                                                  (1, "#90353b")])
     def test_both_boundaries_take_the_layers_colour(self, tmp_path, mode,
                                                     ptype, position, colour):
-        from test_every_plot_type_draws import _DATA, _plot_for
+        from every_plot_type_draws_helpers import _DATA, _plot_for
         df = pd.DataFrame(_DATA["values"])
         sc = [{"type": "scatter", "yvar": "y", "xvar": "x",
                "options": {"mcolor": "black"}}] * position
@@ -880,7 +880,7 @@ class TestARangeLineIsOneSeries:
         assert cols == {colour}, cols
 
     def test_rconnected_draws_one_symbol(self, tmp_path, mode):
-        from test_every_plot_type_draws import _DATA, _plot_for
+        from every_plot_type_draws_helpers import _DATA, _plot_for
         df = pd.DataFrame(_DATA["values"])
         spec = _one_graph([_plot_for("rconnected")],
                           build={"scheme": "s2mono"})
@@ -1261,7 +1261,7 @@ class TestAnInstalledTreeLooksOnlyForItsOwnTwenty:
 
     def test_all_twenty_and_nothing_else(self, tmp_path, monkeypatch):
         import shutil
-        from test_packaging import load_staged_render
+        from packaging_helpers import load_staged_render
         root = tmp_path / "plus"
         (root / "py").mkdir(parents=True)
         shutil.copy2(os.path.join(_ROOT, "dash_render.py"),
@@ -1422,7 +1422,10 @@ _CONTEXT = {"mlabwidth": {"mlabel": "foreign"},
 
 
 def _served_pair(tmp_path, opt, level):
-    from test_unsupported_report_is_true import _DF as UDF, FLAGS, PLOT_VALUES
+    from unsupported_report_is_true_helpers import (
+        _DF as UDF,
+        FLAGS,
+        PLOT_VALUES)
     a, b, ptype = PLOT_VALUES[opt]
     ctx = dict(_CONTEXT.get(opt, {}))
     pairs = ([({opt: opt}, "on"), ({}, "off")] if opt in FLAGS

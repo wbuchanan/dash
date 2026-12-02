@@ -9,14 +9,18 @@ import pytest  # noqa: F401
 
 import test_axis2_suboptions as _src
 from split_helpers import helpers_of
-from test_axis2_suboptions import (  # noqa: F401
-    DUAL_Y, ONE, _ORPHAN, _figures_of, _left, _major, _one, _served_doc,
-    _span_at, _spec, _y2)
+from axis2_suboptions_helpers import (
+    _figures_of,
+    _left,
+    _served_doc,
+    _spec,
+    _y2)
+from test_axis2_suboptions import DUAL_Y, ONE, _ORPHAN, _major, _one, _span_at
 
 
 class TestAfterAFilterMove(helpers_of(_src.TestAfterAFilterMove)):
     def test_served_move_keeps_routing(self):
-        import test_mode_parity as mp
+        import mode_parity_helpers as mp
         from bokeh.models import Select
         go = {"ylabel": "5000 10000, axis(2)", "yline": "6000, axis(2)",
               "yscale": "log axis(2)"}

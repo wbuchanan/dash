@@ -247,7 +247,7 @@ class TestByColsCannotOutgrowThePanels(helpers_of(_src.TestByColsCannotOutgrowTh
     ])
     def test_the_served_app_hands_gridplot_the_panels_alone(self, tmp_path,
                                                             build):
-        from test_adversarial_matrix import _load_app, _session
+        from adversarial_matrix_helpers import _load_app, _session
         spec = _spec([_graph("g1", by="g, cols(1000000)")], build=build)
         tag, sp, dp = _write(tmp_path, spec, _frame(12, groups=4))
         ap = tmp_path / f"rl_app_{tag}.py"

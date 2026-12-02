@@ -9,12 +9,34 @@ import pytest  # noqa: F401
 
 import test_marker_label_parity as _src
 from split_helpers import helpers_of
-from test_marker_label_parity import (  # noqa: F401
-    Document, _AT_POINT, _AT_Y3, _BOTH_ENDS, _DF, _FIRST_POINT,
-    _IMMEDIATE, _LINE_OPTION_SERVED, _MARKER_TYPES, _NO_LABEL, _ORIGIN,
-    _REFUSED, _both, _drawn_labels, _expected, _hex, _labelsets,
-    _marker_points, _markers, _served_after_filter, _texts_of, _write,
-    dr, drawn_renderers, html, json, math, np, plot_for, re, tp,
+from marker_label_parity_helpers import _DF, _ORIGIN, _both, _labelsets, _write
+from test_marker_label_parity import (
+    Document,
+    _AT_POINT,
+    _AT_Y3,
+    _BOTH_ENDS,
+    _FIRST_POINT,
+    _IMMEDIATE,
+    _LINE_OPTION_SERVED,
+    _MARKER_TYPES,
+    _NO_LABEL,
+    _REFUSED,
+    _drawn_labels,
+    _expected,
+    _hex,
+    _marker_points,
+    _markers,
+    _served_after_filter,
+    _texts_of,
+    dr,
+    drawn_renderers,
+    html,
+    json,
+    math,
+    np,
+    plot_for,
+    re,
+    tp,
     warnings)
 
 pytestmark = pytest.mark.batch

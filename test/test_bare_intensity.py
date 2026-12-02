@@ -22,10 +22,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tmp  # noqa: E402
-from test_mode_parity import (_layout_tree, _served, _spec,  # noqa: E402
-                              _standalone)
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tmp  # noqa: E402
+from mode_parity_helpers import _layout_tree, _served, _spec, _standalone
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
 
 _HERE = os.path.dirname(os.path.abspath(__file__))

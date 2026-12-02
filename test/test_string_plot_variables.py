@@ -34,7 +34,9 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from conftest import make_data_json  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
 
 _ADVERSARIAL_CSCRIPT = os.path.join(_HERE, "test_adversarial.cscript")
 _GENERATOR = os.path.join(
@@ -57,10 +59,10 @@ def _with_string_column(monkeypatch, colname="s",
     string column -- so a plain ``monkeypatch.setattr(tp, "_DF", df)``
     alone is not enough; the writer itself is wrapped too.
     """
-    df = tp._DF.copy()
+    df = tp_h._DF.copy()
     df[colname] = list(values)[: len(df)]
-    monkeypatch.setattr(tp, "_DF", df)
-    orig = tp.make_data_json
+    monkeypatch.setattr(tp_h, "_DF", df)
+    orig = make_data_json
 
     def _patched(frame, *a, **kw):
         out = orig(frame, *a, **kw)
@@ -118,9 +120,9 @@ def test_the_message_is_bounded_and_escaped(monkeypatch):
     long_name = ("s" + "x" * 40 + "\x07" + "y" * 200)[:200]
     _with_string_column(monkeypatch, colname=long_name,
                          values=["a"] * 10)
-    spec = tp._spec(plots=[_plot("scatter", yvar=long_name, xvar="mpg")])
+    spec = tp_h._spec(plots=[_plot("scatter", yvar=long_name, xvar="mpg")])
     with pytest.raises(dr.DashSpecError) as exc:
-        tp._standalone(spec)
+        tp_h._standalone(spec)
     msg = str(exc.value)
     assert "\x07" not in msg
     assert all(ch.isprintable() for ch in msg)
@@ -206,10 +208,10 @@ class TestAStringPlotVariableIsRefused:
         ids=[f"{t}-{k}" for t, k, _ in _CASES])
     def test_in_both_modes(self, monkeypatch, ptype, key, plot):
         _with_string_column(monkeypatch)
-        spec = tp._spec(plots=[plot])
+        spec = tp_h._spec(plots=[plot])
 
         with pytest.raises(dr.DashSpecError) as exc_saved:
-            tp._standalone(spec)
+            tp_h._standalone(spec)
         saved_msg = str(exc_saved.value)
         assert "'s'" in saved_msg
         assert ptype in saved_msg
@@ -230,8 +232,8 @@ def test_a_string_in_an_option_is_not_refused(monkeypatch, key):
         go["hover"] = "s"
     elif key == "by":
         go["by"] = "s"
-    spec = tp._spec(plots=[plot], graph_options=go)
-    r, _w = tp._standalone(spec)
+    spec = tp_h._spec(plots=[plot], graph_options=go)
+    r, _w = tp_h._standalone(spec)
     assert any(name == "g1" or name.startswith("g1__by__")
               for name in r.figures)
 # ENDFUNCS
@@ -250,7 +252,7 @@ def test_a_string_in_an_option_is_not_refused(monkeypatch, key):
         go["hover"] = "s"
     elif key == "by":
         go["by"] = "s"
-    spec = tp._spec(plots=[plot], graph_options=go)
-    r, _w = tp._standalone(spec)
+    spec = tp_h._spec(plots=[plot], graph_options=go)
+    r, _w = tp_h._standalone(spec)
     assert any(name == "g1" or name.startswith("g1__by__")
               for name in r.figures)

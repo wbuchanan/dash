@@ -7,8 +7,8 @@ kinds share, are in test_server_scheme.py.
 """
 import pytest  # noqa: F401
 
-from test_server_scheme import (  # noqa: F401
-    _build_doc, _figures, _first_glyph_colour, dr, json, os)
+from server_scheme_helpers import _build_doc, _figures, _first_glyph_colour
+from test_server_scheme import dr, json, os
 
 
 class TestSchemeColour:

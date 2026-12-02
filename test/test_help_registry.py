@@ -26,23 +26,17 @@ with open(os.path.join(_HERE, "fixtures", "graph_export_truth.json"),
     _GX = json.load(_fh)
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _help():
     return _read(_HELP)
 
 
-def _between(text, start, end):
-    i = text.index(start)
-    j = text.index(end, i + len(start))
-    return text[i:j]
+from common_helpers import _between  # noqa: E402,F401
 
 
-def _flat(text):
-    return " ".join(text.split())
+from common_helpers import _flat  # noqa: E402,F401
 
 
 def _topic():

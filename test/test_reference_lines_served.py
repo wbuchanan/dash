@@ -17,7 +17,7 @@ from test_reference_lines import (  # noqa: F401
 class TestTheServedCopy:
     def test_the_app_carries_the_helpers(self, tmp_path):
         spec = _spec([_sc()], {"scheme": "s2color"}, {"xline": "1/3"})
-        from test_mode_parity import _write
+        from mode_parity_helpers import _write
         _, sp, dp = _write(spec)
         ap = tmp_path / "app.py"
         with warnings.catch_warnings():

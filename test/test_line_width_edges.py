@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_axis_look_options as tal  # noqa: E402
+import axis_look_options_helpers as tal  # noqa: E402
 
 T = dr.OptionTranslator
 _T = tal._T

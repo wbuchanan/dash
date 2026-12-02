@@ -9,9 +9,22 @@ import pytest  # noqa: F401
 
 import test_ts_operators as _src
 from split_helpers import helpers_of
-from test_ts_operators import (  # noqa: F401
-    Plot, _RANGE, _TMP, _drawn_pairs, _inputs, _kept, _line_off_twoways,
-    _moved_spec, _served, _served_module, _write, dr, os, tp, warnings)
+from test_ts_operators import (
+    Plot,
+    _RANGE,
+    _TMP,
+    _drawn_pairs,
+    _inputs,
+    _kept,
+    _line_off_twoways,
+    _moved_spec,
+    _served,
+    _served_module,
+    _write,
+    dr,
+    os,
+    warnings)
+import mode_parity_helpers as tp  # noqa: E402
 
 pytestmark = pytest.mark.batch
 

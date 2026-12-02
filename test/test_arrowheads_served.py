@@ -23,8 +23,11 @@ class TestTheHeadHoldsAcrossAMove(helpers_of(_src.TestTheHeadHoldsAcrossAMove)):
 class TestBothModesDrawTheSameHeads:
     @pytest.mark.parametrize("ptype", ["pcarrow", "pcbarrow"])
     def test_same_script_and_args(self, tmp_path, ptype):
-        from test_server_layer_defects import (make_spec, plot_for, served,
-                                               standalone)
+        from server_layer_defects_helpers import (
+            make_spec,
+            plot_for,
+            served,
+            standalone)
         spec = make_spec([plot_for(ptype, {"barbsize": "medium",
                                            "mangle": "45"})])
         figs_s, _, _ = standalone(tmp_path, spec)

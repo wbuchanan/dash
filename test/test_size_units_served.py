@@ -9,17 +9,23 @@ import pytest  # noqa: F401
 
 import test_size_units as _src
 from split_helpers import helpers_of
-from test_size_units import (  # noqa: F401
-    _OFFSET_PARAMS, _SIZE_PARAMS, _every_probe, _is_figure, _sizes, dr,
-    render_models, warnings)
+from size_units_helpers import _is_figure
+from test_size_units import (
+    _OFFSET_PARAMS,
+    _SIZE_PARAMS,
+    _every_probe,
+    _sizes,
+    dr,
+    render_models,
+    warnings)
 
 pytestmark = pytest.mark.batch
 
 
 class TestBothModesAfterAMove(helpers_of(_src.TestBothModesAfterAMove)):
     def test_sizes_survive_a_move(self, tmp_path):
-        from test_served_linked_views import _served_doc, _fire
-        from test_adversarial_matrix import _write_inputs
+        from served_linked_views_helpers import _served_doc, _fire
+        from adversarial_matrix_helpers import _write_inputs
         graph = {"plots": [
             {"type": "scatter", "yvar": "mpg", "xvar": "weight",
              "options": {"msize": "large"}},

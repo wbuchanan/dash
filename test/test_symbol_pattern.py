@@ -33,9 +33,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_scheme_resolution import MODES, _draw  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from scheme_resolution_helpers import MODES, _draw  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 
@@ -284,7 +284,7 @@ class TestSymbols:
     def test_a_schemes_point_and_pipe(self, mode, tmp_path, monkeypatch):
         """A scheme's symbol p1 point draws the one-pixel dot and p2 pipe
         the vertical bar, as msymbol() does."""
-        from test_scheme_review_fixes import _user_scheme
+        from scheme_review_fixes_helpers import _user_scheme
         name = _user_scheme(tmp_path, monkeypatch, "u40pt.scheme",
                             ["#include s2color", "symbol p1 point",
                              "symbol p2 pipe", "symbol p3 D"])

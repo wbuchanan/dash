@@ -37,7 +37,6 @@ import json
 import os
 import re
 import sys
-import warnings
 
 import pytest
 
@@ -48,7 +47,8 @@ sys.path.insert(0, _HERE)
 from bokeh.models import Label, Legend, Node, Title  # noqa: E402
 
 import dash_render as dr  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
+import mode_parity_helpers as tp_h  # noqa: E402
 
 MODES = ("saved", "served")
 _FIXTURE = os.path.join(_HERE, "fixtures", "textbox_truth.json")
@@ -68,18 +68,8 @@ _INSIDE = {
 }
 
 
-def _figs(mode, go, plots=None, scheme="s2color"):
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        figs, _c = tp._figures_in(mode, tp._spec(
-            plots or [tp._sc()], {"scheme": scheme}, go))
-    return figs, [str(w.message) for w in caught] + list(_c or [])
-
-
-def _fig(mode, go, plots=None, scheme="s2color"):
-    figs, caught = _figs(mode, go, plots, scheme)
-    assert len(figs) == 1, len(figs)
-    return figs[0], caught
+from textbox_placement_helpers import (  # noqa: E402,F401
+    _fig, _figs)
 
 
 def _box(fig, key):
@@ -253,7 +243,7 @@ class TestRingOrder:
 
     @pytest.mark.parametrize("mode", MODES)
     def test_rings_on_one_side(self, mode):
-        plots = [tp._sc(), tp.plot_for("scatter", yvar="price",
+        plots = [tp_h._sc(), plot_for("scatter", yvar="price",
                                        xvar="weight")]
         f, _c = _fig(mode, {"title": '"T", ring(7)', "subtitle": '"S"',
                             "t1title": '"T1"', "t2title": '"T2"',
@@ -502,10 +492,10 @@ class TestOnAByGraph:
 class TestHostile:
 
     def test_values_do_not_reach_html(self):
-        spec = tp._spec([tp._sc()], {"scheme": "s2color"},
+        spec = tp_h._spec([tp_h._sc()], {"scheme": "s2color"},
                         {"note": '"<b>N</b>", lcolor(</script>) box '
                                  'tstyle(<img src=x>)'})
-        r, _caught, page = tp._standalone_page(spec)
+        r, _caught, page = tp_h._standalone_page(spec)
         fig = list(r.figures.values())[0]
         m = _one(fig, "note")[2]
         assert m.text == "<b>N</b>"
@@ -529,7 +519,7 @@ class TestHostile:
 # its right (5267.2, 4257.4 without).  ring(0) is unchanged.
 
 def _spanned(fig):
-    from test_scheme_key_readers import _span_items
+    from scheme_key_readers_helpers import _span_items
     return [it for it in _span_items(fig) if it[1] == "title"]
 
 
@@ -581,7 +571,7 @@ class TestSpan:
         fig, _c = _fig(mode, {"title": '"T", span',
                               "t1title": '"E", ring(8)'})
         (item,) = _spanned(fig)
-        from test_scheme_key_readers import _span_items  # noqa: F401
+        from scheme_key_readers_helpers import _span_items  # noqa: F401
         cb = [c for c in fig.js_property_callbacks["change:inner_width"]
               if c.code == dr._DASH_SPAN_JS][0]
         (m,) = [it[0] for it in cb.args["items"]]
@@ -629,7 +619,7 @@ class TestSpan:
         226.0 plus 19.4, caption(, pos(5)) ending at 4257.4, their right
         4276.8 less 19.4); dash's head and foot cells place them on the
         panels ("panels"), the default note too."""
-        import test_by_axes_keys as bk
+        import by_axes_keys_helpers as bk
         from bokeh.models import Plot
 
         def items(by):
@@ -667,7 +657,7 @@ class TestSpan:
         caption keep their text box's margin at by()'s size multiplier
         (measured 19oct2026, stcolor: 16.5 of 3240 with two panels, 15.5
         with five: 0.6 units at .85 and .8); a centred title takes none."""
-        import test_by_axes_keys as bk
+        import by_axes_keys_helpers as bk
         for by, mult in (("foreign", 0.85), ("rep78", 0.8)):
             spec = bk._spec([bk._graph("g1", bk._TWO, {
                 "by": by, "note": '"N", span',
@@ -697,7 +687,7 @@ class TestSpan:
         plus 19.4 of 3240, vsmall's 0.6 units; spanned, at the graph
         region's 113.4 plus 19.4); a centred box takes none, nor one with
         a box (its padding is its margin)."""
-        import test_by_axes_keys as bk
+        import by_axes_keys_helpers as bk
         from bokeh.models import Plot
 
         def items(by):
@@ -748,7 +738,7 @@ class TestSpan:
         2700 of 5400 against 2251.3 without, the note at 132.8 against
         245.4, caption(, pos(5) span) ending at 5267.2 against 4257.4);
         dash's head and foot cells place them on the by() grid."""
-        import test_by_axes_keys as bk
+        import by_axes_keys_helpers as bk
         from bokeh.models import Plot
         spec = bk._spec([bk._graph("g1", bk._TWO, {
             "by": 'foreign, title("T", span) note("N", span) '

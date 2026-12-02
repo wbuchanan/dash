@@ -44,10 +44,10 @@ pytestmark = pytest.mark.release
 
 import axe_fetch  # noqa: E402
 import dash_render as dr  # noqa: E402
-from test_accessibility import SPEC_A, SPEC_B  # noqa: E402
-from test_csp_browser import _CspProbe  # noqa: E402
-from test_mode_parity import _standalone_page, _write  # noqa: E402
-from test_server_serves import _Served  # noqa: E402
+from accessibility_helpers import SPEC_A, SPEC_B  # noqa: E402
+from csp_browser_helpers import _CspProbe  # noqa: E402
+from mode_parity_helpers import _standalone_page, _write  # noqa: E402
+from server_serves_helpers import _Served  # noqa: E402
 
 _SPECS = {"a": SPEC_A, "b": SPEC_B}
 

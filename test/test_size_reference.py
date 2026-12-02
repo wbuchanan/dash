@@ -24,7 +24,7 @@ sys.path.insert(0, _HERE)
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
-from test_sizing import _MODES, _figure, _pt  # noqa: E402
+from sizing_helpers import _MODES, _figure, _pt  # noqa: E402
 
 _FIX = os.path.join(_HERE, "fixtures", "sizing_truth.json")
 

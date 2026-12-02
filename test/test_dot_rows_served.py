@@ -30,8 +30,8 @@ class TestAfterAServedMove:
 class TestTheServedCopy:
 
     def test_constant(self, tmp_path):
-        import test_served_linked_views as tlv
-        sp, dp = tlv._write_inputs(tmp_path, _move_spec())
+        from adversarial_matrix_helpers import _write_inputs  # noqa: E402
+        sp, dp = _write_inputs(tmp_path, _move_spec())
         app = os.path.join(str(tmp_path), "app.py")
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")

@@ -28,9 +28,10 @@ sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_colorvar_truth as ct  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import colour_bins as cb  # noqa: E402
+import colorvar_truth_helpers as ct_h  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "colorvar_refusal_truth.json")
 _MODES = ["saved", "served"]
@@ -89,7 +90,7 @@ def _models(pid, mode):
     saved = tp._DF
     tp._DF = _frame(ds)
     try:
-        return ct._render(spec, mode)
+        return ct_h._render(spec, mode)
     finally:
         tp._DF = saved
 
@@ -133,19 +134,19 @@ class TestAgainstTwoway:
     def test_probe(self, pid, mode):
         probe = _probe(pid)
         assert probe["rc"] == 0
-        d_texts, _framed = ct._dash_key(_models(pid, mode))
+        d_texts, _framed = ct_h._dash_key(_models(pid, mode))
         assert _numbers(d_texts) == _numbers(probe["key_texts"]), \
             (pid, d_texts, probe["key_texts"])
         if _L[pid][1] != "scatter":
             return
         got = {}
-        for f in ct.cb._figures(_models(pid, mode)):
-            for c, n in ct._dash_colours(f, "scatter").items():
+        for f in cb._figures(_models(pid, mode)):
+            for c, n in ct_h._dash_colours(f, "scatter").items():
                 got[c] = got.get(c, 0) + n
         want = {}
         for c in probe["marker_fills"]:
             want[c] = want.get(c, 0) + 1
-        assert ct._cv_same_counts(got, want) is None, pid
+        assert ct_h._cv_same_counts(got, want) is None, pid
 
 
 class TestTheRelevelTwins:

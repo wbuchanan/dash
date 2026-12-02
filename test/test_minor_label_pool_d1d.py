@@ -13,7 +13,6 @@ largest count), N positions an interval, the scale's margin either side.
 
 While iterating: ``python3 -m pytest test/test_minor_label_pool_d1d.py -q``.
 """
-import math
 import os
 import random
 import sys
@@ -29,11 +28,11 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import page_calls  # noqa: E402
-import js_runner  # noqa: E402
-import test_default_axes as tda  # noqa: E402
-from test_axisn_minor import _minor_labels  # noqa: E402
-from test_date_range import _filter, _saved, _served, _spec  # noqa: E402
-from test_date_axis_residuals import _L  # noqa: E402
+import by_scales_helpers as tb  # noqa: E402
+import default_axes_helpers as tda_h  # noqa: E402
+from axisn_minor_helpers import _minor_labels  # noqa: E402
+from date_range_helpers import _filter, _saved, _served, _spec  # noqa: E402
+from date_axis_residuals_helpers import _L  # noqa: E402
 
 MODES = ("saved", "served")
 _LO, _HI = 544.565209100813, 1492.1494388394729
@@ -65,12 +64,12 @@ def _figs(tmp_path, mode, df=_DF, filt="zv", move=None):
             r, _w = _saved(tmp_path, spec, df)
             figs = list(r.figures.values())
             if move is not None:
-                figs = tda._move_saved(r, "RangeSlider", move)
+                figs = tda_h._move_saved(r, "RangeSlider", move)
         else:
             doc, _w = _served(tmp_path, spec, df)
-            figs = tda.tb._panels(tda.tb._figs_of(doc.roots))
+            figs = tb._panels(tb._figs_of(doc.roots))
             if move is not None:
-                figs = tda._move_served(doc, "RangeSlider", move)
+                figs = tda_h._move_served(doc, "RangeSlider", move)
     return [f for f in figs if f.renderers][0]
 
 

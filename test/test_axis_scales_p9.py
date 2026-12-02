@@ -27,11 +27,12 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_default_axes as tda  # noqa: E402
+import by_scales_helpers as tda_tb  # noqa: E402
+import default_axes_helpers as tda_h  # noqa: E402
 from conftest import make_data_json, render_models  # noqa: E402
-from test_display_format_sites import js_texts  # noqa: E402
+from display_format_sites_helpers import js_texts  # noqa: E402
 
-tb = tda.tb
+tb = tda_tb
 P = tb._plot
 _MODES = ("saved", "served")
 with open(os.path.join(_HERE, "fixtures", "axis_scale_truth.json"),
@@ -66,7 +67,7 @@ def _figs(mode, plots, go=None, scheme="", base=False):
     """The first panel of the page *plots* and graph options *go* draw
     over auto (with ``z = mpg - 25``), and the notes it printed; under
     *scheme*, with Stata's style files on the ado-path when *base*."""
-    spec = tda._spec(plots, go or {}, scheme=scheme, formats=_FORMATS)
+    spec = tda_h._spec(plots, go or {}, scheme=scheme, formats=_FORMATS)
     if base:
         spec["build_options"]["scheme_dirs"] = [_BASE]
     with warnings.catch_warnings(record=True) as w:
@@ -94,8 +95,8 @@ def _labels(key, letter):
 
 def _drawn(f, letter):
     """The texts the page writes for the axis's ticks."""
-    ax = tda._axis(f, letter)
-    ticks = tda._ticks(f, letter)
+    ax = tda_h._axis(f, letter)
+    ticks = tda_h._ticks(f, letter)
     ov = {float(k): v for k, v in dict(ax.major_label_overrides or {}).items()}
     if not ticks:
         return []
@@ -127,7 +128,7 @@ class TestOffFill:
         assert _G["ax7_%soff_fill" % pre][letter] == []
         f, msgs = _figs(mode, [P("scatter", "mpg", "weight")],
                         {letter + "scale": "off fill"})
-        ax = tda._axis(f, letter)
+        ax = tda_h._axis(f, letter)
         assert ax.visible is True
         assert ax.axis_line_color is None
         assert ax.major_tick_line_color is None
@@ -141,14 +142,14 @@ class TestOffFill:
         """off without fill still hides the axis and takes its space."""
         f, _m = _figs(mode, [P("scatter", "mpg", "weight")],
                       {"yscale": "off"})
-        assert tda._axis(f, "y").visible is False
+        assert tda_h._axis(f, "y").visible is False
 
     def test_fill_alone_is_the_plain_axis(self, mode):
         """fill without off draws the plain axis (ax7_fill)."""
         assert _G["ax7_fill"]["y"] == _G["ax7_plain"]["y"]
         f, _m = _figs(mode, [P("scatter", "mpg", "weight")],
                       {"yscale": "fill"})
-        ax = tda._axis(f, "y")
+        ax = tda_h._axis(f, "y")
         assert ax.visible is True
         assert ax.major_label_text_color != _CLEAR
 
@@ -158,7 +159,7 @@ class TestOffFill:
         f, _m = _figs(mode, [P("scatter", "mpg", "weight")],
                       {"yscale": "off fill", "ylabel": ", labcolor(red)",
                        "ytitle": "Mileage, color(blue)"})
-        ax = tda._axis(f, "y")
+        ax = tda_h._axis(f, "y")
         assert ax.major_label_text_color == _CLEAR
         assert ax.axis_label_text_color == _CLEAR
 
@@ -195,8 +196,8 @@ class TestTransformWords:
         f, msgs = _figs(mode, [P("scatter", "mpg", "weight")],
                         {"yscale": word})
         assert not [m for m in msgs if word in m], msgs
-        assert tda._ticks(f, "y") == tda._ticks(f0, "y")
-        assert type(tda._axis(f, "y")).__name__ == "LinearAxis"
+        assert tda_h._ticks(f, "y") == tda_h._ticks(f0, "y")
+        assert type(tda_h._axis(f, "y")).__name__ == "LinearAxis"
 
 
 def test_the_help_sentence():
@@ -240,7 +241,7 @@ class TestScaleStyle:
         assert any("draw_major__nl_hgrid not found in scheme" in n
                    for n in row["notes"])
         f, msgs = _sfigs(mode, {"xscale": "style(horizontal_noline)"})
-        assert tda._axis(f, "x").axis_line_color is None
+        assert tda_h._axis(f, "x").axis_line_color is None
         assert not _grid_on(f, 0)
         assert _grid_on(f, 1)
         assert [m for m in msgs
@@ -320,20 +321,20 @@ def _ticks_of(key, letter="y"):
 
 def _moved(mode, plots, go, filt, kind, value):
     """The first panel after a filter move, on the page _figs builds."""
-    spec = tda._spec(plots, go or {}, filt=filt, formats=_FORMATS)
+    spec = tda_h._spec(plots, go or {}, filt=filt, formats=_FORMATS)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         tag, sp, dp = _write(spec)
         if mode == "saved":
             r = render_models(dr.DashRenderer(sp, dp))
-            return tda._move_saved(r, kind, value)[0]
+            return tda_h._move_saved(r, kind, value)[0]
         from bokeh.document import Document
         ap = os.path.join(tb._TMP, "as_app_%d.py" % tag)
         dr.ServerAppBuilder(sp, dp).build(ap)
         mod = tb.load_app(ap, "_as_app_%d" % tag, draw=False)
         doc = Document()
         mod.make_document(doc)
-        return tda._move_served(doc, kind, value)[0]
+        return tda_h._move_served(doc, kind, value)[0]
 
 
 @pytest.mark.parametrize("mode", _MODES)
@@ -349,10 +350,10 @@ class TestLogTicks:
         assert _ticks_of("ax11_c20") == [10.0, 20.0]
         assert _ticks_of("ax11_with_n") == [0.0, 10.0, 20.0]
         f, _m = _figs(mode, [P("scatter", "z", "weight")], {"yscale": "log"})
-        assert tda._ticks(f, "y") == [10.0, 20.0]
+        assert tda_h._ticks(f, "y") == [10.0, 20.0]
         f, _m = _figs(mode, [P("scatter", "z", "weight")],
                       {"yscale": "log", "ylabel": "#5"})
-        assert tda._ticks(f, "y") == [v for v in _ticks_of("ax11_with_n")
+        assert tda_h._ticks(f, "y") == [v for v in _ticks_of("ax11_with_n")
                                       if v > 0]
 
     def test_positive_data_unchanged(self, mode):
@@ -360,7 +361,7 @@ class TestLogTicks:
         (ax11_positive: 10 20 30 40) and its hull keeps positive values."""
         f, _m = _figs(mode, [P("scatter", "mpg", "weight")],
                       {"yscale": "log"})
-        assert tda._ticks(f, "y") == _ticks_of("ax11_positive")
+        assert tda_h._ticks(f, "y") == _ticks_of("ax11_positive")
         f, _m = _figs(mode, [P("scatter", "z", "weight")], {"yscale": "log"})
         rng = f.y_range
         assert min(rng.start, rng.end) > 0
@@ -380,7 +381,7 @@ class TestLogTicks:
         pos = z[z > 0]
         assert dr._dash_axis_count_ticks(float(pos.min()), float(pos.max()),
                                          5, "log") != want
-        assert tda._ticks(f, "y") == want
+        assert tda_h._ticks(f, "y") == want
 
 
 def test_the_log_rule_sentence():
@@ -419,7 +420,7 @@ class TestLogRange:
         cannot place)."""
         f, _m = _figs(mode, plots, go)
         want = [v for v in _ticks_of(key, letter) if v > 0]
-        assert tda._ticks(f, letter) == want
+        assert tda_h._ticks(f, letter) == want
 
 
 # ---------------------------------------------------------------------------
@@ -428,7 +429,7 @@ class TestLogRange:
 
 def _empty_figs(mode, go):
     """The first panel of scatter mpg weight if price < 0 (no row)."""
-    spec = tda._spec([P("scatter", "mpg", "weight")], go, if_expr="price < 0",
+    spec = tda_h._spec([P("scatter", "mpg", "weight")], go, if_expr="price < 0",
                      formats=_FORMATS)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -458,11 +459,11 @@ class TestEmptyMinmax:
         assert _labels("dg13_s07", "x") == []
         f = _empty_figs(mode, {"xlabel": "#5", "ylabel": "minmax"})
         lo, hi = dr._DASH_EMPTY_SCALE["linear"]
-        assert tda._ticks(f, "y") == [lo, hi]
+        assert tda_h._ticks(f, "y") == [lo, hi]
         ov = {float(k): v for k, v in
-              dict(tda._axis(f, "y").major_label_overrides).items()}
+              dict(tda_h._axis(f, "y").major_label_overrides).items()}
         assert ov == {lo: "1.e+300", hi: "-1.e+300"}
-        assert tda._ticks(f, "x") == []
+        assert tda_h._ticks(f, "x") == []
 
     def test_log_empty(self, mode):
         """On an empty log scale twoway writes the one label 1.e+300
@@ -471,9 +472,9 @@ class TestEmptyMinmax:
         f = _empty_figs(mode, {"xlabel": "#5", "ylabel": "minmax",
                                "yscale": "log"})
         lo, _hi = dr._DASH_EMPTY_SCALE["log"]
-        assert tda._ticks(f, "y") == [lo]
+        assert tda_h._ticks(f, "y") == [lo]
         ov = {float(k): v for k, v in
-              dict(tda._axis(f, "y").major_label_overrides).items()}
+              dict(tda_h._axis(f, "y").major_label_overrides).items()}
         assert ov == {lo: "1.e+300"}
 
     @pytest.mark.parametrize("log", (False, True))
@@ -487,24 +488,24 @@ class TestEmptyMinmax:
         if log:
             go["yscale"] = "log"
         want = _empty_figs(mode, go)
-        want_ticks = tda._ticks(want, "y")
+        want_ticks = tda_h._ticks(want, "y")
         want_ov = {float(k): v for k, v in
-                   dict(tda._axis(want, "y").major_label_overrides).items()}
+                   dict(tda_h._axis(want, "y").major_label_overrides).items()}
         want_rng = (want.y_range.start, want.y_range.end)
         assert want_ov == ({1.0: "1.e+300"} if log else
                            {0.0: "1.e+300", 1.0: "-1.e+300"})
-        spec = tda._spec(tda._SC, go, filt="price, type(slider)")
-        obj = tda._saved(spec) if mode == "saved" else tda._served(spec)
-        mv = tda._move_saved if mode == "saved" else tda._move_served
-        built = tda._ticks(mv(obj, "Slider", 0.0)[0], "y")
+        spec = tda_h._spec(tda_h._SC, go, filt="price, type(slider)")
+        obj = tda_h._saved(spec) if mode == "saved" else tda_h._served(spec)
+        mv = tda_h._move_saved if mode == "saved" else tda_h._move_served
+        built = tda_h._ticks(mv(obj, "Slider", 0.0)[0], "y")
         f = mv(obj, "Slider", 1e9)[0]
         ov = {float(k): v for k, v in
-              dict(tda._axis(f, "y").major_label_overrides).items()}
-        assert (tda._ticks(f, "y"), ov, (f.y_range.start, f.y_range.end)) \
+              dict(tda_h._axis(f, "y").major_label_overrides).items()}
+        assert (tda_h._ticks(f, "y"), ov, (f.y_range.start, f.y_range.end)) \
             == (want_ticks, want_ov, want_rng)
         f = mv(obj, "Slider", 0.0)[0]
-        assert tda._ticks(f, "y") == built == [12.0, 41.0]
-        assert dict(tda._axis(f, "y").major_label_overrides) == {}
+        assert tda_h._ticks(f, "y") == built == [12.0, 41.0]
+        assert dict(tda_h._axis(f, "y").major_label_overrides) == {}
 
 
 class TestTheEmptyMinmaxHelpers:

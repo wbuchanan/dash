@@ -14,14 +14,9 @@ Chrome is found as ``test/responsive_probe.py`` finds it (``DASH_CHROME``
 first).  Without it these tests skip, and a skip is red under
 ``DASH_STRICT=1``.
 """
-import html
-import json
 import os
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
 import time
 import warnings
 
@@ -36,10 +31,10 @@ import responsive_probe  # noqa: E402
 
 #: Headless Chrome: the release tier, not the default run (WP-30 D).
 pytestmark = pytest.mark.release
-from test_mode_parity import _spec  # noqa: E402
-from test_saved_filter_layers import _write  # noqa: E402
-from test_mode_parity import _DF  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import _spec  # noqa: E402
+from saved_filter_layers_helpers import _write  # noqa: E402
+from mode_parity_helpers import _DF  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 _PROBE = r"""
 <script>
@@ -129,40 +124,8 @@ def _page(layout, pos):
     return responsive_probe.admit_script(page, _PROBE)
 
 
-def _run_chrome(page, timeout=90):
-    chrome = responsive_probe.find_chrome()
-    work = tempfile.mkdtemp(prefix="dash_stale_")
-    try:
-        path = os.path.join(work, "page.html")
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(page)
-        out = os.path.join(work, "out.html")
-        prof = tempfile.mkdtemp(prefix="prof_", dir=work)
-        cmd = responsive_probe.chrome_argv(chrome) + [
-               "--headless=new", "--disable-gpu", "--no-first-run",
-               "--no-default-browser-check", "--allow-file-access-from-files",
-               "--user-data-dir=" + prof, "--virtual-time-budget=9000",
-               "--dump-dom", "file://" + path]
-        with open(out, "w") as fo, open(os.devnull, "w") as fe:
-            proc = subprocess.Popen(cmd, stdout=fo, stderr=fe)
-            t0 = time.time()
-            try:
-                while time.time() - t0 < timeout:
-                    time.sleep(0.3)
-                    with open(out, encoding="utf-8", errors="replace") as fh:
-                        if "</html>" in fh.read() or proc.poll() is not None:
-                            break
-            finally:
-                if proc.poll() is None:
-                    proc.kill()
-                proc.wait()
-        with open(out, encoding="utf-8", errors="replace") as fh:
-            text = fh.read()
-        m = re.search(r'<pre id="r">(.*?)</pre>', text, re.S)
-        assert m, "the probe reported nothing: %r" % text[-300:]
-        return json.loads(html.unescape(m.group(1)))
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+from stale_cue_browser_helpers import (  # noqa: E402,F401
+    _run_chrome)
 
 
 class TestInChrome:
@@ -254,10 +217,10 @@ class TestTheLevelLegendInChrome:
         if responsive_probe.find_chrome() is None:
             pytest.skip("headless Chrome is not installed; set DASH_CHROME "
                         "(a skip is red under DASH_STRICT=1)")
-        import test_contour_js as cj
-        import test_contour_key_moves as ckm
-        import test_horizontal_moves as hm
-        import test_saved_filter_layers as sf
+        import contour_js_helpers as cj
+        import contour_key_moves_helpers as ckm
+        import horizontal_moves_helpers as hm
+        import saved_filter_layers_helpers as sf
         _l, filt, action, oracle = sf._MOVES[0]
         assert action == ("Select", "Foreign")
         df = cj._page_df()

@@ -41,9 +41,10 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-import test_default_axes as tda  # noqa: E402
+import by_scales_helpers as tda_tb  # noqa: E402
+import default_axes_helpers as tda_h  # noqa: E402
 
-tb = tda.tb
+tb = tda_tb
 P = tb._plot
 _MODES = ("saved", "served")
 _FIXTURE = os.path.join(_HERE, "fixtures", "axis_title_truth.json")
@@ -60,15 +61,15 @@ _PX = dr.OptionTranslator.PX_PER_PT / _UNITS_PER_PT     # px per SVG unit
 def _figs(mode, go, plots=None, scheme=""):
     """The first figure and every warning the build printed."""
     from conftest import render_models
-    spec = tda._spec(plots or _SC, go, scheme=scheme, formats=_FORMATS)
+    spec = tda_h._spec(plots or _SC, go, scheme=scheme, formats=_FORMATS)
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
         if mode == "saved":
-            _tag, sp, dp = tda._write(spec, "auto")
+            _tag, sp, dp = tda_h._write(spec, "auto")
             r = render_models(dr.DashRenderer(sp, dp))
             figs = tb._panels(list(r.figures.values()))
         else:
-            figs = tda._figs(mode, spec)
+            figs = tda_h._figs(mode, spec)
     return figs[0], [str(x.message) for x in w]
 
 
@@ -129,7 +130,7 @@ class TestOrientation:
         key = "ax13_or_" + word
         f, w = _figs(mode, {"ytitle": f'"Y", orientation({word})'})
         assert not _notes(w), w
-        got = tda._axis(f, "y").axis_label_orientation
+        got = tda_h._axis(f, "y").axis_label_orientation
         assert isinstance(got, float), got
         assert got == pytest.approx(_fixture_angle(key, "Y"), abs=1e-9)
 
@@ -143,13 +144,13 @@ class TestOrientation:
         f, w = _figs(mode, {"ytitle": '"Y", orientation(bogus)'})
         assert not _notes(w), w
         assert any("tb_orientstyle" in x for x in w), w
-        assert tda._axis(f, "y").axis_label_orientation == 0.0
+        assert tda_h._axis(f, "y").axis_label_orientation == 0.0
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_an_x_title_turns(self, mode):
         f, w = _figs(mode, {"xtitle": '"X", orientation(vertical)'})
         assert not _notes(w), w
-        assert tda._axis(f, "x").axis_label_orientation == pytest.approx(
+        assert tda_h._axis(f, "x").axis_label_orientation == pytest.approx(
             _fixture_angle("ax13_xor_vertical", "X"))
 
     def test_the_word_table(self):
@@ -200,7 +201,7 @@ class TestPlacement:
         s = "Y" if letter == "y" else "X"
         f, w = _figs(mode, {f"{letter}title": f'"{s}", {sub}'})
         assert not _notes(w), w
-        ax = tda._axis(f, letter)
+        ax = tda_h._axis(f, letter)
         assert ax.axis_label_align == _along(key, letter, s), key
         # No box: the axis keeps its own title.
         assert ax.axis_label == s and not _boxes(f)
@@ -215,7 +216,7 @@ class TestPlacement:
         assert step > (b0["x"] - a0["x"]) / a0["size"] + 1
         f, w = _figs(mode, {"ytitle": '`"A"\' `"B"\', linegap(5)'})
         assert not _notes(w), w
-        assert tda._axis(f, "y").axis_label_text_line_height == \
+        assert tda_h._axis(f, "y").axis_label_text_line_height == \
             pytest.approx(step, rel=0.02)
 
     @pytest.mark.parametrize("mode", _MODES)
@@ -474,7 +475,7 @@ class TestBox:
         f, w = _figs(mode, {"ytitle": '"Y", box fcolor(red) lcolor(blue) '
                                       'lwidth(thick)'})
         assert not _notes(w), w
-        ax = tda._axis(f, "y")
+        ax = tda_h._axis(f, "y")
         # Flipped (D80 batch 10): the axis keeps a blank, transparent
         # title holding the plain title's room (TestTitleRoom); it draws
         # no text.
@@ -511,8 +512,8 @@ class TestBox:
         assert lab.angle == 0.0
         # Flipped (D80 batch 10): a blank, transparent title holds the
         # plain title's room (TestTitleRoom).
-        assert tda._axis(f, "x").axis_label == dr._DASH_AXTITLE_BLANK[0]
-        assert tda._axis(f, "x").axis_label_text_alpha == 0
+        assert tda_h._axis(f, "x").axis_label == dr._DASH_AXTITLE_BLANK[0]
+        assert tda_h._axis(f, "x").axis_label_text_alpha == 0
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_right_box(self, mode):
@@ -522,7 +523,7 @@ class TestBox:
         assert r["x"] > _T["ax13_box_ax2"]["plotregion"]["right"]
         f, w = _figs(mode, {"ytitle2": '"Y", box'}, _Y2)
         assert not _notes(w), w
-        ax = tda._axis(f, "y", "y2")
+        ax = tda_h._axis(f, "y", "y2")
         (lab,) = _boxes(f)
         assert _side_of(f, lab) == "right"
         assert f.right.index(lab) == f.right.index(ax) + 1
@@ -781,8 +782,8 @@ class TestTstyle:
         f, w = _figs(mode, {"ytitle": '"Y", tstyle(heading)'})
         assert not _notes(w), w
         T = dr.OptionTranslator
-        a = T.css_to_pt(tda._axis(f, "y").axis_label_text_font_size)
-        b = T.css_to_pt(tda._axis(f0, "y").axis_label_text_font_size)
+        a = T.css_to_pt(tda_h._axis(f, "y").axis_label_text_font_size)
+        b = T.css_to_pt(tda_h._axis(f0, "y").axis_label_text_font_size)
         assert a / b == pytest.approx(want, rel=0.03)
 
 
@@ -885,8 +886,8 @@ class TestBoxInChrome:
 
     def _measure(self, tmp_path, go, plots=None, js=None):
         import range_probe
-        spec = tda._spec(plots or _SC, go, formats=_FORMATS)
-        _tag, sp, dp = tda._write(spec, "auto")
+        spec = tda_h._spec(plots or _SC, go, formats=_FORMATS)
+        _tag, sp, dp = tda_h._write(spec, "auto")
         page = os.path.join(str(tmp_path), "o%d.html" % _tag)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
@@ -1030,14 +1031,14 @@ class TestBoxInChrome:
 def _fixed_page(tmp_path, go, plots, served):
     """A page on disk for *go*: the saved page, or the served app's
     document written out (dash serve's page runs the same JS)."""
-    spec = tda._spec(plots or _SC, go, formats=_FORMATS)
+    spec = tda_h._spec(plots or _SC, go, formats=_FORMATS)
     if served:
         from bokeh.embed import file_html
         from bokeh.resources import INLINE
-        html = file_html(list(tda._served(spec).roots), INLINE, "served")
+        html = file_html(list(tda_h._served(spec).roots), INLINE, "served")
         page = os.path.join(str(tmp_path), "s%d.html" % next(tb._SEQ))
     else:
-        _tag, sp, dp = tda._write(spec, "auto")
+        _tag, sp, dp = tda_h._write(spec, "auto")
         page = os.path.join(str(tmp_path), "o%d.html" % _tag)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
@@ -1259,7 +1260,7 @@ class TestTwoLines:
             _text("ms13_ytitle_suf", "B")["x"]
         f, w = _figs(mode, {"ytitle": '`"A"\' `"B"\''})
         assert not _notes(w), w
-        assert tda._axis(f, "y").axis_label == "A\nB"
+        assert tda_h._axis(f, "y").axis_label == "A\nB"
 
 
 def _ms11(key):
@@ -1312,4 +1313,4 @@ class TestTheRegionRule:
         want = _ms11("ms11_e12")
         assert want == "Weight (lbs.)..."
         f, _w = _figs(mode, {}, _REGION[0][1])
-        assert tda._axis(f, "x").axis_label == want
+        assert tda_h._axis(f, "x").axis_label == want

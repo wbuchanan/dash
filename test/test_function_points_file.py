@@ -39,9 +39,7 @@ _ACCESSORS = ("_dash_fpts_path", "_dash_fpts_put", "_dash_fpts_get",
               "_dash_fpts_drop", "_dash_fpts_clear")
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _code(src):

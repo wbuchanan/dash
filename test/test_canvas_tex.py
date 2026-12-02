@@ -51,12 +51,17 @@ import dash_render as dr  # noqa: E402
 import responsive_probe  # noqa: E402
 from conftest import load_app, make_data_json  # noqa: E402
 from js_runner import requires_node  # noqa: E402
-from test_mode_parity import (_DF, _fire, _served, _spec,  # noqa: E402
-                              _standalone_page, _widgets_of)
-from test_saved_stale_cue import (_act, _items_of,  # noqa: E402
-                                  _layer_rends, _render, _text)
-from test_server_layer_defects import plot_for  # noqa: E402
-from test_stale_cue_browser import _run_chrome  # noqa: E402
+from mode_parity_helpers import (
+    _DF,
+    _fire,
+    _served,
+    _spec,
+    _standalone_page,
+    _widgets_of)
+from saved_stale_cue_helpers import _act, _items_of, _layer_rends, _text
+from saved_filter_layers_helpers import _render
+from server_layer_defects_helpers import plot_for  # noqa: E402
+from stale_cue_browser_helpers import _run_chrome  # noqa: E402
 
 WJ = "⁠"
 _DELIM = re.compile(r"\$\$|\\[()\[\]]")
@@ -451,7 +456,7 @@ class TestBothModes:
 
     @pytest.mark.parametrize("mode", MODES)
     def test_every_canvas_model_is_finished(self, mode, tmp_path):
-        from test_label_sinks import _build
+        from label_sinks_helpers import _build
         b = _build(tmp_path, mode, "all")
         n = 0
         for m in b.models:

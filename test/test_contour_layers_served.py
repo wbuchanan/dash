@@ -9,9 +9,18 @@ import pytest  # noqa: F401
 
 import test_contour_layers as _src
 from split_helpers import helpers_of
-from test_contour_layers import (  # noqa: F401
-    _AUTO, _levels_drawn, _move_spec, _plot, bg, dr, hm, os, sf, tp,
+from test_contour_layers import (
+    _AUTO,
+    _levels_drawn,
+    _move_spec,
+    _plot,
+    bg,
+    dr,
+    os,
+    sf,
+    tp,
     warnings)
+import horizontal_moves_helpers as hm  # noqa: E402
 
 
 class TestMoves(helpers_of(_src.TestMoves)):

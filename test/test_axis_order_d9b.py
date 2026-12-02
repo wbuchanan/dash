@@ -26,9 +26,9 @@ sys.path.insert(0, os.path.join(_HERE, ".."))
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from test_mode_parity import _MOVES, _spec  # noqa: E402
-from test_second_axis_moves import _profiles, _sides, _TRUTH  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+from mode_parity_helpers import _MOVES, _spec  # noqa: E402
+from second_axis_moves_helpers import _profiles, _sides, _TRUTH  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 
 MODES = ("saved", "served")
 
@@ -87,7 +87,7 @@ class TestThreeOrMoreAxes:
     def test_kept_after_a_move(self, mode):
         """The order holds after a filter move (the axes are fixed when
         the spec is read; the move re-ranges them)."""
-        from test_second_axis_moves import _saved_moved, _served_moved
+        from second_axis_moves_helpers import _saved_moved, _served_moved
         spec = _spec(_plots("y243"), {"filter": _MOVES[0][1]})
         got = (_saved_moved if mode == "saved" else _served_moved)(
             spec, _MOVES[0][2])
@@ -134,8 +134,8 @@ class TestTextFollowsItsAxis:
     def test_drawn_on_its_axis(self, mode):
         """Both modes draw text(30 ..., yaxis(2)) on the axis mpg is drawn
         on (the first, after renumbering)."""
-        from test_saved_filter_layers import _render
-        import test_mode_parity as mp
+        from saved_filter_layers_helpers import _render
+        import mode_parity_helpers as mp
         g = [plot_for("scatter", {"yaxis": "2"}),
              plot_for("scatter", {"yaxis": "3"}, yvar="price")]
         spec = _spec(g, None, {"added_text": [self._rec(2)]})

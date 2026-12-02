@@ -10,7 +10,6 @@ While iterating run only this file (CLAUDE.md rule 11):
 """
 import html
 import json
-import math
 import os
 import re
 import sys
@@ -207,7 +206,7 @@ class TestStataValueOf:
 class TestExport:
 
     def test_the_writer_sends_storage_types(self, tmp_path):
-        from test_string_value_export import FakeSfi
+        from string_value_export_helpers import FakeSfi
         fake = FakeSfi({"x": [1.0, 2.0], "y": [3.0, None], "s": ["a", "b"]},
                        {"x": "float", "y": "double", "s": "str8"})
         path = str(tmp_path / "d.json")

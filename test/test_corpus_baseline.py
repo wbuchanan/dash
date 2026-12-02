@@ -15,7 +15,7 @@ sys.path.insert(0, _ROOT)
 sys.path.insert(0, os.path.join(_ROOT, "test"))
 
 from scripts.corpus import ledger  # noqa: E402
-from test_fixtures_are_committed import META_KEYS  # noqa: E402
+from fixtures_are_committed_helpers import META_KEYS  # noqa: E402
 
 _FIXTURE = os.path.join(_ROOT, "test", "fixtures", "corpus_baseline.json")
 _VERDICTS = ("Same", "Close", "Differs", "skipped")

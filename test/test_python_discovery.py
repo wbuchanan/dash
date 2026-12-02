@@ -41,9 +41,7 @@ _BRANCH = re.compile(r"^[ \t]*if\b[^\n]*c\(python_exec\)[^\n]*(?:==|!=) *\"\"",
                      re.M)
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+from common_helpers import _read  # noqa: E402,F401
 
 
 def _code(src):

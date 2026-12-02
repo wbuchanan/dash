@@ -30,8 +30,6 @@ asks ``SchemeParser.can_resolve`` before it warns.
 Rendering goes through test_mode_parity's spec and file helpers, in both
 modes, in a tmp working directory that holds the custom file.
 """
-import ast
-import inspect
 import json
 import os
 import re
@@ -39,23 +37,22 @@ import sys
 import warnings
 
 import pytest
-from bokeh.document import Document
-from bokeh.io import curdoc
-from bokeh.models import Div, GlyphRenderer, Plot
+from bokeh.models import Div, GlyphRenderer
 
 # WP-50 50-03: the batch tier (make test-batch, make release; make test-all until 22nov2026), ruled 13nov2026 at 50-01-04.
 pytestmark = pytest.mark.batch
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.abspath(os.path.join(_HERE, ".."))
+from scheme_resolution_helpers import (  # noqa: E402,F401
+    MODES, _Drawn, _HERE, _ROOT, _SENTINEL_BEGIN, _SENTINEL_END,
+    _ado_block, _ado_list, _div_css, _draw, _extractor_schemes,
+    _props_scheme, _served, _standalone, each)
 sys.path.insert(0, _ROOT)
 sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
-from conftest import load_app  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
-import test_mode_parity as tp  # noqa: E402
-from test_server_layer_defects import plot_for  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
+from server_layer_defects_helpers import plot_for  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
 
 #: The twenty-six StataCorp schemes dash ships as translations (DESIGN §2):
@@ -71,7 +68,6 @@ SHIPPED = (
     "stgcolor_mv",
 )
 THEMES = ("clean", "dark", "default", "economist", "mono", "sj")
-MODES = ("standalone", "served")
 
 #: The custom file is s1rcolor with one line changed, so its every other
 #: value is a shipped one and only this colour can prove it was read.
@@ -84,43 +80,6 @@ INHERITED = (
     "it was inherited from the session (c(scheme)) because no scheme() or "
     "theme() was given, or came from a spec built without dash.ado"
 )
-
-_SENTINEL_BEGIN = "// BEGIN shipped schemes (WP-17)"
-
-
-def each(argnames, values):
-    """Run a check once per value inside ONE test, each value a subtest.
-
-    The decorated function takes *argnames* (comma-separated, like
-    ``pytest.mark.parametrize``) plus any fixtures; the test pytest sees
-    takes the fixtures and ``subtests`` instead.  Every value is still
-    checked and every mismatch reported, without a test item per value --
-    for checks that run the same code path for every value."""
-    names = [n.strip() for n in argnames.split(",")]
-
-    def deco(check):
-        sig = inspect.signature(check)
-        params = [q for q in sig.parameters.values() if q.name not in names]
-        if "subtests" not in sig.parameters:
-            params.append(inspect.Parameter(
-                "subtests", inspect.Parameter.POSITIONAL_OR_KEYWORD))
-
-        def run(*args, **kwargs):
-            sub = kwargs["subtests"]
-            if "subtests" not in sig.parameters:
-                del kwargs["subtests"]
-            for v in values:
-                vals = dict(zip(names, v if len(names) > 1 else (v,)))
-                with sub.test(msg=", ".join(f"{k}={x!r}"
-                                            for k, x in vals.items())):
-                    check(*args, **vals, **kwargs)
-        run.__name__ = check.__name__
-        run.__qualname__ = check.__qualname__
-        run.__doc__ = check.__doc__
-        run.__signature__ = sig.replace(parameters=params)
-        return run
-    return deco
-_SENTINEL_END = "// END shipped schemes (WP-17)"
 
 
 # ---------------------------------------------------------------------------
@@ -145,79 +104,6 @@ def custom_cwd(tmp_path, monkeypatch):
 # ---------------------------------------------------------------------------
 # Rendering, both modes, with every warning recorded
 # ---------------------------------------------------------------------------
-
-def _standalone(spec):
-    """(renderer, page html, warnings) from the saved-dashboard renderer.
-
-    test_mode_parity's ``_standalone`` discards the page; the page is where
-    the half-application showed (the css block is written into it)."""
-    _, sp, dp = tp._write(spec)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        r = dr.DashRenderer(sp, dp)
-        page = r.render()
-    curdoc().clear()
-    return r, page, sorted(str(w.message) for w in caught)
-
-
-def _served(spec):
-    """(document, module, warnings) from the generated server app, built
-    the way test_scheme_rendered_output's ``_served_with_module`` builds it
-    but with the build-time and document-time warnings kept."""
-    tag, sp, dp = tp._write(spec)
-    ap = os.path.join(tp._TMP, f"app_{tag}.py")
-    with warnings.catch_warnings(record=True) as built:
-        warnings.simplefilter("always")
-        dr.ServerAppBuilder(sp, dp).build(ap)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        mod = load_app(ap, f"_resolution_{tag}", draw=False)
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        doc = Document()
-        mod.make_document(doc)
-    curdoc().clear()
-    msgs = sorted(str(w.message) for w in list(built) + list(caught))
-    return doc, mod, msgs
-
-
-class _Drawn:
-    """What one mode drew: its figures, its scheme, its KPI Divs' inline
-    stylesheets and (standalone) its page."""
-
-    def __init__(self, figures, scheme, div_css, page, warnings_):
-        self.figures = figures
-        self.scheme = scheme
-        self.div_css = div_css
-        self.page = page
-        self.warnings = warnings_
-
-    @property
-    def fig(self):
-        assert len(self.figures) == 1, f"{len(self.figures)} figures"
-        return self.figures[0]
-
-    @property
-    def css(self):
-        return self.scheme.css_block()
-
-
-def _div_css(divs):
-    return [ss.css for d in divs for ss in (d.stylesheets or [])
-            if hasattr(ss, "css")]
-
-
-def _draw(spec, mode):
-    if mode == "standalone":
-        r, page, msgs = _standalone(spec)
-        return _Drawn(list(r.figures.values()), r.scheme,
-                      _div_css(r.kpi_divs.values()), page, msgs)
-    doc, mod, msgs = _served(spec)
-    # WP-42 CV-3: a colour key cell is a Plot beside its figure, not one.
-    figs = [p for p in doc.select(dict(type=Plot))
-            if "dash_key_cell" not in (p.tags or [])]
-    return _Drawn(figs, mod._DASH_SCHEME,
-                  _div_css(doc.select(dict(type=Div))), None, msgs)
 
 
 def _spec(build_options=None, graph_options=None, kpi=True):
@@ -453,37 +339,6 @@ class TestAnUnresolvableNameIsReportedOnce:
 # One list, everywhere it is written
 # ---------------------------------------------------------------------------
 
-def _extractor_schemes():
-    """The extractor's ``SCHEMES`` list, read from its source with ``ast``:
-    executing the script would write scripts/__pycache__, which is not
-    ignored, and the list is a literal."""
-    path = os.path.join(_ROOT, "scripts", "extract_scheme_truth.py")
-    with open(path, encoding="utf-8") as fh:
-        tree = ast.parse(fh.read(), filename=path)
-    for node in tree.body:
-        if (isinstance(node, ast.Assign) and len(node.targets) == 1
-                and isinstance(node.targets[0], ast.Name)
-                and node.targets[0].id == "SCHEMES"):
-            return ast.literal_eval(node.value)
-    raise AssertionError("no module-level `SCHEMES = [...]' in the extractor")
-
-
-def _ado_block():
-    with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-        text = fh.read()
-    i, j = text.find(_SENTINEL_BEGIN), text.find(_SENTINEL_END)
-    if i < 0 or j < 0 or j < i:
-        return None
-    block = text[i + len(_SENTINEL_BEGIN):j]
-    # Stata's `///' joins the next line; a list may be wrapped that way.
-    return re.sub(r"\s*///[^\n]*\n\s*", " ", block)
-
-
-def _ado_list(block, macro):
-    m = re.search(r"c_local\s+%s\s+`?\"([^\"]*)\"'?" % macro, block)
-    assert m, f"no `c_local {macro} \"...\"' between the WP-17 sentinels"
-    return m.group(1).split()
-
 
 class TestTheShippedListIsOneList:
     def test_the_parser_ships_the_twenty(self):
@@ -495,7 +350,7 @@ class TestTheShippedListIsOneList:
         assert set(_extractor_schemes()) == set(SHIPPED)
 
     def test_the_fidelity_suite_agrees(self):
-        import test_scheme_fidelity as tf
+        import scheme_fidelity_helpers as tf
         assert set(tf.EXPECTED_SCHEMES) == set(SHIPPED)
 
     def test_the_theme_map_agrees(self):
@@ -617,17 +472,6 @@ def _fixture():
     path = os.path.join(_ROOT, "test", "fixtures", "scheme_truth.json")
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
-
-
-def _props_scheme(props):
-    """A SchemeParser rebuilt from a property dict with no file behind it,
-    exactly as the generated server app rebuilds its scheme."""
-    s = dr.SchemeParser.__new__(dr.SchemeParser)
-    s._props = dict(props)
-    s.name = "props"
-    s.is_fallback = False
-    s._init_properties()
-    return s
 
 
 def _glyphs(fig):
@@ -847,7 +691,7 @@ def _layout(tmp_path, kind):
     ``PLUS/d/dash-<name>.scheme``).  Returns (module name, module, dir the
     shipped files are in, an empty working directory)."""
     import shutil
-    from test_packaging import load_staged_render
+    from packaging_helpers import load_staged_render
     if kind == "source":
         code_dir = files_dir = tmp_path / "src"
         code_dir.mkdir()

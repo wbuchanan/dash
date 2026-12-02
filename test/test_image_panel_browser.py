@@ -29,7 +29,7 @@ pytestmark = pytest.mark.release
 from bokeh.io import curdoc  # noqa: E402
 
 import dash_render as dr  # noqa: E402
-from test_csp_browser import _CspProbe, _frame, _graph, _scatter, _url  # noqa: E402,E501
+from csp_browser_helpers import _CspProbe, _frame, _graph, _scatter, _url  # noqa: E402,E501
 from conftest import make_data_json  # noqa: E402
 
 _SMOKE = os.path.join(_HERE, "fixtures", "svg_truth_smoke.svg")

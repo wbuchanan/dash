@@ -36,8 +36,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import load_app, make_data_json, render_models  # noqa: E402
-from test_server_layer_defects import (_figures_of, make_spec,  # noqa: E402
-                                       plot_for)
+from server_layer_defects_helpers import _figures_of, make_spec, plot_for
 
 _FIX = os.path.join(_HERE, "fixtures", "colorvar_plegend_truth.json")
 with open(_FIX, encoding="utf-8") as _fh:
@@ -207,7 +206,7 @@ class TestThePlegendKey:
 # After a filter move (BR-42-04.4): the twins against a fresh build
 # ---------------------------------------------------------------------------
 
-import test_mode_parity as tp  # noqa: E402
+import mode_parity_helpers as tp  # noqa: E402
 
 
 def _legend_record(models):
