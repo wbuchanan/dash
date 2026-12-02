@@ -5497,10 +5497,16 @@ def _u23_check(case, arg=""):
         return (np.searchsorted(gy, np.asarray(hm["y0"]), side="left"),
                 np.searchsorted(gx, np.asarray(hm["x0"]), side="left"))
 
+    def contour_grid(x, y):
+        # the page's rule, which the build calls (ARCH-4 option B)
+        return tuple(np.asarray(dr._dash_js(
+            "dash_contour_grid", np.asarray(v, dtype=float)), dtype=float)
+            for v in (x, y))
+
     if case == 1:
         for ds in ("auto", "synthetic", "manual5"):
             inp = t["cases"][ds]["thinplatespline"]["input"]
-            g = dr._dash_contour_grid(inp["x"], inp["y"])
+            g = contour_grid(inp["x"], inp["y"])
             for axis, a in zip(("x", "y"), g):
                 e = np.concatenate([[a[0]], (a[1:] + a[:-1]) / 2, [a[-1]]])
                 want = np.asarray(t["grid"][ds][axis])
@@ -5526,7 +5532,7 @@ def _u23_check(case, arg=""):
                 c = t["cases"][ds][it]
                 inp, hm, cuts = c["input"], c["nodes"], np.asarray(c["cuts"])
                 x, y = np.asarray(inp["x"]), np.asarray(inp["y"])
-                gx, gy = dr._dash_contour_grid(x, y)
+                gx, gy = contour_grid(x, y)
                 iy, ix = node_index(hm, gx, gy)
                 at = dict(zip(zip(iy, ix), hm["z"]))
                 # twoway's own pick at a duplicate (y, x) under these two

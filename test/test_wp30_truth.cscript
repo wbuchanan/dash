@@ -11023,7 +11023,8 @@ def _s44_check():
     if M.getGlobal("S44_RULE") == "model":
         lo, hi = float(M.getGlobal("S44_LO")), float(M.getGlobal("S44_HI"))
         u = dr._DASH_TS_UNITS[kind[3:] if kind.startswith("su:") else kind]
-        want = dr._dash_tsnatscale_ticks(lo, hi, 5, u) or []
+        # the page's rule, which the build calls (ARCH-4 option B)
+        want = dr._dash_js("dash_tsnatscale", lo, hi, 5, u) or []
     else:
         want = tw
     msgs, got_all = [], {}

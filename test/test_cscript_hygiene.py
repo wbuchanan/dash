@@ -1613,3 +1613,54 @@ class TestEveryCscriptLoadsWithRun:
                           ('do "cert_helpers.do"', False),
                           ('quietly do "../dash_setup.ado"', False)):
             assert bool(_DO_LOAD.match(line)) == hit, line
+
+
+# ---------------------------------------------------------------------------
+# A script's Python names a function dash_render still has
+# ---------------------------------------------------------------------------
+
+_DR_ALIAS = re.compile(r"import dash_render as (\w+)")
+
+
+def _missing_render_names(text, has):
+    """The private names a script's Python reads from dash_render (through
+    any alias it imports the module as) that *has* does not know, sorted;
+    a name the script itself tests with hasattr() is left out."""
+    out = set()
+    for alias in set(_DR_ALIAS.findall(text)):
+        guarded = set(re.findall(
+            r"hasattr\(\s*%s\s*,\s*[\"'](\w+)[\"']" % re.escape(alias), text))
+        for m in re.finditer(r"\b%s\.(_[A-Za-z]\w*)" % re.escape(alias), text):
+            if m.group(1) not in guarded and not has(m.group(1)):
+                out.add(m.group(1))
+    return sorted(out)
+
+
+class TestAScriptNamesFunctionsThatExist:
+    """A certification script that reads ``dr._dash_x`` stops with r(7102)
+    the day ``_dash_x`` goes, and the release tier's scripts run only at a
+    release: two of them named functions ARCH-4 had made the page's
+    (found at ARCH-4's close, 01dec2026).  Every such name is checked here,
+    on every change."""
+
+    def test_the_reader(self):
+        text = ("import dash_render as dr\n"
+                "a = dr._dash_gone(1)\nb = dr._dash_here\n"
+                "c = dr._dash_maybe if hasattr(dr, '_dash_maybe') else 0\n"
+                "d = other._dash_gone2, dr.public_gone, 'dash_render.py'\n")
+        assert _missing_render_names(text, {"_dash_here"}.__contains__) == \
+            ["_dash_gone"]
+        assert _missing_render_names("dr._dash_gone(1)", lambda n: False) == []
+
+    def test_every_script_names_functions_dash_render_has(self):
+        sys.path.insert(0, os.path.join(_HERE, ".."))
+        import dash_render as dr
+        bad = {}
+        for path in sorted(glob.glob(os.path.join(_HERE, "*.cscript"))
+                           + glob.glob(os.path.join(_HERE, "*.do"))):
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                miss = _missing_render_names(fh.read(),
+                                             lambda n: hasattr(dr, n))
+            if miss:
+                bad[os.path.basename(path)] = miss
+        assert not bad, bad
