@@ -343,7 +343,7 @@ class TestLowessAgainstStata:
         for name, rec in truth["lowess_default_bwidth_check"].items():
             assert rec["curves_identical"] is True, name
         import inspect
-        src = inspect.getsource(GlyphMapper.map_lowess)
+        src = inspect.getsource(GlyphMapper._fit_lowess)
         assert '"bwidth", 0.8' in src, (
             "map_lowess no longer defaults bwidth to Stata's 0.8"
         )

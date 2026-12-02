@@ -24559,16 +24559,151 @@ class GlyphMapper:
                                              else [out]) if _r is not None])
         return out
 
-    def map_lfit(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
+    # ------------------------------------------------------------------
+    # The fit family (ARCH-5): one skeleton, a row and a compute function
+    # a type
+    # ------------------------------------------------------------------
+
+    #: A fit type's row: its source's two columns; then only what differs
+    #: from the rule -- ``width`` the line's width family (the scheme's
+    #: "lineplot" by default; "" for the median types), ``dash`` a line
+    #: pattern set outright, ``tolist`` the columns held as lists,
+    #: ``listed`` the mapper's result in a list, ``tag`` the page refit's
+    #: tagger ("fp": :meth:`_fp_tag`, which tags whenever the layer has a
+    #: config, :meth:`_fp_agg_config`'s; else :meth:`_tag_fit`, never
+    #: under recast()).
+    _FIT_ROWS = {
+        "lfit":    {"cols": ("x", "y"), "dash": "solid"},
+        "qfit":    {"cols": ("x", "y")},
+        "fpfit":   {"cols": ("x_fp", "y_fp"), "tolist": True, "tag": "fp"},
+        "lowess":  {"cols": ("x_lw", "y_lw")},
+        "lpoly":   {"cols": ("x_lp", "y_lp"), "tolist": True},
+        "mspline": {"cols": ("x_sp", "y_sp"), "width": "", "listed": True},
+        "mband":   {"cols": ("x_mb", "y_mb"), "width": "", "listed": True},
+    }
+
+    def _map_fit(self, ptype, compute, fig, source, yvar, xvar, options,
+                 view=None, color_idx=0):
+        """Draw a fit layer of type *ptype*: the skeleton every row of
+        :data:`_FIT_ROWS` shares.
+
+        The type's compute function, *compute* (``_fit_<ptype>``), reads
+        the layer's
+        rows and options, builds the saved page's refit config and
+        estimates; it answers one of
+
+        - ``("drawn", result)``: the layer is drawn already (the points
+          Stata computed, :meth:`_fit_points_draw`), returned as it is;
+        - ``("empty", cfg, marks)``: nothing to fit.  The skeleton draws
+          the empty line in the populated branch's style
+          (:meth:`_empty_fit_line`), marks it and tags it for the page's
+          refit;
+        - ``("line", xs, ys, cfg, marks)``: the fitted points in Stata
+          units.  The skeleton places them on the figure's axes
+          (:meth:`_on_axis`), drops a point with no date there with one
+          note (:meth:`_drop_off_dates`), builds the layer's own source,
+          and draws recast()'s target (:meth:`_dash_draw_xy_as`, untagged)
+          or the joined line (``_dash_join_glyph``), tagged for the refit.
+
+        What a type does differently, each pinned by a test:
+
+        ============ ==================================================== ====
+        type         exception                                            test
+        ============ ==================================================== ====
+        lfit         the line's pattern is set solid; one row marks the   test_fit_family.py::TestTheRows::test_lfit
+                     empty line "insufficient" after "unfit"; three
+                     points under a stair join or recast() with no n()
+        lfit, qfit   an empty line from too few rows is marked unfit      ::test_the_empty_marks
+                     ("regress"); one from no usable column is not
+        fpfit        columns held as lists; tagged by its own tagger,     ::test_fpfit
+                     which follows the fp config (none under recast());
+                     unfit ("fracpoly") only below two rows
+        lowess       the empty line is silent; so is a line every point   ::test_the_silent_lines
+                     of which is dropped
+        lpoly        columns held as lists; silent when the smooth is     ::test_the_silent_lines
+                     missing at every grid point
+        mspline,     the scheme's plain line width; the result is a       ::test_the_median_types
+        mband        list; the empty line is silent
+        ============ ==================================================== ====
+        """
+        row = self._FIT_ROWS[ptype]
+        got = compute(self, fig, source, yvar, xvar, options, view,
+                      color_idx)
+        if got[0] == "drawn":
+            return got[1]
+        xc, yc = row["cols"]
+        cfg, marks = got[-2], got[-1]
+        recast = options.get("recast")
+        if got[0] == "empty":
+            r = self._empty_fit_line(
+                fig, xc, yc, options, color_idx, yvar,
+                **({"width_kind": row["width"]} if "width" in row else {}))
+            self._mark_unfit(r, marks.get("unfit") or "")
+            if marks.get("silent"):
+                self._mark_silent(r)
+            if row.get("tag") == "fp":
+                self._fp_tag(r, None, source, view, cfg)
+            elif not recast:
+                self._tag_fit(r, source, view, cfg)
+            if marks.get("insufficient"):
+                self._mark_insufficient(r)
+            return [r] if row.get("listed") else r
+        xs, _ox = self._on_axis(fig, got[1], xvar, "x", options)
+        ys, _oy = self._on_axis(fig, got[2], yvar, "y", options)
+        xs, ys = self._drop_off_dates(ptype, "point(s)", _ox | _oy, xs, ys)
+        if row.get("tolist"):
+            xs, ys = xs.tolist(), ys.tolist()
+        fit_source = ColumnDataSource({xc: xs, yc: ys})
+        if recast:
+            # recast(): the computed points drawn as the target (WP-30
+            # P1.8b), never refitted.
+            r = self._dash_draw_xy_as(fig, fit_source, xc, yc, recast,
+                                      options, color_idx)
+            return [r] if row.get("listed") else r
+        kw = dict(**self._scheme_alpha_kw(color_idx, "line"), x=xc, y=yc,
+                  source=fit_source,
+                  line_color=self.scheme.default_color(color_idx, "line"),
+                  line_width=self.scheme.plot_line_width(
+                      color_idx, row.get("width", "lineplot")))
+        if "dash" in row:
+            kw["line_dash"] = row["dash"]
+        kw["legend_label"] = yvar
+        r = _dash_join_glyph(self, fig, options, kw, role=None)
+        silent = marks.get("silent")
+        if silent is True or (silent == "empty" and not len(xs)):
+            self._mark_silent(r)
+        if row.get("tag") == "fp":
+            self._fp_tag(r, None, source, view, cfg)
+        else:
+            self._tag_fit(r, source, view, cfg)
+        return [r] if row.get("listed") else r
+
+    def _fit_mapper(ptype, compute, summary):  # noqa: N805 -- called in the class body
+        """The mapper of fit type *ptype*, ``map_<ptype>``: :meth:`_map_fit`
+        on its row and its compute function.  *summary* opens its
+        docstring.  A new fit type is a row of :data:`_FIT_ROWS`, a
+        compute function and one line naming both."""
+        def mapper(self, fig, source, yvar, xvar, options, view=None,
+                   color_idx=0):
+            return self._map_fit(ptype, compute, fig, source, yvar, xvar,
+                                 options, view, color_idx)
+        mapper.__name__ = "map_" + ptype
+        mapper.__qualname__ = "GlyphMapper.map_" + ptype
+        mapper.__doc__ = (
+            summary + "\n\n        Drawn by :meth:`_map_fit` from "
+            ":meth:`_fit_%s`'s points.\n\n        Args:\n"
+            "            fig:     Bokeh Figure object.\n"
+            "            source:  Shared ColumnDataSource.\n"
+            "            yvar:    Name of the y variable.\n"
+            "            xvar:    Name of the x variable.\n"
+            "            options: Translated plot-level options dict.\n\n"
+            "        Returns:\n            The line's GlyphRenderer (in a "
+            "list for mspline and mband), or\n            recast()'s "
+            "target.\n        " % ptype)
+        return mapper
+
+    def _fit_lfit(self, fig, source, yvar, xvar, options, view,
+                 color_idx):
         """Add an OLS linear fit line to *fig*.
 
         Computes ``y = a + b*x`` by the page's own rule (``dash_lfit_line``
@@ -24596,7 +24731,7 @@ class GlyphMapper:
         _pts = self._fit_points_draw(fig, "lfit", xvar, yvar, options,
                                      color_idx, len(x))
         if _pts is not None:
-            return _pts
+            return ("drawn", _pts)
 
         # Need at least 2 points to fit a line.  With none, twoway lfit
         # draws nothing and notes "(note:  regress could not fit model)"
@@ -24620,12 +24755,8 @@ class GlyphMapper:
         # dash_fit_grid reads it).
         _cfg["atobs"] = bool(str(options.get("atobs", "") or "").strip())
         if len(x) < 2:
-            r = self._mark_unfit(
-                self._empty_fit_line(fig, "x", "y", options, color_idx, yvar),
-                "regress")
-            if not options.get("recast"):
-                self._tag_fit(r, source, view, _cfg)
-            return self._mark_insufficient(r) if len(x) == 1 else r
+            return ("empty", _cfg, dict(unfit="regress",
+                                        insufficient=len(x) == 1))
 
         # The line is the page's (dash_lfit_line): no spread in x and the
         # fit is the constant, the (weighted) mean of y -- regress omits x
@@ -24652,39 +24783,14 @@ class GlyphMapper:
         y_fit = _dash_lfit_line(x, y, w, _wt, x_fit)
         if y_fit is None:
             # No usable column (the page writes the line empty).
-            r = self._empty_fit_line(fig, "x", "y", options, color_idx, yvar)
-            return (r if options.get("recast")
-                    else self._tag_fit(r, source, view, _cfg))
-        # WP-29 P0.8: computed in Stata units, drawn where the figure's
-        # axes draw the variables (_on_axis); a point with no date there
-        # is dropped with one note.
-        x_fit, _ox = self._on_axis(fig, x_fit, xvar, "x", options)
-        y_fit, _oy = self._on_axis(fig, y_fit, yvar, "y", options)
-        x_fit, y_fit = self._drop_off_dates("lfit", "point(s)", _ox | _oy,
-                                            x_fit, y_fit)
+            return ("empty", _cfg, {})
+        return ("line", x_fit, y_fit, _cfg, {})
 
-        fit_source = ColumnDataSource({"x": x_fit, "y": y_fit})
-        # recast(): the computed points drawn as the target (WP-30 P1.8b).
-        if options.get("recast"):
-            return self._dash_draw_xy_as(fig, fit_source, "x", "y",
-                                         options["recast"], options,
-                                         color_idx)
-        r = _dash_join_glyph(self, fig, options, dict(**self._scheme_alpha_kw(color_idx, "line"), x="x", y="y", source=fit_source,
-                     line_color=self.scheme.default_color(color_idx, "line"),
-                     line_width=self.scheme.plot_line_width(color_idx, "lineplot"), line_dash="solid",
-                     legend_label=yvar), role=None)
-        return self._tag_fit(r, source, view, _cfg)
+    map_lfit = _fit_mapper(
+        "lfit", _fit_lfit, "Add an OLS linear fit line to *fig*.")
 
-    def map_qfit(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
+    def _fit_qfit(self, fig, source, yvar, xvar, options, view,
+                 color_idx):
         """Add a quadratic fit line to *fig*.
 
         Args:
@@ -24708,7 +24814,7 @@ class GlyphMapper:
         _pts = self._fit_points_draw(fig, "qfit", xvar, yvar, options,
                                      color_idx, len(x))
         if _pts is not None:
-            return _pts
+            return ("drawn", _pts)
 
         # With none or one, twoway qfit draws nothing and notes that regress
         # could not fit the model, rc 0 (measured 24sep2026).  Two are
@@ -24732,11 +24838,7 @@ class GlyphMapper:
         _cfg["atobs"] = bool(str(options.get("atobs", "") or "").strip())
 
         if len(x) < 2:
-            r = self._mark_unfit(
-                self._empty_fit_line(fig, "x", "y", options, color_idx, yvar),
-                "regress")
-            return (r if options.get("recast")
-                    else self._tag_fit(r, source, view, _cfg))
+            return ("empty", _cfg, dict(unfit="regress"))
 
         x_fit = _fit_grid(x, _qopts, "qfit")
         # The regression qfitci draws its line from (_qfit_design,
@@ -24748,28 +24850,11 @@ class GlyphMapper:
         try:
             y_fit = Xg @ _dash_wls(X, y, w, _wt)["beta"]
         except np.linalg.LinAlgError:
-            r = self._empty_fit_line(fig, "x", "y", options, color_idx, yvar)
-            return (r if options.get("recast")
-                    else self._tag_fit(r, source, view, _cfg))
-        # WP-29 P0.8: computed in Stata units, drawn where the figure's
-        # axes draw the variables (_on_axis); a point with no date there
-        # is dropped with one note.
-        x_fit, _ox = self._on_axis(fig, x_fit, xvar, "x", options)
-        y_fit, _oy = self._on_axis(fig, y_fit, yvar, "y", options)
-        x_fit, y_fit = self._drop_off_dates("qfit", "point(s)", _ox | _oy,
-                                            x_fit, y_fit)
+            return ("empty", _cfg, {})
+        return ("line", x_fit, y_fit, _cfg, {})
 
-        fit_source = ColumnDataSource({"x": x_fit, "y": y_fit})
-        # recast(): the computed points drawn as the target (WP-30 P1.8b).
-        if options.get("recast"):
-            return self._dash_draw_xy_as(fig, fit_source, "x", "y",
-                                         options["recast"], options,
-                                         color_idx)
-        r = _dash_join_glyph(self, fig, options, dict(**self._scheme_alpha_kw(color_idx, "line"), x="x", y="y", source=fit_source,
-                     line_color=self.scheme.default_color(color_idx, "line"),
-                     line_width=self.scheme.plot_line_width(color_idx, "lineplot"),
-                     legend_label=yvar), role=None)
-        return self._tag_fit(r, source, view, _cfg)
+    map_qfit = _fit_mapper(
+        "qfit", _fit_qfit, "Add a quadratic fit line to *fig*.")
 
     def map_lfitci(
         self,
@@ -25045,16 +25130,8 @@ class GlyphMapper:
                         w, fig, options)
         return self._ci_below(fig, [line_r, band_r], options)
 
-    def map_lowess(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
+    def _fit_lowess(self, fig, source, yvar, xvar, options, view,
+                   color_idx):
         """Add a LOWESS smoothed line to *fig*.
 
         Args:
@@ -25130,17 +25207,7 @@ class GlyphMapper:
         if len(x) < 3 or not (float(np.ptp(x)) >= 1e-30):
             # An empty layer is still the user's layer: its own style and
             # line options survive a bail-out (WP-29 P0.18).
-            _r_empty = self._empty_fit_line(fig, "x_lw", "y_lw", options,
-                                            color_idx, yvar)
-            # Fewer than three observations: twoway draws the missing
-            # smooth in silence, rc 0, on one, two or three (measured
-            # 24sep2026) -- in a by() panel too; and on a constant x, whose
-            # smooth is missing on every row, in silence too (EC-04,
-            # measured 19oct2026, WP-32).
-            self._mark_silent(_r_empty)
-            if not options.get("recast"):
-                self._tag_fit(_r_empty, source, view, _cfg)
-            return _r_empty
+            return ("empty", _cfg, dict(silent=True))
 
         # Stata's smoother, not statsmodels'.  statsmodels' lowess is a
         # different estimator -- a nearest-by-distance neighbourhood, three
@@ -25189,33 +25256,10 @@ class GlyphMapper:
         x_lw, (y_lw,) = _dash_insert_breaks(
             x_lw, [y_lw], self._cmiss_gap_x(source, view, xvar, yvar,
                                             options))
-        # WP-29 P0.8: computed in Stata units, drawn where the figure's
-        # axes draw the variables (_on_axis); a point with no date there
-        # is dropped with one note.
-        x_lw, _ox = self._on_axis(fig, x_lw, xvar, "x", options)
-        y_lw, _oy = self._on_axis(fig, y_lw, yvar, "y", options)
-        x_lw, y_lw = self._drop_off_dates("lowess", "point(s)", _ox | _oy,
-                                          x_lw, y_lw)
+        return ("line", x_lw, y_lw, _cfg, dict(silent="empty"))
 
-        lw_source = ColumnDataSource({
-            "x_lw": x_lw,
-            "y_lw": y_lw,
-        })
-        # recast(): the computed points drawn as the target (WP-30 P1.8b).
-        if options.get("recast"):
-            return self._dash_draw_xy_as(fig, lw_source, "x_lw", "y_lw",
-                                         options["recast"], options,
-                                         color_idx)
-        r = _dash_join_glyph(self, fig, options, dict(**self._scheme_alpha_kw(color_idx, "line"), x="x_lw", y="y_lw", source=lw_source,
-                     line_color=self.scheme.default_color(color_idx, "line"),
-                     line_width=self.scheme.plot_line_width(color_idx, "lineplot"),
-                     legend_label=yvar), role=None)
-        # A smooth missing everywhere -- three observations, whose
-        # neighbourhoods are too small -- twoway draws in silence (measured
-        # 24sep2026: x = 1 3 4 plots three missing values, rc 0).
-        if not len(x_lw):
-            self._mark_silent(r)
-        return self._tag_fit(r, source, view, _cfg)
+    map_lowess = _fit_mapper(
+        "lowess", _fit_lowess, "Add a LOWESS smoothed line to *fig*.")
 
     @staticmethod
     def _stata_lowess(x: "np.ndarray", y: "np.ndarray", bw: float = 0.8,
@@ -25372,16 +25416,8 @@ class GlyphMapper:
         self.n_obs = (v if isinstance(v, int) and not isinstance(v, bool)
                       and v >= 0 else None)
 
-    def map_lpoly(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: "dict[str, str]",
-        view=None,
-        color_idx: int = 0,
-    ) -> "GlyphRenderer":  # noqa: F821  # a string annotation; the name is never evaluated (S60 baseline)
+    def _fit_lpoly(self, fig, source, yvar, xvar, options, view,
+                  color_idx):
         """Add a local polynomial regression smoother to *fig*.
 
         Implements Nadaraya–Watson kernel regression (``degree(0)``) or
@@ -25456,12 +25492,7 @@ class GlyphMapper:
         # except in a by() panel, where twoway draws nothing in silence, rc
         # 0 (measured 24sep2026).
         if len(x) < 2:
-            _r_empty = self._mark_silent(
-                self._empty_fit_line(fig, "x_lp", "y_lp", options,
-                                     color_idx, yvar))
-            if not options.get("recast"):
-                self._tag_fit(_r_empty, source, view, _cfg)
-            return _r_empty
+            return ("empty", _cfg, dict(silent=True))
 
         lw = _dash_lpoly_weights(w, wtype)
         # WP-29 P0.7: one bandwidth per layer, from the layer's own rows
@@ -25482,33 +25513,11 @@ class GlyphMapper:
         # cmissing(n): a grid point with no neighbour is kept missing, so
         # the line breaks there, as twoway's does (WP-31 C6; E03).
         _vkeep = np.isfinite(x_grid) if _keepmiss else valid
-        # WP-29 P0.8: computed in Stata units, drawn where the figure's
-        # axes draw the variables (_on_axis); a point with no date there
-        # is dropped with one note.
-        _xd, _ox = self._on_axis(fig, x_grid[_vkeep], xvar, "x", options)
-        _yd, _oy = self._on_axis(fig, y_fit[_vkeep], yvar, "y", options)
-        _xd, _yd = self._drop_off_dates("lpoly", "point(s)", _ox | _oy,
-                                        _xd, _yd)
-        lp_src = ColumnDataSource({
-            "x_lp": _xd.tolist(),
-            "y_lp": _yd.tolist(),
-        })
-        # recast(): the computed points drawn as the target (WP-30 P1.8b).
-        if options.get("recast"):
-            return self._dash_draw_xy_as(fig, lp_src, "x_lp", "y_lp",
-                                         options["recast"], options,
-                                         color_idx)
-        r = _dash_join_glyph(self, fig, options, dict(**self._scheme_alpha_kw(color_idx, "line"), x="x_lp", y="y_lp", source=lp_src,
-                     line_color=self.scheme.default_color(color_idx, "line"),
-                     line_width=self.scheme.plot_line_width(color_idx, "lineplot"),
-                     legend_label=yvar), role=None)
-        # A smooth missing at every grid point -- no observation within the
-        # bandwidth of any, on two, three, even eight observations --
-        # twoway plots as missing values, in silence, rc 0 (measured
-        # 24sep2026).
-        if not valid.any():
-            self._mark_silent(r)
-        return self._tag_fit(r, source, view, _cfg)
+        return ("line", x_grid[_vkeep], y_fit[_vkeep], _cfg,
+                dict(silent=not valid.any()))
+
+    map_lpoly = _fit_mapper(
+        "lpoly", _fit_lpoly, "Add a local polynomial regression smoother to *fig*.")
 
     def map_lpolyci(
         self,
@@ -25798,16 +25807,8 @@ class GlyphMapper:
         Xg = cls._fp_design(xx, fit["p1"], fit["p2"])
         return _dash_fitci_se(Xg, fit, "stdp")
 
-    def map_fpfit(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: "dict[str, str]",
-        view=None,
-        color_idx: int = 0,
-    ) -> "GlyphRenderer":  # noqa: F821  # a string annotation; the name is never evaluated (S60 baseline)
+    def _fit_fpfit(self, fig, source, yvar, xvar, options, view,
+                  color_idx):
         """Add a fractional polynomial fit line to *fig*.
 
         Fits a degree-2 FP model (Royston & Altman, 1994) by selecting the
@@ -25835,7 +25836,7 @@ class GlyphMapper:
         _pts = self._fit_points_draw(fig, "fpfit", xvar, yvar, options,
                                      color_idx, len(x))
         if _pts is not None:
-            return _pts
+            return ("drawn", _pts)
 
         _fp_report_unsupported(options, "fpfit")
         # The saved page's refit (WP-31 F1g); None for a recast() layer.
@@ -25846,17 +25847,8 @@ class GlyphMapper:
         # fit).  dash wanted four.  dash_fp_prepare refuses one distinct x.
         fit = self._fp_fit(x, y, w, wtype) if len(x) >= 2 else None
         if fit is None:
-            # An empty layer is still the user's layer: its own style and
-            # line options survive the bail-out (WP-29 P0.18).
-            r = self._empty_fit_line(fig, "x_fp", "y_fp", options,
-                                     color_idx, yvar)
-            # twoway fpfit on one observation, or on a sample missing
-            # values empty: nothing, "(note:  fracpoly could not fit
-            # model)", rc 0 (measured 24sep2026).
-            if len(x) < 2:
-                self._mark_unfit(r, "fracpoly")
-            self._fp_tag(r, None, source, view, _cfg)
-            return r
+            return ("empty", _cfg, dict(unfit="fracpoly" if len(x) < 2
+                                        else None))
 
         x_grid = _fp_grid(x)
         if w is not None:
@@ -25873,28 +25865,10 @@ class GlyphMapper:
             x_grid[valid], [y_fit[valid]],
             self._cmiss_gap_x(source, view, xvar, yvar, options,
                               distinct=True))
-        # WP-29 P0.8: computed in Stata units, drawn where the figure's
-        # axes draw the variables (_on_axis); a point with no date there
-        # is dropped with one note.
-        _xd, _ox = self._on_axis(fig, _gx, xvar, "x", options)
-        _yd, _oy = self._on_axis(fig, _gy, yvar, "y", options)
-        _xd, _yd = self._drop_off_dates("fpfit", "point(s)", _ox | _oy,
-                                        _xd, _yd)
-        fp_src = ColumnDataSource({
-            "x_fp": _xd.tolist(),
-            "y_fp": _yd.tolist(),
-        })
-        # recast(): the computed points drawn as the target (WP-30 P1.8b).
-        if options.get("recast"):
-            return self._dash_draw_xy_as(fig, fp_src, "x_fp", "y_fp",
-                                         options["recast"], options,
-                                         color_idx)
-        r = _dash_join_glyph(self, fig, options, dict(**self._scheme_alpha_kw(color_idx, "line"), x="x_fp", y="y_fp", source=fp_src,
-                     line_color=self.scheme.default_color(color_idx, "line"),
-                     line_width=self.scheme.plot_line_width(color_idx, "lineplot"),
-                     legend_label=yvar), role=None)
-        self._fp_tag(r, None, source, view, _cfg)
-        return r
+        return ("line", _gx, _gy, _cfg, {})
+
+    map_fpfit = _fit_mapper(
+        "fpfit", _fit_fpfit, "Add a fractional polynomial fit line to *fig*.")
 
     def map_fpfitci(
         self,
@@ -31183,16 +31157,8 @@ class GlyphMapper:
                                 radius_px=self._mlabel_radius_px(options, self.scheme.default_marker_size(color_idx)), color_idx=color_idx, layer_vars=((y1var, y2var), xvar))
         return [r]
 
-    def map_mspline(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
+    def _fit_mspline(self, fig, source, yvar, xvar, options, view,
+                    color_idx):
         """Add Stata's median spline to *fig*.
 
         ``twoway mspline`` (twoway_mspline_parse.class:34-37, 73-77) is
@@ -31262,11 +31228,7 @@ class GlyphMapper:
         if len(kx) < 1:
             # An empty layer is still the user's layer: its own style and
             # width family survive the bail-out (WP-29 P0.18).
-            r = self._empty_fit_line(fig, "x_sp", "y_sp", options,
-                                     color_idx, yvar, width_kind="")
-            if not options.get("recast"):
-                self._tag_fit(r, source, view, _cfg)
-            return self._mark_silent([r])
+            return ("empty", _cfg, dict(silent=True))
 
         if len(kx) < 3:
             # One or two knots: Stata's serset is the knots themselves --
@@ -31277,24 +31239,10 @@ class GlyphMapper:
             x_grid = _dash_mspline_grid(kx, n_between)
             y_grid = _natural_cubic_spline(kx, ky, x_grid)
 
-        # WP-29 P0.8: computed in Stata units, drawn where the figure's
-        # axes draw the variables (_on_axis); a point with no date there
-        # is dropped with one note.
-        x_grid, _ox = self._on_axis(fig, x_grid, xvar, "x", options)
-        y_grid, _oy = self._on_axis(fig, y_grid, yvar, "y", options)
-        x_grid, y_grid = self._drop_off_dates("mspline", "point(s)",
-                                              _ox | _oy, x_grid, y_grid)
-        ms_source = ColumnDataSource({"x_sp": x_grid, "y_sp": y_grid})
-        # recast(): the computed points drawn as the target (WP-30 P1.8b).
-        if options.get("recast"):
-            return [self._dash_draw_xy_as(fig, ms_source, "x_sp", "y_sp",
-                                          options["recast"], options,
-                                          color_idx)]
-        r = _dash_join_glyph(self, fig, options, dict(**self._scheme_alpha_kw(color_idx, "line"), x="x_sp", y="y_sp", source=ms_source,
-                     line_color=self.scheme.default_color(color_idx, "line"),
-                     line_width=self.scheme.plot_line_width(color_idx, ""),
-                     legend_label=yvar), role=None)
-        return [self._tag_fit(r, source, view, _cfg)]
+        return ("line", x_grid, y_grid, _cfg, {})
+
+    map_mspline = _fit_mapper(
+        "mspline", _fit_mspline, "Add twoway's median spline to *fig*.")
 
     @staticmethod
     def _mband_sample(x: "np.ndarray", y: "np.ndarray") -> tuple:
@@ -31339,16 +31287,8 @@ class GlyphMapper:
         return (np.asarray(r["kx"], dtype=float),
                 np.asarray(r["ky"], dtype=float))
 
-    def map_mband(
-        self,
-        fig: Any,
-        source: ColumnDataSource,
-        yvar: str,
-        xvar: str,
-        options: dict[str, str],
-        view=None,
-        color_idx: int = 0,
-    ) -> list:
+    def _fit_mband(self, fig, source, yvar, xvar, options, view,
+                  color_idx):
         """Add a median band smoother to *fig*.
 
         ``twoway mband``: the x range is cut into ``bands()`` equal-width
@@ -31402,30 +31342,12 @@ class GlyphMapper:
             # No observation, drawn in silence as twoway draws it (see
             # map_mspline).  An empty layer is still the user's layer:
             # style it so lwidth/lcolor/lpattern survive.
-            r = self._empty_fit_line(fig, "x_mb", "y_mb", options,
-                                     color_idx, yvar, width_kind="")
-            if not options.get("recast"):
-                self._tag_fit(r, source, view, _cfg)
-            return self._mark_silent([r])
+            return ("empty", _cfg, dict(silent=True))
 
-        # WP-29 P0.8: computed in Stata units, drawn where the figure's
-        # axes draw the variables (_on_axis); a point with no date there
-        # is dropped with one note.
-        x_mids, _ox = self._on_axis(fig, x_mids, xvar, "x", options)
-        y_meds, _oy = self._on_axis(fig, y_meds, yvar, "y", options)
-        x_mids, y_meds = self._drop_off_dates("mband", "point(s)",
-                                              _ox | _oy, x_mids, y_meds)
-        mb_source = ColumnDataSource({"x_mb": x_mids, "y_mb": y_meds})
-        # recast(): the computed points drawn as the target (WP-30 P1.8b).
-        if options.get("recast"):
-            return [self._dash_draw_xy_as(fig, mb_source, "x_mb", "y_mb",
-                                          options["recast"], options,
-                                          color_idx)]
-        r = _dash_join_glyph(self, fig, options, dict(**self._scheme_alpha_kw(color_idx, "line"), x="x_mb", y="y_mb", source=mb_source,
-                     line_color=self.scheme.default_color(color_idx, "line"),
-                     line_width=self.scheme.plot_line_width(color_idx, ""),
-                     legend_label=yvar), role=None)
-        return [self._tag_fit(r, source, view, _cfg)]
+        return ("line", x_mids, y_meds, _cfg, {})
+
+    map_mband = _fit_mapper(
+        "mband", _fit_mband, "Add twoway's median bands to *fig*.")
 
     def map_function(
         self,

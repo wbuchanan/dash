@@ -112,11 +112,17 @@ def stylelist_keys(mata):
 
 
 def mapper_types(py):
-    """The ``map_<name>`` methods of ``GlyphMapper``, sorted."""
+    """The ``map_<name>`` methods of ``GlyphMapper``, sorted: those it
+    defines and those a family's row makes (``map_<name> = <factory>(...)``
+    in the class body, ARCH-5)."""
     for node in ast.parse(py).body:
         if isinstance(node, ast.ClassDef) and node.name == "GlyphMapper":
-            return sorted(n.name[4:] for n in node.body
-                          if isinstance(n, ast.FunctionDef) and n.name.startswith("map_"))
+            made = [t.id for n in node.body if isinstance(n, ast.Assign)
+                    and isinstance(n.value, ast.Call)
+                    for t in n.targets if isinstance(t, ast.Name)]
+            return sorted(n[4:] for n in made + [
+                n.name for n in node.body if isinstance(n, ast.FunctionDef)]
+                if n.startswith("map_"))
     raise ValueError("no GlyphMapper class")
 
 

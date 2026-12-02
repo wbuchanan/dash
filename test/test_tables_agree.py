@@ -406,8 +406,11 @@ def test_the_help_readers():
 def test_mapper_types_reads_the_class_alone():
     py = ("x = 1\n\nclass GlyphMapper:\n    def map_line(self):\n        pass\n"
           "    def other(self):\n        pass\n    def map_area(self):\n        pass\n"
+          "    map_lfit = _fit_mapper('lfit', _fit_lfit, 'doc')\n"
+          "    map_table = {}\n    other = _fit_mapper('x', f, 'd')\n"
           "\nclass Later:\n    def map_no(self):\n        pass\n")
-    assert src.mapper_types(py) == ["area", "line"]
+    # a method the class defines, or one a family's row makes (ARCH-5)
+    assert src.mapper_types(py) == ["area", "lfit", "line"]
     with pytest.raises(ValueError):
         src.mapper_types("x = 1\n")
 
