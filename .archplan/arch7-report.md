@@ -87,7 +87,7 @@ First load of the renderer with bytecode writing off, as under Stata: 0.76 s in 
 ## 6. Limits and what was not run
 
 - `inspect.getsource(<a renderer class>)` gives wrong text: Python looks a class up in its module's file, which is the loader.  `dr._dash_source_of(cls)` is right, and functions are unaffected.
-- `dash_setup`'s file check names `dash_render.py` alone.  A tree missing one part fails at load with Python's "No such file" naming the part.  A line for the parts in `dash_setup` would be new user-visible text, so none was added; it is a question for the maintainer.
+- `dash_setup`'s file check names every missing part (the maintainer's ruling, 03dec2026): `dash_render.py ..... incomplete`, then the absent files' names, one failure.  HON-23 of `test_setup_honesty.cscript` was replaced with this case (its old case, no renderer at all, is held by `test_program_coverage.cscript`); no test was added.  The help's line on dash's own files says so.
 - Not run: the batch tier, the whole certification suite (83 of 89 scripts), the notebook tier, the served tests (suspended), the release gate's verdict, the function-coverage and mutation tools (edited, unit-tested for the parts, not run whole), the seeded-change trial.
 - `test_helper_source_cache_served.py` was edited for the parts and cannot be run while served tests are off.
 

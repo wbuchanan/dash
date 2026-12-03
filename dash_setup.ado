@@ -1169,6 +1169,23 @@ program define _dash_setup_check_files, rclass
         return scalar failures = `nfail'
         exit 0
     }
+    // The renderer is dash_render.py and its parts, the files
+    // dash_render_<name>.py beside it that its tuple _DASH_RENDER_PARTS
+    // names (ARCH-7).  The tuple is read from the file's text -- nothing
+    // of the renderer is run, and the path is handed over by getLocal, as
+    // below -- and each part absent from the renderer's folder is named.
+    // A file that names no parts, or cannot be read, has none missing here.
+    local _missing ""
+    capture python: import ast, os, sfi; _dash_rp = sfi.Macro.getLocal("render_py"); _dash_pn = ["dash_render_%s.py" % _p for _n in ast.parse(open(_dash_rp, encoding="utf-8").read()).body if isinstance(_n, ast.Assign) and getattr(_n.targets[0], "id", "") == "_DASH_RENDER_PARTS" for _p in ast.literal_eval(_n.value)]; sfi.Macro.setLocal("_missing", " ".join(_f for _f in _dash_pn if not os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(_dash_rp)), _f))))
+    if `"`_missing'"' != "" {
+        display as error "  dash_render.py ..... {err}incomplete{txt}"
+        display as error `"    not found beside it: `_missing'"'
+        display as error "    dash cannot render without every one of its" ///
+            " files. Reinstall dash."
+        local nfail = `nfail' + 1
+        return scalar failures = `nfail'
+        exit 0
+    }
     display as text "  dash_render.py ..... {res}OK{txt}"
 
     // Ask the renderer whether it can actually read a scheme file.

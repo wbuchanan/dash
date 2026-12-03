@@ -68,8 +68,9 @@ present but older than {cmd:dash} needs is reported, not upgraded.
     with the command that upgrades it or, on an externally managed Python,
     the way to set up a private environment instead.
 
-{phang2}4.  {cmd:dash}'s own files: {cmd:dash_render.py} must be found, and
-    the renderer must be able to read a shipped scheme.
+{phang2}4.  {cmd:dash}'s own files: {cmd:dash_render.py} must be found with
+    every {cmd:dash_render_}{it:name}{cmd:.py} file it runs beside it (a missing
+    one is named), and the renderer must be able to read a shipped scheme.
 
 {pstd}
 Before it runs {cmd:pip} for the first time, {cmd:dash_setup} inspects the

@@ -591,19 +591,44 @@ local lg23 "`c(tmpdir)'dash_hon_files.log"
 capture erase "`lg23'"
 tempname lf23
 quietly log using "`lg23'", replace text name(`lf23')
-mata: st_global("S_ADO", "BASE;SITE")
+// Replaced (ARCH-7): HON-23 was "no renderer on the ado-path", which
+// test_program_coverage.cscript holds too.  The renderer is dash_render.py
+// and its parts; here it is found with two of its parts absent, and the
+// check names both.
+tempfile h23b
+local h23dir "`h23b'_r"
+mata: mkdir(st_local("h23dir"))
+copy "../dash_render.py" "`h23dir'/dash_render.py"
+local h23parts : dir ".." files "dash_render_*.py"
+local h23gone1 : word 1 of `h23parts'
+local h23gone2 : word 2 of `h23parts'
+foreach h23p of local h23parts {
+    if !inlist("`h23p'", "`h23gone1'", "`h23gone2'") copy "../`h23p'" "`h23dir'/`h23p'"
+}
+mata: st_global("S_ADO", "BASE;SITE;" + char(96) + char(34) + st_local("h23dir") + char(34) + char(39))
 capture noisily _dash_setup_check_files
 local h23rc = _rc
 local h23f = r(failures)
 mata: st_global("S_ADO", st_local("_hon_sado"))
 quietly log close `lf23'
-_hon_has "`lg23'" "dash_render.py ..... not found" h23nf
+capture erase "`h23dir'/dash_render.py"
+foreach h23p of local h23parts {
+    capture erase "`h23dir'/`h23p'"
+}
+capture rmdir "`h23dir'"
+_hon_has "`lg23'" "dash_render.py ..... incomplete" h23nf
 _hon_has "`lg23'" "dash_render.py ..... OK" h23okr
+_hon_has "`lg23'" "`h23gone1'" h23n1
+_hon_has "`lg23'" "`h23gone2'" h23n2
+_hon_has "`lg23'" "schemes ............" h23sch
 assert `h23rc' == 0
 assert `h23f' == 1
 assert `h23nf' == 1
 assert `h23okr' == 0
-display "HON-23 PASS: no renderer on the ado-path is one failure, named"
+assert `h23n1' == 1 & `h23n2' == 1
+assert `h23sch' == 0
+assert "`h23gone1'" != "" & "`h23gone2'" != "" & "`h23gone1'" != "`h23gone2'"
+display "HON-23 PASS: a renderer with two of its files absent is one failure, both named"
 
 // A copy of the renderer with no schemes anywhere it looks.
 tempfile h24b
