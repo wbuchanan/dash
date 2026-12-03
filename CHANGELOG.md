@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0, unreleased
+
+### New in WP-52
+
+Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and notebooks: dash graph bar, dash hbar, dash graph dot.
+
 ## 0.1.0, 19nov2026
 
 Changes since the 2.0 of 27mar2026 (renumbered 0.1.0 in every shipped file, as dash.pkg declares; `adoupdate` compares the Distribution-Date, now 20261119). Items marked with a work package number
