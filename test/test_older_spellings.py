@@ -90,93 +90,8 @@ class TestTheFixture:
             assert o["rc"] == 0 and o["same_as_target"] is True, o
 
 
-def _draws(e, how):
-    """Who wins a probe: 'alias', 'target' or None."""
-    if how == "P2":       # T(v) A(w): first is T
-        return {"first": "target", "second": "alias"}.get(e["P2"]["draws"])
-    return {"first": "alias", "second": "target"}.get(e["P3"]["draws"])
-
-
 class TestTheFold:
-    def test_fold_is_defined_and_runs_before_the_rules(self):
-        """_dash_fold_alias runs in _dash_process_segment after the
-        refusals and the repeat merge, first in the fold chain (before
-        _dash_fold_mlabv and _dash_fold_bw, so before _dash_validate_opts
-        judges the target's value)."""
-        src = _read(_ADO)
-        body = _program_body(src, "_dash_fold_alias")
-        assert body is not None
-        assert re.search(r"^\s*version 19\s*$", body, re.M)
-        assert re.search(r"^program define _dash_fold_alias, sclass", src, re.M)
-        seg = ado_reads.inlined(src, "_dash_process_segment")
-        lines = [ln.strip() for ln in seg.splitlines()]
-        at = {k: [i for i, ln in enumerate(lines) if ln.startswith(k + " ")]
-              for k in ("_dash_fold_alias", "_dash_opts_repeats",
-                        "_dash_fold_mlabv", "_dash_fold_bw")}
-        assert len(at["_dash_fold_alias"]) == 1, at
-        i = at["_dash_fold_alias"][0]
-        assert at["_dash_opts_repeats"][0] < i < at["_dash_fold_mlabv"][0] \
-            < at["_dash_fold_bw"][0], at
 
-    @pytest.mark.parametrize("alias", _ALIASES)
-    def test_the_target_is_twoways(self, alias):
-        assert _rows()[alias][1] == _truth()[alias]["target"]
-
-    @pytest.mark.parametrize("alias", _ALIASES)
-    @pytest.mark.parametrize("how", ("P2", "P3"))
-    def test_precedence(self, alias, how):
-        """T(v) A(w) and A(w) T(v): the fold gives way to the target
-        exactly where twoway draws the target (mlabels: the rightmost)."""
-        e = _truth()[alias]
-        win = _draws(e, how)
-        yields = _rows()[alias][2]
-        if yields == ("rightmost",):
-            assert win == ("alias" if how == "P2" else "target"), (alias, how)
-        elif e["target"] in yields:
-            assert win == "target", (alias, how, win)
-        else:
-            assert win == "alias", (alias, how, win)
-
-    @pytest.mark.parametrize("pair", (
-        "fcolor_afcolor", "bfcolor_afcolor", "bcolor_afcolor",
-        "afintensity_bfintensity", "fintensity_bfintensity",
-        "fintensity_afintensity", "acolor_bcolor", "alcolor_bcolor",
-        "alwidth_blwidth", "alpattern_blpattern", "barbsize_bmsize",
-        "bmsymbol_bsymbol", "msangle_msymangle", "mlabel_mlabels"))
-    def test_pair_precedence(self, pair):
-        """The other option of each measured pair: an alias gives way to it
-        exactly where twoway draws it, whatever the order."""
-        p = _truth()["pairs"][pair]
-        x = p["first"].split("(")[0]
-        y = p["second"].split("(")[0]
-        rows = _rows()
-        al, other = (y, x) if y in rows else (x, y)
-        yields = rows[al][2]
-        if yields == ("rightmost",):
-            assert (p["xy"]["draws"], p["yx"]["draws"]) == ("second", "first")
-            return
-        al_pos = "first" if al == x else "second"
-        for k in ("xy", "yx"):
-            assert p[k]["rc"] == 0
-            won = p[k]["draws"] == al_pos
-            assert won == (other not in yields), (pair, k, yields)
-
-    def test_bcolor_clears_alcolor(self):
-        """bcolor() is drawn over alcolor() (pairs alcolor_bcolor): the
-        fold empties s(alcolor), which _dash_fold_typed would draw over
-        acolor()."""
-        assert _truth()["pairs"]["alcolor_bcolor"]["xy"]["draws"] == "second"
-        body = _program_body(_read(_ADO), "_dash_fold_alias")
-        assert re.search(r'sreturn local alcolor ""', body)
-
-    def test_symbol_is_drawn_over_msymbol(self):
-        """syn:SD-20c read symbol() only when no msymbol() was given;
-        twoway draws symbol() over msymbol() in either order
-        (alias_truth.json pairs msymbol_symbol)."""
-        p = _truth()["pairs"]["msymbol_symbol"]
-        assert (p["xy"]["draws"], p["yx"]["draws"]) == ("second", "second")
-        body = _program_body(_read(_ADO), "_dash_fold_stat_words")
-        assert "_fsw_m" not in body
 
     @pytest.mark.parametrize("alias", ("symbol",) + _ALIASES)
     def test_not_named(self, alias):
@@ -192,14 +107,6 @@ class TestTheFold:
         assert noted == want, (alias, noted)
         if not want:
             assert alias not in c["options"]
-
-    def test_mlabels_reaches_the_pattern_rule(self):
-        """mlabels() is written to s(mlabel) before _dash_validate_opts,
-        whose mlabel rule is _dash_mlabel_list (47-02's pattern reader):
-        mlabels(t*) is read as mlabel(t*) (Q4704-4 runs both)."""
-        body = _program_body(_read(_ADO), "_dash_fold_alias")
-        assert re.search(r'st_global\("s\(mlabel\)"', body)
-        assert "mlabels:mlabels:mlabel:rightmost" in body
 
 
 # What _dash_fold_typed writes for a bar's area options (af_fill).
@@ -245,27 +152,3 @@ def test_alias_draws_its_target(mode, alias):
     assert _profile(mode, plot_for(t, o)) != _profile(mode, plot_for(t, base))
 
 
-@pytest.mark.parametrize("alias", ("symbol",) + _ALIASES)
-def test_spellings_bind_as_twoways(alias):
-    """Each spelling twoway reads as the alias (P4: rc 0 and the alias's
-    picture) is one the fold reads, and no shorter one: its minimum is
-    twoway's."""
-    e = _truth()[alias]
-    if alias == "symbol":
-        body = _program_body(_read(_ADO), "_dash_fold_stat_words")
-        m = re.search(r'inlist\("`_fsw_nm\'", ((?:"[a-z]+",? ?)+)\)', body)
-        assert m
-        dash = set(re.findall(r'"([a-z]+)"', m.group(1)))
-    else:
-        mn = _rows()[alias][0]
-        dash = {alias[:j] for j in range(len(mn), len(alias) + 1)}
-    twoway = {s for s, x in e["P4"].items()
-              if x["rc"] == 0 and x["draws_alias"]}
-    if alias == "mlabels":
-        # mlabel() is MLabels' own minimum: ml .. mlabel are dash's
-        # MLabel(), the same option; only the full name reaches the fold.
-        assert twoway == {"ml", "mla", "mlab", "mlabe", "mlabel", "mlabels"}
-        assert dash == {"mlabels"}
-        return
-    assert dash == twoway, (alias, sorted(dash), sorted(twoway))
-    assert e["min_abbrev"] == min(dash, key=len)

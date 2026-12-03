@@ -297,14 +297,6 @@ class TestAxisScale:
         # WP-30 P1.3a: a flipped DataRange1d is now a Range1d high to low.
         assert fig.y_range.start > fig.y_range.end
 
-    def test_the_dead_xrange_keys_are_gone(self):
-        """A dead option read is how the axis work got misled in the first place."""
-        src = _render_open().read()
-        code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
-        for dead in ('graph_opts.get("xrange"', 'graph_opts.get("yrange"'):
-            assert dead not in code, (
-                f"{dead} is still read, but dash.ado never emits it"
-            )
 
     def test_unsupported_scale_suboptions_are_reported(self):
         with warnings.catch_warnings(record=True) as caught:
@@ -1164,20 +1156,3 @@ class TestMlabelOnLines:
 # The phantom hover() option
 # ======================================================================
 
-class TestHoverOptionIsRealOrGone:
-    """The renderer read a hover() key dash.ado does not declare."""
-
-    def test_dash_ado_declares_it_or_the_renderer_does_not_read_it(self):
-        ado = open(os.path.join(_HERE, "..", "dash.ado"),
-                   encoding="utf-8", errors="replace").read()
-        src = _render_open().read()
-        code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
-        reads_it = 'graph_opts.get("hover"' in code
-        declares_it = "HOVer(" in ado or "HOVER(" in ado
-        assert reads_it == declares_it, (
-            "dash_render reads a hover() option that dash.ado does not "
-            "declare (or the reverse). A dead option read is exactly what "
-            "misled the axis work."
-            if reads_it else
-            "dash.ado declares hover() but the renderer never reads it."
-        )

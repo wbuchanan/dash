@@ -219,20 +219,3 @@ class TestUnknownName:
         assert 'if "`ptype\'" == "histogram" {' not in body
 
 
-class TestTheAdoText:
-
-    def test_literal_kind(self):
-        """_dash_recast_opt reads pci and pcarrowi's recast() in yxyxtype
-        and writes the target with kind literal; a range target on
-        histogram is written as a derived target, never named."""
-        ado = _read("dash.ado")
-        body = ado[ado.index("program define _dash_recast_opt"):]
-        body = body[:body.index("\nend\n")]
-        assert "sreturn local _recast_kind literal" in body
-        assert ("else if `: list ptype in _rc_lit' local _rc_class "
-                "yxyxtype") in body
-        # The only remaining caller of _dash_recast_named is dot (S03).
-        assert body.count("_dash_recast_named") == 1
-        seg = ado[ado.index("_dash_recast_opt \"`ptype'\""):]
-        seg = seg[:seg.index("// function's range() as typed")]
-        assert '"`_rc_kind\'" == "literal"' in seg

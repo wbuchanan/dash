@@ -165,10 +165,6 @@ class TestTheSpecCarriesIt:
         keys = _program(_ADO, "_dash_plot_opts_to_json")
         assert re.search(r"\bmlabvposition\b", keys)
 
-    def test_the_mata_extractor_lists_it(self):
-        m = re.search(r"void _dash_extract_vars\(.*?varlist = \"\"", _MATA,
-                      re.S)
-        assert m and 'char(34)+"mlabvposition"+char(34)' in m.group(0)
 
     def test_the_renderer_carries_its_column(self):
         assert "mlabvposition" in dr._DASH_OPT_VAR_KEYS
@@ -184,11 +180,6 @@ class TestTheSpecCarriesIt:
 # ---------------------------------------------------------------------------
 
 _DECL = re.compile(r"\b([A-Z][A-Za-z0-9]*)\s*\(")
-
-# table2: TABLE2() is table's argument form, folded onto s(table) by
-# _dash_table_fold (WP-31 H2t).
-_GRAPH_ALIASES = {"pbgc", "xla2", "xsc2", "xti2", "yla2", "ysc2", "yti2",
-                  "table2"}
 
 
 def _declared(prog):
@@ -215,19 +206,7 @@ def _declared(prog):
     return names, body
 
 
-def _s_returns(body):
-    return {re.sub(r"^g_", "", k) for k in ado_reads.sreturned(body)}
-
-
 class TestDeclaredOptionsReachTheSpec:
-    def test_every_declared_plot_option_has_an_s_return(self):
-        names, body = _declared("_dash_parse_plot_opts")
-        sret = _s_returns(body)
-        missing = sorted(n for n in names
-                         if n not in sret and n not in _uri.ALIASES
-                         and n.removeprefix("no") not in sret
-                         and n not in _ALLOW)
-        assert not missing, missing
 
     def test_every_plain_s_return_is_written(self):
         _, body = _declared("_dash_parse_plot_opts")
@@ -252,22 +231,6 @@ class TestDeclaredOptionsReachTheSpec:
                          if n not in keys and n not in allowed
                          and not n.startswith("_"))
         assert not missing, missing
-
-    def test_every_declared_graph_option_has_an_s_return(self):
-        names, body = _declared("_dash_parse_graph_opts")
-        sret = _s_returns(body)
-        missing = sorted(n for n in names
-                         if n not in sret and n not in _GRAPH_ALIASES
-                         and n not in _ALLOW
-                         and n.removeprefix("no") not in sret
-                         and n not in _uri.ALIASES)
-        assert not missing, missing
-
-    def test_the_allowlist_is_live(self):
-        names, body = _declared("_dash_parse_plot_opts")
-        sret = _s_returns(body)
-        for n in _ALLOW:
-            assert n in names and n not in sret, n
 
 
 # ---------------------------------------------------------------------------

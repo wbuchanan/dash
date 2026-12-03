@@ -6,7 +6,7 @@
 # DASH_MAX_WORKERS (12, this machine's cores; 8 until 27nov2026) processes
 # at once.  Since 22nov2026, when it took
 # 1,255 s against the five-minute target, the batch tier (make test-batch:
-# test_mode_parity.py and the files test/test_test_tiers.py lists),
+# test_mode_parity.py and the files marked batch),
 # test_notebook_frontends.py (one module fixture of about 87 s:
 # JupyterLab's and Notebook 7's front-end check) and the closed work
 # packages' truth scripts (make cert-release) run at release (make

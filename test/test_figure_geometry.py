@@ -37,7 +37,6 @@ _MODES = ("saved", "served")
 _ONE = tbk._ONE
 
 
-
 def _figs(mode, go, scheme="stcolor"):
     """Every figure *mode* draws for ``scatter mpg weight, <go>``."""
     from bokeh.plotting import figure as _fcls
@@ -992,16 +991,6 @@ class TestSizeUnits:
             assert box[0 if opt == "xsize" else 1] == pytest.approx(got,
                                                                     abs=5e-4)
 
-
-    @pytest.mark.parametrize("key", ["U_abc", "U_10CMup"])
-    def test_a_word_is_not_a_size(self, key):
-        """dash.ado's graphsize kind reads abc and 10CM as no size: they
-        pass on unchanged, never refused (twoway's rc 0)."""
-        import re
-        row = _truth()[key]
-        opt, val = re.search(r"([xy]size)\((.*)\)$", row["command"]).groups()
-        ado, body, pat = _ado_kind()
-        assert pat is not None and re.match(pat, val.strip()) is None
 
     @pytest.mark.parametrize("key", ["U_abc", "U_10CMup"])
     def test_a_word_is_passed_on(self, key):

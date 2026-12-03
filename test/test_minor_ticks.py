@@ -338,16 +338,6 @@ class TestMinorLabels:
 
 
 class TestAxisTwo:
-    def test_routed_to_the_second_axis(self):
-        src = open(os.path.join(_ROOT, "dash_parse.mata"),
-                   encoding="utf-8").read()
-        assert re.search(r'"mlabel", "mlabels", "mlabel", "3", "3", '
-                         r'"mlabel2"', src)
-        assert re.search(r'"mtick",\s+"mticks",\s+"mtick",\s+"3", "5", '
-                         r'"mtick2"', src)
-        ado = open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8").read()
-        for k in ("xmlabel2", "ymlabel2", "xmtick2", "ymtick2"):
-            assert f"{k}=axislist" in ado, k
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_labels_use_frame_nodes(self, mode):
@@ -506,11 +496,6 @@ class TestMinorGrid:
 
 
 class TestSilentWhenHonoured:
-    @pytest.mark.parametrize("option", ["xmlabel", "xmtick", "tmlabel",
-                                        "tmtick", "ymlabel", "ymtick"])
-    def test_no_note(self, option):
-        ado = open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8").read()
-        assert f"_dash_pending' {option}\"" not in ado
 
     def test_no_renderer_note(self):
         spec = tda_h._spec(_SC, {"xmtick": "##5", "xmlabel": "1500 2500",

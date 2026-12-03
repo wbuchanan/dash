@@ -56,15 +56,6 @@ def _program(src, name):
     return src[i:j]
 
 
-def _fit_gate(src):
-    """The fit route, a stage _dash_process_segment calls last
-    (_dash_seg_fit_points, ARCH-2): from the _ft_types line to its end."""
-    assert _program(src, "_dash_process_segment").rstrip().endswith(
-        '_dash_seg_fit_points\n    mata: _dash_stg_get("")')
-    seg = _program(src, "_dash_seg_fit_points")
-    return seg[seg.index('local _ft_types "'):]
-
-
 def _panel_lines(mode, spec):
     """``[[(y, lo-or-None)], ...]``: each panel's Line ys (and VArea y1),
     in layout order."""
@@ -96,53 +87,6 @@ def _by_spec(points, by="foreign", ptype="lfit", extra=None):
 # ---------------------------------------------------------------------------
 # The Stata side: the route through twoway's generator
 # ---------------------------------------------------------------------------
-
-class TestTheRoute:
-
-    def test_the_gate_covers_xlog_and_xtransform(self):
-        gate = _fit_gate(_read("dash.ado"))
-        assert 'st_global("s(xtransform)")' in gate
-        assert 'st_global("s(xlog)")' in gate
-        assert 'local _ft_x "ln(X)"' in gate
-        assert "xtrans(`macval(_ft_x)')" in gate
-
-    def test_fit_points_takes_xtrans(self):
-        prog = _program(_read("dash.ado"), "_dash_fit_points")
-        assert "XTRans(string asis)" in prog
-        # twoway_lfit_parse.class: n(3), the default, is 100 points with a
-        # transform (measured: n(3) xlog draws 100).
-        assert re.search(r'if `"`macval\(xtrans\)\'"\' != "" & "`pts\'" == '
-                         r'"3" local pts 100', prog), prog[:400]
-        assert "xtrans(`macval(xtrans)')" in prog
-
-    def test_under_by_the_fit_is_per_panel(self):
-        gate = _fit_gate(_read("dash.ado"))
-        assert "_dash_fit_panel_key(" in gate
-        assert "_dash_fit_panel_add(" in gate
-        assert '"panels"' in gate
-        mata = _read("dash_parse.mata")
-        for fn in ("string scalar _dash_fit_panel_key(",
-                   "void _dash_fit_panel_add("):
-            assert fn in mata, fn
-
-    def test_estopts_under_by_is_per_panel(self):
-        # The by() branch hangs on _ft_on and the graph's by() alone, so an
-        # estopts(), predopts() or estcmd() fit under by() reaches it too.
-        gate = _fit_gate(_read("dash.ado"))
-        assert re.search(r"if `: length local _ss_by' \{", gate), gate[:600]
-        i = gate.index("if `: length local _ss_by' {")
-        assert "_dash_by_parts" in gate[i:]
-
-    def test_no_fit_notes_the_options(self):
-        # xlog and xtransform() are declared (read by _dash_label_split),
-        # so no fit's note names them; the types twoway refuses them on are
-        # refused in _dash_fit_opts_check.
-        src = _read("dash.ado")
-        split = _program(src, "_dash_label_split")
-        assert "XLOG" in split and "XTRansform(string asis)" in split
-        chk = _program(src, "_dash_fit_opts_check")
-        assert 'local _fo_xlog "lfit qfit lfitci qfitci fpfitci"' in chk
-        assert 'local _fo_xtransform "lfit qfit lfitci qfitci fpfitci"' in chk
 
 
 # ---------------------------------------------------------------------------

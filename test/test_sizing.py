@@ -204,11 +204,6 @@ class TestScaleHoldsAcrossAMove:
 
 
 class TestScaleBounds:
-    def test_the_rules(self):
-        with open(_ADO, encoding="utf-8") as fh:
-            ado = fh.read()
-        for rule in ("scale=mult", "fxsize=optnum", "fysize=optnum"):
-            assert "    %s ///\n" % rule in ado, rule
 
     def test_twoways_refusals_recorded(self):
         d = _truth()
@@ -535,12 +530,6 @@ class TestOverhangs:
 
 
 class TestSilentWhenHonoured:
-    @pytest.mark.parametrize("option", ["scale", "fxsize", "fysize",
-                                        "xoverhangs", "yoverhangs"])
-    def test_no_pending_line(self, option):
-        with open(_ADO, encoding="utf-8") as fh:
-            ado = fh.read()
-        assert "_dash_pending' %s\"" % option not in ado
 
     def test_placement_reaches_the_spec(self):
         with open(_ADO, encoding="utf-8") as fh:

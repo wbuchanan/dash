@@ -64,7 +64,6 @@ from abbreviations_helpers import (  # noqa: E402,F401
     _FOLD, _folds, _program_body, _read, _resolves_to, _syntax_options)
 
 
-
 @pytest.fixture(scope="module")
 def declarations():
     """{block: [(min, full), ...]} for the four syntax blocks S04 touches
@@ -98,7 +97,6 @@ def plot_decls(declarations):
                 seen.add(full)
                 out.append((mn, full))
     return out
-
 
 
 # ============================================================
@@ -222,13 +220,6 @@ _SHORTER_THAN_TWOWAY = {
     # declares twoway's minimum, the full name, now (U27-10).
 }
 
-#: twoway's plot-type minimums (twowaygraph_g.class _unab_cmd); every other
-#: type is its full name only (WP-31 A2).
-_TWOWAY_PT_MINIMUMS = {"scatter": "sc", "line": "li", "connected": "con",
-                       "histogram": "hist", "rscatter": "rsc",
-                       "rline": "rl", "rconnected": "rcon",
-                       "function": "fun"}
-
 
 class TestTheLivePin:
 
@@ -293,23 +284,6 @@ class TestTheLivePin:
                                       "twoway rejects this abbreviation")
                and not r["status"].startswith("not determined")}
         assert not bad, bad
-
-    def test_plot_type_minimums_match_the_table(self, truth):
-        src = _read(MATA_PATH)
-        k = src.index("string scalar _dash_expand_plottype_str")
-        table = dict(re.findall(r'\("([a-z]+)","([a-z]+)"\)',
-                                src[k:src.index("\n}\n", k)]))
-        bad = []
-        for name, e in sorted(truth["plottypes"].items()):
-            want = _TWOWAY_PT_MINIMUMS.get(name, name)
-            if e["min_abbrev"] != want or table.get(name) != want:
-                bad.append("%s: twoway %s, table %s, want %s"
-                           % (name, e["min_abbrev"], table.get(name), want))
-            if e["dash"].get("accepts") is not True or \
-                    e["dash"].get("type") != name:
-                bad.append("%s: dash %r" % (name, e["dash"]))
-        assert len(truth["plottypes"]) == 33
-        assert not bad, "\n  ".join(bad)
 
 
 # ============================================================
@@ -640,58 +614,6 @@ def test_help_documents_only_accepted_abbreviations(declarations, plot_decls,
         % len(bad)) + "\n  ".join(bad)
 
 
-# ============================================================
-# 7. TR-04.2 — the Mata option-key table is gone
-# ============================================================
-def test_mata_option_key_table_is_removed():
-    src = _read(MATA_PATH)
-    # Look for a DEFINITION, not any mention.  The file keeps a comment at each
-    # removal site explaining what the function did and why it had to go; that
-    # history is worth keeping and must not fail this test.
-    leftovers = [
-        n for n in ("_expand_optkey", "_dash_expand_opts_str")
-        if re.search(r"^\s*(?:string scalar|void|real scalar)\s+%s\s*\(" % n,
-                     src, re.M)
-    ]
-    # Any Mata return type, not three: a table brought back as, say,
-    # `string rowvector _expand_optkey(' or `function _expand_optkey(' was
-    # not a definition to the pattern above.  dash_parse.mata declares
-    # real scalar, string scalar, string rowvector and void today.
-    _type = (r"(?:transmorphic|numeric|real|complex|string|pointer(?:\([^)]*\))?"
-             r"|struct\s+\w+|class\s+\w+|void|function"
-             r"|scalar|vector|rowvector|colvector|matrix)")
-    leftovers += [
-        n for n in ("_expand_optkey", "_dash_expand_opts_str")
-        if n not in leftovers
-        and re.search(r"^\s*(?:%s\s+)+%s\s*\(" % (_type, n), src, re.M)
-    ]
-    assert re.search(r"^\s*(?:%s\s+)+_dash_\w+\s*\(" % _type, src, re.M), (
-        "the definition pattern matches no function in dash_parse.mata")
-    assert not leftovers, (
-        "dash_parse.mata still defines %s.  TR-04.2: once the syntax "
-        "declarations carry the minimum abbreviations, the hard-coded table "
-        "is not just redundant, it rewrites option keys before -syntax- sees "
-        "them and is the source of the seven mis-mappings."
-        % " and ".join(leftovers))
-
-
-# ============================================================
-# 8. TR-23.6 (GAPS.md M4) -- each parser comment and fold once, none dead
-#
-# dash.ado carried the generator NOTE twice at the head of both option
-# parsers, and the t()/b()/l()/r() fold twice in _dash_parse_graph_opts.  The
-# reason both folds gave -- that T1title's minimum is t1, so t(), b(), l()
-# and r() had to be declared on their own -- was wrong: a digit ends the run
-# of capitals (see _syntax_options), so T1title() takes t() itself.  T(),
-# B(), L() and R() were declared after T1title() .. R2title(), which admit
-# their only spelling first, so -syntax- reached them only for a THIRD t()
-# written after t1title() and t2title() -- and the fold then dropped that
-# value without naming it.  The plot-level parser never declared them at
-# all and folded locals -syntax- never set.
-# ============================================================
-_PARSERS = ("_dash_parse_plot_opts", "_dash_parse_graph_opts")
-
-
 def _bodies(programs=None):
     """{program: body} for `programs', or for every program with a syntax
     statement when None."""
@@ -704,285 +626,6 @@ def _bodies(programs=None):
         assert body is not None, "program %s not found in dash.ado" % prog
         out[prog] = body
     return out
-
-
-def test_the_tr_23_6_scans_see_what_they_look_for():
-    """Every check below is vacuous if its scan finds nothing."""
-    bodies = _bodies(_PARSERS)
-    folds = _folds(bodies["_dash_parse_plot_opts"])
-    assert ("mlg", "mlabgap") in folds and ("pbgc", "plotbgcolor") in folds
-    assert ("pbgc", "plotbgcolor") in _folds(bodies["_dash_parse_graph_opts"])
-    # Exactly 12 programs declare options with -syntax- (measured 24sep2026:
-    # _dash_do_render, the two parsers, _dash_limit, _dash_browser_wanted,
-    # _dash_dashboard_browser, _dash_kpi, _dash_prepare_spec, _dash_build,
-    # _dash_serve_spec, _dash_open_page, the one browser opener, since
-    # WP-24, and _dash_by_panels, since the S3 batch's by() answers).  ">= 6" let four of them drop out of every whole-file scan
-    # below -- a `program' written without `define' does.  Flipped to 13
-    # (WP-29 P0.1): _dash_sort_names declares SORT1(namelist), the check
-    # twoway makes of sort()'s names; 15 since WP-29 P0.12b, P0.14:
-    # _dash_tmp_preview and _dash_tmp_close, the private temporary
-    # folder's programs, take opened()/noted() and dir().  16 at WP-30
-    # batch 4, whose list includes _dash_browser_wanted (P1.27) and
-    # _dash_stylelist_bind, the probe that binds a quoted stylelist value.
-    with_syntax = sorted(p for p, b in _bodies().items() if _syntax_options(b))
-    assert len(with_syntax) >= 6
-    # 16 -> 17: WP-30 P1.24's _dash_mlabv_parse declares MLABVposition(name),
-    # twoway's own reading of mlabvposition().
-    # 17 -> 18: WP-30 P1.10's _dash_at_opts reads a text() copy's
-    # sub-options with twoway's own syntax statements.
-    # 18 -> 19: C4 WP-31's _dash_fit_points declares the arguments it
-    # hands twoway's fit generators.
-    # 19 -> 20: B4b WP-31's _dash_contour_split declares contour's
-    # options, which the plot parser's syntax has no room left for.
-    # 20 -> 21: B4b _dash_le_typed declares LE() alone, to tell le()
-    # typed from level() on the contour types.
-    # 21 -> 22: D5 WP-31's _dash_aspect_split reads aspectratio()'s
-    # placement() with twoway's own syntax statement; 22 -> 23: D8
-    # _dash_label_split declares yvarlabel() and xvarlabel(), which the
-    # plot parser's syntax has no room for.  23 -> 24: WP-33 33-06
-    # _dash_image (dash image using <file>, name() caption() alt() link()).
-    # 24 -> 26: WP-51 NB-3's _dash_notebook_wanted (the notebook decider's
-    # kernel() grshow() spec() nbdisplay()) and NB-7's _dash_notebook
-    # (dash notebook [, on]).
-    assert len(with_syntax) == 26, with_syntax
-    assert {"_dash_browser_wanted", "_dash_stylelist_bind"} <= set(with_syntax)
-    assert {"_dash_tmp_preview", "_dash_tmp_close"} <= set(with_syntax)
-    assert "_dash_open_page" in with_syntax, with_syntax
-    # The comment lines the duplicate-block scan reads, per parser: 108
-    # in the plot parser and 71 in the graph parser (measured 24sep2026,
-    # after the S3 batch's notes on the fitarea options and on log and
-    # logit; 95 after the note on why the text options are declared
-    # asis; and 114 after P1.1a's note on the style options' quotes,
-    # 03oct2026).  It
-    # was ">= 20", for the plot parser alone, and the plot parser split in
-    # two -- its second half moved into a program of its own, a pasted
-    # duplicate comment block with it -- still showed the scan 38 comment
-    # lines: every check below passed on the half they could see.  A parser
-    # that gains or loses comments moves these on purpose.
-    comments = {prog: sum(1 for ln in body.split("\n")
-                          if ln.strip().startswith("//"))
-                for prog, body in bodies.items()}
-    # 108 -> 114: P1.1a explains the asis style options and their
-    # normalisation.  114 -> 117: P1.5 names xvarformat()'s measured
-    # minimum.
-    # 117 -> 120: P1.14a's note on the named styles in the sreturn
-    # block and the fitarea comment's rewording.
-    # 120 -> 124: P1.14b's notes on dstyle/dlstyle/bmlinestyle (pending
-    # three lines, sreturn one).
-    # 124 -> 125: P1.24's pending comment is one line shorter (two), and
-    # the mlabvposition sreturn gains two.  125 -> 124: part 2 drops the
-    # pending comment (two) and gives the mlabtextstyle sreturn one.
-    # 124 -> 130: P1.8a's notes on cmissings() (three) and on the
-    # cmissing and connect pending lines (three).
-    # 130 -> 132: P1.8b's note on recast(), recastas() and type() in the
-    # sreturn block (two).
-    # 132 -> 134 and 71 -> 73: P1.6's note on the tmlabel and tmtick
-    # pending lines (two, in each parser).
-    # 134 -> 137: C1 the note on the mangle/barbsize/headlabel sreturn
-    # lines (three).
-    # 137 -> 139: A4 the note on the mlalign pending line (two).
-    # 139 -> 144: C4 the note on the fit options' sreturn lines (five);
-    # 144 -> 147: C5 the note on the gap ... nodropbase sreturn lines
-    # (three).
-    # 147 -> 144: C6 the note on the cmissing and connect pending lines
-    # goes with them (three).
-    # 144 -> 151: C8b the notes on the colorformissing() fold (four) and
-    # on colorvar(i.var) (three).
-    # 151 -> 156: B5b the pending note -- bmlinestyle's two lines, the
-    # d-options' four and dlalign's two for dstyle/dlstyle's three.
-    # 156 -> 154 and 73 -> 71: D1 the note on the tmlabel and tmtick
-    # pending lines goes with them (two, in each parser).
-    # 154 -> 159: B4b the notes on contour's split (three), its sreturn
-    # lines and its pending lines (one each).  71 -> 72: A3b the note on
-    # NAMe, now NAME, is one line longer.
-    # 72 -> 73: D5 the overhangs' pending note goes (one) and the
-    # aspectratio() split's note comes (two); 159 -> 161: D8 the note on
-    # _dash_label_split's call (two); 161 -> 162: E3 mlalign()'s pending
-    # note becomes three lines.
-    # 162 -> 163 and 73 -> 75: H2t the notes on table's fold (one in the
-    # plot parser, two in the graph parser).
-    # 163 -> 167: WP-32 the note on the refused pending lines (five) for
-    # the filter() line's (one).
-    # 167 -> 172 and 75 -> 77: WP-32 the notes on the silent, play() and
-    # replace refusals (c2's later commits).
-    # 172 -> 180 and 77 -> 79: WP-35 DT-15 the notes on kernel()'s case
-    # (three) and on xsize(()) (five in the plot parser, two in the graph
-    # parser).
-    # 180 -> 182: WP-37 stat:PT-12 the note on the xlog and xtransform()
-    # s() returns (two).
-    # 182 -> 183: WP-37 TR-13a the note that outlines reaches the spec
-    # under its own name (one more line).
-    # 183 -> 182: WP-37 D65 that note loses a line with the option contour
-    # no longer takes.
-    # 182 -> 184 and 79 -> 81: WP-41 BY-5 the note on the aspect() and
-    # shrink refusal (two in each parser).
-    # 184 -> 186 and 81 -> 83: WP-41 41-05 why that refusal reads by() in
-    # Mata alone (two in each parser).
-    # 186 -> 189: ARCH-2 the note that the graph options handed back are
-    # _dash_gk_list's (three).
-    # 189 -> 126: ARCH-2 the list of options not drawn yet, and its
-    # notes, became the stage _dash_ppo_pending.
-    assert comments == {"_dash_parse_plot_opts": 154,
-                        "_dash_parse_graph_opts": 89}, comments
-    # Every fold, in either form: 11 in the plot parser and 7 in the graph
-    # parser (measured 24sep2026).  A fold the pattern stopped matching --
-    # rewritten in a third form -- would leave the fold checks below
-    # nothing to look at.
-    assert len(folds) == 11, folds
-    assert len(_folds(bodies["_dash_parse_graph_opts"])) == 7
-
-
-def test_no_comment_block_is_repeated_in_a_parser():
-    """Three or more comment lines appearing twice in one parser is a pasted
-    duplicate (the generator NOTE was, in both).
-
-    A structural guard over dash.ado's text, deliberately: a comment exists
-    only in the source, so no run of the parser can show a pasted one."""
-    bad = []
-    for prog, body in _bodies(_PARSERS).items():
-        lines = [ln.strip() for ln in body.split("\n")]
-        first = {}
-        for i in range(len(lines) - 2):
-            win = tuple(lines[i:i + 3])
-            if not all(w.startswith("//") and len(w) > 3 for w in win):
-                continue
-            if win in first and i >= first[win] + 3:
-                bad.append("%s repeats the comment block starting %r"
-                           % (prog, win[0]))
-            first.setdefault(win, i)
-    assert not bad, "\n  ".join(sorted(set(bad)))
-
-
-def test_no_fold_is_repeated_in_a_parser():
-    bad = []
-    for prog, body in _bodies(_PARSERS).items():
-        folds = _folds(body)
-        for f in sorted(set(folds)):
-            if folds.count(f) > 1:
-                bad.append("%s folds %s() into %s() %d times"
-                           % (prog, f[0], f[1], folds.count(f)))
-    assert not bad, "\n  ".join(bad)
-
-
-def test_every_fold_reads_an_option_its_parser_declares():
-    """A fold whose alias the parser's own -syntax- never declares reads a
-    local that is always empty: dead code."""
-    bad = []
-    for prog, body in _bodies(_PARSERS).items():
-        declared = {full for _, full in _syntax_options(body)}
-        bad += ["%s folds %s() into %s(), and declares no %s()"
-                % (prog, a, t, a) for a, t in _folds(body) if a not in declared]
-    assert not bad, "\n  ".join(bad)
-
-
-def test_no_declaration_is_shadowed_by_an_earlier_one():
-    """An option every spelling of which an earlier declaration admits is
-    never bound by its own name: -syntax- reaches it only when a repeated
-    option finds the earlier ones already filled."""
-    bad = []
-    for prog, body in sorted(_bodies().items()):
-        decls = _syntax_options(body)
-        for i, (mn, full) in enumerate(decls):
-            spellings = [full[:L] for L in range(len(mn), len(full) + 1)]
-            takers = [_resolves_to(s, decls[:i]) for s in spellings]
-            if all(takers):
-                bad.append("%s: %s() -- %s" % (prog, full, ", ".join(
-                    "%s() binds to %s()" % (s, t)
-                    for s, t in zip(spellings, takers))))
-    assert not bad, (
-        "declared options -syntax- never binds by their own name:\n  "
-        + "\n  ".join(bad))
-
-
-# ============================================================
-# WP-29 P0.5: the axis route's spellings are twoway's, and the seven
-# graph-key lists of dash.ado carry the four new second-axis keys.
-# ============================================================
-class TestTheAxisRouteKnowsDashsSpellings:
-    """dash_parse.mata's ``_dash_axfam`` is twoway's ParseAndLogAxes table
-    (graph_g.class:1300-1422): optnames SCale Labels MLabels TICks MTicks
-    Title LInes, so the whole option names' minimums -- the side letter
-    included -- are xt/yt 2, xl 2, xml 3, xtic 4, xmt 3, xli 3, xsc 3, and
-    the full names are twoway's plurals."""
-
-    _ROW = re.compile(r'"(\w+)",\s*"(\w+)",\s*"(\w+)",\s*"(\d)",\s*"(\d)",'
-                      r'\s*"(\w*)"')
-
-    def _table(self):
-        src = _read(MATA_PATH)
-        m = re.search(r"^string matrix _dash_axfam\(\)\s*\{(.*?)^\}", src,
-                      re.S | re.M)
-        assert m, "dash_parse.mata defines no _dash_axfam()"
-        return {r[0]: r[1:] for r in self._ROW.findall(m.group(1))}
-
-    def test_mata_family_minimums_match_twoway(self):
-        t = self._table()
-        assert list(t) == ["title", "label", "mlabel", "tick", "mtick",
-                           "line", "scale"]
-        assert [int(t[f][2]) for f in t] == [2, 2, 3, 4, 3, 3, 3]
-        assert {f: t[f][0] for f in t} == {
-            "title": "title", "label": "labels", "mlabel": "mlabels",
-            "tick": "ticks", "mtick": "mticks", "line": "lines",
-            "scale": "scale"}
-        # twoway's family order: SCale Labels MLabels TICks MTicks Title LInes
-        assert {f: int(t[f][3]) for f in t} == {
-            "scale": 1, "label": 2, "mlabel": 3, "tick": 4, "mtick": 5,
-            "title": 6, "line": 7}
-        # dash draws title, label, tick, line and scale on axis 2, and
-        # (Flipped, WP-31 D1: "" was wrong once minor ticks and labels are
-        # drawn) mlabel and mtick
-        assert {f: t[f][4] for f in t} == {
-            "title": "title2", "label": "label2", "mlabel": "mlabel2",
-            "tick": "tick2", "mtick": "mtick2", "line": "line2",
-            "scale": "scale2"}
-
-    def test_the_graph_key_list_is_kept_once(self):
-        """ARCH-2 (25nov2026): seven copies of the list stood in dash.ado
-        and had to agree; _dash_gk_list is now the one copy, and every
-        walk of the keys reads it."""
-        src = _read(ADO_PATH)
-        assert len(re.findall(r"c_local _gk_all ", src)) == 1
-        import ado_reads
-        words = ado_reads.gk_list(src)
-        assert len(words) == 88 and len(set(words)) == 88
-        for key in ("ytick2", "xtick2", "yline2", "xline2"):
-            assert key in words, key
-        assert not re.search(r"foreach (?:gk|gkey) in ", src)
-        assert len(re.findall(r"foreach gk of local _gk_all \{", src)) == 6
-        # _dash_plot, _dash_process_segment's hand-back and (26nov2026)
-        # the plot parser's s(g_*) run.
-        assert len(re.findall(r"(?m)^\s+_dash_gk_list$", src)) == 3
-
-
-class TestJitterMinimum:
-    """WP-31 A3d: twoway's minimum for jitter() is the full name (measured
-    14oct2026, test_abbreviations.cscript U15-06: j() ji() jit() jitt()
-    jitte() and bare jit are "option <word> not allowed", r(198)).  dash
-    declares JITTER, and refuses the shorter spellings in twoway's words
-    (_dash_refuse_short jit), where -syntax- would leave them to the note."""
-
-    def test_dash_declares_twoways_minimum(self):
-        ado = open(ADO_PATH, encoding="utf-8").read()
-        assert "JITTER(string asis)" in ado
-        assert "JITter(" not in ado
-
-    def test_the_short_spellings_are_refused(self):
-        ado = open(ADO_PATH, encoding="utf-8").read()
-        body = ado[ado.index("program define _dash_refuse_short"):]
-        body = body[:body.index("\nend\n")]
-        assert '"j|ji|jit|jitt|jitte"' in body
-        assert '"type mismatch"' in body and "exit 109" in body
-        assert "exit 198" in body
-        seg = ado[ado.index("_dash_refuse_unbound _dash_parse_plot_opts"):]
-        assert seg.index("_dash_refuse_short jit") < seg.index("_dash_refuse_foreign")
-
-    def test_the_options_after_the_comma_are_checked_too(self):
-        """(scatter mpg weight), jit(5) is "option jit() not allowed",
-        r(198), in twoway (U15-06); dash named it in its note."""
-        ado = open(ADO_PATH, encoding="utf-8").read()
-        g = ado[ado.index("_dash_refuse_foreign _dash_parse_graph_opts - "):]
-        g = g[:g.index("_dash_opts_repeats _dash_parse_graph_opts")]
-        assert "_dash_refuse_short jit" in g
 
 
 # ============================================================

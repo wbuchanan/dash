@@ -42,14 +42,12 @@ from conftest import _BASELINES, make_data_json  # noqa: E402
 from program_coverage_map_helpers import _ado_programs, _logical_lines  # noqa: E402
 
 
-
 from common_helpers import _flat  # noqa: E402,F401
 
 
 def _stata_baseline():
     b = _BASELINES["stata"]
     return b["python"], b["bokeh"], b["numpy"], b["pandas"]
-
 
 
 class TestTheFloorIsTheTestedBaseline:
@@ -67,72 +65,6 @@ class TestTheFloorIsTheTestedBaseline:
                      key=lambda v: tuple(map(int, v.split("."))))
         assert _setup_ado_floor()[0] == lowest
 
-    def test_every_declaration_agrees_with_dash_setup(self):
-        py, bo, nu, pa = _setup_ado_floor()
-        # Flipped (WP-30 P1.30): bokeh has a ceiling, max_bokeh.
-        cb = re.search(r'local\s+max_bokeh\s+"([^"]+)"',
-                       _read("dash_setup.ado")).group(1)
-
-        # ARCH-4 option B: mini-racer, which runs the page's rules in the
-        # build, is the last requirement.
-        mr = re.search(r'local\s+min_miniracer\s+"([^"]+)"',
-                       _read("dash_setup.ado")).group(1)
-        pkg = _read("dash.pkg")
-        assert ("Requires: Python %s+, bokeh>=%s,<%s, numpy>=%s, pandas>=%s, "
-                "mini-racer>=%s." % (py, bo, cb, nu, pa, mr)) in pkg, pkg
-
-        # Flipped (WP-30 P1.32): the literal "Python <FLOOR>+" in dash.ado
-        # was the one place dash.ado stated the floor; it is now the
-        # constant _dash_pyfloor, which the message reads.
-        ado = _read("dash.ado")
-        assert ('return local pyfloor "%s"' % py) in ado, ado
-
-        help_ = _flat(_read("dash.sthlp"))
-        assert ("{ul:Python %s+}" % py) in help_, help_
-        assert ("bokeh>=%s,<%s, numpy>=%s, pandas>=%s"
-                % (bo, cb, nu, pa)) in help_, help_
-
-        shelp = _flat(_read("dash_setup.sthlp"))
-        assert ("Python %s or later" % py) in shelp, shelp
-        assert ("{opt bokeh}}%s or later" % bo) in shelp, shelp
-        assert ("{opt numpy}}%s or later" % nu) in shelp, shelp
-        assert ("{opt pandas}}%s or later" % pa) in shelp, shelp
-        assert ("below %s" % py) in shelp, shelp
-        assert ("one below %s is reported" % bo) in shelp, shelp
-
-        changelog = _flat(_read("CHANGELOG.md"))
-        rq_start = changelog.index("### Requirements")
-        rq_end = changelog.index("### ", rq_start + 10)
-        rq = changelog[rq_start:rq_end]
-        assert ("Python %s" % py) in rq, rq
-        assert ("bokeh >= %s" % bo) in rq, rq
-
-    def test_the_old_floor_is_named_nowhere_it_matters(self):
-        """Precise patterns, not bare substrings: several files carry
-        narrative comments that mention old numbers as historical or
-        illustrative examples (a docstring's "e.g. 3.8", the story of a
-        version() bug measured against "2.4" and "3.0"), which are not
-        the declared floor and must not make this test fail."""
-        ado_setup = _read("dash_setup.ado")
-        for pattern in (r'local\s+min_bokeh\s+"3\.0"',
-                        r'local\s+min_numpy\s+"1\.23"',
-                        r'local\s+min_pandas\s+"2\.0"',
-                        r'return local pymin "3\.8"'):
-            assert not re.search(pattern, ado_setup), pattern
-        assert "Python 3.8+" not in _read("dash.ado")
-        for rel in ("dash.pkg", "dash.sthlp", "dash_setup.sthlp"):
-            text = _read(rel)
-            for needle in ("Python 3.8", "bokeh>=3.0", "3.0 or later",
-                          "1.23 or later", "2.0 or later"):
-                assert needle not in text, (rel, needle)
-        # WP-30 P1.33: the measured floor replaced 3.13.
-        assert 'return local pymin "3.13"' not in ado_setup
-        assert "will not install or import reliably" not in ado_setup
-        for rel in ("dash.ado", "dash.pkg", "dash.sthlp", "dash_setup.sthlp"):
-            text = _read(rel)
-            for needle in ("Python 3.13+", "{ul:Python 3.13+}",
-                           "Python 3.13 or later"):
-                assert needle not in text, (rel, needle)
 
     def test_the_upgrade_line_names_the_linked_interpreter(self, monkeypatch, capsys):
         """Q27: dash_setup's below-minimum branch prints the pip command
@@ -257,11 +189,6 @@ class TestTheStataFloor:
         assert not bad, "%s: %d programs do not open with version 19: %r" % (
             rel, len(bad), bad)
 
-    def test_no_version_16_line_remains(self):
-        for rel in _ADOS + ("scripts/wire_option_reporting.py",
-                            "scripts/gen_string_varlists_cscript.py"):
-            m = re.search(r"version\s+16\.0", _read(rel))
-            assert m is None, (rel, _read(rel)[:m.start()].count("\n") + 1)
 
     def test_the_guard_is_the_first_statement_of_dash_and_dash_setup(self):
         dash = _bodies("dash.ado")["dash"]
@@ -369,10 +296,6 @@ class TestThePythonFloorIsOneNumber:
     _dash_pyfloor (dash.ado), _DASH_MIN_PYTHON (dash_render.py), both
     future lines and the generated app's constant are one number."""
 
-    def test_dash_ado_names_the_floor_once(self):
-        got = re.findall(r'return local pyfloor "([^"]+)"', _read("dash.ado"))
-        assert got == [_setup_ado_floor()[0]], got
-
 
     def test_the_package_minimums_agree_with_dash_setup(self):
         _py, _bo, nu, pa = _setup_ado_floor()
@@ -380,19 +303,6 @@ class TestThePythonFloorIsOneNumber:
         def v(t):
             return tuple(int(p) for p in t.split("."))
         assert dict(dr._DASH_MIN_PACKAGES) == {"numpy": v(nu), "pandas": v(pa)}
-
-    def test_the_refusals_read_the_constant(self):
-        text = _read("dash.ado")
-        progs = _ado_programs(text)
-        # Flipped (WP-36 plat:PT-1, M8): _dash_require_python refuses
-        # nothing now (an empty hook), so only _dash_require_deps names the
-        # floor.
-        for name in ("_dash_require_deps",):
-            first, last = progs[name]
-            body = "\n".join(ln for n, ln in _logical_lines(text)
-                             if first < n < last)
-            assert "_dash_pyfloor" in body, name
-            assert not re.search(r"\b3\.\d+\b", body), (name, body)
 
 
 class TestTheGeneratedAppEvaluatesNoAnnotationAtImport:

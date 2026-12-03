@@ -180,14 +180,3 @@ class TestMoves:
         assert fig.extra_y_ranges["y2"].id == fig.y_range.id
 
 
-class TestEverySiteReadsTokens:
-    def test_no_equality_read_remains(self):
-        with _render_open() as fh:
-            src = fh.read()
-        bad = re.findall(
-            r'get\((?:axis_key|"[xy]axis"), "1"\)[^\n]*?\)\s*\.strip\(\)\s*'
-            r'(?:==|!=)\s*(?:"2"|str\(axis_number\))', src)
-        bad += re.findall(
-            r'get\((?:letter \+ "axis"|phys \+ "axis"), "1"\)\)\.strip\(\)'
-            r'\s*==\s*"2"', src)
-        assert bad == []

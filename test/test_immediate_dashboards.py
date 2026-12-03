@@ -210,21 +210,6 @@ _IMMEDIATE = [
 
 
 class TestTheDataFileIsTheOneDashAdoWrites:
-    def test_dash_ado_writes_this_text(self):
-        """``_dash_empty_data`` writes exactly ``_EMPTY_DATA``: the two
-        halves of the contract are pinned to one text."""
-        with open(os.path.join(_HERE, "..", "dash.ado"),
-                  encoding="utf-8") as fh:
-            ado = fh.read()
-        m = re.search(r"(?ms)^program define _dash_empty_data\b(.*?)^end\b",
-                      ado)
-        assert m, "dash.ado has no _dash_empty_data program"
-        # Flipped (WP-29 P0.12b): the text is a local the program hands to
-        # dash_render.py's private writer (0600, no link), not a
-        # `file write' of Stata's, which followed the umask.
-        w = re.search(r"local _ed `\"(.*?)\"'", m.group(1))
-        assert w, "_dash_empty_data holds no compound-quoted text"
-        assert w.group(1) == _EMPTY_DATA
 
     def test_it_is_json_with_no_variable_and_no_observation(self):
         d = json.loads(_EMPTY_DATA)

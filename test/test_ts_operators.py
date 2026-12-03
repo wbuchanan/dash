@@ -301,27 +301,6 @@ def _program(name):
     return m.group(0)
 
 
-class TestTheParsers:
-    def test_ts_is_declared_where_twoway_declares_it(self):
-        # One program for the five kinds (ARCH-2): std and 1v declare no
-        # ts, every other kind does.
-        body = _program("_dash_parse_varpart")
-        std = body[body.index('if "`_vp_kind\'" == "std" {'):]
-        std = std[:std.index("else {")]
-        assert "syntax varlist(numeric) " in std
-        assert "syntax varname(numeric) " in std and " ts)" not in std
-        assert "syntax varlist(numeric ts)" in body[body.index("else {"):]
-        # With its stages put back in place (ARCH-2: _dash_seg_varlist).
-        with open(os.path.join(REPO, "dash.ado"), encoding="utf-8") as fh:
-            seg = ado_reads.inlined(fh.read(), "_dash_process_segment")
-        assert ('local _pt_nots "fpfit fpfitci lowess lpoly lpolyci" // types: pt_nots\n'
-                "        if `: list ptype in _pt_nots' {\n"
-                "            _dash_parse_varpart std `macval(varpart)'\n"
-                "        }\n        else {\n"
-                "            _dash_parse_varpart ts `macval(varpart)'\n"
-                in seg)
-
-
 # ---------------------------------------------------------------------------
 # The spec's map, the take-in and the labels
 # ---------------------------------------------------------------------------

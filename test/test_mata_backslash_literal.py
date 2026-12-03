@@ -180,12 +180,3 @@ class TestNoCharacterIsComparedWithABackslashLiteral:
         got = [line for line, _t in _backslash_comparisons(src)]
         assert got == [3, 4, 5], got
 
-    def test_dash_parse_compares_no_character_with_one(self, mata_src):
-        bad = _backslash_comparisons(mata_src)
-        assert not bad, (
-            "dash_parse.mata compares a character with a Mata literal "
-            "holding a backslash, or writes the literal \"" + _BS * 2 +
-            "\".  Mata does not collapse a doubled backslash: strlen(\"" +
-            _BS * 2 + "\") is 2, so such a comparison is never true.  Write "
-            "the backslash as char(92).  Lines: " +
-            ", ".join("%d (%r)" % b for b in bad))

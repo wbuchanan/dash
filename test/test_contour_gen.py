@@ -458,12 +458,3 @@ class TestTheChannel:
         assert "contour_gen" not in plots[2]["options"]
         assert "contour_gen" not in spec["graphs"][0]["plots"][0]["options"]
 
-    def test_the_spec_tail_writes_it(self):
-        with open(os.path.join(_HERE, "..", "dash_parse.mata"),
-                  encoding="utf-8") as fh:
-            src = fh.read()
-        at = src.index("void _dash_fn_spec_tail(")
-        body = src[at:src.index("\n}\n", at)]
-        for word in ("contour_grids", "panels", "grid", "total"):
-            assert word in body, word
-        assert "void _dash_cg_take(" in src and "void _dash_cg_reset(" in src

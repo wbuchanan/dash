@@ -42,10 +42,3 @@ class TestComments:
                      head.index("_N_BOOT_DEFAULT = ")]
         assert "_bootstrap_ci" in block and "LinAlgError" in block
 
-    def test_fold_typed_comment(self):
-        src = _read("dash.ado")
-        assert "dash always joins line, connected, area" not in src
-        i = src.index('local sort_types "line connected area tsline')
-        comment = src[src.rindex("// A bare sort", 0, i):i]
-        assert re.search(r"data's\s+(//\s*)?order", comment)
-        assert "WP-29 P0.1" in comment

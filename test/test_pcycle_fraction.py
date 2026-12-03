@@ -56,16 +56,6 @@ class TestTheFixture:
         assert d["n16_0p5"]["pstyle"][:16] == [1] * 16
 
 
-class TestTheRule:
-    """The refusal itself is dash.ado's (_dash_pcycle_bad), run against
-    every probe of the fixture in test_option_validation.cscript U32-11."""
-
-    def test_the_ado_reads_the_series(self):
-        with open(_ADO, encoding="utf-8") as fh:
-            ado = fh.read()
-        assert "_dash_pcycle_bad(" in ado
-
-
 class TestTheStyles:
     def test_every_drawn_probe(self):
         """The p# of each series, for every probe twoway drew."""

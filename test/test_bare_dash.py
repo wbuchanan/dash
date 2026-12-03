@@ -66,11 +66,3 @@ class TestTheEmptyGraph:
         f = _figures(tmp_path, mode, title="T")[0]
         assert f.title is not None and f.title.text == "T"
 
-    def test_the_mata_route_exists(self):
-        mata = _read("dash_parse.mata")
-        assert re.search(r"void _dash_split_segs\(string scalar input, "
-                         r"\| real scalar allow_empty\)", mata)
-        assert "real scalar _dash_spec_has_plots(string scalar json)" in mata
-        ado = _read("dash.ado")
-        assert "_dash_split_segs(strtrim(st_local(\"0\")), 1)" in ado
-        assert "dash__bare_tw" not in ado

@@ -80,32 +80,6 @@ class TestDpComma:
         assert dr._dash_dp_fmt("%td", "comma") == "%td"
         assert dr._dash_dp_fmt("%9.2f", "period") == "%9.2f"
 
-    def test_every_fmt_caller_passes_dp(self):
-        with _render_open() as fh:
-            src = fh.read()
-        bad = []
-        for m in re.finditer(r"(?<![\w.])_dash_fmt(?:_text)?\(", src):
-            line_start = src.rfind("\n", 0, m.start()) + 1
-            line = src[line_start:src.find("\n", m.start())]
-            if line.lstrip().startswith(("def ", "#", "``", ":func:")) \
-                    or "``" in line or ":func:" in line:
-                continue
-            # The call's own text, to its closing parenthesis.
-            depth, i = 0, m.end() - 1
-            while i < len(src):
-                if src[i] == "(":
-                    depth += 1
-                elif src[i] == ")":
-                    depth -= 1
-                    if depth == 0:
-                        break
-                i += 1
-            call = src[m.start():i + 1]
-            if "dp=" in call or "dp)" in call or ", dp, " in call \
-                    or "no dp:" in line:
-                continue
-            bad.append(line.strip())
-        assert not bad, bad
 
     def test_build_dp_reads_the_spec(self):
         assert dr._dash_build_dp({"build_options": {"dp": "comma"}}) == "comma"

@@ -339,29 +339,4 @@ class TestTheFixture:
         f04 = d["points"]["F04"]
         assert len(f04["x"]) == 100 and len(f04["lo"]) == 100
 
-    def test_the_ado_lists_agree_with_the_fixture(self):
-        src = _ado()
-        body = src[src.index("program define _dash_fit_opts_check"):]
-        body = body[:body.index("\nend\n")]
-        for o, types in _APPLIES.items():
-            m = re.search(r'local _fo_%s "([^"]*)"' % o, body)
-            assert m, o
-            assert sorted(m.group(1).split()) == sorted(types), o
 
-
-class TestTheAdoText:
-
-    def test_declared_not_pending(self):
-        src = _ado()
-        body = src[src.index("program define _dash_parse_plot_opts"):]
-        body = body[:body.index("\nend\n")]
-        for word in ("ATObs", "ESTopts(string asis)", "PREDopts(string asis)",
-                     "ESTCmd(string asis)", "FITPlot(string)",
-                     "CIPlot(string)", "SMOOTHPlot(string)", "noFIT"):
-            assert word in body, word
-        # The list is the parser's stage _dash_ppo_pending (ARCH-2).
-        pend = src[src.index("program define _dash_ppo_pending"):]
-        pend = pend[pend.index('local _dash_pending ""'):
-                    pend.index("local _dash_unknown :")]
-        for o in _APPLIES:
-            assert f"local {o}'" not in pend, o

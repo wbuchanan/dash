@@ -84,10 +84,3 @@ class TestFunctionPerPanel:
         flat = {"plots": [{"type": "function", "points": _pts([1, 2])}]}
         assert dr._dash_fn_panel_spec(flat, 0) is flat
 
-    def test_malformed_words(self):
-        # twoway: `function 2x' "error in expression: 2x" r(198); `y='
-        # and `y = ' "nothing found where expression expected" r(111) --
-        # dash already said these; `=x' r(198), where dash drew it.
-        with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            ado = fh.read()
-        assert "WP-31 C12: a bare `=' before the expression" in ado

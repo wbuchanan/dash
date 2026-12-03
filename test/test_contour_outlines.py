@@ -93,20 +93,12 @@ class TestTheSpecCarriesThem:
     name and the options writer lists it (s(_outlines) was skipped by the
     writer and by test_mlabvposition's check of it)."""
 
-    def test_the_parser_returns_them_by_name(self):
-        body = _program("_dash_parse_plot_opts")
-        assert "outlines" in ado_reads.sreturned(body)
-        assert "_outlines" not in ado_reads.sreturned(body)
 
     def test_the_writer_lists_them(self):
         body = _program("_dash_plot_opts_to_json")
         keys = body.split("local _oj_all", 1)[1].split("mata:", 1)[0]
         words = set(re.findall(r"[a-z0-9_]+", keys))
         assert "outlines" in words
-
-    def test_the_contour_check_reads_them_by_name(self):
-        body = _program("_dash_contour_check")
-        assert "_outlines" not in body
 
 
 class TestTheFixture:

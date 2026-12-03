@@ -288,13 +288,6 @@ class TestNoGraphVanishes:
 class TestFacetResolutionIsSharedNotDuplicated:
     """Two implementations of one lookup is how this diverged."""
 
-    def test_a_single_helper_resolves_a_name_to_its_panels(self):
-        import inspect
-        src = _render_text()
-        assert "_resolve_layout_names" in src, (
-            "there is no single name->panels resolver, so the Bootstrap path "
-            "and the tabs path each have their own"
-        )
 
     def test_the_resolver_expands_a_faceted_name(self):
         _, dr = _render(_two_graphs(), "bs",

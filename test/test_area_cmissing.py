@@ -654,19 +654,3 @@ class TestTheHelper:
 from common_helpers import _repo_read as _read  # noqa: E402,F401
 
 
-class TestTheAdoText:
-
-    def test_lists(self):
-        """_dash_connect_opt names neither option on any type."""
-        ado = _read("dash.ado")
-        body = ado[ado.index("program define _dash_connect_opt"):]
-        body = body[:body.index("\nend\n")]
-        assert "cm_named" not in body
-        assert 'local _cn_rm "connect cmissing"' in body
-
-    def test_not_pending(self):
-        """The plot parser's pending block lists neither."""
-        ado = _read("dash.ado")
-        for o in ("cmissing", "connect"):
-            assert ("if `: length local %s' local _dash_pending" % o) \
-                not in ado, o

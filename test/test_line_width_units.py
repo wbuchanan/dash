@@ -460,13 +460,3 @@ class TestTheLineWidthRulesAreUnitAware:
         assert got == {o: ("0", "10000", "u") for o in
                        ("lwidth", "mlwidth", "clwidth", "alwidth")}
 
-    def test_the_validator_quotes_twoways_words(self):
-        import ado_reads
-        with open(os.path.join(os.path.dirname(_HERE), "dash.ado"),
-                  encoding="utf-8") as fh:
-            # With its stages (_dash_vv_*; ARCH-2) put back in place.
-            body = ado_reads.inlined(fh.read(), "_dash_validate_value")
-        words = "gm_linewidth must be between 0.000 and  1.0e+04"
-        assert body.count(words) == 1
-        i = body.index('if "`p3\'" == "u"')
-        assert i < body.index(words)

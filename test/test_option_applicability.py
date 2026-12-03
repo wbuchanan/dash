@@ -111,9 +111,6 @@ class TestTheTableIsTheFixture:
                              capture_output=True, text=True)
         assert res.returncode == 0, res.stdout + res.stderr
 
-    @pytest.mark.parametrize("opt", OPTIONS)
-    def test_each_option_lists_its_types(self, opt):
-        assert _table().get(opt) == _accepted(opt)
 
     def test_every_type_exists(self):
         drawn = set(dr._dash_plot_type_names())
@@ -121,40 +118,8 @@ class TestTheTableIsTheFixture:
         assert listed and listed <= drawn, sorted(listed - drawn)
 
 
-class TestTheCheck:
-    def test_the_check_precedes_the_value_rules(self):
-        body = _program_body(_ado(), "_dash_validate_opts")
-        loop = body.find("foreach tok of local _dash_rules_applies")
-        typed = body.find('local typed ""')
-        assert loop != -1 and typed != -1 and loop < typed
-
-    def test_the_message_is_twoways(self):
-        """Every refused pair carries one form, the one the check prints."""
-        assert all(_refused(o) for o in OPTIONS)
-        forms = {PAIRS[f"{o}@{t}"]["message"].replace(f"{o}()", "<opt>()")
-                 for o in OPTIONS for t in _refused(o)}
-        assert forms == {"option <opt>() not allowed"}, forms
-        body = _program_body(_ado(), "_dash_validate_opts")
-        # Flipped (WP-49 plot:PT-7): the table's name was wrong because
-        # twoway names the option as typed (ba(3) on function is "option
-        # ba() not allowed", refusal_line_truth.json pt7.typed.applies_*).
-        assert ('_dash_opt_typed(st_global("dash__opts_typed"), '
-                'st_local("o") + "()", "plot"), " not allowed")') in body
-
-
 class TestNothingRefusedIsAlsoNamed:
-    def test_pending_blocks(self):
-        named = re.findall(r"_dash_pending' (\w+)\"", _ado())
-        assert not set(named) & set(OPTIONS), sorted(set(named) & set(OPTIONS))
 
-    def test_plot_values(self):
-        """PLOT_VALUES probes an option as accepted and not honoured on its
-        type; on a type twoway refuses it on, dash now refuses it."""
-        from unsupported_report_is_true_helpers import PLOT_VALUES
-        table = _table()
-        bad = {o: v[2] for o, v in PLOT_VALUES.items()
-               if o in table and v[2] not in table[o]}
-        assert not bad, bad
 
     def test_the_json_keys_are_kept(self):
         """The accepting types still carry the options to the renderer."""

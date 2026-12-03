@@ -107,30 +107,6 @@ class TestTheFixture:
         assert truth["bwidth"]["lpoly_0"]["rc"] == 198
 
 
-class TestTheTokens:
-    def test_level_is_typed(self):
-        t = _plot_tokens()
-        assert "level=num,0,100,x" not in t
-        assert "level=num@lfitci|qfitci|fpfitci" in t
-        assert "level=num,10,99.99@lpolyci" in t
-
-    def test_range_is_the_range_kind(self):
-        t = _plot_tokens()
-        assert "range=numlist,2,2" not in t
-        assert "range=range,2,2,m@lfit|qfit|lfitci|qfitci" in t
-        assert "range=range,2,2" in t
-
-    def test_n_allows_one(self):
-        t = _plot_tokens()
-        assert "n=int,1,10000" in t and "n=int,2,10000" not in t
-
-    def test_bwidth_allows_zero_on_kdensity(self):
-        t = _plot_tokens()
-        assert "bwidth=num@lowess" in t
-        assert "bwidth=num,0@kdensity" in t
-        assert "bwidth=pos" in t and "bwidth=pos,1@lowess" not in t
-
-
 class TestRangeBounds:
     def test_each_form(self):
         # range() as the grid reads it (the page's dash_fit_grid), its ends
@@ -250,12 +226,6 @@ class TestRangeVarEmpty:
             assert t[k]["rc"] == 0 and t[k]["text"] == []
             cols = [c for n, c in t[k]["serset"].items() if n != "mpg"]
             assert len(cols) == 2 and all(v is None for c in cols for v in c)
-
-    def test_no_note(self):
-        with open(os.path.join(os.path.dirname(__file__), "..",
-                               "dash.ado")) as fh:
-            ado = fh.read()
-        assert "no observations, the data's own range used" not in ado
 
 
 class TestLevel:

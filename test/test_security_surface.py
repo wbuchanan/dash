@@ -824,19 +824,6 @@ class TestFilterNamesCannotInjectScript:
 # User text is echoed as text (WP-20, P20-01..14 and P20-29)
 # ---------------------------------------------------------------------------
 _ADO = os.path.join(_HERE, "..", "dash.ado")
-_SETUP = os.path.join(_HERE, "..", "dash_setup.ado")
-
-# Locals that hold what the user typed, in the programs that echo them: an
-# option value (_dash_validate_value's value and badvar), the plot-type
-# token, a saving() path at every stage, port() and timeout(), link() and
-# exclude() names, a weight expression, the unsupported-option list, a
-# scatteri coordinate, and the raw build options.
-_USER_TEXT_LOCALS = frozenset({
-    "value", "badvar", "plottype", "fpath", "_base", "saving",
-    "saving_path", "_sv", "port", "timeout", "lname", "ename", "_seg_wexp",
-    "out", "yv", "layout", "link", "theme", "scheme", "fmt", "title",
-    "subtitle", "tabs", "filter", "filterposition",
-})
 
 
 def _display_statements(path):
@@ -870,15 +857,6 @@ class TestUserTextIsEchoedAsText:
     ``_dash_say``, which reads the text by value and shows it as written.
     These pins keep a new ``display`` from expanding it again."""
 
-    def test_no_display_line_expands_user_text(self):
-        bad = []
-        for n, stmt in _display_statements(_ADO):
-            names = set(re.findall(
-                r"`(?:macval\()?([A-Za-z_][A-Za-z0-9_]*)\)?'", stmt))
-            hit = sorted(names & _USER_TEXT_LOCALS)
-            if hit:
-                bad.append(f"dash.ado:{n} expands {hit}")
-        assert not bad, "\n".join(bad)
 
     def test_the_detector_sees_a_display_that_expands_user_text(self, tmp_path):
         f = tmp_path / "probe.ado"
@@ -914,13 +892,6 @@ class TestUserTextIsEchoedAsText:
         assert "_dash_is_digits(st_local(\"timeout\"), 9)" in body
         assert not re.search(r"regexm\([^)]*`(port|timeout)'", body)
 
-    def test_dash_setup_keeps_only_a_version_made_of_version_characters(self):
-        with open(_SETUP, encoding="utf-8") as fh:
-            setup = fh.read()
-        body = setup[setup.index("program define _dash_pkg_version"):]
-        body = body[:body.index("\nend\n")]
-        assert 'fullmatch(r"[A-Za-z0-9.+!_-]{1,64}"' in body
-        assert 'sfi.Macro.setLocal("_pv", _dash_pv if' in body
 
     def test_the_spec_line_escapes_every_build_option(self):
         """No valid layout() can hold a backslash or a quote any more

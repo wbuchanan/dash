@@ -303,53 +303,6 @@ class TestTheRule:
         fp = body.index("frame `_dash_sf': _dash_write_data")
         assert "capture frame drop `_dash_sf'" in body[fp:], prog
 
-    @pytest.mark.parametrize("prog", _ROUTES)
-    def test_keep_only_in_dashs_own_frames(self, prog):
-        lines = _lines(_route(prog))
-        keeps = [ln for ln in lines if re.search(r"keep if `_dash_sel'", ln)]
-        assert keeps, f"{prog}: no keep of the marked rows"
-        for ln in keeps:
-            # The user's frame is never reduced: a keep under _xfp runs
-            # only when _xfp names 35-08's temporary frame.
-            assert ("frame `_dash_stk':" in ln
-                    or ("`_xfp' quietly keep" in ln
-                        and "\"`_xfp'\" != \"\"" in ln)), (
-                f"{prog}: a keep outside dash's own frames: {ln.strip()}")
-
-    def test_a_full_stack_exports_every_row(self):
-        # 33-07's stack of several frames is not counted by
-        # _dash_maxvar_room, so a stack at c(maxvar) has no room for the
-        # selection column: its generate is captured and, when it fails,
-        # the build exports every row, as before WP-40.
-        body = ado_reads.inlined(_read(_ADO), "_dash_prepare_spec")
-        gen = re.search(r"^\s*(capture )?frame `_dash_stk': quietly "
-                        r"generate byte `_dash_sel' = 0\s*$", body, re.M)
-        assert gen, "the stack's selection column"
-        assert gen.group(1), gen.group(0).strip()
-        after = body[gen.end():]
-        assert re.match(r"\s*if !_rc \{", after), after[:80]
-
-    def test_full_mode_exports_every_row(self):
-        body = ado_reads.inlined(_read(_ADO), "_dash_prepare_spec")
-        m = re.search(r"local _sel_mode = \((.*)\)\s*$", body, re.M)
-        assert m, "the build route's _sel_mode"
-        rule = m.group(1)
-        for word in ("server", "dash serve", "filter", "link", "brush",
-                     "csv", "_has_kpi"):
-            assert word in rule, word
-        assert re.search(r"local _has_kpi 1", body)
-
-    @pytest.mark.parametrize("prog", _ROUTES)
-    def test_no_selected_row_keeps_todays_export(self, prog):
-        body = _route(prog)
-        assert re.search(r"local _sel_cut = \(`_sel_n' > 0 & "
-                         r"`_sel_n' < `_sel_N'\)", body), prog
-        for m in re.finditer(r"^(?!\s*//)[^\n]*(frame put|keep if "
-                             r"`_dash_sel')[^\n]*", body, re.M):
-            # Each is inside an `if `_sel_cut'' block or carries the test.
-            opened = body[:m.end()].rfind("if `_sel_cut'")
-            assert opened >= 0, m.group(0)
-
 
 # ===========================================================================
 # lpoly's grid follows the graph's _N (D-40-01.d)

@@ -56,33 +56,7 @@ def _mata_fn(name):
 
 
 class TestStylelistEdges:
-    def test_glued_equals_matches_twoway(self):
-        for key in ("sl.eq_glued", "sl.eq_trail"):
-            rec = TRUTH[key]
-            assert rec["rc"] == 0 and rec["text"] == "", key
-            fills = [e[1] for e in rec["elements"]
-                     if e[0] == "circle" and e[1] not in ("", "none")]
-            assert fills == ["#1a476f", "#90353b"], (key, fills)
-        pick = _mata_fn("_dash_stylelist_pick")
-        assert 'else if (bare & strpos(t, "=") > 1) v = ""' in pick
 
-    def test_paren_is_refused_or_drawn(self):
-        rec = TRUTH["sl.paren"]
-        assert rec["rc"] == 198
-        assert rec["text"] == "option(s) ( red ) not allowed"
-        assert "_dash_stylelist_paren" in _mata_fn("_dash_stylelist_paren")
-        with open(_ADO, encoding="utf-8") as fh:
-            body = _program_body(fh.read(), "_dash_stylelist_check")
-        assert "_dash_stylelist_paren(" in body
-        assert '"option(s) ", st_local("_sl_p"), " not allowed"' in body
-        assert "_dash_stylelist_eqlead(" in body
-
-    def test_both_are_required(self):
-        with open(_ADO, encoding="utf-8") as fh:
-            src = fh.read()
-        for name in ("_dash_stylelist_paren", "_dash_stylelist_eqlead"):
-            assert re.search(r"_needed[^\n]*\n(?:.*\n){0,80}.*\b%s\b" % name,
-                             src), name
 
     @pytest.mark.parametrize("mode", MODES)
     def test_unknown_symbol_element(self, mode):

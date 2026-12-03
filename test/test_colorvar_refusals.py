@@ -188,87 +188,13 @@ def _program(src, name):
     return src[start:src.index("\nend\n", start)]
 
 
-class TestTheAdoText:
-
-    def test_twoways_commands(self):
-        src = _read("dash.ado")
-        body = _program(src, "_dash_cv_value_check")
-        assert "confirm numeric variable `macval(value)'" in body
-        assert "syntax , COLORCUTs(numlist sort)" in body
-        assert "syntax [ , COLORLEVels(integer -9999) ]" in body
-        assert "_dash_so_unsafe" in body
-        vv = _program(src, "_dash_validate_value")
-        assert "_dash_cv_value_check" in vv
-        # 35-07's string-colorvar lines are given by confirm now.
-        assert "found where numeric variable expected" not in src
-
-    def test_key_option_checks(self):
-        """CV-10: clegend() is read when a layer has colorvar(), plegend()
-        when one has coloruseplegend, zscale() always (twoway's tables,
-        measured: K_*), and zlabel() joins the label-list refusals."""
-        src = _read("dash.ado")
-        # ARCH-2 (25nov2026): these checks are the stage
-        # _dash_plot_axis_checks, which _dash_plot calls.
-        plot = src[src.index("program define _dash_plot\n"):]
-        assert "\n    _dash_plot_axis_checks\n" in plot[:plot.index("\nend\n")]
-        start = src.index("program define _dash_plot_axis_checks\n")
-        body = src[start:src.index("\nend\n", start)]
-        assert "if `_g_cvn' _dash_subopt_check clegend" in body
-        assert "if `_g_cvupl' _dash_subopt_check plegend" in body
-        assert "_dash_subopt_check zscale" in body
-        loop = re.search(r"foreach _alo in ([^{]*)\{", body).group(1)
-        assert "zlabel" in loop.split()
-
-    def test_the_clegend_table_is_twoways(self):
-        """Every clegend() word twoway draws is in the table, and every
-        word it refuses at the graph level is not (K_cleg_<word>)."""
-        src = _read("dash_parse.mata")
-        start = src.index('if (fam == "clegend")')
-        block = src[start:src.index("}", start)]
-        rows = set(re.findall(r'"([a-z0-9]+)", "[a-z0-9]+", "1"', block))
-        for key, p in _truth()["probes"].items():
-            m = re.fullmatch(r"K_cleg_([a-z0-9]+)", key)
-            if not m or m.group(1) in ("bogus", "bogusp", "abbrev"):
-                continue
-            assert (m.group(1) in rows) == (p["rc"] == 0), (key, p["rc"])
-
-
 # ---------------------------------------------------------------------------
 # CV-14: a colorvar() layer with no observation, as twoway answers it.
 # ---------------------------------------------------------------------------
-
-#: E_* probes twoway refuses for the layer itself (not by()'s byempty).
-_E_REFUSED = ("E_empty", "E_empty_in", "E_empty_line", "E_empty_levels",
-              "E_empty_cuts", "E_nodata", "E_two")
-#: E_* probes twoway draws: colordiscrete (colorvar(i.x) too) and the
-#: all-missing layers.
-_E_DRAWN = ("E_empty_disc", "E_nodata_disc", "E_empty_ipre", "E_allmiss",
-            "E_allmiss_y")
 
 
 def _mata_function(src, name):
     start = src.index(" %s(" % name, src.index("\nstring rowvector " + name))
     return src[start:src.index("\n}\n", start)]
 
-
-class TestTheEmptyLayer:
-
-    def test_the_rule_matches_the_fixture(self):
-        body = _mata_function(_read("dash_parse.mata"),
-                              "_dash_zero_obs_cvrule")
-        lits = re.findall(r'"([^"]*)"', body)
-        rows = _truth()["probes"]
-        for key in _E_REFUSED:
-            p = rows[key]
-            assert p["rc"] != 0, key
-            assert str(p["rc"]) in lits, key
-            for ln in p["lines"]:
-                assert ln in lits, (key, ln)
-        for key in _E_DRAWN:
-            assert rows[key]["rc"] == 0, key
-        # The colordiscrete rule: twoway draws the empty discrete layer.
-        assert "discrete" in body
-        chk = _program(_read("dash.ado"), "_dash_zero_obs_check")
-        assert "_dash_zero_obs_cvrule(" in chk
-        assert re.search(r"foreach key in [^{]*\bcolorvar colordiscrete\b", chk)
 

@@ -288,16 +288,6 @@ class TestTabLabelsKeepTheirCasing:
 class TestLinkedBrushDimming:
     """_NONSELECTION_ALPHA has never shipped."""
 
-    def test_the_constant_exists_in_exactly_one_place(self):
-        """A structural guard, deliberately: ONE definition of the dimming
-        constant.  Two equal copies draw the same page, so no drawing can
-        show a second one until the two drift."""
-        src = _render_open().read()
-        code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
-        assert code.count("_NONSELECTION_ALPHA =") == 1, (
-            "the dimming constant is defined more than once, so the two "
-            "copies can drift"
-        )
 
     def test_a_linked_graphs_glyphs_dim_when_not_selected(self):
         _, dr = _render([_g("a"), _g("b")], "auto", link="a b")

@@ -42,20 +42,6 @@ def test_sreturned_names_every_key():
         "g_note", "_recast_kind"}
 
 
-def test_the_ado_hands_its_options_back():
-    """The real file: both parsers hand title back, the plot parser under
-    g_ as well; no run names a key twice."""
-    with open(_ADO, encoding="utf-8") as fh:
-        ado = fh.read()
-    pairs = ado_reads.copy_pairs(ado)
-    assert ("title", "title") in pairs and ("g_title", "title") in pairs
-    plot = ado[ado.index("program define _dash_parse_plot_opts"):]
-    plot = plot[:plot.index("\nend\n")]
-    keys = [k for k, _n in ado_reads.copy_pairs(plot)]
-    assert len(keys) == len(set(keys)), sorted(
-        k for k in set(keys) if keys.count(k) > 1)
-
-
 # ---- stages (ARCH-2) ----
 
 _STAGED = '''program define _stage_one

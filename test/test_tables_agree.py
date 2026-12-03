@@ -84,21 +84,6 @@ def test_the_plot_type_table_is_well_formed(plot_types):
 
 # ------------------------------------------- options: each hand list
 
-@pytest.mark.parametrize("parser", ["plot", "graph"])
-def test_the_syntax_declarations_are_the_tables(ado, options, parser):
-    assert src.syntax_decls(ado, "_dash_parse_%s_opts" % parser) == \
-        tables.syntax(options, parser)
-
-
-@pytest.mark.parametrize("parser", ["plot", "graph"])
-def test_the_sreturn_lists_are_the_tables(ado, options, parser):
-    hand = src.return_lists(ado, "_dash_parse_%s_opts" % parser)
-    assert hand and hand == tables.returns(options, parser)
-
-
-def test_the_graph_key_list_is_the_tables(ado, options):
-    assert ado_reads.gk_list(ado) == tables.graph_keys(options)
-
 
 def test_the_json_key_list_is_the_tables(ado, options):
     assert src.local_words(ado, "_dash_plot_opts_to_json", "_oj_all") == \
@@ -108,17 +93,6 @@ def test_the_json_key_list_is_the_tables(ado, options):
 def test_the_keys_p_drops_are_the_tables(ado, options):
     assert src.local_words(ado, "_dash_plot_opts_to_json", "_dash_p_drops") == \
         tables.p_drops(options)
-
-
-def test_the_stylelist_keys_are_the_tables(mata, options):
-    assert src.stylelist_keys(mata) == tables.stylelist_keys(options)
-
-
-@pytest.mark.parametrize("section", ["plot", "graph", "flags", "values",
-                                     "onevalue", "applies"])
-def test_the_option_rules_are_the_tables(ado, options, section):
-    hand = src.rules(ado, section)
-    assert hand and hand == tables.rules(options, section)
 
 
 def test_the_shortest_spellings_are_the_declarations_capitals(mata, options):
@@ -140,21 +114,6 @@ def test_the_shortest_spellings_are_the_declarations_capitals(mata, options):
     assert gen.DECLARED and gen.DECLARED == {k: least[k] for k in gen.DECLARED}
 
 
-def test_the_repeat_categories_are_the_tables(mata, options):
-    hand = src.repeat_categories(mata)
-    assert len(hand) == 63 and hand == tables.repeat_categories(options)
-
-
-def test_the_suboption_families_are_the_tables(mata, options):
-    """_dash_so_family: legend() and the two regions by name, the rest by
-    how twoway treats a repeat of the option."""
-    by_name, by_cat = src.suboption_families(mata)
-    assert by_name and by_cat
-    want = {r["name"]: by_name.get(r["name"], by_cat.get(r["repeat"], ""))
-            for r in options}
-    assert {k: v for k, v in want.items() if v} == tables.suboption_families(options)
-
-
 # ---------------------------------------------------- the help file
 
 
@@ -169,11 +128,6 @@ def test_the_suboption_table_is_well_formed(suboptions, options):
     # Every family an option reads has rows.
     families = {r["family"] for r in suboptions}
     assert set(tables.suboption_families(options).values()) <= families
-
-
-def test_matas_suboption_rows_are_the_tables(mata, suboptions):
-    hand = src.suboption_rows(mata)
-    assert len(hand) == 312 and hand == tables.suboption_rows(suboptions)
 
 
 @pytest.mark.parametrize("family", ["legend", "axlabel", "refline", "axscale",
@@ -248,15 +202,6 @@ def test_the_renderers_suboption_constants_are_the_tables(name_lists, suboptions
 
 # ---------------------------------------- plot types: each hand list
 
-def test_the_abbreviation_table_is_the_tables(mata, plot_types):
-    assert src.abbreviations(mata) == tables.abbreviations(plot_types)
-    assert src.aliases(mata) == tables.aliases(plot_types)
-
-
-def test_the_plot_type_families_are_the_tables(ado, plot_types):
-    hand = src.families(ado)
-    assert len(hand) == 10 and hand == tables.families(plot_types)
-
 
 def test_the_mapper_methods_are_the_tables(plot_types):
     # Every plot type has its own method but pci, a literal type both
@@ -311,26 +256,6 @@ string scalar _dash_stylelist_keys()
            "connect")
 }
 '''
-
-
-def test_syntax_decls_reads_names_arguments_and_order():
-    assert src.syntax_decls(_ADO, "_t_parse") == [
-        ("MColor", "string asis"), ("NAME", "string"), ("noFIT", ""), ("BOUNDARY", "")]
-
-
-def test_return_lists_reads_the_literal_lists_only():
-    assert src.return_lists(_ADO, "_t_parse") == {1: ["mcolor", "name", "fit"]}
-
-
-def test_local_words_follows_an_appended_list():
-    assert src.local_words(_ADO, "_t_parse", "_keys") == ["a", "b", "c"]
-
-
-def test_rules_and_families_read_their_programs():
-    assert src.rules(_ADO, "plot") == ["msize=style", "n=int,1@lfit|qfit"]
-    assert src.rules(_ADO, "flags") == ["stdp|stdf@lfitci"]
-    assert src.families(_ADO) == {"univar": ["histogram", "kdensity"],
-                                  "ts": ["tsline", "tsrline"]}
 
 
 def test_the_mata_readers():

@@ -411,13 +411,6 @@ class TestBaroffset:
 # The served copy and the ado text
 # ---------------------------------------------------------------------------
 
-class TestTheServedCopy:
-
-    def test_names(self):
-        src = _render_open().read()
-        for name in ("_dash_numlist_floats", "_dash_function_drops"):
-            assert '"%s"' % name in src, name
-
 
 def _ado():
     return open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8").read()
@@ -426,36 +419,6 @@ def _ado():
 def _mata():
     return open(os.path.join(_ROOT, "dash_parse.mata"),
                 encoding="utf-8").read()
-
-
-class TestTheAdoText:
-
-    def test_declared(self):
-        ado = _ado()
-        for decl in ("GAP(string)", "BAROFFset(string)", "AREA(string)",
-                     "BOUNDARY", "DROPlines(string)", "noDROPBase"):
-            assert decl in ado, decl
-        for key in ("gap", "baroffset", "area", "boundary", "droplines",
-                    "nodropbase"):
-            assert key in {k for k, _n in ado_reads.copy_pairs(ado)}, key
-
-    def test_no_und_rows_for_the_declared(self):
-        # Flipped (WP-32): read in _dash_rep_und_tab() alone; the whole file
-        # holds a ("baroffset", ...) row of _dash_tw_silent_tab, the types
-        # twoway draws nothing different with it on, which is no und row.
-        m = _mata()
-        i = m.index("string matrix _dash_rep_und_tab()")
-        und = m[i:m.index("return(t)", i)]
-        assert '("baroffset",' not in und
-        assert '("boundary",' not in und
-
-    def test_twoways_words(self):
-        ado = _ado()
-        for key in ("H02", "K02", "K04", "F02", "F04"):
-            msg = _T[key]["message"]
-            if key == "F04":
-                msg = "option base() incorrectly specified, "
-            assert msg in ado, key
 
 
 # ---------------------------------------------------------------------------

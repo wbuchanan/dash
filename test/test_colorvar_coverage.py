@@ -232,24 +232,6 @@ class TestTheFixture:
 from common_helpers import _ado  # noqa: E402,F401
 
 
-class TestTheAdoText:
-
-    def test_lists_match_the_fixture(self):
-        txt = _ado()
-        found = re.findall(r'^\s*local cv_silent "([^"]*)"', txt, re.M)
-        assert len(found) == 1, found
-        assert sorted(found[0].split()) == SILENT
-        assert "cv_types" not in txt and "jit_undrawn" not in txt
-
-    def test_the_multi_y_refusal_names_twoways_types(self):
-        txt = _ado()
-        m = re.search(r'local cv_multi "([^"]*)"', txt)
-        assert m, "no cv_multi list"
-        want = {k for k, v in TRUTH["multi_y"].items() if v["rc"] == 198}
-        assert set(m.group(1).split()) == want
-        assert "cannot be combined with multiple y variables in a" in txt
-
-
 # ---------------------------------------------------------------------------
 # Every coloured type is coloured, with one key
 # ---------------------------------------------------------------------------

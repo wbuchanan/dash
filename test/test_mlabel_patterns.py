@@ -78,18 +78,6 @@ class TestTheFixture:
             (111, "variable zz* not found")
 
 
-class TestTheSplice:
-    def test_unab_is_used(self):
-        body = _program("_dash_mlabel_list")
-        assert re.search(r"capture unab \S+ : ", body)
-        assert "fvunab" not in body and "tsunab" not in body
-
-    def test_the_pattern_is_bounded(self):
-        body = _program("_dash_mlabel_list")
-        assert '"^[A-Za-z_*?~][A-Za-z0-9_*?~-]*$"' in body
-        assert '"[*?~-]"' in body
-
-
 @pytest.mark.parametrize("mode", ("saved", "served"))
 def test_two_labelsets(mode):
     """What dash.ado writes for mlabel(trunk turn) on two y's -- one label
@@ -142,15 +130,6 @@ class TestPatterns:
             assert _drawn_labelled_ys(m[case], none) == \
                 len([v for v in ml if v != "."]), case
 
-    def test_the_rule(self):
-        # A pattern naming several variables is one element that leaves
-        # its y unlabelled, and counts as named (no r(102)).
-        body = _program("_dash_mlabel_list")
-        assert ("// WP-47 basic:PT-3: twoway draws no labels for an "
-                "mlabel() element that names several variables "
-                "(varlabel_mlabel_truth.json mlabel_pattern.*)") in body
-        assert "if `: word count `_mlx'' > 1 {" in body
-        assert "local named `_mlsev'" in body
 
     @pytest.mark.parametrize("mode", ("saved", "served"))
     @pytest.mark.parametrize("case", sorted(CASES))

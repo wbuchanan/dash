@@ -196,7 +196,7 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers",
         "batch: the batch-end tier (test_mode_parity.py and the 52 files "
-        "WP-50 50-03 moved, test_test_tiers.py).  A run of the "
+        "WP-50 50-03 moved).  A run of the "
         "whole suite leaves it out unless DASH_TEST_TIER is batch or "
         "release or -m names batch (make test-batch, make release; make "
         "test-all left it out from 22nov2026); a file, a node id, -k or "
@@ -475,7 +475,7 @@ SERVED_LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "served_suspended.json")
 
 #: Test files never touched by the suspension (scripts/served_tests.py's
-#: GUARD_FILES; test_served_tests.py checks the two agree).
+#: GUARD_FILES).
 SERVED_GUARD_FILES = ("test_arch_record.py",)
 
 #: The mark of a test that builds an app as the dormant code's guard.

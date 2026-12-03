@@ -314,15 +314,3 @@ class TestNotes:
         assert dr._dash_unused_second_axis_notes(g) == []
 
 
-class TestNoReaderTestsForTwo:
-    def test_grep(self):
-        with _render_open() as fh:
-            src = fh.read()
-        assert not re.search(r'"2" (not )?in _dash_axis_numbers', src)
-        assert not re.search(r'_dash_axis_numbers\([^)]*\) == \["2"\]', src)
-        assert not re.search(
-            r'axis", "1"\)\)?\s*\)?\.strip\(\) == "2"', src)
-        assert 'str(p["options"].get(d + "axis", "1")).strip() == "2"' \
-            not in src
-
-

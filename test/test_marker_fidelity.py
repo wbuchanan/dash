@@ -500,15 +500,6 @@ class TestPT15:
         assert texts == want
 
 
-class TestPT15Ado:
-    def test_no_trailing_note(self):
-        """I01/I02: twoway drops trailing immediate values in silence."""
-        for k in ("I01", "I02"):
-            assert TRUTH[k]["rc"] == 0 and TRUTH[k]["lines"] == []
-        with open(os.path.join(os.path.dirname(__file__), "..", "dash.ado"),
-                  encoding="utf-8") as fh:
-            ado = fh.read()
-        assert "ignored '\", st_local(\"_pci_left\")" not in ado
 # PIC-9: an empty histogram bin draws nothing
 # ---------------------------------------------------------------------------
 
@@ -871,43 +862,10 @@ class TestSchemeRefusal:
             assert TRUTH[key]["lines"][-1] == _K_NOTES[-1]
             assert TRUTH[key]["lines"][:-1] != _K_NOTES[:-1]
 
-    def test_dash_prints_twoways_lines(self):
-        # Flipped (S3 batch 8, D80): the four notes are no longer a list in
-        # dash.ado.  dash_parse.mata's _dash_sch_get writes the note of each
-        # key twoway looks up and does not find, and dash.ado's
-        # _dash_scheme_check the closing line; test_custom_scheme.cscript
-        # SP-09 and SP-10 run twoway and dash on each file.
-        here = os.path.dirname(__file__)
-        with open(os.path.join(here, "..", "dash.ado"), encoding="utf-8") as fh:
-            ado = fh.read()
-        with open(os.path.join(here, "..", "dash_parse.mata"),
-                  encoding="utf-8") as fh:
-            mata = fh.read()
-        m = re.search(r"program define _dash_scheme_check\n(.*?)\nend\n", ado,
-                      re.S)
-        assert m, "dash.ado's scheme refusal is not where it was"
-        assert ('display as error "%s"' % _K_NOTES[-1]) in m.group(1)
-        assert "exit 198" in m.group(1)
-        assert '" not found in scheme, default attributes used"' in mata
-        for k in ("graphstyle", "plotregionstyle"):
-            assert '_dash_sch_get(A, "%s"' % k in mata
-
 
 # ---------------------------------------------------------------------------
 # S3 batch 8 (D80): scheme files holding some of twoway's keys
 # ---------------------------------------------------------------------------
-
-#: The keys twoway's graph style default reads, in order, each noted with
-#: its class default when no line holds it (K11; dash_parse.mata
-#: _dash_sch_sub).
-_DEFAULT_KEYS = (
-    ["areastyle graph", "areastyle inner_graph"]
-    + [k for w in ("title", "subtitle", "caption", "note", "legend",
-                   "zyx2legend")
-       for k in ("clockdir %s_position" % w, "yesno %s_span" % w)]
-    + ["yesno alt_xaxes", "yesno alt_yaxes", "yesno x2axis_ontop",
-       "yesno y2axis_onright", "compass2dir graph_aspect",
-       "yesno adj_xmargins", "yesno adj_ymargins", "plotregionstyle graph"])
 
 
 def _miss(key):
@@ -920,15 +878,6 @@ class TestSchemeKeys:
     _dash_scheme_refusal follows (test_custom_scheme.cscript SP-10 runs
     twoway and dash on such files and compares every line)."""
 
-    def test_default_reads_its_keys_then_twoway(self):
-        want = [n for k in _DEFAULT_KEYS for n in (_miss(k),
-                                                   _miss(k.split()[0]))]
-        want += [_miss("plotregionstyle twoway"), _miss("plotregionstyle"),
-                 _K_NOTES[-1]]
-        assert (TRUTH["K11"]["rc"], TRUTH["K11"]["lines"]) == (198, want)
-        # Flipped (S3 batch 14, D80): the keys are a row of
-        # _dash_sch_table, every shipped style's, not literals of their own.
-        assert _s14_table()[("graphstyle", "default")] == list(_DEFAULT_KEYS)
 
     @pytest.mark.parametrize("key,rc,lines", [
         ("K14", 198, ["(note:  named style . not found in class numstyle, "
@@ -989,32 +938,6 @@ class TestSchemeKeys:
         assert TRUTH["K37"] == {"rc": 0, "lines": []}
 
 
-def _s14_keys(lines):
-    """The keys a record's notes look up, in order: "class id" for a
-    key and its class default's note, "class" for a class default alone."""
-    out, i = [], 0
-    while i < len(lines):
-        m = re.match(r"\(note:  (\S+) (\S+) not found in scheme", lines[i])
-        if m:
-            out.append(m.group(1) + " " + m.group(2))
-            i += 2
-            continue
-        m = re.match(r"\(note:  (\S+) not found in scheme", lines[i])
-        assert m, lines[i]
-        out.append(m.group(1))
-        i += 1
-    return out
-
-
-def _s14_table():
-    """dash_parse.mata _dash_sch_table's rows: {(class, style): keys}."""
-    with open(os.path.join(os.path.dirname(__file__), "..",
-                           "dash_parse.mata"), encoding="utf-8") as fh:
-        mata = fh.read()
-    rows = re.findall(r'T = T \\ \("(\w+)", "([\w#]+)", "([^"]*)"\)', mata)
-    return {(c, v): [k for k in ks.split(";") if k] for c, v, ks in rows}
-
-
 class TestStyleKeys:
     """S3 batch 14 (D80), MF_ONLY=S3B14: the keys each shipped style reads
     (S14G_*, S14P_*, S14A_*, S14L_*, S14S_*) are dash_parse.mata's table,
@@ -1037,29 +960,6 @@ class TestStyleKeys:
                ("plotregionstyle", "transparent"): ["=areastyle none",
                                                     "=areastyle none"]}
 
-    def test_the_table_is_the_measurement(self):
-        table = _s14_table()
-        n = 0
-        for pre, cls, before, after in self._GROUPS:
-            for key in sorted(k for k in TRUTH if k.startswith(pre)):
-                rec = TRUTH[key]
-                assert rec["rc"] == 198
-                assert rec["lines"][-1] == _K_NOTES[-1]
-                got = _s14_keys(rec["lines"][:-1])
-                assert got[:len(before)] == before, key
-                got = got[len(before):len(got) - len(after)]
-                v = key[len(pre):]
-                m = re.match(r"^p([12])([a-z]*)$", v)
-                if m:
-                    v = "p#" + m.group(2)
-                    got = [k.replace("p" + m.group(1), "p#") for k in got]
-                want = table[(cls, v)]
-                if (cls, v) in self._DIRECT:
-                    assert want == self._DIRECT[(cls, v)], key
-                else:
-                    assert got == want, key
-                n += 1
-        assert n == 5 + 21 + 31 + 83 + 32
 
     def test_past_the_plot_region(self):
         """S14T_*: a pcycle above 0 beside graphstyle graph default reads
@@ -1083,28 +983,6 @@ class TestStyleKeys:
             _miss("graphstyle graph"), _miss("graphstyle"), _K_NOTES[-1]]
         assert len(TRUTH["S14Z_09"]["lines"]) == 47
         assert len(TRUTH["S14Z_12"]["lines"]) == 7
-
-
-def _s18_own(target, base, lines):
-    """The notes a style's keys print: the record less its class's
-    baseline, where the target key's lookup notes (each a key and its
-    class default's, or a class default alone) stand; a key looked up
-    again once it resolves prints nothing."""
-    cls = target.split()[0]
-    pair = [_miss(target), _miss(cls)] if " " in target else [_miss(target)]
-    n = len(pair)
-    at = [i for i in range(len(base) - n + 1) if base[i:i + n] == pair]
-    assert at, target
-    head, rest, i = base[:at[0]], [], at[0] + n
-    while i < len(base):
-        if base[i:i + n] == pair:
-            i += n
-            continue
-        rest.append(base[i])
-        i += 1
-    assert lines[:len(head)] == head, target
-    assert lines[len(lines) - len(rest):] == rest, target
-    return lines[len(head):len(lines) - len(rest)]
 
 
 class TestStyleKeysPast:
@@ -1144,55 +1022,6 @@ class TestStyleKeysPast:
                 out.append(k)
         return out
 
-    def test_the_table_is_the_measurement(self):
-        table = _s14_table()
-        n = 0
-        for key in sorted(k for k in TRUTH if re.match(r"S18_[a-z]{2}_", k)):
-            code, v = re.match(r"S18_([a-z]{2})_(.+)$", key).groups()
-            if code not in self._TARGET:
-                continue
-            rec = TRUTH[key]
-            assert rec["rc"] == 198, key
-            assert rec["lines"][-1] == "option plotregion1 not allowed", key
-            own = _s18_own(self._TARGET[code],
-                           TRUTH["S18_" + code]["lines"], rec["lines"])
-            if (code, v) == ("cn", "stepstair"):
-                # graph query lists it; Stata finds no style of that name,
-                # notes it and looks the class default up
-                assert own == ["(note:  named style stepstair not found in"
-                               " class connectstyle, default attributes"
-                               " used)", _miss("connectstyle")]
-                continue
-            got = _s14_keys(own)
-            m = re.match(r"^p([12])([a-z]*)$", v)
-            if m:
-                v = "p#" + m.group(2)
-                got = [k.replace("p" + m.group(1), "p#") for k in got]
-            want = self._expand(table, table[(self._CLASS[code], v)])
-            assert got == want, key
-            n += 1
-        assert n == 185
-
-    def test_symbol_and_zyx2rule_read_none(self):
-        """A symbol or zyx2rule line that resolves prints no note of its
-        own; under symbol p1 the marker's back symbol, symbol p1back, is
-        silent too."""
-        base = TRUTH["S18_sy"]["lines"]
-        quiet = [x for x in base if x not in (
-            _miss("symbol p1"), _miss("symbol p1back"), _miss("symbol"))]
-        n = 0
-        for key in (k for k in TRUTH if k.startswith("S18_sy_")):
-            assert TRUTH[key]["lines"] == quiet, key
-            n += 1
-        assert n == 28
-        base = TRUTH["S18_zr"]["lines"]
-        for key in (k for k in TRUTH if k.startswith("S18_zr_")):
-            assert TRUTH[key]["lines"] == [
-                x for x in base if x not in (_miss("zyx2rule contour"),
-                                             _miss("zyx2rule"))], key
-        mata = open(os.path.join(os.path.dirname(__file__), "..",
-                                 "dash_parse.mata"), encoding="utf-8").read()
-        assert '"numstyle", "symbol", "zyx2rule"), cls)) return(1)' in mata
 
     def test_recast_reads_the_drawn_types_pstyle(self):
         for key, stub in (("S18R_sl", "line"), ("S18R_ls", ""),

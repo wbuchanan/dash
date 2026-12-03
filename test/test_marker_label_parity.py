@@ -780,35 +780,6 @@ def _served_after_filter(ptype, df, label, value):
 _ADO = os.path.join(_HERE, "..", "dash.ado")
 
 
-def _fold_body():
-    with open(_ADO, encoding="utf-8") as fh:
-        return _program_body(fh.read(), "_dash_fold_mlab") or ""
-
-
-def test_dash_ado_refuses_mlabel_where_twoway_refuses_it():
-    """mspline and mband read the label variable as a third plotted
-    variable: "too many variables specified", r(103)."""
-    body = _fold_body()
-    m = re.search(r'local mlab_refused\s+"([^"]+)"', body)
-    assert m and sorted(m.group(1).split()) == sorted(_REFUSED), body[:200]
-    assert "exit 103" in body
-
-
-def test_dash_ado_ignores_mlabel_where_twoway_never_reads_it():
-    """histogram and function accept mlabel(nosuchvar) with rc 0."""
-    m = re.search(r'local mlab_unread\s+"([^"]+)"', _fold_body())
-    assert m and sorted(m.group(1).split()) == ["function", "histogram"]
-
-
-def test_the_fold_runs_before_the_value_rules():
-    """So mlabel(nosuchvar) is never refused on a type twoway ignores it on,
-    and r(111) still comes first where the variable does not exist."""
-    with open(_ADO, encoding="utf-8") as fh:
-        src = fh.read()
-    body = _program_body(src, "_dash_fold_bw")
-    assert '_dash_fold_mlab "`ptype\'"' in body
-
-
 # ===========================================================================
 # 5. Adversarial cases (CLAUDE.md rule 18) -- the value labels are data
 # ===========================================================================

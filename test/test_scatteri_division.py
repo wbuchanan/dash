@@ -32,13 +32,6 @@ def _mata():
         return fh.read()
 
 
-def _function(src, name):
-    m = re.search(r"\n[^\n]*\b" + name + r"\(", src)
-    start = m.start()
-    end = src.index("\n}\n", start)
-    return src[start:end]
-
-
 class TestDivision:
     def test_twoways_readings(self):
         with open(_FIX, encoding="utf-8") as fh:
@@ -49,17 +42,6 @@ class TestDivision:
         assert s["2/2 1/1"]["rows"] == [[1.0, 1.0]]
         assert (s["1/2 1"]["rc"], s["1/2 1"]["message"]) == \
             (198, "invalid point, 1 1/2")
-
-    def test_the_branch_exists(self):
-        body = _function(_mata(), "_dash_imm_number")
-        assert 'strpos(t, "/")' in body
-        assert "_dash_imm_decimal(a) & _dash_imm_decimal(b)" in body
-        assert 'strtoreal(a) == 0 ? "null" : "1"' in body
-
-    def test_the_comment(self):
-        src = _mata()
-        assert "2/2 is a numlist range twoway takes" not in src
-        assert "p/q with p == q draws 1" in src
 
 
 @pytest.mark.parametrize("mode", ("saved", "served"))

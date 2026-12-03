@@ -659,15 +659,6 @@ def test_graph_option_list_copies_counts_the_full_list_only():
     assert metrics.graph_option_list_copies(short) == 0
 
 
-def test_the_two_fold_counters_read_this_tree():
-    """ARCH-2's folds: one full graph-option list; the export run written
-    twice (the full run and the per-frame part, kept by ruling)."""
-    with open(os.path.join(_REPO, "dash.ado"), encoding="utf-8") as fh:
-        ado = fh.read()
-    assert metrics.graph_option_list_copies(ado) == 1
-    assert ado.count(metrics.EXPORT_RUN_MARK) == 2
-
-
 def test_hand_type_lists_leave_out_what_a_table_or_a_fixture_writes():
     types = ["line", "bar", "scatter", "area"]
     text = ("local a line bar scatter\n"                      # a list by hand

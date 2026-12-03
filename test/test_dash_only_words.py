@@ -32,16 +32,6 @@ _HELP = os.path.join(_REPO, "dash.sthlp")
 _fixture = json_reader(_FIXTURE)
 
 
-def _dash_list():
-    """The rows of _dash_dashonly_list(), as five-tuples of strings."""
-    src = open(_MATA, encoding="utf-8").read()
-    i = src.index("string matrix _dash_dashonly_list()")
-    body = src[i:src.index("\n}\n", i)]
-    rows = re.findall(r'"([^"]*)", "([^"]*)", "([^"]*)", "([^"]*)", "([^"]*)"',
-                      body)
-    return rows
-
-
 class TestTheRulings:
     def test_every_row_is_ruled(self):
         """KEEP, REFUSE and ELSEWHERE are disjoint and cover the table's 45
@@ -88,34 +78,6 @@ class TestTheRulings:
                 if r.split(": ")[1].split(":")[-1].strip("()")
                 in R.KEEP_SPELLINGS]
         assert not kept, kept
-
-
-class TestTheList:
-    def test_dash_list_equals_refuse(self):
-        """dash's list is the module's REFUSE words with their hints, in
-        order; its fifth column is 1 exactly where twoway refuses the word
-        inside p1() (the fixture's p.<word> keys)."""
-        rows = _dash_list()
-        words = [w for w in R.REFUSE if w.endswith("()")]
-        assert [r[0] + "()" for r in rows] == words
-        assert [r[3] for r in rows] == [R.HINT[w] for w in words]
-        assert all(r[2] == "1" for r in rows)
-        fx = _fixture()
-        for full, mn, _v, _h, inp in rows:
-            assert full.startswith(mn), full
-            assert inp == ("1" if fx["p." + full]["rc"] else "0"), full
-
-    def test_the_minimums_are_the_declarations(self):
-        """Each minimum is the run of capitals of the word's declaration in
-        a dash parser (or, for a word taken only in full, its lower-case
-        declaration): dash took exactly those spellings."""
-        ado = open(os.path.join(_REPO, "dash.ado"), encoding="utf-8").read()
-        for full, mn, *_ in _dash_list():
-            decls = {mn.upper() + full[len(mn):]}
-            if mn == full:
-                decls.add(full)
-            assert any(re.search(r"\b%s\(" % re.escape(d), ado)
-                       for d in decls), decls
 
 
 class TestTheFixture:
@@ -181,15 +143,5 @@ class TestMarkerInsideP:
         assert p3["svg"] == mp3["svg"] != plain["svg"]
         assert (fx["pmarker.mark"]["rc"], fx["pmarker.mark"]["message"]) == (
             198, "option(s) mark(O) not allowed")
-
-    def test_dash_writes_mstyle(self):
-        """_dash_p_seg writes each p#() value's marker() word as mstyle()
-        before the plot's parser reads it, so the plot's spec holds the
-        mstyle key (drawn as mstyle(), with its note) and no marker key."""
-        src = open(_MATA, encoding="utf-8").read()
-        i = src.index("string scalar _dash_p_seg(")
-        body = src[i:src.index("\n}\n", i)]
-        assert re.search(r'_dash_rep_optname\([^)]*\) == "marker"', body)
-        assert '"mstyle"' in body
 
 

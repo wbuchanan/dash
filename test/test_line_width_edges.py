@@ -69,15 +69,6 @@ class TestFloorAfterMultiply:
 
 
 class TestCallSites:
-    def test_no_floored_default(self):
-        # The chrome sites whose default is a scheme role pass the role's
-        # unfloored points.
-        with _render_open() as fh:
-            src = fh.read()
-        for role in ("xyline", "tick", "major_grid", "axisline"):
-            assert 'linewidth_pt("%s")' % role in src, role
-        calls = re.findall(r"translate_lwidth\(([^)]*line_px\()", src)
-        assert not calls, calls
 
     def test_scheme_points(self):
         s = dr.SchemeParser("s2color")

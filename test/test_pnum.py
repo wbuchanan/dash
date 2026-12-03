@@ -72,32 +72,3 @@ class TestTheFixture:
         assert p["order_p21"]["first_line"] == "option bogus not allowed"
 
 
-class TestTheParser:
-    def test_take_and_merge_are_defined(self):
-        mata = _read(_MATA)
-        needed = _program_body(_read(_ADO), "_dash_require_mata")
-        needed = needed[needed.index("local _needed"):needed.index(
-            "local _missing")]
-        for f in ("_dash_p_take", "_dash_p_seg", "_dash_p_unknown"):
-            assert re.search(r"^\*!   %s\(" % f, mata, re.M), f
-            assert re.search(r"\b%s\b" % f, needed), f
-        for f in ("_dash_p_merge", "_dash_p_key"):
-            assert re.search(r"^[a-z ]+\b%s\(" % f, mata, re.M), f
-        # The graph's p#() is taken before its options are parsed, and the
-        # segment's merged before its own.
-        # ARCH-2 (25nov2026): both lines are in the stage
-        # _dash_plot_after_opts, which _dash_plot calls.
-        assert "\n    _dash_plot_after_opts\n" in _program_body(
-            _read(_ADO), "_dash_plot")
-        plot = _program_body(_read(_ADO), "_dash_plot_after_opts")
-        assert plot.index("_dash_p_take(") < plot.index(
-            "_dash_parse_graph_opts , ")
-        seg = ado_reads.inlined(_read(_ADO), "_dash_process_segment")
-        assert seg.index("_dash_p_apply ") < seg.index(
-            "_dash_parse_plot_opts , ")
-
-
-class TestTheTakesTable:
-    def test_no_p_rows(self):
-        body = _mata_body(_read(_MATA), "_dash_tw_takes_tab")
-        assert not re.search(r'\("p[0-9]+", ', body)

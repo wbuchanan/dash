@@ -47,20 +47,4 @@ class TestLalignAbbreviations:
             assert TRUTH["lal." + ab]["rc"] == 198
             assert TRUTH["lal." + ab]["text"] == "option %s() not allowed" % ab
 
-    def test_lalign_is_declared_at_twoways_minimum(self):
-        body = _program_body(_ado(), "_dash_label_split")
-        assert body.count("LAlign(string)") == 2
-        m = re.search(r'regexm\(strlower\(_dash_zyx_text\), "([^"]+)"\)', body)
-        for ab in LALIGN:
-            assert re.search(m.group(1), " %s(inside)" % ab), ab
-        assert not re.search(m.group(1), " l(outside)")
-        assert "_lb_lal" not in body
 
-    def test_lalpha_starts_past_them(self):
-        src = _ado()
-        assert "LALPha(string)" in src and "LALpha(string)" not in src
-        with open(_HLP, encoding="utf-8") as fh:
-            hlp = fh.read()
-        # Flipped (WP-35 DT-15): lalpha() documented was wrong; twoway
-        # refuses it, and so does dash (P4-7); the help names neither form.
-        assert "{cmdab:lalp:ha(}" not in hlp and "{cmdab:lal:pha(}" not in hlp

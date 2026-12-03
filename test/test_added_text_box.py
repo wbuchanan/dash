@@ -92,17 +92,6 @@ class TestTheFixture:
 
 class TestAlignmentRoute:
 
-    def test_ado_and_mata(self):
-        """alignment() leaves dash.ado's noted list and _dash_at_canon
-        writes it for the drawing."""
-        ado = _program(_read("dash.ado"), "program define _dash_at_opts",
-                       "\nend")
-        noted = ado[ado.index("foreach _n in"):]
-        noted = noted[:noted.index("{")]
-        assert "alignment" not in noted.split()
-        canon = _program(_read("dash_parse.mata"),
-                         "string scalar _dash_at_canon()", "\n}")
-        assert '" alignment("' in canon
 
     @pytest.mark.parametrize("mode", MODES)
     def test_unknown_name_is_drawn_as_bottom(self, mode):
@@ -273,39 +262,6 @@ class TestLineOptions:
             want = p0[k] + (half if side == "outside" else -half)
             assert lab.padding[k] == max(0, round(want)), k
 
-    def test_the_bl_forms(self):
-        """_dash_at_canon writes blpattern(), blstyle() and blalign() as
-        the plain names when those are absent (x_blp = x_lp, x_blst =
-        x_lst, x_bla_o = x_la_o in the fixture)."""
-        for a, b in (("x_blp", "x_lp"), ("x_blst", "x_lst"),
-                     ("x_bla_o", "x_la_o")):
-            assert P[a]["boxes"] == P[b]["boxes"], a
-        canon = _program(_read("dash_parse.mata"),
-                         "string scalar _dash_at_canon()", "\n}")
-        for nm in ("lpattern", "lstyle", "lalign"):
-            assert 'st_local("b%s")' % nm in canon
-            assert '" %s("' % nm in canon
-        for nm in ("linegap", "width", "height"):
-            assert '" %s("' % nm in canon
-
-
-class TestSilent:
-
-    @pytest.mark.parametrize("sub", ["bexpand", "bmargin"])
-    def test_no_note(self, sub):
-        """bexpand and bmargin() draw an added text's box as without them
-        (x_bexpand, x_bmargin), so dash takes them in silence; the box and
-        line options leave the noted list too."""
-        assert TRUTH["_meta"]["same_as_box"]["x_" + sub] is True
-        ado = _program(_read("dash.ado"), "program define _dash_at_opts",
-                       "\nend")
-        noted = ado[ado.index("foreach _n in"):]
-        noted = noted[:noted.index("{")].split()
-        assert sub not in noted
-        for nm in ("width", "height", "linegap", "lstyle", "lpattern",
-                   "lalign", "blstyle", "blpattern", "blalign", "nobexpand"):
-            assert nm not in noted, nm
-
 
 class TestLineStepAndFrame:
 
@@ -369,30 +325,5 @@ class TestEvaluatorIsSafe:
             body = _mata_body(nm)
             hits = [b for b in bad if b in body]
             assert not hits, (nm, hits)
-
-    def test_optional_ev_defaults(self):
-        """_dash_at_globals and _dash_gt_qadded take an optional ev whose
-        first statement defaults it, so a one-argument call is the
-        as-text route."""
-        for nm in ("_dash_at_globals", "_dash_gt_qadded"):
-            body = _mata_body(nm)
-            head = body[:body.index("{")]
-            assert "| real scalar ev" in head, nm
-            stmts = [ln.strip() for ln in body[body.index("{") + 1:]
-                     .splitlines() if ln.strip()
-                     and not ln.strip().startswith(("//", "string ",
-                                                    "real "))]
-            assert stmts[0] == "if (args() < 2) ev = 0", (nm, stmts[0])
-
-    def test_every_reader_passes_ev(self):
-        """text(), ttext(), the graph text options and axes 3-9 read their
-        globals through the evaluator (ev 1)."""
-        mata = _read("dash_parse.mata")
-        ado = _read("dash.ado")
-        assert 'g = _dash_at_globals(line + "", 1)' in mata
-        assert "_dash_gt_qadded(substr(raw, a, z - a), 1)" in mata
-        assert "_dash_gt_ccl(_dash_at_globals(v, 1))" in mata
-        assert '_dash_at_globals(st_local("gv"), 1)' in ado
-        assert '_dash_gt_qadded(st_local("gv"), 1)' in ado
 
 

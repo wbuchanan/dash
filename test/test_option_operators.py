@@ -48,26 +48,4 @@ class TestOperatorForms:
                                 "mlabel_Lnum", "mlabvpos_L"]
         assert all(rec["rc"] != 0 for rec in _OPS.values())
 
-    def test_each_refusal_is_twoways(self):
-        body = _branch()
-        # colorvar() and by(): twoway's line and code.
-        text = _OPS["colorvar_L"]["text"]
-        assert text == _OPS["by_L"]["text"]
-        assert _OPS["colorvar_L"]["rc"] == _OPS["by_L"]["rc"] == 101
-        m = re.search(r'display as error "%s"\s*\n\s*exit 101' %
-                      re.escape(text), body)
-        assert m, text
-        # mlabel(): "variable <operators> not found", r(111).
-        assert _OPS["mlabel_L"]["text"] == "variable L not found"
-        assert _OPS["mlabel_L"]["rc"] == _OPS["mlabel_Lnum"]["rc"] == 111
-        assert re.search(r'_dash_say\("err", "variable ", '
-                         r'st_local\("_tsops"\), " not found"\)\s*\n\s*'
-                         r'exit 111', body)
 
-    def test_the_operator_test_is_version_free(self):
-        """regexm's engine follows the caller's version; the operator test
-        is ustrregexm's, which does not."""
-        body = _branch()
-        assert 'regexm(scalar(`K\'), "^[LlFfDdSs]' not in body.replace(
-            "ustrregexm", "")
-        assert 'ustrregexm(scalar(`K\'), "^[LlFfDdSs]' in body

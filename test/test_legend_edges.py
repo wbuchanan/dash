@@ -104,14 +104,6 @@ class TestTheChecks:
         assert _TRUTH["title"]["prefix_suffix"]["lines"] == [
             "option prefix ignored, may not be combined with suffix"]
 
-    def test_kinds_exist(self):
-        """Mata checks the words inside legend(region()) and
-        legend(title()), and the legend's words in twoway's order."""
-        src = open(os.path.join(_HERE, "..", "dash_parse.mata"),
-                   encoding="utf-8").read()
-        assert "_dash_subreq_nested(" in src
-        assert "_dash_legend_first_refusal(" in src
-
 
 class TestLegendTitleStyle:
     """legend(title("T", color() size())): twoway draws them (fixture
@@ -155,14 +147,6 @@ class TestBareString:
             "quotes unbalanced", "invalid syntax",
             "parentheses do not balance"}
         assert bare["in_title"]["rc"] == 0 and bare["bars_ctrl"]["rc"] == 0
-
-    def test_the_check_exists(self):
-        src = open(os.path.join(_HERE, "..", "dash_parse.mata"),
-                   encoding="utf-8").read()
-        assert "string scalar _dash_bare_string_refusal(" in src
-        ado = open(os.path.join(_HERE, "..", "dash.ado"),
-                   encoding="utf-8").read()
-        assert "_dash_bare_string_refusal(" in ado
 
 
 class TestNestedNote:

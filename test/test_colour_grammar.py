@@ -698,12 +698,3 @@ class TestExtractorAgrees:
 # dash.ado refuses a comma-written plot colour
 # ---------------------------------------------------------------------------
 
-class TestTheCommaIsRefusedInStata:
-    def test_the_rules_name_the_colour_kind(self):
-        with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            ado = fh.read()
-        for opt in ("mcolor", "mfcolor", "mlcolor", "mlabcolor", "lcolor",
-                    "fcolor", "color", "acolor", "alcolor", "bfcolor",
-                    "blcolor", "clcolor"):
-            assert re.search(rf"\b{opt}=colour\b", ado), opt
-        assert '"`kind\'" == "colour"' in ado

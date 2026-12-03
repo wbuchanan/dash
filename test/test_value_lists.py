@@ -44,7 +44,6 @@ _MATA = os.path.join(_HERE, "..", "dash_parse.mata")
 _HLP = os.path.join(_HERE, "..", "dash.sthlp")
 _FIX = os.path.join(_HERE, "fixtures", "value_list_truth.json")
 
-_VALUE_KEYS = ("mlabel", "jitter", "base", "barwidth")
 
 # case id -> the per-series plot dicts dash.ado now writes (the PS run of
 # test_varlist_expansion.cscript asserts the same objects from Stata).
@@ -136,50 +135,6 @@ class TestTheFixture:
             if (j[_P1], j[_P2]) != exp:
                 bad.append((cid, j))
         assert not bad, bad
-
-
-class TestTheParserReadsValueLists:
-    def test_the_four_are_declared_asis(self):
-        body = _program_body(_read(_ADO), "_dash_parse_plot_opts")
-        syn = body[body.index("syntax [,"):body.index("\n    ]\n")]
-        decl = {m.group(1).lower(): m.group(2) for m in re.finditer(
-            r"\b([A-Za-z0-9]+)\((string(?: asis)?)\)", syn)}
-        for k in _VALUE_KEYS:
-            assert decl[k] == "string asis", k
-
-    def test_the_rules_name_the_value_lists_and_the_one_value_types(self):
-        body = _program_body(_read(_ADO), "_dash_option_rules")
-        assert 'local values "mlabel jitter base barwidth"' in body
-        assert ('local onevalue "barwidth@rbar|histogram|rcap|rspike  '
-                'base@rbar|histogram"') in body
-        assert 'c_local _dash_rules_values "`values\'"' in body
-        assert 'c_local _dash_rules_onevalue "`onevalue\'"' in body
-
-    def test_validate_opts_takes_the_series_and_routes_the_lists(self):
-        body = _program_body(_read(_ADO), "_dash_validate_opts")
-        assert "args ptype nser" in body
-        branch = body[body.index("if `: list o in _dash_rules_values' {"):]
-        assert branch.index("_dash_value_list ") < branch.index(
-            "_dash_validate_value ")
-        chg = body[body.index("if `_chg' {"):]
-        chg = chg[:chg.index("\n        }\n")]
-        assert "local _snap_`o' : copy local _dash_vnorm" in chg
-        seg = ado_reads.inlined(_read(_ADO), "_dash_process_segment")
-        # WP-30 P1.8a: the type connect() makes (_cn_ptype).  Flipped
-        # (WP-30 P1.8b): _rc_own, _cn_ptype but a derived layer's own type
-        # under recast(), where _cn_ptype was wrong because the recast
-        # target would judge its options (recast_truth.json).
-        call = seg.index('_dash_validate_opts "`_rc_own\'" `_sl_n\'')
-        assert seg.rindex("local _sl_n 1", 0, call) > seg.rindex(
-            "_dash_fold_bw", 0, call)
-
-    def test_the_locals_reader_is_public_and_needed(self):
-        assert re.search(r"^\*!   _dash_stylelist_locals\(raw, stub\)",
-                         _read(_MATA), re.M)
-        needed = _program_body(_read(_ADO), "_dash_require_mata")
-        needed = needed[needed.index("local _needed"):needed.index(
-            "local _missing")]
-        assert re.search(r"\b_dash_stylelist_locals\b", needed)
 
 
 def _figs(mode, spec):

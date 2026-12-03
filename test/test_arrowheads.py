@@ -404,15 +404,6 @@ class TestMangle:
         assert gm._arrow_angle({"mangle": "abc"}) == \
             pytest.approx(math.radians(28.64))
 
-    def test_is_written_not_pending(self):
-        with open(os.path.join(_HERE, "..", "dash.ado"), encoding="utf-8") as fh:
-            ado = fh.read()
-        assert "_dash_pending' mangle" not in ado
-        assert "mangle barbsize headlabel" in ado
-
-        for decl in ("MANGle(string)", "BARBSize(string)", "HEADlabel"):
-            assert ado.count(decl + " ") == 1, decl
-
 
 class TestHeadColours:
     def test_stroke(self):

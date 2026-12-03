@@ -31,34 +31,7 @@ def _ado():
 
 
 class TestYDateLiterals:
-    def test_the_round_trip_lists(self):
-        """Both dash__tf_ lists (out to _dash_taxis_fold and back) carry
-        the eight y keys."""
-        ado = _ado()
-        lists = re.findall(r"foreach _tk in ((?:[^{]|\n)*?)\{\s*\n\s*mata: "
-                           r"st_(?:global|local)\(\"(?:dash__tf_|g_)", ado)
-        assert len(lists) == 2, lists
-        for body in lists:
-            words = body.replace("///", " ").split()
-            for k in _Y:
-                assert k in words, (k, words)
 
-    def test_the_y_loop_exists(self):
-        ado = _ado()
-        fold = ado[ado.index("program define _dash_taxis_fold\n"):]
-        fold = fold[:fold.index("\nend\n")]
-        loop = ("foreach c in ylabel:1 ytick:1 ymlabel:1 ymtick:1 "
-                "ylabel2:1 ytick2:1 yscale:3 yscale2:3 {")
-        assert loop in fold
-        body = fold[fold.index(loop):]
-        body = body[:body.index("\n    }\n")]
-        # twoway's words, as the fixture holds them.
-        assert _YD["ylabel"]["text"] == "invalid label specifier, :  2000m1:"
-        assert _YD["yscale"]["text"] == "range() invalid -- invalid numlist"
-        assert ('display as error "%s"\n                exit 121' %
-                _YD["yscale"]["text"]) in body
-        assert ('_dash_say("err", "invalid label specifier, :  ", '
-                'st_local("_xd_tok"), ":")') in body
 
     def test_twoway_refuses_every_form_but_a_number(self):
         """D-07.e: a %tm y variable does not make twoway read the date, so

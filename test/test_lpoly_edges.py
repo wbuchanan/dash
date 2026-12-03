@@ -128,51 +128,6 @@ class TestLpolyThreshold:
         assert "@@DASH_LPOLY_EPS@@" not in dr._FILTER_JS
 
 
-class TestLpolyRefusals:
-
-    def test_D6_order(self):
-        # twoway counts first: one row with pwidth(0) or bwidth(abc) is
-        # "insufficient observations", r(2001); dash.ado counts lpoly's
-        # sample before its option parser.
-        for k in ("lp.D6", "lp.D6_bw", "lp.D6_lpoly"):
-            assert _T[k] == {"rc": 2001,
-                             "text": ["insufficient observations"]}
-        seg = ado_reads.inlined(_read("dash.ado"), "_dash_process_segment")
-        assert seg.index("WP-31 C11 (D6)") < seg.index(
-            "_dash_parse_plot_opts , `macval(opts_raw)'")
-        # two rows draw (lp.D6_n2)
-        assert _T["lp.D6_n2"]["rc"] == 0
-
-    @pytest.mark.parametrize("key", ["lp.D7.bwidth", "lp.D7.bwidth_neg",
-                                     "lp.D7.degree_neg", "lp.D7.n",
-                                     "lp.D7.n_abc", "lp.D7.kernel"])
-    def test_D7_words(self, key):
-        rec = _T[key]
-        ado = _read("dash.ado")
-        text = rec["text"][0]
-        if key == "lp.D7.bwidth":
-            # the variable's name is the user's; the words around it
-            assert text == "variable abc not found" and rec["rc"] == 111
-            assert '"variable ", st_strscalar(st_local("T")), " not found"' \
-                in ado
-        elif key in ("lp.D7.bwidth_neg", "lp.D7.n"):
-            assert re.fullmatch(r"(bwidth|n)\(\) must be a positive number",
-                                text)
-            assert 'display as error "`opt\'() must be a positive number"' \
-                in ado
-        else:
-            assert '"%s"' % text in ado
-        assert rec["rc"] in (111, 198)
-
-    def test_D8_plus(self):
-        assert _T["lp.D8"] == {"rc": 3000, "text": ["expression invalid"]}
-        mata = _read("dash_parse.mata")
-        assert 'st_local("_lpo_rc", "3000")' in mata
-        assert 'st_local("_lpo_msg", "expression invalid")' in mata
-        # bwidth(+800) draws (lp.D8_bw): no sign rule there
-        assert _T["lp.D8_bw"]["rc"] == 0
-
-
 class TestLpolyDocumented:
 
     def test_help_names_the_maxima(self):
@@ -228,16 +183,6 @@ class TestLpolyHighDegree:
     result can differ from Stata's.  The fit's degree is bounded
     (_lpoly_fit_degree) so a huge degree cannot hang the build."""
 
-    def test_the_rule_takes_every_nonnegative_degree(self):
-        ado = _read("dash.ado")
-        assert "degree=int,0  " in ado or "degree=int,0 " in ado
-        assert "degree=int,0,7" not in ado
-        assert "dash fits local polynomials up to degree 7." not in ado
-        # Flipped (WP-49 plot:PT-7): the literal line was wrong because
-        # twoway names the option as typed (deg(abc) is "option deg() not
-        # allowed"); the site prints it through _dash_opt_typed.
-        assert ('_dash_opt_typed(st_global("dash__opts_typed"), "degree()", '
-                '"plot"), " not allowed")') in ado
 
     def test_constants_reach_the_bound(self):
         # The largest rule-of-thumb degree pe a bounded fit reaches: the

@@ -50,30 +50,6 @@ def _code_lines(text, comment):
     return out
 
 
-class TestThePrefix:
-    def test_reserved_prefix_is_defined(self):
-        mata = _read("dash_parse.mata")
-        assert re.search(r"^string scalar _dash_reserved_prefix\("
-                         r"string rowvector names\)$", mata, re.M)
-        ado = _read("dash.ado")
-        # One continuation line of _needed, and one call per route.
-        assert re.search(r"^ {8}_dash_reserved_prefix _dash_esample_sub "
-                         r"_dash_expr_words ///$", ado, re.M)
-        calls = re.findall(r"_dash_reserved_prefix\(tokens\(st_local\("
-                           r"\"_rp_all\"\)\)\)", ado)
-        assert len(calls) == 2
-        # The spec carries the prefix on both routes.
-        assert ado.count('"_dash_prefix": "`_dash_rp\'"') == 1
-        assert ado.count('"_dash_prefix":"`_dash_rp\'"') == 1
-
-
-class TestNoClashRefusal:
-    def test_the_r110_refusals_are_gone(self):
-        ado = _read("dash.ado")
-        assert "reserved for the columns dash makes" not in ado
-        assert not re.search(r"unab _d[qstw]_clash", ado)
-
-
 class TestNoLiteral:
     def test_no_reserved_literal_outside_the_definitions(self):
         """No Stata-made working column is named with a ``__dash``

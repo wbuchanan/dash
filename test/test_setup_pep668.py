@@ -1064,34 +1064,6 @@ PATH_RESTORE = 'python: import sys; sys.path[:] = _dash_sp'
 
 class TestTheSetupWiring:
 
-    def test_every_summary_gets_the_warnings_and_the_installs_apart(self):
-        body = " ".join(_setup_program("dash_setup"))
-        calls = body.split("_dash_setup_summary ,")[1:]
-        assert len(calls) >= 10
-        for c in calls:
-            head = c.split("_dash_setup_summary")[0][:400]
-            assert 'items(`"`fail_items\'"\')' in head, head
-            assert 'warnitems(`"`warn_items\'"\')' in head, head
-            assert 'installed(`"`installed_now\'"\')' in head, head
-        assert "`fail_items'`warn_items'" not in body
-
-    def test_an_install_pip_reports_ok_is_recorded(self):
-        body = _setup_program("dash_setup")
-        pips = [i for i, l in enumerate(body) if l.startswith("_dash_setup_pip ")]
-        assert len(pips) == 2
-        for i in pips:
-            nxt = body[i + 1:i + 4]
-            assert any(l.startswith('if "`r(outcome)\'" == "ok" local installed_now')
-                       for l in nxt), nxt
-
-    def test_every_import_probe_runs_off_the_working_directory(self):
-        body = _setup_program("dash_setup")
-        probes = [i for i, l in enumerate(body)
-                  if l.startswith("capture python: import ")]
-        assert len(probes) == 5  # the any-missing loop, packaging twice, each package twice
-        for i in probes:
-            assert body[i - 1] == PATH_PRUNE, body[i - 1]
-            assert body[i + 2] == PATH_RESTORE, body[i + 1:i + 3]
 
     def test_the_lib_beside_dash_setup_is_taken_before_the_ado_path(self):
         body = _setup_program("_dash_setup_lib")

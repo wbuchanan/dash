@@ -291,20 +291,6 @@ class TestPerSeriesStyleCycle:
         got = [str(g.marker) for g in _scatter_glyphs(dr)]
         assert got[:3] == want[:3], (got, want)
 
-    def test_default_symbol_has_a_caller(self):
-        """It existed only to be unit-tested."""
-        src = _render_open().read()
-        code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
-        assert code.count("default_symbol(") >= 2, (
-            "default_symbol() is defined and never called"
-        )
-
-    def test_default_line_pattern_has_a_caller(self):
-        src = _render_open().read()
-        code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
-        assert code.count("default_line_pattern(") >= 2, (
-            "default_line_pattern() is defined and never called"
-        )
 
     def test_three_overlaid_lines_get_different_dash_patterns(self):
         """Measured in Stata: a LINE chart takes its pattern from

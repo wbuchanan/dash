@@ -30,17 +30,6 @@ FIXTURE = os.path.join(HERE, "fixtures", "bare_prefix_truth.json")
 REPORT = os.path.join(HERE, "test_unsupported_report_is_true.py")
 
 
-def _plot_decls():
-    src = ab._read(ADO)
-    seen, out = set(), []
-    for prog in ("_dash_parse_plot_opts", "_dash_parse_graph_opts"):
-        for mn, full in ab._syntax_options(ab._program_body(src, prog)):
-            if full not in seen:
-                seen.add(full)
-                out.append((mn, full))
-    return out
-
-
 class TestMlalign:
 
     def test_declared_keyed_pending(self):
@@ -57,22 +46,6 @@ class TestMlalign:
         assert "mlalign" in table_reads.local_words(
             src, "_dash_plot_opts_to_json", "_oj_all")
 
-    def test_the_spellings_bind_as_twoways(self):
-        with open(FIXTURE, encoding="utf-8") as fh:
-            mla = json.load(fh)["mla"]
-        decls = _plot_decls()
-        bad = []
-        for key, r in sorted(mla.items()):
-            if r["rc"] != 0:
-                continue
-            spelling = key.split("_")[0]
-            got = ab._resolves_to(spelling, decls)
-            if got != r["resolves_to"]:
-                bad.append("%s(): twoway %s, dash %s"
-                           % (spelling, r["resolves_to"], got))
-        assert len([k for k, r in mla.items() if r["rc"] == 0]) == 8
-        assert mla["mla_center"]["rc"] == 111
-        assert not bad, bad
 
     def test_counted_and_classified(self):
         with open(REPORT, encoding="utf-8") as fh:

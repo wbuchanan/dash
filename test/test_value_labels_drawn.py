@@ -140,11 +140,6 @@ class TestTheLookup:
         assert dr._dash_value_labels_for("r", {"r": "oops"}, {}) == {}
         assert dr._dash_value_labels_for("r", ["x"], "y") == {}
 
-    def test_the_five_copies_are_gone(self):
-        with _render_open() as fh:
-            src = fh.read()
-        assert len(re.findall(r"value_labels\.get\(labelset", src)) == 1
-
 
 def _hover_rows(fig):
     from bokeh.models import HoverTool

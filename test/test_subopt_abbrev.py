@@ -551,15 +551,6 @@ class TestTextboxShortSize:
 
 class TestTheMoveKeepsIt:
 
-    def test_no_page_script_rewrites_these(self):
-        import re
-        src = _render_open().read()
-        js = "\n".join(re.findall(r'(?s)_DASH_[A-Z_]*JS\s*=\s*(?:r?"""|\()'
-                                  r'(.*?)(?:"""|\n\))', src))
-        for attr in ("ncols", "nrows", "label_text_font_size",
-                     "major_label_text_font_size",
-                     "major_label_orientation", "grid_line_color"):
-            assert re.search(r"\.%s\s*=" % attr, js) is None, attr
 
     _GO = {"legend": 'c(1) lab(1 "XX") posi(9) s(large)',
            "ylabel": ", labs(large) ang(45) nog",

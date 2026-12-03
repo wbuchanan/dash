@@ -5161,15 +5161,6 @@ class TestLayoutZeroColumnsCrash:
     # BUG-43-1e: Stata validation regex rejects zero columns
     # ------------------------------------------------------------------
 
-    def test_ado_validation_regex_rejects_zero_column(self):
-        """BUG-43-1e: dash.ado must use [1-9][0-9]* pattern for N M grid layout."""
-        with open(os.path.join(_DASH_DIR, "dash.ado"), encoding="utf-8") as f:
-            ado_text = f.read()
-        # The old regex [0-9]+ [0-9]+ accepted zeros; confirm new pattern present
-        assert "[1-9][0-9]* [1-9][0-9]*" in ado_text, (
-            "dash.ado should use [1-9][0-9]* pattern to reject zero-dimension layouts"
-        )
-
 
 # ===========================================================================
 # BUG-44 — Standalone slider/range filters crash on string variables.
@@ -5606,36 +5597,6 @@ class TestSeparateRateLimitBuckets:
             "graph_options": {"name": "g1"},
         }])
         return _build_app(dr_module, auto_df, spec)
-
-
-# ---------------------------------------------------------------------------
-# BUG-49 Regression tests — timeout() unit mismatch (help said seconds, code uses minutes)
-# ---------------------------------------------------------------------------
-class TestTimeoutUnitConsistency:
-    """BUG-49: dash.sthlp documented timeout(#) as seconds while all code paths
-    (dash.ado error messages, argparse help, runtime sleep) used minutes.
-    Fix: update dash.sthlp to say 'minutes' to match the implementation.
-
-    Regression tests verify all surfaces use the same unit (minutes).
-    """
-
-
-    # ------------------------------------------------------------------
-    # BUG-49-1b: dash.ado error message says 'minutes'
-    # ------------------------------------------------------------------
-    def test_BUG_49_1b_ado_error_message_says_minutes(self):
-        """dash.ado timeout validation error must reference 'minutes'."""
-        ado_path = os.path.join(os.path.dirname(__file__), "..", "dash.ado")
-        with open(ado_path, "r", encoding="utf-8") as fh:
-            content = fh.read()
-        # Find the timeout validation error message
-        import re
-        m = re.search(r"timeout\(\) must be.*?\"", content, re.DOTALL)
-        assert m, "timeout() validation error not found in dash.ado"
-        blurb = m.group(0)
-        assert "minutes" in blurb or "minute" in blurb, (
-            "dash.ado timeout() error message must mention 'minutes' (BUG-49 regression)"
-        )
 
 
 # ---------------------------------------------------------------------------

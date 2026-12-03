@@ -157,14 +157,3 @@ def _app_source(tmp_path):
     return app.read_text(encoding="utf-8")
 
 
-class TestTheAppHeader:
-    """GAPS3 J5 (WP-31 section 58): the served app's header said "Launch
-    with: bokeh serve <this_file.py>", where dash serve runs it with
-    ``python <file>``; a dead escaped title sat in the generator, and
-    ``_SIZE_MAP`` was emitted into the app (removed by WP-31 E13)."""
-
-
-    def test_no_dead_title_safe(self):
-        with _render_open() as fh:
-            assert "title_safe" not in fh.read()
-

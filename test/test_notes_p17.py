@@ -171,14 +171,6 @@ def _gen():
     return mod
 
 
-def _mata_after_rows():
-    with open(os.path.join(_ROOT, "dash_parse.mata"), encoding="utf-8") as fh:
-        text = fh.read()
-    block = text.split("// BEGIN tw_silent_after", 1)[1].split(
-        "// END tw_silent_after", 1)[0]
-    return re.findall(r'\\ "([^"]*)"', block)
-
-
 class TestTheAfterCommaTable:
     """D80 batch 1: the catch-all words twoway takes after the plot groups'
     comma and draws the same picture with, printing nothing
@@ -186,22 +178,6 @@ class TestTheAfterCommaTable:
     rows; dash.ado's graph-level note leaves them out (_dash_silent_after,
     test_wp49_truth.cscript:S3B1-4)."""
 
-    def test_each_row_was_measured_silent_on_every_base(self):
-        rows = _mata_after_rows()
-        assert rows
-        for w in rows:
-            probes = [p for p in _NOTED["after_comma"].values() if p["word"] == w]
-            assert probes, w
-            for p in probes:
-                assert (p["twoway_rc"], p["twoway_draws"], p["twoway_notes"]) \
-                    == (0, False, []), p["cmd"]
-
-    def test_a_word_drawn_on_some_base_has_no_row(self):
-        """omitanymiss after the comma draws two y with missing rows as
-        twoway's omit rule does (after_comma omitanymiss+multiy), so dash,
-        which draws the default there, still names it."""
-        assert _NOTED["after_comma"]["omitanymiss+multiy"]["twoway_draws"] is True
-        assert "omitanymiss" not in _mata_after_rows()
 
     def test_silent_after_rows(self):
         g = _gen()

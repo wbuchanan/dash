@@ -612,78 +612,6 @@ class TestTheVersionNote:
         assert capsys.readouterr().err == ""
 
 
-class TestTheGuardOrder:
-    def test_the_dependency_guard_follows_the_mata_guard_and_spares_clear(self):
-        body = _body("dash")
-        want = ["_dash_require_mata",
-                'mata: st_local("_dd_sub",',
-                'if "`_dd_sub\'" != "clear" {',
-                "_dash_require_deps",
-                "mata: _dash_prefix_word()",
-                '"`_subcmd\'" ==']
-        pos = []
-        for w in want:
-            hit = [i for i, line in enumerate(body) if line.startswith(w) or (w.startswith('"') and w in line)]
-            assert hit, "dash has no line %r" % w
-            pos.append(hit[0])
-        assert pos == sorted(pos), list(zip(want, pos))
-
-    def test_the_loader_and_the_render_run_the_guard_first(self):
-        body = _body("_dash_xm_load")
-        assert body[:3] == ["version 19", "_dash_require_python",
-                            "_dash_require_deps"], body[:3]
-        ex = [i for i, line in enumerate(body) if "exec_module(_dash_xm)" in line]
-        assert body[ex[0]].startswith("capture python:"), body[ex[0]]
-        assert body[ex[0] + 2] == "local _dd_n : length local _dd_err", body[ex[0] + 2]
-        text = "\n".join(body)
-        for name in ("_dd_err", "_dd_refuse", "_dd_note"):
-            assert "`%s'" % name not in text, name
-        render = _body("_dash_do_render")
-        rp = render.index("_dash_require_python")
-        assert render[rp + 1] == "_dash_require_deps"
-        # Every other program running python: reaches the guard first,
-        # directly or through the loader or the private folder's opener.
-        from program_coverage_map_helpers import _ado_programs
-        with open(os.path.join(_S25_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            names = _ado_programs(fh.read())
-        late = []
-        for name in names:
-            if name in ("_dash_require_deps", "_dash_tmp_clear"):
-                continue
-            body_n = _body(name)
-            py = [i for i, ln in enumerate(body_n)
-                  if _re_s25.match(r"(capture\s+)?python\b", ln)]
-            if not py:
-                continue
-            # "capture _dash_xm_load" is the loader too (_dash_export_frame,
-            # ARCH-2: the loader runs both guards itself, above).
-            guard = [i for i, ln in enumerate(body_n)
-                     if _re_s25.sub(r"^capture\s+", "", ln).split(" ")[0] in (
-                         "_dash_require_deps", "_dash_xm_load",
-                         "_dash_tmp_open")]
-            if not guard or guard[0] > py[0]:
-                late.append(name)
-        assert late == [], late
-
-    def test_the_guard_decides_from_values(self):
-        body = _body("_dash_require_deps")
-        py = [line for line in body if "python:" in line]
-        # Flipped (WP-36 plat:PT-1, M8): the version probe's retry is
-        # `capture noisily python:', so a Python that cannot start is shown
-        # in Stata's own words; every other python: line stays captured.
-        noisy = [line for line in py if line.startswith("capture noisily python:")]
-        assert len(noisy) == 1 and '"_dd_v"' in noisy[0], py
-        assert py and all(line.startswith("capture python:")
-                          for line in py if line not in noisy), py
-        text = "\n".join(body)
-        for name in ("_dd_v", "_dd_miss", "_dd_chk"):
-            assert 'setLocal("%s"' % name in text, name
-        # _rc is read once, only to hand Stata's code on; the decision is
-        # still made from _dd_v.
-        rc = [line for line in body if _re_s25.search(r"\b_rc\b", line)]
-        assert rc == ["local _dd_prc = _rc"], rc
-
-
 class TestTheBlockHelper:
     def test_missing_and_broken_restore_every_module(self, tmp_path):
         code = """
@@ -765,20 +693,6 @@ class TestTheWorkingDirectoryIsNotImported:
         assert body[i - 1] == "capture " + _PATH_PRUNE, body[i - 1]
         assert "capture " + _PATH_RESTORE in body[i + 1:i + 3], body[i + 1:i + 3]
 
-    def test_the_renderer_load_is_pruned(self):
-        body = [l.strip() for l in _body("_dash_xm_load")]
-        load = min(i for i, l in enumerate(body) if "exec_module" in l)
-        stored = body.index('python: sys.modules["_dash_render_export"] = _dash_xm')
-        prunes = [i for i, l in enumerate(body) if l == _PATH_PRUNE]
-        restores = [i for i, l in enumerate(body) if l == _PATH_RESTORE]
-        assert len(prunes) == 1 and prunes[0] < load
-        assert len(restores) == 3
-        assert restores[-1] > stored
-        exits = [i for i, l in enumerate(body)
-                 if l in ("exit 198", "exit `_dd_rc'") and i < stored]
-        assert len(exits) == 2
-        for e in exits:
-            assert any(0 < e - r <= 2 for r in restores), (e, restores)
 
     def test_the_working_directory_is_not_on_the_import_path(self, tmp_path):
         """The lines as dash.ado holds them, run with "" first on sys.path

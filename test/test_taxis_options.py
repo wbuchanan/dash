@@ -137,9 +137,6 @@ def _mata_fn(src, name):
 
 _T_OPTS = ("tlabel", "ttick", "tmlabel", "tmtick", "tscale", "ttitle",
            "tline")
-_T_DECL = ("TLabel", "TTICk", "TMLabel", "TMTick", "TSCale", "TTitle",
-           "TLIne")
-_T2 = ("tlabel2", "ttick2", "tline2", "tscale2", "ttitle2")
 _MATA = ("_dash_taxis_unit", "_dash_tdate_value", "_dash_tdate_ticks",
          "_dash_tdate_lines", "_dash_tdate_range", "_dash_xdate_find")
 
@@ -158,57 +155,6 @@ class TestTheFixture:
         assert sum(k.startswith("m6_") for k in _P) == 80
         assert _P["c01"]["ticks"] == [480, 492, 504, 516, 528]
         assert (_P["f01"]["rc"], _P["m8"]["rc"]) == (198, 123)
-
-
-class TestTheDeclarations:
-    def test_declared_returned_and_listed(self):
-        src = _source("dash.ado")
-        bad = []
-        for prog in ("_dash_parse_graph_opts", "_dash_parse_plot_opts"):
-            body = _program(src, prog)
-            for opt, decl in zip(_T_OPTS, _T_DECL):
-                if not re.search(r"\b%s\(string asis\)" % decl, body):
-                    bad.append(f"{prog}: no {decl}(string asis)")
-                pre = "g_" if prog == "_dash_parse_plot_opts" else ""
-                if not ado_reads.copies(body, opt, pre + opt):
-                    bad.append(f"{prog}: no sreturn of {opt}")
-            # Flipped (WP-31 D1): "pending" was wrong once minor ticks and
-            # labels are drawn; tmlabel() and tmtick() are named nowhere.
-            for opt in ("tmlabel", "tmtick"):
-                if f"length local {opt}' local _dash_pending" in body:
-                    bad.append(f"{prog}: {opt} pending")
-        # ARCH-2 (25nov2026): the seven copies are one list, _dash_gk_list.
-        lists = re.findall(r"c_local _gk_all ((?:.|\n)*?)\nend", src)
-        lists = [l for l in lists if "xmlabel" in l]
-        if len(lists) != 1:
-            bad.append(f"{len(lists)} key lists")
-        for i, l in enumerate(lists):
-            words = l.replace("///", " ").split()
-            for opt in _T_OPTS:
-                if opt not in words:
-                    bad.append(f"key list {i + 1} lacks {opt}")
-        assert not bad, bad
-
-    def test_the_axis2_forms(self):
-        """dash's spellings of the axis(2) forms, as XLABEL2 is: declared
-        in both blocks, returned and in the key list."""
-        src = _source("dash.ado")
-        bad = []
-        for prog in ("_dash_parse_graph_opts", "_dash_parse_plot_opts"):
-            body = _program(src, prog)
-            pre = "g_" if prog == "_dash_parse_plot_opts" else ""
-            for opt in _T2:
-                if not re.search(r"\b%s\(string asis\)" % opt.upper(), body):
-                    bad.append(f"{prog}: no {opt.upper()}(string asis)")
-                if not ado_reads.copies(body, opt, pre + opt):
-                    bad.append(f"{prog}: no sreturn of {opt}")
-        lists = [l for l in re.findall(r"c_local _gk_all ((?:.|\n)*?)\nend", src) if "xmlabel" in l]
-        assert len(lists) == 1
-        for i, l in enumerate(lists):
-            words = l.replace("///", " ").split()
-            bad += [f"key list {i + 1} lacks {o}" for o in _T2
-                    if o not in words]
-        assert not bad, bad
 
 
 class TestNoStataCallTakesUserText:

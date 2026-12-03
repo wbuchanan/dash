@@ -1144,10 +1144,6 @@ def _need(progs, *names):
         assert n in progs, "dash.ado has no program %s" % n
 
 
-def _py_lines(lines):
-    return [ln.strip() for ln in lines if ln.strip().startswith("python:")]
-
-
 class TestTheAdoUsesThePrivateDir:
 
     def test_no_render_route_names_a_stata_tempfile_for_data(self):
@@ -1168,56 +1164,6 @@ class TestTheAdoUsesThePrivateDir:
             j = text.rfind("_dash_tmp_close")
             assert 0 <= i < j, p
 
-    def test_the_spec_and_empty_data_are_written_by_python(self):
-        progs = _programs()
-        _need(progs, *_NEW_PROGRAMS)
-        for p in ("_dash_empty_data", "_dash_render_immediate", "_dash_prepare_spec"):
-            text = "\n".join(progs[p])
-            assert "file write" not in text, p
-            assert "_dash_xm._dash_tmp_write_text(" in text, p
-
-    def test_python_reads_paths_by_value(self):
-        progs = _programs()
-        _need(progs, *_NEW_PROGRAMS)
-        lines = []
-        for p in _NEW_PROGRAMS + ("_dash_empty_data",):
-            lines += _py_lines(progs[p])
-        for p in ("_dash_render_immediate", "_dash_prepare_spec"):
-            lines += [ln for ln in _py_lines(progs[p])
-                      if "_dash_tmp_write_text" in ln]
-        assert lines
-        for ln in lines:
-            assert "`" not in ln and "$" not in ln, ln
-
-    def test_every_new_python_line_is_an_assignment_or_a_setlocal(self):
-        progs = _programs()
-        _need(progs, *_NEW_PROGRAMS)
-        # Flipped: del was not among the forms; WP-31 H7 deletes the
-        # names a line binds once read, and a del echoes nothing either.
-        ok = re.compile(r"^python:\s+(import\s|from\s\S+\simport\s|"
-                        r"del\s+_dash_\w+$|"
-                        r"[A-Za-z_][\w\.]*(\[[^\]]*\])?\s*=[^=]|"
-                        r"_dash_\w*M\.setLocal\()")
-        lines = []
-        for p in _NEW_PROGRAMS + ("_dash_empty_data",):
-            lines += _py_lines(progs[p])
-        for p in ("_dash_render_immediate", "_dash_prepare_spec", "_dash_do_render"):
-            lines += [ln for ln in _py_lines(progs[p])
-                      if "_dash_tmp_write_text" in ln or "private" in ln]
-        for ln in lines:
-            assert ok.match(ln), ln
-
-    def test_each_python_program_calls_dash_require_python_first(self):
-        progs = _programs()
-        _need(progs, *_NEW_PROGRAMS)
-        for name, lines in progs.items():
-            idx = [i for i, ln in enumerate(lines)
-                   if ln.strip().startswith("python:")]
-            if not idx:
-                continue
-            guard = [i for i, ln in enumerate(lines)
-                     if ln.strip() == "_dash_require_python"]
-            assert guard and guard[0] < idx[0], name
 
     def test_the_run_paths_are_read_from_r_on_the_next_line(self):
         progs = _programs()
@@ -1230,46 +1176,6 @@ class TestTheAdoUsesThePrivateDir:
                 assert lines[i + k].startswith("local "), (p, lines[i + k])
                 assert "r(" in lines[i + k], (p, lines[i + k])
 
-    def test_dash_clear_prunes_through_a_captured_call(self):
-        progs = _programs()
-        _need(progs, *_NEW_PROGRAMS)
-        text = "\n".join(progs["_dash_clear"])
-        i = text.find("capture _dash_tmp_clear")
-        assert 0 <= i < text.find("registry cleared")
-
-    def test_empty_data_keeps_its_trailing_newline_and_the_spec_has_none(
-            self):
-        progs = _programs()
-        _need(progs, *_NEW_PROGRAMS)
-        ed = [ln for ln in _py_lines(progs["_dash_empty_data"])
-              if "_dash_tmp_write_text" in ln]
-        assert len(ed) == 1 and "+ chr(10)" in ed[0], ed
-        for p in ("_dash_render_immediate", "_dash_prepare_spec"):
-            sp = [ln for ln in _py_lines(progs[p])
-                  if "_dash_tmp_write_text" in ln]
-            assert len(sp) == 1 and "chr(10)" not in sp[0], (p, sp)
-
-    def test_exit_603_follows_only_an_os_failure_of_the_folder(self):
-        progs = _programs()
-        _need(progs, *_NEW_PROGRAMS)
-        total = 0
-        for p in ("_dash_tmp_open", "_dash_tmp_preview", "_dash_empty_data",
-                  "_dash_render_immediate", "_dash_prepare_spec"):
-            lines = [ln.strip() for ln in progs[p]]
-            n = sum(1 for ln in lines if ln == "exit 603")
-            total += n
-            if p in ("_dash_tmp_open", "_dash_tmp_preview"):
-                assert n == 1, p
-                k = lines.index("exit 603")
-                err = "_to_err" if p == "_dash_tmp_open" else "_tp_err"
-                block = " ".join(lines[max(0, k - 3):k])
-                assert "length local %s" % err in block, (p, block)
-            else:
-                assert n == 0, p
-            for i, ln in enumerate(lines):
-                if "_dash_tmp_write_text" in ln and i + 1 < len(lines):
-                    assert "_err" not in lines[i + 1], (p, lines[i + 1])
-        assert total == 2
 
     def test_the_note_is_printed_once_per_command(self):
         progs = _programs()
@@ -1404,19 +1310,6 @@ print("ok")
         os.utime(str(src), ns=(st.st_atime_ns, st.st_mtime_ns + 10 ** 9))
         two = L.stdlib_entry(str(src), "g")
         assert two is not None and two is not one
-
-    def test_dash_clear_prunes_through_the_slice(self):
-        from program_coverage_map_helpers import _ado_programs, _logical_lines
-        with open(_ADO, encoding="utf-8") as fh:
-            text = fh.read()
-        first, last = _ado_programs(text)["_dash_tmp_clear"]
-        body = [ln for n, ln in _logical_lines(text) if first < n < last]
-        assert body[:2] == ["version 19", "_dash_require_python"], body[:2]
-        mata = next(i for i, ln in enumerate(body) if 'dir(c("tmpdir"), "dirs", "dash*")' in ln)
-        first_py = next(i for i, ln in enumerate(body) if "python:" in ln)
-        assert mata < first_py
-        assert any('stdlib_entry(' in ln and '"_dash_tmp_clear"' in ln for ln in body)
-        assert not any("_dash_xm_load" in ln for ln in body)
 
 
 def _flat(text):

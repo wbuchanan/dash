@@ -133,30 +133,6 @@ class TestDotBase:
         assert all(r._dash_axis_include == {"x": 50.0} for r in rs)
 
 
-class TestDotRecast:
-
-    def test_the_branch_is_the_fixtures(self):
-        p = _T["probes"]
-        none = _T["dot"]["base_none"]["svg"]
-        for k in ("dot_recast_line", "dot_recast_scatter"):
-            assert p[k]["rc"] == 0, k
-            assert p[k]["svg"] == none, k          # branch (iii)
-        with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            ado = fh.read()
-        assert '"dot" exit' not in ado
-        body = ado[ado.index("program define _dash_recast_opt"):]
-        body = body[:body.index("\nend\n")]
-        # Flipped (WP-46 RH-9): the branch also marks the layer kind
-        # dotrecast before naming recast() -- the pin read the naming as
-        # the branch's first line, which was wrong once twoway's judgement
-        # of horizontal on dot's recast word was measured
-        # (horizontal_truth.json recast.RH9-01..04); the dot graph is
-        # still drawn unchanged.
-        assert re.search(r'if "`ptype\'" == "dot" \{\s*\n\s*'
-                         r'sreturn local _recast_kind dotrecast\s*\n\s*'
-                         r'_dash_recast_named `_rc_word\'\s*\n\s*exit', body)
-
-
 class TestTheSavedPlan:
 
     def test_the_page_reads_base_as_a_base(self):

@@ -26,7 +26,7 @@ help:
 	@echo "make test      pytest under Stata's Python, strict"
 	@echo "make test-dev  pytest under the development interpreter ($(PYTHON)), strict"
 	@echo "make test-release  the release tier, the tests marked release, which make test and make test-dev leave out"
-	@echo "make test-batch  the batch tier (test_mode_parity.py and the files test/test_test_tiers.py lists), which make test, make test-dev and make test-all leave out"
+	@echo "make test-batch  the batch tier (test_mode_parity.py and the files marked batch), which make test, make test-dev and make test-all leave out"
 	@echo "make test-notebook  the notebook tier (tests marked notebook or notebook_e2e) under .venv-notebook's Python, one process; refuses a missing environment or one built on another Python (NB_PY=<path> names it from a worktree)"
 	@echo "make test-all  the batch-end suite: pytest's default tier under the development interpreter, the certification scripts' default tier with the notebook tier less test_notebook_frontends.py beside it, never more than 12 workers at once (PYTEST_WORKERS, default 12; DASH_CERT_SESSIONS, default 8); make release runs what it leaves out"
 	@echo "make test-floor  one floor-matrix leg, run by hand (not part of make gate): FLOOR_VENV=<dir> FLOOR_BASELINE=<name>"
@@ -78,8 +78,8 @@ test-release:
 	@echo "pytest's release tier under the development interpreter: $(PYTHON)"
 	@DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=release $(PYTHON) -m pytest test/ -m release $(PYTEST_ARGS)
 
-# The batch tier: test_mode_parity.py and the files test/test_test_tiers.py
-# lists (moved by WP-50 50-03), which a run of the whole suite leaves out
+# The batch tier: test_mode_parity.py and the files marked batch
+# (moved by WP-50 50-03), which a run of the whole suite leaves out
 # (test/conftest.py).  make release runs it; make test-all did until
 # 22nov2026, when the batch-end suite took 1,255 s against five minutes.
 test-batch:

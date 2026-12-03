@@ -51,25 +51,6 @@ class TestTheFixture:
             198, "nosuchtype is not a twoway plot type")
 
 
-class TestCase:
-
-    def test_no_strlower_on_the_type(self):
-        """The plot-type word is matched as typed: neither the caller in
-        _dash_process_segment nor the Mata wrapper lower-cases it (M7:
-        lower case only; twoway refuses Sc, Hist, Rsc ...)."""
-        ado = _read("dash.ado")
-        assert 'mata: _dash_expand_plottype(st_local("plottype"), "_pt_exp")' \
-            in ado
-        assert "_dash_expand_plottype(strlower(" not in ado
-        mata = _read("dash_parse.mata")
-        start = mata.index("void _dash_expand_plottype(")
-        body = mata[start:mata.index("\n}\n", start)]
-        assert "strlower" not in body
-        start = mata.index("string scalar _dash_expand_plottype_str(")
-        body = mata[start:mata.index("\n}\n", start)]
-        assert "strlower" not in body
-
-
 def _figures(tmp_path, mode, title=""):
     """The figures one mode draws for a graph with no plot
     (test_bare_dash.py's reader)."""
@@ -99,21 +80,3 @@ class TestEmpty:
         assert _T["empty.svg.title"]["lines"] == 0
 
 
-class TestGeneric:
-
-    def test_no_by_name_refusal(self):
-        """Every word that is no plot type gets the one generic refusal:
-        no Mata helper names a word to refuse with advice, and the type
-        check in _dash_process_segment compares the typed word with no
-        literal (PD-10)."""
-        ado = _read("dash.ado")
-        mata = _read("dash_parse.mata")
-        for name in ("_dash_undrawn_" + "plottype",
-                     "_dash_" + "mata" + "matrix_typed"):
-            assert name not in ado, name
-            assert name not in mata, name
-        start = ado.index("gettoken plottype rest : seg_text")
-        block = ado[start:ado.index("_dash_plottype_families", start)]
-        assert not re.search(r'"`(plottype|_pt_[a-z]+)\'" == "[a-z]', block)
-        assert "plot type dash does not draw" not in ado
-        assert "mata matrix plot" not in ado

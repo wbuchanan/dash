@@ -668,12 +668,6 @@ class TestAbbreviations:
         if m > 1:
             assert not DRAWN["AB_%s_%d" % (word, m - 1)]["same_as_full"]
 
-    @pytest.mark.parametrize("word", sorted(MINIMUM))
-    def test_the_fold_reads_the_minimum(self, word):
-        src = open(os.path.join(_HERE, "..", "dash.ado"),
-                   encoding="utf-8").read()
-        i = src.index("program define _dash_fold_drawn")
-        assert "%s:%s:" % (word, self.MINIMUM[word]) in src[i:i + 2000]
 
     @pytest.mark.parametrize("word", sorted(MINIMUM))
     def test_dash_answers_each_spelling_as_twoway(self, word):

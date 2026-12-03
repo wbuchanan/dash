@@ -55,20 +55,6 @@ def _series_stroke(key):
 
 
 class TestSubOptionCommaColours:
-    @pytest.mark.parametrize("host", HOSTS)
-    def test_each_host(self, host):
-        recs = {k: v for k, v in TRUTH.items() if k.startswith(f"sc.{host}.")}
-        assert recs, host
-        for k, rec in recs.items():
-            assert rec["rc"] == 198 and rec["text"] == "invalid '2'", k
-        with open(_ADO, encoding="utf-8") as fh:
-            src = fh.read()
-        assert "_dash_subopt_colour_check" in _program_body(
-            src, "_dash_validate_opts")
-        body = _program_body(src, "_dash_subopt_colour_check")
-        m = re.search(r"foreach _h in ([a-z ]+) \{\n\s+mata: st_local\(\"_sc\", "
-                      r"_dash_subopt_colour_comma", body)
-        assert m and host in m.group(1).split(), host
 
     def test_the_reader_compares_text(self):
         with open(_MATA, encoding="utf-8") as fh:

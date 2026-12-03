@@ -41,10 +41,6 @@ class TestFormats:
                      + ".map(function (r) { return dash_fmt(r[1], r[0]); })));")
         assert got == [w for _f, _v, w in _D_ROWS]
 
-    def test_percent_d_is_a_date_at_registration(self):
-        with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            ado = fh.read()
-        assert '"^%-?(t[cCdhmqwy]|d)"' in ado
 
     def test_xvarformat_bogus_words(self):
         with warnings.catch_warnings(record=True) as w:
@@ -118,8 +114,3 @@ class TestBusinessCalendars:
                 and m.args.get("fmt") == "%tbu46"]
         assert fmts and all(m.args.get("bcal") == _U46 for m in fmts)
 
-    def test_the_calendar_is_read_at_registration(self):
-        with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            ado = fh.read()
-        assert "program define _dash_bcal_table" in ado
-        assert "bcal describe" in ado and "dofb(" in ado

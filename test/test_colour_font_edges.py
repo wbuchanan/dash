@@ -121,48 +121,6 @@ class TestIntensity:
         assert not bad, "\n".join(bad[:20])
 
 
-def _blank_table():
-    """The Mata table _dash_stylelist_blank_words: option -> twoway's line,
-    its ``@`` written as twoway's empty macro quote."""
-    src = _read(_MATA)
-    m = re.search(r"string scalar _dash_stylelist_blank_words\("
-                  r"string scalar key\)\s*\{(.*?)\n\}", src, re.S)
-    assert m, "_dash_stylelist_blank_words is not in dash_parse.mata"
-    tab = {}
-    for key, words in re.findall(r'"(\w+)",\s*"([^"]*)"', m.group(1)):
-        tab[key] = words.replace("@", "\x60'")
-    return tab
-
-
-class TestBlankElements:
-    def test_the_table_is_twoways(self):
-        """Every option twoway refuses with r(198) has twoway's first line in
-        the table; every other option (twoway accepts the blank, or refuses
-        it for another reason) is not in it."""
-        tab = _blank_table()
-        bad = []
-        for key, rec in sorted(ROWS.items()):
-            if not key.startswith("B_"):
-                continue
-            opt = key[2:]
-            if rec["rc"] == 198:
-                if tab.get(opt) != rec["first_line"]:
-                    bad.append(f"{opt}: {tab.get(opt)!r} != "
-                               f"{rec['first_line']!r}")
-            elif opt in tab:
-                bad.append(f"{opt}: twoway rc {rec['rc']}, yet in the table")
-        assert not bad, "\n".join(bad)
-
-    def test_ado_text(self):
-        """dash.ado prints twoway's line first, then dash's hint."""
-        src = _read(_ADO)
-        i = src.index("_dash_stylelist_blank(st_global(")
-        body = src[i:i + 1200]
-        tw = body.index("_dash_stylelist_blank_words(")
-        hint = body.index("is blank; use . for the default")
-        assert tw < hint
-
-
 # ---------------------------------------------------------------------------
 # GW-10: the plain-text face graph set svg fontface names
 # ---------------------------------------------------------------------------

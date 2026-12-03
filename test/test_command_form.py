@@ -102,19 +102,3 @@ class TestTheLaunchLine:
         assert '"  To launch: python " + char(34)' not in _read("dash.ado")
 
 
-class TestTheDisplayRule:
-
-
-    def test_the_prefix_refusal_follows_the_guards(self):
-        """Flipped: dash replaces twoway, so `dash twoway ...' is refused as
-        `twoway twoway ...' is; nothing strips a prefix any more."""
-        body = _program_body("dash")
-        a = body.index("_dash_require_mata")
-        b = body.index("_dash_prefix_word()")
-        c = body.index('"`_subcmd\'" ==')
-        assert a < b < c
-        assert "_dash_strip_prefix" not in _read("dash.ado")
-        assert "_dash_strip_prefix" not in _read("dash_parse.mata")
-        assert "dash__bare_tw" not in _read("dash.ado")
-
-

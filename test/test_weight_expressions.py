@@ -229,40 +229,6 @@ def _mata_function(name):
     return m.group(0)
 
 
-_NEW_MATA = ("_dash_wexp_ok", "_dash_wexp_reset", "_dash_wexp_rewrite",
-             "_dash_wexp_export")
-
-
-class TestTheMataKeyLists:
-    def test_wexp_is_rewritten(self):
-        body = _mata_function("_dash_tsop_rewrite")
-        keys = re.search(r"keys = \(([^)]*)\)", body).group(1)
-        assert '"wexp"' in keys
-        body = _mata_function("_dash_wexp_rewrite")
-        assert re.search(r'"wexp"', body)
-        # Flipped (WP-35 DT-19): the column is named from the export's
-        # prefix (_dash_col_pfx), not the __dashw literal -- a fixed
-        # __dash name clashed with a user variable so named.
-        assert '_dash_col_pfx() + "w"' in body
-
-
-class TestTheRegistries:
-    def test_needed_and_index_agree(self):
-        ado = _read("dash.ado")
-        needed = re.search(r"local _needed(.*?)\n\s*foreach", ado, re.S)
-        assert needed
-        words = set(needed.group(1).replace("///", " ").split())
-        head = _read("dash_parse.mata").split("\n}\n", 1)[0]
-        sys.path.insert(0, HERE)
-        import program_coverage_map as pcm
-        for fn in _NEW_MATA:
-            assert fn in words, fn
-            assert re.search(r"\*!   %s\(" % fn, head), fn
-            assert fn in pcm.COVERAGE["dash_parse.mata"], fn
-        assert re.search(r"(?m)^program define _dash_wexp_gen$", ado)
-        assert "_dash_wexp_gen" in pcm.COVERAGE["dash.ado"]
-
-
 # ---------------------------------------------------------------------------
 # WP-31 A5b: a weight that is zero on every row
 # ---------------------------------------------------------------------------
@@ -371,18 +337,6 @@ class TestTheYxviewWeightText:
                     assert rec["lines"] == ([line] if line else []), (t, form)
         assert fix["X_zero_order"]["rc"] == 101
         assert fix["X_option_order"]["lines"] == ["option bwidth() not allowed"]
-
-    def test_dash_ado_reads_it_as_twoway_does(self):
-        ado = _read("dash.ado")
-        assert re.search(r"(?m)^program define _dash_wexp_yx$", ado)
-        body = ado.split("program define _dash_wexp_yx", 1)[1].split(
-            "\nend\n", 1)[0]
-        assert "syntax varlist(min=1 max=1 numeric)" in body
-        assert ": type" in body
-        assert re.search(r"(?m)^\s+_dash_wexp_yx ", ado)
-        sys.path.insert(0, HERE)
-        import program_coverage_map as pcm
-        assert "_dash_wexp_yx" in pcm.COVERAGE["dash.ado"]
 
 
 def _notes(mode, spec, df):

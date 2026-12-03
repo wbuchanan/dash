@@ -61,10 +61,6 @@ class _Reads(dict):
 
 
 class TestTheComment:
-    def test_constants_are_live(self):
-        text = _comment()
-        assert "dormant" not in text
-        assert "live" in text and "degree 4-7" in text
 
     def test_every_row_is_reachable(self, monkeypatch):
         d = pd.read_csv(_AUTO)

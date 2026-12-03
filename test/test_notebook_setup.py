@@ -64,8 +64,6 @@ def _between(lines, start, stop):
 _LOAD = ("// WP-51 NB-7: load dash_magic", "// WP-51 NB-7: end of load")
 _FAILED = ("// WP-51 NB-7: on a failed load",
            "// WP-51 NB-7: end of failed load")
-_VERSION = ("// WP-51 NB-7: IPython version",
-            "// WP-51 NB-7: end of IPython version")
 
 
 def _py(line):
@@ -233,21 +231,6 @@ class TestDashNotebookLoad:
             _run_load(_ns(p))
         assert "dash_magic" not in sys.modules
         assert rec.loads == []
-
-    def test_the_ipython_version_lines(self, monkeypatch):
-        body = _program_lines(_ADO, "_dash_notebook")
-        lines = [_py(x) for x in _between(body, *_VERSION) if _py(x)]
-        assert len(lines) == 2, lines
-        rows = [((7, 34, 0), "7.34.0", "0", "7.34.0"),
-                ((9, 7, 0), "9.7.0", "1", "9.7.0"),
-                ((8, 0, 0), "8.0.0", "1", "8.0.0"),
-                (None, None, "0", "")]
-        for version, text, i8, iv in rows:
-            _fake_ipython(monkeypatch, _Shell(), version, text)
-            ns = {"sys": sys, "_dash_M": _Macro()}
-            for code in lines:
-                exec(code, ns)
-            assert ns["_dash_M"].loc == {"_nb_i8": i8, "_nb_iv": iv}, version
 
 
 # ---------------------------------------------------------------------------

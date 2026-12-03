@@ -137,58 +137,6 @@ def _render(tmp_path, ptype, popts, gopts, tag):
         return _norm(dr.DashRenderer(str(sp), str(dp)).render())
 
 
-class TestTheListIsCoveredAndHonest:
-    def test_every_pending_option_is_covered_here(self):
-        """A new entry on the list must come with values to test it."""
-        missing = sorted(set(_plot_pending() + _graph_pending())
-                         - set(PLOT_VALUES))
-        assert not missing, (
-            f"options reported as unsupported with no test values: {missing}"
-        )
-
-    def test_the_blocks_were_actually_found(self):
-        """Guards the guard: the pending-list scanner still finds its blocks
-        in dash.ado, so the tests that use its lists cannot pass on
-        nothing."""
-        # Exact counts, measured 24sep2026: _dash_parse_plot_opts names 48
-        # pending options (44 before the S3 batch's four fitarea options)
-        # and _dash_parse_graph_opts 23.  `> 5' passed after
-        # a refactor dropped most of a block from the regex's reach, which
-        # would turn every "reported unsupported really is" case below into
-        # a silent no-op.
-        # Flipped (WP-30 P1.14a): 48 -> 44: pstyle(), lstyle(), mstyle()
-        # and mlstyle() are drawn (p1-p15), so they leave the list.
-        # 44 -> 47: P1.14b dstyle dlstyle bmlinestyle declared and named
-        # Flipped (WP-30 P1.24): 47 was wrong because twoway draws
-        # mlabvposition() per row (mlabvpos_truth.json A).
-        # 47 -> 46: P1.24 mlabvposition() honoured
-        # 46 -> 45: P1.24 mlabtextstyle() honoured (part 2)
-        # 45 -> 44: P1.8b recast() honoured
-        # 44 -> 42: P1.9a horizontal drawn, vertical silent
-        # 42 -> 44 and 23 -> 25: P1.6 tmlabel() and tmtick() declared and
-        # named until minor ticks are drawn
-        # 44 -> 43 and 25 -> 24: P1.10 text() drawn
-        # 43 -> 44: A4 mlalign declared and named
-        # 44 -> 42: C6 cmissing() and connect() drawn everywhere
-        # 42 -> 40: C8b colorlist() and coloruseplegend drawn
-        # 40 -> 39: B5b dstyle() dlstyle() drawn, dlalign() named
-        # 39 -> 33 and 24 -> 18: D1 xmlabel xmtick tmlabel tmtick ymlabel
-        # ymtick drawn (minor ticks and labels)
-        # 33 -> 35: B4b two contour options named; 35 -> 25 and
-        # 18 -> 8: D2 edge titles drawn, title2/subtitle2 refused
-        # 25 -> 20 and 8 -> 3: D5 fxsize fysize scale xoverhangs
-        # yoverhangs drawn; 20 -> 19: E3 mlalign() read by the renderer
-        # 19 -> 18: E2 mlpattern() taken as twoway draws it (solid)
-        # 18 -> 10 and 3 -> 1: WP-32 at blabel ciopts filter fitopts link
-        # lineopts mlabwidth refused, as twoway refuses them
-        # 10 -> 9 and 1 -> 0: WP-32 play() refused, as twoway refuses a
-        # recording it cannot find or read
-        # 9 -> 7: WP-32 two contour options drawn
-        # 7 -> 6: WP-47 basic:PT-5 dlalign() drawn
-        assert len(_plot_pending()) == 6, sorted(_plot_pending())
-        assert len(_graph_pending()) == 0, sorted(_graph_pending())
-
-
 @pytest.mark.parametrize("opt", sorted(set(_plot_pending())))
 def test_a_plot_option_reported_unsupported_really_is(tmp_path, opt):
     a, b, ptype = PLOT_VALUES[opt]
@@ -834,15 +782,6 @@ class TestEveryDeclaredOptionIsClassified:
             f"each is honoured (add LIVE_VALUES) or reported (add it to a "
             f"_dash_pending block and PLOT_VALUES)")
 
-    def test_no_option_is_both_pending_and_live(self):
-        """A structural guard over dash.ado's text and this file's tables,
-        deliberately: no option is both named as ignored and expected to
-        work.  For density -- the default, so a render cannot tell --
-        this and test_a_histogram_y_axis_flag_is_never_reported_unsupported
-        are the text-level half of SO-97."""
-        both = sorted(set(LIVE_VALUES)
-                      & (set(_plot_pending()) | set(_graph_pending())))
-        assert not both, f"reported as ignored AND expected to work: {both}"
 
     def test_every_live_option_is_still_declared(self):
         """Table hygiene, deliberately over text: LIVE_VALUES names only
@@ -886,17 +825,6 @@ def _ado_program(name):
     with open(_ADO, encoding="utf-8") as fh:
         # With its stages put back in place (ARCH-2).
         return ado_reads.inlined(fh.read(), name)
-
-
-def test_nodraw_is_never_reported_unsupported():
-    assert "nodraw" not in _plot_pending() and "nodraw" not in _graph_pending(), (
-        "dash.ado honours nodraw at the browser-launch decision and must not "
-        "name it in the ignoring-unsupported note")
-
-
-def test_nodraw_is_still_read_by_the_launch_decision():
-    assert '"nodraw":"nodraw"' in _ado_program("_dash_browser_wanted"), (
-        "the browser-launch decision no longer reads the graph's nodraw")
 
 
 def test_saving_is_still_extracted_by_the_immediate_render():

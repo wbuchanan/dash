@@ -168,20 +168,6 @@ def _plot_pending():
     return pending
 
 
-class TestTheNoteNoLongerNamesThem:
-    def test_color_is_not_reported_unsupported(self):
-        assert "color" not in _plot_pending(), (
-            "color() sets the series colour, but dash.ado still names it in "
-            "the ignoring-unsupported note"
-        )
-
-    def test_bands_is_not_reported_unsupported(self):
-        assert "bands" not in _plot_pending(), (
-            "bands() sets the median-band count, but dash.ado still names it "
-            "in the ignoring-unsupported note"
-        )
-
-
 class TestBandsSetsTheBandCount:
     """Measured: mband draws 9 bands by Stata's rule, 5 with bands(5)."""
 

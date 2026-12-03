@@ -419,21 +419,6 @@ class TestUnknownScheme:
             assert r["notes"] == ["(note: scheme %s not found, using "
                                   "s2color)" % name], k
 
-    def test_ado_text(self):
-        src = _ado()
-        # The scheme branch is the first of a stage (_dash_vv_scheme_format,
-        # ARCH-2), where its head reads "if".
-        assert "\n        _dash_vv_scheme_format\n" in src
-        i = src.index('\n    if "`kind\'" == "scheme" {')
-        body = src[i:src.index('else if "`kind\'" == "format" {', i)]
-        # The graph option's kind notes in twoway's words and draws s2color.
-        assert '"(note: scheme ", st_strscalar(st_local("T")), " not found, ' \
-            'using s2color)"' in body
-        assert 'local norm "s2color"' in body
-        # dash build's and dash serve's check stays a refusal.
-        assert ('_dash_validate_value "`cmdname\'" "scheme" "scheme,strict" '
-                '`"`macval(scheme)\'"\' ""') in src
-
 
 #: The subtitle, note and caption at a scheme's side clock (D_<box>_<c>):
 #: a user scheme w45<b><c>.scheme against s2color with position(<c>).

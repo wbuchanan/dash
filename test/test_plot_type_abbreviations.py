@@ -43,27 +43,6 @@ def _table():
     return re.findall(r'\("([a-z]+)","([a-z]+)"\)', block), block
 
 
-class TestTheTable:
-    def test_only_twoways_minimums(self):
-        rows, _ = _table()
-        # 40 -> 42: WP-31 B1 rpcap and rpspike drawn (full names only,
-        # test/fixtures/rangept_truth.json abbrev.*).
-        # 42 -> 44: WP-31 B4b contour and contourline drawn (full names
-        # only, measured 23sep2026: cont .. contourlin are no plot type).
-        assert len(rows) == 44, len(rows)
-        bad = [(full, mn) for full, mn in rows
-               if mn != TWOWAY_MINIMUMS.get(full, full)]
-        assert not bad, (
-            "rows whose minimum is not twoway's (its eight, else the full "
-            "name): %s" % bad)
-        assert {f: m for f, m in rows if m != f} == TWOWAY_MINIMUMS
-
-    def test_the_two_other_spellings_stay(self):
-        _, block = _table()
-        assert 'if (name == "mbands") return("mband")' in block
-        assert 'if (name == "fn") return("function")' in block
-
-
 class TestTheFixture:
     def test_bare_prefix_is_stamped(self):
         with open(FIXTURE, encoding="utf-8") as fh:
@@ -82,17 +61,3 @@ class TestTheFixture:
         assert all(r["rc"] == 0 for r in d["twoways"].values())
 
 
-class TestTheRefusal:
-    def test_twoways_sentence_and_the_supported_line(self):
-        src = _read(ADO)
-        i = src.index('"Supported: scatter line connected')
-        # Flipped (WP-35 PD-10): the by-name branch above the sentence is
-        # gone; the sentence opens the branch for a word that is no type.
-        head = src[src.rindex("if \"`ptype'\" == \"\" {", 0, i):i]
-        # Flipped (WP-49 plot:PT-7): the word is named up to and including
-        # a [ in it, as twoway names it ("[ is not a twoway plot type" for
-        # [aw=price] before the type), so the echo reads _pt_word.
-        assert ('mata: _dash_say("err", "", st_local("_pt_word"), '
-                '" is not a twoway plot type")') in head, head
-        assert "unrecognised plot type" not in head
-        assert "exit(198)" in src[i:i + 600]

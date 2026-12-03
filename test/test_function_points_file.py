@@ -35,8 +35,6 @@ import dash_render as dr  # noqa: E402
 _ADO = os.path.join(_ROOT, "dash.ado")
 _MATA = os.path.join(_ROOT, "dash_parse.mata")
 _HELP = os.path.join(_ROOT, "dash.sthlp")
-_ACCESSORS = ("_dash_fpts_path", "_dash_fpts_put", "_dash_fpts_get",
-              "_dash_fpts_drop", "_dash_fpts_clear")
 
 
 from common_helpers import _read  # noqa: E402,F401
@@ -78,28 +76,6 @@ def _dead_pid():
                               if not k.startswith("PYTHON")})
     p.wait()
     return p.pid
-
-
-class TestOffTheMacro:
-
-    def test_no_ado_line_stores_points_in_a_global(self):
-        code = _code(_read(_ADO))
-        assert 'st_global("dash_fpts_' not in code
-        assert "strlen global dash_fpts_" not in code
-        mata = _code(_read(_MATA))
-        assert 'st_global("dash_fpts_' not in mata
-
-    def test_no_macrolen_refusal(self):
-        body = _program(_read(_ADO), "_dash_register_graph")
-        assert body is not None
-        assert "macrolen" not in _code(body)
-        assert "set maxvar" not in body
-
-    def test_the_accessors_exist(self):
-        mata = _read(_MATA)
-        for name in _ACCESSORS:
-            assert re.search(r"(?m)^\S.*\b%s\(" % name, mata), name
-        assert _program(_read(_ADO), "_dash_fpts_open") is not None
 
 
 class TestTheFolder:

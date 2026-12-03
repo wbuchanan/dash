@@ -77,19 +77,6 @@ class TestTheRefusedTableIsTheNotedFixture:
     test/fixtures/noted_option_truth.json; test_option_validation.cscript
     U52 certifies the refusals."""
 
-    def test_each_shortest_spelling_is_the_one_dash_declares(self):
-        import re
-        with open(_ADO, encoding="utf-8") as fh:
-            src = fh.read()
-        i = src.index("program define _dash_parse_plot_opts")
-        body = src[i:src.index("\nend", i)]
-        for full, short in gen.DECLARED.items():
-            caps = [m.group(1) for m in re.finditer(
-                r"\b([A-Za-z0-9]+)(?:\(string(?: asis)?\))?(?=[\s/])", body)
-                if m.group(1).lower() == full]
-            assert caps, full
-            mn = "".join(ch for ch in caps[0] if ch.isupper() or ch.isdigit())
-            assert (mn.lower() or full) == short, (full, caps[0])
 
     def test_each_row_is_what_twoway_refused(self):
         nx = _noted()

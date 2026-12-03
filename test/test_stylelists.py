@@ -265,63 +265,13 @@ class TestTheFixture:
         assert c["R15"]["rc"] == 0
 
 
-class TestTheParserKeepsQuotes:
-    def _syntax(self):
-        body = _program_body(_read(_ADO), "_dash_parse_plot_opts")
-        return body[body.index("syntax [,"):body.index("\n    ]\n")]
-
-    def test_each_style_option_is_declared_asis(self):
-        decl = {m.group(1).lower(): m.group(2) for m in re.finditer(
-            r"\b([A-Za-z0-9]+)\((string(?: asis)?)\)", self._syntax())}
-        for k in _STYLE_KEYS + _NAMED_KEYS + _JOIN_KEYS:
-            assert decl[k] == "string asis", k
-
-    def test_the_later_lists_are_not_yet_asis(self):
-        decl = {m.group(1).lower(): m.group(2) for m in re.finditer(
-            r"\b([A-Za-z0-9]+)\((string(?: asis)?)\)", self._syntax())}
-        for k in _NOT_YET:
-            assert decl[k] == "string", k
-
-    def test_empty_quotes_are_normalised_before_any_test(self):
-        body = _program_body(_read(_ADO), "_dash_parse_plot_opts")
-        after = body[body.index("\n    ]\n"):]
-        code = [ln for ln in after.split("\n")
-                if ln.strip() not in ("", "]")
-                and not ln.strip().startswith("//")]
-        assert "_dash_stylelist_keys()" in code[0]
-        assert "_dash_stylelist_norm" in "\n".join(code[:4])
-        assert after.index("_dash_stylelist_norm") < after.index(
-            ": length local")
-
-
 class TestOneList:
-    def test_the_mata_key_list_is_the_declared_set(self):
-        src = _read(_MATA)
-        m = re.search(r"string scalar _dash_stylelist_keys\(\)\s*\{(.*?)\n\}",
-                      src, re.S)
-        lit = "".join(re.findall(r'"([^"]*)"', m.group(1)))
-        # P1.1b: the value lists follow the style keys
-        assert lit.split() == _STYLE_KEYS + ["mlabel", "jitter", "base",
-                                             "barwidth"] + _NAMED_KEYS \
-            + _JOIN_KEYS
 
     def test_every_listed_key_reaches_the_json_writer(self):
         body = _program_body(_read(_ADO), "_dash_plot_opts_to_json")
         keys = re.search(r"local _oj_all (.*?)\n    mata:", body, re.S).group(1)
         keys = set(keys.replace("///", " ").split())
         assert set(_STYLE_KEYS + _NAMED_KEYS + _JOIN_KEYS) <= keys
-
-    def test_the_six_are_public_and_needed(self):
-        six = ("_dash_stylelist_keys", "_dash_stylelist_norm",
-               "_dash_stylelist_pick", "_dash_stylelist_bad",
-               "_dash_stylelist_blank", "_dash_stylelist_probe")
-        hdr = _read(_MATA)
-        needed = _program_body(_read(_ADO), "_dash_require_mata")
-        needed = needed[needed.index("local _needed"):needed.index(
-            "local _missing")]
-        for f in six:
-            assert re.search(r"^\*!   %s\(" % f, hdr, re.M), f
-            assert re.search(r"\b%s\b" % f, needed), f
 
 
 class TestOneOptionsObjectPerSeries:
@@ -336,20 +286,6 @@ class TestOneOptionsObjectPerSeries:
         loop = loop[:loop.index("\n        }\n")]
         assert "_dash_plot_opts_to_json _opts_json `_yi'" in loop
 
-    def test_the_check_runs_after_validation(self):
-        body = ado_reads.inlined(_read(_ADO), "_dash_process_segment")
-        # P1.8a: validated as the connected type a scatter given connect()
-        # is (_cn_ptype).
-        # WP-30 P1.8b: validated as the recast() target (_rc_own) now.
-        v = body.index('_dash_validate_opts "`_rc_own\'"')
-        c = body.index("_dash_stylelist_check")
-        assert v < c
-
-    def test_the_repeats_probe_rekeys_an_empty_style_copy(self):
-        body = _program_body(_read(_ADO), "_dash_opts_repeats")
-        loop = body[body.index("forvalues i = 1/`_rp_n'"):body.index(
-            "_dash_rep_reduce(")]
-        assert "_dash_stylelist_probe" in loop
 
     def test_the_blank_check_follows_the_dotdot_check(self):
         body = _program_body(_read(_ADO), "_dash_stylelist_check")

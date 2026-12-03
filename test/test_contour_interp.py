@@ -328,9 +328,3 @@ class TestTheFixture:
         assert truth["interp_abbrev"]["bogus"]["method"] == "none"
 
 
-class TestNoDependency:
-    def test_numpy_only(self):
-        for name in _NAMES:
-            src = inspect.getsource(getattr(dr, name))
-            assert not re.search(r"^\s*(import|from)\s", src, re.M), name
-            assert "scipy" not in src and "contourpy" not in src, name

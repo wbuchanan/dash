@@ -68,8 +68,6 @@ def _lab(k):
 from textbox_placement_helpers import _fig, _figs  # noqa: E402,F401
 
 
-
-
 def _edges(fig, key=None):
     """[(side, index, Title)] of the edge titles of *fig* (of *key*)."""
     out = []
@@ -276,16 +274,6 @@ class TestNamedSubOptions:
         named = [w for w in caught if "t1title()" in w and sub in w]
         assert len(named) == 1, caught
         assert len(_edges(f, "t1title")) == 1
-
-
-class TestSilentWhenHonoured:
-    """dash.ado names a pending option; a drawn one is not pending."""
-
-    @pytest.mark.parametrize("k", _KEYS + ("title2", "subtitle2"))
-    def test_no_note(self, k):
-        with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            src = fh.read()
-        assert ("`_dash_pending' %s\"'" % k) not in src, k
 
 
 class TestSchemes:

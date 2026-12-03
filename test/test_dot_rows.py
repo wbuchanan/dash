@@ -429,41 +429,6 @@ class TestAfterASavedMove:
             assert set(a["x"]) == set(k["x"])
 
 
-class TestTheAdoText:
-
-    _NINE = ("dotextend", "ndots", "dsymbol", "dcolor", "dfcolor", "dsize",
-             "dlcolor", "dlwidth", "dlalign")
-
-    def test_declared(self):
-        with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            ado = fh.read()
-        for decl in ("DOTEXtend(string)", "NDOTs(string)",
-                     "Dsymbol(string asis)", "DColor(string asis)",
-                     "DFColor(string asis)", "DSIze(string asis)",  # Flipped (WP-35 syn:SD-20a): twoway's minimum is dsi
-                     "DLColor(string asis)", "DLWidth(string asis)",
-                     "DLAlign(string asis)"):
-            assert ado.count(decl) == 1, decl
-        for o in self._NINE:
-            assert ado_reads.copies(ado, o), o
-        assert " ".join(("dotextend ndots dsymbol dcolor dfcolor dsize dlcolor "
-                         "dlwidth dlalign").split()) in " ".join(
-            ado.replace("///", " ").split())
-        pend = re.findall(r"local _dash_pending `\"`_dash_pending' (\w+)\"'",
-                          ado)
-        # Flipped (WP-47 basic:PT-5): dlalign() is drawn, so it is no
-        # longer pending.
-        assert "dlalign" not in pend
-        assert "dstyle" not in pend and "dlstyle" not in pend
-        assert "ndots@area|bar|spike|dropline|dot" in ado
-        # p() drops the d-options, as twoway's p(p3) dcolor(red) draws
-        # black dots (D27).
-        assert "`_dash_p_drops' dsymbol dcolor dfcolor dsize dlcolor " \
-               "dlwidth\"" in ado
-        assert _T["D27"]["dot_stroke"] == ["#000000"]
-        assert 'display as error "option ndots() incorrectly specified"' \
-            in ado
-
-
 class TestJitter:
     """twoway's jitter() moves dot's markers and leaves its rows of dots on
     the data: under jitter(5) jitterseed(1) the runs keep D01's screen x

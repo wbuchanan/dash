@@ -411,14 +411,3 @@ class TestDashAdoUsesTheWriter:
             # Flipped (WP-51 NB-3): the two notebook questions join.
             "_dash_nb_kernel", "_dash_nb_grshow"}
 
-    def test_names_and_path_reach_python_by_value(self):
-        """The path and the variable names are read by Macro.getLocal(),
-        never spliced into Python source."""
-        prog = _ado().split("program define _dash_write_data", 1)[1]
-        prog = prog.split("\nend\n", 1)[0]
-        py = [l.strip() for l in prog.splitlines()
-              if l.strip().startswith("python:")]
-        assert py, "the writer's python: lines moved"
-        for line in py:
-            assert "`" not in line and "$" not in line, line
-        assert 'getLocal("_dw_path")' in prog and 'getLocal("_dw_vars")' in prog

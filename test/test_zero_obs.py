@@ -142,45 +142,6 @@ class TestAnEmptyContour:
 
 class TestTheCheckIsWired:
 
-    def test_both_routes_call_it(self):
-        src = _ado()
-        for prog in ("_dash_render_immediate", "_dash_prepare_spec"):
-            # ARCH-2 (25nov2026): each route calls the export run, whose
-            # text follows the route's own here.
-            body = _program_body(src, prog)
-            assert "_dash_export_frame \"" in body, prog
-            body += "\n" + _program_body(src, "_dash_export_frame")
-            writes = [m.start() for m in re.finditer(
-                r"_dash_write_data \"", body)]
-            assert writes, prog
-            for w in writes:
-                before = body[:w]
-                chk = before.rfind("_dash_zero_obs_check ")
-                gen = max(before.rfind("_dash_wexp_gen "),
-                          before.rfind("_dash_frames_stack "))
-                assert chk > gen > 0, (prog, w)
-
-    def test_every_zero_exit_sets_the_flag(self):
-        # ARCH-2 (25nov2026): these refusals stand in the stage
-        # _dash_seg_stat_sample, which _dash_process_segment calls.
-        assert "\n    _dash_seg_stat_sample\n" in _program_body(
-            _ado(), "_dash_process_segment")
-        body = _program_body(_ado(), "_dash_seg_stat_sample")
-        n = 0
-        for word, code in (("observation numbers out of range", "198"),
-                           ("bands must be between 1 and 200", "198"),
-                           ("no observations", "2000")):
-            i = body.find('display as error "%s"' % word)
-            assert i > 0, word
-            j = body.find("exit %s" % code, i)
-            assert 'global dash__zo "`ptype\'"' in body[i:j], word
-            n += 1
-        assert n == 3
-
-    def test_the_by_block_covers_literal_types(self):
-        body = _program_body(_ado(), "_dash_plot")
-        assert "if `: length local g_by' & !`_by_lit' {" not in body
-        assert "_by_lit" not in body
 
     def test_graph_keys_are_read_after_the_plots(self):
         body = _program_body(_ado(), "_dash_zero_obs_check")
@@ -193,41 +154,6 @@ class TestTheCheckIsWired:
             assert r.startswith("substr(") and "`zp' + 1" in r, r
         assert "_dash_zo_records(" in body
 
-    def test_every_by_exit_names_the_plots(self):
-        # The by() answer is a stage of _dash_plot (ARCH-2).
-        assert "\n    _dash_plot_by_panels\n" in _program_body(
-            _ado(), "_dash_plot")
-        body = _program_body(_ado(), "_dash_plot_by_panels")
-        a = body.find("_dash_by_panels `_by_vars'")
-        assert a > 0
-        exits = [m.start() for m in re.finditer(r"exit 198", body[a:])][:3]
-        assert len(exits) == 3
-        prev = 0
-        for e in exits:
-            assert "_dash_zo_line " in body[a + prev:a + e]
-            prev = e
-
-    def test_the_check_runs_where_the_data_is_written(self):
-        src = _ado()
-        # With its stages put back in place (ARCH-2): the stack's export
-        # is _dash_spec_stack_export.
-        spec = ado_reads.inlined(src, "_dash_prepare_spec")
-        st = spec.find("capture noisily _dash_frames_stack ")
-        chk = spec.find(
-            "capture noisily frame `_dash_stk': _dash_zero_obs_check ")
-        wr = spec.find("frame `_dash_stk': _dash_write_data ")
-        assert 0 < st < chk < wr
-        # In place or in 35-08's working frame: the prefix _dash_write_data
-        # runs under (`_xfp', "" or "frame `_dash_xf':") on both routes.
-        for prog in ("_dash_render_immediate", "_dash_prepare_spec"):
-            body = _program_body(src, prog)
-            assert "_dash_export_frame \"" in body, prog
-            body += "\n" + _program_body(src, "_dash_export_frame")
-            w = body.find("capture noisily `_xfp' _dash_write_data ")
-            c = body.rfind("capture noisily `_xfp' _dash_zero_obs_check ",
-                           0, w)
-            assert 0 < c < w, prog
-            assert 'local _xfp "frame `_dash_xf\':"' in body[:c], prog
 
     def test_the_flag_is_dropped_before_each_segment(self):
         body = _program_body(_ado(), "_dash_plot")

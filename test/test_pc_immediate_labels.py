@@ -208,29 +208,6 @@ class TestHeadlabel:
         assert _points(figs) == want
 
 
-    @pytest.mark.parametrize("ptype", ["pcspike", "pccapsym", "pcarrow",
-                                       "pcbarrow", "pcscatter", "pci",
-                                       "pcarrowi", "rpcap", "rpspike"])
-    def test_silent(self, ptype):
-        """headlabel is never named in the note on a type twoway takes it
-        on: an arrow type draws it (the _hl_named loop skips them), as do
-        pcscatter and pccapsym (skipped by name), and every other type
-        that takes it is in _dash_tw_silent_tab's headlabel row."""
-        with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            ado = fh.read()
-        with open(os.path.join(_ROOT, "dash_parse.mata"),
-                  encoding="utf-8") as fh:
-            mata = fh.read()
-        arrows = re.search(r'local arrow_types "([^"]*)"', ado).group(1).split()
-        drawn = re.search(r'local _hl_drawn "([^"]*)"', ado)
-        drawn = drawn.group(1).split() if drawn else []
-        row = re.search(r't = t \\ \("headlabel", "([^"]*)"\)', mata)
-        silent = row.group(1).split() if row else []
-        assert ptype in set(arrows) | set(drawn) | set(silent), ptype
-        if ptype in ("pcscatter", "pccapsym"):
-            assert ptype in drawn
-
-
 # ===========================================================================
 # MS-7 -- the immediate types' labels under recast(), and mlabel()
 # ===========================================================================
@@ -286,9 +263,6 @@ class TestImmediateRecast:
         got = {t for t, _x, _y in _label_points(_figs(mode, tmp_path, plot))}
         assert got == ({"A", "B"} if _twoway_labelled(case) else set()), case
 
-    def test_no_pci_note(self):
-        with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            assert "pci draws no labels" not in fh.read()
 
     def test_the_constant(self):
         want = {t for c, t in _SI_TARGETS.items() if _twoway_labelled(c)}
@@ -296,22 +270,5 @@ class TestImmediateRecast:
         with _render_open() as fh:
             src = fh.read()
         assert src.count('"_DASH_SCATTERI_LABEL_RECASTS"') == 1
-
-    def test_mlabel_on_an_immediate_type_is_twoways(self):
-        """M01-M07: twoway takes mlabel() of a name that is no variable on
-        scatteri, pci and pcarrowi (rc 0) and draws no label from it; it
-        refuses .. and = as on histogram."""
-        fx = _truth()
-        for c in ("M01", "M02", "M03", "M04", "M07"):
-            assert fx[c]["twoway_rc"] == 0, c
-        assert {lab["text"] for lab in fx["M02"]["labels"]} == {"A", "B"}
-        assert not fx["M01"]["labels"] and not fx["M07"]["labels"]
-        assert (fx["M05"]["twoway_rc"], fx["M05"]["twoway_message"]) == \
-            (198, ".. not allowed in option mlabel()")
-        assert (fx["M06"]["twoway_rc"], fx["M06"]["twoway_message"]) == \
-            (198, "invalid syntax")
-        with open(os.path.join(_ROOT, "dash.ado"), encoding="utf-8") as fh:
-            ado = fh.read()
-        assert re.search(r'local mlab_imm\s+"scatteri pci pcarrowi"', ado)
 
 

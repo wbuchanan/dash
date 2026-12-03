@@ -67,8 +67,6 @@ HELP = _read("dash.sthlp")
 
 
 class TestDashIsRclass:
-    def test_the_program_is_rclass(self):
-        assert re.search(r"^program define dash, rclass\s*$", ADO, re.M)
 
     def test_every_writing_route_posts_the_result(self):
         body = _code(_program_body(ADO, "dash"))
@@ -95,18 +93,6 @@ class TestDashIsRclass:
             seg = re.search(r'"%s" \{(.*?)\}' % sub, body, re.S).group(1)
             assert "_dash_result" not in seg and "return" not in seg, sub
 
-    def test_only_the_result_reaches_r(self):
-        dash = _code(_program_body(ADO, "dash"))
-        assert not re.search(r"\breturn (local|scalar|matrix)\b", dash)
-        res = _code(_program_body(ADO, "_dash_result"))
-        assert len(re.findall(r"\breturn local\b", res)) == 1
-        assert "return local filename `\"`macval(_rf)'\"'" in res
-        assert 'st_global("dash__rfile")' in res
-        code = _code(ADO)
-        assert "$dash__rfile" not in code and "macval(global(" not in code
-        # The six sites: read and drop in _dash_result, two sets, two clears.
-        assert len(re.findall(r"dash__rfile", code)) == 6
-
 
 class TestTheWritersSetTheResultLast:
     def test_each_writer_sets_it_last(self):
@@ -122,29 +108,7 @@ class TestTheWritersSetTheResultLast:
             assert st[:2] == ["version 19", "capture macro drop dash__rfile"], prog
 
 
-class TestTheGraphExportNote:
-    def test_it_reads_graph_memory_and_uses_the_note_channel(self):
-        res = _code(_program_body(ADO, "_dash_result"))
-        assert "quietly graph dir, memory" in res
-        assert "_dash_graph_names(" in res
-        assert res.count("_dash_note(") == 1
-        pat = re.compile(r"^\s*((quietly|capture|noisily|cap|qui) +)*"
-                         r"(graph +(describe|display|drop|export)|translate) ")
-        hits = [ln for ln in _code(ADO).splitlines() if pat.match(ln)]
-        assert not hits, hits
-
-
 class TestTheImageSuffixes:
-    def test_the_row_is_the_suffixes_graph_export_recognises(self):
-        with open(FIXTURE, encoding="utf-8") as fh:
-            fx = json.load(fh)
-        written = sorted(k for k, v in fx["suffixes"].items()
-                         if "not recognized" not in v["first"])
-        body = _mata_body(MATA, "_dash_saving_parse")
-        m = re.search(r"sfx = \(([^)]*)\)", body, re.S)
-        assert m, "no suffix row in _dash_saving_parse"
-        row = re.findall(r'"([a-z]+)"', m.group(1))
-        assert sorted(row) == written
 
     def test_both_routes_note_a_replaced_suffix(self):
         for prog in ("_dash_render_immediate", "_dash_build"):

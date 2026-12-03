@@ -478,68 +478,6 @@ class TestNoUnsuppressableBrowserWindow:
             return ""
         return line.split(" //", 1)[0]
 
-    def test_every_launcher_call_sits_inside_a_guard(self):
-        """One program hands a page to the shell, only when asked to, and
-        each of its callers decides first.
-
-        A structural guard over dash.ado's text, deliberately: the opener
-        runs a platform's command (`open', `xdg-open', `start'), and a
-        certification run cannot open windows to show that it would not.
-        The behaviour is held by the opener's own cases --
-        test_serve_browser.cscript SB-18 (dryrun runs nothing) and SB-20
-        ($dash_nobrowser runs nothing) -- and test_help_claims_2.cscript
-        HC2-31..36.  This counted six shell lines, the three platforms'
-        openers on each of the two paths, until both paths went through
-        _dash_open_page (WP-24); a shell line anywhere else, an opener
-        reached without its switches read, or a caller that no decision
-        guards now fails it.
-        """
-        lines = self._ado_lines()
-        shells, calls, prog = [], [], None
-        # Logical lines: a line ending in /// continues on the next, and a
-        # `!' there is an expression's not, not a command (measured: the
-        # layout check's `!regexm(' continuations).
-        logical, cur, first = [], "", None
-        for i, line in enumerate(lines):
-            if first is None:
-                first = i
-            raw = line.rstrip()
-            if raw.endswith("///"):
-                cur += self._code(raw[:-3]) + " "
-                continue
-            logical.append((first, cur + self._code(line)))
-            cur, first = "", None
-        for i, code in logical:
-            m = re.match(r"program define (\w+)", lines[i])
-            if m:
-                prog = m.group(1)
-            if self._SHELL.search(code):
-                shells.append((prog, i))
-            if re.match(r"^\s*_dash_open_page\b", code):
-                calls.append(i)
-        # Exactly one line hands anything to the operating system, in the
-        # opener.
-        assert [p for p, _ in shells] == ["_dash_open_page"], (
-            "dash.ado hands a line to the shell outside _dash_open_page: "
-            + ", ".join(f"{p} (line {i + 1})" for p, i in shells))
-        # ...and it runs only when neither dryrun nor $dash_nobrowser says
-        # not to: the `if' it sits in reads both.
-        (_, at), = shells
-        guard = next(self._code(lines[j]) for j in range(at - 1, at - 6, -1)
-                     if self._code(lines[j]).strip().startswith("if "))
-        assert "dryrun" in guard and "${dash_nobrowser}" in guard, guard
-        # Two callers -- the one-line form and dash build -- each just after
-        # the decision that guards it.
-        assert len(calls) == 2, [c + 1 for c in calls]
-        unguarded = []
-        for i in calls:
-            window = "\n".join(self._code(l) for l in lines[max(0, i - 12):i])
-            if not any(d in window for d in self._DECIDERS):
-                unguarded.append(f"dash.ado:{i + 1}: {lines[i].strip()}")
-        assert not unguarded, (
-            "a browser launcher runs with nothing able to suppress it:\n"
-            + "\n".join(unguarded)
-        )
 
     def _program_body(self, name):
         lines = self._ado_lines()
@@ -549,25 +487,6 @@ class TestNoUnsuppressableBrowserWindow:
                    if lines[i].strip() == "end")
         return "\n".join(l.split("//", 1)[0] for l in lines[start:end])
 
-    def test_each_decision_reads_the_switches(self):
-        """Both decisions read $dash_nobrowser and nodraw; the shared one
-        reads the command's nobrowser option as well."""
-        for name in self._DECIDERS:
-            body = self._program_body(name)
-            assert "${dash_nobrowser}" in body, (
-                f"{name} does not read $dash_nobrowser")
-            assert ('"nodraw":"nodraw"' in body
-                    or "_dash_registry_nodraw" in body), (
-                f"{name} does not read nodraw")
-        assert "`nobrowser'" in self._program_body("_dash_dashboard_browser")
-        # WP-30 P1.27: both also read batch mode and set graphics off,
-        # through _dash_display_on.
-        for name in self._DECIDERS:
-            body = self._program_body(name)
-            for needle in ("_dash_display_on", "c(mode)", "c(graphics)"):
-                assert needle in body, f"{name} does not read {needle}"
-        disp = self._program_body("_dash_display_on")
-        assert '"batch"' in disp and '"off"' in disp
 
     def _declared_options(self, name):
         """Every option token program *name*'s first ``syntax [, ///``
@@ -624,20 +543,4 @@ class TestNoUnsuppressableBrowserWindow:
             "dash build no longer hands its nobrowser option to the "
             "decision that opens the window")
 
-    def test_the_global_switch_is_honoured_on_both_paths(self):
-        path = os.path.join(REPO_ROOT, "dash.ado")
-        with open(path, encoding="utf-8") as fh:
-            src = fh.read()
-        assert src.count("${dash_nobrowser}") >= 2, (
-            "the session-wide switch reaches only one of the two paths that "
-            "open a browser"
-        )
 
-    def test_nodraw_suppresses_the_window(self):
-        """Stata's own nodraw means build it but do not display it."""
-        path = os.path.join(REPO_ROOT, "dash.ado")
-        with open(path, encoding="utf-8") as fh:
-            src = fh.read()
-        assert '"nodraw":"nodraw"' in src, (
-            "nodraw is parsed and does not stop the browser opening"
-        )

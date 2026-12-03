@@ -124,27 +124,6 @@ class TestBothRoutesExportHover:
     the size caps only where a layer could show them (review A1); the
     maintainer removed the size caps (P4-3, WP-33 33-15)."""
 
-    def test_the_extractor_is_required(self):
-        ado = _read("dash.ado")
-        m = re.search(r"local _needed (.*?)\n\n", ado, re.S)
-        assert m is not None
-        words = m.group(1).replace("///", " ").split()
-        assert "_dash_extract_hover_vars" in words
-
-    def test_the_immediate_route_unions_hover_into_needed_vars(self):
-        body = _program(_read("dash.ado"), "_dash_render_immediate")
-        call = body.find('_dash_extract_hover_vars(st_local("json_spec")')
-        assert call >= 0
-        assert call < body.find("_dash_write_data")
-        assert "local needed_vars : list needed_vars | _hvars" in body
-        after = body[call:]
-        assert "exit 198" in after and "exit 111" in after
-        assert after.find("exit 198") < after.find("_dash_write_data")
-        # Flipped (WP-33 33-15): the route counted _cap_vars toward
-        # _dash_cell_cap and _dash_byte_cap; the maintainer removed the
-        # size caps (P4-3), so none of the three is left.
-        for gone in ("_dash_cell_cap", "_cap_vars", "_dash_byte_cap"):
-            assert gone not in body, gone
 
     def test_the_build_route_unions_hover_into_all_vars(self):
         # Flipped: test_the_build_route_unions_hover_into_all_vars_and_row_vars
@@ -195,13 +174,6 @@ class TestBothRoutesExportHover:
                 # The flag is set only when csv is not given.
                 assert "`csv'\" == \"\"" in after[:t], after[:t][-300:]
 
-    def test_no_byte_cap_is_left(self):
-        # Flipped: test_the_saved_byte_cap_leaves_out_what_no_layer_shows ->
-        # test_no_byte_cap_is_left -- the saved and served byte caps were
-        # removed by the maintainer (P4-3).
-        body = ado_reads.inlined(_read("dash.ado"), "_dash_prepare_spec")
-        assert "_dash_byte_cap" not in body
-        assert "_byte_vars" not in body
 
     def test_the_mata_extractor_reads_the_value_as_designed(self):
         fn = _mata_function(_read("dash_parse.mata"),

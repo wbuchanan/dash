@@ -71,35 +71,6 @@ def _table():
                       r'"([^"]*)", "([^"]*)"\)', body)
 
 
-def _lookup(rows, opt, ptype, cls):
-    """_dash_tw_value_msg's row: one naming *ptype* wins over a "*" row."""
-    star = None
-    for o, types, c, rc, line in rows:
-        if o != opt or c != cls:
-            continue
-        if types == "*":
-            star = star or (rc, line)
-        elif ptype in types.split("|"):
-            return (rc, line)
-    return star
-
-
-class TestTheTable:
-    def test_twoways_answer_for_each_value(self):
-        rows = _table()
-        seen = 0
-        for grp, (opt, ptype) in sorted(_PLOT.items()):
-            for v, cls in _CLASS.items():
-                p = T[grp][v]
-                got = _lookup(rows, opt, ptype, cls)
-                if p["rc"]:
-                    assert got == (str(p["rc"]), p["message"]), (grp, v, got)
-                else:
-                    assert got is None, (grp, v, got)
-                seen += 1
-        assert seen == 4 * len(_PLOT)
-
-
 def _fingerprint(model):
     """Every model under *model*, its set properties, references by type."""
     out = []

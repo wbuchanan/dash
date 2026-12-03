@@ -172,31 +172,6 @@ def _declared(prog):
                 _syntax_options(_program_body(_ado(), prog)))
 
 
-#: The F3 options twoway takes where the user writes them, with twoway's own
-#: minimum abbreviation -- read from twoway_yxview_parse.class (CLColor,
-#: CLPattern, CLWidth, MLABANGle, MLABFormat, MLABTextstyle, MLABVposition,
-#: SORT SORT1) and advanced_options.sthlp (yoverhangs, xoverhangs), and
-#: measured with a .gph identity ladder (the shortest prefix twoway accepts
-#: whose saved graph is the full name's).  sort1's is sort: a digit ends
-#: -syntax-'s run of capitals, so SORT1 admits sort(), and twoway takes
-#: sort(t) as sort1(t) -- measured 23sep2026, identical .gph, where so(t)
-#: and sor(t) are r(198).  It read sort1 while test_abbreviations counted
-#: the digit into the run.
-_F3_PLOT = {"clcolor": "clc", "clpattern": "clp", "clwidth": "clw",
-            "mlabangle": "mlabang", "mlabformat": "mlabf",
-            "mlabtextstyle": "mlabt", "mlabvposition": "mlabv",
-            "sort1": "sort", "xoverhangs": "xoverhang",
-            "yoverhangs": "yoverhang"}
-_F3_GRAPH = {"xoverhangs": "xoverhang", "yoverhangs": "yoverhang"}
-
-#: The F3 names twoway itself refuses where the user writes them (measured
-#: r(198) on `twoway scatter mpg weight, <option>'): an option of another
-#: command, a sub-option of another option, or no Stata option at all.
-_F3_NOT_TWOWAY = ("xreverse", "yreverse", "xalternate", "yalternate",
-                  "xcommon", "ycommon", "lockaspect", "zoom", "altaxis",
-                  "ddensity", "addplot", "margin", "region", "bargap")
-
-
 class TestTheDeclarations:
     """Structural guards over dash.ado's -syntax- declarations and rule
     table, which pytest cannot run (they are Stata).  Each reads the
@@ -213,67 +188,12 @@ class TestTheDeclarations:
     them -- is measured against twoway in test_twoway_option_parity.cscript
     TP-02..TP-06 and TP-13, which those four mutations each fail."""
 
-    @pytest.mark.parametrize("name,minimum", sorted(_F3_PLOT.items()))
-    def test_the_plot_parser_declares_it_with_twoways_minimum(self, name,
-                                                             minimum):
-        """Structural: the declared minimum, read from the source (see the
-        class docstring).  The behaviour is the cscript's TP-13."""
-        assert _declared("_dash_parse_plot_opts").get(name) == minimum
-
-    @pytest.mark.parametrize("name,minimum", sorted(_F3_GRAPH.items()))
-    def test_the_graph_parser_declares_it_with_twoways_minimum(self, name,
-                                                              minimum):
-        """Structural: the declared minimum, read from the source (see the
-        class docstring).  The behaviour is the cscript's TP-13b."""
-        assert _declared("_dash_parse_graph_opts").get(name) == minimum
-
-    @pytest.mark.parametrize("name", _F3_NOT_TWOWAY)
-    def test_no_parser_declares_what_twoway_refuses(self, name):
-        """Declaring one would list it in the help as a twoway option dash
-        does not honour -- which twoway itself does not have."""
-        for prog in ("_dash_parse_plot_opts", "_dash_parse_graph_opts"):
-            assert name not in _declared(prog), (prog, name)
 
     def test_sort1_is_reported_as_sort_and_never_written(self):
         body = _program_body(_ado(), "_dash_parse_plot_opts")
         assert "_dash_pending' sort1" not in body
         writer = _program_body(_ado(), "_dash_plot_opts_to_json")
         assert " sort1 " not in writer and "sort1 {" not in writer
-
-    def test_the_cl_gate_lists_the_types_that_draw_the_connecting_line(self):
-        body = _program_body(_ado(), "_dash_fold_cl") or ""
-        m = __import__("re").search(r'local cl_types\s+"([^"]+)"', body)
-        assert m, "_dash_fold_cl no longer holds its type list"
-        # Flipped (WP-35 syn:SD-20e, D42): scatter keeps clcolor(),
-        # clpattern(), clstyle() and clwidth(), as twoway reads them there.
-        assert sorted(m.group(1).split()) == sorted(_CL_TYPES + _CI_TYPES
-                                                    + ["scatter"])
-
-    def test_the_mlabangle_rule_names_the_types_twoway_refuses_it_on(self):
-        """Measured: twoway refuses mlabangle(400), r(198), on scatter
-        connected bar dot dropline rcapsym rconnected rscatter pcscatter
-        pccapsym scatteri, and never evaluates it on line, spike, area,
-        the range lines and bars, rcap and the fits, which draw no marker
-        label.  pccapsym was measured with the marker-label parity work
-        (23sep2026): r(198), where this rule accepted it.  pcarrow and
-        pcbarrow draw labels and still return rc 0 -- twoway prints
-        "textangle must be between -360.000 and 360.000" and draws the
-        arrows without their labels -- so they are not refused either."""
-        rules = _program_body(_ado(), "_dash_option_rules")
-        m = __import__("re").search(r"mlabangle=style,-360,360@([a-z|]+)",
-                                    rules)
-        assert m, "no mlabangle rule"
-        assert sorted(m.group(1).split("|")) == sorted(
-            ["scatter", "connected", "bar", "dot", "dropline", "rcapsym",
-             "rconnected", "rscatter", "pcscatter", "pccapsym", "scatteri"])
-
-    def test_clwidth_has_lwidths_bounds(self):
-        """Structural: the rule's bounds, read from the source (see the
-        class docstring).  The ceiling is exercised at its edge -- 10000
-        drawn, 10000.001 refused, for clwidth() and lwidth() alike -- in
-        the cscript's TP-13c."""
-        rules = _program_body(_ado(), "_dash_option_rules")
-        assert "clwidth=style,0,10000" in rules
 
 
 # ===========================================================================

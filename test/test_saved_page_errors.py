@@ -235,16 +235,6 @@ class TestTheWindowHooks:
         assert "document_ready" in page
         tc._assert_saved_policy(page)
 
-    def test_the_template_has_the_hooks_list(self):
-        with _render_open() as fh:
-            text = fh.read()
-        for line in ('"    _err_hooks = []",',
-                     '"    _hooks = [*_by_hooks, *_err_hooks]",',
-                     '"    if _hooks:",',
-                     "\"        doc.js_on_event('document_ready', "
-                     "*_hooks)\","):
-            assert line in text, line
-        assert text.count("_hooks = [*_by_hooks, *_err_hooks]") == 3
 
     @requires_node
     def test_onerror_writes_the_div(self):

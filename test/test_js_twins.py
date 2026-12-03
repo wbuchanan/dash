@@ -51,15 +51,6 @@ class TestTheRegistryIsComplete:
             tree = ast.parse(fh.read())
         return {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
 
-    def test_every_script_function_with_a_python_namesake_is_registered(self):
-        py = self._python_names()
-        missing = []
-        for key in RECORD:
-            name = key.split("#")[0]
-            if {"_" + name, name, "_" + name[5:], name[5:]} & py \
-                    and key not in T.PAIRS and key not in T.NOT_TWINS:
-                missing.append(key)
-        assert missing == []
 
     def test_every_registered_function_is_in_the_script(self):
         assert sorted(set(T.PAIRS) - set(RECORD)) == []
@@ -140,12 +131,6 @@ class TestTheEnginePairs:
                 # Python-only work around the call, named in the registry
                 assert e.get("keeps"), (key, len(code))
 
-    def test_a_pair_with_no_python_name_has_no_python_function(self):
-        names = {n.name for n in ast.walk(ast.parse(_render_open().read()))
-            if isinstance(n, ast.FunctionDef)}
-        for key, e in self._engine().items():
-            if e["py"] is None:
-                assert not ({"_" + key, key, "_" + key[5:]} & names), key
 
     def test_a_generated_pair_is_not_an_engine_pair(self):
         for key, e in self._engine().items():

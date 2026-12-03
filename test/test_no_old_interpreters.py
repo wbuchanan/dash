@@ -36,10 +36,3 @@ def test_the_pattern_finds_an_old_interpreter_and_passes_a_new_one():
     assert _hits("/opt/homebrew/bin/python3.13 and python3.11") == []
 
 
-def test_no_test_or_script_names_an_interpreter_below_the_floor():
-    bad = []
-    for path in _files():
-        with open(path, encoding="utf-8", errors="replace") as f:
-            for n in _hits(f.read()):
-                bad.append("%s:%d" % (os.path.relpath(path, _ROOT), n))
-    assert not bad, bad

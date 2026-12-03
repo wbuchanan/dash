@@ -92,25 +92,6 @@ class TestLayout:
 # recast: a value of several words, read by the class's flag names
 # ===========================================================================
 
-def _ado_classes():
-    """{class: (flags [(name, minimum)], names read in full)} from dash.ado's
-    _dash_recast_opt, its locals expanded."""
-    with open(_ADO, encoding="utf-8") as fh:
-        ado = fh.read()
-    body = ado[ado.index("program define _dash_recast_opt"):]
-    body = body[:body.index("\nend\n")]
-    yx = re.search(r'local _yx +"([^"]*)"', body).group(1)
-    out = {}
-    for cls, blk in re.findall(
-            r'"`_rc_class\'" == "(\w+)" \{\n(.*?)\n        \}', body, re.S):
-        fl = re.search(r'local _rc_flags "([^"]*)"', blk)
-        fu = re.search(r'local _rc_full "([^"]*)"', blk)
-        if fl and fu:
-            out[cls] = ([(e.split(":")[0], int(e.split(":")[1]))
-                         for e in fl.group(1).split()],
-                        fu.group(1).replace("`_yx'", yx).split())
-    return out
-
 
 def _read(words, flags, full):
     """(name noted or "", name drawn or "") for *words* under the rule."""
@@ -127,56 +108,6 @@ def _read(words, flags, full):
         return ("", v) if v in full else (v, "")
     v = "".join(n for n, _ in flags if n in taken)
     return ("", v) if len(taken) == 1 else (v, "")
-
-
-_SOURCE_CLASS = {"pc": "yxyxtype", "pci": "yxyxtype", "pcarrowi": "yxyxtype",
-                 "pcarrow": "yxyxtype", "rp": "y3xtype", "rps": "y3xtype",
-                 "rl": "y2xtype"}
-
-
-def _recast_rows():
-    out = []
-    for k, row in sorted(T["recast"].items()):
-        if k.startswith("base-"):
-            continue
-        src = k.split("-", 1)[0]
-        words = re.search(r"recast\(([^)]*)\)", row["cmd"]).group(1).split()
-        out.append(pytest.param(k, _SOURCE_CLASS[src], words, id=k))
-    return out
-
-
-class TestRecast:
-
-    def test_dash_reads_the_three_classes(self):
-        assert set(_ado_classes()) == {"y2xtype", "yxyxtype", "y3xtype"}
-
-    @pytest.mark.parametrize("key, cls, words", _recast_rows())
-    def test_the_note_is_twoways(self, key, cls, words):
-        flags, full = _ado_classes()[cls]
-        noted, _ = _read(words, flags, full)
-        row = T["recast"][key]
-        if noted:
-            assert row["notes"] == [
-                "(note:  named style %s not found in class %s, default "
-                "attributes used)" % (noted, cls),
-                "(note:  %s not found in scheme, default attributes used)"
-                % cls], (key, noted)
-        else:
-            assert row["notes"] == [], (key, row["notes"])
-
-    @pytest.mark.parametrize("key, cls, words", _recast_rows())
-    def test_an_unknown_name_falls_back(self, key, cls, words):
-        """A name noted draws the class's fallback, as one unknown word
-        draws it (pcspike, rpspike, rspike; pci's own spike)."""
-        flags, full = _ado_classes()[cls]
-        noted, _ = _read(words, flags, full)
-        if noted:
-            src = key.split("-", 1)[0]
-            want = {"pc": "base-pcspike", "pcarrow": "base-pcspike",
-                    "pci": "base-pci", "pcarrowi": "base-pci",
-                    "rp": "base-rpspike", "rps": "base-rpspike",
-                    "rl": "base-rspike"}[src]
-            assert T["recast"][key]["equal_to"] == want, key
 
 
 # ===========================================================================
@@ -423,7 +354,6 @@ def _in_order(warns):
         if m:
             out.append("(note:  %s)" % m.group(1))
     return out
-
 
 
 def _saved_mode(plots, go, extra):

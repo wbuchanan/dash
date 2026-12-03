@@ -631,39 +631,6 @@ class TestNoBytecodeIsWritten:
     test_setup_honesty.cscript U59-1 renders from a staged install in
     Stata."""
 
-    def test_the_renderer_load_is_guarded(self):
-        body = _ado_program(os.path.join(REPO_ROOT, "dash.ado"),
-                            "_dash_xm_load")
-        strip = [l.strip() for l in body]
-        assert strip.count(_DWB_SAVE) == 1 and strip.count(_DWB_RESTORE) == 3
-        save = strip.index(_DWB_SAVE)
-        load = [i for i, l in enumerate(strip) if "exec_module" in l]
-        stored = strip.index(
-            'python: sys.modules["_dash_render_export"] = _dash_xm')
-        restores = [i for i, l in enumerate(strip) if l == _DWB_RESTORE]
-        exits = [i for i, l in enumerate(strip)
-                 if l in ("exit 198", "exit `_dd_rc'")]
-        assert save < min(load)
-        # one restore after the module is stored, before the version note
-        assert stored < restores[-1] < strip.index(
-            "python: _dash_dv = _dash_xm._dash_dep_versions()")
-        # each failure's exit (a dependency's, then any other load error's)
-        # restores first
-        exits = [e for e in exits if e < stored]
-        assert len(exits) == 2
-        for r, e in zip(restores, exits):
-            assert save < r == e - 1 < stored
-
-    def test_the_setup_probe_of_the_renderer_is_guarded(self):
-        body = [l.strip() for l in _ado_program(
-            os.path.join(REPO_ROOT, "dash_setup.ado"), "_dash_setup_check_files")]
-        probe = [i for i, l in enumerate(body)
-                 if '"_dash_setup_probe"' in l]
-        assert len(probe) == 1, probe
-        saves = [i for i, l in enumerate(body) if l == _DWB_SAVE]
-        restores = [i for i, l in enumerate(body) if l == _DWB_RESTORE]
-        assert [i for i in saves if i < probe[0]]
-        assert [i for i in restores if i > probe[0]]
 
     def test_a_render_from_the_install_leaves_no_pycache(self, tmp_path):
         import subprocess

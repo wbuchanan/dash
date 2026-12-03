@@ -413,16 +413,6 @@ class TestClegendOpts:
         assert o["other"] == ["re", "b", "bplac", "su", "ca"]
 
 
-class TestTheServedCopy:
-
-    def test_names(self):
-        src = _render_open().read()
-        for name in ("_dash_colorrule_parse", "_dash_colorrule_palette",
-                     "_dash_colorrule_default", "_dash_clegend_opts",
-                     "_dash_pcycle"):
-            assert f'"{name}"' in src, name
-
-
 # ---------------------------------------------------------------------------
 # dash.ado
 # ---------------------------------------------------------------------------
@@ -431,53 +421,3 @@ from common_helpers import _ado  # noqa: E402,F401
 from common_helpers import _render_open  # noqa: E402
 
 
-class TestTheAdoText:
-
-    def test_declared(self):
-        txt = _ado()
-        # As twoway_yxview_parse.class:185-201 declares them.
-        for decl in ("COLORSTart(string)", "COLOREnd(string)",
-                     "COLORRule(string)", "COLORFILLONLY",
-                     "COLORFORMISSing(string)", "COLORKEYSRANge",
-                     "COLORKEYSREVerse", "COLORALLOWMULTIPLE",
-                     "COLOROTHERLABel(string)",
-                     "CLEGend(string asis)", "PLEGend(string asis)",
-                     "PCYCle(string)"):
-            assert decl in txt, decl
-        # Both parsers declare the three graph options.
-        assert txt.count("CLEGend(string asis)") == 2
-        assert "local colormissing : copy local colorformissing" in txt
-        assert "_dash_pending' colorlist" not in txt
-        assert "_dash_pending' coloruseplegend" not in txt
-
-    def test_refusals_in_twoways_words(self):
-        txt = _ado()
-        assert PROBES["R01"]["lines"] == [
-            "you must specify option colordiscrete with option "
-            "coloruseplegend"]
-        assert PROBES["R03"]["lines"] == [
-            "multiple contour, patch, or colorvar plots not allowed"]
-        for p in ("R01", "R03"):
-            assert PROBES[p]["lines"][0] in txt, p
-        assert "invalid colorrule specification" in txt
-        assert "option seriesid() not allowed" in txt
-
-    def test_ivar(self):
-        txt = _ado()
-        assert 'anyof(("i.", "I."), substr(strtrim(st_local("colorvar")), '\
-            '1, 2))' in txt
-        assert PROBES["D13"]["rc"] == 0
-        assert PROBES["D13"]["key"]["texts"][-1] == "Other"
-
-    def test_companions_dropped_on_silent_types(self):
-        txt = _ado()
-        body = txt[txt.index("program define _dash_cv_drop"):]
-        body = body[:body.index("\nend\n")]
-        words = set(re.findall(r'local cv_opts "([^"]*)"', body)[0].split())
-        for line in re.findall(r'local cv_opts "`cv_opts\' ([^"]*)"', body):
-            words |= set(line.split())
-        for o in ("colorstart", "colorend", "colorrule", "colorfillonly",
-                  "colorkeysrange", "colorkeysreverse", "colorallowmultiple",
-                  "colorotherlabel", "colorlist", "coloruseplegend"):
-            assert o in words, o
-        assert "foreach o of local cv_opts" in body

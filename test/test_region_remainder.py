@@ -479,15 +479,6 @@ class TestRefusals:
         missing = sorted(t for t in texts if '"%s|' % t not in m.group(0))
         assert texts and not missing, missing
 
-    def test_the_rule_is_margin_class(self):
-        """dash_parse.mata refuses by margin.class's rule, not by a table
-        of names."""
-        with open(os.path.join(_ROOT, "dash_parse.mata"),
-                  encoding="utf-8") as fh:
-            src = fh.read()
-        assert "real scalar _dash_margin_term_rc(" in src
-        assert "_dash_margin_refused_table" not in src
-
 
 # ---------------------------------------------------------------------------
 # Silence

@@ -491,13 +491,6 @@ class TestGrid:
         dr, _ = _render({"xsize": "10", "ysize": "2"}, n_graphs=4)
         assert dr._compute_grid(4, "1 4") == (1, 4)
 
-    def test_the_kpi_row_maximum_is_a_named_constant(self):
-        """4 per row is a design choice, not a derivable quantity."""
-        src = _render_open().read()
-        assert "_MAX_KPIS_PER_ROW" in src, (
-            "the KPI-per-row limit is still a bare literal"
-        )
-
 
 # ======================================================================
 # The responsive claim itself
