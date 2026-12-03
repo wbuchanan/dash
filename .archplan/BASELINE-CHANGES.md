@@ -1001,3 +1001,15 @@ No change of dash's.  At ARCH-7's close the picture check named 150 of 338 pages
 ### Records that changed
 
 `pixels.json`: the `view` digest of 150 pages, and the `svg` digest of the `jitter()` example.
+
+## 17. 03dec2026: the baseline re-taken on main after the merge (ARCH-8)
+
+No change of dash's.  The branch was merged to local main by fast-forward (`3a0d13ec`) and the whole record taken again from that tree.
+
+- **Model records, Bokeh 3.9 and 3.8:** 1,002 entries each, identical to the baseline.
+- **Stata surface (two runs merged):** 1,264 units, identical; the one value that varies is the unseeded `jitter()` example (`help-scatter-8ace7d1a`).
+- **Pictures (338 pages, three exports):** the first and third exports are the same as the baseline but for the `jitter()` example.  The second differed on seven further pages (five of `comprehensive_demo`, one each of `feature_tour` and `geometry_responsive`) whose page files were the same as in the other runs; the third export, of those same files, gave the baseline's pictures again, so that was a passing fault of the export, not of dash.  `pixels.json` is the first and third merged.
+
+### Records that changed
+
+None.  The four files carry the merged tree's revision in their header, and `pixels.json` now marks the `jitter()` example's two digests as varying instead of holding one run's values.

@@ -4,7 +4,7 @@ Date: 03dec2026.  Branch `architecture-consolidation`, merged to local main on 0
 
 ## 1. Final proof (TR-8.1)
 
-Run on the closing tree, against the `965e20a2` baseline as amended by the fixes logged in `BASELINE-CHANGES.md` (sections 1 to 16).
+Run on the closing tree, against the `965e20a2` baseline as amended by the fixes logged in `BASELINE-CHANGES.md` (sections 1 to 16; section 17 is the re-take on main, with no record changed).
 
 | Layer | Result |
 |---|---|

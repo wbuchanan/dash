@@ -4,7 +4,7 @@
 "entries": 338,
 "layer": "pixels",
 "python": "3.14",
-"rev": "89b80d32+"
+"rev": "3a0d13ec"
 },
 "records": {
 "audit-AX-3-d1a6355f": {
@@ -1468,8 +1468,8 @@
 "help-scatter-8ace7d1a": {
 "js_errors": [],
 "size_matched": true,
-"svg": "b0349f2d625eeea4328f66a2bae884a7b2bb6cea0d62a50dbce88ba3ea3c6e9b",
-"view": "669c4e770d159fda6ee6173d559375267daf10077019db82989bd4cd39d5d32d"
+"svg": "<varies>",
+"view": "<varies>"
 },
 "help-scatter-97b1c0ce": {
 "js_errors": [],
