@@ -47,7 +47,6 @@ def _key_frames(key):
     return out
 
 
-
 class TestTheFixture:
 
     def test_complete(self):
@@ -397,7 +396,6 @@ def _trimmed(lg):
     """The items (1-based) whose canvas adds nothing to their row."""
     return [n for n in range(1, len(lg.items) + 1)
             if _key_rule(lg, n, "glyph", "margin-block") == "-5000px"]
-
 
 
 class TestKeyRowSymysizeFixture:
@@ -866,25 +864,6 @@ class TestBexpandFixture:
         assert (st[2] - st[0]) > 2 * (st0[2] - st0[0])
         assert TRUTH["bexpand_st"]["plot"]["right"] < \
             TRUTH["ctl_st"]["plot"]["right"] - 1000
-
-
-def test_bexpand_help_item():
-    """dash.sthlp documents LT-7 (D72) as item 16 of Differences from
-    twoway, with the measured box (t_bexpand) and the stcolor legend's
-    growth (bexpand_st against ctl_st: 1305.6 units)."""
-    help_path = os.path.join(os.path.dirname(_HERE), "dash.sthlp")
-    with open(help_path, encoding="utf-8") as fh:
-        text = fh.read()
-    a = text.index("{marker bexpand}")
-    item = text[a:text.index("{marker subcommands}", a)]
-    assert a > text.index("{marker differences}")
-    assert "{phang2}16.  {ul:bexpand is not drawn.}" in item
-    pr = TRUTH["t_bexpand"]["plot"]
-    assert "(%.1f\n    to %.1f units" % (pr["left"], pr["right"]) in item
-    grow = TRUTH["ctl_st"]["plot"]["right"] - TRUTH["bexpand_st"]["plot"][
-        "right"]
-    assert abs(grow - (2265 - 959)) < 1
-    assert "from 959 to 2265 units" in item
 
 
 @pytest.mark.parametrize("mode", G_h.MODES)

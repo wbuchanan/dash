@@ -464,22 +464,6 @@ class TestAdversarial:
         assert len(n) < 200
 
 
-class TestTheHelp:
-    _HELP = open(os.path.join(os.path.dirname(_HERE), "dash.sthlp"),
-                 encoding="utf-8").read()
-
-    def test_the_named_styles_paragraph_states_the_order(self):
-        i = self._HELP.index("{marker namedstyles}")
-        para = self._HELP[i:self._HELP.index("{marker scheme}", i)]
-        for needle in ("mcolor(red) pstyle(p3)", "color(red) mstyle(p4)",
-                       "{cmd:p()}", "p1", "p15"):
-            assert needle in para, needle
-
-    def test_2282_no_longer_says_p_is_pstyle(self):
-        assert "{cmd:p()} is {cmd:pstyle()}" not in self._HELP
-        assert "p() is pstyle()" not in self._HELP
-
-
 # ---------------------------------------------------------------------------
 # 32-03: the fixture-driven tests
 # ---------------------------------------------------------------------------

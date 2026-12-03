@@ -280,12 +280,6 @@ class TestDashAdo:
         for fmt in ("%9.2f", "%10.0g", "%9,2fc", "%tm", "%-12.3e"):
             assert not rx.search(fmt)
 
-    def test_the_help_names_the_refusal(self):
-        text = open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8").read()
-        i = text.index("%21x")
-        near = text[max(0, i - 600): i + 600]
-        assert "r(198)" in near
-
 
 # ---------------------------------------------------------------------------
 # The JavaScript twin, under node

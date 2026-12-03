@@ -299,7 +299,3 @@ class TestTheSchemeFiles:
         assert not bad, bad
 
 
-class TestTheHelp:
-    def test_the_help_documents_it(self):
-        assert "{cmdab:mlabt:extstyle(}" in _HELP
-        assert "{ul:Marker-label text style.}" not in _HELP

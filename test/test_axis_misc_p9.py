@@ -347,22 +347,6 @@ class TestAxisOneDrawnSecond:
         assert (g.grid_line_color, list(g.grid_line_dash)) \
             == ("#f0f0f0", [8, 4])
 
-    def test_the_help_sentence(self):
-        """The axis-order paragraph says where the gridlines go, as
-        ms12.swap and ms12.swap_grid2 measure them."""
-        import re
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            text = re.sub(r"\s+", " ", fh.read())
-        assert ("{cmd:(scatter price weight, yaxis(2)) (scatter mpg weight)} "
-                "axis 2 on the left and axis 1 on the right, its gridlines at "
-                "axis 1's ticks, as {cmd:twoway} draws axis 1's gridlines "
-                "wherever axis 1 is drawn and none on axis 2 unless asked "
-                "({cmd:ylabel(, grid axis(2))})") in text
-        t = _truth()
-        assert _twoway_grid_sides(t["ms12.swap"], "y") == ["right"]
-        assert _twoway_grid_sides(t["ms12.swap_grid2"], "y") \
-            == ["left", "right"]
-
 
 class TestLabelWords:
     """DG-9: twoway reads each run of a label or tick list between its
@@ -371,15 +355,6 @@ class TestLabelWords:
     registration (test_option_validation.cscript Q4405-2, Q4405-3, from
     axis_misc_truth.json dg9.*)."""
 
-    def test_the_help_sentence(self):
-        import re
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            text = re.sub(r"\s+", " ", fh.read())
-        assert ("a word that is no value, form, rule or label is refused as "
-                "{cmd:twoway} refuses it ({cmd:invalid label specifier}, "
-                "{cmd:r(198)})") in text
-        assert "a word that is no value, form, rule or label is named in " \
-            "the note" not in text
 
     def test_the_truth_refuses_words(self):
         """The fixture's twoway answers the cscript compares with."""

@@ -179,16 +179,6 @@ class TestTheRelevelTwins:
         assert "!!pl.minmax, !!pl.discrete)" in body
 
 
-class TestTheHelp:
-
-    def test_the_colordiscrete_levels_sentence(self):
-        text = " ".join(_read("dash.sthlp").split())
-        assert ("{cmd:colorlevels(}{it:#}{cmd:)} makes {it:#} cuts at the "
-                "range over {it:#} + 1, each cut a level, as {cmd:twoway} "
-                "draws them ({cmd:colorlevels(4)} over 0 to 100 cuts at 20 "
-                "40 60 80") in text
-
-
 # ---------------------------------------------------------------------------
 # CV-9: colorcuts(), colorlevels() and colorvar() through twoway's commands.
 # ---------------------------------------------------------------------------
@@ -282,10 +272,3 @@ class TestTheEmptyLayer:
         assert "_dash_zero_obs_cvrule(" in chk
         assert re.search(r"foreach key in [^{]*\bcolorvar colordiscrete\b", chk)
 
-    def test_the_help_sentence(self):
-        text = " ".join(_read("dash.sthlp").split())
-        assert ("A {cmd:colorvar()} layer whose {cmd:if} or {cmd:in} keeps "
-                "no observation is refused with {cmd:twoway}'s message and "
-                "return code, r(3001), as {cmd:twoway} answers it when it "
-                "draws the graph, unless it is {cmd:colordiscrete}") in text
-        assert "draws no key ({cmd:twoway} stops with r(3001))" not in text

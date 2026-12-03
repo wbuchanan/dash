@@ -312,12 +312,6 @@ class TestStcoloraliasIsDrawnAsStcolor:
                            getattr(m, "high", None)) for m in ms)
         assert mapper("stcoloralias") == mapper("stcolor")
 
-    def test_the_help_says_so(self):
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            text = " ".join(fh.read().split())
-        assert "{cmd:zyx2rule colorvar hue}" in text
-        assert "drawn as {cmd:stcolor}" in text
-
 
 class TestAnIncludeOfOneOfTheSixResolves:
     def test_include_stcolor_meta_without_a_note(self, tmp_path,

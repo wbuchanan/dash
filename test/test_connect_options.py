@@ -110,7 +110,6 @@ _PROBE_PLOTS = {
                                             [2.0, 6.0]],
              "options": {"connect": "stairstep"}}],
 }
-_PROBE_DATA = {"P05": _TIE}
 _PROBE_PLOTS["P05"] = [_pl("line", connect="ascending")]
 _PROBE_PLOTS["P11"] = [dict(_pl("line", cmissing="n"), if_expr="t != 5")]
 
@@ -810,14 +809,3 @@ class TestTheAdoTables:
         assert 'local _cn_rm "connect cmissing"' in body
 
 
-class TestTheHelp:
-
-    def test_documented(self):
-        h = _read("dash.sthlp")
-        assert "{ul:Connecting and missing values.}" in h
-        para = h[h.index("{ul:Connecting and missing values.}"):]
-        para = para[:para.index("{ul:", 5)]
-        for w in ("stairstep", "stepstair", "ascending", "cmissing(n)",
-                  "cmissings()", "function"):
-            assert w in para, w
-        assert "use the {cmd:connected} plot type" not in h

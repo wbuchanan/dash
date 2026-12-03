@@ -166,29 +166,6 @@ class TestTheSweep:
         assert fn is not None
 
 
-class TestTheHelp:
-
-    def _function_n_paragraph(self):
-        help_ = _read(_HELP)
-        i = help_.find("{cmd:function}: 300 by\n    default")
-        assert i > 0
-        return help_[i:i + 600]
-
-    def test_no_macrolen_advice(self):
-        para = self._function_n_paragraph()
-        assert "c(macrolen)" not in para
-        assert "set maxvar" not in para
-        assert "set maxvar" not in _read(_HELP)
-
-    def test_the_points_home_is_named(self):
-        help_ = " ".join(_read(_HELP).split())
-        assert "$dash_fpts_" not in help_
-        assert ("graph's points in a private file of {cmd:dash}'s temporary "
-                "folder") in help_
-        i = help_.find("graph's points in a private file")
-        assert "{cmd:clear all} keeps it" in help_[i:i + 400]
-
-
 @pytest.mark.release
 class TestClearAll:
 

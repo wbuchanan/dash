@@ -491,26 +491,6 @@ class TestTheDateAxisTicks:
         assert _x_ticks(figs, pid) == want
 
 
-class TestTheHelp:
-    def test_the_rows_sentence(self):
-        """WP-34 TR-4: the date-axis paragraph says an axis is asked of Stata
-        over the rows each variable is read over (WP-44 AX-19), with
-        twoway's help example."""
-        from help_claims_1_helpers import _between, _help
-        para = " ".join(_between(
-            _help(), "A {cmd:%td}, {cmd:%tw}", "The model agrees").split())
-        # Flipped (WP-44 AX-19): each variable over the layer's rows.
-        assert ("Each axis is asked of Stata over the rows each of a "
-                "layer's variables is read over, so a series whose first "
-                "or last value is missing -- every "
-                "{cmd:L.} or {cmd:D.} series -- is ticked as {cmd:twoway} "
-                "ticks it ({cmd:area d.gnp96 date} labels 1970q1 ... "
-                "2000q1).") in para
-        # The example's ticks are twoway's (N03, flag T).
-        assert _P["N03"]["body"] == "area d.gnp96 date"
-        assert _P["N03"]["twoway"]["xticks"] == [40.0, 80.0, 120.0, 160.0]
-
-
 # ---------------------------------------------------------------------------
 # The served app carries the helpers
 # ---------------------------------------------------------------------------

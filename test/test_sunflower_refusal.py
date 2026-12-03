@@ -44,10 +44,3 @@ class TestSunflowerRefused:
         assert "density petals" not in ado
         assert not re.search(r'== "sunflower"', ado)
 
-    def test_help(self):
-        # Flipped (WP-35 PD-10): the help names the word nowhere as a plot
-        # type (it stays among Stata's style-file names).
-        help_text = _read("dash.sthlp")
-        assert "{ul:Not drawn.}  Two" not in help_text
-        assert "{cmd:sunflower} command" not in help_text
-        assert "{cmd:twoway sunflower}" not in help_text

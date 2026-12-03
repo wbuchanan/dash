@@ -157,28 +157,6 @@ def test_the_suboption_families_are_the_tables(mata, options):
 
 # ---------------------------------------------------- the help file
 
-def test_the_helps_plot_types_are_the_tables(plot_types):
-    hand = src.help_plot_types(_read("dash.sthlp"))
-    assert len(hand) == len(set(hand)) == 44
-    assert sorted(hand) == sorted(tables.types(plot_types))
-
-
-def test_the_helps_abbreviations_are_the_tables(options):
-    """dash.sthlp underlines the shortest spelling of fifteen options.
-    Each that the option table declares is underlined at the table's
-    minimum; the rest belong to dash kpi and dash build.  name() is not
-    underlined anywhere: a graph's takes no abbreviation, as in twoway."""
-    least = tables.minimums(options)
-    marked = src.help_abbreviations(_read("dash.sthlp"))
-    ours = {(n, a) for n, a in marked if n in least}
-    assert ours == {(n, least[n]) for n, _ in ours}
-    assert least["name"] == "name"
-    assert {n for n, _ in ours} == {
-        "saving", "title", "subtitle", "scheme", "colordiscrete",
-        "colorvarminmax", "colorkeysrange", "colorkeysreverse", "coloruseplegend"}
-    assert {n for n, _ in marked} - set(least) == {
-        "fmt", "update", "layout", "brush", "filterposition", "nobrowser"}
-
 
 # ------------------------------------------- sub-options: each twin
 
@@ -389,16 +367,6 @@ def test_the_suboption_readers():
     assert src.repeat_categories(text) == {"xtitle": "TA", "ytitle": "TA", "by": "B"}
     assert src.suboption_families(text) == ({"legend": "legend"},
                                             {"T": "textbox", "TA": "textbox"})
-
-
-def test_the_help_readers():
-    text = ("{cmd:dash} {cmdab:sav:ing}{cmd:(}x{cmd:)} {cmdab:fmt:}\n{marker plottypes}\n"
-            "{synoptset 22}{...}\n{synoptline}\n"
-            "{synopt:points}{cmd:scatter},\n    {cmd:line}{p_end}\n"
-            "{synopt:time}{cmd:tsline} -- against {cmd:tsset}'s variable{p_end}\n"
-            "{synoptline}\n{cmd:lfit} is prose\n")
-    assert src.help_plot_types(text) == ["scatter", "line", "tsline"]
-    assert src.help_abbreviations(text) == {("saving", "sav"), ("fmt", "fmt")}
 
 
 def test_mapper_types_reads_the_class_alone():

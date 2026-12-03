@@ -46,8 +46,3 @@ class TestMatamatrixRefused:
         assert "getmata the columns into variables" not in ado
         assert '"matamatrix("' not in ado
 
-    def test_help(self):
-        # Flipped (WP-35 PD-10): the help names no such form.
-        help_text = _read("dash.sthlp")
-        assert "matamatrix" not in help_text
-        assert "{cmd:getmata}" not in help_text

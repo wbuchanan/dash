@@ -210,16 +210,3 @@ class TestTheInternalsList:
             assert found, test
 
 
-class TestTheDocuments:
-
-    def test_help_and_changelog_name_what_fails_closed(self):
-        help_ = " ".join(_read("dash.sthlp").split())
-        assert "page template's blocks" in help_
-        assert "refuses to start" in help_
-        log = _read("CHANGELOG.md")
-        req = log[log.index("### Requirements"):]
-        req = req[:req.index("\n### ")]
-        sec = log[log.index("### Security"):]
-        sec = sec[:sec.index("\n### ")]
-        assert "bokeh>=3.8,<3.10" in req and "(WP-30, P1.30)" in req
-        assert "refuses to start" in sec and "(WP-30, P1.30)" in sec

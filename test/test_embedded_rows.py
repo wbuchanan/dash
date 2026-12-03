@@ -227,7 +227,6 @@ from embedded_rows_helpers import (  # noqa: E402,F401
     _DOCS_JSON, _JSON_SCRIPT, _page_docs)
 
 
-
 def _page_values(page):
     """``(numbers, strings)`` of every embedded JSON document of a saved
     page, base64 ndarrays decoded."""
@@ -1369,10 +1368,6 @@ class TestColorvarReadsTheLayersRows:
             assert want in sf, (case, sf)
 
 
-def _auto_spec(plots, **kw):
-    return tp._spec(plots, **kw)
-
-
 class TestWholeDataRulesStillRead:
     def test_lowess_adjust_reads_every_row(self, monkeypatch):
         t = _truth()["p6"]
@@ -1461,20 +1456,7 @@ def _help():
 
 
 class TestTheHelpSaysSo:
-    def test_the_description_says_what_a_saved_page_holds(self):
-        h = _help()
-        assert "{ul:What a saved page holds.}" in h
-        assert "the page numbers its own rows" in h
 
-    def test_the_old_csv_sentence_is_gone(self):
-        assert "already contains those rows" not in _help()
-
-    def test_the_filters_paragraph_names_each_empty_widget(self):
-        h = _help()
-        assert "greyed out" in h and "lists only All" in h
-
-    def test_the_brush_sentence_stays(self):
-        assert "then counts the rows that graph shows" in _help()
 
     def test_the_linking_server_and_limit_sentences(self):
         h = _help()

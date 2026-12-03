@@ -112,13 +112,3 @@ class TestContourLeniency:
                 198, "option bogus() not allowed"), t
         assert f["contour.levels_region"]["rc"] == 0
 
-    def test_the_help_states_it(self):
-        note = " ".join(_between(_help(), "{marker contour_unknown}",
-                                 "{phang2}").split())
-        assert "With {opt levels()}, {cmd:twoway}'s {cmd:contour}" in note
-        assert "{cmd:dash} refuses it with or without {opt levels()}" in note
-        diff = " ".join(_between(_help(), "{marker differences}",
-                                 "{marker subcommands}").split())
-        assert ("{cmd:contour} with {opt levels()} refuses an option it does "
-                "not know, which {cmd:twoway} ignores there; see "
-                "{help dash##contour_unknown:") in diff

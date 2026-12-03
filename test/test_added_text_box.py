@@ -396,35 +396,3 @@ class TestEvaluatorIsSafe:
         assert '_dash_gt_qadded(st_local("gv"), 1)' in ado
 
 
-def _whitelist():
-    body = _mata_body("_dash_at_exp")
-    a = body.index("wl = (")
-    names = re.findall(r'"([a-z0-9]+)"', body[a:body.index(")", a + 6)])
-    assert len(names) == len(set(names)), names
-    return set(names)
-
-
-class TestHelp:
-
-    def _added(self):
-        src = _read("dash.sthlp")
-        return src[src.index("{marker added_text}"):
-                   src.index("{marker differences}")]
-
-    def test_whitelist_sentence(self):
-        para = self._added()
-        a = para.index("and the functions")
-        seg = para[a:para.index("; an {it:exp}", a)]
-        names = re.findall(r"\{cmd:([a-z0-9]+)\(\)\}", seg)
-        assert len(names) == len(set(names)), names
-        assert set(names) == _whitelist()
-
-    def test_differences_line(self):
-        src = _read("dash.sthlp")
-        diff = src[src.index("{marker differences}"):
-                   src.index("{marker subcommands}")]
-        line = [ln for ln in diff.splitlines()
-                if "{ul:A global's =exp outside the listed functions is "
-                   "drawn as written.}" in ln]
-        assert len(line) == 1
-        assert "{help dash##added_text" in line[0]

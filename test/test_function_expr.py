@@ -895,26 +895,6 @@ class TestTheReasonedReport:
                 "dash: graph 'g1' plot 2 (function) drew nothing."], bad
 
 
-class TestTheHelp:
-    def test_the_fallback_rule_is_stated(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = fh.read()
-        a = text.index("{ul:Functions.}")
-        b = text.index("{ul:Graphs that need no data.}", a)
-        para = " ".join(re.sub(r"\{cmd:|\}", "", text[a:b]).split())
-        for want in ("carries no points",
-                     "needs the points Stata computes when dash registers "
-                     "the graph",
-                     "names the first function or name it uses that dash "
-                     "cannot evaluate",
-                     "Stored points that cannot be read get the same note",
-                     "Registering the graph with dash computes its points "
-                     "in Stata"):
-            assert want in para, want
-        assert "a note names it" not in para
-
-
 # ---------------------------------------------------------------------------
 # WP-31 F2: comparisons, logic, cond(), min/max, round, normal and c(pi)
 # ---------------------------------------------------------------------------

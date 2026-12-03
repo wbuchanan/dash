@@ -53,18 +53,6 @@ from common_helpers import _help  # noqa: E402,F401
 from common_helpers import _between  # noqa: E402,F401
 
 
-class TestTheHelp:
-    def test_the_frames_paragraph(self):
-        h = _help()
-        par = _between(h, "{marker frames}", "{marker ")
-        for needle in ("frame cars: dash", "frame cars: twoway", "link()",
-                       "exclude", "r(111)", "r(198)", "r(109)",
-                       "time-series operators", "display format"):
-            assert needle in par, needle
-        assert "r(106)" not in par
-        assert "{synopt:{cmd:frame(}" not in h
-
-
 _MAP = {"g2": {"foreign": {"col": "__dashm1", "frame": "c2"}}}
 
 

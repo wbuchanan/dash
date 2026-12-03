@@ -502,26 +502,6 @@ class TestFpfitAgainstStata:
                 f"fpfit silently ignored {opt}()"
             )
 
-    def test_help_no_longer_documents_them(self):
-        help_path = os.path.join(_HERE, "..", "dash.sthlp")
-        # The help ships with the package: missing is a defect, not a skip.
-        assert os.path.exists(help_path), "dash.sthlp not found"
-        text = open(help_path, encoding="utf-8", errors="replace").read()
-        low = text.lower()
-        # The help used to introduce the bwidth()/degree() synopt block with
-        # "apply specifically to lpoly, lpolyci, fpfit, and fpfitci".  Check
-        # the CLAIM, not a single line -- a line-by-line scan passes
-        # vacuously because the claim and the option list are on different
-        # lines.
-        assert "{cmd:fpfit}, and {cmd:fpfitci} plot types" not in text, (
-            "dash.sthlp still claims bwidth()/degree() apply to fpfit"
-        )
-        assert "does not take {cmd:bwidth()}" in text, (
-            "dash.sthlp does not tell the user fpfit has no bwidth()"
-        )
-        assert "r(198)" in text, (
-            "dash.sthlp does not record that Stata itself rejects them"
-        )
 
     def test_evaluates_at_the_distinct_observed_x(self, datasets, mapper):
         """Stata uses no grid; so must dash, or the band will not overlay."""

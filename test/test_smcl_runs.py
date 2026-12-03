@@ -211,25 +211,6 @@ class TestHelp:
         b = text.index("{marker subcommands}", a)
         return text, text[a:b]
 
-    def test_differences_line(self):
-        text, item = self._item()
-        assert "{phang2}15.  {ul:Markup on part of a text is drawn in one " \
-               "style.}" in item
-        assert text.index("{marker partial_markup}") > text.index(
-            "{marker differences}")
-        # The example, measured: only the b bold; q raised, k lowered at
-        # 0.583 of the size.
-        assert 'title("a {c -(}bf:b{c )-} c")} with only the b bold' in item
-        assert [(r["t"], r["b"]) for r in
-                TRUTH["title.bold"]["texts"][0]["runs"]] == [
-            ("a ", False), ("b", True), (" c", False)]
-        runs = TRUTH["title.supsub"]["texts"][0]["runs"]
-        assert [r["s"] for r in runs if r["t"] in ("q", "k")] == [
-            pytest.approx(0.583, abs=1e-3)] * 2
-        assert "at 0.58 of the text's size" in item
-        # Text in graphs points to it.
-        g = text.index("{marker graph_text}")
-        assert "{help dash##partial_markup:" in text[g:g + 600]
 
     @pytest.mark.parametrize("mode", tg_h.MODES)
     def test_quoted_note_is_dashs(self, mode):

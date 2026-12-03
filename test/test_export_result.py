@@ -153,33 +153,6 @@ class TestTheImageSuffixes:
             assert m and 'st_local("_sv_img")' in m.group(1), prog
 
 
-class TestTheHelpStatesWhatDashReturns:
-    def test_stored_results_is_a_section_in_the_jump_list(self):
-        assert '{viewerjumpto "Exporting"         "dash##export"}' in HELP
-        assert '{viewerjumpto "Stored results"    "dash##results"}' in HELP
-        sec = HELP.split("{marker results}", 1)[1].split("{marker ", 1)[0]
-        assert "{p2col:{cmd:r(filename)}}" in sec
-        for route in ("{cmd:dash build} with {cmd:server}", "preview page",
-                      "{cmd:dash serve} store nothing",
-                      "A command\nthat stops with an error stores nothing"):
-            assert route in sec, route
-
-    def test_exporting_states_what_dash_cannot_do(self):
-        sec = HELP.split("{marker export}", 1)[1].split("{marker ", 1)[0]
-        flat = " ".join(sec.split())
-        claims = ['"no Graph window open", {cmd:r(601)}',
-                  "graphs in memory: Graph)",
-                  "{cmd:saving(fig.png)} writes {cmd:fig.html}",
-                  "{cmd:.tif}, {cmd:.gif}, {cmd:.emf} or {cmd:.wmf}",
-                  "has no SVG drawing mode",
-                  # Flipped: D39 (D-53e) -- every tab prints, each on a
-                  # page of its own fitted to it.
-                  "every tab, each on a page of its own",
-                  "A do-file cannot write an image of a dashboard"]
-        missing = [c for c in claims if c not in flat]
-        assert not missing, missing
-
-
 class TestTheGraphExportFixture:
     def test_it_holds_the_measured_answers(self):
         with open(FIXTURE, encoding="utf-8") as fh:

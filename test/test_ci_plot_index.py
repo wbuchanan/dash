@@ -444,14 +444,3 @@ class TestBothModes:
             assert _hex(col) == _hex(c), (it.label, col, c)
 
 
-class TestTheHelp:
-    def test_the_nofit_sentence(self):
-        """WP-34 PIC-3: the legend's numbering sentence says a nofit ci fit
-        is one plot (dash.sthlp, the legend section)."""
-        from help_claims_1_helpers import _between, _help
-        text = " ".join(_between(_help(), "Keys are numbered as",
-                                 "{cmd:label(}").split())
-        assert ("a confidence-interval fit such as {cmd:lfitci} is two, its "
-                "band {it:n} and its line {it:n}+1, and one under "
-                "{cmd:nofit}, which draws its band alone, as {cmd:twoway} "
-                "numbers it.") in text

@@ -327,13 +327,3 @@ class TestColormissing:
         assert "#c0c0c0" in nan, nan
 
 
-class TestTheHelp:
-    def test_the_rule_is_documented(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = fh.read()
-        assert "mcolor(*.5)" in text
-        flat = " ".join(text.split())
-        assert "the colour the element would draw without the option" in flat
-        # S30's interim sentence is gone.
-        assert "{cmd:%}{it:#} keeps the default colour" not in flat

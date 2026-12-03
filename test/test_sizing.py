@@ -273,18 +273,6 @@ class TestScaleFrameTruth:
             sfk.SCALE_FRAME_KNOWN)
 
 
-class TestScaleHelp:
-    def test_the_sentence_says_the_gaps_scale(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = fh.read()
-        i = text.index("{phang2}{opt scale(#)}")
-        para = " ".join(text[i:text.index("{p_end}", i)].split())
-        assert "gaps between boxes are not scaled" not in para
-        assert "the gaps around titles, labels, keys and added text" in para
-        assert "only the graph region's margins stay as they are" in para
-
-
 class TestFxFy:
     @pytest.mark.parametrize("mode", _MODES)
     def test_fysize(self, mode, tmp_path):
@@ -525,29 +513,6 @@ class TestFixedFrameTitles:
         assert f.frame_height / f.frame_width == pytest.approx(2.0, rel=0.01)
         assert f.min_border_top + f.frame_height + f.min_border_bottom \
             == pytest.approx(f.height, abs=1)
-
-
-class TestFixedFrameHelp:
-    def test_the_size_sentence(self):
-        from help_claims_1_helpers import _between, _help
-        para = " ".join(_between(_help(), "{phang2}{opt aspectratio(#)}",
-                                 "{p_end}").split())
-        # D55: the residual is stated (titles estimated up to 4 px high
-        # each line, measured in Chrome), no longer "a few pixels" either way.
-        assert ("The figure is drawn at that size; the room the axes and "
-                "titles take is estimated, up to 4 pixels high for each "
-                "line of a title, so the plot region, always of ratio "
-                "{it:#}, can be that much smaller than the largest that "
-                "fits.") in para
-        assert "differ from the largest fit by a few pixels" not in para
-        assert ("Such a figure keeps its size in a cell narrower than it, "
-                "which then scrolls sideways.") in para
-        assert "the figure's size can differ from {cmd:xsize()}" not in para
-        # Flipped (WP-45 VF-4): the height bound was 45-04's to remove;
-        # the figure was held in a 160-560 px band at 2.88 pt a unit; twoway
-        # draws its graph's shape at 0.72 pt per inch of its smaller side
-        # (VF-4, DECISIONS A-1).
-        assert "held to the page's height bound" not in para
 
 
 class TestOverhangs:

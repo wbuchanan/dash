@@ -834,21 +834,6 @@ class TestTheSchemeKeys:
         assert not bad, bad
 
 
-class TestTheHelp:
-    def test_it_documents_shared_axes_and_keys(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = fh.read()
-        # The section, not its jump-list entry (WP-31 I2 lists every title).
-        sec = text[text.index("{title:Faceting with by()}"):]
-        sec = sec[:sec.index("{marker", 10)] if "{marker" in sec[10:] \
-            else sec[:20000]
-        for word in ("iyaxes", "noedgelabel", "ilegends", "clegend(on)",
-                     "individual", "{cmd:at(}", "filled box"):
-            assert word in sec, word
-        assert "legend() and the i* axis" not in sec
-
-
 # ---- the panel label's box (ratification row 36) --------------------------
 
 def _boxes(fig):

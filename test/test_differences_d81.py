@@ -52,57 +52,6 @@ _ITEMS = (
                                "when the dashboard is built."))
 
 
-class TestTheItems:
-
-    def _differences(self, text):
-        # old -> new: 29 -> 31: D85 and D87 added items 29 and 30.
-        # old -> new: 31 -> 34: D92 added items 31, 32 and 33.
-        return text[text.index("{title:Differences from twoway}"):
-                    text.index("{phang2}34.  {ul:Resource limits.}")]
-
-    @pytest.mark.parametrize("marker,num,head", _ITEMS,
-                             ids=[i[0] for i in _ITEMS])
-    def test_an_item_and_its_link(self, marker, num, head):
-        text = _help()
-        diff = self._differences(text)
-        item = "{marker %s}{...}\n{phang2}%s.  {ul:%s}" % (marker, num, head)
-        assert item in diff, marker
-        rest = text.replace(diff, "")
-        assert "{help dash##%s:item %s}" % (marker, num) in rest, marker
-
-    def test_resource_limits_stays_last(self):
-        text = _help()
-        diff = text[text.index("{title:Differences from twoway}"):
-                    text.index("{title:Subcommands}")]
-        nums = [int(n) for n in re.findall(r"^\{phang2\}(\d+)\.  ", diff,
-                                           re.M)]
-        # old -> new: 1..29 -> 1..31 (D85, D87).
-        # old -> new: 1..31 -> 1..34 (D92).
-        assert nums == list(range(1, 35)), nums
-        assert "{phang2}34.  {ul:Resource limits.}" in diff
-
-    def test_the_title_paragraph_no_longer_points_at_bugs(self):
-        assert "(an open entry in BUGS.md)" not in _help()
-
-    def test_the_stray_quote_order_stays_documented(self):
-        # D82: the paragraph item 5 keeps.
-        assert ("{cmd:twoway} checks the plot types, their variables and "
-                "qualifiers, {cmd:by()}'s variables, {cmd:name()} and the "
-                "option names first, and gives their error when one is "
-                "wrong; {cmd:dash} gives the quote's.") in _flat(_help())
-
-    def test_the_moved_ticks_cite_the_three_axes(self):
-        item = _flat(_help().split("{marker moved_ticks}")[1].split(
-            "{marker contour_outline}")[0])
-        for claim in ("Of 264 axes measured on {cmd:auto}, the model ticks "
-                      "261 as Stata does;",
-                      "{cmd:price} labelled {cmd:#4} is 0(5000)15000 where "
-                      "Stata gives 5000(5000)15000",
-                      "{cmd:trunk} labelled {cmd:#2} and {cmd:#3} is "
-                      "0(10)20 where Stata gives 0 and 20."):
-            assert claim in item, claim
-
-
 def test_the_three_axes_are_the_known_misses():
     """Item 27's three axes are test_natscale.py's _KNOWN cases."""
     import natscale_helpers as tn

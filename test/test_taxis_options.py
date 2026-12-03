@@ -344,33 +344,3 @@ class TestTheRecordsAreCurrent:
         assert not bad, bad
 
 
-class TestTheHelp:
-    def test_it_documents_the_t_options(self):
-        hlp = _source("dash.sthlp")
-        assert "{marker taxis}" in hlp
-        grp = hlp[hlp.index("{marker taxis}"):]
-        grp = grp[:grp.index("{marker", 5)]
-        for opt in _T_OPTS:
-            assert "{opt %s()}" % opt in grp, opt
-        for word in ("tm()", "ts()", "lfit", "xline()", "xscale(log)",
-                     "dash build"):
-            assert word in grp, word
-        # Flipped (WP-31 D1): the Unsupported entry "Minor ticks and minor
-        # labels" named tmlabel() and tmtick(), which was wrong once they
-        # are drawn; the axis options' "Minor ticks and labels" paragraph
-        # says they are drawn as xmlabel() and xmtick().
-        assert "Minor ticks and minor labels." not in hlp
-        i = hlp.index("{ul:Minor ticks and labels.}")
-        par = hlp[i:hlp.index("\n\n", i)]
-        assert "{opt tmtick()}" in par and "{opt tmlabel()}" in par
-
-    def test_it_documents_axis2_format_and_left_aligned(self):
-        grp = _source("dash.sthlp")
-        grp = grp[grp.index("{marker taxis}"):]
-        grp = grp[:grp.index("{marker", 5)]
-        # Flipped (WP-35 DT-15): tlabel2() and tline2() documented was
-        # wrong; twoway refuses them, and so does dash (P4-7).
-        for word in ("axis(2)", "format()", "%-tm"):
-            assert word in grp, word
-        for word in ("{opt tlabel2()}", "{opt tline2()}"):
-            assert word not in grp, word

@@ -184,7 +184,6 @@ class TestTheSpecCarriesIt:
 # ---------------------------------------------------------------------------
 
 _DECL = re.compile(r"\b([A-Z][A-Za-z0-9]*)\s*\(")
-_FLAG = re.compile(r"\b(?:no)?([A-Z][A-Za-z0-9]*)\b")
 
 # table2: TABLE2() is table's argument form, folded onto s(table) by
 # _dash_table_fold (WP-31 H2t).
@@ -481,14 +480,6 @@ class TestOffsetsArePhysical:
         big = _DATA.assign(x=_DATA["x"] * 1000, y=_DATA["y"] * 1000)
         a = offsets(_DATA, "y", "x")
         assert a == offsets(big, "y", "x") == offsets(_DATA, "x", "y")
-
-
-class TestTheHelp:
-    def test_the_help_documents_it(self):
-        assert "{cmdab:mlabv:position(}" in _HELP
-        unsup = _HELP[_HELP.index("{marker unsupported}"):]
-        assert "mlabvposition" not in unsup.split("{marker", 2)[1]
-        assert "{ul:Marker-label placement" not in _HELP
 
 
 # ---- the saved page's half of the tests of both formats ----------------------

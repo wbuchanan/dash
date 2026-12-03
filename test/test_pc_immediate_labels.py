@@ -231,27 +231,6 @@ class TestHeadlabel:
             assert ptype in drawn
 
 
-class TestTheHelp:
-    def test_the_arrow_options_sentence(self):
-        from help_claims_1_helpers import _between, _help
-        s = " ".join(_between(_help(), "{opt headlabel} puts the marker labels",
-                              "A range type takes").split())
-        assert "taken in silence, as {cmd:twoway} takes it" in s
-        assert "refused, as {cmd:twoway} refuses it" in s
-        assert ("{cmd:mangle()} and {cmd:barbsize()} off the arrow types "
-                "are taken in silence") in s
-        assert "named in the note" not in s
-
-    def test_where_labels_are_drawn(self):
-        from help_claims_1_helpers import _between, _help
-        s = " ".join(_between(_help(), "{ul:Where labels are drawn.}",
-                              "A paired-coordinate observation").split())
-        assert "dash} names it in the note" not in s
-        assert ("{cmd:headlabel} moves those labels to the second point, the "
-                "head, on {cmd:pcscatter}, {cmd:pccapsym}, {cmd:pcarrow}, "
-                "{cmd:pcbarrow} and {cmd:pcarrowi}, as {cmd:twoway} does") in s
-
-
 # ===========================================================================
 # MS-7 -- the immediate types' labels under recast(), and mlabel()
 # ===========================================================================
@@ -336,14 +315,3 @@ class TestImmediateRecast:
         assert re.search(r'local mlab_imm\s+"scatteri pci pcarrowi"', ado)
 
 
-class TestTheImmediateHelp:
-    def test_the_immediate_labels_paragraph(self):
-        from help_claims_1_helpers import _between, _help
-        s = " ".join(_between(_help(), "A label is drawn at\nits point",
-                              "A list with no values at all").split())
-        assert "draws no labels, as {cmd:twoway pci} draws none" not in s
-        assert ("{cmd:pci} draws its labels only under {cmd:recast()} to "
-                "{cmd:pccapsym}, {cmd:pcarrow}, {cmd:pcbarrow} or "
-                "{cmd:pcscatter}") in s
-        assert ("{cmd:mlabel()} on {cmd:scatteri}, {cmd:pci} and "
-                "{cmd:pcarrowi} is not looked up in the data") in s

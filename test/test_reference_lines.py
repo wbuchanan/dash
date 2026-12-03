@@ -333,11 +333,3 @@ class TestTheLimit:
         assert "reflines=10000,100000" in ado
 
 
-class TestTheHelp:
-    def test_the_help_documents_it(self):
-        h = open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8").read()
-        i = h.index("{title:Axis and Display Options}")
-        assert "{cmdab:xli:ne(}{it:linearg}" in h[i:]
-        assert "{cmdab:yli:ne(}{it:linearg}" in h[i:]
-        assert "{it:Reference lines.}" in h[i:]
-        assert "{synopt:{cmd:$dash_max_reflines}}" in h

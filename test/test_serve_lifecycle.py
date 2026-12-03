@@ -623,16 +623,6 @@ class TestTheEraseRule:
             in src and "erase_app_when_ready=_erase)" in src
 
 
-class TestTheHelpSaysTheServerStopsWithStata:
-
-    def test_blocking_and_app_paragraphs(self):
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            h = " ".join(fh.read().split())
-        assert "stops by itself" in h
-        assert "measured on macOS" in h
-        assert "once the server answers" in h
-
-
 # ===========================================================================
 # F4: Break stops dash serve, r(1); messages name Break
 # ===========================================================================
@@ -1059,25 +1049,6 @@ class TestTheAppBanner:
                 proc.kill()
                 proc.wait()
             _kill_listeners(port)
-
-
-class TestTheHelpNamesBreak:
-
-    def test_syntax_description_timeout_and_blocking_paragraph(self):
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            raw = fh.read()
-        h = " ".join(raw.split())
-        assert "{ul:Launch Bokeh Server (blocking -- press Break to stop)}" \
-            in raw
-        assert "Stata waits until you press Break (Ctrl+C in console " \
-            "Stata), the optional {cmd:timeout()} expires, or Stata itself " \
-            "exits." in h
-        assert "0 means run until Break (default)" in h
-        assert "Break -- the Break button or menu item, or Ctrl+C in " \
-            "console Stata -- stops it at once, and the command ends with " \
-            "r(1)" in h
-        assert "{ul:Live Bokeh Server (blocking — Break to stop)}" in raw
-        assert "Stata is blocked until you press Ctrl+C" not in h
 
 
 class TestTheAdoEndsWithROne:

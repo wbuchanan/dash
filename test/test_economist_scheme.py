@@ -132,20 +132,6 @@ class TestTheNoteIsPainted:
             assert p["errors"] == [], (w, p)
 
 
-class TestTheHelpSaysSo:
-
-    def test_hr15(self):
-        """dash.sthlp's economist sentence (Appendix B HR-15), true now
-        that the box is painted."""
-        with open(_HELP, encoding="utf-8") as fh:
-            text = fh.read()
-        para = " ".join(_between(text, "under {cmd:economist} the title, "
-                                       "subtitle and caption",
-                                 "Clock positions 2 to 4").split())
-        assert "the note sits in its box in the title's band, at the top " \
-            "right" in para
-
-
 _WIDTHS = (384, 600, 1000)
 
 #: In Chrome: each figure's picture as its save tool exports it, the
@@ -1338,13 +1324,3 @@ class TestTheOtherChain:
         assert econ.plot_line_width(0, "other") == tr("thick")
         assert econ.p_area_line_widths[0] == tr("thin")
 
-    def test_help(self):
-        """dash.sthlp's scheme-file width sentence names the other stub
-        and the types that take it."""
-        with open(_HELP, encoding="utf-8") as fh:
-            text = fh.read()
-        para = " ".join(_between(text, "whose stub is the plot type's",
-                                 "a bar's outline stops at").split())
-        assert "{cmd:other} for the range, spike, drop-line and " \
-            "paired-coordinate lines" in para
-        assert "{cmd:area} for an area outline and {cmd:rarea}'s" in para

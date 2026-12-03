@@ -36,31 +36,6 @@ def _prose(text):
     return re.sub(r"\s+", " ", t)
 
 
-def _item_five():
-    return _prose(_between(_read(_HELP), "{phang2}5.  {ul:Unsupported twoway options.}",
-                           "{phang2}6."))
-
-
-class TestTheHelp:
-    """The sentences of D-49-01.d, read from dash.sthlp."""
-
-    def test_item_five(self):
-        five = _item_five()
-        assert ("Where twoway refuses the command too, a refusal's first line "
-                "is twoway's, naming the option as you typed it (option ba() "
-                "not allowed for ba()); dash may add a line of advice -- such "
-                "as the twoway spelling of a synonym it used to accept, or "
-                "what to do first -- and after a word that is not a plot "
-                "type, the list of the plot types it draws.") in five
-
-    def test_applicability_sentence(self):
-        h = _prose(_read(_HELP))
-        assert ("twoway's line option kernel() not allowed, naming the option "
-                "as it was typed (ker(gaussian) on a scatter is option ker() "
-                "not allowed)") in h
-        assert "naming the option given" not in h
-
-
 class TestTheFixture:
     """The measured lines the sentences rest on."""
 

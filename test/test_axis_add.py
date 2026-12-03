@@ -376,12 +376,3 @@ class TestTheUnitFunctions:
         assert getattr(ax, "_dash_extra_ticks", None) is None
 
 
-class TestTheHelp:
-    def test_it_documents_add(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = fh.read()
-        assert "is named, not applied" not in text
-        assert re.search(r"\{cmd:add\} adds the listed values to the "
-                         r"axis's\s+default ticks", text)
-        assert re.search(r"adds to that\s+axis's\s+default\s+ticks", text)

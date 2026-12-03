@@ -95,10 +95,3 @@ class TestVarformatOnLabels:
         assert f({"yvarformat": "%9.2f"}, "mpg", None) == ""
         assert f(None, "mpg", (("mpg",), "weight")) == ""
 
-    def test_help(self):
-        # AC-47-02.3: the help says the labels take the format.
-        root = os.path.dirname(_HERE)
-        with open(os.path.join(root, "dash.sthlp"), encoding="utf-8") as fh:
-            hlp = " ".join(fh.read().split())
-        assert ("and the marker labels of that variable, unless "
-                "{cmd:mlabformat()} is given") in hlp

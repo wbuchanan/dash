@@ -568,8 +568,6 @@ def _toolbar_section():
 
 class TestTheHelpDocumentsTheToolbar:
 
-    def test_the_section_is_in_the_jump_list(self):
-        assert '"dash##toolbar"' in _help()
 
     def test_every_tool_has_a_row_in_order(self):
         sec = _toolbar_section()
@@ -580,30 +578,6 @@ class TestTheHelpDocumentsTheToolbar:
         # Flipped (WP-31 H2x): and Save dashboard, the third control
         # (DECISIONS A30), has a row after it.
         assert rows == want + ["Save as SVG", "Save dashboard"], rows
-
-    def test_it_names_the_files_the_save_button_writes(self):
-        sec = " ".join(_toolbar_section().split())
-        assert "{cmd:dashboard.png}" in sec
-        assert "{cmd:layout(bs)}" in sec and "{cmd:g1.png}" in sec
-
-    def test_it_says_there_is_no_crosshair(self):
-        assert "no crosshair" in " ".join(_toolbar_section().split())
-
-    def test_the_mode_table_lists_the_toolbar_in_both_modes(self):
-        # The comparison table is laid out in {col #} columns (WP-23: as
-        # {synopt} rows Stata collapsed the spacing that separated the two
-        # modes' cells), so a row is its feature, then one cell per mode.
-        h = _help()
-        sec = h[h.index("{marker server_mode}"):h.index("{marker limits}")]
-        # WP-30 P1.28b: the Save as SVG row as well, in both modes.
-        for kind in ("PNG", "SVG"):
-            row = [ln for ln in sec.split("\n")
-                   if re.match(r"\{col \d+\}Toolbar, save as %s\{col "
-                               % kind, ln)]
-            assert len(row) == 1, (kind, row)
-            cells = [c.strip()
-                     for c in re.split(r"\{col \d+\}", row[0])[2:]]
-            assert cells == ["Yes", "Yes"], row
 
 
 class TestTheByPng:

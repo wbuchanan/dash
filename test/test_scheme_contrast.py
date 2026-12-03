@@ -134,15 +134,6 @@ class TestAA:
         assert {s for s, _p in KNOWN_LOW_CONTRAST} <= set(SCHEMES)
         assert {p for _s, p in KNOWN_LOW_CONTRAST} <= set(PAIRS)
 
-    def test_the_help_names_every_low_contrast_scheme(self):
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            text = fh.read()
-        i = text.find("{title:Accessibility}")
-        assert i >= 0, "dash.sthlp has no Accessibility paragraph"
-        j = text.find("{title:", i + 10)
-        para = text[i:j if j > 0 else len(text)]
-        for s in sorted({s for s, _p in KNOWN_LOW_CONTRAST}):
-            assert s in para, f"the help's Accessibility paragraph omits {s}"
 
     def test_the_formula_is_wcag(self):
         assert round(contrast("#000000", "#ffffff"), 3) == 21.0

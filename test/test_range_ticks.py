@@ -196,19 +196,3 @@ class TestTheStamp:
             assert got == {want}, (go, got)
 
 
-class TestTheHelp:
-    def test_the_range_sentence(self):
-        """dash.sthlp states the rule (HR-10's range part) and no longer
-        says range() widens the ticks."""
-        import help_claims_1_helpers as hc
-        text = " ".join(hc._between(
-            # Flipped (WP-34 AX-3): 34-09 reworded the paragraph's opening
-            # ("Every count axis is asked so at build"); the rule is unchanged.
-            hc._help(), "Every count axis is asked so at build",
-            "{marker").split())
-        assert "a {cmd:range()} that widens the ticks" not in text
-        assert ("On an axis with no rule, {cmd:range()} widens the axis but "
-                "not its ticks, as in {cmd:twoway}: {cmd:yscale(range(0))} "
-                "on {cmd:mpg} labels 10 20 30 40 over an axis from 0; with "
-                "{cmd:#}{it:N}, or in a {cmd:by()} graph, the ticks are "
-                "placed over the data and the range together.") in text

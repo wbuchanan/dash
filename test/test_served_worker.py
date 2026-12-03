@@ -294,14 +294,3 @@ class TestTheWarningFilters:
     pass
 
 
-# ===========================================================================
-class TestTheHelp:
-
-    def test_the_paragraph(self):
-        with open(os.path.join(_REPO, "dash.sthlp"), encoding="utf-8") as fh:
-            text = " ".join(fh.read().split())
-        start = text.index("{ul:Recomputation.}")
-        para = text[start:text.index("{pstd}", start)]
-        for needle in ("one worker thread", "Updating...", "about 3 minutes"):
-            assert needle in para, needle
-        assert "one event loop -- runs one" not in para

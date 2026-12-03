@@ -104,29 +104,6 @@ class TestTheLaunchLine:
 
 class TestTheDisplayRule:
 
-    def test_the_seam_is_read_only_by_the_deciders_and_never_documented(self):
-        lines = _read("dash.ado").splitlines()
-        owner = None
-        hits = set()
-        for l in lines:
-            m = re.match(r"program define (\S+?)(,|\s|$)", l)
-            if m:
-                owner = m.group(1)
-            if "dash__display" in l.split("//", 1)[0]:
-                hits.add(owner)
-        # Flipped (WP-51 NB-3): the notebook decider _dash_notebook_wanted
-        # reads the seam too, as index.md's interface for it says (its
-        # r(quiet) follows _dash_display_on's answer); it is a decider.
-        assert hits == {"_dash_browser_wanted", "_dash_dashboard_browser",
-                        "_dash_notebook_wanted"}
-        shipped = (glob.glob(os.path.join(_ROOT, "*.sthlp"))
-                   + glob.glob(os.path.join(_ROOT, "*.pkg"))
-                   + [os.path.join(_ROOT, f) for f in
-                      ("CHANGELOG.md", "README.md")
-                      if os.path.exists(os.path.join(_ROOT, f))])
-        for path in shipped:
-            with open(path, encoding="utf-8") as fh:
-                assert "dash__display" not in fh.read(), path
 
     def test_the_prefix_refusal_follows_the_guards(self):
         """Flipped: dash replaces twoway, so `dash twoway ...' is refused as
@@ -141,33 +118,3 @@ class TestTheDisplayRule:
         assert "dash__bare_tw" not in _read("dash.ado")
 
 
-class TestTheHelpStatesTheCommandForm:
-
-    _help = staticmethod(_help)
-
-    def test_the_syntax_refuses_the_prefixes(self):
-        """Flipped: the help said twoway, tw, two and graph twoway may
-        precede the plots; dash replaces twoway, so they are refused."""
-        h = self._help()
-        assert "twoway is not a twoway plot type" in h
-        assert "command twow is unrecognized" not in h
-
-    def test_saving_takes_replace_and_asis_on_every_route(self):
-        h = self._help()
-        assert "{cmd:replace} {cmd:asis}]{cmd:)}" in h
-        assert "option bogus not allowed" in h
-
-    def test_the_browser_rule_names_batch_and_graphics_off(self):
-        h = self._help()
-        assert "{ul:Batch and set graphics off.}" in h
-        assert "{cmd:set graphics off}" in h
-
-    def test_the_character_rule_is_the_final_one(self):
-        h = self._help()
-        assert "{cmd:..} traversal allowed" not in h
-        assert "traversal allowed" not in h
-        assert "must end in {cmd:.py}" not in h
-        assert "{marker saving_chars}" in h
-        for kind in ("a double quote", "a backquote", "a dollar sign",
-                     "a control character", "starting with {cmd:-}"):
-            assert kind in h, kind

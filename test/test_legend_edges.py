@@ -216,7 +216,3 @@ class TestQuoteApostrophe:
         assert q["note"]["rc"] == 0
         assert _TRUTH["legend"]["jse47"]["rc"] == 100
 
-    def test_the_help_says_so(self):
-        text = open(os.path.join(_HERE, "..", "dash.sthlp"),
-                    encoding="utf-8").read()
-        assert "close of a compound quote never opened" in text

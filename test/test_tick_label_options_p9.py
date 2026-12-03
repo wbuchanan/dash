@@ -45,8 +45,6 @@ with open(_FIXTURE, encoding="utf-8") as _fh:
 _SC = [P("scatter", "mpg", "weight")]
 
 
-
-
 def _ylabel_fills(row):
     """{label text: fill} of the y axis labels of a fixture row (the texts
     left of the plot region, the axis title excepted)."""
@@ -707,40 +705,3 @@ class TestTickLengths:
             assert sorted(v for v in gmaj if lo <= v <= hi) == labels
 
 
-class TestDocumentedDifferences:
-    """Rulings D73 and D74: AX-5's add-custom look and AX-15's margin
-    reference lines and resize margin are Differences from twoway items
-    17-19, each led to from the paragraph that draws it."""
-
-    _ITEMS = (
-        ("add_custom", "17", "custom with add styles every label of the "
-                             "axis."),
-        ("margin_reflines", "18", "Reference lines outside the axis's "
-                                  "range are not drawn."),
-        ("resize_margin", "19", "The plot-region margin is fixed when the "
-                                "page is built."))
-
-    def test_items(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = fh.read()
-        diff = text[text.index("{title:Differences from twoway}"):
-                    # Item 21 since WP-44 44-03 added item 20.
-                    # old -> new: 23 -> 24 (WP-47 PIC-16 added item 23,
-                    # line patterns, before Resource limits, which stays
-                    # last).
-                    # old -> new: 24 -> 29 (D81 added items 24-28, the
-                    # documented differences, before Resource limits).
-                    # old -> new: 29 -> 31 (D85 and D87 added items 29
-                    # and 30, the panel label's orientation() and the
-                    # boxed title's bmargin() room).
-                    # old -> new: 31 -> 34 (D92 added items 31-33, the
-                    # scheme memory, your style files, name()'s notes).
-                    text.index("{phang2}34.  {ul:Resource limits.}")]
-        for marker, num, head in self._ITEMS:
-            item = "{marker %s}{...}\n{phang2}%s.  {ul:%s}" % (
-                marker, num, head)
-            assert item in diff, marker
-            # Led to from outside the Differences list.
-            rest = text.replace(diff, "")
-            assert "{help dash##%s:item %s}" % (marker, num) in rest, marker

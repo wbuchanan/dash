@@ -201,15 +201,3 @@ def _between(text, start, end):
     return text[i:text.index(end, i + len(start))]
 
 
-class TestTheHelp:
-
-    def test_the_webgl_paragraph(self):
-        with open(_HELP, encoding="utf-8") as fh:
-            text = fh.read()
-        para = _between(text, "{ul:WebGL.}", "{ul:A served dashboard}")
-        flat = re.sub(r"\s+", " ", re.sub(r"\{[a-z]+:([^}]*)\}", r"\1",
-                                          para))
-        assert "more than 10,000 rows" in flat
-        assert "dashed, dotted or patterned line" in flat
-        assert "drawn on the ordinary canvas" in flat
-        assert "the graph's own" in flat and "not the dataset's" in flat

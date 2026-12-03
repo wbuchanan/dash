@@ -76,69 +76,6 @@ class TestServeBindsLoopbackByDefault:
         return ap.read_text()
 
 
-    def test_the_help_does_not_claim_an_access_control_it_has_not_got(self):
-        """dash.sthlp said WebSocket origin checking restricts to loopback."""
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            h = fh.read()
-        i = h.index("{marker server_mode}")
-        j = h.index("{marker examples}", i)
-        # SMCL wraps a sentence over several lines, so the claim has to be
-        # searched for with the line breaks collapsed. Searching the raw text
-        # found nothing and passed while the claim was still there.
-        sec = re.sub(r"\s+", " ", h[i:j])
-        assert "restricts WebSocket connections to the loopback interface" \
-            not in sec, (
-            "the help states the Origin allow-list restricts connections to "
-            "loopback. It filters a header the client supplies, and a client "
-            "that omits the header is admitted."
-        )
-
-
-    def test_the_help_states_tornado_6_6s_same_origin_rule(self):
-        """Tornado 6.6 admits a websocket handshake from a page at the
-        address it connects to without asking Bokeh's allow-list (GitHub's
-        runner, 15nov2026), so the link's page connects whatever the list
-        or BOKEH_ALLOW_WS_ORIGIN says.  The help said the page stayed blank
-        without --allow-websocket-origin, which holds only before 6.6."""
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            h = fh.read()
-        i = h.index("{marker server_mode}")
-        j = h.index("{marker examples}", i)
-        sec = re.sub(r"\s+", " ", h[i:j])
-        for needle in ("Sec-Fetch-Site", "the link's own address"):
-            assert needle in sec, needle
-        sentences = re.split(r"(?<=\.)\s+(?=[A-Z{])", sec)
-        blank = [s for s in sentences if "stays blank" in s]
-        assert blank and all("before 6.6" in s for s in blank), blank
-        env = [p for p in re.split(r"\{pstd\}", sec)
-               if "{cmd:BOKEH_ALLOW_WS_ORIGIN}, when it is set" in p]
-        assert len(env) == 1 and "6.6" in env[0], env
-
-    def test_the_help_names_the_key_and_its_limits(self):
-        """WP-29 P0.12a: the served dashboard opens only through the link
-        that holds its per-launch key, and the help says so -- who can open
-        it, where the key lives, and what plain HTTP exposes."""
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            h = fh.read()
-        i = h.index("{marker server_mode}")
-        j = h.index("{marker examples}", i)
-        sec = re.sub(r"\s+", " ", h[i:j])
-        for needle in ("DASH_SERVE_TOKEN", "?token=", "constant time",
-                       "address bar", "history", "SSH tunnel",
-                       "{cmd:http://127.0.0.1:", "link.html",
-                       "never runs without a key",
-                       "--allow-websocket-origin 127.0.0.1"):
-            assert needle in sec, needle
-        for stale in ("only this machine can reach it",
-                      "There is no password", "single-user tool",
-                      "every session gets a page saying so"):
-            assert stale not in sec, stale
-        assert not re.search(r"localhost[^ ]*\?token=", sec)
-
-
 # ---------------------------------------------------------------------------
 # 2. Colour reaching CSS
 # ---------------------------------------------------------------------------

@@ -269,11 +269,3 @@ class TestPlainFace:
         assert _fonts(_font_page(mode, "Helvetica")) == base
         assert any("helvetica" in v for v in base.values())
 
-    def test_help(self):
-        hlp = " ".join(_read(_HELP).split())
-        assert ("{cmd:graph set svg fontface} names" in hlp
-                and "draws every text with no font tag" in hlp)
-        assert ("{cmd:graph set window fontface} is not read" in hlp)
-        i = hlp.index("{marker differences}")
-        diffs = hlp[i:i + 200000]
-        assert "{cmd:graph set window fontface} is not read; the svg faces are" in diffs

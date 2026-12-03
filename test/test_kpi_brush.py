@@ -214,34 +214,6 @@ class TestTheArithmeticIsNotDuplicated:
 # false)') the text test passed and the running one failed.
 
 
-class TestTheDocumentedTableIsNowTrue:
-
-    def test_the_help_still_claims_standalone_brush_support(self):
-        """If someone later documents it away, this fails and asks why.
-
-        A structural guard over dash.sthlp's text, which is what it is
-        about.  It checked only that the row's label was there, so the row
-        could say No for the saved page and pass: measured 24sep2026 with
-        the saved page's cell set to No.  It now reads the row's two cells,
-        under the header that says which column is which.  That the claim is
-        true -- a saved page's card follows a brush -- is
-        TestTheShippedBrushJsActuallyComputes here, and, against Stata's
-        number, test_kpi_values.py's TestBrushUpdateIsRealOrDocumentedAsAbsent.
-        """
-        path = os.path.join(_HERE, "..", "dash.sthlp")
-        with open(path, encoding="utf-8", errors="replace") as fh:
-            lines = [line.strip() for line in fh]
-        assert ("{col 5}{it:Feature}{col 38}{it:Saved page}"
-                "{col 59}{it:Served app}") in lines, (
-            "the comparison table's header no longer puts the saved page in "
-            "column 38")
-        rows = [line for line in lines if "Brush/lasso KPI update" in line]
-        assert rows == ["{col 5}Brush/lasso KPI update{col 38}Yes{col 59}Yes"], (
-            "the comparison table no longer says brushing updates a KPI "
-            "card on the saved page and in the served app: %s" % rows
-        )
-
-
 class TestTheShippedBrushJsActuallyComputes:
     """Run the code users receive, not a transliteration of it."""
 

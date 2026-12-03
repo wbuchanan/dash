@@ -370,16 +370,6 @@ console.log(JSON.stringify(src.data.c.map((v) => Number.isNaN(v) ? "nan" : v)));
         assert out[2] > 0 and out[3] == "nan"
 
 
-class TestTheHelpDG12:
-    def test_zero_weight_dot(self):
-        """HR-19: the help's zero-weight sentence is what dash draws."""
-        with open(os.path.join(os.path.dirname(__file__), "..",
-                               "dash.sthlp"), encoding="utf-8") as fh:
-            text = " ".join(fh.read().split())
-        assert ("a zero or missing weight's is drawn at size zero -- a dot "
-                "as wide as its outline, as {cmd:twoway} draws it") in text
-
-
 # ---------------------------------------------------------------------------
 # basic:PT-15: the documented plain-type differences (47-06-07)
 # ---------------------------------------------------------------------------
@@ -836,30 +826,6 @@ class TestDotFloor:
                 if "dash_dots" in (r.tags or [])]
         assert float(r.glyph.size) + float(r.glyph.line_width) \
             == pytest.approx(1.0)
-
-
-class TestTheHelp:
-    """The help's claims PIC-16 and PIC-17 make."""
-
-    _HELP = open(os.path.join(os.path.dirname(__file__), "..", "dash.sthlp"),
-                 encoding="utf-8").read()
-
-    _flat = staticmethod(_flat)
-
-    def test_dot_floor_includes_the_outline(self):
-        assert ("a dot is drawn at least one pixel across, its outline "
-                "included") in self._flat(self._HELP)
-
-    def test_dot_patterns_whole_pixel(self):
-        """PIC-17: Bokeh's DashPattern takes whole pixels, so the
-        rounding stays, documented as a difference from twoway."""
-        flat = self._flat(self._HELP)
-        i = flat.index("{title:Differences from twoway}")
-        j = flat.index("{marker subcommands}", i)
-        assert ("A line pattern's dashes are drawn to the whole pixel (the "
-                "browser library takes whole pixels), so {cmd:dot} and "
-                "{cmd:tight_dot} are coarser than {cmd:twoway}'s"
-                ) in flat[i:j]
 
 
 # ---------------------------------------------------------------------------

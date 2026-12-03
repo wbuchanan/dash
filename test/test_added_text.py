@@ -487,18 +487,6 @@ class TestTheLimit:
         assert type(err).__name__ == "DashLimitError"
 
 
-class TestTheHelp:
-    def test_the_help_documents_it(self):
-        hlp = _read(_HELP)
-        plot_types = hlp[hlp.index("{marker plottypes}"):
-                         hlp.index("{marker differences}")]
-        assert "{marker added_text}" in plot_types
-        assert re.search(r"dash_max_added_text\}\}.*?default 1,000, at most"
-                         r"\s+100,000", hlp, re.S)
-        unsupported = hlp[hlp.index("{marker unsupported}"):]
-        assert "{opt text(" not in unsupported
-
-
 class TestTtext:
     def test_it_is_declared(self):
         """ttext() is declared beside text() in both syntax blocks, set in

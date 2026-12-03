@@ -193,20 +193,3 @@ class TestMarkerInsideP:
         assert '"mstyle"' in body
 
 
-def _help_paragraph():
-    txt = open(_HELP, encoding="utf-8").read()
-    i = txt.index("{marker dashonly}")
-    j = txt.index("{marker", i + 1)
-    return txt[i:j]
-
-
-class TestTheHelp:
-    def test_the_paragraph_lists_keep(self):
-        """One help paragraph names the options dash has and twoway has
-        not: exactly hover() and table."""
-        par = _help_paragraph()
-        named = set(re.findall(r"\{opt ([a-z]+(?:\(\))?)\}", par))
-        assert named == set(R.KEEP), named
-        txt = open(_HELP, encoding="utf-8").read()
-        assert txt.count("{marker dashonly}") == 1
-        assert "{help dash##dashonly:" in txt

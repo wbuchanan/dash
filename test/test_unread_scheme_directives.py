@@ -148,11 +148,3 @@ class TestHostileSchemes:
                    for i in range(1, 16))
 
 
-class TestTheHelpSaysTheyAreKept:
-
-    def test_kept_without_a_note(self):
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            text = fh.read()
-        assert "kept with the scheme, without a note" in " ".join(
-            text.split())
-        assert "twoway draws and dash does not" not in text

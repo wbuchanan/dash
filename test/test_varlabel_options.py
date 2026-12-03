@@ -275,15 +275,6 @@ class TestEveryTypeTakesThem:
             ["A", "B C", "", "d"]
         assert dr._dash_varlabel_words(None) == []
 
-    def test_help(self):
-        # AC-47-02.3: the help says every plot type takes them.
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            hlp = " ".join(fh.read().split())
-        assert ("as {cmd:twoway} reads them, on every plot type: the axis "
-                "titles and the legend keys take them, {cmd:histogram} "
-                "joining a {cmd:yvarlabel()} to its scale word "
-                "({cmd:D/Density})") in hlp
-
 
 # ---------------------------------------------------------------------------
 # WP-47 MS-3 (with MS-4): yvarlabel("") is the name; a variable's last
@@ -386,12 +377,3 @@ class TestGraphWide:
             == ("__dashq3", "x>1", "")
         assert dr._dash_varlabel_group(None) == ("", "", "")
 
-    def test_help(self):
-        # AC-47-02.3: the help states the graph-wide rule and the "" rule.
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            hlp = " ".join(fh.read().split())
-        assert ("in every plot of the graph drawn from the same rows (the "
-                "same {cmd:if} and {cmd:in}): the last one given for a "
-                "variable wins") in hlp
-        assert ("{cmd:yvarlabel(\"\")} shows the variable's name, and "
-                "{cmd:xvarlabel(\"\")} draws no x title") in hlp

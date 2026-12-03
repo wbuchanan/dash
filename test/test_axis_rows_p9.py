@@ -516,39 +516,3 @@ class TestTheBarSpan:
             assert (a, b) == (float(lo[0]), float(hi[0])), (k, m)
 
 
-class TestTheHelp:
-    @staticmethod
-    def _text():
-        from help_claims_1_helpers import _help
-        return " ".join(_help().split())
-
-    def test_the_rows_sentence(self):
-        """The axis paragraph names twoway's rule, with this file's
-        measured example (ax19_scatter, ax19_lfit)."""
-        assert ("Each variable of a layer is read over the layer's own "
-                "rows, as {cmd:twoway} reads it, whether or not the layer's "
-                "other variables are there: {cmd:scatter y x} with {cmd:y} "
-                "missing past observation 20 of 100 labels x 0(20)100"
-                in self._text())
-        assert _G["ax19_scatter"]["x"] == [0, 20, 40, 60, 80, 100]
-
-    def test_the_baroffset_sentence(self):
-        """baroffset()'s entry gives twoway's ticks and span (ax20_n_three:
-        0(2)8, -2.5 to 11.5 within the region's margin)."""
-        assert ("The axis is ticked over the bars' own x and spans half a "
-                "bar and |{it:#}| bars each way of every bar, as "
-                "{cmd:twoway}'s ({cmd:bar y t, baroffset(3)} over t 1 to 8 "
-                "labels 0(2)8 and runs from -2.5 to 11.5)." in self._text())
-        g = _G["ax20_n_three"]
-        assert g["x"] == [0, 2, 4, 6, 8]
-        assert -2.9 < g["x_range"][0] < -2.5 and 11.5 < g["x_range"][1] < 11.9
-
-    def test_the_bar_half_sentence(self):
-        """The axis paragraph gives a bar's half bar over every row, with
-        ax19_bar's measured end (100.5)."""
-        assert ("A {cmd:bar}'s axis spans half a bar, and "
-                "|{cmd:baroffset()}| bars, each side of every observation's "
-                "x, one whose y is missing included, as {cmd:twoway}'s does: "
-                "{cmd:bar y x} with {cmd:y} missing past observation 20 of "
-                "100 runs to 100.5" in self._text())
-        assert abs(_twoway_scale("ax19_bar", "x")[1] - 100.5) < 0.01

@@ -232,14 +232,3 @@ class TestAfterAFilterMove:
     pass
 
 
-class TestTheHelpSaysSo:
-    def test_the_value_list_sentences(self):
-        hlp = " ".join(_read(_HLP).split())
-        assert ("{cmd:colorvar()} names one, {cmd:mlabel()} one per y"
-                in hlp)
-        assert ("{cmd:mlabel()}, {cmd:jitter()}, {cmd:base()} and "
-                "{cmd:barwidth()} are read the same way, one element per y"
-                in hlp)
-        assert "{cmd:mlabel()} with more than one variable" not in hlp
-        assert ("must be a number from 0 to 100, or a list of them, one per y"
-                in hlp)

@@ -219,13 +219,3 @@ class TestHostileRegionText:
             assert "<script>x</script>" not in page
 
 
-class TestTheHelp:
-    def test_the_help_is_twoways(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = fh.read()
-        start = text.index("{marker region_options}")
-        sec = text[start:text.index("{marker ", start + 10)]
-        assert "{cmd:plotregion(color(}" in sec and "shortest {cmd:c()}" in sec
-        assert "bgcolor(red) graphregion(color(none))" in sec
-        assert "colors the graph region itself" not in text

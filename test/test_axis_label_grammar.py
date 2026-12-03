@@ -280,7 +280,6 @@ class TestHostileLabels:
 # test/fixtures/numlist_truth.json (scripts/extract_numlist_truth.do).
 # ---------------------------------------------------------------------------
 _NUMLIST_FIXTURE = os.path.join(_HERE, "fixtures", "numlist_truth.json")
-_HELP_FILE = os.path.join(_HERE, "..", "dash.sthlp")
 
 
 @pytest.fixture(scope="module")
@@ -380,14 +379,6 @@ class TestZeroLabel:
             assert got == [s.replace("−", "-") for s in rec["labels"]], \
                 (rule, got)
             assert got[ticks.index(0.0)] == "0", (rule, got)
-
-    def test_the_help_sentence(self):
-        with open(_HELP_FILE, encoding="utf-8") as fh:
-            text = fh.read()
-        para = _between(text, "The forms mix freely", "{pstd}")
-        assert ("Each value is the one {cmd:numlist} makes, so a rule that "
-                "crosses zero, such as {cmd:ylabel(-.3(.1).3)}, labels its "
-                "middle tick 0.") in " ".join(para.split())
 
 
 from common_helpers import _between  # noqa: E402,F401

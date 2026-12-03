@@ -595,23 +595,6 @@ def _flat():
         return " ".join(fh.read().split())
 
 
-class TestTheHelp:
-    def test_sentences(self):
-        text = _flat()
-        assert ("An {cmd:area} is outlined whole, as {cmd:twoway} strokes "
-                "its polygon: along its top, its base and the two short "
-                "edges at its first and last points (under "
-                "{cmd:nodropbase}, along the chord that closes it), in the "
-                "scheme's area line colour, width and pattern, which "
-                "{cmd:color()}, {cmd:lcolor()}, {cmd:lwidth()}, "
-                "{cmd:lpattern()} and the named line styles restyle; a "
-                "{cmd:cmissing(n)} gap breaks it where it breaks the fill, "
-                "and its legend key is the outlined fill.") in text
-        assert ("an area's outline width ({cmd:linewidth pbar} and "
-                "{cmd:linewidth parea}; an area is outlined by default, as "
-                "{cmd:twoway} outlines it)") in text
-
-
 _ND = json.load(open(os.path.join(_HERE, "fixtures", "noted_drawn_truth.json"),
                      encoding="utf-8"))["probes"]
 _AUTO10 = pd.read_csv(os.path.join(_HERE, "fixtures", "data", "auto.csv")

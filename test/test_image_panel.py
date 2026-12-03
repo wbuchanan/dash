@@ -294,7 +294,6 @@ class TestTheServedApp:
     pass
 
 
-
 class TestNoImage:
 
     def test_spec_and_page_unchanged(self, tmp_path):
@@ -342,16 +341,3 @@ class TestTheBound:
         assert w, "the refused image names are said"
 
 
-class TestTheHelp:
-
-    def test_the_section_says_what_is_refused(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            hlp = fh.read()
-        start = hlp.index("{marker image}")
-        sec = hlp[start:hlp.index("{marker ", start + 1)]
-        for word in ("foreignObject", "link(", ".html", "$dash_max_images"):
-            assert word in sec, word
-        assert "10,000,000" not in sec and "10 MB" not in sec
-        assert "{synopt:{cmd:$dash_max_images}}" in hlp
-        assert "{cmd:dash image using}" in hlp

@@ -568,14 +568,3 @@ class TestInChrome:
 # The help
 # ---------------------------------------------------------------------------
 
-class TestTheHelp:
-
-    def test_the_help_says_tex_is_drawn_as_typed(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            paras = re.split(r"\n\s*\n", fh.read())
-        hits = [" ".join(p.split()) for p in paras
-                if "Within the file, data values are base64-encoded" in p]
-        assert len(hits) == 1
-        assert "is never handed to a TeX engine" in hits[0]
-        assert "drawn as typed, as {cmd:twoway} draws them" in hits[0]

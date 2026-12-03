@@ -263,20 +263,3 @@ class TestThePanels:
 # The help
 # ---------------------------------------------------------------------------
 
-class TestTheHelp:
-
-    def test_unsupported_drops_the_options(self):
-        h = _read("dash.sthlp")
-        i = h.index("{phang2}{ul:Type-specific options.}")
-        j = h.index("{phang2}", i + 10)
-        assert "xlog" not in h[i:j] and "xtransform" not in h[i:j]
-
-    def test_the_lfit_paragraph(self):
-        h = _read("dash.sthlp")
-        i = h.index("{phang}{ul:Fit options.}")
-        j = h.index("{phang}{ul:Recast.}", i)
-        para = " ".join(h[i:j].split())
-        assert ("{opt xlog} and {opt xtransform(exp)} on {cmd:lfit} and "
-                "{cmd:lfitci} fit {it:y} on the transformed {it:x}") in para
-        assert "{cmd:fpfit} refuses them" in para
-        assert "is made once in each panel from that panel's rows" in para

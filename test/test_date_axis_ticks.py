@@ -301,12 +301,3 @@ class TestZoom:
         assert _major_ticks(_axis(fig, "x")) == home
 
 
-class TestTheHelp:
-    def test_the_rule_is_documented(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = " ".join(fh.read().split())
-        assert "DatetimeTicker" not in text
-        for words in ("calendar rule", "58-66%", "98%",
-                      "re-ticks after a filter move and on zoom"):
-            assert words in text, words

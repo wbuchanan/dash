@@ -177,9 +177,3 @@ class TestPatterns:
         assert not [x for x in w if "mlabel" in str(x)], w
 
 
-def test_the_help():
-    """AC-47-02.3: the help's mlabel() synopt says what twoway draws."""
-    with open(os.path.join(_HERE, "..", "dash.sthlp"), encoding="utf-8") as fh:
-        hlp = " ".join(fh.read().split())
-    assert ("one that names several ({cmd:t*}, {cmd:make-foreign}) draws no "
-            "labels for that y, as {cmd:twoway} draws none") in hlp

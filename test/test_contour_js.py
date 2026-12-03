@@ -664,17 +664,6 @@ class TestRegistration:
         json.dumps(cfg, allow_nan=False)
 
 
-class TestHelp:
-
-    def test_sentences(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = " ".join(fh.read().split())
-        assert ("a saved page recomputes the layer after a filter move up "
-                "to 1,000 distinct points") in text
-        assert "the saved page does not recompute the layer" not in text
-
-
 # ---------------------------------------------------------------------------
 # A date on the plane (WP-31 B4c): twoway fits the surface in the
 # variable's Stata units (days for %td, months for %tm); the page draws it

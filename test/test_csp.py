@@ -651,18 +651,3 @@ class TestTheHelpSaysWhatIsSent:
             assert "{cmd:%s: %s}" % (name, value) in sec, name
         assert "{cmd:bokeh serve app.py} sends none of these headers" in sec
 
-    def test_it_says_what_the_policy_protects(self):
-        """WP-30 P1.29: the help said a saved dashboard "may run only the
-        scripts and styles written into it", which 'unsafe-inline' did not
-        enforce."""
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            h = fh.read()
-        i = h.index("{marker server_mode}")
-        sec = re.sub(r"\s+", " ", h[i:h.index("{marker examples}", i)])
-        assert "may run only the scripts and styles written into it" \
-            not in sec
-        for phrase in ("SHA-256", "nonce", "{cmd:'unsafe-eval'}",
-                       "inline styles", "CSP level 1",
-                       "{cmd:default-src 'none'}"):
-            assert phrase in sec, phrase

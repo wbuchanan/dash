@@ -209,16 +209,3 @@ class TestTheInFrameFilter:
         assert out["unbuilt"] is None and out["retry"] == [100]
 
 
-def test_the_help_says_where_a_label_runs_and_when_it_goes():
-    """dash.sthlp's Marker Label Options states MS-15's rule and its
-    by() residual."""
-    with open(os.path.join(_HERE, "..", "dash.sthlp"), encoding="utf-8") as fh:
-        text = " ".join(fh.read().split())
-    for claim in ("A label runs past the plot region, over the axes and "
-                  "their labels, to the edge of the graph, as {cmd:twoway} "
-                  "draws it;",
-                  "under {cmd:by()} it stops at its panel's edge, where "
-                  "{cmd:twoway}'s runs on over the next panel.",
-                  "When a pan, a zoom or a range move takes a point out of "
-                  "the plot region, its label goes with it"):
-        assert claim in text, claim

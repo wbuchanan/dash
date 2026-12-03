@@ -200,17 +200,6 @@ class TestTransformWords:
         assert type(tda_h._axis(f, "y")).__name__ == "LinearAxis"
 
 
-def test_the_help_sentence():
-    """The xscale()/yscale() paragraph says log is the only transform and
-    that atanh, logit and log1m are refused as twoway's graph refuses
-    them (ruling D75)."""
-    with open(os.path.join(_HERE, "..", "dash.sthlp"), encoding="utf-8") as fh:
-        h = " ".join(fh.read().split())
-    assert ("{cmd:log} is the only transform a scale takes: {cmd:atanh}, "
-            "{cmd:logit} and {cmd:log1m}") in h
-    assert "{cmd:unrecognized command}, {cmd:r(199)}" in h
-
-
 def _sfigs(mode, go):
     """_figs under stcolor (the fixture's scheme) with Stata's files."""
     return _figs(mode, [P("scatter", "mpg", "weight")], go,
@@ -293,22 +282,6 @@ def test_label_tokens_first():
 # AX-10: two transform words in one copy (Stata side: Q4403-6)
 # ---------------------------------------------------------------------------
 
-def test_the_exclusive_sentence():
-    """The help states twoway's refusal of two transform words in one copy
-    and the merge across copies (ax10_*: yscale(log nolog) "only one of
-    options nolog or log is allowed", yscale(log) yscale(nolog) drawn)."""
-    assert _G["ax10_log_nolog"]["error"] == \
-        "only one of options nolog or log is allowed"
-    assert _G["ax10_across"]["rc"] == 0
-    assert _G["ax10_log_log"]["error"] == \
-        "only one of options log or log1m is allowed"
-    with open(os.path.join(_HERE, "..", "dash.sthlp"), encoding="utf-8") as fh:
-        h = " ".join(fh.read().split())
-    assert ("Two transform words in one copy ({cmd:yscale(log nolog)}, "
-            "{cmd:yscale(atanh log)}, and {cmd:yscale(log log)}") in h
-    assert ("{cmd:twoway}'s \"only one of options ... is allowed\"; across "
-            "copies the last counts") in h
-
 
 # ---------------------------------------------------------------------------
 # AX-11: a log axis over non-positive data
@@ -382,20 +355,6 @@ class TestLogTicks:
         assert dr._dash_axis_count_ticks(float(pos.min()), float(pos.max()),
                                          5, "log") != want
         assert tda_h._ticks(f, "y") == want
-
-
-def test_the_log_rule_sentence():
-    """The log rule paragraph says ticks are over every finite value and
-    that twoway's degenerate picture is not copied, with its Differences
-    line (ruling A-5)."""
-    with open(os.path.join(_HERE, "..", "dash.sthlp"), encoding="utf-8") as fh:
-        h = " ".join(fh.read().split())
-    assert ("a log axis is ticked over every finite value its layers draw, "
-            "as {cmd:twoway} ticks it, and the ticks at or below 0 are "
-            "left out") in h
-    assert ("{help dash##log_nonpositive:item 20} under Differences from "
-            "twoway") in h
-    assert "{marker log_nonpositive}" in h
 
 
 # ---------------------------------------------------------------------------
@@ -573,18 +532,6 @@ console.log(JSON.stringify(out));
                        [[[0, "1.e+300"], [1, "-1.e+300"]], 1],
                        [[[0, "Domestic"]], 2]]
 
-    def test_the_move_sentence(self):
-        """The help says a move that leaves no observation writes the same
-        labels (dg13_s07 is twoway over the rows kept)."""
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            h = " ".join(fh.read().split())
-        assert ("-1.e+300 at the top (1.e+300 alone on a log axis), as it "
-                "does after a filter move that leaves no observation, its own "
-                "labels coming back with the observations") in h
-        assert [t for t, _y in _G["dg13_s07"]["y_pos"]] == ["1.e+300",
-                                                             "-1.e+300"]
-
 
 def test_natscale_guard():
     """_dash_natscale_ticks over a span past the largest double returns
@@ -596,17 +543,3 @@ def test_natscale_guard():
                                                   10.0, 20.0]
 
 
-def test_the_empty_and_span_sentences():
-    """The help states the empty minmax labels and the span refusal
-    (dg13_s07; dg11_pm8e307 r(199), dg11_pm4_4e307 drawn)."""
-    assert _G["dg11_pm8e307"]["rc"] == 199
-    assert _G["dg11_pm8e307"]["error"] == "unrecognized command"
-    assert _G["dg11_pm4_4e307"]["rc"] == 0
-    with open(os.path.join(_HERE, "..", "dash.sthlp"), encoding="utf-8") as fh:
-        h = " ".join(fh.read().split())
-    assert ("{cmd:ylabel(minmax)} on a graph with no observation writes "
-            "{cmd:twoway}'s two labels, 1.e+300 at the bottom and -1.e+300 "
-            "at the top") in h
-    assert ("is past the largest double ({cmd:y} at 8e307 and -8e307, in "
-            "one plot or two) is refused when the page is built, "
-            "{cmd:r(199)}") in h

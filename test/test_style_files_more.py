@@ -399,27 +399,6 @@ class TestDirectives:
         assert (s2.subtitle_font_size, s2.caption_font_size) == (
             s2.subheading_font_size, s2.body_font_size)
 
-    def test_the_guards_are_documented(self):
-        """D-45-03.d: the path, size and link guards stay, stated in the
-        scheme section and in one Differences entry linking to it."""
-        with open(os.path.join(os.path.dirname(_HERE), "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            h = " ".join(fh.read().split())
-
-        def _between(text, a, b):
-            i = text.index(a)
-            return text[i:text.index(b, i)]
-
-        para = _between(h, "Four things differ from {cmd:twoway}, for "
-                           "safety", "and {cmd:s2color} is drawn.")
-        assert "a scheme is a name, never a path" in para
-        assert "at most 1,048,576 bytes" in para
-        assert "a link out of that directory is not followed" in para
-        diff = _between(h, "{ul:Scheme and style files are read with safety "
-                           "bounds.}", "{marker subcommands}")
-        assert "{help dash##scheme:Stata scheme support}" in diff
-        assert "over 1,048,576 bytes" in diff
-
 
 def _ado():
     with open(os.path.join(os.path.dirname(_HERE), "dash.ado"),
@@ -554,15 +533,3 @@ class TestDirectiveFollowUps:
             "keys"].values()}) for t in ("base", "huge", "zero")}
         assert ys["base"] == ys["huge"] == ys["zero"]
 
-    def test_the_help_says_the_boxes_go_beside(self):
-        """D_<box>_<c>: twoway draws a scheme's subtitle, note and caption
-        at clocks 2-4 and 8-10 beside the plot, as their position() does,
-        and so does dash (test_box_side_clock); the help says so."""
-        with open(os.path.join(os.path.dirname(_HERE), "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            h = " ".join(fh.read().split())
-        i = h.index("Clock positions 2 to 4 and 8 to 10")
-        para = h[i:h.index("{p_end}", i)]
-        assert "nearer of the top and bottom" not in para
-        assert ("put the title, subtitle, note and caption beside the plot"
-                in para)

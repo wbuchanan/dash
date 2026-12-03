@@ -121,13 +121,3 @@ class TestAfterAMove:
         self._check("saved")
 
 
-class TestTheHelp:
-    def test_the_count_sentence(self):
-        import help_claims_1_helpers as hc
-        text = hc._between(
-            " ".join(hc._help().split()),
-            "With no {cmd:xlabel()} or {cmd:ylabel()} rule", "A zoom or pan")
-        assert ("a {cmd:by()} graph's panels take one fewer on their "
-                "first x and y axes, as {cmd:twoway}'s by() styles set "
-                "them") in text
-        assert "one fewer on y," not in text

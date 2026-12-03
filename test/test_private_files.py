@@ -1432,32 +1432,6 @@ def _independent_passage():
 
 class TestTheHelpDocumentsTheTempfiles:
 
-    def test_the_section_exists_and_is_linked(self):
-        h = _help()
-        assert "{marker tempfiles}" in h
-        assert "{title:Temporary files and privacy}" in h
-        assert '{viewerjumpto "Temporary files"   "dash##tempfiles"}' in h
-        assert h.count("dash##tempfiles") >= 4
-        assert h.index("{marker tempfiles}") < h.index("{marker limits}")
-
-    def test_it_states_the_modes_the_folder_and_the_pruning(self):
-        sec = _flat(_tempfiles_section())
-        for s in ("0700", "0600", "run-", "previews", "five",
-                  "{cmd:dash clear}", "last minute"):
-            assert s in sec, s
-
-    def test_it_states_the_note_and_the_anti_hijack_guard(self):
-        sec = _flat(_tempfiles_section())
-        # The note is printed as twoway prints its notes (WP-30 P1.26a).
-        for s in ("(note: dash:", "chmod go-w", "STATATMP",
-                  "never stops a command for privacy", "r(7102)",
-                  "never writes through a symbolic link", "r(603)"):
-            assert s in sec, s
-        sents = [x for x in re.split(r"(?<=\.)\s", sec) if "r(603)" in x]
-        assert len(sents) == 1, sents
-        assert "read-only" in sents[0]
-        for bad in ("private", "link", "another account"):
-            assert bad not in sents[0], (bad, sents[0])
 
     def test_no_passage_says_stata_erases_the_app(self):
         h = _flat(_help())

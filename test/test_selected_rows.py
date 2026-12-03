@@ -428,20 +428,3 @@ class TestTheLpolyGrid:
 # The help (HR-18)
 # ===========================================================================
 
-class TestTheHelp:
-
-    def test_what_dash_exports(self):
-        h = _read(_HELP)
-        i = h.index("{marker limits}")
-        sect = h[i:h.index("{marker", i + 10)]
-        assert "{ul:What dash exports.}" in sect
-        para = sect[sect.index("{ul:What dash exports.}"):]
-        para = " ".join(para[:para.index("{pstd}")].split())
-        for words in ("exports only the observations some graph draws",
-                      "{cmd:dash scatter y x in 1/100} on 3,000,000 "
-                      "observations exports 100",
-                      "{cmd:lowess}'s {cmd:adjust}",
-                      "A served app, and any other build, export every "
-                      "observation",
-                      "a filter, a link, a brush or a card can reach any row"):
-            assert words in para, words

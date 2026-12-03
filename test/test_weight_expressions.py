@@ -430,7 +430,3 @@ class TestMsplineAndMbandSayNothing:
         assert not [s for s in said if "weight" in s], said
 
 
-class TestTheHelp:
-    def test_an_expression_is_not_said_to_be_refused(self):
-        flat = " ".join(_read("dash.sthlp").split())
-        assert "one variable rather than an expression" not in flat

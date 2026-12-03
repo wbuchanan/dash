@@ -502,13 +502,3 @@ class TestTitlesMatchTwoway:
         assert not bad, "\n".join(bad)
 
 
-class TestTheHelp:
-    def test_the_help_states_the_key_and_title_rules(self):
-        with open(os.path.join(os.path.dirname(HERE), "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = " ".join(fh.read().split())
-        for needle in ("Legend keys and default axis titles",
-                       "when the last series drawn on it has the same label",
-                       "{cmd:lowess} {it:yvar xvar}",
-                       "by the rule of the first axis"):
-            assert needle in text, needle

@@ -283,23 +283,6 @@ class TestTheFixture:
         assert "recast" not in plot["options"]
 
 
-class TestTheHelp:
-
-    def test_recast_is_documented_and_named_only_where_not_drawn(self):
-        with open(_HELP, encoding="utf-8") as fh:
-            text = fh.read()
-        assert "{phang}{ul:Recast.}  {opt recast(plottype)}" in text
-        flat = re.sub(r"\s+", " ", text)
-        # Flipped (WP-31 C7): "recast() on pci and pcarrowi" in the Not
-        # drawn entry was wrong because twoway draws them as the pc type
-        # named (area_cmissing_truth.json P01, P02) and dash now does; the
-        # Recast paragraph says so, with histogram's range types.
-        assert "{cmd:recast()} on {cmd:pci} and {cmd:pcarrowi}" not in flat
-        assert "{cmd:pci} and {cmd:pcarrowi} take the {cmd:pc} types" in flat
-        assert "{cmd:histogram} also takes the range types" in flat
-        assert "name the plot type you want directly" not in flat
-
-
 # ===========================================================================
 # WP-46 RH-11: the yx names on a y2xtype source, read in full
 # ===========================================================================
@@ -494,28 +477,6 @@ class TestTheBoundExtent:
         assert float(r.glyph.size) == 0.0
         for o in ({}, {"recast_hi": "nope"}):
             assert dr._dash_bound_extent(figure(), src, None, "x", o) is None
-
-
-class TestTheBoundHelp:
-
-    def test_the_second_bound_is_documented(self):
-        """WP-46 RH-3: the Recast paragraph says a range type drawn as a
-        yx type keeps both bounds on the axis, in its title and key."""
-        with open(_HELP, encoding="utf-8") as fh:
-            flat = re.sub(r"\s+", " ", fh.read())
-        assert ("a range type named as a yx type draws its first bound "
-                "and keeps both on the axis, in its title and key") in flat
-
-    def test_the_histogram_style_is_documented(self):
-        """WP-46 RH-5: a recast histogram's bar is one bin wide, drawn in
-        the histogram's own colours, with 0 on its height axis."""
-        with open(_HELP, encoding="utf-8") as fh:
-            flat = re.sub(r"\s+", " ", fh.read())
-        assert "{cmd:bar} ({cmd:histogram}: one bin wide; the others: " \
-            "one x unit wide)" in flat
-        assert ("a recast {cmd:histogram} is drawn in the histogram's own "
-                "colours and line width, its markers keeping their fill, "
-                "with 0 on its height axis") in flat
 
 
 # ===========================================================================

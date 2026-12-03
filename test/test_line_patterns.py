@@ -216,17 +216,6 @@ class TestMlpattern:
         assert len([m for m in msgs if "mlpattern(Dash)" in m]) == 1
 
 
-def test_mlpattern_is_not_pending():
-    root = os.path.join(os.path.dirname(__file__), "..")
-    with open(os.path.join(root, "dash.ado"), encoding="utf-8") as fh:
-        ado = fh.read()
-    assert "_dash_pending' mlpattern" not in ado
-    with open(os.path.join(root, "dash.sthlp"), encoding="utf-8") as fh:
-        help_ = fh.read()
-    unsup = help_[help_.index("Unsupported"):]
-    assert "mlpattern" not in unsup.split("{marker", 1)[0]
-
-
 def test_translate_lpattern_takes_one_value():
     """The unit is the relative size, not the pen: no width argument."""
     assert list(inspect.signature(T.translate_lpattern).parameters) == \

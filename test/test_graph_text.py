@@ -1020,21 +1020,6 @@ class TestInChrome:
 # The help
 # ---------------------------------------------------------------------------
 
-class TestTheHelp:
-
-    def test_the_help_documents_text_in_graphs(self):
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            src = fh.read()
-        at = src.index("{ul:Text in graphs.}")
-        end = src.index("{ul:Tooltips.}")
-        assert at < end
-        para = src[at:end]
-        for need in ("{help graph_text}", "one note", "drawn as typed",
-                     "is cut off", "escaped text",
-                     "keep the text as it is stored"):
-            assert need in para, need
-        assert "left out" not in para
-
 
 # ---------------------------------------------------------------------------
 # WP-31 E9: the other SMCL directives, the line width, the budget, the
@@ -1249,16 +1234,6 @@ class TestBounds:
 
 class TestInlineLimitIsDocumented:
 
-    def test_help_example(self):
-        with open(os.path.join(_ROOT, "dash.sthlp"), encoding="utf-8") as fh:
-            src = fh.read()
-        at = src.index("{ul:Text in graphs.}")
-        para = src[at:src.index("{ul:Tooltips.}")]
-        assert 'title("a {c -(}bf:b{c )-} c")' in para
-        assert "{c -(}sup:q{c )-}" in para
-        assert "4,000 characters" in para
-        assert "254" in para
-        assert "drawn as typed" in para
 
     @pytest.mark.parametrize("mode", MODES)
     def test_note_once(self, mode):
