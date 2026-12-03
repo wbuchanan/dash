@@ -1,0 +1,639 @@
+{
+  "_meta": {
+    "born_date": "04 Nov 2026",
+    "dash_commit": "b6d4384c956a218f707aab60ce0a060da0823ef8",
+    "dataset": "sysuse auto, clear",
+    "extracted": " 3 Dec 2026 17:01:44",
+    "source": "scripts/extract_graph_family_truth.do",
+    "stata_version": "19.5"
+  },
+  "errors": [
+    {
+      "case": "nothing",
+      "cmd": "graph bar",
+      "family": "bar",
+      "id": "er-bar-nothing",
+      "line": "graph specification required",
+      "rc": 198
+    },
+    {
+      "case": "string",
+      "cmd": "graph bar make",
+      "family": "bar",
+      "id": "er-bar-string",
+      "line": "string variable make not allowed with statistic mean",
+      "rc": 109
+    },
+    {
+      "case": "novar",
+      "cmd": "graph bar price, over(nosuch)",
+      "family": "bar",
+      "id": "er-bar-novar",
+      "line": "variable nosuch not found",
+      "rc": 111
+    },
+    {
+      "case": "stat",
+      "cmd": "graph bar (foo) price",
+      "family": "bar",
+      "id": "er-bar-stat",
+      "line": "(foo) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "iweight",
+      "cmd": "graph bar price [iw=mpg]",
+      "family": "bar",
+      "id": "er-bar-iweight",
+      "line": "iweights not allowed",
+      "rc": 101
+    },
+    {
+      "case": "pw_meanci",
+      "cmd": "graph bar (meanci) price [pw=mpg]",
+      "family": "bar",
+      "id": "er-bar-pw_meanci",
+      "line": "pweights not allowed with statistic meanci",
+      "rc": 198
+    },
+    {
+      "case": "four_over",
+      "cmd": "graph bar price, over(foreign) over(rep78) over(headroom5) over(trunk5)",
+      "family": "bar",
+      "id": "er-bar-four_over",
+      "line": "may not specify more than 3 over() options",
+      "rc": 198
+    },
+    {
+      "case": "two_yvars_three_over",
+      "cmd": "graph bar price mpg, over(foreign) over(rep78) over(headroom5)",
+      "family": "bar",
+      "id": "er-bar-two_yvars_three_over",
+      "line": "may not specify more than two by variables when a varlist is specified",
+      "rc": 198
+    },
+    {
+      "case": "unknown_option",
+      "cmd": "graph bar price, junk",
+      "family": "bar",
+      "id": "er-bar-unknown_option",
+      "line": "option junk not allowed",
+      "rc": 198
+    },
+    {
+      "case": "no_obs",
+      "cmd": "graph bar price if price<0",
+      "family": "bar",
+      "id": "er-bar-no_obs",
+      "line": "no observations",
+      "rc": 2000
+    },
+    {
+      "case": "nothing",
+      "cmd": "graph hbar",
+      "family": "hbar",
+      "id": "er-hbar-nothing",
+      "line": "graph specification required",
+      "rc": 198
+    },
+    {
+      "case": "string",
+      "cmd": "graph hbar make",
+      "family": "hbar",
+      "id": "er-hbar-string",
+      "line": "string variable make not allowed with statistic mean",
+      "rc": 109
+    },
+    {
+      "case": "novar",
+      "cmd": "graph hbar price, over(nosuch)",
+      "family": "hbar",
+      "id": "er-hbar-novar",
+      "line": "variable nosuch not found",
+      "rc": 111
+    },
+    {
+      "case": "stat",
+      "cmd": "graph hbar (foo) price",
+      "family": "hbar",
+      "id": "er-hbar-stat",
+      "line": "(foo) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "iweight",
+      "cmd": "graph hbar price [iw=mpg]",
+      "family": "hbar",
+      "id": "er-hbar-iweight",
+      "line": "iweights not allowed",
+      "rc": 101
+    },
+    {
+      "case": "pw_meanci",
+      "cmd": "graph hbar (meanci) price [pw=mpg]",
+      "family": "hbar",
+      "id": "er-hbar-pw_meanci",
+      "line": "pweights not allowed with statistic meanci",
+      "rc": 198
+    },
+    {
+      "case": "four_over",
+      "cmd": "graph hbar price, over(foreign) over(rep78) over(headroom5) over(trunk5)",
+      "family": "hbar",
+      "id": "er-hbar-four_over",
+      "line": "may not specify more than 3 over() options",
+      "rc": 198
+    },
+    {
+      "case": "two_yvars_three_over",
+      "cmd": "graph hbar price mpg, over(foreign) over(rep78) over(headroom5)",
+      "family": "hbar",
+      "id": "er-hbar-two_yvars_three_over",
+      "line": "may not specify more than two by variables when a varlist is specified",
+      "rc": 198
+    },
+    {
+      "case": "unknown_option",
+      "cmd": "graph hbar price, junk",
+      "family": "hbar",
+      "id": "er-hbar-unknown_option",
+      "line": "option junk not allowed",
+      "rc": 198
+    },
+    {
+      "case": "no_obs",
+      "cmd": "graph hbar price if price<0",
+      "family": "hbar",
+      "id": "er-hbar-no_obs",
+      "line": "no observations",
+      "rc": 2000
+    },
+    {
+      "case": "nothing",
+      "cmd": "graph dot",
+      "family": "dot",
+      "id": "er-dot-nothing",
+      "line": "graph specification required",
+      "rc": 198
+    },
+    {
+      "case": "string",
+      "cmd": "graph dot make",
+      "family": "dot",
+      "id": "er-dot-string",
+      "line": "string variable make not allowed with statistic mean",
+      "rc": 109
+    },
+    {
+      "case": "novar",
+      "cmd": "graph dot price, over(nosuch)",
+      "family": "dot",
+      "id": "er-dot-novar",
+      "line": "variable nosuch not found",
+      "rc": 111
+    },
+    {
+      "case": "stat",
+      "cmd": "graph dot (foo) price",
+      "family": "dot",
+      "id": "er-dot-stat",
+      "line": "(foo) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "iweight",
+      "cmd": "graph dot price [iw=mpg]",
+      "family": "dot",
+      "id": "er-dot-iweight",
+      "line": "iweights not allowed",
+      "rc": 101
+    },
+    {
+      "case": "pw_meanci",
+      "cmd": "graph dot (meanci) price [pw=mpg]",
+      "family": "dot",
+      "id": "er-dot-pw_meanci",
+      "line": "pweights not allowed with statistic meanci",
+      "rc": 198
+    },
+    {
+      "case": "four_over",
+      "cmd": "graph dot price, over(foreign) over(rep78) over(headroom5) over(trunk5)",
+      "family": "dot",
+      "id": "er-dot-four_over",
+      "line": "may not specify more than 3 over() options",
+      "rc": 198
+    },
+    {
+      "case": "two_yvars_three_over",
+      "cmd": "graph dot price mpg, over(foreign) over(rep78) over(headroom5)",
+      "family": "dot",
+      "id": "er-dot-two_yvars_three_over",
+      "line": "may not specify more than two by variables when a varlist is specified",
+      "rc": 198
+    },
+    {
+      "case": "unknown_option",
+      "cmd": "graph dot price, junk",
+      "family": "dot",
+      "id": "er-dot-unknown_option",
+      "line": "option junk not allowed",
+      "rc": 198
+    },
+    {
+      "case": "no_obs",
+      "cmd": "graph dot price if price<0",
+      "family": "dot",
+      "id": "er-dot-no_obs",
+      "line": "no observations",
+      "rc": 2000
+    }
+  ],
+  "graph_words": [
+    {
+      "accepted": false,
+      "line": "variable price already defined",
+      "rc": {
+        "bar": 110,
+        "dot": 110,
+        "hbar": 110,
+        "twoway": 110
+      },
+      "same_graph_as_graph": {
+        "bar": false,
+        "dot": false,
+        "hbar": false,
+        "twoway": false
+      },
+      "word": "g"
+    },
+    {
+      "accepted": true,
+      "line": "",
+      "rc": {
+        "bar": 0,
+        "dot": 0,
+        "hbar": 0,
+        "twoway": 0
+      },
+      "same_graph_as_graph": {
+        "bar": true,
+        "dot": true,
+        "hbar": true,
+        "twoway": true
+      },
+      "word": "gr"
+    },
+    {
+      "accepted": false,
+      "line": "command gra is unrecognized",
+      "rc": {
+        "bar": 199,
+        "dot": 199,
+        "hbar": 199,
+        "twoway": 199
+      },
+      "same_graph_as_graph": {
+        "bar": false,
+        "dot": false,
+        "hbar": false,
+        "twoway": false
+      },
+      "word": "gra"
+    },
+    {
+      "accepted": false,
+      "line": "command grap is unrecognized",
+      "rc": {
+        "bar": 199,
+        "dot": 199,
+        "hbar": 199,
+        "twoway": 199
+      },
+      "same_graph_as_graph": {
+        "bar": false,
+        "dot": false,
+        "hbar": false,
+        "twoway": false
+      },
+      "word": "grap"
+    },
+    {
+      "accepted": true,
+      "line": "",
+      "rc": {
+        "bar": 0,
+        "dot": 0,
+        "hbar": 0,
+        "twoway": 0
+      },
+      "same_graph_as_graph": {
+        "bar": true,
+        "dot": true,
+        "hbar": true,
+        "twoway": true
+      },
+      "word": "graph"
+    }
+  ],
+  "overlay": [
+    {
+      "cmd": "graph bar price, over(rep78) || scatter mpg weight",
+      "drawn": false,
+      "family": "bar",
+      "form": "scatter",
+      "id": "ov-bar-scatter",
+      "line": "option | not allowed",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "rects": 15,
+        "texts": 10
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph bar price || bar mpg",
+      "drawn": false,
+      "family": "bar",
+      "form": "bar",
+      "id": "ov-bar-bar",
+      "line": "| invalid name",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "rects": 7,
+        "texts": 5
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph bar (mean) price (bar mpg)",
+      "drawn": false,
+      "family": "bar",
+      "form": "paren",
+      "id": "ov-bar-paren",
+      "line": "(bar mpg) invalid statistic",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "rects": 7,
+        "texts": 5
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph bar price, over(rep78) || , title(\"x\")",
+      "drawn": false,
+      "family": "bar",
+      "form": "title",
+      "id": "ov-bar-title",
+      "line": "invalid 'title'",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "rects": 15,
+        "texts": 10
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph hbar price, over(rep78) || scatter mpg weight",
+      "drawn": false,
+      "family": "hbar",
+      "form": "scatter",
+      "id": "ov-hbar-scatter",
+      "line": "option | not allowed",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "rects": 15,
+        "texts": 10
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph hbar price || bar mpg",
+      "drawn": false,
+      "family": "hbar",
+      "form": "bar",
+      "id": "ov-hbar-bar",
+      "line": "| invalid name",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "rects": 7,
+        "texts": 5
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph hbar (mean) price (bar mpg)",
+      "drawn": false,
+      "family": "hbar",
+      "form": "paren",
+      "id": "ov-hbar-paren",
+      "line": "(bar mpg) invalid statistic",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "rects": 7,
+        "texts": 5
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph hbar price, over(rep78) || , title(\"x\")",
+      "drawn": false,
+      "family": "hbar",
+      "form": "title",
+      "id": "ov-hbar-title",
+      "line": "invalid 'title'",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "rects": 15,
+        "texts": 10
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph dot price, over(rep78) || scatter mpg weight",
+      "drawn": false,
+      "family": "dot",
+      "form": "scatter",
+      "id": "ov-dot-scatter",
+      "line": "option | not allowed",
+      "marks": null,
+      "marks_without": {
+        "circles": 1020,
+        "rects": 5,
+        "texts": 10
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph dot price || bar mpg",
+      "drawn": false,
+      "family": "dot",
+      "form": "bar",
+      "id": "ov-dot-bar",
+      "line": "| invalid name",
+      "marks": null,
+      "marks_without": {
+        "circles": 202,
+        "rects": 5,
+        "texts": 5
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph dot (mean) price (bar mpg)",
+      "drawn": false,
+      "family": "dot",
+      "form": "paren",
+      "id": "ov-dot-paren",
+      "line": "(bar mpg) invalid statistic",
+      "marks": null,
+      "marks_without": {
+        "circles": 202,
+        "rects": 5,
+        "texts": 5
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph dot price, over(rep78) || , title(\"x\")",
+      "drawn": false,
+      "family": "dot",
+      "form": "title",
+      "id": "ov-dot-title",
+      "line": "invalid 'title'",
+      "marks": null,
+      "marks_without": {
+        "circles": 1020,
+        "rects": 5,
+        "texts": 10
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    }
+  ],
+  "type_words": {
+    "bar": {
+      "accepted": [
+        "bar"
+      ],
+      "min": "bar",
+      "rows": [
+        {
+          "cmd": "graph b price, over(rep78)",
+          "id": "tw-bar-b",
+          "line": "bgraph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "b"
+        },
+        {
+          "cmd": "graph ba price, over(rep78)",
+          "id": "tw-bar-ba",
+          "line": "bagraph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "ba"
+        },
+        {
+          "cmd": "graph bar price, over(rep78)",
+          "id": "tw-bar-bar",
+          "line": "",
+          "rc": 0,
+          "same_graph_as_full": true,
+          "word": "bar"
+        }
+      ]
+    },
+    "dot": {
+      "accepted": [
+        "dot"
+      ],
+      "min": "dot",
+      "rows": [
+        {
+          "cmd": "graph d price, over(rep78)",
+          "id": "tw-dot-d",
+          "line": "options not allowed",
+          "rc": 101,
+          "same_graph_as_full": false,
+          "word": "d"
+        },
+        {
+          "cmd": "graph do price, over(rep78)",
+          "id": "tw-dot-do",
+          "line": "dograph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "do"
+        },
+        {
+          "cmd": "graph dot price, over(rep78)",
+          "id": "tw-dot-dot",
+          "line": "",
+          "rc": 0,
+          "same_graph_as_full": true,
+          "word": "dot"
+        }
+      ]
+    },
+    "hbar": {
+      "accepted": [
+        "hbar"
+      ],
+      "min": "hbar",
+      "rows": [
+        {
+          "cmd": "graph h price, over(rep78)",
+          "id": "tw-hbar-h",
+          "line": "hgraph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "h"
+        },
+        {
+          "cmd": "graph hb price, over(rep78)",
+          "id": "tw-hbar-hb",
+          "line": "hbgraph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "hb"
+        },
+        {
+          "cmd": "graph hba price, over(rep78)",
+          "id": "tw-hbar-hba",
+          "line": "hbagraph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "hba"
+        },
+        {
+          "cmd": "graph hbar price, over(rep78)",
+          "id": "tw-hbar-hbar",
+          "line": "",
+          "rc": 0,
+          "same_graph_as_full": true,
+          "word": "hbar"
+        }
+      ]
+    }
+  }
+}

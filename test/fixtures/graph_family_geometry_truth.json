@@ -1,0 +1,5864 @@
+{
+  "_meta": {
+    "born_date": "04 Nov 2026",
+    "dash_commit": "b6d4384c956a218f707aab60ce0a060da0823ef8",
+    "dataset": "sysuse auto, clear",
+    "extracted": " 3 Dec 2026 17:45:47",
+    "levels": "a command's gaps are named innermost first: bars (between the y variables, or the first over() under asyvars), groups, supergroups, third level; the distinct gaps are matched to the names in ascending order, and a gap widened by an empty cell is left out (gaps_px holds every distinct gap); a level's ratio is null when no two neighbours show its gap unwidened",
+    "reader": "scripts/svg_truth.py svg_rects, svg_plotregion, svg_texts, svg_lines and svg_axis_reading; the circles of graph dot, the bars, the gaps, the legend and the category labels are read by this script's own g_* functions, since svg_truth has no reader for them",
+    "schemes": [
+      "stcolor",
+      "s2color"
+    ],
+    "source": "scripts/extract_graph_family_truth.do",
+    "stata_version": "19.5",
+    "units": "px of Stata's SVG at its default size (graph_px); every *_ratio of a gap is to the bar's own width, bar_width_ratio to the plot region's extent along the category axis"
+  },
+  "commands": {
+    "b1": {
+      "cmd": "graph bar price",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 2333.43,
+        "bar_width_ratio": 0.6728,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 958.2,
+            "x1": 3291.63,
+            "y0": 201.6,
+            "y1": 2749.2
+          }
+        ],
+        "category_labels": [],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": null,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [],
+        "gaps_px": [],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 567.39,
+        "outer_gap_px": 567.4,
+        "outer_gap_ratio": 0.2432,
+        "plotregion_px": {
+          "x0": 390.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2749.19
+        },
+        "slots": 1,
+        "value_axis": {
+          "tick_labels": [
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 3125.08,
+        "bar_width_ratio": 0.6791,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 1423.07,
+            "x1": 4548.15,
+            "y0": 226.8,
+            "y1": 3059.1
+          }
+        ],
+        "category_labels": [],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": null,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [],
+        "gaps_px": [],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 738.45,
+        "outer_gap_px": 738.45,
+        "outer_gap_ratio": 0.2363,
+        "plotregion_px": {
+          "x0": 684.62,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 3059.1
+        },
+        "slots": 1,
+        "value_axis": {
+          "tick_labels": [
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "b10": {
+      "cmd": "graph bar, over(rep78)",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 404.29,
+        "bar_width_ratio": 0.1166,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 572.47,
+            "x1": 976.76,
+            "y0": 2458.0,
+            "y1": 2619.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1247.65,
+            "x1": 1651.94,
+            "y0": 1974.49,
+            "y1": 2619.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1922.83,
+            "x1": 2327.12,
+            "y0": 201.6,
+            "y1": 2619.26
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2598.01,
+            "x1": 3002.3,
+            "y0": 1168.61,
+            "y1": 2619.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3273.19,
+            "x1": 3677.48,
+            "y0": 1732.8,
+            "y1": 2619.25
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 774.55,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1449.73,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2124.91,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 2800.09,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3475.27,
+            "y": 2729.16
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          270.89
+        ],
+        "gaps_px": [
+          270.89
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 181.54,
+        "outer_gap_px": 181.67,
+        "outer_gap_ratio": 0.4494,
+        "plotregion_px": {
+          "x0": 390.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2619.25
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "40",
+            "30",
+            "20",
+            "10",
+            "0"
+          ],
+          "title": "percent",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 561.6,
+        "bar_width_ratio": 0.1179,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 748.41,
+            "x1": 1310.01,
+            "y0": 2765.31,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1686.15,
+            "x1": 2247.75,
+            "y0": 2221.26,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2623.89,
+            "x1": 3185.49,
+            "y0": 226.8,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3561.64,
+            "x1": 4123.24,
+            "y0": 1314.73,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 4499.38,
+            "x1": 5060.81,
+            "y0": 1949.4,
+            "y1": 2946.54
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 1029.21,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1966.95,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2904.69,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 3842.44,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 4780.18,
+            "y": 3070.31
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.6698,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          376.14
+        ],
+        "gaps_px": [
+          376.14
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 225.79,
+        "outer_gap_px": 225.62,
+        "outer_gap_ratio": 0.4017,
+        "plotregion_px": {
+          "x0": 522.79,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2946.54
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "40",
+            "30",
+            "20",
+            "10",
+            "0"
+          ],
+          "title": "percent",
+          "zero_included": true
+        }
+      }
+    },
+    "b2": {
+      "cmd": "graph bar price, over(rep78)",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 404.29,
+        "bar_width_ratio": 0.1166,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 572.47,
+            "x1": 976.76,
+            "y0": 902.78,
+            "y1": 2619.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1247.65,
+            "x1": 1651.94,
+            "y0": 375.22,
+            "y1": 2619.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1922.83,
+            "x1": 2327.12,
+            "y0": 201.6,
+            "y1": 2619.26
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2598.01,
+            "x1": 3002.3,
+            "y0": 336.12,
+            "y1": 2619.26
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3273.19,
+            "x1": 3677.48,
+            "y0": 395.76,
+            "y1": 2619.25
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 774.55,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1449.73,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2124.91,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 2800.09,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3475.27,
+            "y": 2729.16
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          270.89
+        ],
+        "gaps_px": [
+          270.89
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 181.54,
+        "outer_gap_px": 181.67,
+        "outer_gap_ratio": 0.4494,
+        "plotregion_px": {
+          "x0": 390.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2619.25
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 541.52,
+        "bar_width_ratio": 0.1177,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 906.19,
+            "x1": 1447.71,
+            "y0": 1015.71,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1810.52,
+            "x1": 2352.04,
+            "y0": 422.04,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2714.85,
+            "x1": 3256.37,
+            "y0": 226.8,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3619.18,
+            "x1": 4160.53,
+            "y0": 378.17,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 4523.34,
+            "x1": 5064.86,
+            "y0": 445.16,
+            "y1": 2946.54
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 1177.03,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 2081.36,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2985.53,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 3889.86,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 4794.19,
+            "y": 3070.31
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          362.81
+        ],
+        "gaps_px": [
+          362.81
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 221.74,
+        "outer_gap_px": 221.57,
+        "outer_gap_ratio": 0.4092,
+        "plotregion_px": {
+          "x0": 684.62,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2946.54
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "b3": {
+      "cmd": "graph bar price, over(foreign) over(rep78)",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 150.23,
+        "bar_width_ratio": 0.0433,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 521.61,
+            "x1": 671.84,
+            "y0": 1166.75,
+            "y1": 2449.21
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1223.02,
+            "x1": 1373.25,
+            "y0": 772.6,
+            "y1": 2449.22
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1924.44,
+            "x1": 2074.67,
+            "y0": 592.9,
+            "y1": 2449.21
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2175.28,
+            "x1": 2325.39,
+            "y0": 1092.62,
+            "y1": 2449.21
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2625.85,
+            "x1": 2775.96,
+            "y0": 796.73,
+            "y1": 2449.22
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2876.69,
+            "x1": 3026.8,
+            "y0": 690.05,
+            "y1": 2449.21
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3327.27,
+            "x1": 3477.38,
+            "y0": 1267.98,
+            "y1": 2449.21
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3578.11,
+            "x1": 3728.22,
+            "y0": 681.27,
+            "y1": 2449.22
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 2,
+            "text": "1",
+            "x": 722.08,
+            "y": 2726.15
+          },
+          {
+            "level": 2,
+            "text": "2",
+            "x": 1423.5,
+            "y": 2726.15
+          },
+          {
+            "level": 2,
+            "text": "3",
+            "x": 2124.91,
+            "y": 2726.15
+          },
+          {
+            "level": 2,
+            "text": "4",
+            "x": 2826.33,
+            "y": 2726.15
+          },
+          {
+            "level": 2,
+            "text": "5",
+            "x": 3527.74,
+            "y": 2726.15
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 596.72,
+            "y": 2559.12
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 847.56,
+            "y": 2559.12
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 1298.14,
+            "y": 2559.12
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 1548.98,
+            "y": 2559.12
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 1999.55,
+            "y": 2559.12
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 2250.39,
+            "y": 2559.12
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 2700.97,
+            "y": 2559.12
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 2951.69,
+            "y": 2559.12
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 3402.38,
+            "y": 2559.12
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 3653.1,
+            "y": 2559.12
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.6697,
+        "gap_between_supergroups_ratio": 2.0,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          100.61,
+          300.46
+        ],
+        "gaps_px": [
+          100.61,
+          300.46,
+          551.18
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 130.8,
+        "outer_gap_px": 130.81,
+        "outer_gap_ratio": 0.8707,
+        "plotregion_px": {
+          "x0": 390.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2449.21
+        },
+        "slots": 8,
+        "value_axis": {
+          "tick_labels": [
+            "8,000",
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 201.15,
+        "bar_width_ratio": 0.0437,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 838.18,
+            "x1": 1039.33,
+            "y0": 1312.71,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1777.61,
+            "x1": 1978.76,
+            "y0": 869.23,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2717.04,
+            "x1": 2918.19,
+            "y0": 667.07,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3053.03,
+            "x1": 3254.18,
+            "y0": 1229.18,
+            "y1": 2755.36
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3656.48,
+            "x1": 3857.63,
+            "y0": 896.4,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3992.46,
+            "x1": 4193.61,
+            "y0": 776.25,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 4595.91,
+            "x1": 4797.06,
+            "y0": 1426.44,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 4931.89,
+            "x1": 5133.04,
+            "y0": 766.46,
+            "y1": 2755.35
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 2,
+            "text": "1",
+            "x": 1106.66,
+            "y": 3066.79
+          },
+          {
+            "level": 2,
+            "text": "2",
+            "x": 2046.09,
+            "y": 3066.79
+          },
+          {
+            "level": 2,
+            "text": "3",
+            "x": 2985.53,
+            "y": 3066.79
+          },
+          {
+            "level": 2,
+            "text": "4",
+            "x": 3924.96,
+            "y": 3066.79
+          },
+          {
+            "level": 2,
+            "text": "5",
+            "x": 4864.39,
+            "y": 3066.79
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 938.76,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 1274.74,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 1878.19,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 2214.17,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 2817.62,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 3153.6,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 3757.05,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 4093.03,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 4696.48,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 5032.46,
+            "y": 2879.11
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.6703,
+        "gap_between_supergroups_ratio": 2.0,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          134.83,
+          402.3
+        ],
+        "gaps_px": [
+          134.83,
+          402.3,
+          738.28
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 153.56,
+        "outer_gap_px": 153.56,
+        "outer_gap_ratio": 0.7634,
+        "plotregion_px": {
+          "x0": 684.62,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2755.35
+        },
+        "slots": 8,
+        "value_axis": {
+          "tick_labels": [
+            "8,000",
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "b4": {
+      "cmd": "graph bar price mpg, over(rep78)",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 257.4,
+        "bar_width_ratio": 0.0721,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 443.03,
+            "x1": 700.43,
+            "y0": 828.66,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 700.43,
+            "x1": 957.83,
+            "y0": 2356.64,
+            "y1": 2363.69
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1130.33,
+            "x1": 1387.73,
+            "y0": 356.78,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 1387.73,
+            "x1": 1645.13,
+            "y0": 2357.26,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1817.52,
+            "x1": 2074.92,
+            "y0": 201.6,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 2074.92,
+            "x1": 2332.32,
+            "y0": 2357.14,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2504.82,
+            "x1": 2762.22,
+            "y0": 321.88,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 2762.22,
+            "x1": 3019.62,
+            "y0": 2356.4,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3192.01,
+            "x1": 3449.41,
+            "y0": 375.22,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 3449.41,
+            "x1": 3706.81,
+            "y0": 2354.54,
+            "y1": 2363.7
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 700.43,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1387.73,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2074.92,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 2762.22,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3449.41,
+            "y": 2473.6
+          }
+        ],
+        "gap_between_bars_ratio": 0.0,
+        "gap_between_groups_ratio": 0.6697,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          0.0,
+          172.39
+        ],
+        "gaps_px": [
+          0.0,
+          172.39
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": [
+          "mean of price",
+          "mean of mpg"
+        ],
+        "outer_gap_far_px": 152.21,
+        "outer_gap_px": 152.22,
+        "outer_gap_ratio": 0.5914,
+        "plotregion_px": {
+          "x0": 290.81,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2363.7
+        },
+        "slots": 10,
+        "value_axis": {
+          "tick_labels": [
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 251.27,
+        "bar_width_ratio": 0.0715,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 735.75,
+            "x1": 987.02,
+            "y0": 1015.71,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#d41159",
+            "x0": 987.02,
+            "x1": 1238.29,
+            "y0": 2937.77,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1406.7,
+            "x1": 1657.97,
+            "y0": 422.04,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#d41159",
+            "x0": 1657.97,
+            "x1": 1909.24,
+            "y0": 2938.44,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2077.48,
+            "x1": 2328.92,
+            "y0": 226.8,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#d41159",
+            "x0": 2328.92,
+            "x1": 2580.19,
+            "y0": 2938.44,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2748.43,
+            "x1": 2999.7,
+            "y0": 378.17,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#d41159",
+            "x0": 2999.7,
+            "x1": 3251.14,
+            "y0": 2937.43,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3419.38,
+            "x1": 3670.65,
+            "y0": 445.16,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#d41159",
+            "x0": 3670.65,
+            "x1": 3921.92,
+            "y0": 2935.07,
+            "y1": 2946.54
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 987.02,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1657.97,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2328.92,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 2999.7,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3670.65,
+            "y": 3070.31
+          }
+        ],
+        "gap_between_bars_ratio": 0.0,
+        "gap_between_groups_ratio": 0.6696,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          0.0,
+          168.24
+        ],
+        "gaps_px": [
+          0.0,
+          168.24
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": [
+          "mean of price",
+          "mean of mpg"
+        ],
+        "outer_gap_far_px": 163.68,
+        "outer_gap_px": 163.69,
+        "outer_gap_ratio": 0.6515,
+        "plotregion_px": {
+          "x0": 572.06,
+          "x1": 4085.6,
+          "y0": 113.4,
+          "y1": 2946.54
+        },
+        "slots": 10,
+        "value_axis": {
+          "tick_labels": [
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      }
+    },
+    "b5": {
+      "cmd": "graph bar price, over(foreign) over(rep78) asyvars",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 249.73,
+        "bar_width_ratio": 0.072,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 541.53,
+            "x1": 791.26,
+            "y0": 1130.12,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1208.3,
+            "x1": 1458.15,
+            "y0": 750.81,
+            "y1": 2363.69
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1875.18,
+            "x1": 2124.91,
+            "y0": 578.05,
+            "y1": 2363.69
+          },
+          {
+            "fill": "#90353b",
+            "x0": 2124.91,
+            "x1": 2374.64,
+            "y0": 1058.71,
+            "y1": 2363.69
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2541.95,
+            "x1": 2791.8,
+            "y0": 774.08,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 2791.8,
+            "x1": 3041.53,
+            "y0": 671.49,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3208.84,
+            "x1": 3458.57,
+            "y0": 1227.39,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 3458.57,
+            "x1": 3708.3,
+            "y0": 663.07,
+            "y1": 2363.7
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 791.26,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1458.15,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2124.91,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 2791.8,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3458.57,
+            "y": 2473.6
+          }
+        ],
+        "gap_between_bars_ratio": 0.0,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          0.0,
+          167.31
+        ],
+        "gaps_px": [
+          0.0,
+          167.31,
+          417.03
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": [
+          "Domestic",
+          "Foreign"
+        ],
+        "outer_gap_far_px": 150.72,
+        "outer_gap_px": 150.73,
+        "outer_gap_ratio": 0.6036,
+        "plotregion_px": {
+          "x0": 390.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2363.7
+        },
+        "slots": 8,
+        "value_axis": {
+          "tick_labels": [
+            "8,000",
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 259.37,
+        "bar_width_ratio": 0.0717,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 849.83,
+            "x1": 1109.2,
+            "y0": 1394.72,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1542.21,
+            "x1": 1801.41,
+            "y0": 917.83,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2234.42,
+            "x1": 2493.79,
+            "y0": 700.31,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#d41159",
+            "x0": 2493.79,
+            "x1": 2753.16,
+            "y0": 1304.94,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2926.8,
+            "x1": 3186.17,
+            "y0": 947.03,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#d41159",
+            "x0": 3186.17,
+            "x1": 3445.37,
+            "y0": 817.93,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3619.18,
+            "x1": 3878.38,
+            "y0": 1517.23,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#d41159",
+            "x0": 3878.38,
+            "x1": 4137.75,
+            "y0": 807.3,
+            "y1": 2946.54
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 1109.19,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1801.41,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2493.79,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 3186.17,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3878.38,
+            "y": 3070.31
+          }
+        ],
+        "gap_between_bars_ratio": 0.0,
+        "gap_between_groups_ratio": 0.6695,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          0.0,
+          173.64
+        ],
+        "gaps_px": [
+          0.0,
+          173.64,
+          433.01
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": [
+          "Domestic",
+          "Foreign"
+        ],
+        "outer_gap_far_px": 165.21,
+        "outer_gap_px": 165.21,
+        "outer_gap_ratio": 0.637,
+        "plotregion_px": {
+          "x0": 684.62,
+          "x1": 4302.96,
+          "y0": 113.4,
+          "y1": 2946.54
+        },
+        "slots": 8,
+        "value_axis": {
+          "tick_labels": [
+            "8,000",
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "b6": {
+      "cmd": "graph bar price weight, over(rep78) stack",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 416.67,
+        "bar_width_ratio": 0.1168,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 474.95,
+            "x1": 891.62,
+            "y0": 1376.76,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 474.95,
+            "x1": 891.62,
+            "y0": 706.51,
+            "y1": 1376.76
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1170.8,
+            "x1": 1587.47,
+            "y0": 1073.44,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 1170.8,
+            "x1": 1587.47,
+            "y0": 348.37,
+            "y1": 1073.44
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1866.65,
+            "x1": 2283.32,
+            "y0": 973.57,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 1866.65,
+            "x1": 2283.32,
+            "y0": 260.38,
+            "y1": 973.57
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2562.49,
+            "x1": 2979.16,
+            "y0": 1050.92,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 2562.49,
+            "x1": 2979.16,
+            "y0": 430.42,
+            "y1": 1050.92
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3258.34,
+            "x1": 3675.01,
+            "y0": 1085.2,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 3258.34,
+            "x1": 3675.01,
+            "y0": 583.0,
+            "y1": 1085.19
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 683.22,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1379.07,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2074.92,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 2770.76,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3466.61,
+            "y": 2473.6
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          279.17
+        ],
+        "gaps_px": [
+          279.17
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": [
+          "mean of price",
+          "mean of weight"
+        ],
+        "outer_gap_far_px": 184.01,
+        "outer_gap_px": 184.14,
+        "outer_gap_ratio": 0.4419,
+        "plotregion_px": {
+          "x0": 290.81,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2363.7
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "10,000",
+            "8,000",
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 388.8,
+        "bar_width_ratio": 0.1154,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 827.04,
+            "x1": 1215.84,
+            "y0": 1705.22,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#d41159",
+            "x0": 827.04,
+            "x1": 1215.84,
+            "y0": 861.97,
+            "y1": 1705.21
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1476.23,
+            "x1": 1865.03,
+            "y0": 1323.51,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#d41159",
+            "x0": 1476.23,
+            "x1": 1865.03,
+            "y0": 411.41,
+            "y1": 1323.5
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2125.57,
+            "x1": 2514.37,
+            "y0": 1197.96,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#d41159",
+            "x0": 2125.57,
+            "x1": 2514.37,
+            "y0": 300.71,
+            "y1": 1197.95
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2774.93,
+            "x1": 3163.73,
+            "y0": 1295.33,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#d41159",
+            "x0": 2774.93,
+            "x1": 3163.73,
+            "y0": 514.69,
+            "y1": 1295.33
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3424.11,
+            "x1": 3812.91,
+            "y0": 1338.36,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#d41159",
+            "x0": 3424.11,
+            "x1": 3812.91,
+            "y0": 706.72,
+            "y1": 1338.35
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 1021.44,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1670.63,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2319.98,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 2969.33,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3618.51,
+            "y": 3070.31
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.6697,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          260.38
+        ],
+        "gaps_px": [
+          260.38
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": [
+          "mean of price",
+          "mean of weight"
+        ],
+        "outer_gap_far_px": 191.19,
+        "outer_gap_px": 191.19,
+        "outer_gap_ratio": 0.4917,
+        "plotregion_px": {
+          "x0": 635.85,
+          "x1": 4004.1,
+          "y0": 113.4,
+          "y1": 2946.54
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "10,000",
+            "8,000",
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      }
+    },
+    "b7": {
+      "cmd": "graph bar (sum) price weight, over(rep78) stack percentages",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 404.29,
+        "bar_width_ratio": 0.1166,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 572.47,
+            "x1": 976.76,
+            "y0": 1076.04,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 572.47,
+            "x1": 976.76,
+            "y0": 201.6,
+            "y1": 1076.04
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1247.65,
+            "x1": 1651.94,
+            "y0": 979.51,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 1247.65,
+            "x1": 1651.94,
+            "y0": 201.6,
+            "y1": 979.52
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1922.83,
+            "x1": 2327.12,
+            "y0": 934.84,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 1922.83,
+            "x1": 2327.12,
+            "y0": 201.6,
+            "y1": 934.84
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2598.01,
+            "x1": 3002.3,
+            "y0": 895.61,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 2598.01,
+            "x1": 3002.3,
+            "y0": 201.6,
+            "y1": 895.61
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3273.19,
+            "x1": 3677.48,
+            "y0": 811.33,
+            "y1": 2363.7
+          },
+          {
+            "fill": "#90353b",
+            "x0": 3273.19,
+            "x1": 3677.48,
+            "y0": 201.6,
+            "y1": 811.34
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 774.55,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1449.73,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2124.91,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 2800.09,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3475.27,
+            "y": 2473.6
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          270.89
+        ],
+        "gaps_px": [
+          270.89
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": [
+          "sum of price",
+          "sum of weight"
+        ],
+        "outer_gap_far_px": 181.54,
+        "outer_gap_px": 181.67,
+        "outer_gap_ratio": 0.4494,
+        "plotregion_px": {
+          "x0": 390.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2363.7
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "100",
+            "80",
+            "60",
+            "40",
+            "20",
+            "0"
+          ],
+          "title": "percent",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 402.97,
+        "bar_width_ratio": 0.1157,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 780.47,
+            "x1": 1183.44,
+            "y0": 1326.88,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#d41159",
+            "x0": 780.47,
+            "x1": 1183.44,
+            "y0": 226.8,
+            "y1": 1326.88
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1453.44,
+            "x1": 1856.42,
+            "y0": 1205.38,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#d41159",
+            "x0": 1453.44,
+            "x1": 1856.42,
+            "y0": 226.8,
+            "y1": 1205.38
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2126.42,
+            "x1": 2529.23,
+            "y0": 1149.19,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#d41159",
+            "x0": 2126.42,
+            "x1": 2529.23,
+            "y0": 226.8,
+            "y1": 1149.19
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2799.23,
+            "x1": 3202.2,
+            "y0": 1099.74,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#d41159",
+            "x0": 2799.23,
+            "x1": 3202.2,
+            "y0": 226.8,
+            "y1": 1099.74
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3472.2,
+            "x1": 3875.18,
+            "y0": 993.94,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#d41159",
+            "x0": 3472.2,
+            "x1": 3875.18,
+            "y0": 226.8,
+            "y1": 993.94
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 981.96,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1654.93,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2327.74,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 3000.71,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3673.69,
+            "y": 3070.31
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          270.0
+        ],
+        "gaps_px": [
+          270.0
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": [
+          "sum of price",
+          "sum of weight"
+        ],
+        "outer_gap_far_px": 193.89,
+        "outer_gap_px": 193.89,
+        "outer_gap_ratio": 0.4812,
+        "plotregion_px": {
+          "x0": 586.58,
+          "x1": 4069.07,
+          "y0": 113.4,
+          "y1": 2946.54
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "100",
+            "80",
+            "60",
+            "40",
+            "20",
+            "0"
+          ],
+          "title": "percent",
+          "zero_included": true
+        }
+      }
+    },
+    "b8": {
+      "cmd": "graph bar price, over(foreign) over(rep78) over(headroom5)",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 117.56,
+        "bar_width_ratio": 0.0339,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 515.17,
+            "x1": 632.73,
+            "y0": 1057.11,
+            "y1": 2193.67
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 829.25,
+            "x1": 946.94,
+            "y0": 1119.35,
+            "y1": 2193.66
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1143.45,
+            "x1": 1261.14,
+            "y0": 596.0,
+            "y1": 2193.66
+          },
+          {
+            "fill": "#90353b",
+            "x0": 1261.14,
+            "x1": 1378.83,
+            "y0": 991.27,
+            "y1": 2193.66
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1457.65,
+            "x1": 1575.34,
+            "y0": 988.42,
+            "y1": 2193.66
+          },
+          {
+            "fill": "#90353b",
+            "x0": 1575.34,
+            "x1": 1693.03,
+            "y0": 563.95,
+            "y1": 2193.66
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1771.85,
+            "x1": 1889.54,
+            "y0": 1146.7,
+            "y1": 2193.66
+          },
+          {
+            "fill": "#90353b",
+            "x0": 1889.54,
+            "x1": 2007.23,
+            "y0": 626.69,
+            "y1": 2193.66
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2556.8,
+            "x1": 2674.49,
+            "y0": 460.61,
+            "y1": 2193.66
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2871.0,
+            "x1": 2988.69,
+            "y0": 515.81,
+            "y1": 2193.66
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3185.2,
+            "x1": 3302.89,
+            "y0": 599.46,
+            "y1": 2193.66
+          },
+          {
+            "fill": "#90353b",
+            "x0": 3302.89,
+            "x1": 3420.58,
+            "y0": 1198.93,
+            "y1": 2193.66
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 2,
+            "text": "0",
+            "x": 1261.14,
+            "y": 2470.6
+          },
+          {
+            "level": 2,
+            "text": "1",
+            "x": 2988.69,
+            "y": 2470.6
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 632.73,
+            "y": 2303.57
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 946.94,
+            "y": 2303.57
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 1261.14,
+            "y": 2303.57
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 1575.34,
+            "y": 2303.57
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 1889.54,
+            "y": 2303.57
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 2360.28,
+            "y": 2303.57
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 2674.49,
+            "y": 2303.57
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2988.69,
+            "y": 2303.57
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 3302.89,
+            "y": 2303.57
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3617.09,
+            "y": 2303.57
+          }
+        ],
+        "gap_between_bars_ratio": 0.0,
+        "gap_between_groups_ratio": 0.6705,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          0.0,
+          78.82
+        ],
+        "gaps_px": [
+          0.0,
+          78.82,
+          196.51,
+          549.57
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": [
+          "Domestic",
+          "Foreign"
+        ],
+        "outer_gap_far_px": 438.44,
+        "outer_gap_px": 124.37,
+        "outer_gap_ratio": 1.0579,
+        "plotregion_px": {
+          "x0": 390.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2193.66
+        },
+        "slots": 12,
+        "value_axis": {
+          "tick_labels": [
+            "8,000",
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 122.17,
+        "bar_width_ratio": 0.0338,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 822.32,
+            "x1": 944.49,
+            "y0": 1312.71,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1148.68,
+            "x1": 1270.85,
+            "y0": 1391.68,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1474.88,
+            "x1": 1597.05,
+            "y0": 727.31,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#d41159",
+            "x0": 1597.05,
+            "x1": 1719.22,
+            "y0": 1229.18,
+            "y1": 2755.36
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1801.07,
+            "x1": 1923.25,
+            "y0": 1225.46,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#d41159",
+            "x0": 1923.24,
+            "x1": 2045.41,
+            "y0": 686.81,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2127.26,
+            "x1": 2249.44,
+            "y0": 1426.44,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#d41159",
+            "x0": 2249.44,
+            "x1": 2371.62,
+            "y0": 766.46,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2942.16,
+            "x1": 3064.34,
+            "y0": 555.69,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3268.35,
+            "x1": 3390.53,
+            "y0": 625.56,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3594.54,
+            "x1": 3716.72,
+            "y0": 731.87,
+            "y1": 2755.35
+          },
+          {
+            "fill": "#d41159",
+            "x0": 3716.72,
+            "x1": 3838.9,
+            "y0": 1492.59,
+            "y1": 2755.35
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 2,
+            "text": "0",
+            "x": 1597.05,
+            "y": 3066.79
+          },
+          {
+            "level": 2,
+            "text": "1",
+            "x": 3390.53,
+            "y": 3066.79
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 944.49,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1270.86,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 1597.05,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 1923.24,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 2249.44,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 2738.14,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 3064.33,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 3390.53,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 3716.72,
+            "y": 2879.11
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 4042.91,
+            "y": 2879.11
+          }
+        ],
+        "gap_between_bars_ratio": 0.0,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          -0.01,
+          81.85
+        ],
+        "gaps_px": [
+          -0.01,
+          81.85,
+          204.01,
+          570.54
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": [
+          "Domestic",
+          "Foreign"
+        ],
+        "outer_gap_far_px": 464.06,
+        "outer_gap_px": 137.7,
+        "outer_gap_ratio": 1.1271,
+        "plotregion_px": {
+          "x0": 684.62,
+          "x1": 4302.96,
+          "y0": 113.4,
+          "y1": 2755.35
+        },
+        "slots": 12,
+        "value_axis": {
+          "tick_labels": [
+            "8,000",
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "b9": {
+      "cmd": "graph bar price, over(rep78) blabel(bar)",
+      "s2color": {
+        "bar_labels": [
+          {
+            "anchor": "middle",
+            "text": "4564.5",
+            "x": 774.55,
+            "y": 850.85
+          },
+          {
+            "anchor": "middle",
+            "text": "5967.63",
+            "x": 1449.73,
+            "y": 323.16
+          },
+          {
+            "anchor": "middle",
+            "text": "6429.23",
+            "x": 2124.91,
+            "y": 149.66
+          },
+          {
+            "anchor": "middle",
+            "text": "6071.5",
+            "x": 2800.09,
+            "y": 284.18
+          },
+          {
+            "anchor": "middle",
+            "text": "5913",
+            "x": 3475.27,
+            "y": 343.71
+          }
+        ],
+        "bar_width_px": 404.29,
+        "bar_width_ratio": 0.1166,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 572.47,
+            "x1": 976.76,
+            "y0": 902.78,
+            "y1": 2619.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1247.65,
+            "x1": 1651.94,
+            "y0": 375.22,
+            "y1": 2619.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1922.83,
+            "x1": 2327.12,
+            "y0": 201.6,
+            "y1": 2619.26
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2598.01,
+            "x1": 3002.3,
+            "y0": 336.12,
+            "y1": 2619.26
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3273.19,
+            "x1": 3677.48,
+            "y0": 395.76,
+            "y1": 2619.25
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 774.55,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1449.73,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2124.91,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 2800.09,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3475.27,
+            "y": 2729.16
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          270.89
+        ],
+        "gaps_px": [
+          270.89
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 181.54,
+        "outer_gap_px": 181.67,
+        "outer_gap_ratio": 0.4494,
+        "plotregion_px": {
+          "x0": 390.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2619.25
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [
+          {
+            "anchor": "middle",
+            "text": "4564.5",
+            "x": 1177.03,
+            "y": 957.12
+          },
+          {
+            "anchor": "middle",
+            "text": "5967.63",
+            "x": 2081.36,
+            "y": 363.62
+          },
+          {
+            "anchor": "middle",
+            "text": "6429.23",
+            "x": 2985.53,
+            "y": 168.21
+          },
+          {
+            "anchor": "middle",
+            "text": "6071.5",
+            "x": 3889.86,
+            "y": 319.58
+          },
+          {
+            "anchor": "middle",
+            "text": "5913",
+            "x": 4794.19,
+            "y": 386.57
+          }
+        ],
+        "bar_width_px": 541.52,
+        "bar_width_ratio": 0.1177,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 906.19,
+            "x1": 1447.71,
+            "y0": 1015.71,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1810.52,
+            "x1": 2352.04,
+            "y0": 422.04,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2714.85,
+            "x1": 3256.37,
+            "y0": 226.8,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3619.18,
+            "x1": 4160.53,
+            "y0": 378.17,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 4523.34,
+            "x1": 5064.86,
+            "y0": 445.16,
+            "y1": 2946.54
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 1177.03,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 2081.36,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2985.53,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 3889.86,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 4794.19,
+            "y": 3070.31
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          362.81
+        ],
+        "gaps_px": [
+          362.81
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 221.74,
+        "outer_gap_px": 221.57,
+        "outer_gap_ratio": 0.4092,
+        "plotregion_px": {
+          "x0": 684.62,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2946.54
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "6,000",
+            "4,000",
+            "2,000",
+            "0"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "d1": {
+      "cmd": "graph dot price",
+      "s2color": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [],
+        "dots": [
+          {
+            "cx": 3758.29,
+            "cy": 1294.96,
+            "fill": "#1a476f",
+            "r": 26.35
+          }
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "guide": {
+          "colour": "#000000",
+          "count_per_line": 100,
+          "first_x": 130.8,
+          "kind": "dot",
+          "last_x": 3821.77,
+          "lines": 1,
+          "r": 4.36,
+          "spacing_px": 37.283
+        },
+        "legend": "none",
+        "line_steps_px": [],
+        "line_y_px": [
+          1294.96
+        ],
+        "linegap_ratio": null,
+        "plotregion_px": {
+          "x0": 130.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2489.19
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [],
+        "dots": [
+          {
+            "cx": 5173.2,
+            "cy": 1439.94,
+            "fill": "#1a85ff",
+            "r": 21.74
+          }
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "guide": {
+          "colour": "#000000",
+          "count_per_line": 100,
+          "first_x": 180.9,
+          "kind": "dot",
+          "last_x": 5235.47,
+          "lines": 1,
+          "r": 4.93,
+          "spacing_px": 51.056
+        },
+        "legend": "none",
+        "line_steps_px": [],
+        "line_y_px": [
+          1439.94
+        ],
+        "linegap_ratio": null,
+        "plotregion_px": {
+          "x0": 180.9,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2766.66
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "d2": {
+      "cmd": "graph dot price, over(rep78)",
+      "s2color": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 207.9,
+            "y": 2204.81
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 207.9,
+            "y": 1767.34
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 207.9,
+            "y": 1329.99
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 207.9,
+            "y": 892.64
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 207.9,
+            "y": 455.3
+          }
+        ],
+        "dots": [
+          {
+            "cx": 3476.39,
+            "cy": 2169.78,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 3563.01,
+            "cy": 1732.31,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 3758.29,
+            "cy": 1294.96,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 3506.21,
+            "cy": 857.61,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 2740.2,
+            "cy": 420.27,
+            "fill": "#1a476f",
+            "r": 26.35
+          }
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "guide": {
+          "colour": "#000000",
+          "count_per_line": 101,
+          "first_x": 248.0,
+          "kind": "dot",
+          "last_x": 3859.02,
+          "lines": 5,
+          "r": 4.36,
+          "spacing_px": 36.11
+        },
+        "legend": "none",
+        "line_steps_px": [
+          437.34
+        ],
+        "line_y_px": [
+          420.27,
+          857.61,
+          1294.96,
+          1732.31,
+          2169.78
+        ],
+        "linegap_ratio": null,
+        "plotregion_px": {
+          "x0": 248.0,
+          "x1": 3859.03,
+          "y0": 100.86,
+          "y1": 2489.19
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 233.89,
+            "y": 2450.03
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 233.89,
+            "y": 1964.71
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 233.89,
+            "y": 1479.38
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 233.89,
+            "y": 994.22
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 233.89,
+            "y": 508.9
+          }
+        ],
+        "dots": [
+          {
+            "cx": 4780.18,
+            "cy": 2410.59,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 4900.84,
+            "cy": 1925.27,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 5173.2,
+            "cy": 1439.94,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 4821.86,
+            "cy": 954.79,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 3753.68,
+            "cy": 469.46,
+            "fill": "#1a85ff",
+            "r": 21.74
+          }
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "guide": {
+          "colour": "#000000",
+          "count_per_line": 101,
+          "first_x": 278.94,
+          "kind": "dot",
+          "last_x": 5286.6,
+          "lines": 5,
+          "r": 4.93,
+          "spacing_px": 50.077
+        },
+        "legend": "none",
+        "line_steps_px": [
+          485.15
+        ],
+        "line_y_px": [
+          469.46,
+          954.79,
+          1439.94,
+          1925.27,
+          2410.59
+        ],
+        "linegap_ratio": null,
+        "plotregion_px": {
+          "x0": 278.94,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2766.66
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "d3": {
+      "cmd": "graph dot price mpg, over(rep78)",
+      "s2color": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 207.9,
+            "y": 2064.84
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 207.9,
+            "y": 1658.56
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 207.9,
+            "y": 1252.27
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 207.9,
+            "y": 845.99
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 207.9,
+            "y": 439.7
+          }
+        ],
+        "dots": [
+          {
+            "cx": 262.85,
+            "cy": 2029.81,
+            "fill": "#90353b",
+            "r": 26.35
+          },
+          {
+            "cx": 3476.39,
+            "cy": 2029.81,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 259.75,
+            "cy": 1623.53,
+            "fill": "#90353b",
+            "r": 26.35
+          },
+          {
+            "cx": 3563.01,
+            "cy": 1623.53,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 258.51,
+            "cy": 1217.24,
+            "fill": "#90353b",
+            "r": 26.35
+          },
+          {
+            "cx": 3758.29,
+            "cy": 1217.24,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 258.39,
+            "cy": 810.96,
+            "fill": "#90353b",
+            "r": 26.35
+          },
+          {
+            "cx": 3506.21,
+            "cy": 810.96,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 259.38,
+            "cy": 404.68,
+            "fill": "#90353b",
+            "r": 26.35
+          },
+          {
+            "cx": 2740.2,
+            "cy": 404.68,
+            "fill": "#1a476f",
+            "r": 26.35
+          }
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "guide": {
+          "colour": "#000000",
+          "count_per_line": 101,
+          "first_x": 248.0,
+          "kind": "dot",
+          "last_x": 3859.02,
+          "lines": 5,
+          "r": 4.36,
+          "spacing_px": 36.11
+        },
+        "legend": [
+          "mean of price",
+          "mean of mpg"
+        ],
+        "line_steps_px": [
+          406.28
+        ],
+        "line_y_px": [
+          404.68,
+          810.96,
+          1217.24,
+          1623.53,
+          2029.81
+        ],
+        "linegap_ratio": 0.0,
+        "plotregion_px": {
+          "x0": 248.0,
+          "x1": 3859.03,
+          "y0": 100.86,
+          "y1": 2333.63
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 233.89,
+            "y": 2551.28
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 233.89,
+            "y": 2043.51
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 233.89,
+            "y": 1535.74
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 233.89,
+            "y": 1027.97
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 233.89,
+            "y": 520.21
+          }
+        ],
+        "dots": [
+          {
+            "cx": 295.65,
+            "cy": 2511.84,
+            "fill": "#d41159",
+            "r": 21.74
+          },
+          {
+            "cx": 3883.11,
+            "cy": 2511.84,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 292.11,
+            "cy": 2004.08,
+            "fill": "#d41159",
+            "r": 21.74
+          },
+          {
+            "cx": 3979.63,
+            "cy": 2004.08,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 290.76,
+            "cy": 1496.31,
+            "fill": "#d41159",
+            "r": 21.74
+          },
+          {
+            "cx": 4197.66,
+            "cy": 1496.31,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 290.59,
+            "cy": 988.54,
+            "fill": "#d41159",
+            "r": 21.74
+          },
+          {
+            "cx": 3916.35,
+            "cy": 988.54,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 291.77,
+            "cy": 480.77,
+            "fill": "#d41159",
+            "r": 21.74
+          },
+          {
+            "cx": 3061.13,
+            "cy": 480.77,
+            "fill": "#1a85ff",
+            "r": 21.74
+          }
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "guide": {
+          "colour": "#000000",
+          "count_per_line": 100,
+          "first_x": 278.94,
+          "kind": "dot",
+          "last_x": 4270.73,
+          "lines": 5,
+          "r": 4.93,
+          "spacing_px": 40.321
+        },
+        "legend": [
+          "mean of price",
+          "mean of mpg"
+        ],
+        "line_steps_px": [
+          507.76
+        ],
+        "line_y_px": [
+          480.77,
+          988.54,
+          1496.31,
+          2004.08,
+          2511.84
+        ],
+        "linegap_ratio": 0.0,
+        "plotregion_px": {
+          "x0": 278.94,
+          "x1": 4311.05,
+          "y0": 113.4,
+          "y1": 2879.04
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      }
+    },
+    "d4": {
+      "cmd": "graph dot price mpg, over(rep78) linegap(20)",
+      "s2color": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 207.9,
+            "y": 2064.84
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 207.9,
+            "y": 1658.56
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 207.9,
+            "y": 1252.27
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 207.9,
+            "y": 845.99
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 207.9,
+            "y": 439.7
+          }
+        ],
+        "dots": [
+          {
+            "cx": 262.85,
+            "cy": 2063.6,
+            "fill": "#90353b",
+            "r": 26.35
+          },
+          {
+            "cx": 3476.39,
+            "cy": 1995.9,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 259.75,
+            "cy": 1657.31,
+            "fill": "#90353b",
+            "r": 26.35
+          },
+          {
+            "cx": 3563.01,
+            "cy": 1589.62,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 258.51,
+            "cy": 1251.15,
+            "fill": "#90353b",
+            "r": 26.35
+          },
+          {
+            "cx": 3758.29,
+            "cy": 1183.33,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 258.39,
+            "cy": 844.87,
+            "fill": "#90353b",
+            "r": 26.35
+          },
+          {
+            "cx": 3506.21,
+            "cy": 777.17,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 259.38,
+            "cy": 438.58,
+            "fill": "#90353b",
+            "r": 26.35
+          },
+          {
+            "cx": 2740.2,
+            "cy": 370.89,
+            "fill": "#1a476f",
+            "r": 26.35
+          }
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "guide": {
+          "colour": "#000000",
+          "count_per_line": 101,
+          "first_x": 248.0,
+          "kind": "dot",
+          "last_x": 3859.02,
+          "lines": 10,
+          "r": 4.36,
+          "spacing_px": 36.11
+        },
+        "legend": [
+          "mean of price",
+          "mean of mpg"
+        ],
+        "line_steps_px": [
+          67.69,
+          338.46
+        ],
+        "line_y_px": [
+          370.89,
+          438.58,
+          777.17,
+          844.87,
+          1183.33,
+          1251.15,
+          1589.62,
+          1657.31,
+          1995.9,
+          2063.6
+        ],
+        "linegap_ratio": 0.1667,
+        "plotregion_px": {
+          "x0": 248.0,
+          "x1": 3859.03,
+          "y0": 100.86,
+          "y1": 2333.63
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 233.89,
+            "y": 2551.28
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 233.89,
+            "y": 2043.51
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 233.89,
+            "y": 1535.74
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 233.89,
+            "y": 1027.97
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 233.89,
+            "y": 520.21
+          }
+        ],
+        "dots": [
+          {
+            "cx": 295.65,
+            "cy": 2554.2,
+            "fill": "#d41159",
+            "r": 21.74
+          },
+          {
+            "cx": 3883.11,
+            "cy": 2469.49,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 292.11,
+            "cy": 2046.43,
+            "fill": "#d41159",
+            "r": 21.74
+          },
+          {
+            "cx": 3979.63,
+            "cy": 1961.72,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 290.76,
+            "cy": 1538.49,
+            "fill": "#d41159",
+            "r": 21.74
+          },
+          {
+            "cx": 4197.66,
+            "cy": 1453.95,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 290.59,
+            "cy": 1030.72,
+            "fill": "#d41159",
+            "r": 21.74
+          },
+          {
+            "cx": 3916.35,
+            "cy": 946.18,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 291.77,
+            "cy": 522.96,
+            "fill": "#d41159",
+            "r": 21.74
+          },
+          {
+            "cx": 3061.13,
+            "cy": 438.41,
+            "fill": "#1a85ff",
+            "r": 21.74
+          }
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "guide": {
+          "colour": "#000000",
+          "count_per_line": 100,
+          "first_x": 278.94,
+          "kind": "dot",
+          "last_x": 4270.73,
+          "lines": 10,
+          "r": 4.93,
+          "spacing_px": 40.321
+        },
+        "legend": [
+          "mean of price",
+          "mean of mpg"
+        ],
+        "line_steps_px": [
+          84.54,
+          423.06
+        ],
+        "line_y_px": [
+          438.41,
+          522.96,
+          946.18,
+          1030.72,
+          1453.95,
+          1538.49,
+          1961.72,
+          2046.43,
+          2469.49,
+          2554.2
+        ],
+        "linegap_ratio": 0.1665,
+        "plotregion_px": {
+          "x0": 278.94,
+          "x1": 4311.05,
+          "y0": 113.4,
+          "y1": 2879.04
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      }
+    },
+    "d5": {
+      "cmd": "graph dot price, over(foreign) over(rep78)",
+      "s2color": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [
+          {
+            "level": 2,
+            "text": "5",
+            "x": 216.69,
+            "y": 2254.47
+          },
+          {
+            "level": 2,
+            "text": "4",
+            "x": 216.69,
+            "y": 1793.99
+          },
+          {
+            "level": 2,
+            "text": "3",
+            "x": 216.69,
+            "y": 1333.5
+          },
+          {
+            "level": 2,
+            "text": "2",
+            "x": 216.69,
+            "y": 873.01
+          },
+          {
+            "level": 2,
+            "text": "1",
+            "x": 216.69,
+            "y": 412.64
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 735.45,
+            "y": 2337.22
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 735.45,
+            "y": 2164.71
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 735.45,
+            "y": 1876.73
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 735.45,
+            "y": 1704.22
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 735.45,
+            "y": 1416.25
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 735.45,
+            "y": 1243.86
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 735.45,
+            "y": 955.76
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 735.45,
+            "y": 783.37
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 735.45,
+            "y": 495.27
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 735.45,
+            "y": 322.88
+          }
+        ],
+        "dots": [
+          {
+            "cx": 3121.72,
+            "cy": 2302.19,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 2343.08,
+            "cy": 2129.68,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 3110.09,
+            "cy": 1841.71,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 2968.39,
+            "cy": 1669.19,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 2575.86,
+            "cy": 1381.22,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 3238.91,
+            "cy": 1208.83,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 3000.57,
+            "cy": 748.34,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 2477.35,
+            "cy": 287.85,
+            "fill": "#1a476f",
+            "r": 26.35
+          }
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "guide": {
+          "colour": "#000000",
+          "count_per_line": 100,
+          "first_x": 775.42,
+          "kind": "dot",
+          "last_x": 3828.21,
+          "lines": 10,
+          "r": 4.36,
+          "spacing_px": 30.836
+        },
+        "legend": "none",
+        "line_steps_px": [
+          172.39,
+          287.97,
+          460.49
+        ],
+        "line_y_px": [
+          287.85,
+          748.34,
+          1208.83,
+          1381.22,
+          1669.19,
+          1841.71,
+          2129.68,
+          2302.19
+        ],
+        "linegap_ratio": null,
+        "plotregion_px": {
+          "x0": 775.42,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2489.19
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000",
+            "8,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [
+          {
+            "level": 2,
+            "text": "5",
+            "x": 243.68,
+            "y": 2505.23
+          },
+          {
+            "level": 2,
+            "text": "4",
+            "x": 243.68,
+            "y": 1994.25
+          },
+          {
+            "level": 2,
+            "text": "3",
+            "x": 243.68,
+            "y": 1483.28
+          },
+          {
+            "level": 2,
+            "text": "2",
+            "x": 243.68,
+            "y": 972.47
+          },
+          {
+            "level": 2,
+            "text": "1",
+            "x": 243.68,
+            "y": 461.5
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 827.38,
+            "y": 2597.01
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 827.38,
+            "y": 2405.65
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 827.38,
+            "y": 2086.04
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 827.38,
+            "y": 1894.67
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 827.38,
+            "y": 1575.06
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 827.38,
+            "y": 1383.7
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 827.38,
+            "y": 1064.26
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 827.38,
+            "y": 872.89
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 827.38,
+            "y": 553.28
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 827.38,
+            "y": 361.92
+          }
+        ],
+        "dots": [
+          {
+            "cx": 4255.37,
+            "cy": 2557.57,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 3132.68,
+            "cy": 2366.21,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 4238.49,
+            "cy": 2046.6,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 4034.31,
+            "cy": 1855.24,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 3468.32,
+            "cy": 1535.63,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 4424.29,
+            "cy": 1344.26,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 4080.54,
+            "cy": 833.46,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 3326.23,
+            "cy": 322.48,
+            "fill": "#1a85ff",
+            "r": 21.74
+          }
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "guide": {
+          "colour": "#000000",
+          "count_per_line": 101,
+          "first_x": 872.44,
+          "kind": "dot",
+          "last_x": 5286.6,
+          "lines": 10,
+          "r": 4.93,
+          "spacing_px": 44.142
+        },
+        "legend": "none",
+        "line_steps_px": [
+          191.36,
+          319.61,
+          510.8
+        ],
+        "line_y_px": [
+          322.48,
+          833.46,
+          1344.26,
+          1535.63,
+          1855.24,
+          2046.6,
+          2366.21,
+          2557.57
+        ],
+        "linegap_ratio": null,
+        "plotregion_px": {
+          "x0": 872.44,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2766.66
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000",
+            "8,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "d6": {
+      "cmd": "graph dot price, over(rep78) linetype(line)",
+      "s2color": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 207.9,
+            "y": 2204.81
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 207.9,
+            "y": 1767.34
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 207.9,
+            "y": 1329.99
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 207.9,
+            "y": 892.64
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 207.9,
+            "y": 455.3
+          }
+        ],
+        "dots": [
+          {
+            "cx": 3476.39,
+            "cy": 2169.78,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 3563.01,
+            "cy": 1732.31,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 3758.29,
+            "cy": 1294.96,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 3506.21,
+            "cy": 857.61,
+            "fill": "#1a476f",
+            "r": 26.35
+          },
+          {
+            "cx": 2740.2,
+            "cy": 420.27,
+            "fill": "#1a476f",
+            "r": 26.35
+          }
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "guide": {
+          "colour": "#808080",
+          "count_per_line": 1,
+          "first_x": 248.0,
+          "kind": "line",
+          "last_x": 3859.02,
+          "lines": 5,
+          "spacing_px": null
+        },
+        "legend": "none",
+        "line_steps_px": [
+          437.34
+        ],
+        "line_y_px": [
+          420.27,
+          857.61,
+          1294.96,
+          1732.31,
+          2169.78
+        ],
+        "linegap_ratio": null,
+        "plotregion_px": {
+          "x0": 248.0,
+          "x1": 3859.03,
+          "y0": 100.86,
+          "y1": 2489.19
+        },
+        "rectangle": {
+          "bar_labels": [],
+          "bars": [],
+          "category_labels": [
+            {
+              "level": 1,
+              "text": "5",
+              "x": 207.9,
+              "y": 2204.81
+            },
+            {
+              "level": 1,
+              "text": "4",
+              "x": 207.9,
+              "y": 1767.34
+            },
+            {
+              "level": 1,
+              "text": "3",
+              "x": 207.9,
+              "y": 1329.99
+            },
+            {
+              "level": 1,
+              "text": "2",
+              "x": 207.9,
+              "y": 892.64
+            },
+            {
+              "level": 1,
+              "text": "1",
+              "x": 207.9,
+              "y": 455.3
+            }
+          ],
+          "cmd": "graph dot price, over(rep78) linetype(rectangle)",
+          "dots": [
+            {
+              "cx": 3476.39,
+              "cy": 2169.78,
+              "fill": "#1a476f",
+              "r": 26.35
+            },
+            {
+              "cx": 3563.01,
+              "cy": 1732.31,
+              "fill": "#1a476f",
+              "r": 26.35
+            },
+            {
+              "cx": 3758.29,
+              "cy": 1294.96,
+              "fill": "#1a476f",
+              "r": 26.35
+            },
+            {
+              "cx": 3506.21,
+              "cy": 857.61,
+              "fill": "#1a476f",
+              "r": 26.35
+            },
+            {
+              "cx": 2740.2,
+              "cy": 420.27,
+              "fill": "#1a476f",
+              "r": 26.35
+            }
+          ],
+          "graph_px": {
+            "h": 2880.0,
+            "w": 3960.0
+          },
+          "guide": {
+            "colour": "#404040",
+            "count_per_line": 1,
+            "first_x": 248.0,
+            "height_px": 20.17,
+            "kind": "rectangle",
+            "last_x": 3859.03,
+            "lines": 5,
+            "spacing_px": null
+          },
+          "legend": "none",
+          "line_steps_px": [
+            437.34
+          ],
+          "line_y_px": [
+            420.27,
+            857.61,
+            1294.96,
+            1732.31,
+            2169.78
+          ],
+          "linegap_ratio": null,
+          "plotregion_px": {
+            "x0": 248.0,
+            "x1": 3859.03,
+            "y0": 100.86,
+            "y1": 2489.19
+          },
+          "value_axis": {
+            "tick_labels": [
+              "0",
+              "2,000",
+              "4,000",
+              "6,000"
+            ],
+            "title": "mean of price",
+            "zero_included": true
+          }
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bars": [],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 233.89,
+            "y": 2450.03
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 233.89,
+            "y": 1964.71
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 233.89,
+            "y": 1479.38
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 233.89,
+            "y": 994.22
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 233.89,
+            "y": 508.9
+          }
+        ],
+        "dots": [
+          {
+            "cx": 4780.18,
+            "cy": 2410.59,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 4900.84,
+            "cy": 1925.27,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 5173.2,
+            "cy": 1439.94,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 4821.86,
+            "cy": 954.79,
+            "fill": "#1a85ff",
+            "r": 21.74
+          },
+          {
+            "cx": 3753.68,
+            "cy": 469.46,
+            "fill": "#1a85ff",
+            "r": 21.74
+          }
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "guide": {
+          "colour": "#808080",
+          "count_per_line": 1,
+          "first_x": 278.94,
+          "kind": "line",
+          "last_x": 5286.6,
+          "lines": 5,
+          "spacing_px": null
+        },
+        "legend": "none",
+        "line_steps_px": [
+          485.15
+        ],
+        "line_y_px": [
+          469.46,
+          954.79,
+          1439.94,
+          1925.27,
+          2410.59
+        ],
+        "linegap_ratio": null,
+        "plotregion_px": {
+          "x0": 278.94,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2766.66
+        },
+        "rectangle": {
+          "bar_labels": [],
+          "bars": [],
+          "category_labels": [
+            {
+              "level": 1,
+              "text": "5",
+              "x": 233.89,
+              "y": 2450.03
+            },
+            {
+              "level": 1,
+              "text": "4",
+              "x": 233.89,
+              "y": 1964.71
+            },
+            {
+              "level": 1,
+              "text": "3",
+              "x": 233.89,
+              "y": 1479.38
+            },
+            {
+              "level": 1,
+              "text": "2",
+              "x": 233.89,
+              "y": 994.22
+            },
+            {
+              "level": 1,
+              "text": "1",
+              "x": 233.89,
+              "y": 508.9
+            }
+          ],
+          "cmd": "graph dot price, over(rep78) linetype(rectangle)",
+          "dots": [
+            {
+              "cx": 4780.18,
+              "cy": 2410.59,
+              "fill": "#1a85ff",
+              "r": 21.74
+            },
+            {
+              "cx": 4900.84,
+              "cy": 1925.27,
+              "fill": "#1a85ff",
+              "r": 21.74
+            },
+            {
+              "cx": 5173.2,
+              "cy": 1439.94,
+              "fill": "#1a85ff",
+              "r": 21.74
+            },
+            {
+              "cx": 4821.86,
+              "cy": 954.79,
+              "fill": "#1a85ff",
+              "r": 21.74
+            },
+            {
+              "cx": 3753.68,
+              "cy": 469.46,
+              "fill": "#1a85ff",
+              "r": 21.74
+            }
+          ],
+          "graph_px": {
+            "h": 3240.0,
+            "w": 5400.0
+          },
+          "guide": {
+            "colour": "#404040",
+            "count_per_line": 1,
+            "first_x": 278.94,
+            "height_px": 22.44,
+            "kind": "rectangle",
+            "last_x": 5286.6,
+            "lines": 5,
+            "spacing_px": null
+          },
+          "legend": "none",
+          "line_steps_px": [
+            485.15
+          ],
+          "line_y_px": [
+            469.46,
+            954.79,
+            1439.94,
+            1925.27,
+            2410.59
+          ],
+          "linegap_ratio": null,
+          "plotregion_px": {
+            "x0": 278.94,
+            "x1": 5286.6,
+            "y0": 113.4,
+            "y1": 2766.66
+          },
+          "value_axis": {
+            "tick_labels": [
+              "0",
+              "2,000",
+              "4,000",
+              "6,000"
+            ],
+            "title": "mean of price",
+            "zero_included": true
+          }
+        },
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "h1": {
+      "cmd": "graph hbar price",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 1562.02,
+        "bar_width_ratio": 0.654,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 130.8,
+            "x1": 3758.28,
+            "y0": 513.95,
+            "y1": 2075.97
+          }
+        ],
+        "category_labels": [],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": null,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [],
+        "gaps_px": [],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 413.22,
+        "outer_gap_px": 413.09,
+        "outer_gap_ratio": 0.2645,
+        "plotregion_px": {
+          "x0": 130.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2489.19
+        },
+        "slots": 1,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 1733.23,
+        "bar_width_ratio": 0.6532,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 180.9,
+            "x1": 5173.2,
+            "y0": 573.41,
+            "y1": 2306.64
+          }
+        ],
+        "category_labels": [],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": null,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [],
+        "gaps_px": [],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 460.02,
+        "outer_gap_px": 460.01,
+        "outer_gap_ratio": 0.2654,
+        "plotregion_px": {
+          "x0": 180.9,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2766.66
+        },
+        "slots": 1,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "h2": {
+      "cmd": "graph hbar price, over(rep78)",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 270.65,
+        "bar_width_ratio": 0.1133,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 3476.39,
+            "y0": 2063.6,
+            "y1": 2334.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 3563.02,
+            "y0": 1611.65,
+            "y1": 1882.3
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 3758.29,
+            "y0": 1159.7,
+            "y1": 1430.35
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 3506.21,
+            "y0": 707.75,
+            "y1": 978.4
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 2740.2,
+            "y0": 255.68,
+            "y1": 526.33
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 207.9,
+            "y": 2234.01
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 207.9,
+            "y": 1782.06
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 207.9,
+            "y": 1329.99
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 207.9,
+            "y": 878.04
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 207.9,
+            "y": 426.09
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.6699,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          181.3
+        ],
+        "gaps_px": [
+          181.3
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 154.94,
+        "outer_gap_px": 154.82,
+        "outer_gap_ratio": 0.572,
+        "plotregion_px": {
+          "x0": 248.0,
+          "x1": 3859.03,
+          "y0": 100.86,
+          "y1": 2489.19
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 300.21,
+        "bar_width_ratio": 0.1131,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 4780.18,
+            "y0": 2292.81,
+            "y1": 2593.19
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 4900.83,
+            "y0": 1791.28,
+            "y1": 2091.66
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 5173.2,
+            "y0": 1289.93,
+            "y1": 1590.14
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 4821.86,
+            "y0": 788.4,
+            "y1": 1088.61
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 3753.67,
+            "y0": 286.88,
+            "y1": 587.09
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 233.89,
+            "y": 2482.43
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 233.89,
+            "y": 1980.91
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 233.89,
+            "y": 1479.38
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 233.89,
+            "y": 978.02
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 233.89,
+            "y": 476.5
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          201.14
+        ],
+        "gaps_px": [
+          201.14
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 173.47,
+        "outer_gap_px": 173.48,
+        "outer_gap_ratio": 0.5779,
+        "plotregion_px": {
+          "x0": 278.94,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2766.66
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "h3": {
+      "cmd": "graph hbar price, over(foreign) over(rep78)",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 100.49,
+        "bar_width_ratio": 0.0421,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 775.42,
+            "x1": 3121.72,
+            "y0": 2267.79,
+            "y1": 2368.28
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 775.42,
+            "x1": 2343.09,
+            "y0": 2099.86,
+            "y1": 2200.35
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 775.42,
+            "x1": 3110.09,
+            "y0": 1798.27,
+            "y1": 1898.76
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 775.42,
+            "x1": 2968.39,
+            "y0": 1630.33,
+            "y1": 1730.82
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 775.42,
+            "x1": 2575.86,
+            "y0": 1328.75,
+            "y1": 1429.24
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 775.42,
+            "x1": 3238.91,
+            "y0": 1160.81,
+            "y1": 1261.3
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 775.42,
+            "x1": 3000.57,
+            "y0": 691.29,
+            "y1": 791.78
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 775.42,
+            "x1": 2477.35,
+            "y0": 221.77,
+            "y1": 322.26
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 2,
+            "text": "5",
+            "x": 216.69,
+            "y": 2272.67
+          },
+          {
+            "level": 2,
+            "text": "4",
+            "x": 216.69,
+            "y": 1803.02
+          },
+          {
+            "level": 2,
+            "text": "3",
+            "x": 216.69,
+            "y": 1333.5
+          },
+          {
+            "level": 2,
+            "text": "2",
+            "x": 216.69,
+            "y": 863.98
+          },
+          {
+            "level": 2,
+            "text": "1",
+            "x": 216.69,
+            "y": 394.45
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 735.45,
+            "y": 2353.06
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 735.45,
+            "y": 2185.13
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 735.45,
+            "y": 1883.54
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 735.45,
+            "y": 1715.61
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 735.45,
+            "y": 1414.02
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 735.45,
+            "y": 1246.08
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 735.45,
+            "y": 944.5
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 735.45,
+            "y": 776.56
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 735.45,
+            "y": 474.97
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 735.45,
+            "y": 307.04
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.6711,
+        "gap_between_supergroups_ratio": 2.0011,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          67.44,
+          201.09
+        ],
+        "gaps_px": [
+          67.44,
+          201.09,
+          369.03
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 120.91,
+        "outer_gap_px": 120.91,
+        "outer_gap_ratio": 1.2032,
+        "plotregion_px": {
+          "x0": 775.42,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2489.19
+        },
+        "slots": 8,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000",
+            "8,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 111.54,
+        "bar_width_ratio": 0.042,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 872.44,
+            "x1": 4255.37,
+            "y0": 2519.27,
+            "y1": 2630.98
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 872.44,
+            "x1": 3132.68,
+            "y0": 2332.97,
+            "y1": 2444.51
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 872.44,
+            "x1": 4238.5,
+            "y0": 1998.34,
+            "y1": 2109.88
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 872.44,
+            "x1": 4034.31,
+            "y0": 1812.04,
+            "y1": 1923.58
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 872.44,
+            "x1": 3468.32,
+            "y0": 1477.41,
+            "y1": 1588.95
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 872.44,
+            "x1": 4424.29,
+            "y0": 1291.11,
+            "y1": 1402.65
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 872.44,
+            "x1": 4080.55,
+            "y0": 770.18,
+            "y1": 881.72
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 872.44,
+            "x1": 3326.23,
+            "y0": 249.07,
+            "y1": 360.61
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 2,
+            "text": "5",
+            "x": 243.68,
+            "y": 2525.31
+          },
+          {
+            "level": 2,
+            "text": "4",
+            "x": 243.68,
+            "y": 2004.38
+          },
+          {
+            "level": 2,
+            "text": "3",
+            "x": 243.68,
+            "y": 1483.28
+          },
+          {
+            "level": 2,
+            "text": "2",
+            "x": 243.68,
+            "y": 962.35
+          },
+          {
+            "level": 2,
+            "text": "1",
+            "x": 243.68,
+            "y": 441.42
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 827.38,
+            "y": 2614.56
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 827.38,
+            "y": 2428.26
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 827.38,
+            "y": 2093.63
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 827.38,
+            "y": 1907.33
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 827.38,
+            "y": 1572.53
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 827.38,
+            "y": 1386.23
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 827.38,
+            "y": 1051.6
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 827.38,
+            "y": 865.3
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 827.38,
+            "y": 530.67
+          },
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 827.38,
+            "y": 344.37
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.6703,
+        "gap_between_supergroups_ratio": 2.0001,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          74.76,
+          223.09
+        ],
+        "gaps_px": [
+          74.76,
+          223.09,
+          409.39
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 135.68,
+        "outer_gap_px": 135.67,
+        "outer_gap_ratio": 1.2163,
+        "plotregion_px": {
+          "x0": 872.44,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2766.66
+        },
+        "slots": 8,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000",
+            "8,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "h4": {
+      "cmd": "graph hbar price mpg, over(rep78)",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 155.31,
+        "bar_width_ratio": 0.0696,
+        "bars": [
+          {
+            "fill": "#90353b",
+            "x0": 248.0,
+            "x1": 262.85,
+            "y0": 2046.52,
+            "y1": 2201.83
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 3476.39,
+            "y0": 1891.21,
+            "y1": 2046.52
+          },
+          {
+            "fill": "#90353b",
+            "x0": 248.0,
+            "x1": 259.76,
+            "y0": 1631.94,
+            "y1": 1787.13
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 3563.02,
+            "y0": 1476.63,
+            "y1": 1631.94
+          },
+          {
+            "fill": "#90353b",
+            "x0": 248.0,
+            "x1": 258.52,
+            "y0": 1217.24,
+            "y1": 1372.55
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 3758.29,
+            "y0": 1061.93,
+            "y1": 1217.24
+          },
+          {
+            "fill": "#90353b",
+            "x0": 248.0,
+            "x1": 258.39,
+            "y0": 802.54,
+            "y1": 957.85
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 3506.21,
+            "y0": 647.36,
+            "y1": 802.55
+          },
+          {
+            "fill": "#90353b",
+            "x0": 248.0,
+            "x1": 259.38,
+            "y0": 387.97,
+            "y1": 543.28
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 2740.2,
+            "y0": 232.66,
+            "y1": 387.97
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 207.9,
+            "y": 2081.55
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 207.9,
+            "y": 1666.97
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 207.9,
+            "y": 1252.27
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 207.9,
+            "y": 837.57
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 207.9,
+            "y": 423.0
+          }
+        ],
+        "gap_between_bars_ratio": 0.0,
+        "gap_between_groups_ratio": 0.6701,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          -0.01,
+          104.08
+        ],
+        "gaps_px": [
+          -0.01,
+          104.08
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": [
+          "mean of price",
+          "mean of mpg"
+        ],
+        "outer_gap_far_px": 131.8,
+        "outer_gap_px": 131.8,
+        "outer_gap_ratio": 0.8486,
+        "plotregion_px": {
+          "x0": 248.0,
+          "x1": 3859.03,
+          "y0": 100.86,
+          "y1": 2333.63
+        },
+        "slots": 10,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 194.06,
+        "bar_width_ratio": 0.0702,
+        "bars": [
+          {
+            "fill": "#d41159",
+            "x0": 278.94,
+            "x1": 294.63,
+            "y0": 2532.77,
+            "y1": 2726.83
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 3675.71,
+            "y0": 2338.71,
+            "y1": 2532.77
+          },
+          {
+            "fill": "#d41159",
+            "x0": 278.94,
+            "x1": 291.43,
+            "y0": 2014.54,
+            "y1": 2208.6
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 3766.67,
+            "y0": 1820.48,
+            "y1": 2014.54
+          },
+          {
+            "fill": "#d41159",
+            "x0": 278.94,
+            "x1": 290.08,
+            "y0": 1496.31,
+            "y1": 1690.37
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 3972.2,
+            "y0": 1302.08,
+            "y1": 1496.31
+          },
+          {
+            "fill": "#d41159",
+            "x0": 278.94,
+            "x1": 289.91,
+            "y0": 978.07,
+            "y1": 1172.13
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 3707.1,
+            "y0": 783.84,
+            "y1": 978.07
+          },
+          {
+            "fill": "#d41159",
+            "x0": 278.94,
+            "x1": 290.92,
+            "y0": 459.68,
+            "y1": 653.91
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 2900.98,
+            "y0": 265.61,
+            "y1": 459.67
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 233.89,
+            "y": 2572.21
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 233.89,
+            "y": 2053.97
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 233.89,
+            "y": 1535.74
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 233.89,
+            "y": 1017.51
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 233.89,
+            "y": 499.11
+          }
+        ],
+        "gap_between_bars_ratio": 0.0,
+        "gap_between_groups_ratio": 0.6695,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          0.0,
+          129.93
+        ],
+        "gaps_px": [
+          0.0,
+          129.93
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": [
+          "mean of price",
+          "mean of mpg"
+        ],
+        "outer_gap_far_px": 152.21,
+        "outer_gap_px": 152.21,
+        "outer_gap_ratio": 0.7843,
+        "plotregion_px": {
+          "x0": 278.94,
+          "x1": 4085.6,
+          "y0": 113.4,
+          "y1": 2879.04
+        },
+        "slots": 10,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      }
+    },
+    "h5": {
+      "cmd": "graph hbar price, over(foreign) over(rep78) asyvars",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 147.64,
+        "bar_width_ratio": 0.0692,
+        "bars": [
+          {
+            "fill": "#90353b",
+            "x0": 248.0,
+            "x1": 3009.11,
+            "y0": 1955.68,
+            "y1": 2103.32
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 2092.87,
+            "y0": 1808.04,
+            "y1": 1955.68
+          },
+          {
+            "fill": "#90353b",
+            "x0": 248.0,
+            "x1": 2995.37,
+            "y0": 1561.53,
+            "y1": 1709.17
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 2828.68,
+            "y0": 1413.76,
+            "y1": 1561.52
+          },
+          {
+            "fill": "#90353b",
+            "x0": 248.0,
+            "x1": 2366.72,
+            "y0": 1167.25,
+            "y1": 1314.89
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 3147.09,
+            "y0": 1019.61,
+            "y1": 1167.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 2866.55,
+            "y0": 625.33,
+            "y1": 772.97
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 248.0,
+            "x1": 2250.77,
+            "y0": 231.17,
+            "y1": 378.81
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 207.9,
+            "y": 1990.71
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 207.9,
+            "y": 1596.55
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 207.9,
+            "y": 1202.28
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 207.9,
+            "y": 808.0
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 207.9,
+            "y": 413.84
+          }
+        ],
+        "gap_between_bars_ratio": 0.0,
+        "gap_between_groups_ratio": 0.6697,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          0.0,
+          98.87
+        ],
+        "gaps_px": [
+          0.0,
+          98.87,
+          246.52
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": [
+          "Domestic",
+          "Foreign"
+        ],
+        "outer_gap_far_px": 130.31,
+        "outer_gap_px": 130.31,
+        "outer_gap_ratio": 0.8826,
+        "plotregion_px": {
+          "x0": 248.0,
+          "x1": 3859.03,
+          "y0": 100.86,
+          "y1": 2233.63
+        },
+        "slots": 8,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000",
+            "8,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 185.46,
+        "bar_width_ratio": 0.0699,
+        "bars": [
+          {
+            "fill": "#d41159",
+            "x0": 278.94,
+            "x1": 3354.92,
+            "y0": 2430.68,
+            "y1": 2616.14
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 2334.15,
+            "y0": 2245.05,
+            "y1": 2430.68
+          },
+          {
+            "fill": "#d41159",
+            "x0": 278.94,
+            "x1": 3339.73,
+            "y0": 1935.23,
+            "y1": 2120.86
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 3154.1,
+            "y0": 1749.77,
+            "y1": 1935.23
+          },
+          {
+            "fill": "#d41159",
+            "x0": 278.94,
+            "x1": 2639.42,
+            "y0": 1439.94,
+            "y1": 1625.57
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 3508.65,
+            "y0": 1254.49,
+            "y1": 1439.95
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 3196.12,
+            "y0": 759.21,
+            "y1": 944.67
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 278.94,
+            "x1": 2510.15,
+            "y0": 263.93,
+            "y1": 449.39
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "5",
+            "x": 233.89,
+            "y": 2470.11
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 233.89,
+            "y": 1974.66
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 233.89,
+            "y": 1479.38
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 233.89,
+            "y": 984.1
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 233.89,
+            "y": 488.82
+          }
+        ],
+        "gap_between_bars_ratio": 0.0,
+        "gap_between_groups_ratio": 0.6696,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          -0.01,
+          124.19
+        ],
+        "gaps_px": [
+          -0.01,
+          124.19,
+          309.82
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": [
+          "Domestic",
+          "Foreign"
+        ],
+        "outer_gap_far_px": 150.52,
+        "outer_gap_px": 150.53,
+        "outer_gap_ratio": 0.8117,
+        "plotregion_px": {
+          "x0": 278.94,
+          "x1": 4302.95,
+          "y0": 113.4,
+          "y1": 2766.66
+        },
+        "slots": 8,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000",
+            "8,000"
+          ],
+          "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    }
+  }
+}

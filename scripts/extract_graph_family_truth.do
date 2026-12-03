@@ -1,0 +1,1213 @@
+*! extract_graph_family_truth.do
+*! Measure, BY PROBING STATA ITSELF, what graph bar, graph hbar and graph dot
+*! accept and how they draw by default (WP-52, trials T-3 and T-4).
+*!
+*! Parts, chosen by the environment variable GF_ONLY (empty = all):
+*!
+*!   W  the words: the spellings of -graph- and of bar, hbar and dot that
+*!      Stata takes, what it does with an overlay, and its error lines
+*!      -> test/fixtures/wp52_command_words_truth.json
+*!   O  the options: every option and sub-option of the three families with
+*!      its minimum spelling, whether it takes a value, and Stata's refusal
+*!      -> test/fixtures/gbar_options_truth.json   (bar, hbar)
+*!      -> test/fixtures/gdot_options_truth.json   (dot)
+*!   G  the default geometry of 21 commands (d6 in two forms) under two schemes, read from
+*!      Stata's own SVG
+*!      -> test/fixtures/graph_family_geometry_truth.json
+*!
+*! Run from a scratch directory (batch mode writes its log to the working
+*! directory, and this script writes its probe lists, logs and SVGs there):
+*!
+*!   printf 'global dash_nobrowser 1\nadopath ++ "<repo>"\ndo "<repo>/scripts/extract_graph_family_truth.do"\n' > <dir>/run_gf.do
+*!   GF_ONLY=W sh <repo>/scripts/stata_slot.sh <dir> <dir>/run_gf.do
+*!
+*! ---------------------------------------------------------------------------
+*! METHOD
+*!
+*! A Python block writes each part's probes to a text file, one per line
+*! (id, whether to export an SVG, the command).  Stata runs each line between
+*! the markers
+*!
+*!     ##GF BEGIN <id>
+*!     ##GF RC <id> <rc>
+*!     ##GF SVG <id> <rc of the export>
+*!
+*! in a text log of its own, starting each probe with no graph in memory.  A
+*! trailing Python block reads the logs and the SVGs and writes the JSON.  The
+*! Python blocks never call back into Stata.
+*!
+*! A return code alone does not show what a spelling resolved to: a prefix of
+*! one option can be taken as another and return 0.  So an accepted spelling
+*! is also compared, byte for byte, by the SVG it draws against the SVG of the
+*! full name.
+*!
+*! No persistent setting is changed: a scheme is chosen with scheme() on the
+*! command, and the session settings below end with the session.
+*! ---------------------------------------------------------------------------
+
+version 19
+clear all
+set more off
+set linesize 255
+set graphics off
+
+local repo : environment DASH_REPO
+if `"`macval(repo)'"' == "" {
+    capture findfile dash.ado
+    if _rc {
+        display as error "extract_graph_family_truth.do: set DASH_REPO, or put the repository on the ado-path"
+        exit 601
+    }
+    mata: st_local("repo", pathgetparent(st_global("r(fn)")))
+}
+while strlen(`"`repo'"') > 1 & inlist(substr(`"`repo'"', -1, 1), "/", char(92)) {
+    local repo = substr(`"`repo'"', 1, strlen(`"`repo'"') - 1)
+}
+capture confirm file `"`repo'/test/run_all_cscripts.do"'
+if _rc {
+    display as error "extract_graph_family_truth.do: `repo' is not a dash tree"
+    exit 601
+}
+
+global GF_REPO `"`repo'"'
+global GF_WORK `"`c(pwd)'"'
+global GF_ONLY : environment GF_ONLY
+global GF_WHEN = c(current_date) + " " + c(current_time)
+global GF_BORN = c(born_date)
+global GF_VER  = c(stata_version)
+quietly shell git -C "${GF_REPO}" rev-parse HEAD > "${GF_WORK}/git_head.txt"
+foreach d in svg svgo geo {
+    capture mkdir "${GF_WORK}/`d'"
+}
+
+* Stata's own help files, the source of part O's candidate names.  A file
+* that is not found is printed and skipped, never guessed.
+local k 0
+foreach h in graph_bar graph_dot blabel_option cat_axis_label_options cat_axis_line_options {
+    local ++k
+    capture findfile `h'.sthlp
+    if _rc {
+        display as text "GF help file `h'.sthlp not found; skipped"
+        global GF_HLP_`k' ""
+    }
+    else global GF_HLP_`k' `"`r(fn)'"'
+}
+
+sysuse auto, clear
+generate byte headroom5 = headroom > 3
+generate byte trunk5 = trunk > 15
+
+* gf_run <list> <folder>: run every probe of probes_<list>.txt.
+capture program drop gf_run
+program define gf_run
+    args list sub
+    capture confirm file "${GF_WORK}/probes_`list'.txt"
+    if _rc exit
+    tempname fh
+    local n 0
+    file open `fh' using "${GF_WORK}/probes_`list'.txt", read text
+    file read `fh' line
+    while r(eof) == 0 {
+        local ++n
+        file read `fh' line
+    }
+    file close `fh'
+    capture log close gf`list'
+    log using "${GF_WORK}/gf_`list'.log", text replace name(gf`list')
+    local tab = char(9)
+    local i 0
+    file open `fh' using "${GF_WORK}/probes_`list'.txt", read text
+    file read `fh' line
+    while r(eof) == 0 {
+        local ++i
+        local p = strpos(`"`macval(line)'"', "`tab'")
+        local id = substr(`"`macval(line)'"', 1, `p' - 1)
+        local line = substr(`"`macval(line)'"', `p' + 1, .)
+        local svg = substr(`"`macval(line)'"', 1, 1)
+        local cmd = substr(`"`macval(line)'"', 3, .)
+        capture graph drop _all
+        display "##GF BEGIN `id'"
+        capture noisily `cmd'
+        local rc = _rc
+        * A blank line: an error message can leave Stata flowing its output
+        * into a paragraph, which would run the markers together.
+        display ""
+        display "##GF RC `id' `rc'"
+        if `svg' & `rc' == 0 {
+            capture graph export "${GF_WORK}/`sub'/`id'.svg", replace
+            display "##GF SVG `id' " _rc
+        }
+        if mod(`i', 200) == 0 | `i' == `n' display "GF `list' `i'/`n'"
+        file read `fh' line
+    }
+    file close `fh'
+    log close gf`list'
+end
+
+* ---------------------------------------------------------------------------
+* The probe lists.
+* ---------------------------------------------------------------------------
+python:
+import hashlib, json, os, re
+from sfi import Macro
+
+GF_WORK = Macro.getGlobal("GF_WORK")
+GF_REPO = Macro.getGlobal("GF_REPO")
+GF_ONLY = Macro.getGlobal("GF_ONLY").strip()
+for _old in ("W", "O1", "O1b", "O2", "G"):
+    try:
+        os.remove(os.path.join(GF_WORK, "probes_%s.txt" % _old))
+    except OSError:
+        pass
+FAMILIES = ("bar", "hbar", "dot")
+
+
+def gf_part(p):
+    return GF_ONLY in ("", p)
+
+
+def gf_write(name, rows):
+    """probes_<name>.txt: one line per probe, id TAB svg TAB command."""
+    seen = set()
+    with open(os.path.join(GF_WORK, "probes_%s.txt" % name), "w",
+              encoding="utf-8") as fh:
+        for pid, svg, cmd in rows:
+            assert pid not in seen and "\t" not in cmd, pid
+            seen.add(pid)
+            fh.write("%s\t%d\t%s\n" % (pid, 1 if svg else 0, cmd))
+
+
+def gf_prefixes(word):
+    return [word[:k] for k in range(1, len(word) + 1)]
+
+
+def gf_log(name):
+    """{id: {"rc", "line", "lines", "svg_rc"}} from gf_<name>.log.  The log
+    is read as one stream between the markers, so that output Stata flowed
+    into a paragraph is read the same as output on lines of its own."""
+    out = {}
+    path = os.path.join(GF_WORK, "gf_%s.log" % name)
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    marks = list(re.finditer(r"##GF\s+(BEGIN|RC|SVG)\s+(\S+)", text))
+    for k, m in enumerate(marks):
+        kind, pid = m.group(1), m.group(2)
+        if kind == "BEGIN":
+            if k + 1 == len(marks):
+                break
+            nxt = marks[k + 1]
+            assert nxt.group(1) == "RC" and nxt.group(2) == pid, pid
+            body = [b.strip() for b in text[m.end():nxt.start()].split("\n")]
+            body = [b for b in body if b]
+            out[pid] = {"rc": int(re.match(r"\s+(\d+)", text[nxt.end():]).group(1)),
+                        "line": body[0] if body else "", "lines": body,
+                        "svg_rc": None}
+        elif kind == "SVG":
+            out[pid]["svg_rc"] = int(
+                re.match(r"\s+(\d+)", text[m.end():]).group(1))
+    return out
+
+
+def gf_svg(sub, pid):
+    """The bytes of a probe's SVG, or None."""
+    try:
+        with open(os.path.join(GF_WORK, sub, pid + ".svg"), "rb") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def gf_meta():
+    with open(os.path.join(GF_WORK, "git_head.txt"), encoding="utf-8") as fh:
+        head = fh.read().strip()
+    return {"stata_version": Macro.getGlobal("GF_VER"),
+            "born_date": Macro.getGlobal("GF_BORN"),
+            "dash_commit": head,
+            "extracted": Macro.getGlobal("GF_WHEN"),
+            "source": "scripts/extract_graph_family_truth.do",
+            "dataset": "sysuse auto, clear"}
+
+
+def gf_dump(name, doc):
+    path = os.path.join(GF_REPO, "test", "fixtures", name)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, indent=2, sort_keys=True)
+        fh.write("\n")
+    print("GF wrote", path)
+
+
+def gf_marks(data):
+    """How many rectangles, circles and text elements an SVG holds."""
+    if data is None:
+        return None
+    text = data.decode("utf-8", "replace")
+    return {"rects": len(re.findall(r"<rect\b", text)),
+            "circles": len(re.findall(r"<circle\b", text)),
+            "texts": len(re.findall(r"<text\b", text))}
+
+
+# ---- part W ---------------------------------------------------------------
+W_GRAPH = ("g", "gr", "gra", "grap", "graph")
+W_OVERLAY = (
+    ("scatter", "graph %s price, over(rep78) || scatter mpg weight"),
+    ("bar", "graph %s price || bar mpg"),
+    ("paren", "graph %s (mean) price (bar mpg)"),
+    ("title", 'graph %s price, over(rep78) || , title("x")'),
+)
+W_ERRORS = (
+    ("nothing", "graph %s"),
+    ("string", "graph %s make"),
+    ("novar", "graph %s price, over(nosuch)"),
+    ("stat", "graph %s (foo) price"),
+    ("iweight", "graph %s price [iw=mpg]"),
+    ("pw_meanci", "graph %s (meanci) price [pw=mpg]"),
+    ("four_over", "graph %s price, over(foreign) over(rep78) over(headroom5) over(trunk5)"),
+    ("two_yvars_three_over", "graph %s price mpg, over(foreign) over(rep78) over(headroom5)"),
+    ("unknown_option", "graph %s price, junk"),
+    ("no_obs", "graph %s price if price<0"),
+)
+
+
+def w_probes():
+    rows = []
+    for g in W_GRAPH:
+        for f in FAMILIES:
+            rows.append(("gw-%s-%s" % (g, f), True,
+                         "%s %s price, over(rep78)" % (g, f)))
+        rows.append(("gw-%s-twoway" % g, True,
+                     "%s twoway scatter mpg weight" % g))
+    for f in FAMILIES:
+        for w in gf_prefixes(f):
+            rows.append(("tw-%s-%s" % (f, w), True,
+                         "graph %s price, over(rep78)" % w))
+        rows.append(("ovbase-%s" % f, True, "graph %s price" % f))
+        for key, form in W_OVERLAY:
+            rows.append(("ov-%s-%s" % (f, key), True, form % f))
+        for key, form in W_ERRORS:
+            rows.append(("er-%s-%s" % (f, key), False, form % f))
+    return rows
+
+
+if gf_part("W"):
+    gf_write("W", w_probes())
+
+
+# ---- part O ---------------------------------------------------------------
+# Contexts: where a name is tried.  {S} is the option text.
+def o_contexts(f):
+    """(context, the command with {S} for the option text, the command
+    without the option) for family f."""
+    base = "graph %s price mpg, over(rep78)" % f
+    ci = "graph %s (meanci) price mpg, over(rep78)" % f
+    out = [("top", base + " {S}", base),
+           ("over", "graph %s price mpg, over(rep78, {S})" % f, base),
+           ("over_label", "graph %s price mpg, over(rep78, label({S}))" % f, base),
+           ("over_axis", "graph %s price mpg, over(rep78, axis({S}))" % f, base),
+           ("yvaroptions", base + " yvaroptions({S})", base)]
+    if f == "dot":
+        out += [("marker", base + " marker(1, {S})", base),
+                ("dots", base + " dots({S})", base),
+                ("lines", base + " linetype(line) lines({S})",
+                 base + " linetype(line)"),
+                ("rectangles", base + " linetype(rectangle) rectangles({S})",
+                 base + " linetype(rectangle)")]
+    else:
+        out += [("blabel", base + " blabel(bar, {S})", base + " blabel(bar)"),
+                ("bar", base + " bar(1, {S})", base)]
+    out.append(("ciline", ci + " ciline({S})", ci))
+    return out
+
+
+# The options and sub-options the manual's syntax diagrams print for the
+# three families, with a value each is known to take ("" = a flag).
+O_KNOWN_TOP = {
+    "over": "foreign", "nofill": "", "missing": "", "allcategories": "",
+    "groupyvars": "", "ascategory": "", "assecondcategory": "",
+    "asyvars": "", "percentages": "", "stack": "", "cw": "",
+    "outergap": "50", "bargap": "20", "intensity": "50",
+    "lintensity": "50", "pcycle": "1", "bar": "1, color(red)",
+    "cilevel": "90", "ciline": "lcolor(red)", "nolabel": "",
+    "yvaroptions": 'relabel(1 "a")', "showyvars": "", "blabel": "bar",
+    "yalternate": "", "xalternate": "", "exclude0": "", "yreverse": "",
+    "yscale": "range(0 9000)", "ylabel": "0 5000", "ytick": "0 5000",
+    "ymlabel": "2500", "ymtick": "2500", "ytitle": '"t"',
+    "text": '3000 50 "t"', "yline": "3000", "aspectratio": "1",
+    "title": '"t"', "subtitle": '"t"', "note": '"t"', "caption": '"t"',
+    "scheme": "s2color", "name": "gfn, replace",
+    "saving": "gfsave, replace", "xsize": "4", "ysize": "3",
+    "graphregion": "color(red)", "plotregion": "color(red)", "nodraw": "",
+    "scale": "1.5", "by": "foreign", "legend": "off",
+    "linegap": "20", "marker": "1, mcolor(red)", "linetype": "line",
+    "ndots": "20", "dots": "mcolor(red)", "lines": "lcolor(red)",
+    "rectangles": "fcolor(red)", "rwidth": "1", "extendline": "",
+    "noextendline": "", "lowextension": "5", "highextension": "5",
+}
+O_KNOWN_SUB = {
+    "relabel": '1 "a"', "label": "labsize(small)", "axis": "lcolor(red)",
+    "gap": "50", "sort": "1", "descending": "", "reverse": "",
+    "catlabellist": "1 3", "catlabeladdmax": "",
+    "catlabelformat": "%9.1f", "position": "inside", "format": "%9.1f",
+}
+O_GENERIC_TOP = ("1", '"t"', "red", "foreign", "0 5000", "small")
+O_GENERIC_SUB = ("1", '"t"', "red", "small", "%9.1f", "inside")
+O_CONTROL = "zzqx"
+O_BAD = "zz_bad"
+
+
+def o_help_names():
+    """{name: {"sources": [...], "help_min": str or None}} from Stata's own
+    help files (the names its option markup gives)."""
+    out = {}
+
+    def add(raw, src):
+        name = raw.replace(":", "")
+        if not re.match(r"^[a-z][a-z0-9_]*$", name) or len(name) > 32:
+            return
+        row = out.setdefault(name, {"sources": [], "help_min": None})
+        if src not in row["sources"]:
+            row["sources"].append(src)
+        if ":" in raw and row["help_min"] is None:
+            row["help_min"] = raw.split(":")[0]
+
+    for k in range(1, 6):
+        path = Macro.getGlobal("GF_HLP_%d" % k)
+        if not path:
+            continue
+        stem = os.path.basename(path)
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+        for m in re.finditer(r"\{opth?\s+([a-z_:0-9]+)", text):
+            add(m.group(1), stem)
+        for m in re.finditer(r"\{cmdab:([a-z_:0-9]+)\}", text):
+            add(m.group(1), stem)
+        for m in re.finditer(r"\{cmd:([a-z][a-z0-9_]*)[(}]", text):
+            add(m.group(1), stem + " (cmd)")
+    return out
+
+
+def o_candidates():
+    """{name: {"sources", "help_min", "values"}}: the union of the manual's
+    diagrams, the help files' names and twoway's options."""
+    cand = o_help_names()
+    for name in list(O_KNOWN_TOP) + list(O_KNOWN_SUB):
+        row = cand.setdefault(name, {"sources": [], "help_min": None})
+        row["sources"].insert(0, "syntax diagram")
+    with open(os.path.join(GF_REPO, "test", "fixtures",
+                           "unknown_option_truth.json"),
+              encoding="utf-8") as fh:
+        probes = json.load(fh)["probes"]
+    for name, p in probes.items():
+        row = cand.setdefault(name, {"sources": [], "help_min": None})
+        row["sources"].append("twoway option")
+        m = re.match(r"^[a-z0-9_]+\((.*)\)$", p.get("option") or "")
+        if m:
+            row["twoway_value"] = m.group(1)
+    # A no-prefix is a word of its own: every name the diagrams or the
+    # help give is also tried with it.
+    for name in list(cand):
+        if name.startswith("no") or not [
+                s for s in cand[name]["sources"]
+                if s != "twoway option" and not s.endswith("(cmd)")]:
+            continue
+        cand.setdefault("no" + name, {"sources": ["no-form of " + name],
+                                      "help_min": None})
+    return cand
+
+
+def o_values(name, row, ctx):
+    """The values tried for name in ctx, the likeliest first."""
+    known = O_KNOWN_TOP if ctx == "top" else O_KNOWN_SUB
+    vals = []
+    for v in (known.get(name), O_KNOWN_TOP.get(name), O_KNOWN_SUB.get(name),
+              row.get("twoway_value")):
+        if v and v not in vals:
+            vals.append(v)
+    for v in (O_GENERIC_TOP if ctx == "top" else O_GENERIC_SUB):
+        if v not in vals:
+            vals.append(v)
+    return vals
+
+
+def o_names_for(ctx, cand):
+    names = sorted(cand)
+    if ctx != "top":
+        names = [n for n in names
+                 if not cand[n]["sources"][0].startswith("no-form")]
+    return names + [O_CONTROL]
+
+
+def o1_probes(cand):
+    """Phase 1: every full name, bare, with its likeliest value and with a
+    bad one."""
+    rows, plan = [], {}
+    for f in FAMILIES:
+        for ctx, form, base in o_contexts(f):
+            key = "o1-%s-%s" % (f, ctx)
+            rows.append((key + "-base", True, base))
+            for name in o_names_for(ctx, cand):
+                vals = o_values(name, cand.get(name, {}), ctx)
+                plan[(f, ctx, name)] = vals
+                pid = "%s-%s" % (key, name)
+                rows.append((pid + "-b", True, form.replace("{S}", name)))
+                rows.append((pid + "-v0", True,
+                             form.replace("{S}", "%s(%s)" % (name, vals[0]))))
+                rows.append((pid + "-x", True,
+                             form.replace("{S}", "%s(%s)" % (name, O_BAD))))
+    return rows, plan
+
+
+if gf_part("O"):
+    O_CAND = o_candidates()
+    O1_ROWS, O_PLAN = o1_probes(O_CAND)
+    gf_write("O1", O1_ROWS)
+    print("GF O candidates", len(O_CAND), "phase 1 probes", len(O1_ROWS))
+
+
+# ---- part G ---------------------------------------------------------------
+G_SCHEMES = ("stcolor", "s2color")
+G_COMMANDS = (
+    ("b1", "graph bar price"),
+    ("b2", "graph bar price, over(rep78)"),
+    ("b3", "graph bar price, over(foreign) over(rep78)"),
+    ("b4", "graph bar price mpg, over(rep78)"),
+    ("b5", "graph bar price, over(foreign) over(rep78) asyvars"),
+    ("b6", "graph bar price weight, over(rep78) stack"),
+    ("b7", "graph bar (sum) price weight, over(rep78) stack percentages"),
+    ("b8", "graph bar price, over(foreign) over(rep78) over(headroom5)"),
+    ("b9", "graph bar price, over(rep78) blabel(bar)"),
+    ("b10", "graph bar, over(rep78)"),
+    ("h1", "graph hbar price"),
+    ("h2", "graph hbar price, over(rep78)"),
+    ("h3", "graph hbar price, over(foreign) over(rep78)"),
+    ("h4", "graph hbar price mpg, over(rep78)"),
+    ("h5", "graph hbar price, over(foreign) over(rep78) asyvars"),
+    ("d1", "graph dot price"),
+    ("d2", "graph dot price, over(rep78)"),
+    ("d3", "graph dot price mpg, over(rep78)"),
+    ("d4", "graph dot price mpg, over(rep78) linegap(20)"),
+    ("d5", "graph dot price, over(foreign) over(rep78)"),
+    ("d6", "graph dot price, over(rep78) linetype(line)"),
+    ("d6r", "graph dot price, over(rep78) linetype(rectangle)"),
+)
+
+
+def g_probes():
+    rows = []
+    for gid, cmd in G_COMMANDS:
+        for s in G_SCHEMES:
+            rows.append(("g-%s-%s" % (gid, s), True, "%s%sscheme(%s)" % (
+                cmd, " " if "," in cmd else ", ", s)))
+    return rows
+
+
+if gf_part("G"):
+    gf_write("G", g_probes())
+end
+
+gf_run W svg
+gf_run O1 svgo
+
+* Phases 1b and 2 of part O are written from the answers before them.
+python:
+def gf_hashes(sub, log):
+    """{id: SHA-1 of the probe's SVG}; the SVG files are removed (a run of
+    part O exports tens of thousands)."""
+    out = {}
+    for pid, r in log.items():
+        if r["svg_rc"] != 0:
+            continue
+        path = os.path.join(GF_WORK, sub, pid + ".svg")
+        try:
+            with open(path, "rb") as fh:
+                out[pid] = hashlib.sha1(fh.read()).hexdigest()
+            os.remove(path)
+        except OSError:
+            pass
+    return out
+
+
+O1_LOG, O1_SHA = {}, {}
+
+
+def o1_read(name):
+    """Phase 1's verdict on every (family, context, name), from the logs
+    read so far and gf_<name>.log."""
+    log, sha = O1_LOG, O1_SHA
+    more = gf_log(name)
+    log.update(more)
+    sha.update(gf_hashes("svgo", more))
+    res = {}
+    for (f, ctx, name), vals in O_PLAN.items():
+        pid = "o1-%s-%s-%s" % (f, ctx, name)
+        base = sha.get("o1-%s-%s-base" % (f, ctx))
+        forms = [("b", None)] + [("v%d" % k, v) for k, v in enumerate(vals)]
+        row = {"forms": {}, "base": base}
+        for tag, val in forms + [("x", O_BAD)]:
+            r = log.get(pid + "-" + tag)
+            if r is None:
+                continue
+            row["forms"][tag] = {"rc": r["rc"], "line": r["line"],
+                                 "value": val, "sha": sha.get(pid + "-" + tag)}
+        row["bare"] = row["forms"]["b"]["rc"] == 0
+        row["vtag"] = next((t for t, _v in forms[1:]
+                            if t in row["forms"]
+                            and row["forms"][t]["rc"] == 0), None)
+        res[(f, ctx, name)] = row
+    return res
+
+
+def o_refused(res, f, ctx, name):
+    """True when Stata answers name exactly as it answers a made-up word."""
+    row, ctl = res[(f, ctx, name)], res[(f, ctx, O_CONTROL)]
+    if row["bare"] or row["vtag"]:
+        return False
+    for tag, r in row["forms"].items():
+        c = ctl["forms"].get(tag)
+        if c is None or r["rc"] != c["rc"] or r["line"] != c["line"].replace(O_CONTROL, name):
+            return False
+    return True
+
+
+def o1b_probes(res):
+    """Phase 1b: the other values, for the names phase 1 neither accepted
+    with a value nor refused as it refuses a made-up word."""
+    rows = []
+    for f in FAMILIES:
+        for ctx, form, _base in o_contexts(f):
+            for name in o_names_for(ctx, O_CAND):
+                if (name == O_CONTROL or res[(f, ctx, name)]["vtag"]
+                        or o_refused(res, f, ctx, name)):
+                    continue
+                for k, v in enumerate(O_PLAN[(f, ctx, name)]):
+                    if k:
+                        rows.append(("o1-%s-%s-%s-v%d" % (f, ctx, name, k),
+                                     True, form.replace(
+                                         "{S}", "%s(%s)" % (name, v))))
+    return rows
+
+
+def o2_probes(res):
+    """Phase 2: every proper prefix of every accepted name, in the forms
+    the full name was accepted in."""
+    rows = []
+    for f in FAMILIES:
+        for ctx, form, _base in o_contexts(f):
+            for name in o_names_for(ctx, O_CAND):
+                row = res[(f, ctx, name)]
+                if name == O_CONTROL or not (row["bare"] or row["vtag"]):
+                    continue
+                for k in range(1, len(name)):
+                    pid = "o2-%s-%s-%s-%d" % (f, ctx, name, k)
+                    if row["bare"]:
+                        rows.append((pid + "-b", True,
+                                     form.replace("{S}", name[:k])))
+                    if row["vtag"]:
+                        val = row["forms"][row["vtag"]]["value"]
+                        rows.append((pid + "-v", True, form.replace(
+                            "{S}", "%s(%s)" % (name[:k], val))))
+    return rows
+
+
+if gf_part("O"):
+    O1B_ROWS = o1b_probes(o1_read("O1"))
+    gf_write("O1b", O1B_ROWS)
+    print("GF O phase 1b probes", len(O1B_ROWS))
+end
+
+gf_run O1b svgo
+
+python:
+if gf_part("O"):
+    O1_RES = o1_read("O1b") if O1B_ROWS else o1_read("O1")
+    O2_ROWS = o2_probes(O1_RES)
+    gf_write("O2", O2_ROWS)
+    print("GF O phase 2 probes", len(O2_ROWS))
+end
+
+gf_run O2 svgo
+gf_run G geo
+
+* ---------------------------------------------------------------------------
+* The reader: logs and SVGs to JSON.
+* ---------------------------------------------------------------------------
+python:
+def w_fixture():
+    log = gf_log("W")
+    cmds = dict((pid, cmd) for pid, _svg, cmd in w_probes())
+
+    def row(pid, **more):
+        r = {"id": pid, "cmd": cmds[pid], "rc": log[pid]["rc"],
+             "line": log[pid]["line"]}
+        r.update(more)
+        return r
+
+    graph_words = []
+    for g in W_GRAPH:
+        rcs = dict((t, log["gw-%s-%s" % (g, t)]["rc"])
+                   for t in FAMILIES + ("twoway",))
+        same = dict((t, gf_svg("svg", "gw-%s-%s" % (g, t)) is not None
+                     and gf_svg("svg", "gw-%s-%s" % (g, t))
+                     == gf_svg("svg", "gw-graph-%s" % t))
+                    for t in FAMILIES + ("twoway",))
+        graph_words.append({
+            "word": g, "rc": rcs, "same_graph_as_graph": same,
+            "accepted": all(v == 0 for v in rcs.values()),
+            "line": log["gw-%s-bar" % g]["line"]})
+    type_words = {}
+    for f in FAMILIES:
+        full = gf_svg("svg", "tw-%s-%s" % (f, f))
+        rows, accepted = [], []
+        for w in gf_prefixes(f):
+            pid = "tw-%s-%s" % (f, w)
+            same = full is not None and gf_svg("svg", pid) == full
+            rows.append(row(pid, word=w, same_graph_as_full=same))
+            if log[pid]["rc"] == 0 and same:
+                accepted.append(w)
+        # The minimum: the shortest prefix from which every longer one is
+        # taken as the family itself.
+        minimum = f
+        for w in reversed(gf_prefixes(f)):
+            if w in accepted:
+                minimum = w
+            else:
+                break
+        type_words[f] = {"min": minimum, "accepted": accepted, "rows": rows}
+    overlay, errors = [], []
+    for f in FAMILIES:
+        base = gf_marks(gf_svg("svg", "ovbase-%s" % f))
+        over = gf_marks(gf_svg("svg", "gw-graph-%s" % f))
+        for key, _form in W_OVERLAY:
+            pid = "ov-%s-%s" % (f, key)
+            data = gf_svg("svg", pid)
+            marks = gf_marks(data)
+            ref = base if key in ("bar", "paren") else over
+            if marks is None:
+                second = False
+            elif key == "title":
+                second = b">x</text>" in data
+            else:
+                second = (marks["rects"], marks["circles"]) != (
+                    ref["rects"], ref["circles"])
+            overlay.append(row(pid, family=f, form=key,
+                               drawn=data is not None, marks=marks,
+                               marks_without=ref,
+                               second_plot_marks=second))
+        for key, _form in W_ERRORS:
+            errors.append(row("er-%s-%s" % (f, key), family=f, case=key))
+    gf_dump("wp52_command_words_truth.json", {
+        "_meta": gf_meta(), "graph_words": graph_words,
+        "type_words": type_words, "overlay": overlay, "errors": errors})
+
+
+if gf_part("W"):
+    w_fixture()
+
+
+# ---- part O ---------------------------------------------------------------
+def o_fixtures():
+    res = O1_RES
+    log2 = gf_log("O2") if O2_ROWS else {}
+    sha2 = gf_hashes("svgo", log2)
+    # What an SVG means: (family, context, value or None, sha) -> the full
+    # names that drew it in phase 1.
+    drew = {}
+    for (f, ctx, name), row in res.items():
+        for tag in ("b", row["vtag"]):
+            if tag and row["forms"][tag]["rc"] == 0 and row["forms"][tag]["sha"]:
+                r = row["forms"][tag]
+                if r["sha"] != row["base"]:
+                    drew.setdefault((f, ctx, r["value"], r["sha"]), []).append(name)
+
+    def option_row(f, ctx, name):
+        row = res[(f, ctx, name)]
+        tags = [t for t in ("b", row["vtag"])
+                if t and row["forms"][t]["rc"] == 0]
+        full = dict((t, row["forms"][t]["sha"]) for t in tags)
+        seen = any(s is not None and s != row["base"] for s in full.values())
+        same, taken, clashes = {}, {}, []
+        for k in range(1, len(name)):
+            ok_rc, ok_fx = True, True
+            for t in tags:
+                pid = "o2-%s-%s-%s-%d-%s" % (f, ctx, name, k,
+                                             "b" if t == "b" else "v")
+                r = log2[pid]
+                if r["rc"] != 0:
+                    ok_rc = ok_fx = False
+                    continue
+                got = sha2.get(pid)
+                if got != full[t]:
+                    ok_fx = False
+                    if seen or got != row["base"]:
+                        val = row["forms"][t]["value"]
+                        named = [n for n in drew.get((f, ctx, val, got), [])
+                                 if n.startswith(name[:k]) and n != name]
+                        clashes.append({
+                            "prefix": name[:k],
+                            "resolved_to": named[0] if named else (
+                                "no effect" if got == row["base"] else "unknown")})
+            taken[k], same[k] = ok_rc, ok_fx
+        good = same if seen else taken
+        minimum = name
+        for k in range(len(name) - 1, 0, -1):
+            if good[k]:
+                minimum = name[:k]
+            else:
+                break
+        uniq = []
+        for c in clashes:
+            if c not in uniq:
+                uniq.append(c)
+        cand = O_CAND.get(name, {})
+        vtag = row["vtag"]
+        out = {
+            "name": name, "min": minimum,
+            "takes_value": ("optional" if row["bare"] and vtag else
+                            "required" if vtag else "never"),
+            "rc_bare": row["forms"]["b"]["rc"],
+            "line_bare": row["forms"]["b"]["line"],
+            "value": row["forms"][vtag]["value"] if vtag else None,
+            "rc_value": row["forms"][vtag or "v0"]["rc"],
+            "rc_bad": row["forms"]["x"]["rc"],
+            "line_bad": row["forms"]["x"]["line"],
+            "effect": "seen" if seen else "unseen",
+            "by_rc_only": not seen,
+            "clashes": uniq,
+            "sources": cand.get("sources", []),
+        }
+        if cand.get("help_min"):
+            out["help_min"] = cand["help_min"]
+        return out
+
+    review = []
+    fams = {}
+    for f in FAMILIES:
+        fam = {"options": [], "subopts": {}, "refused": [],
+               "value_form_not_found": [], "subopts_refused": {}}
+        for ctx, form, base in o_contexts(f):
+            rows, refused, lost = [], [], []
+            for name in o_names_for(ctx, O_CAND):
+                if name == O_CONTROL:
+                    continue
+                row = res[(f, ctx, name)]
+                src = O_CAND[name]["sources"]
+                if row["bare"] or row["vtag"]:
+                    r = option_row(f, ctx, name)
+                    rows.append(r)
+                    if r["clashes"] or r["by_rc_only"] or (
+                            r.get("help_min") and r["help_min"] != r["min"]):
+                        review.append((f, ctx, r))
+                elif o_refused(res, f, ctx, name):
+                    if not all(s.endswith("(cmd)") or s.startswith("no-form")
+                               for s in src):
+                        refused.append({"name": name,
+                                        "rc": row["forms"]["b"]["rc"],
+                                        "line": row["forms"]["b"]["line"]})
+                else:
+                    lost.append({"name": name,
+                                 "rc_bare": row["forms"]["b"]["rc"],
+                                 "line_bare": row["forms"]["b"]["line"],
+                                 "tried": [[r["value"], r["rc"], r["line"]]
+                                           for t, r in sorted(row["forms"].items())
+                                           if t.startswith("v")],
+                                 "sources": src})
+            ctl = res[(f, ctx, O_CONTROL)]["forms"]
+            if ctx == "top":
+                fam["options"], fam["refused"] = rows, refused
+                fam["value_form_not_found"] = lost
+            else:
+                fam["subopts"][ctx] = rows
+                fam["subopts_refused"][ctx] = {
+                    "command": form, "rc": ctl["b"]["rc"],
+                    "line": ctl["b"]["line"].replace(O_CONTROL, "<name>"),
+                    "names": [r["name"] for r in refused],
+                    "value_form_not_found": lost}
+        fams[f] = fam
+    meta = gf_meta()
+    meta["method"] = ("phase 1: each full name bare, with values and with "
+                      "%s; phase 2: each proper prefix in the accepted "
+                      "forms; an accepted spelling is the option only when "
+                      "its SVG equals the full name's" % O_BAD)
+    gf_dump("gbar_options_truth.json",
+            {"_meta": meta, "families": {"bar": fams["bar"],
+                                         "hbar": fams["hbar"]}})
+    gf_dump("gdot_options_truth.json",
+            {"_meta": meta, "families": {"dot": fams["dot"]}})
+    with open(os.path.join(GF_WORK, "review.txt"), "w", encoding="utf-8") as fh:
+        fh.write("Rows of part O that need a human eye: a clashing prefix, "
+                 "a minimum found by return code only, or a minimum that "
+                 "differs from the help's.\n\n")
+        for f, ctx, r in review:
+            fh.write("%s %s %s: min %s%s%s%s\n" % (
+                f, ctx, r["name"], r["min"],
+                "; help says %s" % r["help_min"]
+                if r.get("help_min") and r["help_min"] != r["min"] else "",
+                "; by rc only" if r["by_rc_only"] else "",
+                "; clashes %s" % ", ".join(
+                    "%s->%s" % (c["prefix"], c["resolved_to"])
+                    for c in r["clashes"]) if r["clashes"] else ""))
+    print("GF O review rows", len(review))
+
+
+if gf_part("O"):
+    o_fixtures()
+
+
+import sys
+sys.path.insert(0, os.path.join(GF_REPO, "scripts"))
+import svg_truth
+
+
+# ---- part G: the reader ----------------------------------------------------
+# (family, how many bars share a slot's innermost level ..., from the command)
+# levels: the nesting, innermost first: "bars" = the y variables (or the
+# first over() under asyvars), then "groups", "supergroups", "third".
+G_LEVELS = {
+    "b1": (), "b2": ("groups",), "b3": ("groups", "supergroups"),
+    "b4": ("bars", "groups"), "b5": ("bars", "groups"),
+    "b6": ("groups",), "b7": ("groups",),
+    # with three over()s Stata draws the first as the y variables do
+    "b8": ("bars", "groups", "supergroups"), "b9": ("groups",),
+    "b10": ("groups",),
+    "h1": (), "h2": ("groups",), "h3": ("groups", "supergroups"),
+    "h4": ("bars", "groups"), "h5": ("bars", "groups"),
+}
+G_TOL = 1.0          # px of the SVG's own 5400-wide grid
+_G_CIRCLE = re.compile(r"<circle\b([^>]*)>")
+_G_ATTR = re.compile(r'([\w:-]+)="([^"]*)"')
+
+
+def g_circles(path):
+    """Every <circle> in document order: cx, cy, r, fill, stroke."""
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    out = []
+    for m in _G_CIRCLE.finditer(text):
+        a = dict(_G_ATTR.findall(m.group(1)))
+        st = dict(p.split(":", 1) for p in a.get("style", "").split(";")
+                  if ":" in p)
+        out.append({"cx": float(a["cx"]), "cy": float(a["cy"]),
+                    "r": float(a["r"]),
+                    "fill": st.get("fill", "").lower() or None,
+                    "stroke": st.get("stroke", "").lower() or None})
+    return out
+
+
+def g_distinct(values, tol=G_TOL):
+    """The distinct values of a list, ascending, within *tol*."""
+    out = []
+    for v in sorted(values):
+        if not out or v - out[-1] > tol:
+            out.append(v)
+    return out
+
+
+def g_inside(pr, x0, y0, x1, y1, tol=G_TOL):
+    return (x0 >= pr["left"] - tol and x1 <= pr["right"] + tol and
+            y0 >= pr["top"] - tol and y1 <= pr["bottom"] + tol)
+
+
+def g_r(v, nd=2):
+    return None if v is None else round(v, nd)
+
+
+def g_ratio(a, b):
+    return None if a is None or not b else round(a / b, 4)
+
+
+def g_bars(rects, pr):
+    """The bars: every solid-fill rectangle inside the plot region after
+    the plot region's own pair, in drawing order."""
+    out, seen_pr = [], False
+    for r in rects:
+        if None in (r["x"], r["y"], r["w"], r["h"]):
+            continue
+        if not seen_pr:
+            if (abs(r["x"] - pr["left"]) < G_TOL and
+                    abs(r["y"] - pr["top"]) < G_TOL and
+                    r["fill"] not in (None, "none")):
+                seen_pr = True
+            continue
+        if r["fill"] in (None, "none"):
+            continue
+        x0, y0, x1, y1 = r["x"], r["y"], r["x"] + r["w"], r["y"] + r["h"]
+        if g_inside(pr, x0, y0, x1, y1):
+            out.append({"x0": g_r(x0), "y0": g_r(y0), "x1": g_r(x1),
+                        "y1": g_r(y1), "fill": r["fill"]})
+    return out
+
+
+def g_gaps(bars, pr, horizontal, levels):
+    """Bar width and the gaps along the category axis, in px and as ratios
+    to the bar's width (D-52-01.f).  Bars that share a slot (a stack) count
+    once.  A gap that an empty cell widened (a lower gap plus whole slots)
+    is not a level's gap."""
+    lo, hi = ("y0", "y1") if horizontal else ("x0", "x1")
+    slots = []
+    for b in sorted(bars, key=lambda b: b[lo]):
+        if not slots or b[lo] - slots[-1][0] > G_TOL:
+            slots.append((b[lo], b[hi]))
+    doc = {"slots": len(slots), "bar_width_px": None, "bar_width_ratio": None,
+           "gaps_px": [], "outer_gap_px": None, "outer_gap_ratio": None,
+           "outer_gap_far_px": None}
+    for n in ("bars", "groups", "supergroups", "third"):
+        doc["gap_between_%s_ratio" % n if n != "third"
+            else "gap_between_third_level_ratio"] = None
+    if not slots:
+        return doc
+    w = slots[0][1] - slots[0][0]
+    span = (pr["bottom"] - pr["top"]) if horizontal else (
+        pr["right"] - pr["left"])
+    near, far = (pr["top"], pr["bottom"]) if horizontal else (
+        pr["left"], pr["right"])
+    doc.update(bar_width_px=g_r(w), bar_width_ratio=g_ratio(w, span),
+               outer_gap_px=g_r(slots[0][0] - near),
+               outer_gap_ratio=g_ratio(slots[0][0] - near, w),
+               outer_gap_far_px=g_r(far - slots[-1][1]))
+    gaps = g_distinct([b[0] - a[1] for a, b in zip(slots, slots[1:])])
+    doc["gaps_px"] = [g_r(g) for g in gaps]
+    kept = []
+    for g in gaps:
+        # an empty cell: a kept gap plus m bars and m lowest gaps
+        widened = any(abs(g - (k + m * (w + (kept[0] if kept else 0.0))))
+                      <= 2 * G_TOL for k in kept for m in range(1, 6))
+        if not widened:
+            kept.append(g)
+    doc["gaps_kept_px"] = [g_r(g) for g in kept]
+    for name, g in zip(levels, kept):
+        key = ("gap_between_third_level_ratio" if name == "third"
+               else "gap_between_%s_ratio" % name)
+        doc[key] = 0.0 if abs(g) <= 0.05 else g_ratio(g, w)
+    return doc
+
+
+def g_legend(texts, rects, circles, pr, fills):
+    """Legend labels in order: a start-anchored text with a key (a small
+    rectangle or a marker in one of the plot's colours, outside the plot
+    region) just to its left on the same row."""
+    keys = []
+    for r in rects:
+        if (r["fill"] in fills and None not in (r["x"], r["y"], r["w"], r["h"])
+                and not g_inside(pr, r["x"], r["y"], r["x"] + r["w"],
+                                 r["y"] + r["h"])):
+            keys.append((r["x"] + r["w"], r["y"] + r["h"] / 2.0, r["h"]))
+    for c in circles:
+        if (c["fill"] in fills and
+                not g_inside(pr, c["cx"], c["cy"], c["cx"], c["cy"])):
+            keys.append((c["cx"] + c["r"], c["cy"], 4 * c["r"]))
+    out, used = [], set()
+    for kx, ky, kh in keys:
+        best = None
+        for i, t in enumerate(texts):
+            if i in used or t["anchor"] not in (None, "start"):
+                continue
+            if t["x"] < kx or abs((t["y"] - 0.35 * t["size"]) - ky) > max(
+                    kh, t["size"]):
+                continue
+            if best is None or t["x"] < texts[best]["x"]:
+                best = i
+        if best is not None:
+            used.add(best)
+            out.append(texts[best]["text"])
+    return (out or "none"), used
+
+
+def g_value_axis(path, texts, horizontal, used):
+    """The value axis: tick labels, whether 0 is among them, its title."""
+    axis = "x" if horizontal else "y"
+    rd = svg_truth.svg_axis_reading(path, axis)
+    labels = list(rd.get("labels") or [])
+    pr = rd["plotregion"]
+    ticks = set()
+    for i, t in enumerate(texts):
+        if i in used:
+            continue
+        if any(abs(t["x"] - o["x"]) < 0.01 and abs(t["y"] - o["y"]) < 0.01
+               for o in rd.get("label_objs") or []):
+            ticks.add(i)
+    title = None
+    for i, t in enumerate(texts):
+        if i in used or i in ticks:
+            continue
+        if horizontal:
+            ok = (t["y"] > pr["bottom"] and pr["left"] <= t["x"] <= pr["right"]
+                  and t["anchor"] == "middle")
+        else:
+            ok = t["x"] < pr["left"] and t["rotate"] is not None
+        if ok and (title is None or
+                   (t["y"] > texts[title]["y"] if horizontal
+                    else t["x"] < texts[title]["x"])):
+            title = i
+    nums = []
+    for s in labels:
+        try:
+            nums.append(float(str(s).replace(",", "")))
+        except ValueError:
+            pass
+    doc = {"title": texts[title]["text"] if title is not None else None,
+           "tick_labels": labels, "zero_included": 0.0 in nums}
+    if title is not None:
+        ticks.add(title)
+    return doc, ticks
+
+
+def g_category_labels(texts, pr, horizontal, skip):
+    """The category axis's labels with their level: 1 is the row (column)
+    nearest the plot region."""
+    rows = []
+    for i, t in enumerate(texts):
+        if i in skip:
+            continue
+        if horizontal:
+            if t["x"] < pr["left"] and pr["top"] <= t["y"] <= pr["bottom"] + t["size"]:
+                rows.append((t, pr["left"] - t["x"]))
+        elif t["y"] > pr["bottom"] and pr["left"] - G_TOL <= t["x"] <= pr["right"] + G_TOL:
+            rows.append((t, t["y"] - pr["bottom"]))
+    steps = g_distinct([d for _t, d in rows], tol=5.0)
+    out = []
+    for t, d in rows:
+        level = 1 + min(range(len(steps)), key=lambda k: abs(steps[k] - d))
+        out.append({"text": t["text"], "x": g_r(t["x"]), "y": g_r(t["y"]),
+                    "level": level})
+    return out
+
+
+def g_dots(path, circles, rects, pr, yvars):
+    """graph dot: the markers and the guide each line is drawn with.  Stata
+    writes a marker and a guide dot alike, as a filled circle with an
+    outline twin at the same centre; the guide's dots are the smaller."""
+    twins = set()
+    for a, b in zip(circles, circles[1:]):
+        if (a["fill"] not in (None, "none") and b["fill"] in (None, "none")
+                and abs(a["cx"] - b["cx"]) < 0.01 and abs(a["cy"] - b["cy"]) < 0.01):
+            twins.add(id(a))
+            twins.add(id(b))
+    full = [c for c in circles if id(c) in twins
+            and c["fill"] not in (None, "none")
+            and g_inside(pr, c["cx"], c["cy"], c["cx"], c["cy"])]
+    radii = g_distinct([c["r"] for c in full], tol=0.5)
+    small = [c for c in full if len(radii) > 1 and c["r"] - radii[0] <= 0.5]
+    dots = [{"cx": g_r(c["cx"]), "cy": g_r(c["cy"]), "r": g_r(c["r"]),
+             "fill": c["fill"]}
+            for c in full if not any(c is s for s in small)]
+    guide = {"kind": None, "lines": 0, "count_per_line": None,
+             "first_x": None, "last_x": None, "spacing_px": None,
+             "colour": None}
+    if small:
+        ys = g_distinct([c["cy"] for c in small], tol=0.5)
+        first = sorted(c["cx"] for c in small if abs(c["cy"] - ys[0]) <= 0.5)
+        guide.update(kind="dot", lines=len(ys), count_per_line=len(first),
+                     first_x=g_r(first[0]), last_x=g_r(first[-1]),
+                     spacing_px=g_r((first[-1] - first[0]) / (len(first) - 1), 3)
+                     if len(first) > 1 else None,
+                     colour=small[0]["fill"], r=g_r(small[0]["r"]))
+    else:
+        bars = g_bars(rects, pr)
+        if bars:
+            guide.update(kind="rectangle", lines=len(bars), count_per_line=1,
+                         first_x=bars[0]["x0"], last_x=bars[0]["x1"],
+                         colour=bars[0]["fill"],
+                         height_px=g_r(bars[0]["y1"] - bars[0]["y0"]))
+        else:
+            hl = [l for l in svg_truth.svg_lines(path)["h"]
+                  if pr["top"] + G_TOL < l["y1"] < pr["bottom"] - G_TOL]
+            ys = g_distinct([l["y1"] for l in hl], tol=0.5)
+            if hl:
+                row = [l for l in hl if abs(l["y1"] - ys[0]) <= 0.5]
+                guide.update(kind="line", lines=len(ys),
+                             count_per_line=len(row),
+                             first_x=g_r(min(l["x1"] for l in row)),
+                             last_x=g_r(max(l["x2"] for l in row)),
+                             colour=row[0]["stroke"])
+    lines = g_distinct([d["cy"] for d in dots], tol=0.5)
+    steps = g_distinct([b - a for a, b in zip(lines, lines[1:])])
+    doc = {"dots": dots, "guide": guide,
+           "line_y_px": [g_r(v) for v in lines],
+           "line_steps_px": [g_r(v) for v in steps],
+           # with two y variables: the step between their two lines over
+           # the step from one category's first line to the next's; 0 when
+           # one line holds both dots
+           "linegap_ratio": None}
+    if yvars > 1:
+        doc["linegap_ratio"] = (g_ratio(steps[0], steps[0] + steps[-1])
+                                if len(steps) > 1 else 0.0)
+    return doc
+
+
+def g_read(path, gid):
+    """One command's geometry (TR-52-01.8)."""
+    horizontal = gid[0] in "hd"
+    pr = svg_truth.svg_plotregion(path)
+    rects = svg_truth.svg_rects(path)
+    texts = svg_truth.svg_texts(path)
+    circles = g_circles(path)
+    doc = {"graph_px": {"w": rects[0]["w"], "h": rects[0]["h"]},
+           "plotregion_px": {"x0": g_r(pr["left"]), "y0": g_r(pr["top"]),
+                             "x1": g_r(pr["right"]), "y1": g_r(pr["bottom"])}}
+    if gid[0] == "d":
+        doc.update(g_dots(path, circles, rects, pr,
+                          2 if gid in ("d3", "d4") else 1))
+        doc["bars"] = []
+        fills = set(d["fill"] for d in doc["dots"])
+    else:
+        doc["bars"] = g_bars(rects, pr)
+        doc.update(g_gaps(doc["bars"], pr, horizontal, G_LEVELS[gid]))
+        fills = set(b["fill"] for b in doc["bars"])
+    doc["legend"], used = g_legend(texts, rects, circles, pr, fills)
+    doc["value_axis"], ticks = g_value_axis(path, texts, horizontal, used)
+    doc["category_labels"] = g_category_labels(texts, pr, horizontal,
+                                               used | ticks)
+    # blabel(): the texts drawn inside the plot region
+    doc["bar_labels"] = [
+        {"text": t["text"], "x": g_r(t["x"]), "y": g_r(t["y"]),
+         "anchor": t["anchor"]}
+        for i, t in enumerate(texts) if i not in used | ticks
+        and g_inside(pr, t["x"], t["y"], t["x"], t["y"])]
+    return doc
+
+
+def g_fixture():
+    log = gf_log("G")
+    doc = {"_meta": gf_meta(), "commands": {}}
+    doc["_meta"]["reader"] = (
+        "scripts/svg_truth.py svg_rects, svg_plotregion, svg_texts, "
+        "svg_lines and svg_axis_reading; the circles of graph dot, the "
+        "bars, the gaps, the legend and the category labels are read by "
+        "this script's own g_* functions, since svg_truth has no reader "
+        "for them")
+    doc["_meta"]["units"] = (
+        "px of Stata's SVG at its default size (graph_px); every *_ratio "
+        "of a gap is to the bar's own width, bar_width_ratio to the plot "
+        "region's extent along the category axis")
+    doc["_meta"]["levels"] = (
+        "a command's gaps are named innermost first: bars (between the y "
+        "variables, or the first over() under asyvars), groups, "
+        "supergroups, third level; the distinct gaps are matched to the "
+        "names in ascending order, and a gap widened by an empty cell is "
+        "left out (gaps_px holds every distinct gap); a level's ratio is "
+        "null when no two neighbours show its gap unwidened")
+    doc["_meta"]["schemes"] = list(G_SCHEMES)
+    for gid, cmd in G_COMMANDS:
+        if gid == "d6r":
+            continue
+        row = {"cmd": cmd}
+        for s in G_SCHEMES:
+            row[s] = g_one(log, gid, s)
+            if gid == "d6":
+                row[s]["rectangle"] = g_one(log, "d6r", s)
+                row[s]["rectangle"]["cmd"] = dict(G_COMMANDS)["d6r"]
+        doc["commands"][gid] = row
+    gf_dump("graph_family_geometry_truth.json", doc)
+
+
+def g_one(log, gid, scheme):
+    pid = "g-%s-%s" % (gid, scheme)
+    path = os.path.join(GF_WORK, "geo", pid + ".svg")
+    got = log.get(pid) or {}
+    if got.get("rc") != 0 or not os.path.exists(path):
+        return {"rc": got.get("rc"), "line": got.get("line")}
+    return g_read(path, gid)
+
+
+if gf_part("G"):
+    g_fixture()
+end
