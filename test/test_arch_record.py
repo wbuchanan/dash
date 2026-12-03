@@ -695,3 +695,31 @@ def test_the_static_metrics_of_this_tree_hold_every_plan_metric():
                         "longest_python_function", "plot_type_lists",
                         "plot_type_lists_by_hand", "tests"}
     assert got["plot_types"] >= 44 and got["tests"]["files"] > 100
+
+
+# ---------------------------------------------------------------------------
+# names: what the hand-over's table of moved names reads (ARCH-8)
+# ---------------------------------------------------------------------------
+
+def test_names_reads_definitions_and_cited_words(tmp_path, monkeypatch):
+    from scripts.arch import names
+    py = ('def _a_fn(x):\n    pass\nclass Mapper:\n    def map_it(self): pass\n'
+          '_LIMIT_MAX = 3\nx == _NOT_A_DEF\n_JS = "function dash_go(a) {}"\n')
+    assert names.definitions("dash_render_axes.py", py) == {
+        "_a_fn", "Mapper", "map_it", "_LIMIT_MAX", "_JS", "dash_go"} - {"_JS"}
+    assert names.definitions("dash.ado", "program define _dash_p\nprogram _q, rclass\n") == {
+        "_dash_p", "_q"}
+    assert names.definitions("dash_parse.mata",
+                             "real scalar _dash_m(string scalar s)\n    _dash_call(s)\n") == {"_dash_m"}
+    assert names.cited("uses `_dash_plot` and `dash.ado:12` but not _bare") == {
+        "_dash_plot", "dash"}
+    # the report: a name the plan cites that went is in table 1 with its commit
+    monkeypatch.setattr(names, "defined_at", lambda ref: (
+        {"_gone": ["dash.ado"], "_kept": ["dash.ado"]} if ref == "base"
+        else {"_kept": ["dash.ado"]}))
+    monkeypatch.setattr(names, "removed_by", lambda name, base: ("abc1234", "fold"))
+    (tmp_path / "p.md").write_text("`_gone` and `_kept`\n", encoding="utf-8")
+    text = names.report("base", str(tmp_path))
+    assert "| `_gone` | dash.ado | p.md | `abc1234` fold |" in text
+    assert "1 cited name(s) are gone; 1 cited name(s) the code still defines." in text
+    assert "| `_kept`" not in text

@@ -5555,6 +5555,20 @@ Summarised from .ultraplan/sections/index.md, which holds them in full:
 - **Left open:** none.  G3 closed 20nov2026 on the automated front-end check (TL-3; notebook tier 169 passed, none skipped), at the maintainer's word.  Its checks by hand found frames shown twice, missing toolbars and a covered title, all fixed (TL-3, NB-3, NB-4, Q-12).  VS Code is not checked (Q-2).  WE.7 removed the trial folder.
 - **Gate (19nov2026):** `make test-all` on 11ba578a with the closeout's edits: pytest 46,742 passed and 1 failed in 652 s.  The failure was the home-path guard reading 51-08's own scanner patterns; they are now built in pieces and the rerun is green.  The notebook tier passed 148 tests (42 s), and cert passed 83 of 83 (8 sessions, 251 s), for 945 s in all.  `make cert-release`: 3 of 3 (the WP-29/30/31 truth scripts, 562 s).  Batch 51.2's gate, 2,408 s on 9fd4e3cd, ran its tests 4-5x slower than WP-50's; at this closeout the same suite took 945 s, so that slowdown did not recur.
 
+## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
+
+Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.
+
+- **ARCH-1:** the served application (`dash serve`, `dash build, server`) is suspended; its code and tests are kept, switched off.
+- **ARCH-2:** `dash.ado`'s long programs are staged programs; one graph-option list.
+- **ARCH-3:** options and plot types are rows in `tables/`, from which the lists in the three sources are generated.
+- **ARCH-4:** a rule the page recomputes is written once, as the page's script, which the build also runs.
+- **ARCH-5:** 17 plot types are rows of a family skeleton.
+- **ARCH-6:** test helpers are in helper modules; none is written twice.
+- **ARCH-7:** the renderer is `dash_render.py` and 19 parts `dash_render_<name>.py`.
+- **ARCH-8:** the final record (identical but for the logged fixes), the metrics and the hand-over to the WP-52 plan, `.archplan/HANDOVER.md`.
+- **Left open:** the merge to local main; two time guards past 5% (`.archplan/arch8-report.md` section 2).
+
 ## Traceability matrix
 
 Every finding in `GAPS.md`, and the package that closes it.
