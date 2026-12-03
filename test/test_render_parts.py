@@ -255,11 +255,23 @@ class TestTheScriptsHelper:
         with pytest.raises(ValueError, match="of the renderer's files"):
             render_parts.holder("from __future__ import annotations")
 
-    def test_joined_is_written_for_the_lint(self, capsys):
+    def test_its_command_line_joins_the_text_and_names_a_parts_tests(
+            self, capsys):
         assert render_parts.main(["--joined"]) == 0
         assert capsys.readouterr().out == render_parts.text()
         assert render_parts.main([]) == 2
         assert "usage" in capsys.readouterr().err
+        # a part's tests: the files the function map names for what the
+        # part defines (the loader's are this file)
+        assert "test/test_render_parts.py" in render_parts.tests("loader")
+        stat = render_parts.tests("statistics")
+        assert stat and all(os.path.isfile(os.path.join(_ROOT, t))
+                            for t in stat)
+        assert stat != render_parts.tests("notebook")
+        assert render_parts.main(["--tests", "statistics"]) == 0
+        assert capsys.readouterr().out.split() == stat
+        assert render_parts.main(["--tests", "no_such_part"]) == 2
+        assert "no part 'no_such_part'" in capsys.readouterr().err
 
 
 class TestTheToolsSpanTheParts:

@@ -82,7 +82,7 @@ First load of the renderer with bytecode writing off, as under Stata: 0.76 s in 
 - Four certification scripts copy or read the parts.
 - None retired.
 
-**Target, tests selectable per module:** not done.  Test files are still named by feature, not by part; nothing maps a part to its tests.
+**Target, tests selectable per module:** met at the close.  `scripts/render_parts.py --tests <part>` lists the test files the function map names for the functions a part defines (statistics 15 files, axes 64, serve 42, glyphs 88, of 930), so a part's tests run alone; no test file was renamed or moved.  Three of the 23 new tests exercise functions only the served application's builder calls, so the served list suspends them with the rest of the served tests.
 
 ## 6. Limits and what was not run
 
@@ -91,6 +91,10 @@ First load of the renderer with bytecode writing off, as under Stata: 0.76 s in 
 - Not run: the batch tier, the whole certification suite (83 of 89 scripts), the notebook tier, the served tests (suspended), the release gate's verdict, the function-coverage and mutation tools (edited, unit-tested for the parts, not run whole), the seeded-change trial.
 - `test_helper_source_cache_served.py` was edited for the parts and cannot be run while served tests are off.
 
-## 7. Next
+## 7. Close (03dec2026)
+
+The maintainer asked for the close on 03dec2026.  Both targets are met; nothing is open.  Commits: `9604c0d6` (the split), `5218b38b` (`dash_setup` names missing files), and the close (the test selector, this section).  Closing metrics: `.archplan/arch_metrics-arch7.json`.
+
+## 8. Next
 
 ARCH-8: final record and metrics, merge to local main on the maintainer's word, hand-over.
