@@ -5567,7 +5567,8 @@ Not a numbered work package: a consolidation of the code between WP-51 and WP-52
 - **ARCH-6:** test helpers are in helper modules; none is written twice.
 - **ARCH-7:** the renderer is `dash_render.py` and 19 parts `dash_render_<name>.py`.
 - **ARCH-8:** the final record (identical but for the logged fixes), the metrics and the hand-over to the WP-52 plan, `.archplan/HANDOVER.md`.
-- **Left open:** the merge to local main; two time guards past 5% (`.archplan/arch8-report.md` section 2).
+- **Gate (03dec2026):** the whole-suite run passed (pytest 24,305, notebook 148, certification PASS) and the release tier's 21 scripts passed; merged to local main.
+- **Left open:** two time guards past 5% (`.archplan/arch8-report.md` section 2).
 
 ## Traceability matrix
 

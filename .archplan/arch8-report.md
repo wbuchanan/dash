@@ -1,6 +1,6 @@
 # ARCH-8 report: close and hand-over
 
-Date: 03dec2026.  Branch `architecture-consolidation`.  Not merged: the merge to local main waits for the maintainer's word (section 6).
+Date: 03dec2026.  Branch `architecture-consolidation`, merged to local main on 03dec2026 after the full suites passed (section 6).
 
 ## 1. Final proof (TR-8.1)
 
@@ -16,7 +16,7 @@ Run on the closing tree, against the `965e20a2` baseline as amended by the fixes
 
 So every difference from `965e20a2` in what dash produces for these inputs is a recorded, intended fix.
 
-Not run for this close (they run on request): the whole-suite run, the certification suite's release tier, the batch tier, the notebook tier and the browser tests.  The everyday suite last ran at ARCH-7's split: 24,304 passed in 196 s; the commits since then changed `dash_setup`'s file check, one certification block, two scripts and their tests, each run with its covering tests.
+The whole-suite run and the certification suite's release tier ran afterwards, on request (section 6).  Not run: the batch tier, the release tier of pytest and the browser tests.  The everyday suite last ran at ARCH-7's split: 24,304 passed in 196 s; the commits since then changed `dash_setup`'s file check, one certification block, two scripts and their tests, each run with its covering tests.
 
 ## 2. Final metrics (TR-8.2)
 
@@ -109,15 +109,18 @@ The two that are not met came with ARCH-4's option B (the build runs the page's 
 
 ## 5. Open for the maintainer
 
-1. **The merge** to local main (section 6), and with it the full suites if wanted before it (BR-8.1 asks for them green; they run only on request).
+1. **The merge** is done (section 6); main is not pushed.
 2. **Two guards not met:** `dash scatter` 13% slower in a Stata session, and a saved page's build at the 5% limit.  Accept, or ask for the time back.
 3. **Targets not met** (section 3): `dash.ado`'s line count, the test-size targets of ARCH-3 and ARCH-6.  Each was reported at its package's close.
 4. **The update of `.ultraplan/`** from `HANDOVER.md`: a separate request.
 
-## 6. What is left of ARCH-8
+## 6. The full suites and the merge (03dec2026)
 
-Tasks 2 to 4 of the plan need the merge:
+The maintainer asked for the full suites and, if both passed, the merge.
 
-1. `git checkout main && git merge --ff-only architecture-consolidation`
-2. Re-take the output record on the merged main as the standing baseline.  The record is identical on the branch today, and a fast-forward makes main the same tree, so the re-take changes only the baseline's stamp.
-3. Rebuild the code-graph index.
+| Run | Result |
+|---|---|
+| The whole-suite run, 4 min 54 s | pytest 24,305 passed in 182 s on 12 workers; notebook tier 148 passed; certification, default tier, PASS |
+| The certification suite's release tier, 6 min 44 s | 21 of 21 scripts passed |
+
+Both passed on `0879ba6f`; the branch was then merged to local main by fast-forward (not pushed).  The baseline is re-taken on main and the code-graph index rebuilt after the merge; `BASELINE-CHANGES.md` section 17 records the re-take.
