@@ -513,7 +513,11 @@ class TestTheRuleIsThePages:
             assert dr._dash_js("dash_fsum", c) == want, c
 
     def test_the_rows_order_does_not_move_h(self):
-        """Exact sums: any order of the rows gives the same h, bit for bit."""
+        """Any order of the rows keeps the same columns and takes the exact
+        route, and h moves by round-off alone.  The fit is solved exactly, so
+        it does not depend on the order; the residual variance is then summed
+        in row order as floating point, as Stata's is, so h may differ in its
+        last bits (measured 03dec2026 over 120 cases: at most 3e-16 of h)."""
         rng = np.random.default_rng(13)
         for deg, ker, wt in ((0, "epanechnikov", False), (3, "biweight", True),
                              (5, "gaussian", False)):
@@ -525,7 +529,8 @@ class TestTheRuleIsThePages:
             b = dr._lpoly_rot_detail(x[p], y[p], None if w is None else w[p],
                                      deg, ker)
             assert a["route"] == b["route"] == "exact"
-            assert a["h"] == b["h"] and a["kept"] == b["kept"]
+            assert a["kept"] == b["kept"]
+            assert abs(a["h"] - b["h"]) <= 4e-15 * a["h"], (a["h"], b["h"])
 
     def test_the_page_after_a_move_takes_the_builds_h(self):
         """dash_lpoly_rot, the page's call after a move, is the build's h
