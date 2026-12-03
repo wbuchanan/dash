@@ -9,7 +9,7 @@
 | TR-6.1 one fixture-provenance test replaces the per-file checks | yes: the 36 per-file tests that asserted the stamp alone are retired (section 5) | `test/test_fixtures_are_committed.py::TestEveryFixtureHasMeta::test_every_fixture_has_meta` runs over every JSON fixture; it now also fails on a stamp key that holds nothing |
 | TR-6.2 helpers imported from test files move to helper modules | yes | 122 modules `test/<x>_helpers.py`, one for each test file other files read from; `test/test_helper_modules.py` fails when a test file reads another test file again |
 | TR-6.2 shared helpers replace the parallel sets | in part (section 3); no helper is written twice any more (section 8) | `test/common_helpers.py`: nine functions that stood word for word in four or more files (159 copies removed) |
-| TR-6.3 function map keyed on public stages | not done: a decision for the maintainer (section 4) | |
+| TR-6.3 function map keyed on public stages | not done, by the maintainer's ruling of 03dec2026: the map stays keyed on every function (section 4) | |
 | TR-6.4 collection time before and after | yes (section 2) | |
 | Tasks: re-freeze of `test_suite_cases_kept.py` at close, on approval | yes, 02dec2026 | the six retired tests in files it counts were taken out |
 
@@ -115,7 +115,7 @@ Every test that failed under a seeded change before the tidy fails under it afte
 ## 7. Open questions for the maintainer
 
 1. (Answered 02dec2026: the 36 stamp-only tests are retired.)
-2. TR-6.3: leave the function map keyed on every function (rule 3 held as today), or key it on public stages?
+2. (Answered 03dec2026: the map stays keyed on every function.  Measured for the ruling: 109 public entries, 1,420 private, 260 nested; keying on public stages removes no test, only about 1,700 map lines; the 1,680 private and nested entries name 1,413 tests no public entry names, 18,926 lines, 917 of which name their function in their own text.)
 3. (Answered 02dec2026: no helper may be written twice; done, section 8.)
 
 ## 8. No helper is written twice (02dec2026, commit `2dcf9a2b`)
@@ -150,3 +150,7 @@ A helper that carries the mode (`saved`/`served`) is kept as a real function, ne
 **Proof.**  Every test id collected before is collected now, less the 36 retired, plus 24 of the guard.  Each of the 929 test files collects alone.  Everyday run: 24,284 passed.  Batch tier, whole: 8,223 passed.  The seeded-change trial was run again on a scratch copy of `2dcf9a2b`: for each of the ten changes the failing set is the one of section 6, test for test (12, 26, 0, 0, 32, 1, 3, 24, 0, 84).  The six served twin files that changed collect, and were not run (the served application is suspended).  Not run: the notebook tier and the Stata certification scripts.
 
 The 4,695 definitions that remain are each the only one of their name and body.  Reaching 2,500 would mean merging helpers whose bodies differ, which changes what tests build (section 3).
+
+## 9. Close (03dec2026)
+
+The maintainer closed the package on 03dec2026 with the helper-definition target missed (4,695 against under 2,500; each remaining helper is the only one of its name and body) and TR-6.3 not done by ruling.  Closing metrics: `.archplan/arch_metrics-arch6.json`, against `arch_metrics-arch5.json`: no product count moved; test lines 343,059 to 327,630, test functions 14,356 to 14,267, test files 928 to 929; guards within 5% (saved page 2,691,999 bytes, the same, built in 0.174 s against 0.169 s; the generated app 4,152,707 bytes, the same, 0.716 s against 0.705 s).  Not run for the close: the notebook tier, the Stata certification scripts, the served tests.
