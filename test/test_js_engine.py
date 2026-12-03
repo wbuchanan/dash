@@ -24,6 +24,7 @@ _REPO = os.path.abspath(os.path.join(_HERE, ".."))
 sys.path.insert(0, _REPO)
 
 import dash_render as dr  # noqa: E402
+from common_helpers import _copy_renderer  # noqa: E402
 
 
 @pytest.fixture
@@ -669,9 +670,8 @@ class TestTheEngineInAProcess:
         assert again["_DASH_JS_LOCK"] is dr._DASH_JS_LOCK
         assert again["_dash_js"]("dash_wmean", [2.0], [1.0]) == 2.0
         assert dr._DASH_JS["ctx"] is ctx
-        other = tmp_path / "dash_render.py"
-        shutil.copyfile(dr.__file__, other)
-        own = runpy.run_path(str(other), run_name="_dash_other_file")
+        other = _copy_renderer(tmp_path)
+        own = runpy.run_path(other, run_name="_dash_other_file")
         assert own["_DASH_JS"] is not dr._DASH_JS
 
     def test_close_then_a_call_makes_a_new_one(self):

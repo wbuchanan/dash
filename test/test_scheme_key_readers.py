@@ -276,6 +276,7 @@ def test_metas_legend_and_kpi_cards_have_no_outline(mode):
 
 from scheme_key_readers_helpers import (  # noqa: E402,F401
     _span_items)
+from common_helpers import _render_open  # noqa: E402
 
 
 def _two_keys():
@@ -398,8 +399,7 @@ def test_the_span_hook_adds_replaces_and_drops():
 
 
 def test_the_span_hook_is_in_the_served_app():
-    with open(os.path.join(_HERE, "..", "dash_render.py"),
-              encoding="utf-8") as fh:
+    with _render_open() as fh:
         src = fh.read()
     assert src.count('"_dash_span",') == 1
     assert src.count('"_DASH_SPAN_JS", "_DASH_SPAN_KEYS",') == 1

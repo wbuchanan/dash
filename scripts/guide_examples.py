@@ -30,7 +30,8 @@ RECORD = "BUILD.md"
 SLOT_CMD = (os.path.join(REPO, "scripts", "stata_slot.sh"),)
 #: dash's own files: a page built while one of them differs from HEAD is
 #: recorded with the commit and -dirty.
-DASH_FILES = ("dash.ado", "dash_parse.mata", "dash_render.py")
+DASH_FILES = ("dash.ado", "dash_parse.mata", "dash_render.py",
+              "dash_render_*.py")
 
 _NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 _ROW = re.compile(r"^\| ([a-z][a-z0-9-]*) \| ([0-9a-f]{64}) \| ([0-9a-f]+(?:-dirty)?) \|$")

@@ -44,6 +44,7 @@ import dash_render
 from dash_render import DashRenderer
 
 from conftest import make_spec, make_data_json
+from common_helpers import _render_text  # noqa: E402
 
 
 def _df(n=40):
@@ -289,7 +290,7 @@ class TestFacetResolutionIsSharedNotDuplicated:
 
     def test_a_single_helper_resolves_a_name_to_its_panels(self):
         import inspect
-        src = inspect.getsource(dash_render)
+        src = _render_text()
         assert "_resolve_layout_names" in src, (
             "there is no single name->panels resolver, so the Bootstrap path "
             "and the tabs path each have their own"

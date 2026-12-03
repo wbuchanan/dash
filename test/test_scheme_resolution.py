@@ -51,6 +51,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
+from common_helpers import _copy_renderer  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
 from probe_groups import probe_params, representative  # noqa: E402
@@ -700,8 +701,7 @@ def _layout(tmp_path, kind):
         files_dir = tmp_path / "plus" / "d"
         code_dir.mkdir(parents=True)
         files_dir.mkdir()
-    shutil.copy2(os.path.join(_ROOT, "dash_render.py"),
-                 str(code_dir / "dash_render.py"))
+    _copy_renderer(code_dir)
     for name in SHIPPED:
         shutil.copy2(os.path.join(_ROOT, f"dash-{name}.scheme"),
                      str(files_dir / f"dash-{name}.scheme"))

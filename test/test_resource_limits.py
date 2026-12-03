@@ -254,7 +254,7 @@ class TestTheServedAppHasTheSameBounds:
         wrong artifact and fails on a change that removed nothing.
         """
         import inspect
-        return inspect.getsource(dr.ServerAppBuilder)
+        return dr._dash_source_of(dr.ServerAppBuilder)
 
     def test_the_served_validator_bounds_the_expression_length(self):
         """The bound, asserted where it now lives and by what it does.
@@ -1022,7 +1022,7 @@ class TestTheBoundsThatAlreadyWorkedAreKept:
         # _histogram_grid's own bin ceiling is local to it; asserted by its
         # source.  The function layer's n() is clamped by behaviour.
         import inspect
-        assert "_MAX_BINS = 1000" in inspect.getsource(dr.GlyphMapper)
+        assert "_MAX_BINS = 1000" in dr._dash_source_of(dr.GlyphMapper)
         assert dr._dash_function_args({"n": "99999999"})[1] == 10000
         assert dr._dash_function_args({"n": "1"})[1] == 2
 

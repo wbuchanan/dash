@@ -57,8 +57,12 @@ _ALLOWS = re.compile(r"^\*!\s*release-gate allows:\s*(.+?)\s*$", re.M)
 _DATE = re.compile(r"^d Distribution-Date:\s*(\d{8})\s*$", re.M)
 _SHIPPED_SCHEME = re.compile(r"^f dash-(\S+)\.scheme\s*$", re.M)
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import render_parts  # noqa: E402
+
+#: The renderer is dash_render.py and its parts (ARCH-7); each is installed.
 INSTALLED = ("dash.ado", "dash_setup.ado", "dash_parse.mata",
-             "dash_render.py", "dash_setup_lib.py", "locator")
+             *render_parts.names(), "dash_setup_lib.py", "locator")
 
 #: What the two venv-linked sessions must each report (WP-29 P0.19):
 #: (log, tag, {key: value}).

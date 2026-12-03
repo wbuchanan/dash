@@ -16,6 +16,7 @@ from test_served_resources import (  # noqa: F401
     _run_main, _script_srcs, _server_page, _state, _status,
     _unthrottled, app_ns, dr, exec_app, lowess_ns, make_spec, np, ns,
     sys, threading, types, warnings)
+from common_helpers import _render_open  # noqa: E402
 
 
 class TestTheHelpers(helpers_of(_src.TestTheHelpers)):
@@ -293,7 +294,7 @@ class TestTheLauncherFlags(helpers_of(_src.TestTheLauncherFlags)):
     def test_renderer_main_accepts_them(self, tmp_path, monkeypatch):
         """dash_render.py's own command line parses both flags and hands
         them to the launcher as ints (TR-46.13); 0 sessions is refused."""
-        with open(dr.__file__, encoding="utf-8") as fh:
+        with _render_open() as fh:
             src = fh.read()
         block = src[src.index('if __name__ == "__main__":'):]
         rec = {}

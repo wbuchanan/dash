@@ -32,6 +32,7 @@ import dash_render as dr  # noqa: E402
 import bar_range_geometry_helpers as bg  # noqa: E402
 from js_runner import requires_node  # noqa: E402
 import ado_reads  # noqa: E402  (ARCH-2: which s() results the ado writes)
+from common_helpers import _render_open  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "kde_hist_fn_truth.json")
 with open(_FIXTURE, encoding="utf-8") as _fh:
@@ -413,8 +414,7 @@ class TestBaroffset:
 class TestTheServedCopy:
 
     def test_names(self):
-        src = open(os.path.join(_ROOT, "dash_render.py"),
-                   encoding="utf-8").read()
+        src = _render_open().read()
         for name in ("_dash_numlist_floats", "_dash_function_drops"):
             assert '"%s"' % name in src, name
 

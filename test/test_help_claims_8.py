@@ -71,6 +71,7 @@ _TOC = os.path.join(_ROOT, "stata.toc")
 
 
 from common_helpers import _read  # noqa: E402,F401
+from common_helpers import _copy_renderer  # noqa: E402
 
 
 # auto's weight span, so the default labels have room either side of the
@@ -1264,8 +1265,7 @@ class TestAnInstalledTreeLooksOnlyForItsOwnTwenty:
         from packaging_helpers import load_staged_render
         root = tmp_path / "plus"
         (root / "py").mkdir(parents=True)
-        shutil.copy2(os.path.join(_ROOT, "dash_render.py"),
-                     str(root / "py" / "dash_render.py"))
+        _copy_renderer(root / "py")
         names = sorted(dr.SchemeParser._BUILTIN_NAMES)
         assert len(names) == 26  # 20 -> 26: P1.25a ships the six StataCorp schemes
         for name in names:

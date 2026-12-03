@@ -1070,6 +1070,7 @@ class TestDefaultBandwidth:
 # ===========================================================================
 
 from common_helpers import _help  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 def _section(start, end):
@@ -1235,7 +1236,7 @@ class TestTheCorrectedClaims:
         flat = self._flat()
         assert "scipy" not in flat
         assert "no longer needs statsmodels" in flat
-        tree = ast.parse(open(_RENDER, encoding="utf-8").read())
+        tree = ast.parse(_render_open().read())
         bad = []
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):

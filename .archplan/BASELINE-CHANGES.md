@@ -987,3 +987,17 @@ The page's unused `dash_solve` and `dash_fp_rss` leave the filter script; the bu
 ### Records that changed
 
 None in what is drawn (callback code text only).
+
+## 16. 03dec2026: the picture baseline re-taken after Chrome moved (ARCH-7)
+
+No change of dash's.  At ARCH-7's close the picture check named 150 of 338 pages.  What was measured:
+
+- **Exported SVG:** the same as the baseline for 337 pages; the one that differs is the unseeded `jitter()` example (`help-scatter-8ace7d1a`), as before.
+- **Screenshots (`view`):** 150 pages differ.  The tree before the split (`89b80d32`, one-file renderer), its corpus pages exported the same day, gives 149 of those 150 differences with the same new digest; the 150th is the `jitter()` example.  So the pictures moved with Chrome (158.0.8127.107 today), not with the split.  That old-tree run was in a second checkout that lacked the untracked files, so 12 of its units did not run and 21 further screenshots of its own differed; those 21 are the same as the baseline in the split tree.
+- **Stability:** the split tree's pages exported twice more give the same record both times (`record.py stable`: 338 entries, 0 values that vary).
+
+`pixels.json` is that record.  The model baselines and `stata.json` stand: 1,002 entries and 1,264 units identical under Bokeh 3.9 and 3.8.
+
+### Records that changed
+
+`pixels.json`: the `view` digest of 150 pages, and the `svg` digest of the `jitter()` example.

@@ -38,6 +38,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr
 from conftest import make_data_json
+from common_helpers import _render_open  # noqa: E402
 
 _DF = pd.DataFrame({
     "mpg": [22.0, 18.0, 25.0, 30.0, 21.0, 19.0],
@@ -164,6 +165,6 @@ class TestTheAppHeader:
 
 
     def test_no_dead_title_safe(self):
-        with open(dr.__file__, encoding="utf-8") as fh:
+        with _render_open() as fh:
             assert "title_safe" not in fh.read()
 

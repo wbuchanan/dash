@@ -117,9 +117,8 @@ def reachable(tree):
 
 
 def analyse(render_path=fr._RENDER):
-    with open(render_path, encoding="utf-8") as fh:
-        rsrc = fh.read()
-    render_reach, render_funcs = reachable(ast.parse(rsrc))
+    render_reach, render_funcs = reachable(
+        ast.parse(fr.render_text(render_path)))
     app_src = fr.sample_app_source()
     app_reach, app_funcs = reachable(ast.parse(app_src))
     inv = fr.render_inventory(render_path)

@@ -213,13 +213,36 @@ def order_tests(key, tests, texts, width):
         width.get(t, 0), t))
 
 
+def mutant(pristine, key):
+    """``(file name, its mutated text)`` for *key*: *pristine* is
+    ``{file name: text}`` of the renderer's files (dash_render.py and its
+    parts, ARCH-7), and the mutant is written in the one that holds the
+    function.
+
+    Raises:
+        KeyError: No file holds it.
+        ValueError, SyntaxError: The function cannot be mutated.
+    """
+    mutate = mutate_template if key.startswith(fr.TEMPLATE) else mutate_render
+    failed = None
+    for name, src in pristine.items():
+        try:
+            return name, mutate(src, key)
+        except KeyError:
+            continue
+        except ValueError as e:
+            failed = failed or e
+    if failed is not None:
+        raise failed
+    raise KeyError("no function %s" % key)
+
+
 def run_one(lane, pristine, key, tests, timeout, workers=0):
     try:
-        src = (mutate_template(pristine, key) if key.startswith(fr.TEMPLATE)
-               else mutate_render(pristine, key))
+        name, src = mutant(pristine, key)
     except (KeyError, ValueError, SyntaxError) as e:
         return {"key": key, "status": "error", "why": "mutant: %s" % e}
-    target = os.path.join(lane, "dash_render.py")
+    target = os.path.join(lane, name)
     with open(target, "w", encoding="utf-8") as fh:
         fh.write(src)
     try:
@@ -288,7 +311,7 @@ def run_one(lane, pristine, key, tests, timeout, workers=0):
                 "tests": len(tests), "ran": ran, "tail": tail}
     finally:
         with open(target, "w", encoding="utf-8") as fh:
-            fh.write(pristine)
+            fh.write(pristine[name])
 
 
 def main(argv=None):
@@ -330,8 +353,10 @@ def main(argv=None):
     for k, ts in tests_of.items():
         for t in ts:
             width[_nodeid(t)] = width.get(_nodeid(t), 0) + 1
-    with open(fr._RENDER, encoding="utf-8") as fh:
-        pristine = fh.read()
+    pristine = {}
+    for one in fr.render_files(fr._RENDER):
+        with open(one, encoding="utf-8") as fh:
+            pristine[os.path.basename(one)] = fh.read()
     scratch = a.scratch or tempfile.mkdtemp(prefix="fncov_mut_")
     lanes = [make_lane(fr._ROOT, os.path.join(scratch, "lane%d" % i))
              if not os.path.isdir(os.path.join(scratch, "lane%d" % i))

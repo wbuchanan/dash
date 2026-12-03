@@ -26,6 +26,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import axis_look_options_helpers as tal  # noqa: E402
+from common_helpers import _render_open  # noqa: E402
 
 T = dr.OptionTranslator
 _T = tal._T
@@ -71,8 +72,7 @@ class TestCallSites:
     def test_no_floored_default(self):
         # The chrome sites whose default is a scheme role pass the role's
         # unfloored points.
-        with open(os.path.join(_HERE, "..", "dash_render.py"),
-                  encoding="utf-8") as fh:
+        with _render_open() as fh:
             src = fh.read()
         for role in ("xyline", "tick", "major_grid", "axisline"):
             assert 'linewidth_pt("%s")' % role in src, role

@@ -259,7 +259,11 @@ def plot_types(tree):
 def static_metrics(root=REPO):
     ado = _read(os.path.join(root, "dash.ado"))
     mata = _read(os.path.join(root, "dash_parse.mata"))
-    py = _read(os.path.join(root, "dash_render.py"))
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import render_parts
+    # dash_render.py is the renderer: the loader and its parts (ARCH-7)
+    render_files = render_parts.files(root)
+    py = "".join(_read(p) for p in render_files)
     tree = ast.parse(py)
     funcs = _functions(tree)
     progs = program_lengths(ado)
@@ -276,6 +280,8 @@ def static_metrics(root=REPO):
         "total_lines": {
             "dash.ado": ado.count("\n"), "dash_parse.mata": mata.count("\n"),
             "dash_render.py": py.count("\n")},
+        "render_file_lines": {os.path.basename(p): _read(p).count("\n")
+                              for p in render_files},
         "app_text_lines": quoted_lines(tree, "_generate_app_source_body"),
         "copy_list_names": copy_list_names(tree),
         "javascript_lines": js_lines,

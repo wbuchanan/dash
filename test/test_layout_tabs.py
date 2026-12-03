@@ -47,6 +47,7 @@ import dash_render
 from dash_render import DashRenderer
 
 from conftest import make_spec, make_data_json
+from common_helpers import _render_open  # noqa: E402
 
 
 def _page_docs(out):
@@ -291,7 +292,7 @@ class TestLinkedBrushDimming:
         """A structural guard, deliberately: ONE definition of the dimming
         constant.  Two equal copies draw the same page, so no drawing can
         show a second one until the two drift."""
-        src = open(os.path.join(_HERE, "..", "dash_render.py")).read()
+        src = _render_open().read()
         code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
         assert code.count("_NONSELECTION_ALPHA =") == 1, (
             "the dimming constant is defined more than once, so the two "

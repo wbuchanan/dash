@@ -69,15 +69,38 @@ def segment(lines, node):
     return textwrap.dedent("\n".join(lines[node.lineno - 1:node.end_lineno]))
 
 
+def render_files(path=_RENDER):
+    """The renderer's files, in load order: *path* (dash_render.py) and
+    the parts its loader names (ARCH-7); *path* alone when it names none
+    (a one-file renderer, as a test writes)."""
+    if os.path.dirname(_HERE) not in sys.path:
+        sys.path.insert(0, os.path.dirname(_HERE))
+    import render_parts
+    return render_parts.files(os.path.dirname(os.path.abspath(path)))
+
+
+def render_text(path=_RENDER):
+    """The texts of ``render_files(path)``, joined in load order."""
+    out = []
+    for one in render_files(path):
+        with open(one, encoding="utf-8") as fh:
+            out.append(fh.read())
+    return "".join(out)
+
+
 def render_inventory(path=_RENDER):
-    """{qualname: {"line", "end", "kind", "src"}} for dash_render.py."""
-    with open(path, encoding="utf-8") as fh:
-        src = fh.read()
-    lines = src.splitlines()
+    """{qualname: {"file", "line", "end", "kind", "src"}} for the
+    renderer: every ``def`` of dash_render.py and of its parts, with the
+    file that holds it and its lines there."""
     out = {}
-    for q, node in walk_defs(ast.parse(src)):
-        out[q] = {"line": node.lineno, "end": node.end_lineno,
-                  "kind": kind_of(q), "src": segment(lines, node)}
+    for one in render_files(path):
+        with open(one, encoding="utf-8") as fh:
+            src = fh.read()
+        lines = src.splitlines()
+        for q, node in walk_defs(ast.parse(src)):
+            out[q] = {"file": os.path.basename(one), "line": node.lineno,
+                      "end": node.end_lineno, "kind": kind_of(q),
+                      "src": segment(lines, node)}
     return out
 
 

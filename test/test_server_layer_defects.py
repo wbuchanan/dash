@@ -273,7 +273,7 @@ class TestMlabelIsDrawnExactlyAsTheSavedDashboardDrawsIt:
 
 def _builder_source():
     import inspect
-    return inspect.getsource(dr.ServerAppBuilder)
+    return dr._dash_source_of(dr.ServerAppBuilder)
 
 
 # ===========================================================================

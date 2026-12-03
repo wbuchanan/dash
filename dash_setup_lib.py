@@ -705,6 +705,30 @@ def verify_in(exe, render_py, minimums, version):
 
 
 
+def render_files(path):
+    """*path* -- dash_render.py -- and its parts, in load order (ARCH-7):
+    the files ``dash_render_<name>.py`` beside it that its tuple literal
+    ``_DASH_RENDER_PARTS`` names; *path* alone when it names none.  Read
+    from the text: nothing of the renderer is run.
+
+    Raises:
+        OSError: *path* cannot be read.
+        SyntaxError, ValueError: It is not Python, or the tuple is no
+            literal.
+    """
+    with open(path, "rb") as fh:
+        tree = ast.parse(fh.read().decode("utf-8"), filename=path)
+    parts = ()
+    for node in tree.body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id == "_DASH_RENDER_PARTS"):
+            parts = tuple(ast.literal_eval(node.value))
+    folder = os.path.dirname(os.path.abspath(path))
+    return [path] + [os.path.join(folder, "dash_render_%s.py" % part)
+                     for part in parts]
+
+
 def stdlib_entry(path, entry):
     """dash_render.py's top-level function ``entry`` compiled with the
     standard library alone, or None (WP-30 P1.32, register P1.32.3).
@@ -715,37 +739,47 @@ def stdlib_entry(path, entry):
     `try', so the same code and checks run with numpy, pandas or bokeh
     missing.  A name bound by an import inside a top-level `try' (the
     guarded package imports) is foreign: a closure reaching one is refused
-    (None), never imported.  Line numbers stay the file's.  Only dash's own
-    shipped file is compiled; ``entry`` is a constant in dash.ado.  Never
-    raises.
+    (None), never imported.  The renderer is *path* and its parts
+    (render_files), read as one namespace, as the renderer loads them;
+    each file's definitions are compiled under its own name, so line
+    numbers stay each file's.  Only dash's own shipped files are compiled;
+    ``entry`` is a constant in dash.ado.  Never raises.
     """
     try:
-        st = os.stat(path)
-        key = (os.path.realpath(path), st.st_size, st.st_mtime_ns, entry)
+        files = render_files(path)
+        key = []
+        for one in files:
+            st = os.stat(one)
+            key.append((os.path.realpath(one), st.st_size, st.st_mtime_ns))
+        key = (tuple(key), entry)
         if key in _SLICES:
             return _SLICES[key]
-        with open(path, "rb") as fh:
-            text = fh.read().decode("utf-8")
-        tree = ast.parse(text, filename=path)
-        imports = []
+        trees = []
+        imports = {}
         defs = {}
         foreign = set()
-        for node in tree.body:
-            if isinstance(node, (ast.Import, ast.ImportFrom)):
-                imports.append(node)
-            elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
-                defs.setdefault(node.name, []).append(node)
-            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
-                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-                for tgt in targets:
-                    for sub in ast.walk(tgt):
-                        if isinstance(sub, ast.Name):
-                            defs.setdefault(sub.id, []).append(node)
-            elif isinstance(node, ast.Try):
-                for sub in ast.walk(node):
-                    if isinstance(sub, (ast.Import, ast.ImportFrom)):
-                        for alias in sub.names:
-                            foreign.add((alias.asname or alias.name).split(".")[0])
+        for one in files:
+            with open(one, "rb") as fh:
+                text = fh.read().decode("utf-8")
+            tree = ast.parse(text, filename=one)
+            trees.append((one, tree))
+            imports[one] = []
+            for node in tree.body:
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    imports[one].append(node)
+                elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+                    defs.setdefault(node.name, []).append(node)
+                elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                    targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                    for tgt in targets:
+                        for sub in ast.walk(tgt):
+                            if isinstance(sub, ast.Name):
+                                defs.setdefault(sub.id, []).append(node)
+                elif isinstance(node, ast.Try):
+                    for sub in ast.walk(node):
+                        if isinstance(sub, (ast.Import, ast.ImportFrom)):
+                            for alias in sub.names:
+                                foreign.add((alias.asname or alias.name).split(".")[0])
         if not any(isinstance(n, ast.FunctionDef) for n in defs.get(entry, [])):
             return None
         keep = {}
@@ -764,11 +798,13 @@ def stdlib_entry(path, entry):
                             return None
                         if sub.id in defs and sub.id not in seen:
                             todo.append(sub.id)
-        body = imports + [n for n in tree.body if id(n) in keep]
-        module = ast.Module(body=body, type_ignores=[])
-        code = compile(module, path, "exec", dont_inherit=True)
         ns = {"__name__": "_dash_stdlib_slice", "__file__": path}
-        exec(code, ns)
+        for one, tree in trees:
+            body = imports[one] + [n for n in tree.body if id(n) in keep]
+            if not body:
+                continue
+            module = ast.Module(body=body, type_ignores=[])
+            exec(compile(module, one, "exec", dont_inherit=True), ns)
         _SLICES[key] = ns[entry]
         return ns[entry]
     except Exception:

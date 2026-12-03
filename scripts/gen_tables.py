@@ -30,6 +30,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tables  # noqa: E402
+import render_parts  # noqa: E402
 
 REPO = tables.REPO
 FILES = ("dash.ado", "dash_parse.mata", "dash_render.py")
@@ -276,20 +277,52 @@ def render(text, name, given=None, lists=None, types=None):
     return "\n".join(out)
 
 
+#: The line between two files of the renderer in ``read``'s text of
+#: dash_render.py: a comment no block or tagged line is.
+BREAK = "\n# @@ gen_tables.py: the renderer's next file @@\n"
+
+
+def paths(name, root=REPO):
+    """The files *name* stands for: itself, or, for dash_render.py, the
+    renderer's files -- the loader and its parts (ARCH-7), whose blocks
+    are spread over them."""
+    if name == "dash_render.py":
+        return render_parts.files(root)
+    return [os.path.join(root, name)]
+
+
+def read(name, root=REPO):
+    """The text ``render`` takes for *name*: the file's, or the texts of
+    the renderer's files with ``BREAK`` between them."""
+    out = []
+    for path in paths(name, root):
+        with open(path, encoding="utf-8") as fh:
+            out.append(fh.read())
+    return BREAK.join(out)
+
+
+def write(name, text, root=REPO):
+    """Write *text* (``read``'s form) back: each file its own stretch."""
+    files = paths(name, root)
+    texts = text.split(BREAK)
+    if len(texts) != len(files):
+        raise ValueError("%s: %d texts for %d files" % (name, len(texts), len(files)))
+    for path, one in zip(files, texts):
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(one)
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     check = "--check" in argv
     changed = []
     for name in FILES:
-        path = os.path.join(REPO, name)
-        with open(path, encoding="utf-8") as fh:
-            old = fh.read()
+        old = read(name)
         new = render(old, name)
         if new != old:
             changed.append(name)
             if not check:
-                with open(path, "w", encoding="utf-8") as fh:
-                    fh.write(new)
+                write(name, new)
     if changed:
         print(("differs from the tables: " if check else "rewritten: ") + ", ".join(changed))
     else:

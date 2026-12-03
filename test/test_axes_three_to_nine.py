@@ -48,6 +48,7 @@ truth = json_fixture(_FIX)
 
 
 from axes_three_to_nine_helpers import _models  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 def _build(mode, plots, go=None):
@@ -315,7 +316,7 @@ class TestNotes:
 
 class TestNoReaderTestsForTwo:
     def test_grep(self):
-        with open(_SRC, encoding="utf-8") as fh:
+        with _render_open() as fh:
             src = fh.read()
         assert not re.search(r'"2" (not )?in _dash_axis_numbers', src)
         assert not re.search(r'_dash_axis_numbers\([^)]*\) == \["2"\]', src)

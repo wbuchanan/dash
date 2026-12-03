@@ -19,6 +19,7 @@ _ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
 from common_helpers import _repo_read as _read  # noqa: E402,F401
+from common_helpers import _render_file_of  # noqa: E402
 
 
 class TestComments:
@@ -29,8 +30,12 @@ class TestComments:
         assert "LinAlgError" in doc
 
     def test_header_no_bootstrap_narrative(self):
-        src = _read("dash_render.py")
-        head = src[:src.index("_FP_GRID_MAX = ")]
+        # the file's head, to where its first imports end: since ARCH-7
+        # the part that holds the optional scientific dependencies
+        mark = "_N_BOOT_DEFAULT = "
+        with open(dr.__file__, encoding="utf-8") as fh:
+            src = fh.read() + _read(os.path.basename(_render_file_of(mark)))
+        head = src[:src.index(mark) + len(mark)]
         assert "200-resample bootstrap" not in head
         # The resample count names the one function that still uses it.
         block = head[head.index("# Optional scientific dependencies"):

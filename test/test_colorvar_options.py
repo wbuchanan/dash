@@ -416,8 +416,7 @@ class TestClegendOpts:
 class TestTheServedCopy:
 
     def test_names(self):
-        src = open(os.path.join(_HERE, "..", "dash_render.py"),
-                   encoding="utf-8").read()
+        src = _render_open().read()
         for name in ("_dash_colorrule_parse", "_dash_colorrule_palette",
                      "_dash_colorrule_default", "_dash_clegend_opts",
                      "_dash_pcycle"):
@@ -429,6 +428,7 @@ class TestTheServedCopy:
 # ---------------------------------------------------------------------------
 
 from common_helpers import _ado  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 class TestTheAdoText:

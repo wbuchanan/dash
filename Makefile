@@ -231,7 +231,8 @@ lint:
 	    echo "make lint: ruff is not installed; install it with '$(PYTHON) -m pip install ruff' (a development tool, not a dependency of dash), or name it with RUFF=<command>"; \
 	    exit 2; \
 	fi; \
-	$$r check $(LINT_PATHS) --config ruff.toml
+	$$r check $(LINT_PATHS) --config ruff.toml && \
+	$(PYTHON) scripts/render_parts.py --joined | $$r check --stdin-filename dash_render_joined.py --config ruff.toml -
 
 # The output record of the architecture consolidation (.archplan/PLAN.md
 # 3.1): what dash produces for a fixed set of inputs, compared with the

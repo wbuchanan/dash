@@ -92,6 +92,7 @@ def _build(mode, cases, scheme=None):
 
 
 from conftest import group_by_params  # noqa: E402
+from common_helpers import _render_open  # noqa: E402
 
 #: The classes read one build per (page, mode) (``_cached``): with every
 #: test of a mode on one worker each page is built once.
@@ -253,8 +254,7 @@ console.log(JSON.stringify(fig));
         assert got["min_border_right"] is None
 
     def test_served_copy(self):
-        with open(os.path.join(_ROOT, "dash_render.py"),
-                  encoding="utf-8") as fh:
+        with _render_open() as fh:
             src = fh.read()
         assert src.count('"_dash_graph_margin",') == 1
         assert src.count('"_DASH_GRAPH_MARGIN_JS",') == 1

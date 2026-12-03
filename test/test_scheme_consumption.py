@@ -52,6 +52,7 @@ from conftest import render_models  # noqa: E402
 from conftest import drawn_renderers  # noqa: E402
 from scheme_linewidth_helpers import wd  # noqa: E402,F401
 from scheme_linewidth_helpers import _ParsesAScheme  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 def _df(n=30):
@@ -153,7 +154,7 @@ def _scheme_tree():
     """dash_render.py's syntax tree, parsed once per process."""
     if not _SCHEME_TREE:
         import ast
-        with open(_DASH_RENDER_PATH, encoding="utf-8") as fh:
+        with _render_open() as fh:
             _SCHEME_TREE.append(ast.parse(fh.read()))
     return _SCHEME_TREE[0]
 
@@ -292,14 +293,14 @@ class TestPerSeriesStyleCycle:
 
     def test_default_symbol_has_a_caller(self):
         """It existed only to be unit-tested."""
-        src = open(os.path.join(_HERE, "..", "dash_render.py")).read()
+        src = _render_open().read()
         code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
         assert code.count("default_symbol(") >= 2, (
             "default_symbol() is defined and never called"
         )
 
     def test_default_line_pattern_has_a_caller(self):
-        src = open(os.path.join(_HERE, "..", "dash_render.py")).read()
+        src = _render_open().read()
         code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
         assert code.count("default_line_pattern(") >= 2, (
             "default_line_pattern() is defined and never called"

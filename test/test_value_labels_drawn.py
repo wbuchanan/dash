@@ -28,6 +28,7 @@ from axis_label_grammar_helpers import (
     _xaxis,
     _ticks,
     truth)
+from common_helpers import _render_open  # noqa: E402
 
 _LABELS = {1.0: "Poor", 2.0: "Fair", 3.0: "Average", 4.0: "Good",
            5.0: "Excellent"}
@@ -140,8 +141,7 @@ class TestTheLookup:
         assert dr._dash_value_labels_for("r", ["x"], "y") == {}
 
     def test_the_five_copies_are_gone(self):
-        with open(os.path.join(_HERE, "..", "dash_render.py"),
-                  encoding="utf-8") as fh:
+        with _render_open() as fh:
             src = fh.read()
         assert len(re.findall(r"value_labels\.get\(labelset", src)) == 1
 
@@ -212,8 +212,7 @@ class TestHoverShowsValueLabels:
         assert "__dash_hover_foreign" not in src.data
         dr._dash_add_hover_text(src, "foreign", {"1": "Foreign"})
         assert src.data["__dash_hover_foreign"] == ["Foreign"]
-        with open(os.path.join(_HERE, "..", "dash_render.py"),
-                  encoding="utf-8") as fh:
+        with _render_open() as fh:
             src_text = fh.read()
         at = src_text.index("_live.data = _dash_keep_jitter(")
         assert "_dash_add_hover_text(_live" in src_text[at:at + 600]

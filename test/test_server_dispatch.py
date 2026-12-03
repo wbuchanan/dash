@@ -35,6 +35,7 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 from conftest import make_data_json, make_spec  # noqa: E402
 from server_layer_defects_helpers import ALL_TYPES, _DF, plot_for  # noqa: E402
+from common_helpers import _render_open  # noqa: E402
 
 #: The functions the app must carry as the renderer's own code: the tables,
 #: the two adders and the layer source.
@@ -137,7 +138,7 @@ def trees():
     dr.ServerAppBuilder(sp, dp).build(ap)
     with open(ap, encoding="utf-8") as fh:
         app = ast.parse(fh.read())
-    with open(dr.__file__, encoding="utf-8") as fh:
+    with _render_open() as fh:
         ren = ast.parse(fh.read())
     return app, ren
 

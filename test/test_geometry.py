@@ -39,6 +39,7 @@ import dash_render
 from dash_render import DashRenderer, SchemeParser
 
 from conftest import make_spec, make_data_json
+from common_helpers import _render_open  # noqa: E402
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "geometry_truth.json")
 
@@ -492,7 +493,7 @@ class TestGrid:
 
     def test_the_kpi_row_maximum_is_a_named_constant(self):
         """4 per row is a design choice, not a derivable quantity."""
-        src = open(os.path.join(_HERE, "..", "dash_render.py")).read()
+        src = _render_open().read()
         assert "_MAX_KPIS_PER_ROW" in src, (
             "the KPI-per-row limit is still a bare literal"
         )

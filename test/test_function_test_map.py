@@ -62,6 +62,7 @@ from function_test_map import (DASH_MAGIC_FUNCTIONS, DEAD,  # noqa: E402
                                DORMANT_SERVED, FUNCTIONS,
                                NAMED_TEST_SUSPENDED, SETUP_FUNCTIONS,
                                TEST_ONLY)
+from common_helpers import _render_open  # noqa: E402
 
 _RENDER = os.path.join(_ROOT, "dash_render.py")
 
@@ -87,7 +88,7 @@ def universe():
     app_src = fr.sample_app_source()
     amap = fr.app_map(render, app_src)
     template = {fr.TEMPLATE + q for q, t in amap.items() if t is None}
-    with open(_RENDER, encoding="utf-8") as fh:
+    with _render_open() as fh:
         render_reach, _ = fncov_reach.reachable(ast.parse(fh.read()))
     app_reach, _ = fncov_reach.reachable(ast.parse(app_src))
     reach = set(render_reach)

@@ -22,6 +22,7 @@ sys.path.insert(0, _HERE)
 
 import conftest as C  # noqa: E402
 import served_tests as st  # noqa: E402
+from common_helpers import _render_open  # noqa: E402
 
 #: A dash_render.py small enough to read: a renderer, a builder with one
 #: method of its own, a launcher, a function only the builder reaches, one
@@ -155,8 +156,7 @@ class TestRenderNames:
         assert "build" not in names["methods"]
 
     def test_the_roots_and_helpers_exist(self):
-        with open(os.path.join(_ROOT, "dash_render.py"),
-                  encoding="utf-8") as fh:
+        with _render_open() as fh:
             tree = ast.parse(fh.read())
         top = {n.name for n in tree.body if isinstance(
             n, (ast.FunctionDef, ast.ClassDef))} | {

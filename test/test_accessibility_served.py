@@ -115,7 +115,7 @@ class TestTabsAndHeader(helpers_of(_src.TestTabsAndHeader)):
         # The served recompute cue exists only under a live session
         # (_dash_worker_wanted), so its line in the generated app is read.
         import inspect
-        tmpl = inspect.getsource(dr.ServerAppBuilder)
+        tmpl = dr._dash_source_of(dr.ServerAppBuilder)
         i = tmpl.index("name='dash_updating'")
         assert ("html_attributes={'role': 'status', 'aria-live': 'polite'}"
                 in tmpl[i:i + 300])

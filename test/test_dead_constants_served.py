@@ -11,11 +11,12 @@ import test_dead_constants as _src
 from split_helpers import helpers_of
 from test_dead_constants import (  # noqa: F401
     dr)
+from common_helpers import _render_open  # noqa: E402
 
 
 class TestDeadConstants(helpers_of(_src.TestDeadConstants)):
     def test_app_header_has_no_size_map(self):
         import inspect
-        src = inspect.getsource(dr.ServerAppBuilder)
+        src = dr._dash_source_of(dr.ServerAppBuilder)
         assert "_SIZE_MAP" not in src
-        assert "_SIZE_MAP" not in open(dr.__file__, encoding="utf-8").read()
+        assert "_SIZE_MAP" not in _render_open().read()

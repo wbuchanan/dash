@@ -98,10 +98,30 @@ def check(seed, tree, jobs):
     return out
 
 
-def apply(seed, tree):
-    path = os.path.join(tree, seed["file"])
+def path_of(seed, tree):
+    """The file of *tree* the seeded change is made in: ``seed["file"]``,
+    or, when that is dash_render.py, the one file of the renderer -- the
+    loader or a part (ARCH-7) -- that holds the text to replace."""
+    if seed["file"] != "dash_render.py":
+        return os.path.join(tree, seed["file"])
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import render_parts
+    hit = [p for p in render_parts.files(tree) if seed["old"] in _text(p)]
+    if len(hit) != 1:
+        raise ValueError("%s: %d of the renderer's files hold the text to replace"
+                         % (seed["name"], len(hit)))
+    return hit[0]
+
+
+def _text(path):
     with open(path, encoding="utf-8") as fh:
-        text = fh.read()
+        return fh.read()
+
+
+def apply(seed, tree):
+    path = path_of(seed, tree)
+    seed["_path"] = path
+    text = _text(path)
     n = text.count(seed["old"])
     if n != seed.get("count", 1):
         raise ValueError("%s: the text to replace occurs %d times" % (seed["name"], n))
@@ -110,7 +130,9 @@ def apply(seed, tree):
 
 
 def restore(seed, tree):
-    subprocess.run(["git", "-C", tree, "checkout", "--", seed["file"]], check=True)
+    subprocess.run(["git", "-C", tree, "checkout", "--",
+                    os.path.relpath(seed.get("_path") or os.path.join(tree, seed["file"]), tree)],
+                   check=True)
 
 
 def main(argv=None):

@@ -9,11 +9,18 @@ Where files held one text that read each file's own path (a fixture, a
 truth file), the text is here once as a function of that path and the
 file binds it: ``_truth = json_reader(_FIXTURE)``."""
 import functools
+import io
 import json
 import os
+import shutil
 import socket
+import sys
 
 import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "scripts"))
+import render_parts  # noqa: E402
 
 from bokeh.models import LabelSet  # noqa: E402
 from conftest import mlabel_sets  # noqa: E402
@@ -73,13 +80,59 @@ def _newer_than(folder, since):
     return found
 
 
-def _read(path):
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
-
-
 #: The repository's root (this folder's parent).
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+#: The renderer's first file.  The renderer is this file -- the import
+#: guard and the loader -- and its parts, the files dash_render_<name>.py
+#: beside it, which the loader runs in one namespace (ARCH-7).
+RENDER = os.path.join(ROOT, "dash_render.py")
+
+
+def _render_files():
+    """The renderer's files, in load order: dash_render.py, then its
+    parts (scripts/render_parts.py)."""
+    return render_parts.files(ROOT)
+
+
+def _render_text():
+    """The renderer's source: the texts of its files, joined in load
+    order.  A test that looks for a text or a definition "in
+    dash_render.py" looks here, whichever part holds it.  It parses; it
+    does not compile (each part states its own __future__ import)."""
+    return render_parts.text(ROOT)
+
+
+def _render_open(binary=False):
+    """``_render_text()`` as an open file, for a test that read
+    dash_render.py through ``open``."""
+    text = _render_text()
+    return io.BytesIO(text.encode("utf-8")) if binary else io.StringIO(text)
+
+
+def _render_file_of(needle):
+    """The path of the one file of the renderer whose text holds
+    *needle*."""
+    return render_parts.holder(needle, ROOT)
+
+
+def _copy_renderer(folder, name="dash_render.py"):
+    """Copy the renderer's files into *folder*, its first file as *name*
+    (the parts keep their names: the loader looks for them by name beside
+    itself); the path of the copy's first file."""
+    for path in _render_files():
+        base = os.path.basename(path)
+        shutil.copy2(path, os.path.join(
+            str(folder), name if base == "dash_render.py" else base))
+    return os.path.join(str(folder), name)
+
+
+def _read(path):
+    """The text of the file at *path*; for the repository's dash_render.py,
+    the renderer's whole source (``_render_text``)."""
+    if os.path.abspath(str(path)) == RENDER:
+        return _render_text()
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
 
 
 def _repo_read(*parts):

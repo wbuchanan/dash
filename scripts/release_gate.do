@@ -59,7 +59,10 @@ display "GATE install rc=`rc'"
 mata: st_global("S_ADO", "BASE;SITE;PLUS")
 
 // Each of these must resolve inside the scratch PLUS.
-foreach f in dash.ado dash_setup.ado dash_parse.mata dash_render.py dash_setup_lib.py {
+// The renderer is dash_render.py and its parts, dash_render_<name>.py
+// (ARCH-7): the source folder says which.
+local parts : dir `"`src'"' files "dash_render_*.py"
+foreach f in dash.ado dash_setup.ado dash_parse.mata dash_render.py `parts' dash_setup_lib.py {
     capture findfile `f'
     local frc = _rc
     local ffn `"`r(fn)'"'

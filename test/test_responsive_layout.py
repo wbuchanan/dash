@@ -84,6 +84,7 @@ from conftest import render_models  # noqa: E402
 
 
 from natscale_helpers import _sc  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 def _graph(name, plots, **go):
@@ -699,7 +700,7 @@ class TestKpiCardMayNarrow:
         # dash_kpi_card, the template the build's first card calls too
         # (ARCH-4 task 5a; test_scheme_review_fixes diffs the two): the
         # markup is held once, in that function.
-        src = open(dr.__file__, encoding="utf-8").read()
+        src = _render_open().read()
         assert "min-width:160px" not in src
         assert src.count("min-width:min(160px,100%)\">") == 1
         js = dr._FILTER_JS

@@ -25,3 +25,11 @@ ignore = [
 # module-level name (F811, 5) and an unused local (F841, 21).
 "test/**" = ["F401", "E401", "F811", "F841"]
 "scripts/**" = ["F401", "E401", "F811", "F841"]
+# The renderer is dash_render.py and its parts, dash_render_<name>.py, run
+# in one namespace (ARCH-7).  dash_render.py imports what the parts use
+# (F401 there says nothing).  A part alone uses names another part defines,
+# so the parts are checked as one text, scripts/render_parts.py --joined,
+# under the name dash_render_joined.py; in it each part's own __future__
+# line stands below the part before (F404).
+"dash_render.py" = ["F401"]
+"dash_render_joined.py" = ["F404"]

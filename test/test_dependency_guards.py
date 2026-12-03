@@ -383,6 +383,7 @@ import json as _json_s25
 import re as _re_s25
 import subprocess as _sp_s25
 import textwrap as _tw_s25
+from common_helpers import _render_open  # noqa: E402
 
 _S25_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 _RENDER = os.path.join(_S25_ROOT, "dash_render.py")
@@ -548,7 +549,7 @@ def _check_guarded_top_level(tree):
 
 class TestTheGuardKeepsAHealthyImport:
     def test_every_unguarded_top_level_import_is_the_standard_library(self):
-        with open(_RENDER, encoding="utf-8") as fh:
+        with _render_open() as fh:
             tree = _ast_s25.parse(fh.read())
         assert _check_guarded_top_level(tree) == []
 

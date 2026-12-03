@@ -19,7 +19,7 @@ class TestJavaScriptTwin(helpers_of(_src.TestJavaScriptTwin)):
                      dr._DASH_CSV_SERVED_JS):
             assert code.count("function dash_fmt(") == 1
         import inspect
-        brush = inspect.getsource(dr.DashRenderer)
+        brush = dr._dash_source_of(dr.DashRenderer)
         assert "_DASH_FMT_JS + _helpers + _pctl + _BRUSH_JS" in brush
-        served = inspect.getsource(dr.ServerAppBuilder)
+        served = dr._dash_source_of(dr.ServerAppBuilder)
         assert '"_DASH_FMT_JS"' in served

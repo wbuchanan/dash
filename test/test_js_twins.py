@@ -24,6 +24,7 @@ import dash_render as dr  # noqa: E402
 import js_twins as T  # noqa: E402
 from js_runner import requires_node  # noqa: E402
 from scripts.arch import jsvec  # noqa: E402
+from common_helpers import _render_open  # noqa: E402
 
 with open(jsvec.BASELINE, encoding="utf-8") as _fh:
     RECORD = json.load(_fh)["functions"]
@@ -46,7 +47,7 @@ def test_the_python_copy_gives_the_recorded_result(key, i):
 class TestTheRegistryIsComplete:
 
     def _python_names(self):
-        with open(os.path.join(_REPO, "dash_render.py"), encoding="utf-8") as fh:
+        with _render_open() as fh:
             tree = ast.parse(fh.read())
         return {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
 
@@ -140,8 +141,7 @@ class TestTheEnginePairs:
                 assert e.get("keeps"), (key, len(code))
 
     def test_a_pair_with_no_python_name_has_no_python_function(self):
-        names = {n.name for n in ast.walk(ast.parse(open(
-            os.path.join(_REPO, "dash_render.py"), encoding="utf-8").read()))
+        names = {n.name for n in ast.walk(ast.parse(_render_open().read()))
             if isinstance(n, ast.FunctionDef)}
         for key, e in self._engine().items():
             if e["py"] is None:

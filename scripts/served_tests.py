@@ -1482,8 +1482,10 @@ def _tables(root):
 def served_names(root):
     """``render_names`` of the repository's dash_render.py, less the
     map's test seams (``MAP_SEAMS``)."""
-    with open(os.path.join(root, "dash_render.py"), encoding="utf-8") as fh:
-        names = render_names(fh.read())
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import render_parts
+    # the renderer's whole source: dash_render.py and its parts (ARCH-7)
+    names = render_names(render_parts.text(root))
     seams = set(_tables(root).get(MAP_SEAMS, {}))
     return {"functions": [n for n in names["functions"] if n not in seams],
             "methods": names["methods"]}

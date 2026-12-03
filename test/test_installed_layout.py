@@ -91,6 +91,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 
 from packaging_helpers import REPO_ROOT, load_staged_render  # noqa: E402
+from common_helpers import _copy_renderer  # noqa: E402
 
 #: The fourteen schemes shipped when the install was measured, and the letter
 #: directory Stata filed each one under -- taken from that install, not from
@@ -154,8 +155,7 @@ def _build_installed_tree(root: str) -> str:
     """
     for sub in ("py", "d", "e", "s", "j"):
         os.makedirs(os.path.join(root, sub), exist_ok=True)
-    shutil.copy2(os.path.join(REPO_ROOT, "dash_render.py"),
-                 os.path.join(root, "py", "dash_render.py"))
+    _copy_renderer(os.path.join(root, "py"))
     for name, letter in INSTALLED_SCHEMES.items():
         shutil.copy2(os.path.join(REPO_ROOT, _shipped(name)),
                      os.path.join(root, letter, _shipped(name)))
@@ -438,8 +438,7 @@ class TestTheInstalledLookupIsInertOutsideAnInstall:
         (home / "Documents").mkdir()
         secret = home / "Documents" / "private.scheme"
         secret.write_text("color background #ff0000\n", encoding="utf-8")
-        shutil.copy2(os.path.join(REPO_ROOT, "dash_render.py"),
-                     str(home / "Downloads" / "dash_render.py"))
+        _copy_renderer(home / "Downloads")
         elsewhere = tmp_path / "nowhere"
         elsewhere.mkdir()
         monkeypatch.chdir(elsewhere)

@@ -364,8 +364,7 @@ class TestJavaScriptTwin:
         test_display_format_writer_served.py)."""
         for code in (dr._FILTER_JS, dr._DASH_CSV_SAVED_JS):
             assert code.count("function dash_fmt(") == 1
-        import inspect
-        brush = inspect.getsource(dr.DashRenderer)
+        brush = dr._dash_source_of(dr.DashRenderer)
         assert "_DASH_FMT_JS + _helpers + _pctl + _BRUSH_JS" in brush
 
 

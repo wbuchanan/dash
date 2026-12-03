@@ -610,6 +610,11 @@ tempfile h24b
 local h24dir "`h24b'_r"
 mata: mkdir(st_local("h24dir"))
 copy "../dash_render.py" "`h24dir'/dash_render.py"
+// the renderer's parts go with it (ARCH-7): it runs them from beside itself
+local h24parts : dir ".." files "dash_render_*.py"
+foreach h24p of local h24parts {
+    copy "../`h24p'" "`h24dir'/`h24p'"
+}
 local lg24 "`c(tmpdir)'dash_hon_files24.log"
 capture erase "`lg24'"
 tempname lf24
@@ -638,6 +643,9 @@ local h25log "`r(log)'"
 local h25calls `"`r(calls)'"'
 mata: st_global("S_ADO", st_local("_hon_sado"))
 capture erase "`h24dir'/dash_render.py"
+foreach h24p of local h24parts {
+    capture erase "`h24dir'/`h24p'"
+}
 capture rmdir "`h24dir'"
 assert `h25run' == 0
 _hon_has "`h25log'" "dash's own files" h25unmet
@@ -1192,7 +1200,8 @@ display "HON-42 PASS: _dash_setup_pystart returns the version from one try"
 local u59d "`c(tmpdir)'dash_u59_plus_`c(current_time)'"
 local u59d : subinstr local u59d ":" "", all
 capture mkdir "`u59d'"
-foreach f in dash.ado dash_parse.mata dash_render.py {
+local u59parts : dir ".." files "dash_render_*.py"
+foreach f in dash.ado dash_parse.mata dash_render.py `u59parts' {
     copy "../`f'" "`u59d'/`f'", replace
 }
 python: import sys; from sfi import Macro; Macro.setLocal("u59dwb", "1" if sys.dont_write_bytecode else "0"); sys.dont_write_bytecode = False

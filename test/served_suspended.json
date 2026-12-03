@@ -1,12 +1,12 @@
 {
  "counts": {
-  "files_mixed": 252,
+  "files_mixed": 253,
   "files_whole": 365,
-  "functions_dormant_served": 214,
+  "functions_dormant_served": 215,
   "functions_named_test_suspended": 0,
-  "tests_active": 9744,
+  "tests_active": 9763,
   "tests_split": 2284,
-  "tests_whole": 4458
+  "tests_whole": 4461
  },
  "files": [
   "test/test_accessibility_axe_served.py",
@@ -475,6 +475,7 @@
    "_dash_rehome.<locals>._names",
    "_dash_relabel",
    "_dash_relay_kind",
+   "_dash_render_source",
    "_dash_request_token",
    "_dash_rescale_wsizes",
    "_dash_rows_source",
@@ -18896,6 +18897,11 @@
      "served"
     ]
    }
+  },
+  "test/test_render_parts.py": {
+   "TestAClasssFileAndText::test_another_object_is_where_inspect_says": true,
+   "TestTheFiles::test_the_source_is_every_text_joined": true,
+   "TestTheScriptsHelper::test_files_names_and_text": true
   },
   "test/test_responsive_layout.py": {
    "TestTheSidebarPassesBokehValidation::test_no_validation_warning": {

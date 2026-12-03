@@ -55,6 +55,7 @@ _NODE = shutil.which("node")
 # ======================================================================
 
 from conftest import render_models  # noqa: E402
+from common_helpers import _render_open  # noqa: E402
 
 
 def _frame(n=40):
@@ -168,7 +169,7 @@ class TestLinkAll:
             "the shared source builder does not read link() by the shared "
             "rule"
         )
-        src = open(os.path.join(_HERE, "..", "dash_render.py")).read()
+        src = _render_open().read()
         code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
         assert code.count('if any("_all" in g for g in groups)') == 1, (
             "_all is expanded in more than one place, so the copies can "

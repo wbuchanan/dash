@@ -9,6 +9,7 @@ import pytest  # noqa: F401
 
 import test_helper_source_cache as _src
 from split_helpers import helpers_of
+from common_helpers import _copy_renderer, _render_file_of  # noqa: E402
 from test_helper_source_cache import (  # noqa: F401
     _ROOT, _build, _counting_getsource, _import_from, _write_module, dr,
     importlib, inspect, os, shutil, sys)
@@ -179,7 +180,7 @@ class TestABuildWritesTheSameApp:
         monkeypatch.syspath_prepend(str(src_dir))
         name = "dash_render_reload_probe"
         copy = src_dir / (name + ".py")
-        shutil.copyfile(os.path.join(_ROOT, "dash_render.py"), copy)
+        _copy_renderer(src_dir, name + ".py")
         for fname in os.listdir(_ROOT):
             if fname.startswith("dash-") and fname.endswith(".scheme"):
                 shutil.copyfile(os.path.join(_ROOT, fname), src_dir / fname)
@@ -189,8 +190,10 @@ class TestABuildWritesTheSameApp:
         try:
             before = _build(apps, mod)
             marker = "    # reload probe: this line was added after a build\n"
-            text = copy.read_text(encoding="utf-8")
             head = "def _fit_grid("
+            # the copy's part that holds the function (ARCH-7)
+            copy = src_dir / os.path.basename(_render_file_of(head))
+            text = copy.read_text(encoding="utf-8")
             at = text.index(head)
             body = text.index('"""', text.index('"""', at) + 3) + 3
             body = text.index("\n", body) + 1

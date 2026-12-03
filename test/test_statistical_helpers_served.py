@@ -22,7 +22,7 @@ class TestTheServedAppCarriesEveryName:
         import inspect
         import json
         import tempfile
-        tree = ast.parse(inspect.getsource(dr.GlyphMapper))
+        tree = ast.parse(dr._dash_source_of(dr.GlyphMapper))
         names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
         wanted = {n for n in names if hasattr(dr, n) and not hasattr(builtins, n)
                   and not inspect.ismodule(getattr(dr, n))}

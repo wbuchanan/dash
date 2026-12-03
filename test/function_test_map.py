@@ -986,6 +986,16 @@ FUNCTIONS = {
  '_dash_server_transforms': 'test/test_csp_served.py::TestTheHeaderTransform::test_tornados_own_transforms_are_kept',
  '_dash_server_transforms.<locals>._DashSecurityHeaders.transform_first_chunk': 'test/test_csp_served.py::TestTheHeaderTransform::test_it_leaves_the_status_and_later_chunks_alone',
  '_dash_source_of': 'test/test_helper_source_cache_served.py::TestItIsReadOnce::test_a_second_read_does_not_ask_inspect',
+ '_dash_render_files': 'test/test_render_parts.py::TestTheFiles::test_they_are_the_loader_then_each_part',
+ '_dash_render_stamp': 'test/test_render_parts.py::TestTheFiles::test_the_stamp_follows_every_file',
+ '_dash_render_source': 'test/test_render_parts.py::TestTheFiles::test_the_source_is_every_text_joined',
+ '_dash_render_part_code': 'test/test_render_parts.py::TestAPartsCode::test_it_is_compiled_once_while_the_bytes_stand',
+ '_dash_render_part_compiled': 'test/test_render_parts.py::TestAPartsCode::test_another_pythons_compiled_part_is_refused',
+ '_dash_render_part_cached': 'test/test_render_parts.py::TestAPartsCode::test_the_bytecode_file_is_kept_and_read_back',
+ '_dash_render_part_keep': 'test/test_render_parts.py::TestAPartsCode::test_nothing_is_kept_where_python_keeps_none',
+ '_dash_render_load': 'test/test_render_parts.py::TestTheLoad::test_every_part_runs_in_order_in_the_one_namespace',
+ '_dash_source_file_of': 'test/test_render_parts.py::TestAClasssFileAndText::test_a_class_is_in_the_part_that_defines_it',
+ '_dash_class_source': 'test/test_render_parts.py::TestAClasssFileAndText::test_the_text_is_the_classs_block',
  '_dash_scan_constants': 'test/test_helper_source_cache_served.py::TestTheConstantScan::test_it_is_the_joined_scan',
  '_dash_source_lines_of': 'test/test_helper_source_cache_served.py::TestTheSplitIsKeptWithItsText::test_the_lines_are_the_texts_and_split_once',
  '_dash_refs': 'test/test_figure_geometry.py::TestTheLookupWalk::test_it_finds_what_references_finds',
@@ -2003,6 +2013,7 @@ SETUP_FUNCTIONS = {
     # WP-30 S05 (P1.33): Measured Python floor (P1.33, M3/M10)
     "below_floor_message": _P + "TestMessages::test_below_the_floor_the_guidance_names_the_floor_and_never_venv",
     # WP-30 S25 (P1.32): Render-time dependency guards (P1.32)
+    "render_files": "test/test_render_parts.py::TestTheSetupLibraryReadsTheParts::test_from_the_loaders_text_alone",
     "stdlib_entry": "test/test_private_files.py::TestDashClearPrunesWithoutThePackages::test_the_slice_prunes_as_the_renderer_does",
     # WP-30 S41 (P1.30): Verified bokeh window; internals fail closed (P1.30, M9/M10)
     "bokeh_requirement": _P + "TestTheBokehWindow::test_the_requirement_never_downgrades",

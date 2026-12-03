@@ -78,6 +78,7 @@ from common_helpers import _mls_center  # noqa: E402,F401
 
 
 from common_helpers import _mls_select  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 def _mls_all(objs):
@@ -1960,7 +1961,7 @@ class TestCLIServeFlagsAccepted:
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
             "dash_render.py"
         )
-        with open(src_path) as fh:
+        with _render_open() as fh:
             return fh.read()
 
     def test_mode_server_in_choices(self, dr_module, auto_df):

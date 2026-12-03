@@ -9524,8 +9524,12 @@ program define _dash_xm_load
     python: import sys, os, importlib.util
     python: from sfi import Macro as _dash_M
     python: _dash_rp = _dash_M.getLocal("_dw_py")
-    python: _dash_st = os.stat(_dash_rp)
-    python: _dash_key = (os.path.realpath(_dash_rp), _dash_st.st_size, _dash_st.st_mtime_ns)
+    // ARCH-7: the renderer is dash_render.py and its parts, the files
+    // dash_render_<name>.py beside it; a change to any of them is a
+    // change to the renderer, so the key is every one's path, size and time.
+    python: import glob
+    python: _dash_rf = [_dash_rp] + sorted(glob.glob(os.path.join(glob.escape(os.path.dirname(os.path.abspath(_dash_rp))), "dash_render_*.py")))
+    python: _dash_key = tuple((os.path.realpath(_dash_f), os.stat(_dash_f).st_size, os.stat(_dash_f).st_mtime_ns) for _dash_f in _dash_rf)
     python: _dash_xm = sys.modules.get("_dash_render_export")
     // A single-line python: takes no compound statement, so the load is
     // written as expressions.  Every value is assigned: a bare expression

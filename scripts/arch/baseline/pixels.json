@@ -4,7 +4,7 @@
 "entries": 338,
 "layer": "pixels",
 "python": "3.14",
-"rev": "44f8f6af"
+"rev": "89b80d32+"
 },
 "records": {
 "audit-AX-3-d1a6355f": {
@@ -149,103 +149,103 @@
 "js_errors": [],
 "size_matched": true,
 "svg": "b8997bc50fbae5ba510f4e124c0eedbfdce32d78631a6df926b9a62496615c6d",
-"view": "41d4f78cf1732b53507bc514a29a41cd757d2e6061436e9b0404db44d61343e3"
+"view": "ddd0d312991c3a4f33fc17e9d63a4a8dae881ee2c5a6b455bfed528b3c6eaf7e"
 },
 "audit-RH-13-e4e13ee5": {
 "js_errors": [],
 "size_matched": true,
 "svg": "0b9168694443178e698aa19ce97b5a19abe561bd844b00ed1efcb378a07b0f1f",
-"view": "a63c468339dbf6eb180a8f19afee678a629662dc2e07b8e03c7c536ec8a3c4b9"
+"view": "8def47c9e583db552571f2eac611a0552f189613fe9f3ab7bd2bd005892b863f"
 },
 "audit-stat_PT-12-489a0d2b": {
 "js_errors": [],
 "size_matched": true,
 "svg": "953a44738525604f22f8ff7006dcb70cb830aeca7618495f8075607bfac778e4",
-"view": "3b5fa0dc399b141e2b5f2a86afb15646b3340d344b9d03a1139fb7152bbcb5b3"
+"view": "318a2b30232d6350741afbb32e53a4ade42ecb35925770c6dde22d88d516c425"
 },
 "audit-stat_PT-16-fbeac474": {
 "js_errors": [],
 "size_matched": true,
 "svg": "0031ce74c302e9d2661936ea89d65863c65e8172f5f073b79207f446d235ebf8",
-"view": "ca0c29f78aa64d47415bb855fe54018fd3d2aad2355299595681c9ce47e169d9"
+"view": "300225cfbbed090a2306aa4e99ccbdd3dd6b707f9675ac07239a7e2f82d84a67"
 },
 "audit-stat_PT-21-04f4e369": {
 "js_errors": [],
 "size_matched": true,
 "svg": "1a17b4d8837683cdf21e74603d14544501a51085790f9b4174fa6eb57990b3cc",
-"view": "44a12b27218eeb5189c3bc8a5cfc9f12a863b794ca4e321c441eee41151da47f"
+"view": "bfac71ba891e472db4b167e80cc4dbd309f5c3e7a924eef2892082546c2f91c8"
 },
 "audit-stat_PT-7-f09efb1f": {
 "js_errors": [],
 "size_matched": true,
 "svg": "d15891ffca638322ea53c215b0f4880e09dc7bbf3fa2484c060de7b15ef6199b",
-"view": "f93bdf9977f7c80b1244c85c53045d423680f92d6c35ea3278a663e9fadbd357"
+"view": "f6d780d3556f7c1a2b43932b3b09ab515147ce0ce0e66400d7fb66bd7a48b681"
 },
 "ex-basic_scatter-9fe61da6": {
 "js_errors": [],
 "size_matched": true,
 "svg": "fb432591f9b4761a36503bb2a9e2d0ed11eee6012fcaf99fb4350a18204d32d0",
-"view": "e938bdb0f774f4ee1cb0c0381c87f77961d12d23cfbd00a4047b02e720941b2e"
+"view": "1923c50df083ed756ac4e1f8f069649678488d35dc61b87547d6c3f59d59fd1d"
 },
 "ex-bootstrap_kpi_hero-62a41c90": {
 "js_errors": [],
 "size_matched": true,
 "svg": "eaaf03f1b7a80d09adc65e71e720731b5a4dd979e7f5c30cfc4416130808af24",
-"view": "02069a9a4c33538bc62629f3af07db360388125296448653138e15a55e65d7be"
+"view": "f150ee69199ca01a750525bc25da49102bca0a5e167ec997bd6e70c1b4d9e843"
 },
 "ex-bootstrap_responsive-f5985503": {
 "js_errors": [],
 "size_matched": true,
 "svg": "afff9eb33dced22c9d2c6bc7d97b37d967639af68abde276edebc2d2c7f074b7",
-"view": "5994b3731f8630a256db315a49b94cc3da2f60ef980bbae5a2d1157887e26b90"
+"view": "2196183169b3b1116da35a29d891f0e7d0369916b31167f2155ba38ba3d12df0"
 },
 "ex-bootstrap_stacked-ca726a44": {
 "js_errors": [],
 "size_matched": true,
 "svg": "9e2ff5dd07ca533154d66eef3bc0261b7d671b814c56921554ddb4873490a800",
-"view": "6f878f5e7c836cc68708f1b68d6f9b01cd5ca4f1698d97305d8d00638d2e5bff"
+"view": "e88b4804bda3d7836974b5055557641629d4d1ea31e91add3df035817b34cbbb"
 },
 "ex-comprehensive_demo-32d5b01f": {
 "js_errors": [],
 "size_matched": true,
 "svg": "a111402949198f6e864e3cb90bb909bb439efb4aac459590a287400c0d6295fe",
-"view": "70a6274db0da87ce01d01f24ee71928c519422a6ff590a789adcc06af5bf4b4c"
+"view": "79fa062f14b2f3a3fbd7c82c60f0c12c9ae836857e0581aa384e9d5128f06e80"
 },
 "ex-comprehensive_demo-37d34d77": {
 "js_errors": [],
 "size_matched": true,
 "svg": "de911cc218c915f77897dfe550c07d8485a42901023a80a0e850f8a45aca2ef1",
-"view": "65c12b40cfab21f2a4476077e69c9edbf8f6e8aecd7fef3a9f12bd4247c31ec6"
+"view": "d83b89471aa27f647d1eafa7e0771f9c85c19439a95855b46b03eed81e3d7a8b"
 },
 "ex-comprehensive_demo-39b3b53f": {
 "js_errors": [],
 "size_matched": false,
 "svg": "033a835695a86c7976b06e9ed63c22aeec8ab862c15fbcda28780ef6ac9516b5",
-"view": "15af8adec9f1b9fc177e6e1a38f7e6f6a0e092f43e41911d4cc836a5d273773a"
+"view": "4ad42dd45e8ffb8fb2bd6b4b42daa147e1907ab70b34aa3cb738ed510ceb4799"
 },
 "ex-comprehensive_demo-3de27ae7": {
 "js_errors": [],
 "size_matched": true,
 "svg": "31b86817c30aa12a89c6a14373c6b759e71d3af8510d950e749c05ccf6113e33",
-"view": "411179e1c4e8a2dbb9fd771c84ef9e75f1aaa56dee93fa60d01a1e7f0424d603"
+"view": "46f40af47453e9002d4a78446328dad6f63073292bf95f535574a665b1754b5b"
 },
 "ex-comprehensive_demo-496af74d": {
 "js_errors": [],
 "size_matched": false,
 "svg": "525777ed0526333f0384c6b63f8cde6c798660f1c88d882d31de730ac7805ec2",
-"view": "0f677844af5202693a3ab46a500f35d7fa2411e6c1e2ebe4856d708ab7c2b832"
+"view": "162c5daa61d141f0db4da803ac3fde08130d2827c59aafccf288e98e25145aa2"
 },
 "ex-comprehensive_demo-4de4e190": {
 "js_errors": [],
 "size_matched": true,
 "svg": "18fc1953cee21f463585b1f85763e4f7cfc51f04d3e239e6dea2fec784172cd4",
-"view": "4fdb13dd93ce62e6c4efc55d9f4815d68cce5ed7cbd5a2345213d6b60cc5c77e"
+"view": "62a69ee20316fea131a07c4fed230a6ed863367960228d82f86d29a06e33fb53"
 },
 "ex-comprehensive_demo-5d69b85e": {
 "js_errors": [],
 "size_matched": true,
 "svg": "36259bcd7972978fbcc70c30fe03ac76e385ae541f044df1eb7df762cfb034db",
-"view": "4078fd270da1bea45ab6860697b7fe9ed6fa2c6a4349da778cb091bad123b37e"
+"view": "b638d903accc6a6eeadaca754f4c0b3ed501c5eb5124b5a2a930c85ed26872a2"
 },
 "ex-comprehensive_demo-5f0918cc": {
 "js_errors": [],
@@ -347,145 +347,145 @@
 "js_errors": [],
 "size_matched": true,
 "svg": "cf19e105cb1c4f4f8c1269a2fe70d243fd7da28129be498010aaf05bb5c86d53",
-"view": "5ec5a3774b17e84c82ba81b4b6acdce354d6e6f46cffb6fb9c4e6dd292b13294"
+"view": "d8a577ee39904dea8cbcdc6b15fafc303e0eb6179937afb059c209c0a360af6b"
 },
 "ex-comprehensive_demo-d3ed4ab9": {
 "js_errors": [],
 "size_matched": true,
 "svg": "a51426b9879dcf9297ad0cc8b1860b46f212fff997a366db6f4f09543d905c1f",
-"view": "48403806c56b14d5e4e9626ad944f5b6d47870c3c61dc91b3611a4045d79075a"
+"view": "fb73e901e25de5c8aa923ecf4392e23dd828dc3d27c92b2816c86172b869f1a7"
 },
 "ex-comprehensive_demo-d4c4faa4": {
 "js_errors": [],
 "size_matched": true,
 "svg": "27e0f4f9cb1b34d318a5a9336967aa30f4086ab2c6aa2d6b4f55df950e996009",
-"view": "6976d9a441174e1468dc823c7bcdceb3e2ad3d7878c8deb2732b9445f8759bd9"
+"view": "c05a303efd49079d8f3b7345394d2b61f120c2b1b59363c26a8acb1f83d9adf4"
 },
 "ex-comprehensive_demo-f32f61c4": {
 "js_errors": [],
 "size_matched": true,
 "svg": "a3d44e44cafe47bec7149bc020a0c18bc4965cd74e0171c4d779edc93693d8c1",
-"view": "d39a1dfaa74e1e7e2b67f49b2c8140ebc01bbd09f6383648d0519c60025dbf89"
+"view": "663c668f4c372a1bd165c972a8a5e727721e094810e0905bc9062b7a4fa85453"
 },
 "ex-comprehensive_demo-f9a7824d": {
 "js_errors": [],
 "size_matched": true,
 "svg": "a220c198b389737f1adb0155efb7379fb64eb573b9116777cdccf9b39f37d7c8",
-"view": "608abb49e8ab0837ad5205c45c2ca1eff19fa7232cff0c931910df7afcdf6dea"
+"view": "7434128fe1ca08e36fe0075e870e910514e1ef07d5a24383b33481b03ffdf73c"
 },
 "ex-feature_tour-00840262": {
 "js_errors": [],
 "size_matched": true,
 "svg": "715f0883475f21a8ae45d0aa9fd0b34adb538e5ce055886d2ea406dda24f1017",
-"view": "5b793fbd7df4195d714f1cf0f1cfe2863b31c70f051c12186e23db40e6e69777"
+"view": "5f28c63bdee1677f2ae3644142d01c245ed7fa451d6a32692b18f17811693de9"
 },
 "ex-feature_tour-091acc05": {
 "js_errors": [],
 "size_matched": true,
 "svg": "cda71b20cc5e75e0d1e86385d9a65f611c176b3ec0ce48a33ff2ec549eb92ffb",
-"view": "fd7e10f16381550e758d1909268ade2e1573f2fb44d4721373dfb7efbefba3fa"
+"view": "4f0af79c87a851e72a12ba7b398290f5e0cafd57d771b902374af8bd74e2cb9d"
 },
 "ex-feature_tour-11d2a387": {
 "js_errors": [],
 "size_matched": true,
 "svg": "f083a441a4c0b70d9c560710e40a648e2e4092b2169442b49c09f285a58f1e92",
-"view": "3701782ccbbf47b252f31af6040f2536b4d53be5e49a3fe52bb256ec5ab11e23"
+"view": "6b7f099051b2acd1c3d4cc47459b1b6a4a5de75f97d93a39d130dd5d11814f72"
 },
 "ex-feature_tour-139fe7cf": {
 "js_errors": [],
 "size_matched": true,
 "svg": "4dbf2f070d38a9c157593496f39ad9863c73d38eca9bb11b4f68d7b53f837c87",
-"view": "cc4f54ba4d2ecefc7867725dcaab24c21755bc0c3706d032d242063d9633b5cf"
+"view": "571420c9abcafb780aac84eeff967970106a6764bd791aeedb9acc4e54a46538"
 },
 "ex-feature_tour-44bf32f2": {
 "js_errors": [],
 "size_matched": true,
 "svg": "1dd1465071915b7decd1d4a8dae0fb002a0b31dadafdc1ce4cdd85f52afb59de",
-"view": "fba34e46680890528563cb52898de68b489eac16aa1564280b0d4ac9bb91f679"
+"view": "b0281616aeec925e027d94c0fd2f698042f50b9f53a2019bef8f1d9cd8d59b42"
 },
 "ex-feature_tour-558e80c5": {
 "js_errors": [],
 "size_matched": true,
 "svg": "0a11fe8a09041027ff620fcd9d209df9153890283fe881fb87465aab7f19eceb",
-"view": "f1c007b0f05a7c18216df3cf11bed7f4fc0b4815f0f9f382751d1d5d6a2b0561"
+"view": "a2f51f8ca347dda5ddf6bc9ba96ecca3939dcd2e5fb51fd102ff313048cad064"
 },
 "ex-feature_tour-e157f410": {
 "js_errors": [],
 "size_matched": false,
 "svg": "512cdd2ab7d0d180dc22b9b7f702a22c930a41836dd39d2e5bd7057a9ffcdcf7",
-"view": "e2ade1543115b4b79c797629cf1cbfeb338c85e6ce1f030112f6ae10d49c5816"
+"view": "3548eebf91478dfe9626f2d69dbb203b1cd88293c4c16c837bfbb3ff6502b136"
 },
 "ex-feature_tour-e98cc26a": {
 "js_errors": [],
 "size_matched": true,
 "svg": "630f6a796067ecd4d734258d167e87a60be7c3e2f4d77fca0329be414e6119ed",
-"view": "421f8555d00a8e07a744894585b6a35d5f2856211d87fc4172ab64cab19a734e"
+"view": "a4f4ac44527fef9e99f6c6226d54128ba5797a5a8d3313c7843dc8efbbc1077b"
 },
 "ex-feature_tour-eaf70b99": {
 "js_errors": [],
 "size_matched": true,
 "svg": "83137de1aae6dc4fe1dfae80f2a6339113bb6d38e7e9e8b092434f1f75f5504b",
-"view": "4ed1e2c58efe7b61823aa871871a2fbf1abe8cb55b12ad6ada50f7d33b4f7637"
+"view": "d4feb149f373a7c3d2dd45031d1c43f5563c0269f527204bc6105f6d17e05a0b"
 },
 "ex-full_dashboard-21c72f3c": {
 "js_errors": [],
 "size_matched": true,
 "svg": "77865ee2e360f40d0993213e8e6da4632e1e22ee994840ac70c731562c21ba08",
-"view": "d63f6aaad33e43e09ac0f1908183762c965d640691fbab7b8610d07432b53c27"
+"view": "f7744d42543ceded9b7eecb48e5dfd321a502f146caed6861cde3975be3e5cf5"
 },
 "ex-full_dashboard-82b1c7bf": {
 "js_errors": [],
 "size_matched": true,
 "svg": "af685516b5b65fe4894aae792400c4aa660bd45065dd483e8da978ea9fb7d699",
-"view": "56e5e7a5e19bc6d005f7edd6b099b7de342281f2a749526814f9f846a305534e"
+"view": "acd35f69e944407a669c3dc87cc50d207e96595c0da6503eb7bffacb9475595b"
 },
 "ex-full_dashboard-b5b6b4ce": {
 "js_errors": [],
 "size_matched": true,
 "svg": "354953584b09874b54ae95a39985d167369fdc5636ac7aa70f3f32a167095ddd",
-"view": "3ea191e084f3b62b4a7db87b61379389ca74cb875e431b6b957c6079585ee116"
+"view": "5f9a8485eb138a0b67bb0891a7d0289ec70545e1a9daa4c48b53fcba26a14801"
 },
 "ex-geometry_responsive-5e987a70": {
 "js_errors": [],
 "size_matched": true,
 "svg": "23809411ff27adabeac1664de86f6560e6397eb5bf3eac3cf314441277f70bdf",
-"view": "a747c78dd3543d19b59cdcc46c5fef1cd15da6f4bc18944305d9c06774c0b36e"
+"view": "3425d9ffef53dc0141651aa0c6131bbb70f5289b63910d57d039d7b42df253ed"
 },
 "ex-geometry_responsive-73223ab5": {
 "js_errors": [],
 "size_matched": true,
 "svg": "c58a03bee2bd0a64cbbc284f57c43318ee9e930718d5e7a45a2b2485215af05a",
-"view": "11461976ef157aa48ab337e692bb2c9fce6b4a5ed2fc884c9126c2d50c9fe6cf"
+"view": "bf1620e20e8daeb24c3656035331b80ad404725f816ce7a01281e933a5b9fc2d"
 },
 "ex-geometry_responsive-e0791a32": {
 "js_errors": [],
 "size_matched": false,
 "svg": "c8c4480aff6f84dadf17022e4389aa08d602f57eb0d1ec0c41a87789c99f3d15",
-"view": "3b6692dc1b15ee6bd6ba986a2f3f59623a96bf52baf8305836b2e0e3db1ad1cb"
+"view": "6a9b9b72009d569a2ea7e7ea067fbe3de655d7d0176e596a213a9b8d0221791b"
 },
 "ex-geometry_responsive-ebb022b6": {
 "js_errors": [],
 "size_matched": true,
 "svg": "d4cdb70927da1a3d1207656f81394e86843552262c7d5b82474a5071f3ce9f38",
-"view": "7b05805972e857ef5997a3a228b3b0fba3c578bcceed55956d695b0800f146b2"
+"view": "1da6a2f7354f7814de6ea993f06bb0f58919cc3bfb05f5c2ddaff3b864320813"
 },
 "ex-kelly22ex_categorical-49917ab5": {
 "js_errors": [],
 "size_matched": true,
 "svg": "16dca2a9402e57d6eb2d0ca06630261c0e102f5686503f116c9c65632cd15688",
-"view": "db9052a7aa4d8c0ac0a0e660838c0619b208c2274f1a9e31a5ab19f4fa755e2b"
+"view": "a56165788b5b5430af5e486f109b9ccf132528eb7014336af6402c9e2c32ecc5"
 },
 "ex-kelly22ex_categorical-fc308639": {
 "js_errors": [],
 "size_matched": true,
 "svg": "4cd738252bc9fd0339cd425742ba0e3045460c62fa6b659a0616b338b22ac0ef",
-"view": "1ac6dfeec4471f0548f8f55ddd7c323deb2496175402cb5062d3b1c0ee6a1d2c"
+"view": "a3c95a36b74130a8a9e5a5b06d7a1dfb0720090c607a8e0ac8e9f20394596f38"
 },
 "ex-multi_graph_dashboard-24c3abaa": {
 "js_errors": [],
 "size_matched": true,
 "svg": "d9a6179c0d0c9b063c61f191c26e683161512c0bd5efdc1c3a667d6af2799d43",
-"view": "811f5e14dd5428c7a7abecf33587efd43f9f0c979a077e5ceb31db03b7490651"
+"view": "e7b42e0a33183d9f048dba282822020d945fc24036450e392408d8688b6056cc"
 },
 "ex-multi_graph_dashboard-5959ddf2": {
 "js_errors": [],
@@ -521,211 +521,211 @@
 "js_errors": [],
 "size_matched": true,
 "svg": "c3255a3df8f3e616497dfeae242a944220871f562823e912d97ac2c9bb3ccdf4",
-"view": "55b77b3e708324aae34b2e56acd7521ef6c59cb01188385c59ab3ce97e0f6134"
+"view": "e6047ff6f97c670f49e8a26dbf205acd9b88c9093996803823fd51e6c8bafde8"
 },
 "ex-plot_types_tour-23784bce": {
 "js_errors": [],
 "size_matched": true,
 "svg": "2343bf8f2f9f56fc220b4c1c563998ea74ae21896c12955d9fcd65716cdecb08",
-"view": "5ca250846aec41a68ccd89e1b5789e742907d56ea36aa3395c89c53f26143220"
+"view": "0d7284944cf946605e57cf7b808c0c3b903c43c4543e260ed37ae0cd6384c93d"
 },
 "ex-plot_types_tour-2f953b2f": {
 "js_errors": [],
 "size_matched": true,
 "svg": "1d2c925faf4782131a7eabc4e1099174e6dda03e61f6784ac3bf8e4ee771a459",
-"view": "fb1279653eca670a9d68f38c9c260b597e51e6bed2c5ca28b8c84b0f8c8cec7a"
+"view": "c2c84d7a5b1f039e44d613aef1bb35693c45926d3ec4718a3f34e7b30f322577"
 },
 "ex-plot_types_tour-3480fa68": {
 "js_errors": [],
 "size_matched": true,
 "svg": "4638e62a7817b5e2d543bf48430955937586a73bed9a39a7467168fe29e588f2",
-"view": "c2dae86032ee25a0c4104e47ad45aff532bae9fb0cd4312180c941a71e26ae7f"
+"view": "ebe44e8e20f8b98c09bfe92ab02b4866d989080e78ce5a9d6536981bbfc5009a"
 },
 "ex-plot_types_tour-457a1287": {
 "js_errors": [],
 "size_matched": true,
 "svg": "995d012cc914e3698e70081f3dd393323fd0765dc45900cc9031ffe5a31dc147",
-"view": "b8ac89dd992b544a207ff5e039f94882368b5ab59d3b74acd3ec6ad8550c6e29"
+"view": "28758edf04bd84b59ebbb80eafb12172512503645cba35342a9180f59fce855f"
 },
 "ex-plot_types_tour-4ace13c7": {
 "js_errors": [],
 "size_matched": true,
 "svg": "5457eb56c40ea029b73ab097356b582628e6af1b3d6007fb453a1c55eaf0767a",
-"view": "c052b61e0e5b05ca8f8ea98ced55522051035310b51ee5ce3da671d1a4f72e6a"
+"view": "2607c163f08d26775d9a50a4164827fb67c40324b279462eea3d627a236c42bd"
 },
 "ex-plot_types_tour-5699381e": {
 "js_errors": [],
 "size_matched": true,
 "svg": "2778226160b14bc01870e7c2eef4683915dfef84eb495965f9d3c09d2a5b187f",
-"view": "ce021ae1388eed281d78745cbaaefaae9dffd8b884fff5b982845f737897969f"
+"view": "458ab1adbf5ad1b329ee24898b48d803e0ed324a75da81d28dd7eb94e5546465"
 },
 "ex-plot_types_tour-57409549": {
 "js_errors": [],
 "size_matched": true,
 "svg": "dd8982f024999119917029a2583876aab053d6afb152a5ba3e4704b4bc69550d",
-"view": "eb6eca306a4e85c507759509434bf3ec15b0522deb3fbdb4b6bdd93b2a2fe961"
+"view": "76b95349e0331be9ebcf95135a6a92c1b0c91352c66ade84f1fb4a3cfc74d206"
 },
 "ex-plot_types_tour-577871f1": {
 "js_errors": [],
 "size_matched": true,
 "svg": "8fe3dec8664b5a574267deaafc96ea12378ddcd698b929c5016a851ef4ffa624",
-"view": "93f87b426585dd8a06fa51e9368065bfbe6d56f376eb8756959a8a57db58aadc"
+"view": "1663eb97e558acf763f08a3e9b4f37d022bccab49750c5b0e114cbe89ce1063a"
 },
 "ex-plot_types_tour-6050d980": {
 "js_errors": [],
 "size_matched": true,
 "svg": "a184b6ab3073d010e4301850a84bfaac910b9d5018f80155eaf39f5f9b15ea8c",
-"view": "c747fa9023d04d8fcdb62ec130de2abf4162787e40cef8e2cdd0965bab0b183b"
+"view": "431ff30f702838becb985107fc925fcb04bf5de60881170e64cfa59c27e42855"
 },
 "ex-plot_types_tour-6140b336": {
 "js_errors": [],
 "size_matched": true,
 "svg": "b557160dc04ef9e00d69ac623461d9ba5b531882d2af7ba8c038a84552cde90f",
-"view": "28aceaa78ec32ce63b9cd346e94a62ccf01f038d189d45549faea424ee7fa742"
+"view": "6a15bf8181b8d36cc2ca59e1ee851b0207a6fb06b8ead1d03b7ec4de7213abc4"
 },
 "ex-plot_types_tour-6a3bc63b": {
 "js_errors": [],
 "size_matched": true,
 "svg": "f219f00c185811690b3a868ab097118fc60b6ee8eb1c35131778108146f9713a",
-"view": "3cff2024b0251b5c0062d89d5f92ff6ba70ae8ad6ae5be6f0868c4dd7d6f487f"
+"view": "a841a9db6231fa28adf51276cefd3785c5b86eaa776d2911c4aa04d2444a0583"
 },
 "ex-plot_types_tour-6d470527": {
 "js_errors": [],
 "size_matched": true,
 "svg": "cfafdb37a459eb692ca4b8cc131a21069e085719de8615643d17551fddb29691",
-"view": "be085c72461030568e07586cdca17bf18963cacf354853882711eae0b39c9f10"
+"view": "785e5f1857ffbfe3b2568fbb4e4c0bbe160831a338ffc878f89be92db1b1ae2b"
 },
 "ex-plot_types_tour-95229b3f": {
 "js_errors": [],
 "size_matched": true,
 "svg": "2e2e35a1430460175fc912890a5d5507621f896e3052f776dd1940914ad9af82",
-"view": "d97d139189220814eb88a6789e8b8baaa5defaf6776318986be389af59d353c1"
+"view": "bba1e34b6c02cf2445c82aa83c7fd0fff08eddab06f1e2d1201d2261302c012f"
 },
 "ex-plot_types_tour-95d49a1a": {
 "js_errors": [],
 "size_matched": true,
 "svg": "ebdfdadacd119593d3197e93ef7989c621d93d905b1853eb6bf4ba4e0b8ad4d2",
-"view": "f277b14f7c9d2c26efdc12aa1c9835ae7b548119706f3719f4317b6c92eda6c0"
+"view": "287df4f7ffdc7bc5561de6d666cd08f8f65429e8f411fae10a962737d263a6d2"
 },
 "ex-plot_types_tour-975f33d1": {
 "js_errors": [],
 "size_matched": true,
 "svg": "391851304d04c7cb07a5ea8178a4471a31edca856bc984c8f93900fd3dfdcdac",
-"view": "1d6c83b8a92a4c5230bf46da413d6be21aaa76d94250fe6c1e3e083c333c8842"
+"view": "fae8297ba32480cc4130f0cb6a48c16b4d62f41fcf019a2dec2e361e212f34a9"
 },
 "ex-plot_types_tour-9bc2a7d2": {
 "js_errors": [],
 "size_matched": true,
 "svg": "bc22ac040816d61d813268cced568ee60df5150b3806b14077e1561e38f51ccb",
-"view": "d1b047bc3cc846e253de6acb735f4bb5ab572cf66e1ac104f0e3db923a8a17a8"
+"view": "8868a378aab908b90306ffb98dbdc6b8a2244f15b53f79aa0c1bde7cfb66c5f0"
 },
 "ex-plot_types_tour-a1416b97": {
 "js_errors": [],
 "size_matched": true,
 "svg": "bfe1c52a71ec751f418bdb6d55847cd540d08b87a938b11190b48f59ca57c3fe",
-"view": "e2f519be10d74d9471746ef002e774c1e777687452e672c7d049ba45f41ecb20"
+"view": "e02a6215f3bd0d80d275398aea8cc1e6eb3256d76e0448ff9cea5c3b3e67f7ee"
 },
 "ex-plot_types_tour-aa64e6bd": {
 "js_errors": [],
 "size_matched": true,
 "svg": "e8a9a38fbd7d21322f298ff115d3babfa234ac07fd862b6d90c1c8d14cd8dec5",
-"view": "3683f94d1ee6d032d6d85bd0d9d703f040059502046d8ea2bbcbe4bc670024b5"
+"view": "f1a84651725ce6ac80d76e0fcfde7e029927936485ffbb2f6250d6b3a80982a5"
 },
 "ex-plot_types_tour-abb0783d": {
 "js_errors": [],
 "size_matched": true,
 "svg": "14926fdc05b074a899f563932acf7be9eeaffcc569b1a736be9f2e2aa231d7bd",
-"view": "c56b559c32acb771c0f102434cdeac3a4397733f38e6694751ca7c066d8c16d5"
+"view": "792e9765fcf1a1b1cd591d743d6f4ea012da45a2e244b9bd7a08e1319a0402c7"
 },
 "ex-plot_types_tour-b5ab2673": {
 "js_errors": [],
 "size_matched": true,
 "svg": "d53772b4c5680c12d1075de8d65d3db959f9618d4c5743ec8017a093fdb7776a",
-"view": "93afd9cd10d2e1ae658b53de3d557acb386c0fb47d071cdda582fb44764e7577"
+"view": "90644807d0ebebd32e9219389d7e30793a95483aec5bc0f9d558925015c478e5"
 },
 "ex-plot_types_tour-b8a457df": {
 "js_errors": [],
 "size_matched": true,
 "svg": "2893dfaec9d9c5cd44a82097d79bf0ba3a7e684f38bb67777333ceef5957354a",
-"view": "0246470c930cfa2bc1ae96868a37638adb9d82bb9fa6da8ea8358b5bb88af7b6"
+"view": "5cfc6ad3b247a4cdd7a7b708b0c13d51b2f6781a980820579b507086fb908233"
 },
 "ex-plot_types_tour-c65fca81": {
 "js_errors": [],
 "size_matched": true,
 "svg": "31e676123084ecb9a77f7ac28345be53928578a320f06ab7c4b7e72be018b8a2",
-"view": "5717d37235e22e3fbd074ce85670b31fb18c3a606c6eb6c85f875cf3aecadf9e"
+"view": "e78f691ff93043b9491790a466cd2925aaeb5909603bfff69b07ec2067da0bf2"
 },
 "ex-plot_types_tour-c801f1cf": {
 "js_errors": [],
 "size_matched": true,
 "svg": "2974b0b266673be2925b457cfb7d85040398c2c863da3489bc8e1ff93dcaf689",
-"view": "7b5b976204ac403ff1c653f18dd11ffcf68fcc4c0e5a2d1afaad93e262014a5d"
+"view": "7eda94b805c5327011105c3e9bb3cc8a876650d36d292cfb45a5458d90f5d91c"
 },
 "ex-plot_types_tour-ccf1cbb8": {
 "js_errors": [],
 "size_matched": true,
 "svg": "f4e2b9b93d848e52ba6e20c103d7b664e2312b54cc80969ce52ba7e732fccb3b",
-"view": "8ce192fe6eadb3640cad46de57e2846504a7acb4ffaa7f3d966b74b273b3c015"
+"view": "cd38ae4630ce2d848b36de47526931e6594a47e3aeb425444a1cdb9efe23eaec"
 },
 "ex-plot_types_tour-ce073009": {
 "js_errors": [],
 "size_matched": true,
 "svg": "a78b061518437687969d879d7ffe3f8ab31120463ec199c04858696c2d152fac",
-"view": "2fc82c9cc14e50325d02110b78ae81038c71004a676288db0c81481b0080f35e"
+"view": "66251c694227eb0f3d164f6ba675d911a9047ef653614b8d040647bfdb528500"
 },
 "ex-plot_types_tour-d413d5b1": {
 "js_errors": [],
 "size_matched": true,
 "svg": "58a036cd2a68c27ff485292a25d6a657643e4c849f1995591ee775c3457c689a",
-"view": "17c1020e6827c143fcf45f9bd656764baf220ad71050232561c753847df973a4"
+"view": "c1309c122409e08f73a5ad2ac3c10c500834daa338edcb7f5e5deb35b352640b"
 },
 "ex-plot_types_tour-d88f02f1": {
 "js_errors": [],
 "size_matched": true,
 "svg": "b8380f1b05e6d798a445834c9d4cd3ebdf79788b83404cb14561f9c68186f768",
-"view": "971de38a637f38c234fdd449fa8fb4d5ab39e257df8ce69bf46d23fccbb8a8e5"
+"view": "2693a10849cff0ba14fc9f64874868afbf45e669620f02b68fbe04d11e2f3ff5"
 },
 "ex-plot_types_tour-e1a70ade": {
 "js_errors": [],
 "size_matched": true,
 "svg": "b89e2716982b3c740e480fb8fe6e638a9784f114fb6146e5672870c48d60c5ac",
-"view": "f8241c30990451ebf73c9c3f45da38ba047ba4a98786ae8ca4697f026af4b0e2"
+"view": "3eb0d8d746cbc4895871280f1ca72528260204d963290d6597c370e6130b35f6"
 },
 "ex-plot_types_tour-e2f1a068": {
 "js_errors": [],
 "size_matched": true,
 "svg": "b9e9b921ac04a2a35e47bf75c2587973700eaf68be9307f7c076ffae93aee8c7",
-"view": "667a83ffa9d46253a6496e7a6f65f329305b8a4290d53c3849170a05dc4c881f"
+"view": "8733a44132164c56b361611fc639ec0b5db3b10daccb4428a9d2d14fdf1d7398"
 },
 "ex-plot_types_tour-e3e990b4": {
 "js_errors": [],
 "size_matched": true,
 "svg": "063040e4f6b4f3be512747918656805b0b683cae6f05310eecbb31b7ae24b0a8",
-"view": "44b0213e4dbec09800a54d20cc716077887d3063b01102026f0e95becd38e46e"
+"view": "8827ad5418caeb357d84d3101a19a426a9f1d602d4e72d43ef0c752a87fba24f"
 },
 "ex-plot_types_tour-eab664e9": {
 "js_errors": [],
 "size_matched": true,
 "svg": "8bc4b6eb34be847caaaae465240d18c4bca836938fd5c1a31b64daee25c93625",
-"view": "89cd7f23d01e76765ea66d3f524f1c42134f9fe4e31b9e16db9d31742bf5e0cc"
+"view": "eddb19b6845a9b91719b9b8057a3824660462b29e09ebb8c74c09eedd7697a9a"
 },
 "ex-plot_types_tour-eb8820d8": {
 "js_errors": [],
 "size_matched": true,
 "svg": "d3adc50991828247a73634254e6d55be3b9373e00e3b088d96c519e2870a945b",
-"view": "84695ecd47edd89fdaf7a3e800ec30ec975c36f9a04c5191c277d36f1e715464"
+"view": "0770d8614a14992d81a69e20fc89152b601ec01b3d5063c1be2919b1d33f64dd"
 },
 "ex-plot_types_tour-efa27326": {
 "js_errors": [],
 "size_matched": true,
 "svg": "22267132ccc1711e48fe6d308c379b9d7b706d3e56bae2e3bf989c3c8cb34586",
-"view": "123a7a6db6fffd2334f8dbd9485a8ed0678922a114cb999b28947254d711f0e7"
+"view": "5b205435a9c63b20d4d5245c409ff5ea848d2949a7aeb340a61e929eae214791"
 },
 "ex-plot_types_tour-f545a810": {
 "js_errors": [],
 "size_matched": true,
 "svg": "852b420437c751c845624539c69a89ab740101ea91e323db780b8066906c19f0",
-"view": "46250ef6f7699964ab1cfb627992cdcc8ac9430fe970d1c6e87ce4475f8f49c5"
+"view": "dd78f320fcc10b85d19129ce41e20c28f479b6204266752b8f3198200435fa12"
 },
 "ex-plot_types_tour-f89bc669": {
 "js_errors": [],
@@ -1001,205 +1001,205 @@
 "js_errors": [],
 "size_matched": true,
 "svg": "d2680b6503691eab37165a6abf9a107a8c1529979759bb0bbc56331ff739f327",
-"view": "6c5e77fa35e7e29ca2ca6870a546477e5d453d03831c2ebaf442ca02f01293b1"
+"view": "7439b4ac6788003f24dd38afdc1a55e5a952c696406cd9a4ba7d561de93cabc3"
 },
 "gpdf-graph_twoway_function-12c46e27": {
 "js_errors": [],
 "size_matched": true,
 "svg": "b251d0722361630715c6084586b9a48d647cd37187b534ef9b088288a50d7fb7",
-"view": "412ee9d9f0cc59e2b8b3712617271f9d418d6d0061bbb3b5a2b77a2ff96890a2"
+"view": "1254b3ccf481867f9a1ed84571626611762ecc63563b658e1302a9a5276037e4"
 },
 "gpdf-graph_twoway_function-183bcc9f": {
 "js_errors": [],
 "size_matched": true,
 "svg": "d649779e63b1b8345bb9304fbb297b28b2acc8ee011f14898683c51e0daf4b46",
-"view": "95f6546a1fb657122aa5c476ed5791e19e062d62d340b6844a7b0c834b90be42"
+"view": "bfedcb490cbfb7e3d428f8e26239d85a609cc89ad4baafc0e2efcf204c594186"
 },
 "gpdf-graph_twoway_function-587f368d": {
 "js_errors": [],
 "size_matched": true,
 "svg": "4e7cfe56ca8da9f98693f6d251ef158ef31b8d6070739fc5c256c17211397043",
-"view": "826a3d6ff52a513e59e7bc0d887be613d695d31338bc5440fc1baa510d13259a"
+"view": "0d6b7cd3e6f8e6731e283858efd4d6ed80c8e6099c0d6e4d08e6e84095a589d0"
 },
 "gpdf-graph_twoway_function-e28dc853": {
 "js_errors": [],
 "size_matched": true,
 "svg": "44242a12cd439ea69dc125d63812067b7b87a7ac2e8fdda83acd24008bc8b762",
-"view": "3f70c210a1cb9b51798a41c0161f05b717d9e07fbe6a7a5e032ea97907953290"
+"view": "2515baaf52c0bbaa42e1de34aeb843a62cc0471600a69b4444858717fe2795a9"
 },
 "gpdf-graph_twoway_lfit-2fa1e377": {
 "js_errors": [],
 "size_matched": true,
 "svg": "a5e745e2a4e922770d47fa1119930e1d91de64333d6c0a4e00e253951407ad7c",
-"view": "e7d09429793e3c8a9c0cca5eb528a647513e9b07446cf4ea4f6540fd34f71a16"
+"view": "22f0bec1119d254474648b7290d70535c24f747c1bb3c164d2e287460379a3f5"
 },
 "gpdf-graph_twoway_mband-ff83a251": {
 "js_errors": [],
 "size_matched": true,
 "svg": "257c99d1edb9c32359de4b7fefc8410dbb9f80f9992c9282bbde4484dcb69818",
-"view": "bc84f595ed4c3a6415e6aceb0babd6f1f64297f7e4450b4533d9dea213117583"
+"view": "cc4937f3d605a180cddf19927a1a8bafa1a6ed4388ec1e870db252713778b460"
 },
 "gpdf-graph_twoway_mspline-209a8428": {
 "js_errors": [],
 "size_matched": true,
 "svg": "47a5961901b42a33411d00dce2833fbe77f29894b4316eca4979857b17dbd63f",
-"view": "b69150abb0d120a8343645dca48bf6e7e97d1659ba0536891de3e11262c246b3"
+"view": "6bc7dfb719a21eb0add4a2fba3997957a0867971a3d219831906fc093dedd6ee"
 },
 "gpdf-graph_twoway_pcarrowi-59903d7a": {
 "js_errors": [],
 "size_matched": true,
 "svg": "e22e5431b43a7b1cef309732d9dbb6a7ccbb0598db3e5fdab15db6ffa51edbe7",
-"view": "734685206bd28c87fcee5840a6b3147fe9d93c88ba16c389f0b79b1833971808"
+"view": "ddd8683020be49c8477b8a6db4658f705b0f64d80199cc9b97ed84a9dcba656a"
 },
 "gpdf-graph_twoway_pcarrowi-9b17a58d": {
 "js_errors": [],
 "size_matched": true,
 "svg": "d5d086de02f2c21532ebfa633f844a3336a1606f50e7cbb0380e0efcd7c07e4a",
-"view": "c0eb81baef4b35e90c23d58269a11dbcdaede301fcd8350e4bbde8f8f546164d"
+"view": "d21401409823edda4923e3ca5b4b8c4c7d1527b9a8325db6b5b02beecf1dddd9"
 },
 "gpdf-graph_twoway_pci-5925e9c2": {
 "js_errors": [],
 "size_matched": true,
 "svg": "5af1b2f6f7d9dfc63c579010f5499427e94bad7e77edadad9b4aa6b8c22d3a0f",
-"view": "628fd1178385f31e47cbeb327b227501387b7db7177c283a79c282708926d5fa"
+"view": "2d55aa9b8b4e466800a17ab7d024015a5a2a8880de58cfc699f1b30c7085811a"
 },
 "gpdf-graph_twoway_pci-5ffebf20": {
 "js_errors": [],
 "size_matched": true,
 "svg": "1fb3ca5fd3f3bf22d8f8efb1fb8dd73ee52b870e8ddc142584b772f1ae72f63d",
-"view": "caa3a32fe91b679491207e8b4e2d786d385c6f3f0c3e058ff6a9332e75642e3a"
+"view": "e1fdd54aed54a58a7382344e368d7693bbaf6f2d8e3a9e4fe1fb3a8db8bb6d31"
 },
 "gpdf-graph_twoway_pci-6e9f37aa": {
 "js_errors": [],
 "size_matched": true,
 "svg": "da11f3b5613d77a8559b4e9ed603b9dfd3979e7f37621818f9b62f84995c290e",
-"view": "95637bc14cf4865b5a3e11237e386b6c9390f994119241ef49a2b3be04d5e689"
+"view": "bb8437b5240d7e9a7779bbeb7c9dc9a45e384fbd4802a21f893b2b4ce2a4414e"
 },
 "gpdf-graph_twoway_qfit-839922f6": {
 "js_errors": [],
 "size_matched": true,
 "svg": "f633afbc331bee27b270beaf1cb0c9665a9b088adedf57b9266b96ddf8f6d758",
-"view": "1f2f4cd4d5942edb163b07173eb793f57b532895defb17856c34e54fe23cee80"
+"view": "0948f15f8bb816d5f70c73f87fcfa25d73580ca797a0d7eca0842ec0003cd639"
 },
 "gpdf-graph_twoway_rbar-52bf5297": {
 "js_errors": [],
 "size_matched": true,
 "svg": "123bedb0b31875f345248f74c125118c3a965fe5749e99272f6165ee07143caa",
-"view": "325814160ddcf95ee1bbde1c9c560e7fdaf0d51521eb20a144ec118c62688dca"
+"view": "4bedba0773b4364beced8970728f4e051488dfefcea99fab991fcb86edc5bce7"
 },
 "gpdf-graph_twoway_rcap-0c44a95d": {
 "js_errors": [],
 "size_matched": true,
 "svg": "157b5e7b432141aeaae39574df87b818db2a5b953c344786087006b3d50ba193",
-"view": "1f22dbbf5cd46964a1011eaf9c0932f307aa339b6a673b83f6641f3ebb112a95"
+"view": "bf6a2bdc48a1008af36878f0dc95cfab4493d66cbb824efca5643b648ddfe7c6"
 },
 "gpdf-graph_twoway_rpcap-2cbfb97a": {
 "js_errors": [],
 "size_matched": true,
 "svg": "b35321fbb8e50b8c24a31df6499b9121cdad84710cd1efeee356676482e93bda",
-"view": "3981030dd81087cce2d232a8c85f18b35b2a6ab1c22586e022420cbe1ec7abd9"
+"view": "87d0bbd77a1678173681ed083d256c8319e436c3895a576a7f7475a5c428c27f"
 },
 "gpdf-graph_twoway_rpcap-d14ca0c2": {
 "js_errors": [],
 "size_matched": true,
 "svg": "d2ee8add77ddaa41f65db95f04841137b1e06cf11e523df203355a6788ba708a",
-"view": "73b25fe8a1cd1936482202e31d02ea2e3bb1aa0e16f46377d4c46ffa0b8ecfb4"
+"view": "0a0863bf5074afc94adb23dd88a1dbbc87be2ade24a4111f4abf9f5ecc07af35"
 },
 "gpdf-graph_twoway_rpspike-032e9182": {
 "js_errors": [],
 "size_matched": true,
 "svg": "56ea069f2a4fb2cec59e541cb47e509e19207e69d5724a4049fbb05ac46de012",
-"view": "44e07bfaccf6a6faa3f53c713e8adfc9ced559591a63ecd2238932faf88910bc"
+"view": "ad6931ad82b6d77ae828bf55f271ad3f8f957533c87901bd70f9fa6e64724da5"
 },
 "gpdf-graph_twoway_rpspike-07301007": {
 "js_errors": [],
 "size_matched": true,
 "svg": "7ddc30f3a41055b546774d340a06a366c7803a223e43fe7c6ebc1cc1c788a62f",
-"view": "5b7af9e9041638ec0f0ac9cee51fa293fd937a56cf23a21005728a1b6b0531ef"
+"view": "68a1561b8d358cf4280beac91a740d75b997c4c1088ba1fb7082d9c86a9add0f"
 },
 "gpdf-graph_twoway_scatter-3eae38e6": {
 "js_errors": [],
 "size_matched": true,
 "svg": "1938163aac5c940c04fe063f79f3e5314824606e0ce28081b3f45b6b301cc733",
-"view": "b9b86e4f488c07022ccb12389aadd34b06b9383761f103b29502c049664ada7a"
+"view": "cc27b11374d29d4a0207561852e2a2bf579c39d7fcb0008e045b2a45d83f7723"
 },
 "gpdf-graph_twoway_scatteri-f2496fca": {
 "js_errors": [],
 "size_matched": true,
 "svg": "19cd356affe68769170bb2c88864fd96a503397eab4b4599eacfa033553ba9f2",
-"view": "687daf408619bc775ff91de9fae78fdb052e73513a1d554c57b5c5d320c1e1f5"
+"view": "0df49c165c96bae1aa7c3920332279e24a2b0119d8f6410bf0bd9b2f0e9e3ad5"
 },
 "gpdf-legend_options-2b40355a": {
 "js_errors": [],
 "size_matched": false,
 "svg": "62ad05e61039ca0a0c8ebb9c098112e5121be081a9f20efb0af04d1079803bd2",
-"view": "3ffa3e28c7c66fc07f94075a9ff92756c572c4ab1c65e39f6f919c008626f3d3"
+"view": "eb6a1f080d2a45ebc7b164a19ba396b5b20215f1e161d6dd7603ac5cd29d8cb0"
 },
 "gpdf-marker_label_options-4cb2a2ca": {
 "js_errors": [],
 "size_matched": true,
 "svg": "fe0b0e821274cf6a2820ee5248a2ba86ad63bc4231e903ce51bb10b417f33e91",
-"view": "14ebc2325cb0a0678a0a66b40cbddb46b0b11d579a4bc2d4b3ec72637db0db43"
+"view": "165c28370ba726afc64d8898c8c266389984b396797a77c997a376f5a04d0816"
 },
 "gpdf-marker_label_options-5ea6b004": {
 "js_errors": [],
 "size_matched": true,
 "svg": "46bd0e03030c2d06379dfd03793b3f62f14ac1ef07f8d53a2136d18de56fd060",
-"view": "f93a5a2dae4272b654731424c0fc025e7eb7e9d2bc8241f919e5fd40d96b8b80"
+"view": "20340c5e97e34bb13c00ae3a11bd0ce22a485568da4ffc9a3141d0f55e278d7d"
 },
 "gpdf-marker_label_options-ff495e56": {
 "js_errors": [],
 "size_matched": true,
 "svg": "65eef64760628bcbabc02c9f79773006cb32bccbdb65fdb02fedab227c7f7e59",
-"view": "7abb650fe937cf2e207a65bde0a96ad26fd39990ef9d9a31b27a64a56951784b"
+"view": "f459419ecebf95c834cfe3e4fa9ca8cc85a39dc2e5d414c7e6954788b9dc1067"
 },
 "gpdf-twoway_options-a4093da0": {
 "js_errors": [],
 "size_matched": false,
 "svg": "fbbd81738fc234b2e7e35dc11ce847214912bdbdb67ecedafa49dc8ea11f89d1",
-"view": "c97964183ca42c7e37b4c65d35f13c75d463424940d2f7b0b51d70abd1034b8e"
+"view": "21e520d4ae1f5505bae00c970c4bc4a312c3f670c6ec4328a44ca67c77b4904d"
 },
 "gpdf-twoway_options-e0ff07ea": {
 "js_errors": [],
 "size_matched": true,
 "svg": "3d7c5f69a90cd6a97084016422e88744901a956e93cbaa037319b48501499df2",
-"view": "3294421531d08ba6f1a3c0b8f9402efffcd3b44f9e211aab598642f2f9279f4e"
+"view": "bf4da0e4084199e2b7ec2670426701dc7f1b6e2c8924237c566c5877d46073bb"
 },
 "help-added_text_options-0a48288d": {
 "js_errors": [],
 "size_matched": true,
 "svg": "cce989f7d6b8149755b1d9199a2b18b65f6ec417dfda634111f403a3d27d55b9",
-"view": "b0134f6eea91e940d0f7b0d3384be85ae74438f62d60fe79bd6f5f0e6e509644"
+"view": "d01ad46bcdb7ec87b9ba776db3d8bb06cd883436f37fd6e7157257d3a214aa18"
 },
 "help-added_text_options-60798f5e": {
 "js_errors": [],
 "size_matched": true,
 "svg": "36cb1adb3765a418e6c2c759dfe646a0e2d40440dff1e35d003febabde417897",
-"view": "d4a0abea2291d61b02ad8265ddac4140b3fa8e87796d6f8621b34a2356ac1b80"
+"view": "6363885aef5466eaf795b08f9a2bfc6d2d741c760dd254dbf9a7a9faf04a2f87"
 },
 "help-added_text_options-ab286c83": {
 "js_errors": [],
 "size_matched": true,
 "svg": "cce989f7d6b8149755b1d9199a2b18b65f6ec417dfda634111f403a3d27d55b9",
-"view": "d7a181aa1386b1c24e8462ed3a780ddf944d3c992a2bffaca16882f7aba7b091"
+"view": "6bcf0bdc1392bfe73c168b7d3856e371bc1acd6559bd1661a12e893074fe1789"
 },
 "help-axis_label_options-045ec53a": {
 "js_errors": [],
 "size_matched": true,
 "svg": "b601c7a5fdda7b1c5318c146733064c9605f9203422198f330c6495b55d02b0a",
-"view": "b15c775f9efe054cf71e2b4104e8c241d45f9dd2dae2d52fb719c48ea1db5a51"
+"view": "9a81f806836fdad4e4e5136e807ab35cbe2a27200b9da66a4230c66c345d1960"
 },
 "help-axis_label_options-1c1358aa": {
 "js_errors": [],
 "size_matched": true,
 "svg": "09c34e11acf961648e8f0b9781b6f50a5e0c91002797cc6aa047c2aeb4befbe4",
-"view": "bf004c50716eec04a98e1b2496bce065e200593ac6b53ee5466f3c28ea3e2db9"
+"view": "7a6269c2604ebbe080175d772d6f2d9cc9e33bd17b017b2f3e3d6f8b67fd605b"
 },
 "help-axis_label_options-21f6f276": {
 "js_errors": [],
 "size_matched": false,
 "svg": "d4c47bfc44815b5cd848e658f2fd746ba3852c2740bdf7c3f4f1bfdfe4a0adb5",
-"view": "28b25581713712e98506394b0c9b2f8cba9b0be72c233029312b18badb06c4bc"
+"view": "b2bf2555f87b0a1461bee619ab8a07a85b253d2aabe40111c1168470a6552d22"
 },
 "help-axis_label_options-3a461d39": {
 "js_errors": [],
@@ -1468,8 +1468,8 @@
 "help-scatter-8ace7d1a": {
 "js_errors": [],
 "size_matched": true,
-"svg": "c4f99cd2452b6efce03547fe72422d8466d963013b22104440c3097a147ad5ea",
-"view": "465c7a7f1e83ca3396129694875db5302a57e7a3c34ba9c679ca1ed4b6e76f9a"
+"svg": "b0349f2d625eeea4328f66a2bae884a7b2bb6cea0d62a50dbce88ba3ea3c6e9b",
+"view": "669c4e770d159fda6ee6173d559375267daf10077019db82989bd4cd39d5d32d"
 },
 "help-scatter-97b1c0ce": {
 "js_errors": [],
@@ -1691,235 +1691,235 @@
 "js_errors": [],
 "size_matched": false,
 "svg": "d3f9278852d034e2831e591705d36f85f71484b1151f758c137cb4c70a453d26",
-"view": "df954beb2ff13f02920bc8aa595dc7f811c34e1cb125a90e38d5d92910a3b77f"
+"view": "59efaffdd290fd9fcc76d1ebb59d4ac0b8ff2adfaa6788ad7882f8dabfdda17b"
 },
 "help-twoway_fpfitci-4b22950f": {
 "js_errors": [],
 "size_matched": true,
 "svg": "99b2b0dbb609a37e806cfe37800f66d05d8fb86adcca701c22592acf72126b8d",
-"view": "3aec57c1a3b8bcd466510a34ca7e5d3d641c3fb561ee5c0afc6125bb99238857"
+"view": "26a531fdf8333c01c03c0a60eb49615200be241efb9e7a528de00904aca7c69a"
 },
 "help-twoway_fpfitci-599a6493": {
 "js_errors": [],
 "size_matched": true,
 "svg": "1039fac0d2b921f2903008d57d49502e47d3a23f8d0ebd47829ffec28a1260cc",
-"view": "d15f97d35b86b3906df85fb6c64cc561207d2c0ab55150073ef7c4f51f7d1460"
+"view": "8951a51d85347ffcaedde7c325b7963f4fe4d799153e4f86adf8a9cb580c9070"
 },
 "help-twoway_fpfitci-9b5d252c": {
 "js_errors": [],
 "size_matched": true,
 "svg": "c69c80eb23f7ac3a44ebeb03f2b83e79f9c1247b9df1d0431c325b455e171cd2",
-"view": "4757196495ade5cacc97fbb9494cf9c5652ae5926a35de3c99ba5708e8ecce93"
+"view": "e31452ea7fe35105fdbf2ed4da1f5120785b2cc75f57203683a016804657dac1"
 },
 "help-twoway_function-559399aa": {
 "js_errors": [],
 "size_matched": true,
 "svg": "ed620d8aed742aac20ee970c0dd0f5bcc2a408d4ee0f080637fe6912698de6be",
-"view": "7fd9d06a1e639edd9265aca35ec692237dde96422f9bf690e798cfbfb1d05ec0"
+"view": "f8a2717bc0deeccea8a82b51ff5acb2328c6da7160e66b61b04201f26310eb11"
 },
 "help-twoway_function-8f650ef5": {
 "js_errors": [],
 "size_matched": true,
 "svg": "c10022d3963aea973a0a4cd1cc365c1a1b2d989df64f6bde01b61f385f5618ee",
-"view": "886414ec9f7d676047a0d0b1df155a1a2250d740d9d9ef8ffc6959263a57dc91"
+"view": "071ab67198a2dcb12adbedcb35638c353702e0c582e6617ee319747d002dc125"
 },
 "help-twoway_function-a2972e9f": {
 "js_errors": [],
 "size_matched": true,
 "svg": "3841a547e495c5788842ab2fd6e513cbe52e95c4227fa97628f88366819af86f",
-"view": "e2a489ac4e68f55147d658300f992dbe47921e41154eb2cb6f1c3ddd3f3d0f35"
+"view": "97407da94760ec1ad6c1649c4d4fc5f9a9f6c0bed3e4f55f9ef822ec35e75d4c"
 },
 "help-twoway_histogram-0821dd80": {
 "js_errors": [],
 "size_matched": false,
 "svg": "7e321ea1354c7d62d81ba4476f9cd8e5a626c3e9714ec7c0295a0de1e79758d2",
-"view": "40d3e9c4135d8d49c5d59fc567b6a6c332bd5e153544bd15d30a4660f74bc962"
+"view": "2f616db193fddd431e7eaf39a8821e081158c156a58cc19e112af12bc1ff267f"
 },
 "help-twoway_histogram-0c3a3efb": {
 "js_errors": [],
 "size_matched": true,
 "svg": "72661cc09d065b8b5dad5e2f5b0250397af5eee15a88cb4345fafb4d3ecf3a69",
-"view": "3e1540d9888c44e8007211f1e3251143d989db973fb4f71542ceb3e75c6a8efd"
+"view": "2e170904b2536853dd9b750a50c9e2c4e3bebb9e0895d94d9b940ff5c02ef775"
 },
 "help-twoway_histogram-4223aee7": {
 "js_errors": [],
 "size_matched": false,
 "svg": "d05a3d18417a9e8e34ee18ca978539522bed7dd3e6a209a80f2038c8a4230ca3",
-"view": "0386a3c33071f7f46c894237baf8c6d547b4be3ee28552ef26c426b223a2e83b"
+"view": "d2dfcbe713fd84768e3cee30121f4da4bcfe3b420c5a2ccebf899ac26ad27c4c"
 },
 "help-twoway_histogram-a64d9a0b": {
 "js_errors": [],
 "size_matched": true,
 "svg": "06fe1fe13e5913f4bd0087c35856fc95698cf4bf73259c156b5723c176d08718",
-"view": "4dac8c71bc072352887de0d9f672031cf0074410e951a55d71b1f0ee1e5bd1d8"
+"view": "513959048af10b480066d1d4fc2dbf4e87718b06a009e5e3a216b017d05d691a"
 },
 "help-twoway_kdensity-d3ba423b": {
 "js_errors": [],
 "size_matched": false,
 "svg": "43a1e6148a89563ad8056258073a3548ca8f3318ab5fc38be9d350c898e660a5",
-"view": "93ab88387f5f40c838d87f4c746493840de174c50bf9ff11808298af48371b68"
+"view": "21545c30c4c155c1799aef20614fa8ce71f80a036cd39daf5845fa704ae3ef33"
 },
 "help-twoway_kdensity-e15f9f78": {
 "js_errors": [],
 "size_matched": true,
 "svg": "8645e135ed76e4e003527c29014ffd2567d5a3240ad7ae3a140d77e8fbcc1205",
-"view": "b57676e0862f922f3148e90f2e78f1380284c5143ed713b2fbb3679a3b856bda"
+"view": "563e0de07a31772632801cec2ba880ef451c314363e803ba003efa9c2e1e3b51"
 },
 "help-twoway_lfit-02972943": {
 "js_errors": [],
 "size_matched": true,
 "svg": "b4b850e7fe7ab7085a4c79ed0f9db213df89469ff1d97475c7360859d8ec37e0",
-"view": "2f3ea8fee9bd9d8e92613fd14f0b8864d8e2e2f74b73de85f7f61637f9c49889"
+"view": "3d747a55d606a03c47641aec765d443659e5c7196490315c3d3d483b251bc214"
 },
 "help-twoway_lfit-5fd98f8c": {
 "js_errors": [],
 "size_matched": true,
 "svg": "981a704f1e92436d8f9930182f9407607842e15cbf8dcfed2bb311438ab44df7",
-"view": "bd25bb7622e056e52cc7cecb83a1523d93cacac5b3fdf69f53e9e578df5e50d1"
+"view": "68cf6dc6e5b9015ab6703b9ed1e99dd86db3430a83ab770797367d2e26255bbf"
 },
 "help-twoway_lfitci-0dd9d812": {
 "js_errors": [],
 "size_matched": true,
 "svg": "52da09e3e264de2a1745e8c9dc8ec1e9b439a3387a1253c689d75b6c641bd8a4",
-"view": "5b5ca80b86213e0e1a2017b20029a609fa8f46a0982eef56b6cf7d6d2102b62c"
+"view": "b5058dfa8b16ba10a1e67104adb50e9a875eaa2610dfbdc375d3f35e42e4623b"
 },
 "help-twoway_lfitci-5bf897d1": {
 "js_errors": [],
 "size_matched": true,
 "svg": "323b899bbeb663d6ce8eba5155c1d6da6f1ff07e1d90557abac019e220f99f73",
-"view": "405f0c4cfb215b19dbf7570db4cbdf6f3752321f51c3454e8f0bb89ec0b90f7f"
+"view": "cf28f4bdf7cd9c1be74f8ebb0be6bae2909633d418db572785a921e5ff7a4898"
 },
 "help-twoway_lfitci-6a2f9183": {
 "js_errors": [],
 "size_matched": false,
 "svg": "fbbd81738fc234b2e7e35dc11ce847214912bdbdb67ecedafa49dc8ea11f89d1",
-"view": "7caf7cdfe673b99884681f6b0af819a098d2230c3b77f9b45a190c6ecd035774"
+"view": "d136749bd507818056534d4f399605a1e3509e3b0d6fe97a4a948c2115691019"
 },
 "help-twoway_lfitci-81352a02": {
 "js_errors": [],
 "size_matched": true,
 "svg": "f3360d7edc78b91d90806c9d159db0ae0009c86e26b89016497c12b754060fe2",
-"view": "c05ef4dab5c2003588ea067f6006825bf4c6dad9697a02b9a528d047ad607d07"
+"view": "ae65809f355a523a6c55b0bdd257377c4d0f51a1a6c4ebd1a70baa5fcd3096a5"
 },
 "help-twoway_lfitci-fe8d2353": {
 "js_errors": [],
 "size_matched": true,
 "svg": "20c605c23dfeaf48ceb79988c4ffb5c3be7ba2fe2d01be17498b59f61fc2e39e",
-"view": "98603e5062b5427b1be1ff358b03f063d066f22298bf7356accf47621e79e236"
+"view": "595bbc22df0e3d545de02f61ea858afdb77e17b042108ba1f241878707c7f4bf"
 },
 "help-twoway_lowess-1410d0d5": {
 "js_errors": [],
 "size_matched": false,
 "svg": "d29190ac5959e57ea54197b30f6c3b35321ffea6e42658c2e0aaa95dd8f3b33c",
-"view": "33ed51a2c06be7a4dea4dd3ad6bd89a1e4981c8b620d2b31dd5047f3e5be4f55"
+"view": "5027bb290106b03dee79ceb5d6eda492cb6c8135f6dd3124bc8fe8d1dc79100b"
 },
 "help-twoway_lowess-95c42684": {
 "js_errors": [],
 "size_matched": true,
 "svg": "66e22ac94a11dab39879a28064d0782176f57b836726ae0f9c94b07ec446ec47",
-"view": "6af8cd78eebd2d03fb02c188982d70f1d82f242e089be85aeef2c4d0525e1c9b"
+"view": "03cfe674981fe024b1155ef855a1dbc5406e1bf9fa817b157b0490b6f1a68c84"
 },
 "help-twoway_lpoly-5dd7635f": {
 "js_errors": [],
 "size_matched": true,
 "svg": "058461339c6ee5acb4cb820103bda9ef7355ec669038f4938e826d8b47c13b82",
-"view": "2ae0ff7814ad7231ce5b235528313d9e0bc456350f3fafea2a1d599bc5925a17"
+"view": "8e420872fa246786644aa0b4f79911afa895cced2202272e2a7da8b06e83c519"
 },
 "help-twoway_lpoly-fd31fe86": {
 "js_errors": [],
 "size_matched": false,
 "svg": "097d15bdd59906a09a9a07280aad3885b3e4f6a3dfcb67275621d52577cab695",
-"view": "2186d3e2c6efdd1e72cf7c79cc6accd64d87a0c539138d3494e779053b7f7d5b"
+"view": "efbb274a34883c5259e17543e1428ac7ea0f451488d920f6dd2e3704b53834ba"
 },
 "help-twoway_lpolyci-83dea9f6": {
 "js_errors": [],
 "size_matched": true,
 "svg": "b92ea984939f92acad8ceddff649d356e14941fb4bf8e31155cbc53a7972651c",
-"view": "d8e7a59aa1461d6d3fc12a453c03b56452db8d523c1383317c28c79fbd227f41"
+"view": "9316f03e48e074effc12436a45194a8eb2fd7269e7a4726724bb99eff8a87a9e"
 },
 "help-twoway_lpolyci-b009bcf8": {
 "js_errors": [],
 "size_matched": false,
 "svg": "16d9ef6b0693de6d9a45e559ab71576ed7ac7f9b7714ae5f839ac1723dffa5a5",
-"view": "e53f1bb878755885ab32e121c909d27d465d109e10506bffb02ac5c678d98dcb"
+"view": "9f585500c210f738903c250355f1949b24f23c19847a3ac5e290ec934b42109a"
 },
 "help-twoway_mband-8952e4cb": {
 "js_errors": [],
 "size_matched": false,
 "svg": "f8ec2a4f53260663b45bcf2675a16c3066388291510dca22f3151576f17968e0",
-"view": "9b0a0038d68d6a07c20c7b5e791fdd45e6f458e97832287bf1a6c413a485b00c"
+"view": "42b1fd3a0a81a6799bdfdda1dbc094740f55a1bcc1cb4b7aace662f991c8e0a4"
 },
 "help-twoway_mband-bc506afb": {
 "js_errors": [],
 "size_matched": true,
 "svg": "67f563456f2944154a236831ace0da8cfd2a62f346da060dffef0287f7e57f67",
-"view": "b49725cade8afae350b4719b1f76a5f3d519f9608a41198880f6a8432deb935d"
+"view": "fdf68180097c921a8bab509cf061ad09eda413e9181f19c1914dbcd849e4944d"
 },
 "help-twoway_mspline-15302a13": {
 "js_errors": [],
 "size_matched": true,
 "svg": "7ef0971bca3900a94fe5994f0e8e6a78d1c5d611f791afd97868640825cecd8a",
-"view": "e3c1893bcedf2037ea00a67a542b398ce51d339419dc4d454178b27f9f7a208d"
+"view": "10459301c539e434d37ce3b83fd72ba3115eeac0de6772ac8c7333618d7696ad"
 },
 "help-twoway_mspline-7726890c": {
 "js_errors": [],
 "size_matched": false,
 "svg": "985c526a6c5d8f7f1f16680b7e84e2323240dddf15c758cc3e3815cfadc8dba7",
-"view": "0a9df6a125c1a1cd22db07980c8a9eade5c5a7346d8f0d1a03f8e7358879b662"
+"view": "1c13a2307ad0b8eac232143cfc743617b8fb20131093eaeced2b59884307b3ab"
 },
 "help-twoway_mspline-c6d47455": {
 "js_errors": [],
 "size_matched": true,
 "svg": "6cc31c1d1bee82a41bf368b42ff9c17a9c8b722c7a0d09bf34c82fc210ac207b",
-"view": "a51d656595ca9dfa6deb526400c756a8d89f5c01c1ff808e395155533a4b0dcf"
+"view": "a0d71c9277585a58e48dd6395592a942f1a6e7bbf184fe5e607cacbcbbcd0945"
 },
 "help-twoway_pcarrow-1360a22e": {
 "js_errors": [],
 "size_matched": true,
 "svg": "b17cc619f01d87c9836a9e60b7621a2d5a870168430438571b7a984c23cd32a7",
-"view": "afe8b363d6572901533bc3f14a17581027f68ca66dd7864e633e28557699d063"
+"view": "c4526ad1289ab0df92655a108b7cb6928c4f3c8944979c80ae9e9395a5ad12f7"
 },
 "help-twoway_pcarrow-9255b831": {
 "js_errors": [],
 "size_matched": true,
 "svg": "1d251382329f6deb402bf186972952bd4fe14e5defe6c801c7f3dbd62a371870",
-"view": "d858677ed6612c4d6b46bba8def39f796a1a0c11d4d1323d952624be0410ce67"
+"view": "52b18c4620c6982d15b0bfe4fcb332b634a2348a1ecac44921b310a98a3b409e"
 },
 "help-twoway_pcarrow-d76cb227": {
 "js_errors": [],
 "size_matched": true,
 "svg": "f3ded7b9b6175311f646438d0ba9b738bba858258ca4849b456727a321d78c40",
-"view": "0e3ab0a5caaea4aec06d1d28beec108da23d76361ca38b53bae66849caab115e"
+"view": "44bdd49aca9bc41e25dbf3937c963b9a548ae9322ebe17b4f11faf74f302a0d1"
 },
 "help-twoway_pcarrowi-b29994c3": {
 "js_errors": [],
 "size_matched": true,
 "svg": "daf8832e0f346ec2fef87909ca432b4fd94b5574e48d3c040cd01b7fec5394cd",
-"view": "7bd780cc0ea89812183459f12c4491b1229ed3a43136530a5894fad63b1464aa"
+"view": "4f066eb850e951499e055c71a319e6eb276aea292eb0b55cb96bac7d35d9c931"
 },
 "help-twoway_pccapsym-f9645d7d": {
 "js_errors": [],
 "size_matched": true,
 "svg": "a00c54453c13b2a2c29a331b24c99ed5ad3890cfe440a58446a658613233b04c",
-"view": "a5855f1e2ce7dac4d30951679bd72337f24feec6ec4749f911efd2f2f7e5fe76"
+"view": "7083d2c7271aaa47b17df4aee783ec76f320a43325c0bf0fed0becc65a302353"
 },
 "help-twoway_pcspike-040286b3": {
 "js_errors": [],
 "size_matched": true,
 "svg": "f9e4bdb72999a999fac56d808642169337ad56b9e5c0814b1730a3f861fd677b",
-"view": "a27924ef08b2ca5796be4c46b807d9b51646061bd3ac4d52a216dac11c48a40b"
+"view": "ad6efb5f5350c20e0020d0561557fe429e4d8166ca7c83b2a2bcfb219d71788c"
 },
 "help-twoway_pcspike-16f4e214": {
 "js_errors": [],
 "size_matched": true,
 "svg": "1e0edf836aafb14ae17d051ba5dd61c11e284c036410b04fecac320efab912ee",
-"view": "cd7c5115bc518c79210e534ff6d784df760812cd947a8286b0e2b779378c2844"
+"view": "3f3a533f5c59e3a004b096c94b79d2d2088bfed438e9510dabf1e2dcf314f450"
 },
 "help-twoway_pcspike-823f77ba": {
 "js_errors": [],
 "size_matched": true,
 "svg": "9e74f75ead2e48dc29dcd2c18ffa9beea1a052d5fc0e7b04c72a504fde05789f",
-"view": "519cfe27b131c1399ddfbd1f1b77f75896088a2b4b694ced375f5e64253a3654"
+"view": "1a8e704618ed6353defe117146a00713fe0b6f41a6dc8b889bac6ac36f519743"
 },
 "help-twoway_qfit-431e011b": {
 "js_errors": [],

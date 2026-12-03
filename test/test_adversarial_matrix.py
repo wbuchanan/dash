@@ -1095,6 +1095,7 @@ from adversarial_matrix_helpers import (  # noqa: E402,F401
     _CURDOC_ATTACH, _DF, _LiveApp, _Req, _SCATTER, _SessionDoc,
     _app_source, _free_port, _health, _kpi, _launcher_said, _load_app,
     _page_blocks, _session, _texts, _unthrottled, _write_inputs)
+from common_helpers import _render_open  # noqa: E402
 _SCATTER2 = {"type": "scatter", "yvar": "price", "xvar": "weight",
              "options": {}}
 
@@ -2238,8 +2239,7 @@ class TestRendererOutputPath:
     def test_the_launcher_runs_the_app_without_a_shell(self):
         """``--launch`` starts the generated app with an argv list; no call
         in the renderer asks for a shell."""
-        with open(os.path.join(_ROOT, "dash_render.py"),
-                  encoding="utf-8") as fh:
+        with _render_open() as fh:
             tree = ast.parse(fh.read())
         popens = []
         for node in ast.walk(tree):

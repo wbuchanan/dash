@@ -35,6 +35,7 @@ from js_runner import JsSession, fit_helpers_js, requires_node, run_js  # noqa: 
 import saved_filter_layers_helpers as sl  # noqa: E402
 from mode_parity_helpers import _DF, _diff, _spec  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import _render_open  # noqa: E402
 
 _CATCH = "} catch (e) { dash_report_js_error(e); throw e; }"
 _FIRST = "const orig        = orig_source.data;"
@@ -235,8 +236,7 @@ class TestTheWindowHooks:
         tc._assert_saved_policy(page)
 
     def test_the_template_has_the_hooks_list(self):
-        with open(os.path.join(_HERE, "..", "dash_render.py"),
-                  encoding="utf-8") as fh:
+        with _render_open() as fh:
             text = fh.read()
         for line in ('"    _err_hooks = []",',
                      '"    _hooks = [*_by_hooks, *_err_hooks]",',

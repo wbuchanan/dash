@@ -52,6 +52,7 @@ from common_helpers import _mls_select  # noqa: E402,F401
 
 from common_helpers import _mls_all  # noqa: E402,F401
 from common_helpers import json_reader  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "immediate_label_truth.json")
@@ -313,8 +314,7 @@ class TestImmediateRecast:
     def test_the_constant(self):
         want = {t for c, t in _SI_TARGETS.items() if _twoway_labelled(c)}
         assert dr._DASH_SCATTERI_LABEL_RECASTS == frozenset(want)
-        with open(os.path.join(_ROOT, "dash_render.py"),
-                  encoding="utf-8") as fh:
+        with _render_open() as fh:
             src = fh.read()
         assert src.count('"_DASH_SCATTERI_LABEL_RECASTS"') == 1
 

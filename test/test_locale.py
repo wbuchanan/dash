@@ -25,6 +25,7 @@ import by_grid_helpers as tg  # noqa: E402
 from js_runner import requires_node, run_js  # noqa: E402
 from conftest import load_app, render_models  # noqa: E402
 from common_helpers import json_reader  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 _FIX = os.path.join(os.path.dirname(__file__), "fixtures",
                     "data_locale_truth.json")
@@ -80,7 +81,7 @@ class TestDpComma:
         assert dr._dash_dp_fmt("%9.2f", "period") == "%9.2f"
 
     def test_every_fmt_caller_passes_dp(self):
-        with open(_SRC, encoding="utf-8") as fh:
+        with _render_open() as fh:
             src = fh.read()
         bad = []
         for m in re.finditer(r"(?<![\w.])_dash_fmt(?:_text)?\(", src):

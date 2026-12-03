@@ -45,10 +45,14 @@ import pytest
 from packaging_helpers import (  # noqa: E402,F401
     REPO_ROOT, _LOAD_COUNTER, load_staged_render)
 PKG_FILE = os.path.join(REPO_ROOT, "dash.pkg")
+sys.path.insert(0, os.path.join(REPO_ROOT, "scripts"))
+import render_parts  # noqa: E402
 
 #: Sources that are shipped and therefore may reference other shipped files.
 #: dash_setup_lib.py runs dash_setup's pip and venv steps (WP-29 P0.19).
-SHIPPED_SOURCES = ("dash.ado", "dash_setup.ado", "dash_render.py",
+#: The renderer is dash_render.py and its parts (ARCH-7): each is shipped.
+RENDER_FILES = tuple(render_parts.names())
+SHIPPED_SOURCES = ("dash.ado", "dash_setup.ado", *RENDER_FILES,
                    "dash_setup_lib.py",
                    "dash_magic.py",  # WP-51 NB-1
                    "_dash_skip.ado")  # WP-51 NB-2
@@ -286,7 +290,7 @@ def _referenced_repo_files() -> set[str]:
 #: comments were reworded.  dash_setup_lib.py, which dash_setup cannot run
 #: pip without (WP-29 P0.19), is required the same way.
 _PACKAGE_FILES = ("dash.ado", "dash_setup.ado", "dash.sthlp",
-                  "dash_setup.sthlp", "dash_parse.mata", "dash_render.py",
+                  "dash_setup.sthlp", "dash_parse.mata", *RENDER_FILES,
                   "dash_setup_lib.py",
                   "dash_magic.py",  # WP-51 NB-1
                   "_dash_skip.ado")  # WP-51 NB-2

@@ -401,6 +401,7 @@ from axis_label_grammar_helpers import _yaxis  # noqa: E402,F401
 
 
 from axis_label_grammar_helpers import _xaxis  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 @pytest.mark.parametrize("mode", _MODES)
@@ -552,8 +553,7 @@ class TestTheMoveKeepsIt:
 
     def test_no_page_script_rewrites_these(self):
         import re
-        src = open(os.path.join(_HERE, "..", "dash_render.py"),
-                   encoding="utf-8").read()
+        src = _render_open().read()
         js = "\n".join(re.findall(r'(?s)_DASH_[A-Z_]*JS\s*=\s*(?:r?"""|\()'
                                   r'(.*?)(?:"""|\n\))', src))
         for attr in ("ncols", "nrows", "label_text_font_size",

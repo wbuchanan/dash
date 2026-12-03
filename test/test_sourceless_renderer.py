@@ -31,15 +31,21 @@ import mode_parity_helpers as tp  # noqa: E402
 from conftest import exec_app, load_app  # noqa: E402
 from date_axis_residuals_helpers import _digest  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import _copy_renderer  # noqa: E402
 
 
 @pytest.fixture(scope="module")
 def sourceless(tmp_path_factory):
-    """dash_render compiled to a legacy .pyc, its .py removed, imported."""
+    """dash_render and each of its parts compiled to a legacy .pyc, the
+    .py removed, imported."""
     d = tmp_path_factory.mktemp("pyc")
     name = "dash_render_sourceless_probe"
     py = d / (name + ".py")
-    shutil.copyfile(os.path.join(_ROOT, "dash_render.py"), py)
+    _copy_renderer(d, name + ".py")
+    for part in sorted(d.glob("dash_render_*.py")):
+        if part != py:
+            py_compile.compile(str(part), cfile=str(part) + "c", doraise=True)
+            part.unlink()
     for f in os.listdir(_ROOT):
         if f.startswith("dash-") and f.endswith(".scheme"):
             shutil.copyfile(os.path.join(_ROOT, f), d / f)

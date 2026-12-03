@@ -91,7 +91,11 @@ def classify(filename):
     """Return "R", "A", "M" or None for a code object's ``co_filename``."""
     if not filename:
         return None
-    if os.path.basename(filename) == "dash_render.py":
+    base = os.path.basename(filename)
+    # the renderer: dash_render.py and its parts, dash_render_<name>.py
+    # (ARCH-7)
+    if base == "dash_render.py" or (base.startswith("dash_render_")
+                                    and base.endswith(".py")):
         return "R"
     if filename.startswith("<frozen") or filename.startswith(_LIB):
         return None

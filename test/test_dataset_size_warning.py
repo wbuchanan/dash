@@ -29,6 +29,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr
 from conftest import make_data_json
+from common_helpers import _render_text  # noqa: E402
 
 
 def _render(tmp_path, n_rows, n_cols, tag):
@@ -105,7 +106,7 @@ class TestALargeDatasetIsReported:
         the comment that says why the threshold is that number is not
         behaviour, and no run can show it."""
         import inspect
-        src = inspect.getsource(dr)
+        src = _render_text()
         i = src.index("_LARGE_DATASET_CELLS")
         head = src[max(0, i - 600):i]
         assert "#" in head, (

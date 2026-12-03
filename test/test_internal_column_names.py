@@ -38,6 +38,7 @@ from common_helpers import _mls_select  # noqa: E402,F401
 
 
 from common_helpers import _mls_all  # noqa: E402,F401
+from common_helpers import RENDER, _render_text  # noqa: E402
 
 
 _DASH_RENDER_PATH = os.path.join(os.path.dirname(_HERE), "dash_render.py")
@@ -73,8 +74,9 @@ def _string_constants(path):
     """Every string literal dash_render.py holds, including f-string
     literal parts, read by ``ast`` alone -- never by importing the plan or
     this file's own docstring."""
-    with open(path, encoding="utf-8") as fh:
-        tree = ast.parse(fh.read(), filename=path)
+    # the renderer's whole source: dash_render.py and its parts (ARCH-7)
+    assert os.path.abspath(path) == RENDER
+    tree = ast.parse(_render_text(), filename=path)
     out = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
@@ -111,7 +113,7 @@ def test_every_column_constant_starts_with_the_prefix():
 class TestTheJsTwin:
 
     def test_the_filter_js_row_id_is_filled_from_the_constant(self):
-        src = inspect.getsource(dr)
+        src = _render_text()
         start = src.index("_FILTER_JS = (")
         # Flipped (WP-35 DT-19): the script's renderer-made column reads
         # (@@DASH_RP@@) are filled from the module's prefix first.

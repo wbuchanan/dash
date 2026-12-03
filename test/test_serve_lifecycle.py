@@ -129,6 +129,7 @@ def _wait_gone(port, seconds):
 
 from serve_lifecycle_helpers import (  # noqa: E402,F401
     _built_app, _kill_listeners)
+from common_helpers import _render_open  # noqa: E402
 
 
 def _run_inputs(tmp_path):
@@ -616,7 +617,7 @@ class TestTheEraseRule:
             dr._dash_launch_app(app, hs.port, 0, True, prebind=False,
                                 erase_app_when_ready=flag)
         assert os.path.exists(app)
-        with open(_RENDER, encoding="utf-8") as fh:
+        with _render_open() as fh:
             src = fh.read()
         assert "_erase = _dash_private_run_of(args.output) is not None" \
             in src and "erase_app_when_ready=_erase)" in src

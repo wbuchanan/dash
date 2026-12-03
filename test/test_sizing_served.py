@@ -11,12 +11,13 @@ import test_sizing as _src
 from split_helpers import helpers_of
 from test_sizing import (  # noqa: F401
     dr)
+from common_helpers import _render_open  # noqa: E402
 
 
 class TestScaleHoldsAcrossAMove(helpers_of(_src.TestScaleHoldsAcrossAMove)):
     def test_the_served_redraw_scales_them(self):
         src = dr.ServerAppBuilder.__dict__
-        text = open(dr.__file__, encoding="utf-8").read()
+        text = _render_open().read()
         assert "_dash_scale_columns(_out, _dash_scale_factor(_go))" in text
         assert src  # the builder is the class the line belongs to
 

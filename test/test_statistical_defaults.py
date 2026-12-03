@@ -49,6 +49,7 @@ from conftest import make_dr
 
 
 from statistical_defaults_helpers import mapper  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 def _xy(n=200, seed=0, x_lo=0.0, x_hi=1000.0):
@@ -503,9 +504,7 @@ class TestBootstrapConfiguration:
 
     def test_all_ci_layers_use_the_same_resample_count(self):
         """200 in three call sites and 500 in a fourth is drift, not design."""
-        src = open(
-            os.path.join(os.path.dirname(__file__), "..", "dash_render.py")
-        ).read()
+        src = _render_open().read()
         overrides = self._bootstrap_calls_with_n_boot(src)
         assert not overrides, (
             f"call sites override the bootstrap resample count: {overrides} — "

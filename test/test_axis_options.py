@@ -50,6 +50,7 @@ from common_helpers import _mls_select  # noqa: E402,F401
 
 
 from common_helpers import _mls_all  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 _FIXTURE = os.path.join(_HERE, "fixtures", "axis_truth.json")
@@ -298,7 +299,7 @@ class TestAxisScale:
 
     def test_the_dead_xrange_keys_are_gone(self):
         """A dead option read is how the axis work got misled in the first place."""
-        src = open(os.path.join(_HERE, "..", "dash_render.py")).read()
+        src = _render_open().read()
         code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
         for dead in ('graph_opts.get("xrange"', 'graph_opts.get("yrange"'):
             assert dead not in code, (
@@ -1169,7 +1170,7 @@ class TestHoverOptionIsRealOrGone:
     def test_dash_ado_declares_it_or_the_renderer_does_not_read_it(self):
         ado = open(os.path.join(_HERE, "..", "dash.ado"),
                    encoding="utf-8", errors="replace").read()
-        src = open(os.path.join(_HERE, "..", "dash_render.py")).read()
+        src = _render_open().read()
         code = "\n".join(l.split("#", 1)[0] for l in src.splitlines())
         reads_it = 'graph_opts.get("hover"' in code
         declares_it = "HOVer(" in ado or "HOVER(" in ado

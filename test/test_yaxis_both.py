@@ -43,6 +43,7 @@ truth = json_fixture(_FIX)
 
 
 from axes_three_to_nine_helpers import _models  # noqa: E402,F401
+from common_helpers import _render_open  # noqa: E402
 
 
 def _figure(models):
@@ -181,7 +182,7 @@ class TestMoves:
 
 class TestEverySiteReadsTokens:
     def test_no_equality_read_remains(self):
-        with open(_SRC, encoding="utf-8") as fh:
+        with _render_open() as fh:
             src = fh.read()
         bad = re.findall(
             r'get\((?:axis_key|"[xy]axis"), "1"\)[^\n]*?\)\s*\.strip\(\)\s*'

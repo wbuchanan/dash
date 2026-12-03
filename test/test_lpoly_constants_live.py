@@ -17,6 +17,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, ".."))
 
 import dash_render as dr  # noqa: E402
+from common_helpers import _render_open  # noqa: E402
 
 _SRC = os.path.join(_HERE, "..", "dash_render.py")
 _ADO = os.path.join(_HERE, "..", "dash.ado")
@@ -25,7 +26,7 @@ _AUTO = os.path.join(_HERE, "fixtures", "data", "auto.csv")
 
 def _comment():
     """The comment block directly above the table."""
-    with open(_SRC, encoding="utf-8") as fh:
+    with _render_open() as fh:
         lines = fh.read().split("\n")
     at = lines.index("_LPOLY_ROT_CONSTANTS = {")
     out = []

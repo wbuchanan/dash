@@ -69,8 +69,8 @@ def rev_of(root):
         return subprocess.run(("git", "-C", root) + a, capture_output=True,
                               text=True).stdout.strip()
     head = git("rev-parse", "--short=8", "HEAD")
-    dirty = bool(git("status", "--porcelain", "--", "dash_render.py", "dash.ado",
-                     "dash_parse.mata"))
+    dirty = bool(git("status", "--porcelain", "--", "dash_render.py",
+                     "dash_render_*.py", "dash.ado", "dash_parse.mata"))
     return head + ("+" if dirty else "")
 
 

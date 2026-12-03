@@ -445,8 +445,16 @@ assert `c4_ncells' == `n_reg' & `n_reg' == `n_cmd' + 2
 // page, read as a second witness: none.  The words read are held to the
 // line that emits them, so rewording the report fails here instead of
 // passing unseen.
-cert_file_has "`renderpy'", needle("registered graph(s) did not reach ")
-assert r(found) == 1
+// The renderer is dash_render.py and its parts beside it (ARCH-7): one of
+// them holds the line.
+mata: st_local("c4_rdir", substr(st_local("renderpy"), 1, strlen(st_local("renderpy")) - strlen("dash_render.py")))
+local c4_rfiles : dir `"`c4_rdir'"' files "dash_render*.py"
+local c4_held 0
+foreach c4_rf of local c4_rfiles {
+    cert_file_has "`c4_rdir'`c4_rf'", needle("registered graph(s) did not reach ")
+    local c4_held = `c4_held' + r(found)
+}
+assert `c4_held' == 1
 cert_log_has "`buildlog'", needle("registered graph(s) did not reach")
 assert r(count) == 0
 

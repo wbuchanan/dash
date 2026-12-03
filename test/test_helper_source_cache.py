@@ -30,6 +30,17 @@ sys.path.insert(0, _HERE)
 import dash_render as dr  # noqa: E402
 import mode_parity_helpers as tp  # noqa: E402
 from server_layer_defects_helpers import plot_for  # noqa: E402
+from common_helpers import _render_file_of, _render_text  # noqa: E402
+
+
+def _class_text(path, name):
+    """The lines of the top-level class *name* in the file at *path*."""
+    import ast
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    node = next(n for n in ast.parse(text).body
+                if isinstance(n, ast.ClassDef) and n.name == name)
+    return "".join(text.splitlines(True)[node.lineno - 1:node.end_lineno])
 
 
 def _counting_getsource(monkeypatch):
@@ -78,7 +89,18 @@ class TestTheTextIsInspects:
                              ids=["function", "class", "staticmethod",
                                   "module"])
     def test_it_is_what_inspect_reads(self, obj):
-        assert dr._dash_source_of(obj) == inspect.getsource(obj)
+        # ARCH-7: the renderer is dash_render.py and its parts.  A function
+        # names its part, so inspect reads it; a class's text is in the
+        # part that defines it and the module's is every file's, joined --
+        # what inspect read while the renderer was one file.
+        if inspect.isclass(obj):
+            want = _class_text(_render_file_of("\nclass %s:" % obj.__name__),
+                               obj.__name__)
+        elif inspect.ismodule(obj):
+            want = _render_text()
+        else:
+            want = inspect.getsource(obj)
+        assert dr._dash_source_of(obj) == want
 
 
 class TestItIsReadOnce:

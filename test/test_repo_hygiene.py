@@ -170,6 +170,9 @@ def test_make_lint_target_exists():
     m = re.search(r"^lint:\n((?:\t.*\n)+)", mk, re.M)
     assert m, "the Makefile has no lint: target"
     assert "check $(LINT_PATHS) --config ruff.toml" in m.group(1)
+    # ARCH-7: the renderer's parts are checked as one text
+    assert ("scripts/render_parts.py --joined | $$r check --stdin-filename "
+            "dash_render_joined.py --config ruff.toml -") in m.group(1)
     assert "exit 2" in m.group(1)
     # old -> new: dash_magic.py joins the lint paths (WP-51 NB-5)
     assert re.search(r"^LINT_PATHS = dash_render\.py dash_setup_lib\.py "
@@ -187,5 +190,12 @@ def test_ruff_findings_are_zero_or_skip():
     p = subprocess.run(cmd + ["check", "dash_render.py", "dash_setup_lib.py",
                               "dash_magic.py", "test", "scripts",
                               "--config", "ruff.toml"],
+                       cwd=_REPO, capture_output=True, text=True, timeout=300)
+    assert p.returncode == 0, p.stdout[-3000:] + p.stderr[-1000:]
+    # ARCH-7: the renderer's parts, as the one text they make
+    import render_parts
+    p = subprocess.run(cmd + ["check", "--stdin-filename",
+                              "dash_render_joined.py", "--config",
+                              "ruff.toml", "-"], input=render_parts.text(),
                        cwd=_REPO, capture_output=True, text=True, timeout=300)
     assert p.returncode == 0, p.stdout[-3000:] + p.stderr[-1000:]

@@ -177,6 +177,11 @@ local l10p `"q" if __import__("os").system("touch loc10_sent") else ""'
 local l10d `"`l10b'`l10p'"'
 capture mkdir `"`l10d'"'
 copy "../dash_render.py" `"`l10d'/dash_render.py"', replace
+// the renderer's parts go with it (ARCH-7): it runs them from beside itself
+local l10parts : dir ".." files "dash_render_*.py"
+foreach l10f of local l10parts {
+    copy "../`l10f'" `"`l10d'/`l10f'"', replace
+}
 dash clear
 dash scatter mpg weight, name(l10)
 tempfile l10s l10a
@@ -199,6 +204,9 @@ assert `l17rc' == 0
 confirm file `"`l10o'"'
 capture erase `"`l10o'"'
 capture erase `"`l10d'/dash_render.py"'
+foreach l10f of local l10parts {
+    capture erase `"`l10d'/`l10f'"'
+}
 capture rmdir `"`l10d'"'
 dash clear
 display "LOC-17 PASS: a renderer path and an output path holding quotes and code are data"
