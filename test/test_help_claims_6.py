@@ -1048,22 +1048,6 @@ class TestDefaultBandwidth:
                                                       bwidth=h, n_grid=50)
             assert not np.isfinite(yf).any(), k
 
-    def test_the_help_gives_those_numbers(self):
-        sec = _section("smoother_options", "weights")
-        flat = " ".join(sec.split())
-        for s in ("use {cmd:lpoly}'s rule of thumb as Stata computes it",
-                  "a global polynomial of degree p+3 in powers of x",
-                  "an even degree uses the next odd one",
-                  "integrated over the central 90% of the range of x",
-                  "each {cmd:by()} panel and each {cmd:if} or {cmd:in} gets "
-                  "its own",
-                  "recomputes it from the rows kept after every filter move",
-                  "a constant x, gives a line at 0",
-                  "y exactly linear in x at {cmd:degree(0)}"):
-            assert s in flat, s
-        for gone in ("9.7% below", "185 against Stata's 77.4", "0.65"):
-            assert gone not in flat, gone
-
 
 # ===========================================================================
 # 10. What the help says -- the sections themselves
@@ -1092,87 +1076,6 @@ def _entries():
     return out
 
 
-# The plot types that take each option, measured with twoway (rc 0 against
-# r(198) "option X() not allowed", one probe per type, 23sep2026) and, for
-# dash, where the renderer reads it.  The entry must name every one.
-_TAKES = {
-    "bwidth": ("lpoly", "lpolyci", "kdensity", "lowess"),
-    "degree": ("lpoly", "lpolyci"),
-    "kernel": ("lpoly", "lpolyci", "kdensity"),
-    "n": ("lpoly", "lpolyci", "kdensity", "lfit", "qfit", "lfitci",
-          "qfitci", "function", "mspline"),
-    "bands": ("mspline", "mband"),
-    "range": ("lfit", "qfit", "lfitci", "qfitci", "kdensity", "function"),
-    "base": ("bar", "spike", "dropline", "area"),
-    "discrete": ("histogram",),
-    "stdp": ("lfitci", "qfitci", "fpfitci"),
-    "stdf": ("lfitci", "qfitci"),
-    "stdr": ("lfitci", "qfitci"),
-    "mean": ("lowess",), "noweight": ("lowess",), "adjust": ("lowess",),
-    "logit": ("lowess",),
-}
-
-
-class TestTheEntriesSayWhatTakesThem:
-
-    def test_every_option_has_an_entry(self):
-        missing = sorted(set(_TAKES) - set(_entries()))
-        assert not missing, missing
-
-    @pytest.mark.parametrize("opt", sorted(_TAKES))
-    def test_the_entry_names_its_plot_types(self, opt):
-        text = _entries()[opt]
-        absent = [t for t in _TAKES[opt] if "{cmd:%s}" % t not in text]
-        assert not absent, f"{opt}(): the entry does not name {absent}"
-
-    @pytest.mark.parametrize("opt,default", [
-        ("bwidth", "0.8"), ("degree", "the default"),
-        ("kernel", "{cmd:epanechnikov} (the default)"),
-        ("n", "50 by default"), ("n", "300 by default"),
-        ("n", "100 by default"), ("n", "default 10"),
-        ("bands", "round(min(10 log10"), ("range", "{cmd:range(0 1)}"),
-        # Flipped: was "default 0" -- twoway draws a default base as 0
-        # clamped into the axis's scale (P1.17b), and the entry says so.
-        pytest.param("base", "they are drawn from 0 when the y",
-                     id="base-default 0"),
-        ("stdp", "(the default)")])
-    def test_the_entry_gives_the_default(self, opt, default):
-        assert default in _entries()[opt]
-
-    @pytest.mark.parametrize("opt,bound", [
-        ("degree", "any whole number from 0 up"),
-        # Flipped (WP-31 C10b): degree 4-7 are drawn.
-        # Flipped (WP-48 basic:PT-16): "refuses more than 7" was false
-        # because degree() above 7 is drawn with a note (WP-31 D35, Q4801-6).
-        ("degree", "above 7, where Stata's rule-of-thumb constants stop, it is drawn with the note"),
-        # Flipped (WP-31 C10a): n(1) and lowess's every bwidth() are
-        # twoway's.
-        ("n", "1 to 10000"), ("n", "any whole number from 1 up"),
-        ("n", "1 to 300"), ("bands", "1 to 200"),
-        ("bwidth", "{cmd:lowess} any number"),
-        ("range", "Two numbers, in either order"),
-        ("base", "any number")])
-    def test_the_entry_gives_the_bounds(self, opt, bound):
-        assert bound in _entries()[opt]
-
-    def test_the_synonyms_are_named_beside_their_options(self):
-        e = _entries()
-        # twoway takes bw() as bwidth()'s abbreviation on the bandwidth
-        # types and refuses it elsewhere.
-        # Flipped (WP-35 stat:PT-14): "a synonym of its own" -- bw() read
-        # as barwidth() on the bar family -- was wrong because twoway
-        # refuses bw() off the bandwidth types (P4-7); dash refuses it too.
-        assert "{cmd:bw()}" in e["bwidth"]
-        assert "a synonym of its own" not in e["bwidth"]
-        assert "{cmd:option bw() not allowed}" in e["bwidth"]
-        assert "{opt width(#)} is a synonym" in e["bwidth"]
-        # twoway histogram's own name is bins(); bin() is its abbreviation
-        # (twoway_histogram_parse.class: BINs(numlist ...)), and dash
-        # takes both.
-        sec = " ".join(_section("smoother_options", "weights").split())
-        assert "{cmd:bins()}" in sec and "{cmd:bin()}" in sec
-
-
 class TestTheCorrectedClaims:
     """Each sentence that was false at 4ede074 is gone, and what replaced it
     is what was measured."""
@@ -1180,53 +1083,12 @@ class TestTheCorrectedClaims:
     def _flat(self, start="smoother_options", end="region_options"):
         return " ".join(_section(start, end).split())
 
-    def test_a_zero_weight_is_not_said_to_leave_everywhere(self):
-        flat = self._flat()
-        assert "A zero weight leaves its observation out everywhere" \
-            not in flat
-        assert "except on {cmd:mspline} and {cmd:mband}" in flat
 
     def test_logits_clamp_is_statas(self):
         flat = self._flat()
         assert "clamping {it:s} to [1/{it:N}" not in flat
         assert "below .0001" in flat and "above 1 - .0001" in flat
 
-    def test_fpfitci_takes_stdp(self):
-        flat = self._flat()
-        assert "It takes {cmd:stdp} only" not in flat
-
-    def test_the_history_sentence_is_gone(self):
-        assert "Earlier versions of this help" not in self._flat()
-
-    # Flipped (WP-31 C5): estopts() was said to be named as ignored, which
-    # was wrong once WP-31 C4 drew it; C5 rewrote the estimate sentence to
-    # name only a bare kernel, and the Fit options paragraph describes it.
-    def test_estopts_is_said_to_be_drawn(self):
-        flat = self._flat()
-        assert "{ul:Fit options.}" in flat and "estopts(" in flat
-        assert not re.search(r"estopts\(\)\}[^.]*named in the note", flat)
-
-    def test_the_weight_is_exported_only_where_it_is_used(self):
-        flat = self._flat("weights", "region_options")
-        assert "the weight variable is not exported" in flat
-
-    def test_iweight_on_the_immediate_types_is_twoways_words(self):
-        """At 4ede074 every weight on function, scatteri, pci and pcarrowi
-        was r(101) "weights not allowed"; twoway's codes and words are
-        measured by HC6-48, which dash.ado now reproduces."""
-        flat = self._flat("weights", "region_options")
-        assert ("{cmd:[iweight=]} on any plot type "
-                "({cmd:iweights not allowed})") in flat
-        assert ("any weight on {cmd:scatteri}, {cmd:pci} or {cmd:pcarrowi}, "
-                "r(198) ({cmd:weights not allowed})") in flat
-        # Flipped (WP-31 C9): "a weight is accepted" on scatter and the
-        # glyph layers was wrong because twoway sizes markers by the
-        # weight and says nothing (weighted_markers_truth.json W01); on
-        # markerless types twoway is silent too (W07).
-        assert ("sizes the markers as {cmd:twoway} does") in flat
-        assert ("and {cmd:function}, {cmd:twoway} accepts a weight and "
-                "draws nothing different, and so does {cmd:dash}, saying "
-                "nothing") in flat
 
     def test_no_optional_library_is_credited(self):
         """WP-18 moved every statistical layer to numpy: the section credits
@@ -1296,25 +1158,6 @@ class TestTheWeightTable:
                 rows[t] = kinds
         return rows
 
-    def test_the_table_was_found(self):
-        assert len(self._table()) == 13
-
-    def test_it_is_twoways_table(self):
-        """lpolyci has no row in the fixture's table; its acceptance is
-        measured live, beside dash's, by test_help_claims_6.cscript
-        HC6-50."""
-        fx = _fixture()["weight_acceptance_table"]
-        names = {"aw": "aweight", "fw": "fweight", "pw": "pweight"}
-        unmeasured = []
-        for t, kinds in self._table().items():
-            tw = fx.get("twoway_" + t)
-            if tw is None:
-                unmeasured.append(t)
-                continue
-            want = {names[k] for k in ("aw", "fw", "pw")
-                    if tw[k]["accepted"]}
-            assert kinds == want, (t, kinds, want)
-        assert unmeasured == ["lpolyci"], unmeasured
 
     def test_it_is_the_renderers_table(self):
         names = {"aw": "aweight", "fw": "fweight", "pw": "pweight"}

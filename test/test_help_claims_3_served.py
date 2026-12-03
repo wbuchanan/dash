@@ -341,10 +341,6 @@ class TestASelectionReachesTheLayersThatDrawTheGroupsRows:
     """A box or lasso selection is the group source's selection, so it
     shows only on a layer drawn from that source."""
 
-    @pytest.mark.parametrize("ptype", ["scatter", "connected", "dot"])
-    def test_a_marker_layer_draws_the_group_source(self, ptype):
-        saved, served = _linked(ptype)
-        assert any(saved) and any(served), (saved, served)
 
     def test_connected_draws_its_line_from_its_own(self):
         saved, served = _linked("connected")

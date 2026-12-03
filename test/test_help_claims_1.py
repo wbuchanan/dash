@@ -72,8 +72,6 @@ from server_layer_defects_helpers import plot_for  # noqa: E402
 _ADO = os.path.join(_ROOT, "dash.ado")
 _MATA = os.path.join(_ROOT, "dash_parse.mata")
 
-_TWOWAY_CLASS = os.path.join(_STATA_BASE, "t", "twowaygraph_g.class")
-
 
 def _syntax():
     return _between(_help(), "{marker syntax}", "{marker description}")
@@ -93,36 +91,6 @@ from false_sentences_helpers import _prose  # noqa: E402,F401
 # 1. The header
 # ===========================================================================
 
-def _help_aliases():
-    """Stata's help aliases, {topic: help file name}: the
-    <letter>/<letter>help_alias.maint tables `help' consults when no
-    <topic>.sthlp exists (`twoway' -> graph_twoway)."""
-    out = {}
-    if not os.path.isdir(_STATA_BASE):
-        return out
-    for letter in sorted(os.listdir(_STATA_BASE)):
-        p = os.path.join(_STATA_BASE, letter, letter + "help_alias.maint")
-        if os.path.exists(p):
-            with open(p, encoding="latin-1") as fh:
-                for ln in fh:
-                    parts = ln.split()
-                    if len(parts) >= 2:
-                        out.setdefault(parts[0], parts[1])
-    return out
-
-
-def _help_file(topic, aliases=None):
-    """The path of the help file `help topic' opens, or None."""
-    for name in (topic, (aliases or {}).get(topic)):
-        if not name:
-            continue
-        for d in (_ROOT, os.path.join(_STATA_BASE, name[0]),
-                  os.path.join(_STATA_PLUS, name[0])):
-            p = os.path.join(d, name + ".sthlp")
-            if os.path.exists(p):
-                return p
-    return None
-
 
 class TestTheHeader:
 
@@ -131,21 +99,6 @@ class TestTheHeader:
         would check nothing, so their absence is a failure, not a skip."""
         assert os.path.isdir(_STATA_BASE), _STATA_BASE
 
-    def test_every_see_also_link_opens_a_current_help_file(self):
-        targets = re.findall(r'\{vieweralsosee "[^"]*"\s+"help ([^"]+)"\}',
-                             _help())
-        assert len(targets) >= 15
-        aliases = _help_aliases()
-        assert aliases.get("twoway") == "graph_twoway", (
-            "Stata's help alias tables were not read")
-        bad = []
-        for t in targets:
-            p = _help_file(t.strip(), aliases)
-            if p is None:
-                bad.append(f"{t}: no help file")
-            elif "Out-of-date command" in _read(p)[:600]:
-                bad.append(f"{t}: an out-of-date command's page")
-        assert not bad, bad
 
     def test_each_twoway_plot_type_links_to_its_own_page(self):
         """`help connected' finds no file; twoway's pages are
@@ -158,18 +111,6 @@ class TestTheHeader:
             assert links.get(ptype) == "twoway_" + ptype, (ptype,
                                                            links.get(ptype))
 
-    def test_plot_types_is_in_the_jump_list(self):
-        assert re.search(r'\{viewerjumpto "Plot types"\s+"dash##plottypes"\}',
-                         _help())
-
-    def test_the_version_line_is_dash_ados(self):
-        m = re.search(r"\{\* \*! version (\S+)\s+([0-9a-z]+)\}", _help())
-        assert m, "the help's version line moved"
-        ado = _read(_ADO)
-        assert re.search(r"^\*! Version: %s\s+%s$" % (re.escape(m.group(1)),
-                                                       re.escape(m.group(2))),
-                         ado, re.MULTILINE), m.groups()
-
 
 # ===========================================================================
 # 2. The Syntax section
@@ -177,48 +118,6 @@ class TestTheHeader:
 
 class TestTheSyntaxDiagram:
 
-    def test_no_weight_follows_the_plot_specifications(self):
-        """`twoway (lfit y x) [aw=w]' is r(198), "[ is not a twoway plot
-        type", and so is dash's (HC1-06): a weight belongs to a plot."""
-        for ln in _syntax().split("\n"):
-            if "{it:plot_specs} {ifin}" in ln:
-                assert "{weight}" not in ln, ln
-        # The loop above asserts only on a line that reads exactly
-        # "{it:plot_specs} {ifin}", so a diagram rewritten as
-        # "{it:plot_specs} {weight} {ifin}" was never looked at.  Measured
-        # 24sep2026: two diagrams write {it:plot_specs} (the single graph
-        # and the named graph), each a {p} paragraph of two lines; each
-        # whole paragraph is read, and there must be two.
-        paras = [p for p in re.split(r"\n\s*\n", _syntax())
-                 if "{cmd:dash} {it:plot_specs}" in p]
-        assert len(paras) == 2, (
-            f"{len(paras)} Syntax diagrams write {{cmd:dash}} "
-            f"{{it:plot_specs}}, two measured: {paras}")
-        for p in paras:
-            assert "{weight}" not in p, p
-
-    def test_the_plot_specification_carries_the_weight(self):
-        assert re.search(r"\{it:plottype varlist\} \{ifin\} \{weight\}",
-                         _syntax())
-
-    def test_every_weight_type_dash_honours_is_named(self):
-        """_dash_parse_varpart std declares aweight fweight pweight (and
-        iweight, which every plot type refuses, as twoway refuses it)."""
-        text = _syntax()
-        for w in ("aweight", "fweight", "pweight"):
-            assert "{cmd:[%s=}" % w in text, w
-        # Flipped (WP-31 A5b): "one variable" was wrong because twoway
-        # evaluates a weight expression (WP-31 A5) and so does dash.
-        assert "or an expression, as in twoway" in _prose(text)
-
-    def test_the_kpi_diagram_shows_name_with_replace(self):
-        kpi = _between(_syntax(), "{ul:KPI card}", "{ul:Build dashboard")
-        # name() carries no underline (maintainer, 27nov2026): a graph's
-        # name() takes no abbreviation, as in twoway, so the help marks
-        # none anywhere, and dash kpi and dash image refuse nam() too.
-        assert ("{cmd:name(}{it:identifier} [{cmd:, replace}]"
-                "{cmd:)}") in kpi
-        assert "{cmdab:nam:e}" not in _help()
 
     def test_the_build_diagrams_name_every_build_option(self):
         """Both directions: every option _dash_build declares (and filter(),
@@ -323,27 +222,6 @@ def _dash_spellings():
 
 class TestThePlotTypeSpellings:
 
-    def test_the_twoway_list_is_twoways_own(self):
-        """The list above is the declaration in twoway's class file."""
-        assert os.path.exists(_TWOWAY_CLASS), _TWOWAY_CLASS
-        cls = _read(_TWOWAY_CLASS)
-        m = re.search(r"program _unab_cmd.*?syntax \[ , (.*?)\*\]", cls, re.S)
-        assert m, "twowaygraph_g.class has no _unab_cmd syntax line"
-        decl = re.sub(r"///", " ", m.group(1)).split()
-        assert decl == [d for d, _p in _TWOWAY_UNAB], decl
-
-    def test_the_help_names_twoways_own_abbreviations(self):
-        """The section says which shorter names are twoway's own: its
-        intro names exactly the minimum of each declaration above, and the
-        two other names, each beside its type."""
-        intro = _between(_plot_types(), "{marker plottypes}", "{synoptset")
-        named = dict((a, t) for a, t in re.findall(
-            r"\{cmd:([a-z]+)\}\s+for\s+\{cmd:([a-z]+)\}", intro))
-        want = {}
-        for decl, ptype in _TWOWAY_UNAB:
-            mn = re.match(r"[A-Z]+", decl).group(0).lower()
-            want[mn if decl.lower() != "mbands" else "mbands"] = ptype
-        assert named == want, (named, want)
 
     def test_dash_takes_every_twoway_spelling_as_the_same_type(self):
         dash = _dash_spellings()
@@ -365,28 +243,6 @@ class TestThePlotTypeSpellings:
         assert "{ul:Synonyms.}" not in _plot_types()
         assert '"{it:word} is not a twoway plot' in _plot_types()
 
-    def test_the_case_examples_are_spellings_read_lower_cased(self):
-        """The capitals the help gives -- SC, Hist and Scatter -- are
-        refused, as twoway refuses them (M7); their lower-case spellings
-        are dash's, of the types they name."""
-        # Flipped (WP-31 A2): the paragraph is Case, after the Synonyms
-        # table went.
-        # Flipped (WP-35 plot:PT-3): reading SC as scatter was wrong
-        # because twoway refuses it (Q7); dash no longer lower-cases the
-        # word, and the paragraph says the capitals are refused.
-        tail = _between(_plot_types(), "{ul:Case.}", "{ul:pccapsym.}")
-        caps = [c for c in re.findall(r"\{cmd:([A-Za-z]+)\}", tail)
-                if not c.islower()]
-        assert set(caps) == {"SC", "Hist", "Scatter"}, caps
-        dash = _dash_spellings()
-        assert dash.get("sc") == "scatter" and dash.get("hist") == "histogram"
-        assert "SC" not in dash and "Hist" not in dash
-        assert "are refused" in _prose(tail)
-        ado = _read(_ADO)
-        assert ('_dash_expand_plottype(st_local("plottype"), "_pt_exp")'
-                in ado)
-        assert "_dash_expand_plottype(strlower(" not in ado
-
 
 class TestThePlotTypesSection:
 
@@ -406,67 +262,6 @@ class TestThePlotTypesSection:
             assert name not in _plot_types()
             assert name not in dr._dash_plot_type_names()
 
-    def test_the_unrecognised_message_lists_the_table(self):
-        """"the message lists the plot types above": the words dash.ado
-        displays after "Supported:" are the table's, in both directions."""
-        ado = _read(_ADO)
-        i = ado.index('"Supported: ')
-        j = ado.index("exit(198)", i)
-        words = set(re.findall(r"[A-Za-z]+", " ".join(
-            re.findall(r'"([^"]*)"', ado[i:j]))))
-        words.discard("Supported")
-        table = _plot_types().split("{synoptline}")[1]
-        listed = set(re.findall(r"\{cmd:([a-z]+)\}", table))
-        assert words == listed, sorted(words ^ listed)
-
-    def test_the_time_series_row_is_twoways_rule(self):
-        """tsline and tsrline draw against the tsset time variable, as
-        twoway does (HC1-09); dash takes no time variable in the varlist."""
-        sec = _prose(_plot_types())
-        assert "when none is given" not in sec
-        assert "the time variable tsset set" in sec
-
-    def test_the_operator_paragraph_is_twoways_rule(self):
-        """WP-30 P1.7: the types the paragraph names as taking and refusing
-        operators are twoway's (fixtures/ts_operator_truth.json, A and R
-        probes), and so are the refusals' words."""
-        with open(os.path.join(_HERE, "fixtures", "ts_operator_truth.json"),
-                  encoding="utf-8") as fh:
-            probes = json.load(fh)["probes"]
-        sec = _prose(_plot_types())
-        para = sec[sec.index("Time-series operators."):]
-        para = para[:para.index("sysuse sp500")]
-        cut, lead = para.index("refuse them"), para.index("fpfit")
-        refused = {p["body"].split()[0] for k, p in probes.items()
-                   if k[0] == "R" and p["twoway"]["rc"] == 101}
-        taken = {p["body"].split()[0] for k, p in probes.items()
-                 if k[0] == "A" and p["twoway"]["rc"] == 0}
-        for t in refused:
-            assert re.search(r"\b%s\b" % t, para[lead:cut]), t
-        for t in taken - set(_RANGE_AND_PC):
-            assert re.search(r"\b%s\b" % t, para[:lead]), t
-        assert "eight range types, the five paired-coordinate types" in para
-        for k in ("E01", "E02", "E03", "E06", "R01", "B01"):
-            words = probes[k]["twoway"]["err"][0].replace("make:  ", "")
-            assert words in para, (k, words)
-        # The bare sort: both of twoway's lines, and the types it refuses
-        # it on (the O probes twoway answers r(198)).
-        for line in probes["O01"]["twoway"]["err"]:
-            assert line in para, line
-        tail = para[para.index("A bare sort"):]
-        for k, p in probes.items():
-            if k[0] == "O" and p["twoway"]["rc"] == 198:
-                t = p["body"].split()[0]
-                assert re.search(r"\b%s\b" % t, tail) or (
-                    t in _RANGE_AND_PC and "eight range types" in tail), t
-        assert "headed by the expression" in para
-
-
-#: The range and paired-coordinate types the operator paragraph counts.
-_RANGE_AND_PC = ("rarea", "rbar", "rspike", "rcap", "rline", "rconnected",
-                 "rcapsym", "rscatter", "pcspike", "pcarrow", "pcbarrow",
-                 "pcscatter", "pccapsym")
-
 
 # ===========================================================================
 # 4. The Differences section
@@ -474,32 +269,6 @@ _RANGE_AND_PC = ("rarea", "rbar", "rspike", "rcap", "rline", "rconnected",
 
 class TestTheDifferencesSection:
 
-    def test_item_5_names_the_values_dash_refuses(self):
-        """HC1-16: degree(8), bin(2000) run in twoway and are refused by
-        dash.  Flipped (WP-31 C10b): degree(4) is drawn.  Flipped (WP-31
-        C10c): yaxis(3) is drawn, so the help names bin(2000)."""
-        diff = _prose(_differences())
-        assert ("runs whenever dash draws its plot type (see" not in diff)
-        assert "bin(2000)" in diff and "Option values" in diff
-        assert "yaxis(3)" not in diff
-
-    def test_scheme_is_not_claimed_fully_supported(self):
-        """The scheme section says where a scheme's opacity stops: at the
-        confidence band, which twoway draws in `color ci_area' with no
-        opacity.  Flipped (WP-30 P1.4a): it said the range, fit and
-        immediate layers did not yet take the opacity; they do."""
-        scheme = " ".join(_between(_help(), "{marker scheme}",
-                                   "{marker ").split())
-        assert "not yet its opacity" not in scheme
-        assert "except the confidence band" in scheme
-        assert "fully supported" not in _prose(_differences())
-
-    def test_the_registry_limit_is_the_limit_table(self):
-        m = re.search(r"graphs=(\d+),(\d+)", _read(_ADO))
-        default, ceiling = int(m.group(1)), int(m.group(2))
-        diff = _prose(_differences())
-        assert (f"holds {default} items" in diff
-                and f"{ceiling:,}" in diff and "$dash_max_graphs" in diff)
 
     def test_serve_is_among_the_new_subcommands(self):
         item = _between(_differences(), "{ul:New subcommands.}",

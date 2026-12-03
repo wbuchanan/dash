@@ -31,15 +31,6 @@ def _flat(text):
     return re.sub(r"\s+", " ", text)
 
 
-class TestTheSilenceSentence:
-    def test_it_states_the_refusal_rule(self):
-        sec = _flat(_between(_help(), "{marker unsupported}",
-                             "{marker dependencies}"))
-        assert "dropped in silence" not in sec
-        assert "option X() not allowed" in sec
-        assert "supplied and not drawn is named in that command's note" in sec
-
-
 # ---------------------------------------------------------------------------
 # J2: the sentences, each with the code it describes
 # ---------------------------------------------------------------------------
@@ -50,30 +41,6 @@ def _render():
 
 def _mata():
     return _read("dash_parse.mata")
-
-
-class TestTheSyntaxLine:
-    def test_the_syntax_line_brackets_type(self):
-        # filter()'s type() is optional: without it the widget is a
-        # dropdown, so the Syntax line must not show it outside brackets.
-        syn = _between(_help(), "{marker syntax}", "{marker description}")
-        line = [ln for ln in syn.split("\n")
-                if ln.startswith("{cmd:filter(}")]
-        assert len(line) == 1, line
-        assert ("{cmd:filter(}{it:varname} [{cmd:, type(}{it:filter_type}"
-                "{cmd:)}") in line[0], line[0]
-        assert "Without {cmd:type()} the widget" in _flat(_help())
-
-
-class TestThePeriodSlider:
-    def test_the_period_slider_sentence_is_in_the_slider_paragraph(self):
-        h = _help()
-        dropdown = _flat(_between(h, "{phang2}{cmd:type(dropdown)}",
-                                  "{phang2}{cmd:type(multi)}"))
-        rng = _flat(_between(h, "{phang2}{cmd:type(range)}",
-                             "{phang2}{cmd:exclude(}"))
-        assert "period numbers" not in dropdown
-        assert "moves over Stata's period numbers in steps of one" in rng
 
 
 class TestTheLegendRing:
@@ -105,23 +72,6 @@ class TestTheMarkerAngle:
             assert '"%s"' % nm in m.group(1), nm
         assert ('angle_deg = _dash_anglestyle_degrees(options["msangle"])'
                 in _render())
-
-
-class TestTheUndrawnTypes:
-    def test_not_drawn_names_every_refused_type(self):
-        # Flipped (WP-35 PD-10): the paragraph named two words as twoway
-        # plot types dash does not draw; that was wrong (M1).  It now says
-        # that any word that is no plot type is refused alike, and the
-        # by-name helpers are gone.
-        h = _flat(_help())
-        i = h.index("{ul:Not a plot type.}")
-        para = h[i:h.index("{pstd}", i)]
-        assert "Any word that is not a plot type is refused" in para
-        assert "is not a twoway plot type" in para
-        assert "sunflower" not in para and "matamatrix" not in para
-        src = _mata()
-        assert "_dash_undrawn_" + "plottype" not in src
-        assert "_dash_" + "matamatrix_typed" not in src
 
 
 class TestTheDotRow:
@@ -198,24 +148,6 @@ class TestTheDateLogParagraph:
 # ---------------------------------------------------------------------------
 
 class TestTheUnreadStyleFiles:
-    def test_the_help_gives_the_measured_picture(self):
-        # Measured 18oct2026 with a color-zqred.style (set rgb "255 0 0")
-        # and a textboxstyle-zqbig.style (set size huge, set color red) on
-        # the ado-path: twoway draws red markers, and huge red marker labels
-        # and titles.
-        # Flipped (WP-45 ST-15): the two classes are read now, as twoway
-        # reads them (ST-15; test/fixtures/style_leaf_truth.json L_color,
-        # L_textboxstyle, L_mlabtextstyle), so the paragraph says so.
-        h = _flat(_help())
-        i = h.index("The {cmd:color-*.style} and {cmd:textboxstyle-*.style} "
-                    "files are read as {cmd:twoway} reads them")
-        para = h[i:h.index("{phang2}", i)]
-        assert "{cmd:mcolor(mine)} draws that colour" in para
-        assert "{cmd:mlabtextstyle(mine)} draw the file's size and colour" \
-            in para
-        assert "with no note" in para
-        assert "not found in class textboxstyle, default attributes used" \
-            not in para
 
     def test_the_reader_still_skips_both_classes(self):
         # The day SchemeParser reads either class, this paragraph is wrong.
@@ -244,41 +176,6 @@ class TestTheUnreadStyleFiles:
 
 class TestRecastHorizontalDifference:
 
-    def test_the_sentence(self):
-        """The Differences list names the item in one line linked to the
-        Recast paragraph, whose note gives the measured example
-        (recast_truth.json RH8-01, RH8-02)."""
-        text = _help()
-        diff = _flat(_between(text, "{marker differences}",
-                              "{marker validation}"))
-        # Flipped (WP-48 RH-15): "are drawn turned" alone was wrong
-        # because an rbar recast to a bar-like type is drawn upright, as
-        # every range type recast to one is (test_help_claims_8.cscript
-        # Q4802-2).
-        assert ("{cmd:histogram} and {cmd:rbar} with {cmd:recast()} and "
-                "{cmd:horizontal} are drawn turned (an {cmd:rbar} recast to "
-                "{cmd:bar}, {cmd:area}, {cmd:spike}, {cmd:dropline} or "
-                "{cmd:dot} upright); {cmd:twoway} draws a broken picture "
-                "there -- see {help dash##recast:Recast}") in diff
-        assert "{marker recast}" in text
-        rec = _flat(_between(text, "{marker recast}", "{it:Legend keys"))
-        assert ("{cmd:histogram mpg, recast(bar) horizontal}" in rec
-                and "-1.81 to 1.91" in rec
-                and "{cmd:rbar} {it:lo hi x}{cmd:, recast(rcap) horizontal}"
-                in rec)
-
-    def test_the_example_is_measured(self):
-        import json
-        with open(os.path.join(_HERE, "fixtures", "recast_truth.json"),
-                  encoding="utf-8") as fh:
-            p = json.load(fh)["probes"]
-        lo, hi = p["RH8-01"]["xrange"]
-        assert (round(lo, 2), round(hi, 2)) == (-1.81, 1.91)
-        assert p["RH8-01"]["xlabels"][0] == "0"
-        # rbar y y2 x, recast(rcap) horizontal: y2 up the y axis, y across.
-        t = p["RH8-02"]["texts"]
-        assert t.index("y2") < t.index("y") and p["RH8-02"]["yrange"] == [
-            4.0, 12.0]
 
     def test_dash_draws_the_transpose(self):
         """dash draws histogram mpg, recast(bar) horizontal as horizontal

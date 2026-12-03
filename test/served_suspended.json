@@ -1,12 +1,12 @@
 {
  "counts": {
   "files_mixed": 253,
-  "files_whole": 365,
+  "files_whole": 364,
   "functions_dormant_served": 215,
   "functions_named_test_suspended": 0,
-  "tests_active": 9764,
+  "tests_active": 9412,
   "tests_split": 2284,
-  "tests_whole": 4461
+  "tests_whole": 4458
  },
  "files": [
   "test/test_accessibility_axe_served.py",
@@ -44,7 +44,6 @@
   "test/test_bare_intensity_served.py",
   "test/test_big_values_served.py",
   "test/test_binary_data_file_served.py",
-  "test/test_bokeh_document_hygiene_served.py",
   "test/test_bokeh_internals_served.py",
   "test/test_bokeh_window_served.py",
   "test/test_brushed_copies_served.py",

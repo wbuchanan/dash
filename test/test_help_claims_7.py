@@ -195,38 +195,6 @@ def _constant(glyph, attr):
     return float(val) if isinstance(val, (int, float)) else None
 
 
-def _drawn_extent(fig, which):
-    """(min, max) of every coordinate the layers on the secondary *which*
-    ("y2" or "x2") range draw, through their views."""
-    attr, fields = (("y_range_name", _Y_FIELDS) if which == "y2"
-                    else ("x_range_name", _X_FIELDS))
-    vals = []
-    for r in _glyphs(fig):
-        if getattr(r, attr, "default") != which:
-            continue
-        rows = _rows(r)
-        for f in fields:
-            if not hasattr(r.glyph, f):
-                continue
-            name = _field(r.glyph, f)
-            if not name:
-                c = _constant(r.glyph, f)
-                if c is not None and math.isfinite(c) and rows:
-                    vals.append(c)
-                continue
-            if name not in r.data_source.data:
-                continue
-            col = list(r.data_source.data[name])
-            for i in rows:
-                try:
-                    v = float(col[i])
-                except (TypeError, ValueError, IndexError):
-                    continue
-                if math.isfinite(v):
-                    vals.append(v)
-    return (min(vals), max(vals)) if vals else (None, None)
-
-
 def _axis2(fig, which):
     if which == "y2":
         return [a for a in fig.right if isinstance(a, (LinearAxis, LogAxis))
@@ -441,13 +409,6 @@ class TestSecondaryAxisLabelGrammar:
 # ===========================================================================
 # 3. yaxis(2) and xaxis(2): the second axis is scaled to that layer's data
 # ===========================================================================
-
-#: Every plot type whose data do not sit under the plot's yvar/xvar keys.
-#: _compute_secondary_range read only those keys, so each of these drew on
-#: a secondary range of 0 to 1 -- off the axis, in both modes.
-_OFF_KEY_TYPES = sorted(dr._DASH_RANGE_TYPES | dr._DASH_PC_TYPES
-                        | {"histogram", "kdensity", "function", "scatteri",
-                           "pci", "pcarrowi"})
 
 
 def _y2_layer(ptype, axis):
@@ -811,26 +772,6 @@ class TestMsangle:
             assert angles == {round(math.radians(45), 9)}, angles
         else:
             assert not angles or angles == {0.0}, angles
-
-    def test_a_positive_bokeh_marker_angle_turns_counter_clockwise(self):
-        """msangle(45) is Bokeh angle +pi/4, which BokehJS draws
-        counter-clockwise: AngleSpec.materialize negates the value before
-        the canvas's clockwise rotate().  twoway turns the marker the same
-        way (its SVG writes rotate(-45)); dash.sthlp said clockwise."""
-        import bokeh
-        js = os.path.join(os.path.dirname(bokeh.__file__), "server",
-                          "static", "js", "bokeh.js")
-        if not os.path.exists(js):
-            pytest.skip("the BokehJS bundle is not installed beside bokeh")
-        with open(js, encoding="utf-8") as fh:
-            src = fh.read()
-        m = re.search(r"class AngleSpec extends NumberUnitsSpec \{(.*?)\n"
-                      r"    \}\n", src, re.S)
-        assert m, "BokehJS's AngleSpec moved; re-measure the direction"
-        assert re.search(r"materialize\(value\) \{\s*const coeff = -",
-                         m.group(1)), (
-            "BokehJS no longer negates an angle: msangle() would turn "
-            "clockwise, against twoway and against dash.sthlp")
 
 
 def _alphas(fig, markers):

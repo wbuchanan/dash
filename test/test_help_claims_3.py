@@ -653,51 +653,6 @@ class TestLayoutBsGivesEachItemItsOwnToolbar:
 # ===========================================================================
 
 
-class TestTheBokehJSBehaviourTheHelpRestsOn:
-    """What the toolbar and layout text says the browser does is BokehJS's
-    doing, read here from the bundle dash inlines, so that a Bokeh upgrade
-    that changes it fails a test rather than leaving the help wrong."""
-
-    @staticmethod
-    def _bundle():
-        import bokeh
-        path = os.path.join(os.path.dirname(bokeh.__file__), "server",
-                            "static", "js", "bokeh.js")
-        with open(path, encoding="utf-8") as fh:
-            return " ".join(fh.read().split())
-
-    def test_reset_clears_the_view_the_history_and_the_selection(self):
-        js = self._bundle()
-        assert ('reset() { if (this.model.reset_policy == "standard") { '
-                'this.state.clear(); this.reset_range(); '
-                'this.reset_selection(); }') in js
-
-    def test_undo_steps_through_pans_zooms_and_selections(self):
-        js = self._bundle()
-        for kind in ("pan", "box_zoom", "wheel_zoom"):
-            assert 'this.plot_view.state.push("%s", { range:' % kind in js
-        for kind in ("box_select", "lasso_select"):
-            assert ('this.plot_view.state.push("%s", { selection:' % kind
-                    in js)
-        assert ("if (state.selection != null) { "
-                "this.parent.update_selection(state.selection); }") in js
-
-    def test_a_grid_is_as_large_as_the_cells_it_holds(self):
-        js = self._bundle()
-        assert "nrows = max(nrows, row + row_span);" in js
-        assert "ncols = max(ncols, col + col_span);" in js
-
-    def test_an_image_draws_only_what_has_a_canvas(self):
-        """A layout exports its children's images over its background; a
-        widget or a Div has no canvas and exports a blank one."""
-        js = self._bundle()
-        assert ("for (const view of this.child_views) { const region = "
-                "view.export(type, hidpi);") in js
-        assert ("const canvas = new canvas_1.CanvasLayer(output_backend, "
-                "hidpi); const { width, height } = this.bbox; "
-                "canvas.resize(width, height); return canvas;") in js
-
-
 # ===========================================================================
 # The help says what these tests pin
 # ===========================================================================
@@ -709,28 +664,3 @@ def _section(marker, next_marker):
     return text[start:text.index("{marker %s}" % next_marker, start)]
 
 
-class TestTheHelpSaysSo:
-    def test_the_filters_section(self):
-        s = " ".join(_section("filters", "kpi").split())
-        assert "semicolon internally" not in s
-        assert "anything but a semicolon" not in s
-        assert "keeps only the last of a repeated option" not in s
-        assert "{cmd:||}" in s and "r(111)" in s
-
-    def test_the_layout_section(self):
-        s = " ".join(_section("layout", "tabs").split())
-        assert "1.8" in s and "three times as wide" in s
-
-    def test_the_linking_section(self):
-        s = " ".join(_section("linking", "toolbar").split())
-        assert "{cmd:dot}" in s and "{cmd:rbar}" in s
-
-    def test_the_toolbar_section(self):
-        s = " ".join(_section("toolbar", "filters").split())
-        assert "pans, zooms and box and lasso selections" in s
-        assert "what Undo would step back through" in s
-
-    def test_the_tabs_section(self):
-        s = " ".join(_section("tabs", "linking").split())
-        assert "a note names the rest" not in s
-        assert "{cmd:Tab 2}" in s

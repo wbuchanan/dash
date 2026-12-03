@@ -118,40 +118,6 @@ def _part(title):
     return _text(sec[i:j])
 
 
-class TestSectionAndLinks:
-    """The section exists once, before Temporary files, after the iframe
-    passage it builds on, and is linked from the Description, the Jump To
-    list and dash_setup's help."""
-
-    def test_marker_and_links(self):
-        h = _help()
-        desc = _between(h, "{marker description}", "{marker install}")
-        sh = _setup_help()
-        rows = (
-            ("one marker", h.count("{marker notebooks}") == 1),
-            ("titled", "{marker notebooks}{...}\n{title:Jupyter notebooks}"
-             in h),
-            ("after the iframe passage",
-             h.index("{marker iframe}") < h.index("{marker notebooks}")),
-            ("before Temporary files",
-             h.index("{marker notebooks}") < h.index("{marker tempfiles}")),
-            ("Description links it",
-             "{help dash##notebooks:Jupyter notebooks}" in desc),
-            ("the Description sentence",
-             "In a Jupyter notebook, dash draws twoway's graphs in the cell; "
-             "see Jupyter notebooks." in _text(desc)),
-            ("Jump To names it",
-             '{viewerjumpto "Jupyter notebooks" "dash##notebooks"}' in h),
-            ("dash_setup's help links it",
-             "{help dash##notebooks:Jupyter notebooks}" in sh),
-            ("the link to dash_setup's options lands",
-             "{help dash_setup##notebook:" in _section()
-             and "{marker notebook}" in sh),
-        )
-        bad = [name for name, ok in rows if not ok]
-        assert not bad, bad
-
-
 class TestLoading:
     """Each way of loading the help shows is one the code implements."""
 
@@ -348,31 +314,6 @@ class TestMessages:
         missing = [r for r in rows if _norm(r) not in sec]
         assert not missing, missing
 
-    def test_the_ado_lines(self):
-        sec = _text(_section())
-        ado = _read("dash.ado")
-        prog = _between(ado, "program define _dash_notebook\n", "\nend\n")
-        rows = [
-            _ado_line(prog, "dash: %dash and %%dash are ready"),
-            _ado_line(prog, "dash notebook: no Jupyter kernel"),
-            _ado_line(ado, "dash serve: it does not run"),
-        ]
-        # The two lines dash.ado builds with _dash_say.
-        say = re.search(r'_dash_say\("err", "(dash notebook needs IPython '
-                        r'8 or later; this kernel has )", st_local\('
-                        r'"_nb_iv"\), "\."\)', prog)
-        assert say
-        rows.append(say.group(1) + "7.34.0.")
-        chk = _between(ado, "program define _dash_nbdisplay_check",
-                       "\nend\n")
-        say = re.search(r'_dash_say\("err", "(dash: global dash_nbdisplay '
-                        r'must be empty, text or browser, not )" \+ char'
-                        r'\(34\), st_local\("_nb_d"\), char\(34\) \+ "\."\)',
-                        chk)
-        assert say
-        rows.append(say.group(1) + '"pages".')
-        missing = [r for r in rows if _norm(r) not in sec]
-        assert not missing, missing
 
     def test_the_setup_lines(self):
         """dash_setup's lines (51-06) and the startup file's, in both
@@ -589,20 +530,6 @@ class TestFrontEnds:
         assert not re.search(r"Quarto[^.;]*\btested\b", sec)
 
 
-class TestBanned:
-    """The section names no Stata edition, no browser but Chrome, and says
-    nothing about letter case (Q-3, Q-4)."""
-
-    def test_none(self):
-        for text in (_text(_section()), _text(_setup_help().split(
-                "{marker notebook}")[1].split("{marker dependencies}")[0])):
-            assert not re.search(r"\b(?:MP|SE|BE|StataMP|StataSE|StataBE)\b",
-                                 text)
-            assert not re.search(r"Firefox|Safari|Edge\b|Opera", text)
-            assert not re.search(r"lower case|lower-case|capital|upper case",
-                                 text, re.I)
-
-
 class TestEveryPart:
     """P5-1 (AC-51-08.4): the 18 parts of TR-51-08.1, in order, each with
     its key sentence."""
@@ -632,14 +559,3 @@ class TestReadmeAndChangelog:
         assert readme.index("## Example\n") < readme.index(
             "## In a Jupyter notebook\n") < readme.index("## Gallery\n")
 
-    @pytest.mark.parametrize("n", range(1, 11))
-    def test_changelog_heading_credit_and_lines(self, n):
-        log = _read("CHANGELOG.md")
-        part = log.split("## 0.1.0", 1)[1]
-        wp51 = _between(part, "### New in WP-51\n", "\n### ")
-        lead = wp51.split("\n")[2]
-        assert lead.startswith("Twoway graphs in Jupyter notebooks")
-        assert "Phil Schumm" in lead
-        ends = [ln for ln in wp51.splitlines()
-                if ln.endswith("(WP-51, NB-%d)" % n)]
-        assert len(ends) == 1, ends

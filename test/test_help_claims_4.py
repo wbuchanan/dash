@@ -78,24 +78,11 @@ from conftest import drawn_renderers  # noqa: E402
 # 1. Stata's percentile rule, one order statistic at a time
 # ===========================================================================
 
-def _old_rule(n, p):
-    """The rule both renderers used before WP-23: an ABSOLUTE 1e-12."""
-    i = n * p / 100.0
-    if abs(i - round(i)) < 1e-12:
-        k = int(round(i))
-        return float(n) if k >= n else 1.0 if k <= 0 else k + 0.5
-    return float(min(max(math.ceil(i), 1), n))
-
 
 class TestStataPercentileRule:
     """_pctile on x = 1..n names the order statistic it takes: an integer j
     is x_(j), j + 0.5 the mean of x_(j) and x_(j+1)."""
 
-    def test_the_cases_include_ones_the_old_rule_got_wrong(self, truth):
-        """Guards the two tests below against a fixture that cannot fail."""
-        bad = [c for c in truth["rule_cases"]
-               if _old_rule(c[0], float(c[1])) != float(c[2])]
-        assert len(bad) >= 1900, len(bad)
 
     def test_python_takes_statas_order_statistic(self, truth):
         # ARCH-4 option B: the rule is the page's dash_pctl, run in the

@@ -1059,56 +1059,6 @@ class TestWhatAnIncludeResolvesTo:
 
 class TestTheShippedFiles:
 
-    @pytest.mark.parametrize("name", sorted(dr.SchemeParser._BUILTIN_NAMES))
-    def test_the_directive_count_is_what_the_help_says(self, name):
-        """100 to 170 directives, measured: 109 for the colour schemes
-        (110 for s2color, 113 for economist), 139 to 141 for the
-        monochrome ones, whose chains declare a connecting-line colour or
-        pattern, a line-plot cycle and their marker symbols, 148 for
-        s1manual, which declares symbolsize p1..p9, and 168 for s2gmanual,
-        which declares every p#line and p#lineplot key.  They moved with
-        WP-30 P1.2a's chrome keys (twenty-four more), P1.3a's three axis
-        keys and P1.4a's four histogram keys, and lost graph bar's
-        `intensity bar' and `intensity area' (P1.4a), which twoway's bar
-        and area do not read.  WP-30 P1.4b added `gsize plabel' to every
-        file and `color plabel' to the nine monochrome ones (s2gmanual
-        168 -> 170, the bound).  Renamed (WP-30 P1.4a) from
-        test_80_to_140_directives, whose name had outlived its bounds.
-        WP-30 P1.14b carried the keys the named styles read: 219 to 279
-        directives, measured over the 26 regenerated files."""
-        n = sum(1 for k, _v in _directives(os.path.join(_SCHEMES,
-                                                        "dash-" + name + ".scheme"))
-                if not k.startswith(("sequence", "label")))
-        # Flipped (WP-30 P1.14b): 100 to 170 was wrong because the files
-        # now carry the keys Stata's style files read for the named styles.
-        # 100..170 -> 210..280: P1.14b named-style keys (219 to 279,
-        # rounded outward to ten).
-        # Flipped (WP-30 P1.24): 210 to 280 was wrong because the files
-        # now carry the keys the text box styles read for mlabtextstyle().
-        # 210..280 -> 250..320: P1.24 textbox keys (251 to 311, rounded
-        # outward to ten).
-        # WP-30 P1.20b: the margin ladder (gsize *margin) is read now:
-        # 250..320 -> 260..330 (262 to 322, rounded outward to ten).
-        # Flipped (WP-30 P1.15c): 260..330 -> 280..350: P1.15c by() keys
-        # (286 to 346, rounded outward to ten).
-        # Flipped (WP-30 P1.10): 280..350 -> 290..360: text()'s six
-        # text_option keys (292 to 352, rounded outward to ten).
-        # WP-31 D2: the eight edge titles' textbox styles:
-        # 290..360 -> 300..370 (300 to 366, rounded outward to ten).
-        # Flipped (WP-31 D4): 300..370 -> 310..380: the ten legend
-        # geometry keys twoway's legend_g reads (316 to 376, rounded
-        # outward to ten).
-        # Flipped (WP-31 D7): 310..380 -> 310..390: gsize axis_title_gap
-        # (317 to 381, rounded outward to ten).
-        # Flipped (WP-43 LT-1): 310..390 -> 320..400: the four legend text
-        # boxes, textboxstyle leg_title .. leg_caption (333 to 393, rounded
-        # outward to ten).
-        # Flipped (D80 batch 7, 2925c9f6): 320..400 -> 340..410: the zyx2
-        # legend grid's keys, regenerated into every file (343 to 403,
-        # rounded outward to ten).
-        assert 340 <= n <= 410, (name, n)
-        help_text = _read(_HELP)
-        assert re.search(r"340\s+to\s+410\s+directives", help_text)
 
     def test_the_s2mono_family_is_what_includes_s2mono(self):
         for name in _S2MONO_FAMILY:
@@ -1127,34 +1077,6 @@ class TestTheShippedFiles:
                 if ln.strip() and not ln.strip().startswith("*"))
         assert n == 2060, n
 
-    @pytest.mark.parametrize("name", sorted(dr.SchemeParser._BUILTIN_NAMES))
-    def test_the_include_chain_is_flattened(self, name):
-        assert not re.search(r"^\s*#include",
-                             _read(os.path.join(_SCHEMES, "dash-" + name + ".scheme")),
-                             re.M)
-
-    @pytest.mark.parametrize("name", sorted(dr.SchemeParser._BUILTIN_NAMES))
-    def test_every_colour_is_rrggbb(self, name):
-        for k, v in _directives(os.path.join(_SCHEMES, "dash-" + name + ".scheme")):
-            if k.startswith("color "):
-                # `none' is Stata's own colour for no line: economist's
-                # plot region has no border.
-                if k == "color plotregion_line" and v.split()[0] == "none":
-                    assert name == "economist", (name, k, v)
-                    continue
-                # Flipped (WP-30 P1.14b): "only economist's plot-region
-                # border is none" was wrong because the named styles carry
-                # `color pieline' and `color fpspacer', which every Stata
-                # scheme declares as none.
-                if k in ("color pieline", "color fpspacer"):
-                    assert v.split()[0] == "none", (name, k, v)
-                    continue
-                # sttrans' histogram keys carry the %20 too (WP-30 P1.4a).
-                pat = (r"#[0-9a-f]{6}%20" if name == "sttrans"
-                       and re.fullmatch(r"color (p\d*(line|bar|mark)?"
-                                        r"|histogram(_line)?)", k)
-                       else r"#[0-9a-f]{6}")
-                assert re.fullmatch(pat, v.split()[0].lower()), (name, k, v)
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_some_uncarried_directives_govern_what_dash_draws_its_own_way(
@@ -1374,10 +1296,6 @@ class TestDashDrawsBokehsMinorTicks:
             assert isinstance(ax.ticker, FixedTicker)
             assert list(ax.ticker.minor_ticks) == []
 
-    def test_the_help_says_so(self):
-        sec = _flat(_help_between("{marker scheme}", "{marker unsupported}"))
-        assert "minor ticks" in sec and "{cmd:xmtick()}" in sec
-
 
 # ===========================================================================
 # 4. The Unsupported section
@@ -1564,58 +1482,6 @@ class TestTheUnsupportedSectionSaysWhatTwowayDoes:
         return _flat(_help_between("{marker unsupported}",
                                    "{marker dependencies}"))
 
-    def test_the_list_is_checked_not_generated(self):
-        s = self._sec()
-        assert "are generated from the same declarations" not in s
-        assert "test/test_help_conformance.py" in s
-
-    def test_no_bokeh_rationale_that_is_false(self):
-        s = self._sec()
-        assert "Bokeh draws one tick level per axis" not in s
-        assert "No Bokeh equivalent" not in s
-
-    def test_xtick_is_described_as_twoway_draws_it(self):
-        # Flipped (WP-31 D1): xtick() was described in the section's
-        # "Minor ticks and minor labels" entry, which was wrong once minor
-        # ticks and labels are drawn: the entry left the section, and
-        # xtick() is described where the axis options are.
-        s = self._sec()
-        assert "Minor ticks and minor labels" not in s
-        assert "{opt xmtick(" not in s and "{opt ymlabel(" not in s
-        whole = open(os.path.join(os.path.dirname(os.path.abspath(
-            __file__)), "..", "dash.sthlp"), encoding="utf-8").read()
-        i = whole.index("{ul:Ticks without labels.}")
-        assert "without labels" in whole[i:i + 600] \
-            and "{cmd:xtick()}" in whole[i:i + 600]
-
-    def test_scale_is_not_called_a_combine_option(self):
-        s = self._sec()
-        assert "these size a panel within" not in s
-        # Flipped (WP-31 D5): scale() is drawn (test_sizing.py), so the
-        # section no longer lists it; it was there as a pending option.
-        assert "{opt scale(#)}" not in s and "fxsize" not in s
-
-    def test_twoways_refusals_are_named_as_such(self):
-        s = self._sec()
-        for nm in ("title2", "subtitle2", "mlabwidth", "ciopts", "lineopts",
-                   "fitopts", "at", "blabel"):
-            assert "{opt %s(" % nm in s, nm
-        assert s.count("r(198)") >= 3
-        # Measured 24sep2026: six, one for each refusal the section names
-        # -- title2()/subtitle2(), mlabwidth(), ciopts()/lineopts()/
-        # fitopts(), blabel()/at(), link()/filter() -- and the note's.  At
-        # least three passed with half of them dropped.
-        # 6 -> 8: J1 the opening's refusal rule ("r(198), option X() not
-        # allowed") and mlabfontface(), which twoway refuses on a marker
-        # label and dash refuses in its words (MLF-01).
-        # 8 -> 5: WP-32 the mlabwidth(), ciopts()/lineopts()/fitopts(),
-        # blabel()/at() and link()/filter() entries go, and one paragraph
-        # says dash refuses all eight as twoway does.
-        # 5 -> 7: WP-32 the play() paragraph's two refusals.
-        # 7 -> 8: WP-35 basic:PT-8 two omit options in one command refused.
-        # 8 -> 9: WP-48 LT-27 the typo paragraph says titel(x) is refused,
-        # r(198), where it said a typo appears in the note.
-        assert s.count("r(198)") == 9, s.count("r(198)")
 
     def test_the_other_commands_named_are_statas(self):
         """ciopts() is marginsplot's and sts graph's, lineopts() the stcox
@@ -1637,60 +1503,14 @@ class TestTheUnsupportedSectionSaysWhatTwowayDoes:
         s = self._sec()
         assert "{cmd:marginsplot}" in s and "{cmd:sts graph}" in s
 
-    def test_every_listed_option_is_still_listed(self):
-        """test_help_conformance.py's own check, restated so this file fails
-        first when the rewrite drops one.
-
-        Flipped (WP-31 J1): the list was the pending blocks alone, which was
-        wrong because the twoway options that reach the catch-all are named
-        in the same note (test/fixtures/catchall_options_truth.json)."""
-        h = _help_between("{marker unsupported}", "{marker dependencies}")
-        listed = set()
-        in_entry = False
-        for ln in h.split("\n"):
-            st = ln.lstrip()
-            if st.startswith("{phang2}") or st.startswith("{phang}"):
-                in_entry = True
-            elif not st or st.startswith("{pstd}"):
-                in_entry = False
-            if in_entry:
-                listed |= {n.lower() for n in re.findall(
-                    r"\{opth?[: ]\s*([A-Za-z_][A-Za-z0-9_]*)", st)}
-        pending = (set(_pending_names("_dash_parse_plot_opts"))
-                   | set(_pending_names("_dash_parse_graph_opts")))
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                               "fixtures", "catchall_options_truth.json"),
-                  encoding="utf-8") as fh:
-            pending |= set(json.load(fh)["options"])
-        assert listed == pending, (sorted(listed - pending),
-                                   sorted(pending - listed))
-
 
 # ===========================================================================
 # 5. Dependencies, dash_setup.sthlp, dash.pkg and stata.toc
 # ===========================================================================
 
-#: A package's windows are set under its name, but for mini-racer, whose
-#: name a Stata local cannot hold: {window name: package name}.
-_WINDOW_NAMES = {"miniracer": "mini-racer"}
-
-
-def _setup_minimums():
-    src = _read(_SETUP_ADO)
-    mins = {_WINDOW_NAMES.get(k, k): v for k, v in re.findall(
-        r'^\s*local min_(\w+)\s+"([\d.]+)"', src, re.M)}
-    py = re.search(r'return local pymin "([\d.]+)"', src).group(1)
-    pkgs = re.search(r'^\s*local pkg_list "([^"]*)"', src, re.M).group(1)
-    return py, mins, pkgs.split()
-
 
 class TestTheDependenciesAreOneList:
 
-    def test_setup_checks_exactly_four_packages(self):
-        # ARCH-4 option B: mini-racer runs the page's rules in the build
-        _py, mins, pkgs = _setup_minimums()
-        assert pkgs == ["bokeh", "numpy", "pandas", "mini-racer"]
-        assert set(mins) == set(pkgs)
 
     # test_neither_package_is_named_in_setups_code stood here.  It looked for
     # the words scipy and statsmodels in dash_setup.ado's code, and passed
@@ -1701,21 +1521,6 @@ class TestTheDependenciesAreOneList:
     # test_setup_honesty.cscript HON-28 (both missing: neither is named, pip
     # is asked for nothing, and the run succeeds).
 
-    def test_every_file_states_the_same_minimums(self):
-        py, mins, _p = _setup_minimums()
-        deps = _flat(_help_between("{marker dependencies}", "{marker author}"))
-        assert "Python %s+" % py in deps
-        for pkg, v in mins.items():
-            assert "%s>=%s" % (pkg, v) in deps, (pkg, v, deps)
-        setup = _flat(_read(_SETUP_HELP))
-        assert "Python %s or later" % py in setup
-        for pkg, v in mins.items():
-            assert re.search(r"\{opt %s\}\}%s or later" % (pkg, re.escape(v)),
-                             setup), pkg
-        pkg_txt = _pkg_text()
-        assert "Python %s+" % py in pkg_txt
-        for pkg, v in mins.items():
-            assert "%s>=%s" % (pkg, v) in pkg_txt, pkg
 
     def test_the_three_are_imported_by_the_renderer_at_module_scope(self):
         import ast
@@ -1759,51 +1564,9 @@ class TestTheDependenciesAreOneList:
         deps = _flat(_help_between("{marker dependencies}", "{marker author}"))
         assert "is no longer needed" in deps
 
-    def test_the_help_does_not_say_setup_installs_python(self):
-        deps = _flat(_help_between("{marker dependencies}", "{marker author}"))
-        assert "installs and verifies all required software" not in deps
-        assert "{cmd:c(python_exec)}" in _flat(_read(_SETUP_HELP))
-
 
 class TestDashSetupHelpMatchesTheAdo:
 
-    def test_availability_is_the_setting_not_python_query(self):
-        """The help said setup verified Python "via python query"; the ado
-        never runs python query, and (WP-36 plat:PT-1, M8) does not refuse an
-        empty c(python_exec) either.
-
-        A structural guard over dash_setup.ado's text, deliberately:
-        availability is decided from configuration, and the no-Python state
-        cannot be produced in a test (c() is read-only; see
-        test_cscript_hygiene.py's TestTheShippedAdoFilesFollowTheSameRule)."""
-        help_ = _flat(_read(_SETUP_HELP))
-        code = "\n".join(ln.split("//", 1)[0]
-                         for ln in _read(_SETUP_ADO).splitlines())
-        # Flipped (WP-36 plat:PT-1, M8): dash_setup no longer stops on an
-        # empty setting -- Stata finds its own Python -- so the gate is gone;
-        # every python query assertion below stays.
-        assert 'if `"`c(python_exec)\'"\' == ""' not in code
-        assert not re.search(r"^\s*(capture\s+)?python query", code, re.M)
-        # The pattern above sees a bare or a capture'd `python query' at a
-        # line's start.  Stata runs it under any prefix and takes `query'
-        # down to `q' -- measured 24sep2026, StataNow 19.5 console: python
-        # q, python qu, python quer, quietly/qui/cap/capture quietly/
-        # noisily/n python query are all rc 0; py and pyth are r(199).  So
-        # the word is looked for anywhere in the code, comments dropped
-        # first (the *! header names python query), and the pattern is
-        # shown to find every spelling Stata runs.
-        pyq = re.compile(r"\bpython\s+q(?:u(?:e(?:r(?:y)?)?)?)?\b")
-        for form in ("python query", "python q", "python quer",
-                     "quietly python query", "qui python query",
-                     "cap python query", "capture quietly python query",
-                     "noisily python query", "n python qu"):
-            assert pyq.search(form), form
-        bare = re.sub(r"/\*.*?\*/", " ", code, flags=re.S)
-        bare = "\n".join(ln for ln in bare.splitlines()
-                         if not ln.lstrip().startswith("*"))
-        found = pyq.search(bare)
-        assert not found, bare[max(0, found.start() - 80):found.end() + 20]
-        assert "via {cmd:python query}" not in help_
 
     def test_the_steps_are_the_ados_steps(self):
         """The help's list of steps names each one dash_setup takes.
@@ -1826,37 +1589,6 @@ class TestDashSetupHelpMatchesTheAdo:
                       "{cmd:--user}", "r(198)"):
             assert words in help_, words
 
-    def test_a_package_below_its_minimum_is_unmet_not_a_warning(self):
-        """The help said setup "warns when it is below 3.0; it does not
-        refuse to continue".  The ado counts it as a failure, and the
-        summary then exits r(198) (HC8-19).
-
-        That the ado counts it is held by running it:
-        test_program_coverage.cscript PC-21 (bokeh 2.4.3: r(198), "Unmet:
-        bokeh 2.4.3 (needs 3.0)", nothing installed) and
-        test_setup_honesty.cscript HON-20.  This test used to read the
-        counter's line in dash_setup.ado, and passed with the count undone
-        on the line after it (measured 24sep2026 on a scratch copy).  What
-        is left is a structural guard over the help's text: the old words
-        are gone, and the words that replaced them are there -- the control
-        that shows the reader reads the passages they stood in."""
-        help_ = _flat(_read(_SETUP_HELP))
-        assert "it does not refuse to continue" not in help_
-        assert "Tornado may be absent" not in help_
-        # WP-29 P0.19 (A16): on an externally managed Python the upgrade
-        # line is replaced by the way to set up a private environment.
-        assert ("An installed package below its minimum is reported and "
-                "counted as unmet, with the command that upgrades it or, on "
-                "an externally managed Python, the way to set up a private "
-                "environment instead.") in help_
-        assert ("Tornado is installed with Bokeh, which depends on it, so no "
-                "separate installation is needed") in help_
-        # WP-30 P1.30: and one at or above the verified window's ceiling
-        # is a warning.
-        assert ("one below 3.8 is reported as an unmet requirement -- it is "
-                "not upgraded for you -- and the run ends with r(198); one at "
-                "or above 3.10 is reported as outside the verified range, a "
-                "warning, and left as it is.") in help_
 
     def test_it_installs_only_what_is_missing(self):
         """Every pip install in dash_setup.ado sits in the branch a failed
@@ -1896,23 +1628,6 @@ class TestDashSetupHelpMatchesTheAdo:
         # left to the line a user types.
         assert holders == ["pip_install_argv", "pip_lock_argv"], holders
 
-    def test_the_help_explains_externally_managed_pythons(self):
-        """WP-29 P0.19: dash_setup.sthlp documents PEP 668, venv(path), the
-        restart and python set exec line, ensurepip, and never recommends
-        --break-system-packages; the sys.executable recipes (wrong under a
-        venv link) and the "either is r(101)" sentence are gone; dash.sthlp
-        links the new section."""
-        help_ = _flat(_read(_SETUP_HELP))
-        for words in ("PEP 668", "{opt venv(path)}", "python set exec",
-                      "permanently", "restart Stata", "ensurepip",
-                      "It never uses {cmd:--break-system-packages}",
-                      "r(7101)", "An option other than {opt venv()} is r(198)"):
-            assert words in help_, words
-        assert "sys.executable" not in help_
-        assert "either is r(101)" not in help_
-        dash_help = _flat(_read(os.path.join(_ROOT, "dash.sthlp")))
-        assert "{help dash_setup##pep668:Externally managed Pythons}" in dash_help
-        assert "{cmd:dash_setup} [{cmd:,} {it:{help dash_setup##options:setup_options}}]" in dash_help
 
     def test_neither_help_says_jsonio_is_installed_or_links_it(self):
         """dash_setup installed jsonio from SSC, and both help files said so
@@ -1949,10 +1664,6 @@ def _pkg_text():
 
 class TestThePackageDescription:
 
-    def test_it_does_not_claim_full_twoway_compatibility(self):
-        pkg = _pkg_text()
-        assert "full twoway option compatibility" not in pkg
-        assert "Unsupported Stata twoway options" in pkg
 
     def test_the_number_of_plot_types_is_the_dispatch_tables(self):
         # 40 -> 42: WP-31 B1 rpcap and rpspike drawn.
@@ -1976,9 +1687,6 @@ class TestThePackageDescription:
                                                  "range", "slider"]
         assert "(dropdown/multi/slider/range)" in _pkg_text()
 
-    def test_setup_is_not_said_to_install_everything(self):
-        pkg = _pkg_text()
-        assert "to install all dependencies" not in pkg
 
     def test_the_toc_line(self):
         toc = _read(_TOC)

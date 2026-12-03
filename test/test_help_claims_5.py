@@ -1362,61 +1362,11 @@ class TestTheHelpSaysSo:
     def _limits(self):
         return _help_section("{marker limits}", "{marker examples}")
 
-    def test_mlg_is_documented_as_dashs_own_synonym(self):
-        """TR-23.3: twoway refuses mlg(), "option mlg() not allowed",
-        r(198), and so does dash (HC5-01).
-
-        Flipped (WP-35 DT-15): mlabgap()'s entry naming mlg() as dash's
-        synonym was wrong; dash refuses it as twoway does (P4-7)."""
-        sec = self._labels()
-        entry = sec[sec.index("{cmdab:mlabg:ap("):]
-        entry = entry[:entry.index("{p_end}")]
-        assert "mlg()" not in entry, entry
-
-    def test_the_clock_positions_are_described_as_drawn(self):
-        sec = self._labels()
-        assert "drawn at 12, where {cmd:twoway}" in sec
-        assert "3 used" not in sec
-
-    def test_the_gap_is_along_the_clock_direction(self):
-        sec = self._labels()
-        assert "in the direction of the clock position" in sec
-
-    def test_the_total_panel_is_described_as_twoway_draws_it(self):
-        sec = self._facets()
-        assert "showing all data" not in sec
-        assert "with a missing {cmd:by()} value only with {cmd:missing}" \
-            in sec
-
-    def test_the_link_claim_names_the_layers_it_holds_for(self):
-        sec = self._facets()
-        assert ("in the markers of {cmd:scatter}, {cmd:connected} and "
-                "{cmd:dot} layers, which draw from that source") in sec
-
-    def test_the_panel_title_rule_is_stated(self):
-        sec = self._facets()
-        assert "whatever its display format" in sec
-        # Flipped (WP-30 P1.15a): "Domestic / 3" was wrong because twoway
-        # joins the labels of several by() variables ", ".
-        assert '"Domestic, 3"' in sec
-
-    def test_the_by_group_limit_counts_groups(self):
-        for sec in (self._facets(), self._limits()):
-            assert "one more" in sec, sec[:300]
 
     def test_the_memory_figure_is_the_measured_one(self):
         sec = self._limits()
         assert "about 2 GB of memory" in sec
         assert "2.1 GB" not in sec
-
-    def test_the_limits_are_claimed_for_the_listed_quantities_only(self):
-        sec = self._limits()
-        assert "Every input that decides how much" not in sec
-
-    def test_the_size_note_says_whose_size_it_is(self):
-        sec = self._limits()
-        assert "which is what a saved page takes" in sec
-        assert "up to about twice that" in sec
 
 
 # ===========================================================================

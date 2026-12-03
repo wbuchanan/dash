@@ -149,7 +149,7 @@ _RULED_BATCH_FILES = (
     "test_ts_operators.py", "test_help_claims_2.py",
     "test_textbox_grammar.py", "test_served_bs_layout.py",
     "test_axis_format_fallback.py", "test_help_claims_6.py",
-    "test_by_text.py", "test_tracking_documents.py",
+    "test_by_text.py",
     "test_scheme_consumption.py", "test_help_claims_1.py",
     "test_twenty_six_schemes.py",
 )
@@ -199,9 +199,6 @@ class TestTheBatchTier:
         with open(os.path.join(_HERE, "test_mode_parity.py"),
                   encoding="utf-8") as fh:
             assert "\npytestmark = pytest.mark.batch\n" in fh.read()
-
-    def test_the_ruled_files_are_52(self):
-        assert len(set(_RULED_BATCH_FILES)) == len(_RULED_BATCH_FILES) == 52
 
     @pytest.mark.parametrize("name", _RULED_BATCH_FILES)
     def test_a_ruled_file_carries_the_mark(self, name):

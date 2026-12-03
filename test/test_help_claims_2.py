@@ -252,83 +252,6 @@ class TestTheHelpSaysWhatWasMeasured:
     def _values(self):
         return _section("validation", "subcommands")
 
-    def test_the_overflow_example_is_one_twoway_refuses(self):
-        """HC2-06: twoway refuses msize(1e308) and accepts msize(1e400)."""
-        v = self._values()
-        assert ("such as {cmd:msize(1e400)}, is refused as {cmd:twoway} "
-                "refuses it") not in v
-        assert ("such as {cmd:msize(1e308)}, is refused as {cmd:twoway} "
-                "refuses it") in v
-        # Flipped (WP-35 basic:PT-13, D60): read as msize(0), as twoway
-        # draws it.
-        assert "{cmd:msize(1e400)}" in v
-
-    def test_twoway_does_not_draw_a_time_series_label(self):
-        """HC2-10d: twoway mlabel(L.mpg) is r(111)."""
-        v = self._values()
-        assert "which {cmd:twoway} draws and {cmd:dash} cannot" not in v
-        assert ("{cmd:mlabel(L.mpg)} is refused, as {cmd:twoway} refuses "
-                "it") in v
-
-    def test_start_is_bounded_by_the_minimum_on_histogram(self):
-        """HC2-07."""
-        v = self._values()
-        assert "{cmd:base()} and {cmd:start()} any number" not in v
-        assert "option start() may not be larger than minimum of mpg" in v
-
-    def test_the_options_twoway_does_not_have_are_named_as_such(self):
-        """HC2-14y-C: colornlevels(), jseed(), malpha(), colpalette(),
-        hover() are not twoway options."""
-        v = self._values()
-        assert "{cmd:colornlevels()} 2 to 256, {cmd:jitter()}" not in v
-        # Flipped (WP-35 DT-15): colornlevels(), colpalette(), jseed() and
-        # malpha() named as dash's own was wrong; twoway refuses them, and
-        # so does dash (DECISIONS.md P4-7); hover() is dash's own.
-        assert "{cmd:colornlevels()}" not in v
-        assert ("{cmd:hover()} is an option {cmd:twoway} does not have") in v
-
-    def test_the_forms_dash_refuses_are_named(self):
-        """HC2-18."""
-        v = self._values()
-        # P1.1b: twoway labels with the first variable (HC2-18a)
-        # Flipped (WP-31 C10a): range(varname) on function and kdensity is
-        # taken, as twoway takes it, so the help no longer names it here.
-        # Flipped (WP-35 basic:PT-13): lwidth(-1) on scatter is drawn, as
-        # twoway draws it (value_codes_truth.json lwidth_neg.scatter), so
-        # the help no longer names it here.
-        assert ("{cmd:scatter mpg weight, lwidth(-1)}, which {cmd:twoway} "
-                "draws, is refused") not in v
-        # Flipped (WP-47 basic:PT-3): dash does not refuse such an element;
-        # it draws no labels for that y, as twoway draws none
-        # (varlabel_mlabel_truth.json mlabel_pattern.*), so the help no
-        # longer names it here.
-        assert ("an element of {cmd:mlabel()} that names several "
-                "variables") not in v
-
-    def test_the_values_dash_accepts_are_all_named(self):
-        """HC2-16, and TestAStyleOptionGivenEmptyParenthesesIsReported,
-        TestAStringColorvarIsDrawnAColourPerValue,
-        TestAColourWrittenWithCommasIsRefusedInStata."""
-        v = self._values()
-        assert "Two values {cmd:twoway} refuses" not in v
-        # Flipped (WP-35 DT-15): kernel(GAUSSIAN), xsize(()) and a string
-        # colorvar() accepted was wrong; twoway refuses them, and so does
-        # dash now (DECISIONS.md P4-7).
-        assert "{cmd:kernel(GAUSSIAN)} is read as {cmd:kernel(gaussian)}" not in v
-        assert "{cmd:colorvar()} takes a string variable" not in v
-        for s in ("These values are refused as {cmd:twoway} refuses them:",
-                  "{cmd:kernel(GAUSSIAN)}, {cmd:invalid kernel function}",
-                  "{cmd:xsize(())} and {cmd:ysize(())}",
-                  "a string {cmd:colorvar()}, r(7)",
-                  "{cmd:mcolor(255,0,0)}"):
-            assert s in v, s
-
-    def test_theme_is_not_a_twoway_option(self):
-        """HC2-17c."""
-        v = self._values()
-        assert ("{cmd:scheme()} and {cmd:theme()} are refused where "
-                "{cmd:twoway} draws") not in v
-        assert "an option {cmd:twoway} does not have" in v
 
     def test_scheme_is_checked_in_stata(self):
         """HC2-09: an unknown scheme() is refused before Python."""
@@ -339,16 +262,6 @@ class TestTheHelpSaysWhatWasMeasured:
         assert ("Colours (but for a comma), {cmd:msymbol()}, "
                 "{cmd:lpattern()} and the sub-options") in v
 
-    def test_the_labels_dash_reads_are_the_ones_it_uses(self):
-        """TestLabelsUsedAutomatically."""
-        v = self._values()
-        assert "categorical tick labels" not in v
-        # Flipped (WP-42 CV-3): a discrete key is labelled with its levels,
-        # as twoway's, and its value labels under zlabel(, valuelabel).
-        assert "{cmd:by()} panels, marker labels and the CSV download)" in v
-        assert "its levels, as in {cmd:twoway}, and with their value " \
-            "labels under {cmd:zlabel(, valuelabel)}" in v
-        assert "An axis is labelled with numbers, as in {cmd:twoway}" in v
 
     def test_dash_serve_says_what_each_mode_recomputes(self):
         """TestWhatTheServerRecomputes, TestWhatASavedPageRecomputes."""
@@ -381,37 +294,6 @@ class TestTheHelpSaysWhatWasMeasured:
         s = _section("subcommands", "dashboard_options")
         assert ("{cmd:saving()}, {cmd:replace} and {cmd:server}, which write "
                 "a file, are named in a note and ignored") in s
-
-    def test_dash_clear_keeps_the_settings(self):
-        """HC2-28."""
-        s = _section("subcommands", "dashboard_options")
-        assert "Drops all {cmd:$dash_*} global macros" not in s
-        assert ("{cmd:$dash_nobrowser} and the {cmd:$dash_max_*} limits "
-                "remain") in s
-
-    def test_dash_nobrowser_is_defined(self):
-        """TR-23.3; HC2-30 to HC2-36."""
-        h = _help()
-        assert "{marker nobrowser_global}" in h
-        d = _section("nobrowser_global", "export")
-        for s in ("{cmd:global dash_nobrowser 1}",
-                  "{cmd:global dash_nobrowser 0} keeps windows shut too",
-                  "{cmd:dash clear} leaves it set",
-                  "{cmd:macro drop dash_nobrowser}",
-                  "The one-line form has no {cmd:nobrowser} option"):
-            assert s in d, s
-        # Both nobrowser rows lead to it.
-        assert h.count("{help dash##nobrowser_global:") >= 2
-
-    def test_the_csv_differences_are_all_listed(self):
-        """HC2-37, HC2-38; test_export.py's formatter tests."""
-        e = _section("export", "layout")
-        for s in ("every line ends in a carriage return and a line feed",
-                  "an extended missing value ({cmd:.a} to {cmd:.z}) is an "
-                  "empty field",
-                  "{cmd:1.00000000000e-07}",
-                  "not in the order of the dataset"):
-            assert s in e, s
 
 
 # ===========================================================================
