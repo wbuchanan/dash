@@ -77,3 +77,37 @@ an argument, `w` a word, `r` a region), `star`, `check`: the rows of
 A new plot type's row names every family, constant and list it belongs
 to.  To see what a list is for, search the three files for
 `types: <list>` or `types.<list>`.
+
+## `first_words.tsv`
+
+The first words after `dash` that are graph types of their own, one row a
+word (or a pair of words).
+
+| Column | Meaning | Written into |
+|---|---|---|
+| `word` | the first word in full, lower case | `first_words` |
+| `word2` | the second word in full, or empty (`graph bar`) | the same |
+| `min` | the spellings of `word` (see below) | the same |
+| `min2` | the same for `word2`; empty when `word2` is | the same |
+| `key` | the internal key of the type | the same |
+| `program` | the entry program | the same |
+| `chooser` | empty, or the name of a rule that picks the key from the model in memory | the same |
+| `active` | `1` when the row is routed, else `0` | the same |
+| `bokeh_min` | the lowest Bokeh the type needs, or empty | the same |
+
+A `min` cell holding one entry is the shortest spelling: any prefix of the
+word from that length on is taken.  A cell holding several entries is the
+closed list of spellings and no other prefix is taken (`gr graph`: Stata
+takes `gr` and `graph`, and neither `gra` nor `grap`).  Words are matched in
+lower case as typed.
+
+The block `first_words` is written twice: the rows of `_dash_first_words()`
+in `dash_parse.mata`, and the entries of `_FIRST_WORDS` in `dash_magic.py`.
+The generator refuses a table in which a key or a pair of words stands
+twice, a cell has the wrong form, or a one-word row is spelled as a twoway
+plot type or a dash subcommand is.
+
+To add a graph type of its own: add a row with `active` 0, run the
+generator, write the entry program's family code, then set `active` to 1 in
+the commit that lands the drawing code.
+

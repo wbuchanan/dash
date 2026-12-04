@@ -44,8 +44,9 @@ def test_every_block_is_marked_once():
 def test_the_blocks_cover_the_consumers():
     b = gen.blocks()
     assert len(b["dash.ado"]) == 25
-    assert len(b["dash_parse.mata"]) == 14
+    assert len(b["dash_parse.mata"]) == 15
     assert len(b["dash_render.py"]) == 53
+    assert list(b["dash_magic.py"]) == ["first_words"]
     # The renderer's constants written by hand are named, with the reason.
     held = set()
     for t in ("plot_types", "options", "suboptions"):
@@ -195,7 +196,8 @@ def test_render_refuses_what_the_tables_do_not_give():
 def test_blocks_reads_another_folder_of_tables(tmp_path):
     for n, cols in (("options", tables.OPTION_COLUMNS),
                     ("suboptions", tables.SUBOPTION_COLUMNS),
-                    ("plot_types", tables.TYPE_COLUMNS)):
+                    ("plot_types", tables.TYPE_COLUMNS),
+                    ("first_words", tables.FIRST_WORD_COLUMNS)):
         rows = tables.load(n)
         if n == "plot_types":
             rows = rows + [dict(rows[0], name="zztype", abbrev="zztype", aliases="",

@@ -27,6 +27,7 @@ a new row is added to a list without renumbering it.
 """
 import csv
 import os
+import re
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABLES = os.path.join(REPO, "tables")
@@ -39,6 +40,11 @@ OPTION_COLUMNS = (
 SUBOPTION_COLUMNS = ("family", "name", "abbrev", "stage", "kind", "star", "check",
                      "py_sets")
 TYPE_COLUMNS = ("name", "abbrev", "aliases", "mapper", "families", "py_sets", "lists")
+FIRST_WORD_COLUMNS = ("word", "word2", "min", "min2", "key", "program", "chooser",
+                      "active", "bokeh_min")
+#: dash's own subcommand words (program dash in dash.ado): no first word
+#: of first_words.tsv may be spelled as one.
+SUBCOMMANDS = ("kpi", "image", "build", "clear", "serve", "notebook")
 
 
 def load(name, root=TABLES):
@@ -254,3 +260,88 @@ def python_sets(rows):
     (plot types, options, or the sub-options of a family): ``{constant:
     [names]}``, each in the order the source writes it."""
     return _named_lists(rows, "py_sets")
+
+
+# ------------------------------------------------------------ first words
+
+def spellings(word, minimum):
+    """Every spelling of *word* its minimum cell takes, shortest first: a
+    cell of one entry is the shortest spelling and every prefix of the
+    word from that length on is taken; a cell of several entries is the
+    closed list of spellings (tables/README.md, ``first_words.tsv``)."""
+    entries = minimum.split()
+    if len(entries) == 1:
+        return tuple(word[:n] for n in range(len(entries[0]), len(word) + 1))
+    return tuple(sorted(entries, key=lambda e: (len(e), e)))
+
+
+def first_words(rows):
+    """``_dash_first_words()``'s rows: one tuple of the table's nine cells
+    a row, in the table's order."""
+    return [tuple(r[c] for c in FIRST_WORD_COLUMNS) for r in rows]
+
+
+def first_word_sets(rows):
+    """``dash_magic.py``'s ``_FIRST_WORDS``: ``[(spellings of word,
+    spellings of word2, key, active)]``, in the table's order."""
+    return [(spellings(r["word"], r["min"]),
+             spellings(r["word2"], r["min2"]) if r["word2"] else (),
+             r["key"], r["active"] == "1") for r in rows]
+
+
+def _taken(spelling, types):
+    """What already owns *spelling* as a first word: a twoway plot type
+    (a prefix of its name from its shortest spelling on, or an alias) or
+    a subcommand; ``""`` when nothing does."""
+    if spelling in SUBCOMMANDS:
+        return "a dash subcommand"
+    for r in types:
+        if (len(spelling) >= len(r["abbrev"]) and r["name"].startswith(spelling)) \
+                or spelling in r["aliases"].split():
+            return "a twoway plot type"
+    return ""
+
+
+def check_first_words(rows, types):
+    """Raise ``ValueError`` naming the row and the rule for a table of
+    first words the code cannot be written from: a key or a pair of words
+    used twice, a cell of the wrong form, a shortest spelling that is no
+    prefix of its word, or a one-word row a twoway plot type or a
+    subcommand already owns."""
+    keys, words = set(), set()
+    for n, r in enumerate(rows, 2):
+        where = "first_words.tsv line %d (%s%s)" % (
+            n, r["word"], " " + r["word2"] if r["word2"] else "")
+        pair = (r["word"], r["word2"])
+        if r["key"] in keys:
+            raise ValueError("%s: the key %s is used twice" % (where, r["key"]))
+        if pair in words:
+            raise ValueError("%s: the words are used twice" % where)
+        keys.add(r["key"])
+        words.add(pair)
+        if not re.match(r"^(g[a-z]+|c_[a-z_]+|[a-z]+)$", r["key"]):
+            raise ValueError("%s: the key %r is not a key" % (where, r["key"]))
+        if not re.match(r"^_dash_[a-z_]+$", r["program"]):
+            raise ValueError("%s: the program %r is not a dash program"
+                             % (where, r["program"]))
+        if r["active"] not in ("0", "1"):
+            raise ValueError("%s: active is %r, not 0 or 1" % (where, r["active"]))
+        if bool(r["word2"]) != bool(r["min2"]):
+            raise ValueError("%s: word2 and min2 go together" % where)
+        for word, minimum in ((r["word"], r["min"]), (r["word2"], r["min2"])):
+            if not word:
+                continue
+            if not re.match(r"^[a-z][a-z0-9_]*$", word):
+                raise ValueError("%s: %r is not a lower-case word" % (where, word))
+            entries = minimum.split()
+            if not entries:
+                raise ValueError("%s: %s has no shortest spelling" % (where, word))
+            if len(entries) == 1 and not word.startswith(entries[0]):
+                raise ValueError("%s: %s is not a prefix of %s"
+                                 % (where, entries[0], word))
+        if not r["word2"]:
+            for s in spellings(r["word"], r["min"]):
+                owner = _taken(s, types)
+                if owner:
+                    raise ValueError("%s: the spelling %s is taken by %s"
+                                     % (where, s, owner))
