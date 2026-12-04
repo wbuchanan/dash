@@ -606,7 +606,9 @@ else display as text "HC1-07 PASS: all `n7' plot-type spellings twoway takes, mb
 // ================================================================
 capture mata: mata drop _hc_ptline()
 mata:
-// The first line of a log that says a word is no twoway plot type.
+// The first line of a log that says a word is no plot type, in dash's
+// wording: twoway's "is not a twoway plot type" is read as dash's "is not
+// a recognized plot type" (D98), so the two logs compare on the word.
 void _hc_ptline(string scalar fn, string scalar out)
 {
     real scalar   fh
@@ -614,7 +616,8 @@ void _hc_ptline(string scalar fn, string scalar out)
     fh = fopen(fn, "r")
     got = ""
     while ((line = fget(fh)) != J(0, 0, "")) {
-        if (strpos(line, " is not a twoway plot type")) {
+        line = subinstr(line, " is not a twoway plot type", " is not a recognized plot type")
+        if (strpos(line, " is not a recognized plot type")) {
             got = strtrim(line)
             break
         }
@@ -1078,7 +1081,7 @@ foreach t in sunflower {
     _hc_logged 19b dash `t' mpg weight, name(hc19)
     local drc = r(rc)
     local lf19 "`r(logfile)'"
-    cert_log_has "`lf19'", needle("`t' is not a twoway plot type")
+    cert_log_has "`lf19'", needle("`t' is not a recognized plot type")
     local f1 = r(found)
     cert_log_has "`lf19'", needle("plot type dash does not draw")
     if `drc' != 198 | !`f1' | r(found) local bad19 `"`bad19' [`t': dash `drc']"'
@@ -1452,7 +1455,7 @@ capture twoway twoway scatter mpg weight, nodraw
 local tw3 = _rc
 _hc_logged 562 dash twoway scatter mpg weight
 local d3 = r(rc)
-cert_log_has "`r(logfile)'", needle("twoway is not a twoway plot type")
+cert_log_has "`r(logfile)'", needle("twoway is not a recognized plot type")
 if `tw3' != 198 | `d3' != 198 | !r(found) {
     display as error "U56-2 FAIL: twoway twoway `tw3', dash twoway `d3', message found " r(found)
     local nfail = `nfail' + 1

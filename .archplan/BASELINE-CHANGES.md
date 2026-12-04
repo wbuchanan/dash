@@ -1013,3 +1013,14 @@ No change of dash's.  The branch was merged to local main by fast-forward (`3a0d
 ### Records that changed
 
 None.  The four files carry the merged tree's revision in their header, and `pixels.json` now marks the `jitter()` example's two digests as varying instead of holding one run's values.
+
+## 18. 04dec2026: the plot-type refusal is reworded (WP-52 EN-2, D98)
+
+A deliberate change of dash's (ruling D98).  Every refusal dash worded `<word> is not a twoway plot type` is now `<word> is not a recognized plot type`, and `gra` and `grap` left the list of command words refused before routing: they are refused by the plot route, so their refusal is now followed by the `Supported:` lines.
+
+- **Model records and the page functions:** identical (the fast check, both Bokeh versions).
+- **Stata surface:** not re-taken.  The units whose output holds the old wording (12 in `stata.json` at this date), and any unit that types `dash gra ...` or `dash grap ...`, differ in the full check until the Stata record is taken again.
+
+### Records that changed
+
+None yet: `stata.json` is to be re-taken on the maintainer's word.

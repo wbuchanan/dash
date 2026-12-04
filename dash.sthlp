@@ -177,8 +177,9 @@ see {help dash##weights:Weights}.
 It has been tested on macOS arm64 with StataNow 19.5, run from the
 console; see {help dash##dependencies:Dependencies}.
 {cmd:dash twoway scatter mpg weight} is therefore {cmd:twoway twoway scatter mpg weight},
-and is refused as {cmd:twoway} refuses that, "twoway is not a twoway plot type",
-{cmd:r(198)}; so are {cmd:tw}, {cmd:two}, {cmd:twow}, {cmd:twowa},
+and is refused where {cmd:twoway} refuses that, "twoway is not a recognized
+plot type", {cmd:r(198)} ({cmd:twoway}'s own line ends "is not a twoway plot
+type"); so are {cmd:tw}, {cmd:two}, {cmd:twow}, {cmd:twowa},
 {cmd:graph}, {cmd:gr}, {cmd:gra} and {cmd:grap}, in any case, before a
 plot, alone or before options.  To use a command copied from a do-file,
 replace its {cmd:twoway} (or {cmd:graph twoway}) with {cmd:dash}.
@@ -654,10 +655,10 @@ graph".
 
 {pstd}
 {ul:Case.}  {cmd:dash} takes no plot-type name shorter than {cmd:twoway}'s:
-{cmd:ar}, {cmd:lfi} or {cmd:kde} is refused, "{it:word} is not a twoway plot
-type", {cmd:r(198)}, as {cmd:twoway} refuses it.  A plot type is read in
+{cmd:ar}, {cmd:lfi} or {cmd:kde} is refused, "{it:word} is not a recognized
+plot type", {cmd:r(198)}, where {cmd:twoway} refuses it.  A plot type is read in
 lower case, as {cmd:twoway}'s abbreviations are: {cmd:SC}, {cmd:Hist} and
-{cmd:Scatter} are refused, "{it:word} is not a twoway plot type",
+{cmd:Scatter} are refused, "{it:word} is not a recognized plot type",
 {cmd:r(198)}.
 
 {pstd}
@@ -900,7 +901,7 @@ and is refused without them, as {cmd:twoway} refuses it:
 
 {pstd}
 {ul:Not a plot type.}  Any word that is not a plot type is refused,
-"{it:word} is not a twoway plot type", {cmd:r(198)}, and the message lists
+"{it:word} is not a recognized plot type", {cmd:r(198)}, and the message lists
 the plot types above.  A plot type cannot be handled as an unknown option
 is -- named in a note and drawn around -- because it is what would be
 drawn.

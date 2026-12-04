@@ -50,7 +50,7 @@
   "pt7.kept.plottype": {
    "command": "scatterx mpg weight",
    "dash_lines": [
-    "scatterx is not a twoway plot type",
+    "scatterx is not a recognized plot type",
     "Supported: scatter line connected area bar spike",
     "lfit qfit lfitci qfitci lowess lpoly lpolyci fpfit fpfitci",
     "histogram kdensity rarea rbar rspike rcap rline rconnected",
@@ -393,7 +393,7 @@
   "pt8.hist": {
    "command": "hist[fw=rep78] mpg",
    "dash_lines": [
-    "hist[fw=rep78] is not a twoway plot type",
+    "hist[fw=rep78] is not a recognized plot type",
     "Supported: scatter line connected area bar spike",
     "lfit qfit lfitci qfitci lowess lpoly lpolyci fpfit fpfitci",
     "histogram kdensity rarea rbar rspike rcap rline rconnected",
@@ -410,7 +410,7 @@
   "pt8.scatter": {
    "command": "scatter[aw=price] mpg weight",
    "dash_lines": [
-    "scatter[aw=price] is not a twoway plot type",
+    "scatter[aw=price] is not a recognized plot type",
     "Supported: scatter line connected area bar spike",
     "lfit qfit lfitci qfitci lowess lpoly lpolyci fpfit fpfitci",
     "histogram kdensity rarea rbar rspike rcap rline rconnected",
@@ -427,7 +427,7 @@
   "sd12.E08": {
    "command": "[aw=price] scatter mpg weight",
    "dash_lines": [
-    "[aw=price] is not a twoway plot type",
+    "[aw=price] is not a recognized plot type",
     "Supported: scatter line connected area bar spike",
     "lfit qfit lfitci qfitci lowess lpoly lpolyci fpfit fpfitci",
     "histogram kdensity rarea rbar rspike rcap rline rconnected",

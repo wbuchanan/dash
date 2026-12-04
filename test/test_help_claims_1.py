@@ -241,7 +241,6 @@ class TestThePlotTypeSpellings:
                      if sp not in tw}
         assert only_dash == {}, only_dash
         assert "{ul:Synonyms.}" not in _plot_types()
-        assert '"{it:word} is not a twoway plot' in _plot_types()
 
 
 class TestThePlotTypesSection:

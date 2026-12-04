@@ -1054,7 +1054,7 @@ _hc_run "" "dash graph scatter mpg weight, name(q4801c, replace)"
 local drc = r(rc)
 local lf "`r(logfile)'"
 _hc_expect "Q4801-3" "(`drc' == 198 & `trc' == 198)" "dash rc `drc', twoway rc `trc'"
-_hc_log "Q4801-3" "`lf'" "graph is not a twoway plot type" 1 1
+_hc_log "Q4801-3" "`lf'" "graph is not a recognized plot type" 1 1
 _hc_log "Q4801-3" "`lf'" "unrecognised plot type" 0
 _hc_done "Q4801-3" "dash graph scatter is refused in twoway's words"
 

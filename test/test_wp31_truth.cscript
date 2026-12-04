@@ -5125,7 +5125,7 @@ if inlist("`only'", "", "S21") & `: list posof "S21" in w31_run' {
     quietly log close u219
     set linesize `ls'
     _w31_expect U21-9 "(`drc' == 198 & `drc' == `grc')" "dash rc `drc', generic rc `grc'"
-    cert_log_has "`lf'", needle("sunflower is not a twoway plot type")
+    cert_log_has "`lf'", needle("sunflower is not a recognized plot type")
     _w31_expect U21-9 "(r(count) == 1)" "the generic line found `r(count)' times"
     cert_log_has "`lf'", needle("plot type dash does not draw")
     _w31_expect U21-9 "(r(count) == 0)" "a by-name sentence found `r(count)' times"
@@ -5134,7 +5134,7 @@ if inlist("`only'", "", "S21") & `: list posof "S21" in w31_run' {
     capture noisily dash sunflow mpg weight
     local drc2 = _rc
     quietly log close u219b
-    cert_log_has "`lf2'", needle("sunflow is not a twoway plot type")
+    cert_log_has "`lf2'", needle("sunflow is not a recognized plot type")
     _w31_expect U21-9 "(`drc2' == 198 & r(count) == 1)" "sunflow: dash rc `drc2', the generic line `r(count)' times"
     _w31_expect U21-9 `"("${dash_graph_registry}" == "")"' "registry ${dash_graph_registry}"
     _w31_done U21-9 "no word is refused by name: each gets the generic r(198) refusal"

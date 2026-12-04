@@ -681,7 +681,7 @@ assert `rc37' == 198
 // Flipped (WP-35 syn:SD-1): dash's own words were wrong because twoway
 // reads the text after a group as one more plot and refuses the word as
 // any word that is no plot type (command_grammar_truth.json group.junk).
-mata: st_local("p37m", strofreal(_p1b_log_has(st_local("lg37"), "junk is not a twoway plot type")))
+mata: st_local("p37m", strofreal(_p1b_log_has(st_local("lg37"), "junk is not a recognized plot type")))
 assert `p37m' == 1
 assert "${dash_graph_registry}" == ""
 display "P1B-37 PASS: AC-01.4 -- (a) junk (b) exits 198, as twoway does, in its words"

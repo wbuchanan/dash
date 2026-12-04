@@ -69,10 +69,25 @@
 *!       The first words that are graph types of their own, one row a word
 *!       or pair of words (tables/first_words.tsv).
 *!
+*!   _dash_fw_spelled(w, full, min)
+*!       1 when w is a spelling of the word its minimum cell takes.
+*!
+*!   _dash_first_word_in(typed, rows)
+*!       (key, program, rest, words) of the active row the command begins
+*!       with, or four empty strings.
+*!
+*!   _dash_first_word(typed)
+*!       The same over the shipped table, into the caller's locals _fw_key,
+*!       _fw_prog, _fw_rest and _fw_words.
+*!
+*!   _dash_first_words_say()
+*!       The refusal's "Also:" line: the words of the active rows.
+*!
 *!   _dash_prefix_word()
 *!       The caller's first word into _pf_word when it is one of twoway's own
-*!       command words (twoway tw two twow twowa graph gr gra grap, any
-*!       case), else "": dash replaces twoway, so dash.ado refuses it.
+*!       command words (twoway tw two twow twowa graph gr, any case) and the
+*!       command is no graph family's, else "": dash replaces twoway, so
+*!       dash.ado refuses it.
 *!
 *!   _dash_saving_parse(s, ext)
 *!       saving()'s one grammar, as twoway reads it; refuses r(198) or sets
@@ -2202,18 +2217,25 @@ real scalar _dash_cmd_metachar(string scalar path) {
 // _dash_prefix_word() -- dash replaces twoway, so a twoway command word
 // after dash is what it is after twoway: not a plot type.  `twoway
 // twoway ...', `twoway tw ...', `twoway graph ...' and the rest are each
-// "<word> is not a twoway plot type", r(198) (measured 14oct2026, StataNow
-// 19.5, for twoway tw two twow twowa graph gr gra grap and capitalised
-// spellings).  Sets the caller's local _pf_word to the first word of `0'
-// when it is one of those nine in any case, else "".  One anchored regex;
-// the word is compared from a closed list.
+// "<word> is not a twoway plot type", r(198), in twoway (measured
+// 14oct2026, StataNow 19.5, for twoway tw two twow twowa graph gr and
+// capitalised spellings); dash words the refusal "<word> is not a
+// recognized plot type" (D98).  Sets the caller's local _pf_word to the
+// first word of `0' when it is one of those seven in any case, else "".
+// gra and grap are not on the list (D98): Stata takes graph and gr only,
+// so they are words like any other and the plot route refuses them.
+// One anchored regex; the word is compared from a closed list.  WP-52
+// EN-2 (A-4): graph and gr pass when the command is a family's -- when
+// they stand before a second word of an active row of
+// tables/first_words.tsv (graph bar, gr dot).
 void _dash_prefix_word()
 {
     string scalar w
 
     w = (ustrregexm(st_local("0"), "^[a-zA-Z][a-zA-Z0-9_]*") ? ustrregexs(0) : "")
-    if (!anyof(("twoway", "tw", "two", "twow", "twowa", "graph", "gr",
-                "gra", "grap"), strlower(w))) w = ""
+    if (!anyof(("twoway", "tw", "two", "twow", "twowa", "graph", "gr"),
+               strlower(w))) w = ""
+    if (_dash_first_word_in(st_local("0"), _dash_first_words())[1] != "") w = ""
     st_local("_pf_word", w)
 }
 
@@ -2235,6 +2257,100 @@ string matrix _dash_first_words()
          "graph", "dot", "gr graph", "dot", "gdot", "_dash_graph", "", "0", "")
     // END table first_words
     return(t)
+}
+
+// _dash_fw_spelled(w, full, min) -- 1 when w is a spelling of the word
+// `full' that its minimum cell takes (WP-52 EN-2; tables/first_words.tsv):
+// a cell of one entry is the shortest spelling, and any prefix of the
+// word from that length on is taken; a cell of several entries is the
+// closed list of spellings.  Lower case as typed.
+real scalar _dash_fw_spelled(string scalar w, string scalar full,
+                             string scalar min)
+{
+    string rowvector m
+
+    m = tokens(min)
+    if (cols(m) == 0 | w == "") return(0)
+    if (cols(m) > 1) return(anyof(m, w))
+    return(strlen(w) >= strlen(m[1]) & strlen(w) <= strlen(full) &
+           substr(full, 1, strlen(w)) == w)
+}
+
+// _dash_first_word_in(typed, rows) -- which graph type of its own the
+// command `typed' begins with (WP-52 EN-2, M1, M2, A-4): (key, program,
+// rest, words) of the first row of `rows' (the form of
+// _dash_first_words()) that is active and whose word, or word and second
+// word, the command begins with; ("", "", "", "") when none does.  The
+// words are read in lower case only (a capital matches nothing), the two
+// words are parted by blanks or tabs, and the last matched word must be
+// followed by the end of the text, a blank, a tab or a comma -- Stata
+// refuses graph bar(mean) and graph bar[aw=w] (measured 04dec2026), so
+// neither is a family's.  `rest' is the text after the matched words, as
+// typed, from that character on; `words' is the row's words in full.
+// twoway's bar and dot are never matched: no one-word row is spelled as a
+// twoway type is (scripts/gen_tables.py refuses such a table).  Linear in
+// the length of `typed', which is cut with substr and never used as a
+// pattern.
+string rowvector _dash_first_word_in(string scalar typed, string matrix rows)
+{
+    string scalar w1, w2, ch
+    real scalar   i, p, q
+
+    if (!ustrregexm(typed, "^[a-z][a-z0-9_]*")) return(("", "", "", ""))
+    w1 = ustrregexs(0)
+    for (i = 1; i <= rows(rows); i++) {
+        if (rows[i, 8] != "1") continue
+        if (!_dash_fw_spelled(w1, rows[i, 1], rows[i, 3])) continue
+        p = strlen(w1) + 1
+        if (rows[i, 2] != "") {
+            q = p
+            while (substr(typed, q, 1) == " " | substr(typed, q, 1) == char(9)) q++
+            if (q == p) continue
+            if (!ustrregexm(substr(typed, q, .), "^[a-z][a-z0-9_]*")) continue
+            w2 = ustrregexs(0)
+            if (!_dash_fw_spelled(w2, rows[i, 2], rows[i, 4])) continue
+            p = q + strlen(w2)
+        }
+        ch = substr(typed, p, 1)
+        if (!(ch == "" | ch == " " | ch == char(9) | ch == ",")) continue
+        return((rows[i, 5], rows[i, 6], substr(typed, p, .),
+                rows[i, 1] + (rows[i, 2] != "" ? " " + rows[i, 2] : "")))
+    }
+    return(("", "", "", ""))
+}
+
+// _dash_first_word(typed) -- the route's reading of the command (WP-52
+// EN-2): sets the caller's locals _fw_key, _fw_prog, _fw_rest and
+// _fw_words from _dash_first_word_in() over the shipped table; all empty
+// when the command is no family's.
+void _dash_first_word(string scalar typed)
+{
+    string rowvector r
+
+    r = _dash_first_word_in(typed, _dash_first_words())
+    st_local("_fw_key", r[1])
+    st_local("_fw_prog", r[2])
+    st_local("_fw_rest", r[3])
+    st_local("_fw_words", r[4])
+}
+
+// _dash_first_words_say() -- the line after the Supported: list of the
+// plot-type refusal (WP-52 EN-2, D-52-04.h): "Also: " and the words of the
+// active rows of _dash_first_words(), in row order, parted by ", ".
+// Prints nothing when no row is active.
+void _dash_first_words_say()
+{
+    string matrix t
+    string scalar s
+    real scalar   i
+
+    t = _dash_first_words()
+    s = ""
+    for (i = 1; i <= rows(t); i++) {
+        if (t[i, 8] != "1") continue
+        s = s + (s == "" ? "" : ", ") + t[i, 1] + (t[i, 2] != "" ? " " + t[i, 2] : "")
+    }
+    if (s != "") _dash_say("err", "Also: ", s, "")
 }
 
 // _dash_saving_opt_toks(o) -- the words of saving()'s option text, with

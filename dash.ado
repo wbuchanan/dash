@@ -138,14 +138,18 @@ program define dash, rclass
     // dash replaces twoway, so twoway's own command words are not dash's:
     // `dash twoway scatter y x' is `twoway twoway scatter y x', which
     // twoway refuses, "twoway is not a twoway plot type", r(198) -- and so
-    // with tw, two, twow, twowa, graph, gr, gra and grap in any case,
-    // before a plot, alone or before options (measured 14oct2026).  WP-30
-    // P1.27 read them off as a prefix; they are refused here, by value in
-    // Mata, before any subcommand is routed (`dash twoway build' is not a
-    // build either).
+    // with tw, two, twow, twowa, graph and gr in any case, before a plot,
+    // alone or before options (measured 14oct2026).  WP-30 P1.27 read
+    // them off as a prefix; they are refused here, by value in Mata,
+    // before any subcommand is routed (`dash twoway build' is not a build
+    // either).  dash's wording is "is not a recognized plot type" (D98),
+    // since graph types of their own follow twoway's.  graph and gr pass
+    // before the second word of an active row of tables/first_words.tsv
+    // (WP-52 EN-2); gra and grap are words like any other (D98) and are
+    // refused by the plot route.
     mata: _dash_prefix_word()
     if "`_pf_word'" != "" {
-        mata: _dash_say("err", "", st_local("_pf_word"), " is not a twoway plot type")
+        mata: _dash_say("err", "", st_local("_pf_word"), " is not a recognized plot type")
         exit 198
     }
 
@@ -223,6 +227,27 @@ program define dash, rclass
     if "`_subcmd'" == "notebook" {
         _dash_notebook `macval(_args)'
         _dash_py_tidy
+        exit
+    }
+
+    // WP-52 EN-2: a first word that is a graph type of its own
+    // (tables/first_words.tsv; dash_parse.mata _dash_first_words), before
+    // the plot route.  The key and the program come from the table, never
+    // from the user's text; the rest goes on by value.  The row's words
+    // go on in a global for the stored command, dropped on every path.
+    mata: _dash_first_word(st_local("0"))
+    if "`_fw_key'" != "" {
+        _dash_nbdisplay_check
+        mata: st_global("dash__fw_words", st_local("_fw_words"))
+        capture noisily `_fw_prog' `_fw_key'`macval(_fw_rest)'
+        local _pn_rc = _rc
+        capture macro drop dash__fw_words
+        mata: _dash_pn_flush(1)
+        if `_pn_rc' exit `_pn_rc'
+        return add
+        _dash_py_tidy
+        _dash_result
+        return add
         exit
     }
 
@@ -584,7 +609,7 @@ program define _dash_require_mata
         _dash_taxis_unit _dash_taxis_fmt _dash_tdate_ticks _dash_tdate_lines ///
         _dash_tdate_range _dash_xdate_find ///
         _dash_subreq_check _dash_subreq_accept _dash_so_unsafe ///
-        _dash_prefix_word _dash_seg_saving _dash_play_find _dash_grec_ok _dash_saving_parse _dash_launch_quote _dash_launch_warn ///
+        _dash_prefix_word _dash_first_words _dash_fw_spelled _dash_first_word_in _dash_first_word _dash_first_words_say _dash_seg_saving _dash_play_find _dash_grec_ok _dash_saving_parse _dash_launch_quote _dash_launch_warn ///
         _dash_p_take _dash_p_seg _dash_p_unknown ///
         _dash_omit_pair _dash_maxaxes_val ///
         _dash_tw_value_msg ///
@@ -7657,15 +7682,16 @@ program define _dash_seg_plottype
     local ptype "`_pt_exp'"
 
     if "`ptype'" == "" {
-        // twoway's line for a word that is no plot type (WP-31 A2): dash
+        // twoway's refusal of a word that is no plot type (WP-31 A2): dash
         // printed a sentence of its own, and took lfi, ar and eleven more
-        // shorter spellings that twoway refuses with this line.  The
-        // Supported: list that follows is dash's own.  A word holding a [
+        // shorter spellings that twoway refuses.  twoway's line ends "is
+        // not a twoway plot type"; dash's ends "is not a recognized plot
+        // type" (D98).  The Supported: list that follows is dash's own.  A word holding a [
         // is named up to and including it, as twoway names it: [aw=price]
         // before the plot type is "[ is not a twoway plot type" (WP-49
         // plot:PT-7, refusal_line_truth.json sd12.E08).
         mata: st_local("_pt_word", strpos(st_local("plottype"), "[") ? substr(st_local("plottype"), 1, strpos(st_local("plottype"), "[")) : st_local("plottype"))
-        mata: _dash_say("err", "", st_local("_pt_word"), " is not a twoway plot type")
+        mata: _dash_say("err", "", st_local("_pt_word"), " is not a recognized plot type")
         display as error ///
             "Supported: scatter line connected area bar spike " _n ///
             "lfit qfit lfitci qfitci lowess lpoly lpolyci fpfit fpfitci " _n ///
@@ -7673,6 +7699,8 @@ program define _dash_seg_plottype
             "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow " _n ///
             "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband " _n ///
             "rscatter function rpcap rpspike contour contourline"
+        // WP-52 EN-2: the graph types of their own that are switched on.
+        mata: _dash_first_words_say()
         exit(198)
     }
 

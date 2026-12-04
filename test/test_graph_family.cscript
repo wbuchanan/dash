@@ -1,0 +1,375 @@
+*! test_graph_family.cscript  v1.0
+*! Certification script for the graph families (graph bar, graph hbar,
+*! graph dot and the types that follow them): the routing of a first word
+*! that is a graph type of its own, the refusals, the messages and the
+*! return codes.  Comparisons of a drawn family graph with Stata's own are
+*! in the work package's truth script (test_wp52_truth.cscript).
+*!
+*! A first word is routed only when its row of tables/first_words.tsv is
+*! active, and no shipped code reads a switch.  A case that needs an
+*! active row stands a table of its own in place of _dash_first_words()
+*! for the session (_gf_table_on) and puts the shipped function back at
+*! its end (_gf_table_off).
+*!
+*! Blocks: `* ==== S<MM> <item>: <what> ====' ... `* ==== end S<MM> ===='.
+*! One section's blocks alone: GF_ONLY=S<MM> in the driver's environment.
+*! Case ids are Q52<MM>-<k>.
+*!
+*! Usage: via run_all_cscripts.do, or `do test_graph_family.cscript' from
+*! test/.
+
+cscript "graph families: routing, refusals, messages and return codes" adodir ".."
+
+clear all
+// Certification timing: run_all_cscripts.do reads timer 100 when this
+// script ends; with DASH_CERT_PROFILE set it also prints the profile.
+timer clear 100
+timer on 100
+local _cert_prof : environment DASH_CERT_PROFILE
+if "`_cert_prof'" != "" {
+    capture profiler clear
+    profiler on
+}
+set more off
+
+do "cert_helpers.do"
+// The repository joins the ado-path, so that _dash_graph is found by name
+// and each guard finds its Mata file as an installed copy does, also when
+// the script is run without run_all_cscripts.do; taken off at the end.
+global gf_repo "`c(pwd)'/.."
+adopath ++ "$gf_repo"
+qui run "../dash_parse.mata"
+qui run "../dash_graph.mata"
+qui run "../dash.ado"
+global dash_nobrowser 1
+
+// ----------------------------------------------------------------
+// Tally helpers: a case is any number of _gf_expect lines closed by one
+// _gf_done.
+// ----------------------------------------------------------------
+global gf_nfail    = 0
+global gf_faillist ""
+global gf_bad      = 0
+global gf_ncase    = 0
+
+capture program drop _gf_expect
+program define _gf_expect
+    version 19
+    args id cond msg
+    if !(`cond') {
+        display as error `"`id' FAIL: `macval(msg)'"'
+        global gf_bad = 1
+    }
+end
+
+capture program drop _gf_done
+program define _gf_done
+    version 19
+    args id msg
+    if ${gf_bad} {
+        global gf_nfail    = ${gf_nfail} + 1
+        global gf_faillist "${gf_faillist} `id'"
+    }
+    else display as text `"`id' PASS: `macval(msg)'"'
+    global gf_bad   = 0
+    global gf_ncase = ${gf_ncase} + 1
+end
+
+// A fresh directory for this run's files, never one that already exists.
+tempfile gf_base
+local gf_work "`gf_base'_gf"
+capture mkdir "`gf_work'"
+if _rc {
+    display as error "test_graph_family: cannot create the work directory `gf_work' (rc `=_rc')"
+    exit 9
+}
+global gf_log "`gf_work'/gf.log"
+global gf_standin "`gf_work'/gf_standin.do"
+tempname gf_fh
+file open `gf_fh' using "$gf_standin", write text replace
+file write `gf_fh' "mata:" _n
+file write `gf_fh' "string matrix _dash_first_words()" _n "{" _n
+file write `gf_fh' "    external string matrix _gf_rows" _n
+file write `gf_fh' "    return(_gf_rows)" _n "}" _n "end" _n
+file close `gf_fh'
+
+// _gf_log_on / _gf_log_off: what the commands between them print goes to
+// $gf_log, which cert_file_has then reads.
+capture program drop _gf_log_on
+program define _gf_log_on
+    version 19
+    capture log close gflog
+    quietly log using "$gf_log", text replace name(gflog)
+end
+capture program drop _gf_log_off
+program define _gf_log_off
+    version 19
+    quietly log close gflog
+end
+// _gf_says <needle>: 1 in the local `says' of the caller when $gf_log
+// holds the text.  r() is not left to the caller (cert_file_has clears it).
+capture program drop _gf_says
+program define _gf_says
+    version 19
+    syntax , Needle(string)
+    cert_file_has "$gf_log", needle(`"`needle'"')
+    c_local says = r(found)
+end
+
+// ----------------------------------------------------------------
+// The stand-in table: the shipped rows, every one active, and a throwaway
+// family.  _gf_table_off drops it; dash's guard then finds
+// _dash_first_words() missing and loads the library from its file again.
+// ----------------------------------------------------------------
+capture program drop _gf_table_on
+program define _gf_table_on
+    version 19
+    mata: _gf_rows = _dash_first_words()
+    mata: _gf_rows[., 8] = J(rows(_gf_rows), 1, "1")
+    mata: _gf_rows = _gf_rows \ ("zzfam", "", "zzfam", "", "gzz", "_dash_graph", "", "1", "")
+    mata: mata drop _dash_first_words()
+    // A function cannot be defined on one line inside a program, so its
+    // text is a file of this run's folder.
+    quietly run "$gf_standin"
+end
+capture program drop _gf_table_off
+program define _gf_table_off
+    version 19
+    capture mata: mata drop _dash_first_words()
+    capture mata: mata drop _gf_rows
+    _dash_require_mata
+end
+
+capture mata: mata drop _gf_route()
+capture mata: mata drop _gf_prefix()
+mata:
+// 1 when the matcher gives this key and this rest for the command.
+real scalar _gf_route(string scalar cmd, string scalar key, string scalar rest)
+{
+    string rowvector r
+
+    r = _dash_first_word_in(cmd, _dash_first_words())
+    if (r[1] != key | r[3] != rest) {
+        printf("{err}  %s -> key [%s] rest [%s], expected [%s] [%s]\n",
+               cmd, r[1], r[3], key, rest)
+        return(0)
+    }
+    return(1)
+}
+// 1 when _dash_prefix_word() sets _pf_word to `want' for the command.
+real scalar _gf_prefix(string scalar cmd, string scalar want)
+{
+    st_local("0", cmd)
+    _dash_prefix_word()
+    if (st_local("_pf_word") != want) {
+        printf("{err}  %s -> _pf_word [%s], expected [%s]\n",
+               cmd, st_local("_pf_word"), want)
+        return(0)
+    }
+    return(1)
+}
+end
+
+local only : env GF_ONLY
+
+* ==== S04 EN-2: first words ====
+if inlist("`only'", "", "S04") {
+    display as text "S04 start " c(current_date) " " c(current_time)
+    sysuse auto, clear
+    _gf_table_on
+
+    // ------------------------------------------------------------
+    // Q5204-1: the matcher over a table of commands, rows switched on.
+    // ------------------------------------------------------------
+    local ok 1
+    mata: st_local("ok", strofreal(                                         ///
+        _gf_route("hbar mpg", "ghbar", " mpg") &                            ///
+        _gf_route("graph bar mpg, over(foreign)", "gbar", " mpg, over(foreign)") & ///
+        _gf_route("gr bar (mean) mpg", "gbar", " (mean) mpg") &             ///
+        _gf_route("graph  dot mpg", "gdot", " mpg") &                       ///
+        _gf_route("graph" + char(9) + "dot mpg", "gdot", " mpg") &          ///
+        _gf_route("graph bar", "gbar", "") &                                ///
+        _gf_route("graph bar, title(T)", "gbar", ", title(T)") &            ///
+        _gf_route("hbar" + char(9) + "mpg", "ghbar", char(9) + "mpg") &     ///
+        _gf_route("zzfam mpg", "gzz", " mpg")))
+    _gf_expect Q5204-1 "(`ok' == 1)" "a command that is a family's was not routed as stated"
+    mata: st_local("ok", strofreal(                                         ///
+        _gf_route("bar mpg weight", "", "") &                               ///
+        _gf_route("dot mpg weight", "", "") &                               ///
+        _gf_route("graph box mpg", "", "") &                                ///
+        _gf_route("graph hbar mpg", "", "") &                               ///
+        _gf_route("graph pie mpg", "", "") &                                ///
+        _gf_route("graph matrix mpg weight", "", "") &                      ///
+        _gf_route("graph twoway bar mpg weight", "", "") &                  ///
+        _gf_route("graph", "", "") &                                        ///
+        _gf_route("graph, title(T)", "", "") &                              ///
+        _gf_route("g bar mpg", "", "") &                                    ///
+        _gf_route("gra bar mpg", "", "") &                                  ///
+        _gf_route("grap bar mpg", "", "") &                                 ///
+        _gf_route("twoway bar mpg weight", "", "") &                        ///
+        _gf_route("tw bar mpg weight", "", "") &                            ///
+        _gf_route("graph barx mpg", "", "") &                               ///
+        _gf_route("graph b mpg", "", "") &                                  ///
+        _gf_route("graph ba mpg", "", "") &                                 ///
+        _gf_route("graph d mpg", "", "") &                                  ///
+        _gf_route("graph do mpg", "", "") &                                 ///
+        _gf_route("graph bar(mean) mpg", "", "") &                          ///
+        _gf_route("graph bar[aw=weight] mpg", "", "") &                     ///
+        _gf_route("hbarx mpg", "", "") &                                    ///
+        _gf_route("hba mpg", "", "") &                                      ///
+        _gf_route("hbar(mean) mpg", "", "") &                               ///
+        _gf_route("scatter mpg weight", "", "") &                           ///
+        _gf_route("", "", "")))
+    _gf_expect Q5204-1 "(`ok' == 1)" "a command that is not a family's was routed"
+    _gf_done Q5204-1 "the matcher routes the families' words and nothing else"
+
+    // ------------------------------------------------------------
+    // Q5204-3 (rows on): the prefix word lets graph and gr pass only
+    // before bar or dot.
+    // ------------------------------------------------------------
+    mata: st_local("ok", strofreal(                                         ///
+        _gf_prefix("graph bar mpg", "") &                                   ///
+        _gf_prefix("gr bar (mean) mpg", "") &                               ///
+        _gf_prefix("graph dot mpg", "") &                                   ///
+        _gf_prefix("gr dot mpg, over(foreign)", "") &                       ///
+        _gf_prefix("graph box mpg", "graph") &                              ///
+        _gf_prefix("graph hbar mpg", "graph") &                             ///
+        _gf_prefix("graph", "graph") &                                      ///
+        _gf_prefix("graph, title(T)", "graph") &                            ///
+        _gf_prefix("gr twoway bar mpg weight", "gr") &                      ///
+        _gf_prefix("graph barx mpg", "graph") &                             ///
+        _gf_prefix("twoway bar mpg weight", "twoway") &                     ///
+        _gf_prefix("tw bar mpg weight", "tw") &                             ///
+        _gf_prefix("gra bar mpg", "") &                                     ///
+        _gf_prefix("grap bar mpg", "") &                                    ///
+        _gf_prefix("hbar mpg", "") &                                        ///
+        _gf_prefix("scatter mpg weight", "")))
+    _gf_expect Q5204-3 "(`ok' == 1)" "the prefix word with the rows on"
+
+    // ------------------------------------------------------------
+    // Q5204-4: a rest holding "', a dollar sign and a backquote comes
+    // back byte for byte.
+    // ------------------------------------------------------------
+    mata: st_local("ok", strofreal(_gf_route(                               ///
+        "hbar mpg, title(" + char(34) + char(39) + "90s " + char(36) + "x " + char(96) + "y" + char(39) + char(34) + ")", ///
+        "ghbar",                                                            ///
+        " mpg, title(" + char(34) + char(39) + "90s " + char(36) + "x " + char(96) + "y" + char(39) + char(34) + ")")))
+    _gf_expect Q5204-4 "(`ok' == 1)" "the rest of a routed command was changed"
+    _gf_done Q5204-4 "a routed command's rest is kept byte for byte"
+
+    // ------------------------------------------------------------
+    // Q5204-6: end to end with the rows on.  The families' words reach
+    // the entry program; every other use of graph is refused as before;
+    // twoway's bar is twoway's; the refusal names the families' words.
+    // ------------------------------------------------------------
+    capture dash clear
+    foreach c in "hbar mpg" "graph bar mpg" "gr dot mpg" {
+        _gf_log_on
+        capture noisily dash `c'
+        local rc = _rc
+        _gf_log_off
+        _gf_expect Q5204-6 "(`rc' == 198)" "dash `c' rc `rc', expected 198"
+        _gf_says, needle("dash: internal error:")
+        _gf_expect Q5204-6 "(`says' == 1)" "dash `c' did not reach the entry program"
+        _gf_says, needle("is not a recognized plot type")
+        _gf_expect Q5204-6 "(`says' == 0)" "dash `c' was refused as a plot type"
+    }
+    _gf_log_on
+    capture noisily dash graph box mpg
+    local rc = _rc
+    _gf_log_off
+    _gf_expect Q5204-6 "(`rc' == 198)" "dash graph box rc `rc', expected 198"
+    _gf_says, needle("graph is not a recognized plot type")
+    _gf_expect Q5204-6 "(`says' == 1)" "dash graph box did not print its refusal"
+    capture noisily dash bar mpg weight, name(q52046)
+    _gf_expect Q5204-6 "(_rc == 0)" "dash bar rc `=_rc'"
+    mata: st_local("ok", strofreal(strpos(st_global("dash_json_q52046"), char(34) + "type" + char(34) + ":" + char(34) + "bar" + char(34)) > 0))
+    _gf_expect Q5204-6 "(`ok' == 1)" "dash bar did not register a twoway bar"
+    _gf_log_on
+    capture noisily dash zzz mpg
+    local rc = _rc
+    _gf_log_off
+    _gf_expect Q5204-6 "(`rc' == 198)" "dash zzz rc `rc', expected 198"
+    _gf_says, needle("Supported: scatter line connected area bar spike")
+    _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Supported: lines"
+    _gf_says, needle("Also: hbar, graph bar, graph dot, zzfam")
+    _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Also: line"
+    mata: st_local("ok", strofreal(st_global("dash__fw_words") == ""))
+    _gf_expect Q5204-6 "(`ok' == 1)" "the global dash__fw_words was left set"
+    capture dash clear
+
+    _gf_table_off
+
+    // ------------------------------------------------------------
+    // Q5204-2, Q5204-3 (shipped): no row is active, so nothing is routed
+    // and the prefix word refuses graph and gr before anything.
+    // ------------------------------------------------------------
+    mata: st_local("ok", strofreal(                                         ///
+        _gf_route("hbar mpg", "", "") &                                     ///
+        _gf_route("graph bar mpg, over(foreign)", "", "") &                 ///
+        _gf_route("gr bar (mean) mpg", "", "") &                            ///
+        _gf_route("graph  dot mpg", "", "") &                               ///
+        _gf_route("graph bar", "", "") &                                    ///
+        _gf_route("zzfam mpg", "", "") &                                    ///
+        _gf_route("bar mpg weight", "", "") &                               ///
+        _gf_route("scatter mpg weight", "", "")))
+    _gf_expect Q5204-2 "(`ok' == 1)" "a command was routed with no row active"
+    _gf_done Q5204-2 "with the shipped table nothing is routed"
+    mata: st_local("ok", strofreal(                                         ///
+        _gf_prefix("graph bar mpg", "graph") &                              ///
+        _gf_prefix("gr dot mpg", "gr") &                                    ///
+        _gf_prefix("graph", "graph") &                                      ///
+        _gf_prefix("twoway bar mpg weight", "twoway") &                     ///
+        _gf_prefix("gra bar mpg", "") &                                     ///
+        _gf_prefix("hbar mpg", "") &                                        ///
+        _gf_prefix("scatter mpg weight", "")))
+    _gf_expect Q5204-3 "(`ok' == 1)" "the prefix word with the shipped table"
+    _gf_done Q5204-3 "graph and gr pass only before bar or dot of an active row"
+
+    // ------------------------------------------------------------
+    // Q5204-5: end to end, the shipped state.  Each word is refused with
+    // twoway's code for the same words; the registry is unchanged.
+    // ------------------------------------------------------------
+    foreach c in "graph bar mpg" "gr dot mpg" "hbar mpg" {
+        capture twoway `c'
+        local tw_rc = _rc
+        local w : word 1 of `c'
+        _gf_log_on
+        capture noisily dash `c'
+        local rc = _rc
+        _gf_log_off
+        _gf_expect Q5204-5 "(`rc' == `tw_rc' & `rc' == 198)" "dash `c' rc `rc', twoway `tw_rc'"
+        _gf_says, needle("`w' is not a recognized plot type")
+        _gf_expect Q5204-5 "(`says' == 1)" "dash `c' did not print its refusal"
+        _gf_says, needle("Also:")
+        _gf_expect Q5204-5 "(`says' == 0)" "dash `c' printed an Also: line"
+        _gf_says, needle("dash: internal error:")
+        _gf_expect Q5204-5 "(`says' == 0)" "dash `c' reached the entry program"
+    }
+    _gf_says, needle("Supported: scatter line connected area bar spike")
+    _gf_expect Q5204-5 "(`says' == 1)" "dash hbar did not print the Supported: lines"
+    mata: st_local("ok", strofreal(st_global("dash_json_q52046") == "" & st_global("dash__fw_words") == ""))
+    _gf_expect Q5204-5 "(`ok' == 1)" "the registry or dash__fw_words was left changed"
+    _gf_done Q5204-5 "in the shipped state the families' words are refused"
+    _gf_done Q5204-6 "with the rows on the families' words reach the entry program"
+
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
+
+* ---- append new blocks above this line ----
+
+capture erase "$gf_log"
+capture erase "$gf_standin"
+capture rmdir "`gf_work'"
+capture dash clear
+capture adopath - "$gf_repo"
+macro drop gf_repo gf_log gf_standin
+
+display ""
+display as text "graph family cases: ${gf_ncase}, failed: ${gf_nfail}"
+if ${gf_nfail} {
+    display as error "FAILED:${gf_faillist}"
+    exit 9
+}
+display "All graph family tests PASSED."

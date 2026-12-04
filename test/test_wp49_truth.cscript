@@ -328,6 +328,9 @@ program define _w49_same
     _w49_first twoway `cmd'
     local trc `_w49_rc'
     local tl `"`_w49_line'"'
+    // twoway's "is not a twoway plot type" is dash's "is not a recognized
+    // plot type" (D98); every other first line is twoway's word for word.
+    mata: st_local("tl", subinstr(st_local("tl"), "is not a twoway plot type", "is not a recognized plot type"))
     _w49_first dash `cmd'
     // A drawn graph's lines are dash's page path: only the rc is compared.
     local same = (`trc' == `_w49_rc') & (`trc' == 0 | `"`macval(tl)'"' == `"`macval(_w49_line)'"')

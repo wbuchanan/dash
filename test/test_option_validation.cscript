@@ -4825,7 +4825,11 @@ def _q4901_judge(case, key, path, rc):
         want = "one line"
     else:
         r = _q4901_fx[key]
-        tw = r["twoway_lines"]
+        # twoway's "is not a twoway plot type" is dash's "is not a
+        # recognized plot type" (D98); every other line is twoway's.
+        tw = [t.replace("is not a twoway plot type",
+                        "is not a recognized plot type")
+              for t in r["twoway_lines"]]
         want = tw[0] if tw else ""
         ok = rc == r["twoway_rc"] and got[:1] == tw[:1]
         if case == "Q4901-3" and key in _q4901_one:
