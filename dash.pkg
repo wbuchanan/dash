@@ -50,6 +50,7 @@ f dash_render_statistics.py
 f dash_render_options.py
 f dash_render_scheme.py
 f dash_render_glyphs.py
+f dash_render_graph.py
 f dash_render_axes.py
 f dash_render_text.py
 f dash_render_legend.py

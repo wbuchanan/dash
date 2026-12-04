@@ -3363,6 +3363,10 @@ def _dash_add_glyph(mapper, fig, source, plot_type, yvar, xvar, options,
 
         fn = dispatch.get(pt)
         if fn is None:
+            # The graph families' own table (dash_render_graph.py), read
+            # only when twoway's hold no such type (WP-52 GW-1).
+            fn = _dash_family_dispatch(mapper).get(pt)
+        if fn is None:
             # Loud, because silence here is how 38 plot types came to be missing
             # from one render mode without anything noticing.
             warnings.warn(

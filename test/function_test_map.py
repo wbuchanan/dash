@@ -596,6 +596,7 @@ FUNCTIONS = {
  '_dash_frame_filter_mask': 'test/test_export_served.py::TestAFilterAtItsFullExtentRestrictsNothing::test_a_widget_whose_bounds_cannot_be_compared_still_filters',
  '_dash_function_args': 'test/test_adversarial_matrix.py::TestHostileSpec::test_an_infinite_point_count_is_clamped_not_raised',
  '_dash_glyph_dispatch': 'test/test_server.py::TestTheServerDispatchesThroughTheSharedTable::test_every_shipped_plot_type_has_a_mapper',
+ '_dash_family_dispatch': 'test/test_graph_part.py::TestTheFamilyTable::test_a_page_builds_and_no_family_key_is_a_twoway_type',
  '_dash_graph_color': 'test/test_help_claims_7.py::TestRegionColours::test_the_option_sets_the_property',
  '_dash_graph_options_of': 'test/test_help_claims_5.py::TestTheOneLineFormHonoursCols::test_the_options_are_found_by_the_layout_key',
  '_dash_grid_dims': 'test/test_adversarial_matrix.py::TestLayoutGridBound::test_grid_dims',

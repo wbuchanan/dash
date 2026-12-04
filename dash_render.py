@@ -207,6 +207,7 @@ _DASH_RENDER_PARTS = (
     "options",
     "scheme",
     "glyphs",
+    "graph",
     "axes",
     "text",
     "legend",
