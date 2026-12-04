@@ -3225,6 +3225,10 @@ class ServerAppBuilder:
                          # plot:PT-4).
                          "_dash_hide_empty_axes",
                          "_dash_glyph_dispatch",
+                         # The graph families' table, which
+                         # _dash_add_glyph reads when twoway's hold no
+                         # such type (WP-52 GW-1).
+                         "_dash_family_dispatch",
                          "_dash_pc_dispatch", "_dash_add_glyph",
                          "_dash_add_pc_glyph", "_dash_note_no_second_y",
                          # horizontal (WP-30 P1.9a).

@@ -55,7 +55,8 @@ RENDER_FILES = tuple(render_parts.names())
 SHIPPED_SOURCES = ("dash.ado", "dash_setup.ado", *RENDER_FILES,
                    "dash_setup_lib.py",
                    "dash_magic.py",  # WP-51 NB-1
-                   "_dash_skip.ado")  # WP-51 NB-2
+                   "_dash_skip.ado",  # WP-51 NB-2
+                   "_dash_graph.ado")  # WP-52 GW-3
 
 #: Directories that hold development-only material, never installed content.
 EXCLUDED_DIRS = frozenset({
@@ -293,7 +294,8 @@ _PACKAGE_FILES = ("dash.ado", "dash_setup.ado", "dash.sthlp",
                   "dash_setup.sthlp", "dash_parse.mata", *RENDER_FILES,
                   "dash_setup_lib.py",
                   "dash_magic.py",  # WP-51 NB-1
-                  "_dash_skip.ado")  # WP-51 NB-2
+                  "_dash_skip.ado",  # WP-51 NB-2
+                  "_dash_graph.ado", "dash_graph.mata")  # WP-52 GW-3
 
 
 def _findfile_targets() -> set[str]:
