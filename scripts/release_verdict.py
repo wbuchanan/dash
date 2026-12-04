@@ -61,7 +61,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render_parts  # noqa: E402
 
 #: The renderer is dash_render.py and its parts (ARCH-7); each is installed.
-INSTALLED = ("dash.ado", "dash_setup.ado", "dash_parse.mata",
+INSTALLED = ("dash.ado", "dash_setup.ado", "_dash_graph.ado",
+             "dash_parse.mata", "dash_graph.mata",
              *render_parts.names(), "dash_setup_lib.py", "locator")
 
 #: What the two venv-linked sessions must each report (WP-29 P0.19):

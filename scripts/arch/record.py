@@ -70,7 +70,8 @@ def rev_of(root):
                               text=True).stdout.strip()
     head = git("rev-parse", "--short=8", "HEAD")
     dirty = bool(git("status", "--porcelain", "--", "dash_render.py",
-                     "dash_render_*.py", "dash.ado", "dash_parse.mata"))
+                     "dash_render_*.py", "dash.ado", "dash_parse.mata",
+                     "_dash_graph.ado", "dash_graph.mata"))
     return head + ("+" if dirty else "")
 
 

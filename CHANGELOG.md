@@ -7,6 +7,7 @@
 Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and notebooks: dash graph bar, dash hbar, dash graph dot.
 
 - dash's renderer gains a part for the graph families, dash_render_graph.py, empty until graph bar arrives; no command changes (WP-52, GW-1)
+- The package gains two Stata files for the graph families, _dash_graph.ado and dash_graph.mata, empty until graph bar arrives (WP-52, GW-3)
 
 ## 0.1.0, 19nov2026
 

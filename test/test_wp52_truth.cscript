@@ -275,6 +275,85 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w52_run' {
 }
 * ==== end S00 ====
 
+* ==== S03 GW-3: a graph builds while the graph Mata library is loaded and repaired ====
+local only : env WP52_ONLY
+if inlist("`only'", "", "S03") & `: list posof "S03" in w52_run' {
+    display as text "S03 start " c(current_date) " " c(current_time)
+    global dash_nobrowser 1
+    local s03_log "`w52_work'/w52s03.log"
+
+    // The repository joins the ado-path for this block, so that
+    // _dash_graph is found by name and each guard finds its Mata file
+    // as an installed copy does, also when the script is run without
+    // run_all_cscripts.do (which puts it there); this entry is taken
+    // off again at the end.
+    local s03_repo "`c(pwd)'/.."
+    adopath ++ "`s03_repo'"
+
+    // ------------------------------------------------------------
+    // Q5203-1: a twoway graph is registered and nothing about
+    // dash_graph.mata is printed.  No second `clear all' here: it would
+    // drop this script's tally programs and the runner's timer, and the
+    // script's opening one came before dash.ado was loaded.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    capture log close w52s03
+    quietly log using `"`s03_log'"', text replace name(w52s03)
+    capture noisily dash scatter mpg weight, name(q52031)
+    local s03_rc = _rc
+    quietly log close w52s03
+    _w52_expect Q5203-1 "(`s03_rc' == 0)" "dash scatter rc `s03_rc'"
+    mata: st_local("s03_has", strofreal(st_global("dash_json_q52031") != ""))
+    _w52_expect Q5203-1 "(`s03_has' == 1)" "the graph q52031 was not registered"
+    cert_file_has "`s03_log'", needle("dash_graph.mata")
+    _w52_expect Q5203-1 "(r(found) == 0)" "the log mentions dash_graph.mata"
+    _w52_done Q5203-1 "a twoway graph registers and nothing names dash_graph.mata"
+
+    // ------------------------------------------------------------
+    // Q5203-2: the graph library's function is dropped; _dash_graph's
+    // guard puts it back, and twoway's library is left whole.
+    // ------------------------------------------------------------
+    capture mata: mata drop _dash_family_opts()
+    capture log close w52s03
+    quietly log using `"`s03_log'"', text replace name(w52s03)
+    capture noisily _dash_graph
+    local s03_rc = _rc
+    quietly log close w52s03
+    _w52_expect Q5203-2 "(`s03_rc' == 198)" "_dash_graph rc `s03_rc', expected 198"
+    cert_file_has "`s03_log'", needle("dash: internal error: no graph family is registered.")
+    _w52_expect Q5203-2 "(r(found) == 1)" "_dash_graph did not print its line"
+    capture quietly mata: mata describe _dash_family_opts()
+    _w52_expect Q5203-2 "(_rc == 0)" "the guard did not put _dash_family_opts() back (rc `=_rc')"
+    capture noisily dash scatter mpg weight, name(q52032)
+    _w52_expect Q5203-2 "(_rc == 0)" "dash scatter after the repair rc `=_rc'"
+    _w52_done Q5203-2 "the graph guard repaired its library and twoway's was left whole"
+
+    // ------------------------------------------------------------
+    // Q5203-3: every dash Mata function is dropped; dash's own repair
+    // reloads dash_parse.mata only, and the graph guard then reloads both.
+    // ------------------------------------------------------------
+    capture mata: mata drop _dash_*()
+    capture noisily dash scatter mpg weight, name(q52033)
+    _w52_expect Q5203-3 "(_rc == 0)" "dash scatter after the drop rc `=_rc'"
+    capture log close w52s03
+    quietly log using `"`s03_log'"', text replace name(w52s03)
+    capture noisily _dash_graph
+    local s03_rc = _rc
+    quietly log close w52s03
+    _w52_expect Q5203-3 "(`s03_rc' == 198)" "_dash_graph rc `s03_rc', expected 198"
+    cert_file_has "`s03_log'", needle("dash: internal error: no graph family is registered.")
+    _w52_expect Q5203-3 "(r(found) == 1)" "_dash_graph did not print its line"
+    capture noisily dash scatter mpg weight, name(q52033b)
+    _w52_expect Q5203-3 "(_rc == 0)" "dash scatter after the graph guard rc `=_rc'"
+    _w52_done Q5203-3 "after every function was dropped, both guards repaired their libraries"
+
+    capture erase `"`s03_log'"'
+    capture dash clear
+    capture adopath - "`s03_repo'"
+    display as text "S03 end " c(current_date) " " c(current_time)
+}
+* ==== end S03 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

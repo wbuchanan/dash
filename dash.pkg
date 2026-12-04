@@ -42,6 +42,7 @@ f dash.sthlp
 f dash_setup.ado
 f dash_setup.sthlp
 f dash_parse.mata
+f dash_graph.mata
 f dash_render.py
 f dash_render_engine.py
 f dash_render_core.py
@@ -66,6 +67,7 @@ f dash_render_main.py
 f dash_setup_lib.py
 f dash_magic.py
 f _dash_skip.ado
+f _dash_graph.ado
 f dash_requirements.txt
 f dash-economist.scheme
 f dash-s1color.scheme

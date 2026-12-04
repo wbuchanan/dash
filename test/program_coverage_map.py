@@ -626,6 +626,21 @@ COVERAGE = {
                        "test_wp51_truth.cscript:Q5103-4",
                        "test_wp51_truth.cscript:Q5103-5"),
     },
+    "_dash_graph.ado": {
+        # WP-52 GW-3: no family is registered yet, so the entry program
+        # checks its Mata library and stops, r(198) (direct).
+        "_dash_graph": ("test_wp52_truth.cscript:Q5203-2",
+                        "test_wp52_truth.cscript:Q5203-3"),
+        # Q5203-2: its own function dropped and put back; Q5203-3: every
+        # dash function dropped, both files run again (e2e: through
+        # _dash_graph, the only caller a second file can have).
+        "_dash_require_graph_mata": ("test_wp52_truth.cscript:Q5203-2",
+                                     "test_wp52_truth.cscript:Q5203-3"),
+    },
+    "dash_graph.mata": {
+        # e2e: the guard's witness; it is defined again after each drop.
+        "_dash_family_opts": ("test_wp52_truth.cscript:Q5203-2",),
+    },
     "dash_parse.mata": {
         # e2e: through _dash_json_str_args; direct in PC-28.
         # WP-31 G2: the comma formats under set dp comma.

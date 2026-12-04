@@ -91,6 +91,27 @@ if `"`_dash_matalib'"' != "" {
     if _rc capture quietly run "`_dash_matalib'"
 }
 
+// The graph families' Mata library (dash_graph.mata; WP-52 GW-3), found and loaded as dash_parse.mata is, and repaired by _dash_require_graph_mata (_dash_graph.ado).
+local _dash_gmatalib ""
+capture findfile dash_graph.mata
+if _rc == 0 {
+    local _dash_gmatalib "`r(fn)'"
+}
+else {
+    capture findfile dash.ado
+    if _rc == 0 {
+        local _dash_gado_fn "`r(fn)'"
+        local _dash_gmatalib = substr("`_dash_gado_fn'", 1, ///
+            strlen("`_dash_gado_fn'") - strlen("dash.ado")) + "dash_graph.mata"
+        capture confirm file "`_dash_gmatalib'"
+        if _rc != 0 local _dash_gmatalib ""
+    }
+}
+if `"`_dash_gmatalib'"' != "" {
+    capture quietly mata: mata describe _dash_family_opts()
+    if _rc capture quietly run "`_dash_gmatalib'"
+}
+
 program define dash, rclass
     // WP-30 P1.35: the Stata floor first, before `version', so an older
     // Stata is refused in dash's words; then the Mata guard, the dependency
