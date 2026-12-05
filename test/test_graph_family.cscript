@@ -357,6 +357,84 @@ if inlist("`only'", "", "S04") {
 }
 * ==== end S04 ====
 
+* ==== S04 EN-3: soft caps ====
+if inlist("`only'", "", "S04") {
+    display as text "S04 start " c(current_date) " " c(current_time)
+    capture macro drop dash_max_bar_shapes
+
+    // ------------------------------------------------------------
+    // Q5204-17: a soft cap is a limit of a second kind; a refusing limit
+    // says so too.
+    // ------------------------------------------------------------
+    capture noisily _dash_limit, name(bar_shapes)
+    local rc = _rc
+    local ok = 0
+    if !`rc' local ok = (r(value) == 50000 & r(ceiling) == 1000000 & "`r(kind)'" == "warn" & "`r(global)'" == "dash_max_bar_shapes")
+    _gf_expect Q5204-17 "(`rc' == 0 & `ok' == 1)" "_dash_limit, name(bar_shapes): rc `rc'"
+    capture noisily _dash_limit, name(graphs)
+    local rc = _rc
+    local ok = 0
+    if !`rc' local ok = (r(value) == 100 & "`r(kind)'" == "refuse")
+    _gf_expect Q5204-17 "(`rc' == 0 & `ok' == 1)" "_dash_limit, name(graphs): rc `rc'"
+    _gf_done Q5204-17 "bar_shapes is a warn limit of 50,000; graphs still refuses at 100"
+
+    // ------------------------------------------------------------
+    // Q5204-18: at the cap nothing is said; over it one note, and the
+    // count is never refused.  The cap moves with its global, and a bad
+    // global is refused in _dash_limit's own line.
+    // ------------------------------------------------------------
+    _gf_log_on
+    capture noisily _dash_soft_cap, name(bar_shapes) n(50000)
+    local rc = _rc
+    _gf_log_off
+    _gf_says, needle("may be slow")
+    _gf_expect Q5204-18 "(`rc' == 0 & `says' == 0)" "at the cap: rc `rc', said `says'"
+    _gf_log_on
+    capture noisily _dash_soft_cap, name(bar_shapes) n(50001)
+    local rc = _rc
+    _gf_log_off
+    _gf_says, needle("dash: 50,001 shapes may be slow in the browser (over 50,000)")
+    _gf_expect Q5204-18 "(`rc' == 0 & `says' == 1)" "over the cap: rc `rc', said `says'"
+    global dash_max_bar_shapes 10
+    _gf_log_on
+    capture noisily _dash_soft_cap, name(bar_shapes) n(11)
+    local rc = _rc
+    _gf_log_off
+    _gf_says, needle("dash: 11 shapes may be slow in the browser (over 10)")
+    _gf_expect Q5204-18 "(`rc' == 0 & `says' == 1)" "the moved cap: rc `rc', said `says'"
+    global dash_max_bar_shapes abc
+    _gf_log_on
+    capture noisily _dash_soft_cap, name(bar_shapes) n(11)
+    local rc = _rc
+    _gf_log_off
+    _gf_says, needle("dash: global dash_max_bar_shapes must be a whole number from 1 to 1,000,000")
+    _gf_expect Q5204-18 "(`rc' == 198 & `says' == 1)" "a bad global: rc `rc', said `says'"
+    macro drop dash_max_bar_shapes
+    _gf_log_on
+    capture noisily _dash_soft_cap, name(graphs) n(5)
+    local rc = _rc
+    _gf_log_off
+    _gf_says, needle("dash: internal error: _dash_soft_cap was asked for a cap that does not exist.")
+    _gf_expect Q5204-18 "(`rc' == 198 & `says' == 1)" "a refusing limit's key: rc `rc', said `says'"
+    _gf_done Q5204-18 "over a soft cap dash notes once and goes on"
+
+    // ------------------------------------------------------------
+    // Q5204-19: a set soft cap goes to the renderer with the limits.
+    // ------------------------------------------------------------
+    _dash_limits_json
+    mata: st_local("ok", strofreal(st_global("r(json)") == "{}"))
+    _gf_expect Q5204-19 "(`ok' == 1)" "nothing set, but the limits were not empty"
+    global dash_max_bar_shapes 10
+    _dash_limits_json
+    mata: st_local("ok", strofreal(st_global("r(json)") == "{" + char(34) + "bar_shapes" + char(34) + ":10}"))
+    _gf_expect Q5204-19 "(`ok' == 1)" "the set soft cap was not written"
+    macro drop dash_max_bar_shapes
+    _gf_done Q5204-19 "a set soft cap is written with the limits"
+
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
+
 * ---- append new blocks above this line ----
 
 capture erase "$gf_log"

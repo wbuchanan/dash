@@ -861,6 +861,7 @@ FUNCTIONS = {
  '_dash_ci_plot_count': 'test/test_ci_plot_index.py::TestTheNofitCount::test_the_count',
  '_dash_legend_parts': 'test/test_help_claims_7.py::TestTheNewHelpers::test_dash_legend_parts',
  '_dash_legend_unsupported': 'test/test_help_claims_5.py::TestTheSubOptionSplitterReadsStataQuotes::test_legend_names_what_follows_an_apostrophe',
+ '_dash_soft_cap': 'test/test_resource_limits.py::TestSoftCaps::test_over_the_cap_notes_once_and_under_it_says_nothing',
  '_dash_limit_hint': 'test/test_resource_limits.py::TestTheLimitsTable::test_the_hint_names_the_global_and_its_ceiling',
  '_dash_limits': 'test/test_adversarial_matrix.py::TestHostileSpec::test_ascii_digits_in_a_string_are_still_read',
  '_dash_link_names': 'test/test_keyword_names_served.py::TestLinkAll::test_one_rule_reads_it',
@@ -1928,6 +1929,11 @@ DEAD = {}
 #: runs) -- and pointed their tests at the production functions.  Each kept
 #: one has its test in FUNCTIONS too.
 TEST_ONLY = {
+    "_dash_soft_cap": (
+        "WP-52 EN-3 keeps it under WP-26's seam rule until its caller "
+        "lands: the graph families' shape code (WP-52 section 52-05) calls "
+        "it for every family graph, and this entry leaves the list in the "
+        "commit that adds that call."),
     "_dash_layer_extent": (
         "ARCH-4's retirement (02dec2026) took the build's unused extent pass "
         "out of _dash_count_axes, its last caller; this keeps it under WP-26's seam "

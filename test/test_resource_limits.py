@@ -569,6 +569,38 @@ class TestTheLimitsTable:
             .startswith("Set global dash_max_tabs")
 
 
+class TestSoftCaps:
+    """Limits of a second kind (WP-52 EN-3, M12): above the cap dash notes
+    and draws."""
+
+    def test_warn_caps_default_and_set(self):
+        assert dr._dash_limits({}, kind="warn") == {"bar_shapes": 50_000}
+        assert dr._dash_limits(
+            {"limits": {"bar_shapes": "10"}}, kind="warn") == {"bar_shapes": 10}
+        assert "bar_shapes" not in dr._dash_limits({"limits": {"bar_shapes": 10}})
+        dr._dash_reset_notes()
+        got, msgs = _warns(lambda: dr._dash_limits(
+            {"limits": {"bar_shapes": 1_000_001}}, kind="warn"))
+        assert got == {"bar_shapes": 50_000}
+        assert [m for m in msgs if "dash_max_bar_shapes" in m
+                and "1,000,000" in m], msgs
+
+    def test_over_the_cap_notes_once_and_under_it_says_nothing(self):
+        dr._dash_reset_notes()
+        got, msgs = _warns(lambda: dr._dash_soft_cap("bar_shapes", 50_000))
+        assert got is False and msgs == []
+        got, msgs = _warns(lambda: (dr._dash_soft_cap("bar_shapes", 50_001),
+                                    dr._dash_soft_cap("bar_shapes", 50_001)))
+        assert got == (True, True)
+        assert msgs == ["dash: 50,001 shapes may be slow in the browser "
+                        "(over 50,000)"]
+        dr._dash_reset_notes()
+        got, msgs = _warns(lambda: dr._dash_soft_cap(
+            "bar_shapes", 11, {"limits": {"bar_shapes": 10}}))
+        assert got is True
+        assert msgs == ["dash: 11 shapes may be slow in the browser (over 10)"]
+
+
 class TestAnOversizedDatasetIsNotRefused:
     """AC-19.3 refused an oversized dataset; the maintainer removed the cell
     cap (P4-3, WP-33 33-15): a dashboard of any size is drawn, and the size

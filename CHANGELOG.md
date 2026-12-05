@@ -11,6 +11,7 @@ Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and no
 - The first words that are graph types of their own are rows of one table, tables/first_words.tsv; none is switched on yet (WP-52, EN-1)
 - dash routes a first word of that table to its entry program; graph and gr are taken only before bar and dot, and no such word is switched on yet (WP-52, EN-2)
 - A word that is no plot type is refused as "<word> is not a recognized plot type", r(198), where dash said "is not a twoway plot type"; gra and grap, which Stata does not take for graph, are refused by that line like any other word (WP-52, EN-2, D98)
+- Size caps for the new graph types note and draw: "dash: <n> <things> may be slow in the browser (over <cap>)"; the existing limits and their r(134) are unchanged; the first such cap, bar_shapes, starts at 50,000 and is set with dash_max_bar_shapes (WP-52, EN-3, D95)
 
 ## 0.1.0, 19nov2026
 

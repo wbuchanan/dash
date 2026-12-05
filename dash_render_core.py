@@ -721,6 +721,13 @@ _DASH_LIMITS = {
     # The rows a graph's data table lists at most (WP-31 H2t).
     "table_rows":     (1_000, 100_000, "dash_max_table_rows"),
 }
+#: WP-52 EN-3 (M12): the soft caps -- above the cap dash notes and draws,
+#: and nothing is refused: (cap, ceiling, global, the noun of the note).
+#: dash.ado's twin is _dash_limit_table's warn rows.  bar_shapes starts at
+#: 50,000 (D95).
+_DASH_WARN_LIMITS = {
+    "bar_shapes": (50_000, 1_000_000, "dash_max_bar_shapes", "shapes"),
+}
 #: WP-29 P0.17 (M3): what a marked layer's legend key gains, by kind.
 _DASH_STALE_SUFFIX = {"fit": " (unfiltered)", "bins": " (bins unfiltered)",
                       "grid": " (grid unfiltered)"}
@@ -765,8 +772,10 @@ class DashSpecError(ValueError):
     """
 
 
-def _dash_limits(build_options):
-    """``{key: effective limit}`` for every key of :data:`_DASH_LIMITS`.
+def _dash_limits(build_options, kind="refuse"):
+    """``{key: effective limit}`` for every key of :data:`_DASH_LIMITS`,
+    or, with ``kind="warn"``, ``{key: effective cap}`` for every key of
+    :data:`_DASH_WARN_LIMITS` (WP-52 EN-3).
 
     ``build_options["limits"]`` carries only the globals the user set.  Each
     value is re-checked here -- the spec is a file, and a hand-edited one
@@ -778,7 +787,8 @@ def _dash_limits(build_options):
     if not isinstance(raw, dict):
         raw = {}
     out = {}
-    for key, (default, ceiling, glob) in _DASH_LIMITS.items():
+    table = _DASH_WARN_LIMITS if kind == "warn" else _DASH_LIMITS
+    for key, (default, ceiling, glob, *_noun) in table.items():
         out[key] = default
         if key not in raw:
             continue
@@ -812,6 +822,22 @@ def _dash_limit_hint(key, verb="raise the limit", start=False):
     _default, ceiling, glob = _DASH_LIMITS[key]
     return (f"{'Set' if start else 'set'} global {glob} to {verb} "
             f"(at most {ceiling:,})")
+
+
+def _dash_soft_cap(key, n, build_options=None):
+    """``True``, and one note a render, when *n* is over the soft cap *key*
+    (WP-52 EN-3, M12): ``dash: <n> <things> may be slow in the browser
+    (over <cap>)``.  Nothing is refused, and at or under the cap nothing is
+    said.  The cap is :data:`_DASH_WARN_LIMITS`'s, or the value the user
+    set (``build_options["limits"]``)."""
+    cap = _dash_limits(build_options, kind="warn")[key]
+    if n <= cap:
+        return False
+    _dash_warn_once(
+        ("softcap", key),
+        f"dash: {n:,} {_DASH_WARN_LIMITS[key][3]} may be slow in the "
+        f"browser (over {cap:,})", stacklevel=3)
+    return True
 
 
 def _dash_refuse_string_plot_vars(spec, string_vars, mode):

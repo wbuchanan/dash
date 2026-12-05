@@ -171,6 +171,7 @@ COVERAGE = {
         "_dash_limit": ("test_adversarial.cscript:P19-05",
                         "test_adversarial.cscript:P19-17",
                         "test_adversarial.cscript:P19-18"),
+        "_dash_soft_cap": ("test_graph_family.cscript:Q5204-18",),
         "_dash_limits_json": ("test_adversarial.cscript:P19-14",
                               "test_adversarial.cscript:P19-15"),
         # e2e: the refusal's exact words and rc 134.

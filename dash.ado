@@ -6427,6 +6427,12 @@ program define _dash_limit_table
         added_text=1000,100000 ///
         table_rows=1000,100000
     c_local _dash_limit_rows "`rows'"
+    // WP-52 EN-3 (M12): soft caps -- key:cap:ceiling.  Above the cap dash
+    // notes and draws; nothing is refused.  Written with colons so that no
+    // reader of the rows above takes them for refusing limits.  bar_shapes
+    // starts at 50,000 (D95) and is measured again on graph bar's pages.
+    local warn bar_shapes:50000:1000000
+    c_local _dash_warn_rows "`warn'"
 end
 
 // ----------------------------------------------------------------
@@ -6482,6 +6488,21 @@ program define _dash_limit, rclass
         local _cm   = strpos("`_vals'", ",")
         local def   = substr("`_vals'", 1, `_cm' - 1)
         local ceil  = substr("`_vals'", `_cm' + 1, .)
+    }
+    // WP-52 EN-3: a key in no refusing row may be a soft cap's
+    // (key:cap:ceiling); the global is validated the same way.
+    local kind "refuse"
+    if "`def'" == "" {
+        foreach _row of local _dash_warn_rows {
+            local _c1  = strpos("`_row'", ":")
+            local _key = substr("`_row'", 1, `_c1' - 1)
+            if `"`_key'"' != `"`macval(name)'"' continue
+            local _vals = substr("`_row'", `_c1' + 1, .)
+            local _c2   = strpos("`_vals'", ":")
+            local def   = substr("`_vals'", 1, `_c2' - 1)
+            local ceil  = substr("`_vals'", `_c2' + 1, .)
+            local kind "warn"
+        }
     }
     if "`def'" == "" {
         display as error "dash: internal error: _dash_limit was asked for a limit that does not exist."
@@ -6540,6 +6561,7 @@ program define _dash_limit, rclass
     return scalar default = `def'
     return scalar ceiling = `ceil'
     return local  global    "`gname'"
+    return local  kind      "`kind'"
 end
 
 // ----------------------------------------------------------------
@@ -6556,8 +6578,11 @@ program define _dash_limits_json, rclass
     _dash_limit_table
     local json ""
     local n = 0
-    foreach _row of local _dash_limit_rows {
-        local _key = substr("`_row'", 1, strpos("`_row'", "=") - 1)
+    // The soft caps' rows are key:cap:ceiling (WP-52 EN-3), so the key
+    // ends at the first = or colon.
+    local _lj_rows `_dash_limit_rows' `_dash_warn_rows'
+    foreach _row of local _lj_rows {
+        local _key = substr("`_row'", 1, cond(strpos("`_row'", "="), strpos("`_row'", "="), strpos("`_row'", ":")) - 1)
         local _set : strlen global dash_max_`_key'
         if `_set' == 0 continue
         _dash_limit, name(`_key')
@@ -6568,6 +6593,34 @@ program define _dash_limits_json, rclass
         local ++n
     }
     return local json `"{`json'}"'
+end
+
+
+// ================================================================
+// _dash_soft_cap  -- a size cap that notes and draws (WP-52 EN-3, M12)
+// ================================================================
+// Usage:  _dash_soft_cap, name(<warn key>) n(<count>)
+//
+// When the count is over the key's cap (_dash_limit: the default, or the
+// global dash_max_<key>) one note is printed, "dash: <n> <things> may be
+// slow in the browser (over <cap>)", and the caller goes on; a count is
+// never refused.  <things> is the key's noun: shapes for bar_shapes.  A
+// key that is not a soft cap's is an internal error, r(198); a bad global
+// is refused by _dash_limit in its own words.
+program define _dash_soft_cap
+    version 19
+    syntax , NAME(string) N(integer)
+    _dash_limit, name(`name')
+    if "`r(kind)'" != "warn" {
+        display as error "dash: internal error: _dash_soft_cap was asked for a cap that does not exist."
+        exit 198
+    }
+    local _cap = r(value)
+    if `n' <= `_cap' exit
+    local _things "shapes"
+    _dash_count_fmt _n_s   `n'
+    _dash_count_fmt _cap_s `_cap'
+    mata: _dash_note("dash: `_n_s' `_things' may be slow in the browser (over `_cap_s')", "", "")
 end
 
 // ----------------------------------------------------------------
