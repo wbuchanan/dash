@@ -239,7 +239,7 @@ program define dash, rclass
     if "`_fw_key'" != "" {
         _dash_nbdisplay_check
         mata: st_global("dash__fw_words", st_local("_fw_words"))
-        capture noisily `_fw_prog' `_fw_key'`macval(_fw_rest)'
+        capture noisily _dash_family `_fw_prog' `_fw_key'`macval(_fw_rest)'
         local _pn_rc = _rc
         capture macro drop dash__fw_words
         mata: _dash_pn_flush(1)
@@ -12185,9 +12185,13 @@ program define _dash_plot_t_options
 end
 
 // ================================================================
-// _dash_plot  — parse and route a plot definition (0.1.0)
+// _dash_plot_reset  -- no earlier command's state reaches this graph
+// (WP-52 EN-3, N-2)
 // ================================================================
-program define _dash_plot
+// The resets _dash_plot made at its head, moved here unchanged so that
+// _dash_family, the graph families' runner, makes the same ones.
+// ================================================================
+program define _dash_plot_reset
     version 19
     // WP-30 P1.28a: a path left by a command interrupted between its write
     // and its result must never reach a later command's r().
@@ -12216,6 +12220,51 @@ program define _dash_plot
     global dash__sch_segs ""
     global dash__sch_defer ""
     global dash__sch_reg ""
+end
+
+// ================================================================
+// _dash_plot_by_value  -- by()'s own value check (WP-52 EN-3, N-2)
+// ================================================================
+// The text stood in _dash_plot, in this order, unchanged; _dash_family
+// calls it too.  by() is validated alone, before the function layers are
+// evaluated and the other graph rules run (WP-29 P0.6).
+//   takes:  g_by
+//   gives:  _dash_rules_graph _dash_vnorm _veq _vopt _vspec _vval g_by
+// ================================================================
+program define _dash_plot_by_value
+    version 19
+    mata: _dash_stg_get("g_by")
+    _dash_option_rules
+    foreach _vrule of local _dash_rules_graph {
+        local _veq   = strpos("`_vrule'", "=")
+        local _vopt  = substr("`_vrule'", 1, `_veq' - 1)
+        if "`_vopt'" != "by" continue
+        local _vspec = substr("`_vrule'", `_veq' + 1, .)
+        local _vval : copy local g_`_vopt'
+        if !`: length local _vval' continue
+        _dash_validate_value "dash" "`_vopt'" "`_vspec'" `"`macval(_vval)'"' ""
+        local g_`_vopt' : copy local _dash_vnorm
+    }
+    mata: _dash_stg_put("_dash_rules_graph _dash_vnorm _veq _vopt _vspec _vval g_by")
+end
+
+// ================================================================
+// _dash_plot_qual_drop  -- the globals that carry the graph's qualifier
+// and its by() to the plots, dropped once the plots are read
+// (WP-52 EN-3, N-2; the line stood in _dash_plot)
+// ================================================================
+program define _dash_plot_qual_drop
+    version 19
+    macro drop dash__gq_if dash__gq_in dash__g_by
+end
+
+// ================================================================
+// _dash_plot  — parse and route a plot definition (0.1.0)
+// ================================================================
+program define _dash_plot
+    version 19
+    // ---- No earlier command's state reaches this graph (shared with _dash_family, WP-52 EN-3) ----
+    _dash_plot_reset
 
     // ---- The command checked as text and split into its plots, its qualifier and its options (stage, ARCH-2) ----
     mata: _dash_stg_put("0")
@@ -12480,7 +12529,7 @@ program define _dash_plot
         `_pend_cmd'
     }
 
-    macro drop dash__gq_if dash__gq_in dash__g_by
+    _dash_plot_qual_drop
 
     // ---- The options after the comma merged in, and the checks of the whole graph (stage, ARCH-2) ----
     mata: _dash_stg_put("n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_* k")
@@ -12512,17 +12561,9 @@ program define _dash_plot
     // does), and the other graph rules follow.  A pre-check of every layer
     // would refuse (function y=runiform()) (function y=nosuch(x)) before
     // the first layer draws, where twoway has drawn it.
-    _dash_option_rules
-    foreach _vrule of local _dash_rules_graph {
-        local _veq   = strpos("`_vrule'", "=")
-        local _vopt  = substr("`_vrule'", 1, `_veq' - 1)
-        if "`_vopt'" != "by" continue
-        local _vspec = substr("`_vrule'", `_veq' + 1, .)
-        local _vval : copy local g_`_vopt'
-        if !`: length local _vval' continue
-        _dash_validate_value "dash" "`_vopt'" "`_vspec'" `"`macval(_vval)'"' ""
-        local g_`_vopt' : copy local _dash_vnorm
-    }
+    mata: _dash_stg_put("g_by")
+    _dash_plot_by_value
+    mata: _dash_stg_get("_dash_rules_graph _dash_vnorm _veq _vopt _vspec _vval g_by")
     // Each function layer's points, as one JSON object keyed by the
     // layer's place, held in a string scalar -- never a macro, which a
     // dashboard of 10,000-point layers would overflow (_dash_register_graph
@@ -12562,6 +12603,171 @@ program define _dash_plot
     mata: _dash_stg_put("0 _fp_sc _g_name_text _g_schreg graph_json")
     _dash_plot_route
     mata: _dash_stg_get("")
+end
+
+// ================================================================
+// _dash_family <program> <key><rest as typed>  -- a graph family's
+// command run through _dash_plot's stages (WP-52 EN-3, D93)
+// ================================================================
+// A graph family (graph bar, hbar, graph dot) is parsed by its entry
+// program, _dash_graph (_dash_graph.ado), which hands its pieces back in
+// the stage hand-over: _gf_key, _gf_plot (one plot's JSON object),
+// _gf_vars (the variables it needs), _gf_opts (the options its own
+// grammar left), _gf_if, _gf_in, _gf_seg (the text before the comma) and
+// _gf_rest (the command as typed).  A program of another ado-file cannot
+// call dash.ado's programs (trial T-5, r(199)), so the stages run here:
+// the nine of _dash_plot that read no plot group, in its order, each with
+// the lists of its header comment.  No stage is edited.
+//
+// An option that neither the family's grammar nor the graph-wide parser
+// knows is refused before the stages, "option <name> not allowed",
+// r(198), with no line about twoway (N-3).  The plot's variables go to
+// the data export under one key, "vars" (N-5, _dash_extract_vars).
+// The family's r() results are held across the stages and returned.
+// The stored command is the words as typed ($dash__fw_words; the key in
+// a direct call) and the rest.
+// ================================================================
+program define _dash_family, rclass
+    version 19
+    _dash_plot_reset
+    mata: st_local("_fm_prog", ustrregexm(st_local("0"), "^[ ]*([A-Za-z_][A-Za-z0-9_]*)") ? ustrregexs(1) : "")
+    mata: st_local("_fm_cmd", ustrregexm(st_local("0"), "^[ ]*[A-Za-z_][A-Za-z0-9_]*[ ]") ? substr(st_local("0"), strlen(ustrregexs(0)) + 1, .) : "")
+    if "`_fm_prog'" == "" {
+        display as error "dash: internal error: _dash_family was given no entry program."
+        exit 198
+    }
+    capture noisily `_fm_prog' `macval(_fm_cmd)'
+    if _rc exit _rc
+    tempname _fm_hold _fp_sc
+    _return hold `_fm_hold'
+    global dash__g_by ""
+    capture noisily {
+        mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+        local _gq_if ""
+        local _gq_in ""
+        if `: length local _gf_if' | `: length local _gf_in' {
+            _dash_graph_qualifier `macval(_gf_if)' `macval(_gf_in)'
+        }
+        // N-3: the first word neither grammar takes, refused here.  The
+        // words are classed as _dash_refuse_unknown classes them.
+        if `: length local _gf_opts' {
+            mata: st_local("_fm_g", _dash_route_axis2(_dash_p_take(st_local("_gf_opts"))))
+            sreturn clear
+            capture _dash_parse_graph_opts , `macval(_fm_g)'
+            local _fm_k 0
+            if !_rc {
+                mata: _dash_unknown_scan(st_local("_fm_g"), st_global("s(_unknown)"), "", 1)
+                if `_uk_go' {
+                    forvalues i = 1/`_uk_n' {
+                        if "`_uk_cls`i''" == "" continue
+                        if "`_uk_cls`i''" == "cand" {
+                            sreturn clear
+                            capture _dash_parse_graph_opts , `macval(_uk_tok`i')'
+                            if _rc continue
+                            mata: st_local("_uk_u", strofreal(strtrim(st_global("s(_unknown)")) != ""))
+                            if !`_uk_u' continue
+                        }
+                        local _fm_k `i'
+                        continue, break
+                    }
+                }
+            }
+            sreturn clear
+            global dash__pnum ""
+            if `_fm_k' {
+                mata: _dash_say("err", "option ", st_local("_uk_nm`_fm_k'"), " not allowed")
+                exit 198
+            }
+        }
+        // What _dash_plot_split gives for one plot and no plot group.
+        mata: _dash_axreq_clear()
+        mata: _dash_axisn_clear()
+        local n_segs 1
+        local _seg_1 : copy local _gf_seg
+        local gopts_raw : copy local _gf_opts
+        mata: st_local("_ty_cmd", st_local("_gf_opts") + " " + st_local("_gf_seg"))
+        local _at_panels 1
+        local _g_cvn 0
+        local _g_cvupl 0
+        local _g_xs 1
+        local _g_ys 1
+        local _tx_list ""
+        _dash_gk_list
+        foreach gk of local _gk_all {
+            local g_`gk' ""
+        }
+        // What the segment loop gives for the family's one plot.  Its
+        // variables go in under "vars" (N-5).
+        mata: st_local("plots_json", (strtrim(st_local("_gf_vars")) != "" & substr(st_local("_gf_plot"), -1, 1) == "}") ? substr(st_local("_gf_plot"), 1, strlen(st_local("_gf_plot")) - 1) + "," + char(34) + "vars" + char(34) + ":" + char(34) + stritrim(strtrim(st_local("_gf_vars"))) + char(34) + "}" : st_local("_gf_plot"))
+        local _g_omraw ""
+        local _g_ompt `_gf_key'
+        local _g_axraw_1 ""
+        local _byq_pt_1 `_gf_key'
+        local _byq_if_1 ""
+        local _byq_in_1 ""
+        local _byq_bd_1 0
+        local _byq_vv_1 `_gf_vars'
+        local _byq_wv_1 ""
+        local _do_held ""
+        local _g_sch ""
+        mata: st_strscalar(st_local("_fp_sc"), "")
+
+        mata: _dash_stg_put("n_segs _gk_all gopts_raw _seg_* gk")
+        _dash_plot_after_opts
+        mata: _dash_stg_get("_dash_ignored_acc _do_g _do_gpre _g_names_n _gac_rc _gopts_axraw _gund_acc _pt_gbad gk gopts_raw k _gafter_*")
+        global dash__pnum ""
+        global dash__poff ""
+        mata: st_global("dash__gq_if", "")
+        mata: st_global("dash__gq_in", "")
+        _dash_plot_qual_drop
+
+        mata: _dash_stg_put("n_segs _gk_all _g_omraw _g_ompt _gopts_axraw _g_xs _g_ys _dash_ignored_acc _g_axraw_* _gafter_* g_* k")
+        _dash_plot_graph_checks
+        mata: _dash_stg_get("_dash_ignored_acc k g_*")
+
+        mata: _dash_stg_put("n_segs _g_cvn _g_cvupl g_*")
+        _dash_plot_axis_checks
+        mata: _dash_stg_get("g_xline g_yline g_xline2 g_yline2")
+
+        mata: _dash_stg_put("g_by")
+        _dash_plot_by_value
+        mata: _dash_stg_get("_dash_rules_graph _dash_vnorm _veq _vopt _vspec _vval g_by")
+
+        mata: _dash_stg_put("_dash_rules_graph _dash_vnorm _do_g _do_gpre _do_held _g_sch _gac_rc _pt_gbad _veq _vopt _vspec _vval gopts_raw _axb_k* _axb_o* _axb_v* g_*")
+        _dash_plot_validate
+        mata: _dash_stg_get("_g_schreg g_*")
+
+        mata: _dash_stg_put("_byq_bd_* _byq_if_* _byq_in_* _byq_pt_* _byq_vv_* _byq_wv_* _gq_if _gq_in _zo_gn g_by g_name n_segs _at_panels k")
+        _dash_plot_by_panels
+        mata: _dash_stg_get("_at_panels k")
+
+        mata: _dash_stg_put("n_segs _gopts_axraw _dash_ignored_acc _seg_* g_name g_play g_replace g_saving k")
+        _dash_plot_saving_name
+        mata: _dash_stg_get("_g_name_text g_name g_saving k")
+
+        mata: _dash_stg_put("_at_panels _g_xs _g_ys _gk_all _tx_list _ty_cmd plots_json g_*")
+        _dash_plot_gopts_json
+        mata: _dash_stg_get("gopts_json")
+
+        mata: _dash_stg_put("_gq_if _gq_in g_by gopts_json n_segs plots_json")
+        _dash_plot_graph_json
+        mata: _dash_stg_get("graph_json")
+
+        // The stored command: the words as typed, and the rest.
+        mata: st_local("0", (st_global("dash__fw_words") != "" ? st_global("dash__fw_words") : st_local("_gf_key")) + st_local("_gf_rest"))
+        mata: _dash_stg_put("0 _fp_sc _g_name_text _g_schreg graph_json")
+        _dash_plot_route
+        mata: _dash_stg_get("")
+    }
+    local _fm_rc = _rc
+    capture macro drop dash__g_by
+    capture scalar drop `_fp_sc'
+    if `_fm_rc' {
+        capture _return drop `_fm_hold'
+        exit `_fm_rc'
+    }
+    _return restore `_fm_hold'
+    return add
 end
 
 // ================================================================

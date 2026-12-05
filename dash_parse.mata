@@ -5455,7 +5455,8 @@ void _dash_split_groups(string scalar s,
 // P1.24: a variable of per-row clock positions), "colorvar" and "wexp" (the
 // weight variable, WP-18: it lives inside "options" and must reach the
 // data JSON on the immediate route and the build route alike), into a
-// space-separated varlist stored in out_macro.
+// space-separated varlist stored in out_macro.  A graph family's plot
+// lists its variables under "vars", blank-separated (WP-52 EN-3, N-5).
 //
 void _dash_extract_vars(string scalar json_str, string scalar out_macro) {
     string rowvector keys
@@ -5502,6 +5503,29 @@ void _dash_extract_vars(string scalar json_str, string scalar out_macro) {
                 pos = endpos + 1
             }
         }
+    }
+
+    // WP-52 EN-3 (N-5): a graph family's plot names every variable it
+    // needs under one key, "vars", blank-separated (_dash_family writes
+    // it); no twoway plot has the key.
+    keys = (char(34) + "vars" + char(34) + ":" + char(34))
+    pos  = 1
+    while (pos <= strlen(json_str)) {
+        local_pos = strpos(substr(json_str, pos, .), keys[1])
+        if (local_pos == 0) break
+        pos    = pos + local_pos - 1 + strlen(keys[1])
+        endpos = pos
+        while (endpos <= strlen(json_str) &
+               substr(json_str, endpos, 1) != char(34)) endpos++
+        found = substr(json_str, pos, endpos - pos)
+        for (k = 1; k <= cols(tokens(found)); k++) {
+            val = tokens(found)[k]
+            if (!anyof(tokens(varlist), val)) {
+                if (varlist != "") varlist = varlist + " "
+                varlist = varlist + val
+            }
+        }
+        pos = endpos + 1
     }
 
     st_local(out_macro, strtrim(varlist))

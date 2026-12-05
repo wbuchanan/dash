@@ -172,6 +172,13 @@ COVERAGE = {
                         "test_adversarial.cscript:P19-17",
                         "test_adversarial.cscript:P19-18"),
         "_dash_soft_cap": ("test_graph_family.cscript:Q5204-18",),
+        # WP-52 EN-3: the families' runner, and the three pieces of
+        # _dash_plot it shares (N-2).
+        "_dash_family": ("test_graph_family.cscript:Q5204-7",
+                         "test_graph_family.cscript:Q5204-16"),
+        "_dash_plot_reset": ("test_graph_family.cscript:Q5204-7",),
+        "_dash_plot_by_value": ("test_graph_family.cscript:Q5204-11",),
+        "_dash_plot_qual_drop": ("test_graph_family.cscript:Q5204-7",),
         "_dash_limits_json": ("test_adversarial.cscript:P19-14",
                               "test_adversarial.cscript:P19-15"),
         # e2e: the refusal's exact words and rc 134.
@@ -628,10 +635,12 @@ COVERAGE = {
                        "test_wp51_truth.cscript:Q5103-5"),
     },
     "_dash_graph.ado": {
-        # WP-52 GW-3: no family is registered yet, so the entry program
-        # checks its Mata library and stops, r(198) (direct).
-        "_dash_graph": ("test_wp52_truth.cscript:Q5203-2",
-                        "test_wp52_truth.cscript:Q5203-3"),
+        # WP-52 EN-3: the families' parser, through dash and the runner
+        # (Q5204-7, Q5204-12) and direct (Q5204-15, Q5203-2).
+        "_dash_graph": ("test_graph_family.cscript:Q5204-7",
+                        "test_graph_family.cscript:Q5204-12",
+                        "test_graph_family.cscript:Q5204-15",
+                        "test_wp52_truth.cscript:Q5203-2"),
         # Q5203-2: its own function dropped and put back; Q5203-3: every
         # dash function dropped, both files run again (e2e: through
         # _dash_graph, the only caller a second file can have).
@@ -641,6 +650,8 @@ COVERAGE = {
     "dash_graph.mata": {
         # e2e: the guard's witness; it is defined again after each drop.
         "_dash_family_opts": ("test_wp52_truth.cscript:Q5203-2",),
+        "_dash_family_overlay": ("test_graph_family.cscript:Q5204-12",),
+        "_dash_graph_overlay": ("test_graph_family.cscript:Q5204-12",),
     },
     "dash_parse.mata": {
         # e2e: through _dash_json_str_args; direct in PC-28.

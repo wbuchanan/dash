@@ -320,7 +320,7 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w52_run' {
     local s03_rc = _rc
     quietly log close w52s03
     _w52_expect Q5203-2 "(`s03_rc' == 198)" "_dash_graph rc `s03_rc', expected 198"
-    cert_file_has "`s03_log'", needle("dash: internal error: no graph family is registered.")
+    cert_file_has "`s03_log'", needle("dash: internal error: _dash_graph was asked for a type that does not exist.")
     _w52_expect Q5203-2 "(r(found) == 1)" "_dash_graph did not print its line"
     capture quietly mata: mata describe _dash_family_opts()
     _w52_expect Q5203-2 "(_rc == 0)" "the guard did not put _dash_family_opts() back (rc `=_rc')"
@@ -341,7 +341,7 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w52_run' {
     local s03_rc = _rc
     quietly log close w52s03
     _w52_expect Q5203-3 "(`s03_rc' == 198)" "_dash_graph rc `s03_rc', expected 198"
-    cert_file_has "`s03_log'", needle("dash: internal error: no graph family is registered.")
+    cert_file_has "`s03_log'", needle("dash: internal error: _dash_graph was asked for a type that does not exist.")
     _w52_expect Q5203-3 "(r(found) == 1)" "_dash_graph did not print its line"
     capture noisily dash scatter mpg weight, name(q52033b)
     _w52_expect Q5203-3 "(_rc == 0)" "dash scatter after the graph guard rc `=_rc'"

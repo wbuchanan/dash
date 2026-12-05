@@ -119,7 +119,7 @@ local _cert_shards ///
     test_export.cscript                      5.7 0  1 2 3 2 6 5 7 ///
     test_filter_label.cscript                6.7 0  2 2 2 5 5 1 3 ///
     test_gaps2_truth.cscript                15.8 0  1 2 1 3 6 7 3 ///
-    test_graph_family.cscript                1.0 0  1 2 4 1 3 4 5 ///
+    test_graph_family.cscript                4.0 0  1 2 4 1 3 4 5 ///
     test_graph_option_scope.cscript          0.5 0  2 3 3 5 2 6 5 ///
     test_help_claims_1.cscript              13.5 0  2 3 4 1 6 5 5 ///
     test_help_claims_2.cscript              12.0 0  1 3 3 5 4 3 7 ///

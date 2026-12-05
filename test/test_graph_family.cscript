@@ -124,6 +124,10 @@ end
 capture program drop _gf_table_on
 program define _gf_table_on
     version 19
+    // dash's repair drops the graph library too, and the graph guard's
+    // repair would then drop the stand-in: the library is loaded first.
+    capture quietly mata: mata describe _dash_family_opts() _dash_family_overlay() _dash_graph_overlay()
+    if _rc quietly run "../dash_graph.mata"
     mata: _gf_rows = _dash_first_words()
     mata: _gf_rows[., 8] = J(rows(_gf_rows), 1, "1")
     mata: _gf_rows = _gf_rows \ ("zzfam", "", "zzfam", "", "gzz", "_dash_graph", "", "1", "")
@@ -431,6 +435,226 @@ if inlist("`only'", "", "S04") {
     macro drop dash_max_bar_shapes
     _gf_done Q5204-19 "a set soft cap is written with the limits"
 
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
+
+* ==== S04 EN-3: the entry program ====
+if inlist("`only'", "", "S04") {
+    display as text "S04 start " c(current_date) " " c(current_time)
+    sysuse auto, clear
+    capture dash clear
+    _gf_table_on
+    // The throwaway family: the smallest plot, its variable, one result.
+    // It leaves the options as they came, so every one goes to the stages.
+    capture program drop _dash_graph_k_gzz
+    program define _dash_graph_k_gzz, rclass
+        version 19
+        args text_sc opts_sc plot_sc vars_sc
+        mata: st_strscalar(st_local("plot_sc"), "{" + char(34) + "type" + char(34) + ":" + char(34) + "gzz" + char(34) + "," + char(34) + "yvar" + char(34) + ":" + char(34) + "mpg" + char(34) + "}")
+        mata: st_strscalar(st_local("vars_sc"), "mpg foreign")
+        return scalar N = 74
+    end
+    capture mata: mata drop _gf_cut()
+    // The text of a stored graph from the first `a' up to the next `b'.
+    mata: string scalar _gf_cut(string scalar g, string scalar a, string scalar b) { string scalar s; real scalar p; s = st_global("dash_json_" + g); p = strpos(s, a); if (!p) return("<none>"); s = substr(s, p, .); p = strpos(s, b); return(p ? substr(s, 1, p - 1) : s); }
+
+    // ------------------------------------------------------------
+    // Q5204-7: a family graph registers under its name, with its plot,
+    // its variables and the command as typed.
+    // ------------------------------------------------------------
+    _gf_log_on
+    capture noisily dash zzfam mpg, name(q52047)
+    local rc = _rc
+    _gf_log_off
+    _gf_expect Q5204-7 "(`rc' == 0)" "dash zzfam rc `rc'"
+    _gf_says, needle("dash: graph 'q52047' registered.")
+    _gf_expect Q5204-7 "(`says' == 1)" "the registration line was not printed"
+    local ok : list posof "q52047" in global(dash_graph_registry)
+    _gf_expect Q5204-7 "(`ok' > 0)" "q52047 is not in the registry"
+    mata: st_local("ok", strofreal(strpos(st_global("dash_json_q52047"), char(34) + "plots" + char(34) + ":[{" + char(34) + "type" + char(34) + ":" + char(34) + "gzz" + char(34) + "," + char(34) + "yvar" + char(34) + ":" + char(34) + "mpg" + char(34) + "," + char(34) + "vars" + char(34) + ":" + char(34) + "mpg foreign" + char(34) + "}]") > 0))
+    _gf_expect Q5204-7 "(`ok' == 1)" "the stored graph does not hold the one gzz plot and its vars"
+    mata: st_local("ok", strofreal(st_global("dash_spec_q52047") == "zzfam mpg, name(q52047)"))
+    _gf_expect Q5204-7 "(`ok' == 1)" "the stored command is [$dash_spec_q52047]"
+    mata: _dash_extract_vars(st_global("dash_json_q52047"), "gf_vars")
+    mata: st_local("ok", strofreal(st_local("gf_vars") == "mpg foreign"))
+    _gf_expect Q5204-7 "(`ok' == 1)" "the export's variables are [`gf_vars']"
+    _gf_done Q5204-7 "a family graph registers with its plot, its variables and its command"
+
+    // ------------------------------------------------------------
+    // Q5204-8: the graph-wide options are stored as twoway's are.
+    // ------------------------------------------------------------
+    local o1 `"title("T")"'
+    local o2 `"subtitle("S")"'
+    local o3 `"note("N")"'
+    local o4 `"caption("C")"'
+    local o5 "xsize(6) ysize(4)"
+    local o6 "scheme(s2color)"
+    local o7 "legend(off)"
+    local o8 `"title("it's a || b")"'
+    local o9 "by(foreign)"
+    local cut char(34) + "graph_options" + char(34) + ":", "," + char(34) + "if_expr" + char(34)
+    forvalues i = 1/9 {
+        capture noisily dash scatter mpg weight, `macval(o`i')' name(gfa, replace)
+        local rc1 = _rc
+        mata: _gf_tw = _gf_cut("gfa", `cut')
+        capture noisily dash zzfam mpg, `macval(o`i')' name(gfa, replace)
+        local rc2 = _rc
+        _gf_expect Q5204-8 "(`rc1' == 0 & `rc2' == 0)" "option `i': rc `rc1' and `rc2'"
+        mata: st_local("ok", strofreal(_gf_tw == _gf_cut("gfa", `cut') & strpos(_gf_tw, "name") > 0))
+        _gf_expect Q5204-8 "(`ok' == 1)" "option `i': the graph options differ from twoway's"
+        if !`ok' mata: printf("{txt}  %s\n  %s\n", _gf_tw, _gf_cut("gfa", `cut'))
+    }
+    capture mata: mata drop _gf_tw
+    _gf_done Q5204-8 "a family graph's graph-wide options and by() are stored as twoway's"
+
+    // ------------------------------------------------------------
+    // Q5204-9: name() follows the registrar's rules, as for twoway.
+    // ------------------------------------------------------------
+    capture dash scatter mpg weight, name(gfa)
+    local rc1 = _rc
+    capture dash zzfam mpg, name(gfa)
+    local rc2 = _rc
+    _gf_expect Q5204-9 "(`rc1' != 0 & `rc1' == `rc2')" "a name in use: rc `rc1' and `rc2'"
+    capture dash zzfam mpg, name(gfa, replace)
+    _gf_expect Q5204-9 "(_rc == 0)" "name(gfa, replace) rc `=_rc'"
+    capture dash scatter mpg weight, name(1bad)
+    local rc1 = _rc
+    capture dash zzfam mpg, name(1bad)
+    local rc2 = _rc
+    _gf_expect Q5204-9 "(`rc1' != 0 & `rc1' == `rc2')" "a bad name: rc `rc1' and `rc2'"
+    _gf_done Q5204-9 "name() is refused and replaced as for a twoway graph"
+
+    // ------------------------------------------------------------
+    // Q5204-10: if and in are the graph's qualifier; a weight goes to the
+    // family's grammar; iweights are Stata's own refusal.
+    // ------------------------------------------------------------
+    capture noisily dash scatter mpg weight if foreign in 1/50, name(gfa, replace)
+    local rc1 = _rc
+    capture noisily dash zzfam mpg if foreign in 1/50 [aw=weight], name(gfb, replace)
+    local rc2 = _rc
+    _gf_expect Q5204-10 "(`rc1' == 0 & `rc2' == 0)" "if and in: rc `rc1' and `rc2'"
+    mata: st_local("ok", strofreal(_gf_cut("gfa", char(34) + "if_expr" + char(34), "}") == _gf_cut("gfb", char(34) + "if_expr" + char(34), "}") & strpos(_gf_cut("gfb", char(34) + "if_expr" + char(34), "}"), "1/50") > 0))
+    _gf_expect Q5204-10 "(`ok' == 1)" "the stored qualifier differs from twoway's"
+    _gf_log_on
+    capture noisily dash zzfam mpg [iw=weight], name(gfc)
+    local rc = _rc
+    _gf_log_off
+    _gf_says, needle("iweights not allowed")
+    _gf_expect Q5204-10 "(`rc' == 101 & `says' == 1)" "iweights: rc `rc', said `says'"
+    _gf_done Q5204-10 "if and in are stored as twoway's; iweights are refused, r(101)"
+
+    // ------------------------------------------------------------
+    // Q5204-11: a by() variable that does not exist, as twoway.
+    // ------------------------------------------------------------
+    capture dash scatter mpg weight, by(nosuch) name(gfd)
+    local rc1 = _rc
+    _gf_log_on
+    capture noisily dash zzfam mpg, by(nosuch) name(gfe)
+    local rc2 = _rc
+    _gf_log_off
+    _gf_says, needle("variable nosuch not found")
+    _gf_expect Q5204-11 "(`rc1' == 111 & `rc2' == 111 & `says' == 1)" "by(nosuch): rc `rc1' and `rc2', said `says'"
+    local ok : list posof "gfe" in global(dash_graph_registry)
+    _gf_expect Q5204-11 "(`ok' == 0)" "the refused graph was registered"
+    _gf_done Q5204-11 "by() of no variable is refused as for a twoway graph"
+
+    // ------------------------------------------------------------
+    // Q5204-12: joining a family graph to another plot with || is
+    // refused in Stata's lines; a || inside a title is text.
+    // ------------------------------------------------------------
+    capture program drop _dash_graph_k_ghbar
+    program define _dash_graph_k_ghbar, rclass
+        version 19
+        args text_sc opts_sc plot_sc vars_sc
+        mata: st_strscalar(st_local("plot_sc"), "{" + char(34) + "type" + char(34) + ":" + char(34) + "ghbar" + char(34) + "}")
+        mata: st_strscalar(st_local("vars_sc"), "mpg")
+    end
+    local reg0 : copy global dash_graph_registry
+    local c1 "hbar mpg || scatter mpg weight"
+    local l1 "| invalid name"
+    local c2 "hbar mpg, name(gfo) || scatter mpg weight"
+    local l2 "option | not allowed"
+    local c3 `"hbar mpg, name(gfo) || , title("x")"'
+    local l3 "invalid 'title'"
+    forvalues i = 1/3 {
+        _gf_log_on
+        capture noisily dash `macval(c`i')'
+        local rc = _rc
+        _gf_log_off
+        _gf_says, needle("`l`i''")
+        _gf_expect Q5204-12 "(`rc' == 198 & `says' == 1)" "overlay `i': rc `rc', said `says'"
+    }
+    mata: st_local("ok", strofreal(st_global("dash_graph_registry") == st_local("reg0")))
+    _gf_expect Q5204-12 "(`ok' == 1)" "a refused overlay changed the registry"
+    capture noisily dash hbar mpg, title("a || b") name(gfo)
+    _gf_expect Q5204-12 "(_rc == 0)" "a || inside a title: rc `=_rc'"
+    program drop _dash_graph_k_ghbar
+    _gf_done Q5204-12 "a family graph joined with || is refused in Stata's lines"
+
+    // ------------------------------------------------------------
+    // Q5204-13: with no name the page is written; a type with no drawing
+    // code in the renderer draws nothing and is noted.
+    // ------------------------------------------------------------
+    capture noisily dash zzfam mpg, saving("`gf_work'/q520413.html", replace)
+    local rc = _rc
+    local fn `"`r(filename)'"'
+    _gf_expect Q5204-13 "(`rc' == 0)" "saving(): rc `rc'"
+    capture confirm file "`gf_work'/q520413.html"
+    _gf_expect Q5204-13 "(_rc == 0)" "the page was not written"
+    mata: st_local("ok", strofreal(strpos(st_local("fn"), "q520413.html") > 0 & pathisabs(st_local("fn"))))
+    _gf_expect Q5204-13 "(`ok' == 1)" "r(filename) is [`fn']"
+    capture erase "`gf_work'/q520413.html"
+    _gf_done Q5204-13 "a family graph with saving() writes its page and returns its path"
+
+    // ------------------------------------------------------------
+    // Q5204-14: the family's results are the command's.
+    // ------------------------------------------------------------
+    capture noisily dash zzfam mpg, name(gfg, replace)
+    _gf_expect Q5204-14 "(_rc == 0 & r(N) == 74)" "r(N) is `r(N)'"
+    capture dash zzfam mpg || scatter mpg weight
+    _gf_expect Q5204-14 "(_rc == 198 & r(N) >= .)" "a refused command left r(N) `r(N)'"
+    _gf_done Q5204-14 "the family's r() results are returned, and none after a refusal"
+
+    // ------------------------------------------------------------
+    // Q5204-16: an option neither grammar knows is Stata's one line,
+    // with no line about twoway (N-3), and nothing is registered.
+    // ------------------------------------------------------------
+    _gf_log_on
+    capture noisily dash zzfam mpg, junk name(gfi)
+    local rc = _rc
+    _gf_log_off
+    _gf_says, needle("option junk not allowed")
+    _gf_expect Q5204-16 "(`rc' == 198 & `says' == 1)" "junk: rc `rc', said `says'"
+    _gf_says, needle("twoway")
+    _gf_expect Q5204-16 "(`says' == 0)" "the refusal names twoway"
+    local ok : list posof "gfi" in global(dash_graph_registry)
+    _gf_expect Q5204-16 "(`ok' == 0)" "the refused graph was registered"
+    _gf_done Q5204-16 "an unknown option is refused in one line that does not name twoway"
+
+    // ------------------------------------------------------------
+    // Q5204-15: a key with no family program, and a key of no row.
+    // ------------------------------------------------------------
+    program drop _dash_graph_k_gzz
+    _gf_log_on
+    capture noisily dash zzfam mpg, name(gfh)
+    local rc = _rc
+    capture noisily _dash_graph nosuch mpg
+    local rc2 = _rc
+    _gf_log_off
+    _gf_says, needle("dash: internal error: gzz has no drawing code yet.")
+    _gf_expect Q5204-15 "(`rc' == 198 & `says' == 1)" "no family program: rc `rc', said `says'"
+    _gf_says, needle("dash: internal error: _dash_graph was asked for a type that does not exist.")
+    _gf_expect Q5204-15 "(`rc2' == 198 & `says' == 1)" "no such key: rc `rc2', said `says'"
+    local ok : list posof "gfh" in global(dash_graph_registry)
+    _gf_expect Q5204-15 "(`ok' == 0)" "the refused graph was registered"
+    mata: st_local("ok", strofreal(st_global("dash__fw_words") == "" & st_global("dash__g_by") == ""))
+    _gf_expect Q5204-15 "(`ok' == 1)" "dash__fw_words or dash__g_by was left set"
+    _gf_done Q5204-15 "a key without drawing code and a key of no row are internal errors"
+
+    capture mata: mata drop _gf_cut()
+    capture dash clear
+    _gf_table_off
     display as text "S04 end " c(current_date) " " c(current_time)
 }
 * ==== end S04 ====
