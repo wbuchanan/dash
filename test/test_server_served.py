@@ -5956,7 +5956,7 @@ class TestSeparateRateLimitBuckets(helpers_of(_src.TestSeparateRateLimitBuckets)
         )
 
 
-class TestTimeoutUnitConsistency(helpers_of(_src.TestTimeoutUnitConsistency)):
+class TestTimeoutUnitConsistency:
     # ------------------------------------------------------------------
     # BUG-49-1c: dash_render.py argparse help says 'minutes'
     # ------------------------------------------------------------------

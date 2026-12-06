@@ -103,7 +103,11 @@ class TestTheWritersSetTheResultLast:
                             'st_local("%s"), c("pwd"), c("os")))' % local), prog
 
     def test_each_route_clears_it_first(self):
-        for prog in ("_dash_plot", "_dash_build"):
+        # _dash_plot clears it through _dash_plot_reset, its first
+        # statement since WP-52 EN-3 moved the resets there.
+        st = _statements(_program_body(ADO, "_dash_plot"))
+        assert st[:2] == ["version 19", "_dash_plot_reset"]
+        for prog in ("_dash_plot_reset", "_dash_build"):
             st = _statements(_program_body(ADO, prog))
             assert st[:2] == ["version 19", "capture macro drop dash__rfile"], prog
 

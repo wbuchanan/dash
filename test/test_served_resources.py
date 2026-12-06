@@ -663,12 +663,12 @@ _SAVED_DIGEST = (
     # against aa3cee08.
     # c73fffc -> 9c0d48c: ARCH-4's retirement: the page's unused dash_solve and
     # dash_fp_rss go (script text only); the same proof against 2305ebf1.
-    # 9c0d48c -> 7f38636: WP-52 section 52-05 (the shape engine): the filter
+    # 9c0d48c -> 2190bbd: WP-52 section 52-05 (the shape engine): the filter
     # script gains the one statistics function the cards now call and the
     # graph families' shape functions and recount branch, the brush script
     # its shapes' rows rule, the status line names "(groups unfiltered)" and
     # the suffix table holds its fourth kind; the same under both Pythons.
-    "7f38636885bbb700d2e2fc0284416bda6097abd11a1a78b9d772da8f752789c3")
+    "2190bbd3e544f427696e4d21778ff2671cae50b5a041a1a97fb3833deb557266")
 
 
 # ===========================================================================

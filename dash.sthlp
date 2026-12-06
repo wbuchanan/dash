@@ -3250,12 +3250,16 @@ variable, not an expression: {cmd:[aw=weight/2]} is refused with
 {cmd:r(198)}.  Every statistic is then the one {cmd:summarize} with that
 weight reports -- {cmd:dash kpi mean(mpg) [aw=weight]} shows the mean
 {cmd:summarize mpg [aw=weight]} reports, {cmd:count} is its {cmd:r(N)}
-(the sum of the weights for an {cmd:fweight}), {cmd:sum} its {cmd:r(sum)},
-percentiles, {cmd:skewness} and {cmd:kurtosis} those of
+(the sum of the weights for an {cmd:fweight}), percentiles, {cmd:skewness} and {cmd:kurtosis} those of
 {cmd:summarize, detail}, and {cmd:semean} is {cmd:tabstat}'s
 {cmd:se(mean)}, {cmd:sd}/sqrt({cmd:r(N)}); {cmd:dcount} takes no weight,
 but an observation with a missing or zero weight is left out of every
-statistic, as {cmd:summarize} leaves it out.  The card stays weighted after
+statistic, as {cmd:summarize} leaves it out.  {cmd:sum} is the one
+{cmd:collapse (sum)} reports, the rule {cmd:dash}'s graphs of statistics
+use: under an {cmd:aweight} the weights are scaled to sum to the
+observations kept, so it is {cmd:summarize}'s {cmd:r(sum)} times
+{cmd:r(N)}/{cmd:r(sum_w)}; under the other weights the two agree.  The card
+stays weighted after
 every filter move and brush, in both modes.  {cmd:pweight}s are refused with
 {cmd:summarize}'s {cmd:r(101)}, and so is an {cmd:iweight} with
 {cmd:median}, {cmd:iqr}, a percentile, {cmd:skewness}, {cmd:kurtosis} or

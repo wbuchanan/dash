@@ -15937,6 +15937,10 @@ program define _dash_kpi
     if inlist("`stat'", "mean", "sum", "min", "max", "sd", "range", "semean") {
         quietly summarize `kpi_var' `macval(if)' `macval(in)' `_kwc'
         if      "`stat'" == "mean"  local kpi_value = r(mean)
+        // sum is collapse's (WP-52 SE-1; ruling of 06dec2026): under an
+        // aweight the weights are scaled to sum to the observations kept,
+        // where summarize's r(sum) is under the raw weights.
+        else if "`stat'" == "sum" & "`weight'" == "aweight" local kpi_value = r(sum) * r(N) / r(sum_w)
         else if "`stat'" == "sum"   local kpi_value = r(sum)
         else if "`stat'" == "min"   local kpi_value = r(min)
         else if "`stat'" == "max"   local kpi_value = r(max)

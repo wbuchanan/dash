@@ -14910,6 +14910,7 @@ if inlist("`only'", "", "S50") & `: list posof "S50" in w31_run' {
     quietly dash kpi semean(mpg) [aw=weight], title("se aw") name(a_semean) fmt(%12.6f)
     quietly dash kpi range(mpg), title("range") name(u_range) fmt(%12.6f)
     quietly dash kpi range(mpg) [aw=wei], title("range aw") name(a_range) fmt(%12.6f)
+    quietly dash kpi sum(mpg) [aw=weight], title("sum aw") name(a_sum) fmt(%12.6f)
     capture noisily _dash_serve_spec, specpath("`u50d'/s1.json") datapath("`u50d'/d1.json")
     local rc1 = _rc
     _w31_expect U50-1 "(`rc1' == 0)" "_dash_serve_spec: r(`rc1')"
@@ -15005,7 +15006,16 @@ if inlist("`only'", "", "S50") & `: list posof "S50" in w31_run' {
     quietly summarize mpg
     local want = strtrim(string(r(max) - r(min), "%12.6f"))
     _w31_expect U50-10 `"("${u50_u_range}" == "`want'") & ("${u50_a_range}" == "`want'")"' "range: the cards show ${u50_u_range} and ${u50_a_range}, summarize gives `want'"
-    _w31_done U50-10 "range(mpg) is r(max) - r(min)"
+    // sum is collapse's (WP-52 SE-1, ruling of 06dec2026): under an
+    // aweight it is not summarize's r(sum).
+    preserve
+    quietly collapse (sum) mpg [aw=weight]
+    local u50_csum = mpg[1]
+    restore
+    local want = strtrim(string(`u50_csum', "%12.6f"))
+    _w31_expect U50-10 `"("${u50_a_sum}" == "`want'")"' "sum [aw=weight]: the card shows ${u50_a_sum}, collapse gives `want'"
+    _w31_expect U50-10 "(reldif(${dash_kpi_a_sum__val}, `u50_csum') < 1e-12)" "sum [aw=weight]: dash kpi stored ${dash_kpi_a_sum__val}, collapse gives `u50_csum'"
+    _w31_done U50-10 "range(mpg) is r(max) - r(min); sum(mpg) [aw=weight] is collapse's"
 
     // U50-11: a string weight is refused r(109), Stata's words.
     local lf "`u50d'/r11.log"

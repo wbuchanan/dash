@@ -2,7 +2,10 @@
 
 ``dash kpi mean(mpg) [aw=weight]`` gives the card ``summarize mpg
 [aw=weight]``'s answer, for every statistic and every weight class dash kpi
-takes (aweight, fweight, iweight), and three statistics join the list:
+takes (aweight, fweight, iweight) -- but ``sum``, which is ``collapse
+(sum)``'s (the fixture's ``csum``; WP-52 SE-1, ruling of 06dec2026: the
+cards and the graph families share one rule) -- and three statistics join
+the list:
 ``kurtosis`` (``summarize, detail``'s r(kurtosis)), ``semean``
 (``tabstat``'s se(mean), r(sd)/sqrt(r(N))) and ``range`` (r(max) - r(min)).
 
@@ -15,7 +18,8 @@ modes -- as they open, after a filter move and after a brush -- are held to
 it.
 
 Measured (the fixture): an aweight's r(sum) is the sum of weight times value
-under the RAW weights; its r(N) is the observation count and its variance
+under the RAW weights, where collapse's sum scales the weights to sum to
+the observations kept (r(sum) * r(N) / r(sum_w)); its r(N) is the observation count and its variance
 divides by N - 1 after the weights are scaled to sum to N.  An fweight's
 r(N) is the sum of the weights.  An iweight's r(N) is the observation count
 and its variance divides by the sum of the weights less one; summarize,
@@ -95,6 +99,10 @@ def _want(sc, stat):
     """Stata's value of *stat* in fixture scope *sc*, None when missing."""
     if stat == "count":
         return sc["N"]
+    if stat == "sum":
+        # collapse's sum (WP-52 SE-1; ruling of 06dec2026), which under
+        # an aweight is not summarize's r(sum).
+        return sc["csum"]
     if stat == "median":
         return sc["p50"]
     if stat == "iqr":

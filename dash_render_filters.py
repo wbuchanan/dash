@@ -1808,16 +1808,13 @@ function dash_stat_value(vals, ws, wkind, stat, weighted) {
 
     return result;
 }
-// A card's statistic (WP-31 H2k): dash_stat_value, the one rule.  A card
-// is held to summarize, and summarize and collapse differ in one cell
-// (measured, gbar_stats_truth.json): summarize's r(sum) under an aweight
-// is weight times value under the RAW weights, where collapse scales the
-// weights to sum to the rows kept.  The raw sum is the rule's sum under
-// an iweight, so a card asks for that.
+// A card's statistic (WP-31 H2k): dash_stat_value, the one rule, held to
+// collapse's answers (WP-52 SE-1; the maintainer's ruling of 06dec2026).
+// Under an aweight the sum is collapse's, weights scaled to sum to the
+// rows kept, where summarize's r(sum) is weight times value under the raw
+// weights (measured, gbar_stats_truth.json).
 function dash_kpi_value(vals, ws, wkind, stat, weighted) {
-    return dash_stat_value(vals, ws,
-        (stat === 'sum' && wkind === 'aweight') ? 'iweight' : wkind,
-        stat, weighted);
+    return dash_stat_value(vals, ws, wkind, stat, weighted);
 }
 
 // (Below dash_kpi_value, so the brush callback's slice from dash_pctl

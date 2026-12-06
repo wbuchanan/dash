@@ -72,6 +72,12 @@ program define _kw_scope
     }
     local out = "`out' range=" + strofreal(r(max) - r(min), "%21.17g")
     local out = "`out' semean=" + strofreal(r(sd) / sqrt(r(N)), "%21.17g")
+    * collapse's sum, the card's sum (WP-52 SE-1): under an aweight the
+    * weights are scaled to sum to the observations kept.
+    preserve
+    quietly collapse (sum) _kwc = `var' `w' `cond'
+    local out = "`out' csum=" + strofreal(_kwc[1], "%21.17g")
+    restore
     capture summarize `var' `w' `cond', detail
     local drc = _rc
     local out "`out' detail_rc=`drc'"

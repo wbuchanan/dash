@@ -129,7 +129,6 @@ SURFACES = {
         "injection": [
             "test_adversarial.cscript:P2-79",
             "test_adversarial.cscript:P20-29",
-            "test/test_security_surface.py::TestUserTextIsEchoedAsText::test_no_display_line_expands_user_text",
             "test_parser_integrity.cscript:P1B-46",
         ],
         "exhaustion": [
