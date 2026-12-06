@@ -224,8 +224,8 @@ _DASH_STALE_ALPHA = 0.3
 _DASH_STALE_STATUS_HTML = (
     '<p role="status" aria-live="polite" aria-atomic="true" '
     'style="margin:0;padding:2px 6px;background:#fff4ce;color:#3d2f00;'
-    'font-size:12px">Layers marked (unfiltered), (bins unfiltered) or '
-    '(grid unfiltered) were computed before the filter was applied, and a '
+    'font-size:12px">Layers marked (unfiltered), (bins unfiltered), '
+    '(grid unfiltered) or (groups unfiltered) were computed before the filter was applied, and a '
     'saved page does not recompute them; dash serve does.</p>')
 _DASH_TABLE_CAP_NOTE = "The table lists at most {cap:,} rows of those drawn."
 _DASH_TABLE_TOGGLE_JS = (
@@ -2174,7 +2174,8 @@ def _dash_table_spec(graph_opts, limits=None):
     return {"rows": cap, "open": is_open}
 
 
-def _dash_data_table(fig, columns, spec, source=None, mask=None):
+def _dash_data_table(fig, columns, spec, source=None, mask=None,
+                     fields=None):
     """Build a graph's folded data table (WP-31 H2t) and hang it on *fig*.
 
     *columns* is ``[(var, title)]`` (:func:`_dash_table_text_frame`),
@@ -2188,12 +2189,17 @@ def _dash_data_table(fig, columns, spec, source=None, mask=None):
     ``Div`` note, shown when more rows are drawn than listed, and over it
     a ``Toggle``.  Sets ``fig._dash_table = (toggle, table, note)`` and
     returns it; None (and nothing set) when no source carries the text.
+    *fields*, when given, names the source's column of each entry of
+    *columns* outright (a shape layer's table, ``_dash_shape_table``).
     """
     from bokeh.models import (CDSView, CustomJS, DataTable, Div,
                               IndexFilter, TableColumn, Toggle)
     if not spec or not columns:
         return None
-    fields = [_DASH_TABLE_PREFIX + v for v, _t in columns]
+    # WP-52 SE-3: a shape layer's table lists its shape source's own
+    # columns (*fields*), not a variable's text column.
+    fields = (list(fields) if fields is not None
+              else [_DASH_TABLE_PREFIX + v for v, _t in columns])
     src = source
     if src is None:
         for r in getattr(fig, "renderers", []) or []:
@@ -2336,6 +2342,15 @@ def _dash_build_hover(fig, xvar, y1var, y2var, hover_extra,
               and "dash_backmarker" not in (getattr(r, "tags", None) or [])
               # WP-42 CV-7: a colorvar key's proxy draws nothing.
               and "dash_key_proxy" not in (getattr(r, "tags", None) or [])]
+    # WP-52 SE-3: a graph family's shape layer answers with its own rows
+    # (its groups, its statistic by name, its row count), never with the
+    # data variables', which its source does not hold.
+    for _r in _rends:
+        if getattr(_r, "_dash_shape_hover", None):
+            fig.add_tools(HoverTool(tooltips=list(_r._dash_shape_hover),
+                                    renderers=[_r]))
+    _rends = [r for r in _rends
+              if not getattr(r, "_dash_shape_hover", None)]
     if not _rends:
         return
 
@@ -5404,6 +5419,24 @@ class DashRenderer:
             # holding "|") sets _dash_wsized, and a move that removes a row
             # of it marks it with the stale cue -- any finite weight
             # counts, a zero one too, as it sets the scale.
+            elif any(getattr(_fr, "_dash_shape_spec", None) is not None
+                     for _fr in _layer_renderers):
+                # WP-52 SE-5 (P4-3): a graph family's shapes are counted
+                # again by the page with the build's categories kept; the
+                # layer is marked "groups" only after a move that leaves a
+                # fresh graph with other categories or another order,
+                # which the recount reports through the tag's cond
+                # (render() step 3b pairs it with the recount config).
+                _ftag = self._frozen_layer_tag(ptype.lower(), popts,
+                                               source_for_plot, _plot_view,
+                                               [], kind="groups")
+                if _ftag is not None:
+                    self._n_cond_marks = getattr(self, "_n_cond_marks",
+                                                 0) + 1
+                    _ftag["cond"] = self._n_cond_marks - 1
+                    for _fr in _layer_renderers:
+                        if not _dash_is_swatch(_fr):
+                            _fr._dash_frozen = _ftag
             elif any(getattr(_fr, "_dash_wsized", False)
                      for _fr in _layer_renderers):
                 if ptype.lower() in _PC_TYPES:
@@ -6743,7 +6776,24 @@ class DashRenderer:
                         # WP-31 H2t: the graph's data table, under its figure.
                         _tspec = _dash_table_spec(g.get("graph_options", {}),
                                                   self._limits)
-                        if _tspec and name in link_names:
+                        _shr = next(
+                            (r for r in _fig.renderers
+                             if getattr(r, "_dash_shape_table", None)),
+                            None) if _tspec else None
+                        if _shr is not None:
+                            # WP-52 SE-3: an aggregated graph's table lists
+                            # one row per drawn shape, from the shapes'
+                            # own source, which a recount rewrites.
+                            _sht = _shr._dash_shape_table
+                            _shm = np.zeros(len(next(iter(
+                                _shr.data_source.data.values()))), dtype=bool)
+                            _shm[_sht["rows"]] = True
+                            _dash_data_table(
+                                _fig, list(zip(_sht["columns"],
+                                               _sht["titles"])), _tspec,
+                                source=_shr.data_source, mask=_shm,
+                                fields=_sht["columns"])
+                        elif _tspec and name in link_names:
                             # A linked graph draws the link group's source,
                             # through views a move rebuilds: the table lists a
                             # copy of the graph's own rows, which a move keeps
@@ -7033,10 +7083,15 @@ class DashRenderer:
             _FILTER_JS.index("function dash_pctl("):
             _FILTER_JS.index("// Stata's kernels ([R] kdensity)")
         ]
+        # WP-52 SE-4: which shapes hold a selected row, on a page that
+        # wires a graph family's shapes; any other page keeps its script.
+        _picks = (_DASH_SHAPE_PICKS_JS if any(
+            _DASH_RP + "_members" in b.data for b, _raw in _bin_layers)
+            else "")
         code = (
             'const ROW_ID = "%s";\n' % _ROW_ID_COLUMN
             + "const kpi_config = JSON.parse(kpi_config_json);\n"
-            + _DASH_FMT_JS + _helpers + _pctl + _BRUSH_JS
+            + _picks + _DASH_FMT_JS + _helpers + _pctl + _BRUSH_JS
         )
 
         # And every copy of rows a glyph draws from that holds what a card

@@ -1,3 +1,15 @@
+- [x] Title: Ten release-tier browser tests of the colour key stopped on a missing argument
+  - File Names and Line Numbers: test/test_colorvar_key_browser.py (test_one_plot_region_at_every_window, test_the_plot_region_beside_a_key_below_or_at_the_left)
+  - Description: Found 06dec2026 by the one Chrome run at the close of WP-52 section 52-05; the ten fail the same way on the commit before the section.  ARCH-6's helper fold (2dcf9a2b) replaced the file's own viewport(w, h=900) with scale_frame_helpers' viewport(w, h), which has no default height, so each call viewport(720) and viewport(1200) raised TypeError before any page was read.  No product code is involved.
+  - Suggested fix: Name the height at each call.
+  - Resolution: Fixed 06dec2026.  The four calls pass 900, the height the file's own method used.  The ten tests are their own guard: they pass again.
+
+- [x] Title: A card showed no standard deviation for one row with a frequency weight of 2 or more
+  - File Names and Line Numbers: dash_render_filters.py dash_stat_value (the page's one statistics function; dash_kpi_value calls it)
+  - Description: Found 06dec2026 in WP-52 section 52-05, holding the statistics to collapse's measured answers (test/fixtures/gbar_stats_truth.json).  One row with [fweight = 2] or more stands for that many equal observations: summarize and collapse give a standard deviation of 0 and a standard error of the mean of 0.  The card's rule asked for more than one row before it took a variance, so a card of sd or semean over such a row was blank, at the build and after a filter move that left one row.
+  - Suggested fix: Take the variance when the weights sum past 1 under frequency weights, whatever the row count.
+  - Resolution: Fixed 06dec2026.  dash_stat_value takes the variance when more than one row is kept or the weights are frequency weights, and the weights' sum is past 1.  Correct behaviour: 0, as summarize and collapse give; one row with a weight of 1, or with any other weight type, stays missing.  Pinned by test_graph_shapes.py TestStats::test_every_fixture_row (the fixture's one-row frequency-weight rows; failing on the old rule).
+
 - [x] Title: Two release-tier certification scripts named Python functions ARCH-4 had removed
   - File Names and Line Numbers: test/test_wp30_truth.cscript (S44 date ticks, the model rule), test/test_wp31_truth.cscript (the contour grid cases)
   - Description: Found 01dec2026 by the release certification tier at ARCH-4's close: 19 of 21 scripts passed.  test_wp30_truth.cscript read dr._dash_tsnatscale_ticks and test_wp31_truth.cscript dr._dash_contour_grid, which ARCH-4 task 5a made the page's dash_tsnatscale and dash_contour_grid (the Python tests were moved then; these scripts run only at a release), so each stopped with r(7102), AttributeError.  Nothing dash draws was wrong.

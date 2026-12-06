@@ -254,11 +254,14 @@ class TestPercentileKpisUseStatasRule:
                 f"Hyndman-Fan type 7; Stata uses type 2"
             )
         # the statistic is the page's dash_kpi_value (ARCH-4 option B),
-        # whose percentile is dash_pctl, Stata's rule
+        # a call of the one statistics function, dash_stat_value (WP-52
+        # SE-1), whose percentile is dash_pctl, Stata's rule
         assert "dash_kpi_value" in inspect.getsource(
             DashRenderer._kpi_statistic)
         js = dash_render._FILTER_JS
-        rule = js[js.index("function dash_kpi_value("):]
+        card = js[js.index("function dash_kpi_value("):]
+        assert "dash_stat_value(" in card[:card.index("\n}\n")]
+        rule = js[js.index("function dash_stat_value("):]
         rule = rule[:rule.index("\n}\n")]
         assert "dash_pctl(s, p)" in rule and "quantile" not in rule
 

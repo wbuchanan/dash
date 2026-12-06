@@ -20,6 +20,87 @@ def obj(**kw):
     return {"$o": [[k, v] for k, v in kw.items()]}
 
 
+def tagged(v):
+    """A Python value as a tagged one: a dict (and every dict inside it)
+    as an object, a NaN as NAN."""
+    if isinstance(v, dict):
+        return {"$o": [[k, tagged(x)] for k, x in v.items()]}
+    if isinstance(v, (list, tuple)):
+        return [tagged(x) for x in v]
+    if isinstance(v, float) and v != v:
+        return NAN
+    return v
+
+
+_N = float("nan")
+#: Twelve rows for the graph families' shapes (WP-52 SE-1): a category
+#: with a missing value, a second category, two measures (one missing
+#: once), weights and the rows' ids.
+_SHAPE_ROWS = {
+    "g": [1, 1, 1, 2, 2, 2, 3, 3, 3, 3, _N, 2],
+    "h": [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+    "y": [10, 12, 15, 20, 22, 21, 30, 35, 31, _N, 40, 25],
+    "z": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "w": [1, 2, 1, 3, 1, 2, 2, 1, 1, 4, 1, 2],
+    "_rid": list(range(12)),
+}
+_G = ["g", {"labels": {"1": "One", "2": "Two", "3": "Three"}}]
+_H = ["h", {}]
+#: What a build of mean y over g kept for its recounts.
+_SHAPE_KEEP = {
+    "axis": {"orient": "v", "levels": [{
+        "var": "g", "title": "g", "ticks": [0.7, 2.37, 4.04],
+        "labels": ["One", "Two", "Three"]}],
+        "range": [0.0, 4.74], "width": 1.0, "slots": 3,
+        "value_title": "mean of y", "value_min": 0.0, "value_max": 32.0,
+        "stale": False, "notes": [],
+        "series": {"src": "y", "var": "", "title": "variable",
+                   "labels": ["mean of y"]}},
+    "slots": {
+        "__dash_key": ["1\x1f0", "2\x1f0", "3\x1f0"],
+        "__dash_slot": [0, 1, 2], "__dash_series": [0, 0, 0],
+        "__dash_pos": [0.7, 2.37, 4.04],
+        "__dash_lo": [0.19999999999999996, 1.87, 3.54],
+        "__dash_hi": [1.2, 2.87, 4.54],
+        "__dash_g1": ["One", "Two", "Three"], "__dash_g2": ["", "", ""],
+        "__dash_g3": ["", "", ""],
+        "__dash_yvar": ["mean of y"] * 3, "__dash_stat": ["mean of y"] * 3},
+}
+
+
+def _shape_calls():
+    """The shape engine's calls: one over() with a mean; two over()s and
+    two measures stacked; a percent of rows; a weighted median; dots; a
+    recount whose kept rows empty a group; one whose order changed; and
+    the rows-to-shapes lookup."""
+    def spec(stats, over, **more):
+        return dict({"kind": "bar", "stats": stats, "over": over,
+                     "flags": {}, "prefix": "__dash", "row_id": "_rid"},
+                    **more)
+    mean = [["mean", "y", ""]]
+    specs = [
+        spec(mean, [_G]),
+        spec([["sum", "y", ""], ["sum", "z", ""]], [_G, _H],
+             flags={"stack": True}),
+        spec([["percent", "", ""]], [_G], flags={"missing": True}),
+        spec([["median", "y", ""]], [_G],
+             weights={"var": "w", "kind": "aweight"}),
+        spec([["mean", "y", ""], ["sd", "y", ""]], [_H], kind="dot"),
+        spec(mean, [_G], rows=[0, 1, 2, 6, 7, 8], keep=_SHAPE_KEEP),
+        spec(mean, [["g", dict(_G[1], sort={"by": "var", "var": "z"},
+                               descending=True)]],
+             keep=_SHAPE_KEEP),
+    ]
+    out = [("dash_agg_shapes", [tagged(_SHAPE_ROWS), tagged(s)])
+           for s in specs]
+    members = [[0, 1, 2], [3, 4, 5, 11], [6, 7, 8, 9]]
+    rid = list(range(100, 112))
+    for idx in ([], [0], [4, 9], [10]):
+        out.append(("dash_shape_picks", [members, list(range(12)), idx]))
+    out.append(("dash_shape_picks", [[[103], None, [100, 111]], rid, [3, 11]]))
+    return out
+
+
 _NUMBERS = [0, 1, -1, 0.5, -0.000123, 1e-7, 12.345, 1234567.891, 123456789012,
             1e15, 3.0e21, 99.995, 0.1 + 0.2, NAN, None]
 _NUMBER_FORMATS = ["%9.0g", "%8.0g", "%12.0gc", "%9.2f", "%-8.1f", "%09.2f",
@@ -222,4 +303,5 @@ def calls():
     for prop in ("color", "font-size", "background", "width", "height"):
         out.append(("dash_css_value", [style, prop]))
     out.append(("dash_css_value", [None, "color"]))
+    out.extend(_shape_calls())
     return out

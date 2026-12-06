@@ -354,6 +354,96 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w52_run' {
 }
 * ==== end S03 ====
 
+* ==== S05 SE-1: shape engine against Stata ====
+local only : env WP52_ONLY
+if inlist("`only'", "", "S05") & `: list posof "S05" in w52_run' {
+    display as text "S05 start " c(current_date) " " c(current_time)
+    // The renderer and the shapes' test helpers, from Stata's Python.
+    // The first python call of a session can fail under the runner
+    // whatever it is, so the warm-up is spent first and each import is
+    // retried once.
+    local s05_repo = substr("`c(pwd)'", 1, strlen("`c(pwd)'") - strlen("/test"))
+    capture python: pass
+    capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s05_repo"), sfi.Macro.getLocal("s05_repo") + "/test"]
+    if _rc != 0 capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s05_repo"), sfi.Macro.getLocal("s05_repo") + "/test"]
+    capture python: import graph_shapes_helpers
+    if _rc != 0 capture noisily python: import graph_shapes_helpers
+    _w52_expect Q5205-0 "(_rc == 0)" "the shapes' helpers could not be imported (rc `=_rc')"
+
+    // collapse stores its results in the session's default type: doubles
+    // here, so that Stata's answers are compared whole; the type is put
+    // back at the block's end.
+    local s05_type "`c(type)'"
+    set type double
+    // ------------------------------------------------------------
+    // Q5205-1: (mean) price, over(foreign) against collapse.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    preserve
+    collapse (mean) price, by(foreign)
+    mkmat foreign price, matrix(S05T)
+    restore
+    local s05_spec `"{"kind": "bar", "stats": [["mean", "price", ""]], "over": [["foreign", {}]], "flags": {}}"'
+    local s05_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.against_stata("s05_spec", "S05T", "s05_said")
+    _w52_expect Q5205-1 `"("`s05_said'" == "ok")"' "`s05_said'"
+    _w52_done Q5205-1 "mean price over foreign equals collapse's"
+
+    // ------------------------------------------------------------
+    // Q5205-2: (median) price (p90) mpg [aw=weight], over(rep78)
+    // over(foreign): one row per group and statistic, in drawn order.
+    // ------------------------------------------------------------
+    preserve
+    collapse (median) v0 = price (p90) v1 = mpg [aw=weight] if !missing(rep78), by(foreign rep78)
+    generate long g = _n
+    reshape long v, i(g) j(y)
+    sort g y
+    mkmat rep78 v, matrix(S05T)
+    restore
+    local s05_spec `"{"kind": "bar", "stats": [["median", "price", ""], ["p90", "mpg", ""]], "over": [["rep78", {}], ["foreign", {}]], "flags": {}, "weights": {"var": "weight", "kind": "aweight"}}"'
+    local s05_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.against_stata("s05_spec", "S05T", "s05_said")
+    _w52_expect Q5205-2 `"("`s05_said'" == "ok")"' "`s05_said'"
+    _w52_done Q5205-2 "weighted median and p90 over two levels equal collapse's"
+
+    // ------------------------------------------------------------
+    // Q5205-3: (count) and (percent) with over(rep78), missing: six
+    // categories, the missing one last, as tabulate counts them.
+    // ------------------------------------------------------------
+    quietly tabulate rep78, missing matcell(S05C)
+    matrix S05T = J(rowsof(S05C), 1, -1), S05C
+    local s05_spec `"{"kind": "bar", "stats": [["count", "price", ""]], "over": [["rep78", {}]], "flags": {"missing": true}}"'
+    local s05_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.against_stata("s05_spec", "S05T", "s05_said")
+    _w52_expect Q5205-3 `"("`s05_said'" == "ok")"' "count: `s05_said'"
+    _w52_expect Q5205-3 "(rowsof(S05T) == 6)" "tabulate has `=rowsof(S05T)' categories, expected 6"
+    matrix S05T = J(rowsof(S05C), 1, -1), 100 * S05C / _N
+    local s05_spec `"{"kind": "bar", "stats": [["percent", "price", ""]], "over": [["rep78", {}]], "flags": {"missing": true}}"'
+    local s05_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.against_stata("s05_spec", "S05T", "s05_said")
+    _w52_expect Q5205-3 `"("`s05_said'" == "ok")"' "percent: `s05_said'"
+    _w52_done Q5205-3 "count and percent with the missing category equal tabulate's"
+
+    // ------------------------------------------------------------
+    // Q5205-4: sort((mean) price) descending: collapse, then gsort.
+    // ------------------------------------------------------------
+    preserve
+    collapse (mean) price if !missing(rep78), by(rep78)
+    gsort -price
+    mkmat rep78 price, matrix(S05T)
+    restore
+    local s05_spec `"{"kind": "bar", "stats": [["mean", "price", ""]], "over": [["rep78", {"sort": {"by": "stat", "stat": "mean", "var": "price"}, "descending": true}]], "flags": {}}"'
+    local s05_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.against_stata("s05_spec", "S05T", "s05_said")
+    _w52_expect Q5205-4 `"("`s05_said'" == "ok")"' "`s05_said'"
+    _w52_done Q5205-4 "categories sorted by mean price, descending, in collapse's order"
+
+    capture matrix drop S05T S05C
+    set type `s05_type'
+    display as text "S05 end " c(current_date) " " c(current_time)
+}
+* ==== end S05 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

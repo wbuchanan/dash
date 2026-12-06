@@ -730,7 +730,8 @@ _DASH_WARN_LIMITS = {
 }
 #: WP-29 P0.17 (M3): what a marked layer's legend key gains, by kind.
 _DASH_STALE_SUFFIX = {"fit": " (unfiltered)", "bins": " (bins unfiltered)",
-                      "grid": " (grid unfiltered)"}
+                      "grid": " (grid unfiltered)",
+                      "groups": " (groups unfiltered)"}
 
 #: WP-31 H2t: a graph's data table.  Its text columns are
 #: ``__dash_tbl_<var>`` (the variable's display text, one per row, carried

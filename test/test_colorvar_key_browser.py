@@ -403,9 +403,9 @@ def test_one_plot_region_at_every_window(mode, pid, tmp_path):
     want = (rec["plot"]["bottom"] - rec["plot"]["top"]) / rec["canvas"]["h"]
     got = {}
     with _WindowProbe(_window_page(mode, pid, tmp_path)) as p:
-        p.viewport(720)
+        p.viewport(720, 900)
         got["720"] = p.read()
-        p.viewport(1200)
+        p.viewport(1200, 900)
         got["1200"] = p.read()
         p.resize(720)
         got["1200 then 720"] = p.read()
@@ -499,9 +499,9 @@ def test_the_plot_region_beside_a_key_below_or_at_the_left(mode, pid,
             pl["bottom"] / ch]
     got = {}
     with _PlaceProbe(_window_page(mode, pid, tmp_path)) as p:
-        p.viewport(720)
+        p.viewport(720, 900)
         got["720"] = p.read()
-        p.viewport(1200)
+        p.viewport(1200, 900)
         got["1200"] = p.read()
         p.resize(720)
         got["1200 then 720"] = p.read()

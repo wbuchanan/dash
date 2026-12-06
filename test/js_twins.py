@@ -209,6 +209,8 @@ PAIRS = {
     "dash_bcal_td": {"py": None, "route": "engine", "how": "same"},
     "dash_bin_members": {"py": None, "route": "engine", "how": "hand", "kind": "vectors",
         "tests": ["test_link_groups_brush.py", "test_saved_page_errors.py"]},
+    "dash_agg_shapes": {"py": "_dash_agg_shapes", "route": "engine", "how": "values",
+        "keeps": "Python reads the columns (numbers as doubles, a missing text as the empty text), sends the row ids as positions and puts the ids back into the shapes' member lists"},
     "dash_hist_bin_rows": {"py": "_dash_hist_bin_rows", "route": "engine", "how": "same"},
     "dash_ci_outline": {"py": "GlyphMapper._ci_band_glyphs", "route": "engine",
         "keeps": "Python draws the band (a VArea) and the outline's Patch on a source of its own, styled and tagged; the page writes the outline's columns alone", "how": "hand", "kind": "vectors",

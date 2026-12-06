@@ -13,6 +13,10 @@ Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and no
 - A word that is no plot type is refused as "<word> is not a recognized plot type", r(198), where dash said "is not a twoway plot type"; gra and grap, which Stata does not take for graph, are refused by that line like any other word (WP-52, EN-2, D98)
 - Size caps for the new graph types note and draw: "dash: <n> <things> may be slow in the browser (over <cap>)"; the existing limits and their r(134) are unchanged; the first such cap, bar_shapes, starts at 50,000 and is set with dash_max_bar_shapes (WP-52, EN-3, D95)
 - A graph family enters through one program that gives it dash's standard options, by(), name(), saving(), nodraw, the notebook and Stata's results, in saved pages and notebooks; joining it to another plot with || is refused in Stata's line; an option neither the family nor dash knows is "option <name> not allowed", r(198) (WP-52, EN-3)
+- The graph families' shapes are computed by one set of page functions, at the build and again after a filter move: Stata's statistics (collapse's answers, weights included), its categories and their order, its bar places and its stacks; no command draws with them until graph bar arrives (WP-52, SE-1, SE-2)
+- The cards and the graph families take their statistics from one function, dash_stat_value; a card of sd or semean over one row with a frequency weight of 2 or more shows 0, as summarize gives, where it was blank (WP-52, SE-1)
+- A graph family's layer has a category axis in Stata's layout, a tooltip of its groups, statistic and row count, and a table of one row per shape (WP-52, SE-3)
+- A click or a box on a shape selects its rows in linked graphs, and rows selected elsewhere highlight their shapes; after a filter move the shapes keep their places and show the kept rows' statistics, and the layer is marked "(groups unfiltered)" only while a fresh graph would show other categories or another order (WP-52, SE-4, SE-5)
 
 ## 0.1.0, 19nov2026
 

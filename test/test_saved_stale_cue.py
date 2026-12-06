@@ -1206,17 +1206,19 @@ class TestBothLayouts:
 
 class TestTheCueText:
 
-    def test_three_suffixes_are_named(self):
+    def test_four_suffixes_are_named(self):
         """DECISIONS A20 (WP-31 F1g): once every estimator is refitted the
-        status line still names all three marks -- "(unfiltered)" is
+        status line still names every mark -- "(unfiltered)" is
         reachable through a fit drawn from Stata's points (estopts(),
         predopts(), estcmd(); D3) and a recast fit -- and the suffix table
-        keeps its three kinds; the refitted set is the explicit eleven
+        keeps its four kinds (WP-52 SE-5 added a graph family's groups);
+        the refitted set is the explicit eleven
         (M16), and the help's table says a saved page refits fit lines."""
         for suffix in ("(unfiltered)", "(bins unfiltered)",
-                       "(grid unfiltered)"):
+                       "(grid unfiltered)", "(groups unfiltered)"):
             assert suffix in dr._DASH_STALE_STATUS_HTML, suffix
-        assert set(dr._DASH_STALE_SUFFIX) == {"fit", "bins", "grid"}
+        assert set(dr._DASH_STALE_SUFFIX) == {"fit", "bins", "grid",
+                                              "groups"}
         assert dr._DASH_JS_REFIT_TYPES == frozenset({
             "lfit", "qfit", "lfitci", "qfitci", "fpfit", "fpfitci",
             "lowess", "lpoly", "lpolyci", "mband", "mspline"})

@@ -1691,39 +1691,58 @@ function dash_kpi_moments(vals, ws, kind) {
     }
     return {n: n, tot: tot, bigW: bigW, mean: mean, s2: s2, s3: s3, s4: s4};
 }
-// summarize's (tabstat's) statistic stat over a card's kept values vals
-// and their weights ws (unit weights when the card has none; a string is
-// kept for count and dcount alone), as the card shows it (WP-31 H2k,
-// kpi_weights_truth.json): count is r(N), an fweight's sum or else the
-// observations kept; dcount the distinct values; sum the weighted sum
-// under the raw weights; every other statistic missing over no rows; the
-// moments through dash_kpi_moments; percentiles by Stata's rule, the
-// weighted rule (dash_wpctl) when weighted.  NaN for a statistic it does
-// not know.
-function dash_kpi_value(vals, ws, wkind, stat, weighted) {
+// The one statistics rule (WP-52 SE-1, ruled 06dec2026): every statistic
+// a card or a graph family's shape shows is computed here, over the kept
+// values vals and their weights ws (unit weights when there are none; a
+// string is kept for count and dcount alone).  Held to Stata's measured
+// answers: collapse's where collapse has the statistic
+// (test/fixtures/gbar_stats_truth.json), summarize's for the rest
+// (kpi_weights_truth.json).  count is the rows kept, or the weights' sum
+// under an fweight or a pweight; dcount the distinct values; sum the
+// weighted sum, an aweight scaled to sum to the rows kept; rawsum the sum
+// with no weight; percent the weights' sum, which the caller turns into a
+// share; every other statistic missing over no rows; the moments through
+// dash_kpi_moments; percentiles by Stata's rule, the weighted rule
+// (dash_wpctl) when weighted; first and last the first and last kept
+// value; sebinomial sqrt(p(1-p)/N) and sepoisson sqrt(round(total))/N, N
+// the rows or an fweight's sum.  NaN where collapse refuses the weight (sd
+// and semean under a pweight, sebinomial and sepoisson under an aweight
+// or a pweight) and for a statistic it does not know.
+function dash_stat_value(vals, ws, wkind, stat, weighted) {
     // Stata's answers on few rows: the count, distinct count and sum of
     // no rows are 0 and every other statistic is missing, and sd, var,
     // cv and skewness of one row are missing too.  This started at 0 and
     // printed "0" for all of them, where Stata and the served app print
     // "." (test_help_claims_4.py, scopes empty and one).
     let result = NaN;
-    // summarize's r(N): an fweight's sum, else the observations kept.
     const _wsum = ws.reduce((a, b) => a + b, 0);
+    // The N a standard error divides by: an fweight's sum, else the rows.
+    const _bigN = wkind === 'fweight' ? _wsum : vals.length;
     if (stat === 'count') {
-        result = wkind === 'fweight' ? _wsum : vals.length;
+        result = (wkind === 'fweight' || wkind === 'pweight')
+            ? _wsum : vals.length;
+    } else if (stat === 'percent') {
+        result = _wsum;
     } else if (stat === 'dcount') {
         result = new Set(vals.map(String)).size;
     } else if (stat === 'sum') {
-        // Weight times value under the raw weights, as r(sum) is.
         let _sum = 0;
         for (let i = 0; i < vals.length; i++) _sum += ws[i] * vals[i];
+        result = (wkind === 'aweight' && _wsum)
+            ? _sum * vals.length / _wsum : _sum;
+    } else if (stat === 'rawsum') {
+        let _sum = 0;
+        for (let i = 0; i < vals.length; i++) _sum += vals[i];
         result = _sum;
     } else if (vals.length > 0) {
         const mo = dash_kpi_moments(vals, ws, wkind);
-        const _var = (vals.length > 1 && mo.bigW > 1)
+        // One row has no variance, unless an fweight makes it several
+        // (measured: sd 0 for one row of fweight 2 and more).
+        const _var = ((vals.length > 1 || wkind === 'fweight') && mo.bigW > 1)
             ? mo.s2 / (mo.bigW - 1) : NaN;
         const _sd = _var >= 0 ? Math.sqrt(_var) : NaN;
         const _m2 = mo.s2 / mo.bigW;
+        const _count_se = (wkind === 'aweight' || wkind === 'pweight');
         if (stat === 'mean') {
             result = mo.mean;
         } else if (stat === 'min') {
@@ -1735,15 +1754,27 @@ function dash_kpi_value(vals, ws, wkind, stat, weighted) {
         } else if (stat === 'range') {
             result = vals.reduce((a, b) => a > b ? a : b, vals[0])
                      - vals.reduce((a, b) => a < b ? a : b, vals[0]);
+        } else if (stat === 'first' || stat === 'firstnm') {
+            result = vals[0];
+        } else if (stat === 'last' || stat === 'lastnm') {
+            result = vals[vals.length - 1];
         } else if (stat === 'sd') {
-            result = _sd;
+            result = wkind === 'pweight' ? NaN : _sd;
         } else if (stat === 'var') {
             result = _var;
         } else if (stat === 'cv') {
             result = mo.mean ? _sd / mo.mean : NaN;
         } else if (stat === 'semean') {
             // tabstat's se(mean), r(sd)/sqrt(r(N)).
-            result = _sd / Math.sqrt(wkind === 'fweight' ? _wsum : vals.length);
+            result = wkind === 'pweight' ? NaN : _sd / Math.sqrt(_bigN);
+        } else if (stat === 'sepoisson') {
+            // collapse rounds the total to a whole count first
+            // (measured on nlsw88's wage).
+            result = _count_se ? NaN
+                : Math.sqrt(Math.round(mo.mean * _bigN)) / _bigN;
+        } else if (stat === 'sebinomial') {
+            result = (_count_se || vals.some(v => v !== 0 && v !== 1))
+                ? NaN : Math.sqrt(mo.mean * (1 - mo.mean) / _bigN);
         } else if (stat === 'skewness' && vals.length > 1) {
             // Stata's biased m3 / m2^1.5, matching the Python side.
             result = _m2 > 0 ? (mo.s3 / mo.bigW) / Math.pow(_m2, 1.5) : NaN;
@@ -1776,6 +1807,17 @@ function dash_kpi_value(vals, ws, wkind, stat, weighted) {
     }
 
     return result;
+}
+// A card's statistic (WP-31 H2k): dash_stat_value, the one rule.  A card
+// is held to summarize, and summarize and collapse differ in one cell
+// (measured, gbar_stats_truth.json): summarize's r(sum) under an aweight
+// is weight times value under the RAW weights, where collapse scales the
+// weights to sum to the rows kept.  The raw sum is the rule's sum under
+// an iweight, so a card asks for that.
+function dash_kpi_value(vals, ws, wkind, stat, weighted) {
+    return dash_stat_value(vals, ws,
+        (stat === 'sum' && wkind === 'aweight') ? 'iweight' : wkind,
+        stat, weighted);
 }
 
 // (Below dash_kpi_value, so the brush callback's slice from dash_pctl
@@ -2084,6 +2126,495 @@ function dash_lw_gap_x(ac, data, pick) {
         if (!fin(yv)) out.push(xv);
     }
     return out.sort((a, b) => a - b);
+}
+// ---- WP-52 SE-1: the graph families' shapes (graph bar, hbar, dot) ----
+// One rule, run by the build through the engine (_dash_agg_shapes) and by
+// the saved page after a filter move: Stata's (stat) list per group, one
+// row per drawn shape and the category axis that carries them.  Measured:
+// test/fixtures/gbar_stats_truth.json (collapse, graph bar's orders) and
+// graph_family_geometry_truth.json (the places).
+// A value Stata calls missing: a number's NaN, a string's "".
+function dash_shapes_missing(v) {
+    return v === null || v === undefined || v === '' ||
+        (typeof v === 'number' && isNaN(v));
+}
+// A category's identity as text: the value, "." for a missing number.
+function dash_shapes_key(v) {
+    return dash_shapes_missing(v) ? (v === '' ? '' : '.') : String(v);
+}
+// The statistic with its name, as Stata words a value axis: "mean of
+// price"; "percent" and "frequency" for (percent) and (count) of no
+// variable; a meanci is its mean.
+function dash_shapes_stat_text(s) {
+    const stat = s[0] === 'meanci' ? 'mean' : s[0];
+    if (!s[1]) return stat === 'count' ? 'frequency' : stat;
+    return stat + ' of ' + s[1];
+}
+// One statistic of graph bar's (stat) list over a group's kept values and
+// weights: {value, n, ci_lo, ci_hi}.  The value is dash_stat_value's, the
+// rule the cards use; n the rows behind it; a meanci is the mean with
+// ends mean -/+ t(level, N - 1) * semean.  Throws for a word that is no
+// statistic of graph bar.
+function dash_shape_stat(vals, ws, stat, wkind, level) {
+    const known = ['mean', 'median', 'sd', 'semean', 'sebinomial',
+        'sepoisson', 'sum', 'rawsum', 'count', 'percent', 'max', 'min',
+        'iqr', 'first', 'last', 'firstnm', 'lastnm', 'meanci'];
+    if (known.indexOf(stat) < 0 && !/^p[1-9][0-9]?$/.test(String(stat))) {
+        throw new Error('(' + stat + ') invalid statistic');
+    }
+    const kind = wkind || '';
+    const out = {value: NaN, n: vals.length, ci_lo: NaN, ci_hi: NaN};
+    out.value = dash_stat_value(vals, ws, kind,
+        stat === 'meanci' ? 'mean' : stat, !!kind);
+    if (stat === 'meanci' && vals.length > 1) {
+        const se = dash_stat_value(vals, ws, kind, 'semean', !!kind);
+        const big = kind === 'fweight'
+            ? ws.reduce((a, b) => a + b, 0) : vals.length;
+        const t = dash_ci_t((level === null || level === undefined)
+            ? 95 : level, big - 1);
+        out.ci_lo = out.value - t * se;
+        out.ci_hi = out.value + t * se;
+    }
+    return out;
+}
+// The positions of the rows a layer counts: inside spec.rows (null for
+// all); a missing or zero weight dropped; a missing over value dropped
+// unless flags.missing; under flags.cw a row missing any y variable.
+function dash_shapes_rows(frame, spec) {
+    const flags = spec.flags || {};
+    const rid = frame[spec.row_id];
+    const names = Object.keys(frame);
+    const n = rid ? rid.length : (names.length ? frame[names[0]].length : 0);
+    const only = spec.rows ? new Set(spec.rows) : null;
+    const wv = spec.weights ? frame[spec.weights.var] : null;
+    const overs = (spec.over || []).map(o => frame[o[0]]);
+    const ys = flags.cw
+        ? (spec.stats || []).filter(s => s[1]).map(s => frame[s[1]]) : [];
+    const out = [];
+    for (let i = 0; i < n; i++) {
+        if (only && !only.has(rid ? rid[i] : i)) continue;
+        if (wv && (dash_shapes_missing(wv[i]) || wv[i] === 0)) continue;
+        if (!flags.missing && overs.some(c => dash_shapes_missing(c[i]))) continue;
+        if (ys.some(c => dash_shapes_missing(c[i]))) continue;
+        out.push(i);
+    }
+    return out;
+}
+// The categories of each over level in the kept rows, ascending (numbers
+// by value, strings by code point, missing last), with their labels (the
+// value labels opt.labels, then opt.relabel by 1-based place), and how
+// the levels are laid out: `cats' the category levels, innermost first,
+// and `series' what the colours tell apart -- the y variables, or the
+// first over level under asyvars (three over levels make it so, as Stata
+// does), or nothing under ascategory, where the y variables are the
+// innermost category level.
+function dash_shapes_groups(frame, spec, rows) {
+    const flags = spec.flags || {};
+    const over = spec.over || [];
+    const stats = spec.stats || [];
+    const formats = spec.formats || {};
+    if (over.length > 3) {
+        throw new Error('over() may be specified at most three times');
+    }
+    const lev = over.map(function (o, k) {
+        const col = frame[o[0]], opt = o[1] || {};
+        const seen = new Map();
+        for (const i of rows) {
+            const key = dash_shapes_key(col[i]);
+            if (!seen.has(key)) seen.set(key, col[i]);
+        }
+        const cats = Array.from(seen, e => ({key: e[0], value: e[1]}));
+        cats.sort(function (a, b) {
+            const ma = dash_shapes_missing(a.value), mb = dash_shapes_missing(b.value);
+            if (ma || mb) return (ma ? 1 : 0) - (mb ? 1 : 0);
+            return a.value < b.value ? -1 : (a.value > b.value ? 1 : 0);
+        });
+        cats.forEach(function (c, at) {
+            const named = opt.labels && opt.labels[c.key];
+            c.text = (named !== undefined && named !== null && opt.labels) ? String(named)
+                : dash_shapes_missing(c.value) ? c.key
+                : (typeof c.value === 'number' && formats[o[0]])
+                    ? dash_fmt_text(c.value, formats[o[0]]).trim()
+                    : String(c.value);
+            const re = opt.relabel && opt.relabel[String(at + 1)];
+            if (re !== undefined && re !== null && opt.relabel) c.text = String(re);
+        });
+        return {src: 'over', k: k, 'var': o[0], title: opt.title || o[0],
+                opt: opt, cats: cats};
+    });
+    const ylev = {src: 'y', k: -1, 'var': '', title: 'variable', opt: {},
+        cats: stats.map((s, j) => ({key: String(j), value: j,
+            text: s[2] || dash_shapes_stat_text(s)}))};
+    if (flags.ascategory) {
+        return {cats: [ylev].concat(lev),
+                series: {src: 'none', 'var': '', title: '', opt: {},
+                         cats: [{key: '0', value: 0, text: ''}]}};
+    }
+    if ((flags.asyvars || over.length === 3) && stats.length <= 1 && lev.length) {
+        return {cats: lev.slice(1), series: lev[0]};
+    }
+    return {cats: lev, series: ylev};
+}
+// One record per (over combination, statistic) seen in the kept rows:
+// {key, over, y, cat, s, value, n, ci_lo, ci_hi, members}.  A statistic
+// uses its own variable's non-missing rows; (percent) is the share of
+// the weights among every record of its statistic; flags.percentages
+// replaces a value by its share of its category's values across the
+// series.  `cat' and `s' place the record in groups' layout; `key' (the
+// over values, then the statistic's index) is its identity under a
+// filter.
+function dash_shapes_table(frame, spec, groups, rows) {
+    const SEP = String.fromCharCode(31);
+    const flags = spec.flags || {};
+    const over = spec.over || [], stats = spec.stats || [];
+    const kinds = spec.datekinds || {};
+    const cols = over.map(o => frame[o[0]]);
+    const rid = frame[spec.row_id];
+    const wk = spec.weights ? spec.weights.kind : '';
+    const wv = spec.weights ? frame[spec.weights.var] : null;
+    const by = new Map();
+    for (const i of rows) {
+        const ks = cols.map(c => dash_shapes_key(c[i]));
+        const k = ks.join(SEP);
+        let b = by.get(k);
+        if (!b) { b = {over: ks, rows: []}; by.set(k, b); }
+        b.rows.push(i);
+    }
+    const ssrc = groups.series.src;
+    const sat = new Map(groups.series.cats.map((c, at) => [c.key, at]));
+    const recs = [];
+    const totals = stats.map(() => 0);
+    by.forEach(function (b) {
+        stats.forEach(function (s, j) {
+            const col = s[1] ? frame[s[1]] : null;
+            const kind = s[1] ? kinds[s[1]] : null;
+            const vals = [], ws = [], mem = [];
+            let edge0 = false, edge1 = false;
+            b.rows.forEach(function (i, at) {
+                let v = col ? col[i] : 1;
+                if (!dash_shapes_missing(v) && kind) v = dash_stata_value_of(v, kind);
+                if (dash_shapes_missing(v)) {
+                    if (at === 0) edge0 = true;
+                    if (at === b.rows.length - 1) edge1 = true;
+                    return;
+                }
+                vals.push(v);
+                ws.push(wv ? wv[i] : 1);
+                mem.push(rid ? rid[i] : i);
+            });
+            const r = dash_shape_stat(vals, ws, s[0], wk, spec.level);
+            // first and last are the first and last ROW's value, missing
+            // or not; firstnm and lastnm the first and last value.
+            if ((s[0] === 'first' && edge0) || (s[0] === 'last' && edge1)) r.value = NaN;
+            if (s[0] === 'percent') totals[j] += r.value;
+            recs.push({
+                key: b.over.concat([String(j)]).join(SEP), over: b.over, y: j,
+                cat: ssrc === 'none' ? [String(j)].concat(b.over)
+                    : (ssrc === 'over' ? b.over.slice(1) : b.over),
+                s: ssrc === 'none' ? 0 : (ssrc === 'over' ? sat.get(b.over[0]) : j),
+                value: r.value, n: r.n, ci_lo: r.ci_lo, ci_hi: r.ci_hi,
+                members: mem});
+        });
+    });
+    for (const r of recs) {
+        if (stats[r.y][0] === 'percent') {
+            r.value = totals[r.y] ? 100 * r.value / totals[r.y] : NaN;
+        }
+    }
+    if (flags.percentages) {
+        const sums = new Map();
+        for (const r of recs) {
+            const k = r.cat.join(SEP);
+            if (isFinite(r.value)) sums.set(k, (sums.get(k) || 0) + r.value);
+        }
+        for (const r of recs) {
+            const tot = sums.get(r.cat.join(SEP));
+            r.value = (isFinite(r.value) && tot) ? 100 * r.value / tot : NaN;
+        }
+    }
+    return recs;
+}
+// groups with each over level's categories in drawn order: its sort()
+// -- {by: "var", var}: the mean of var over the category's rows;
+// {by: "stat", stat, var}: that statistic; {by: "index", k}: the summed
+// heights of the kth y variable's shapes in the category (measured:
+// or13 of the fixture) -- ascending, ties in value order; `descending'
+// and `reverse' each turn the order round.
+function dash_shapes_sort(frame, spec, groups, rows, table) {
+    const wk = spec.weights ? spec.weights.kind : '';
+    const wv = spec.weights ? frame[spec.weights.var] : null;
+    const order = function (lv) {
+        if (lv.src !== 'over') return lv;
+        const opt = lv.opt || {}, sort = opt.sort;
+        let cats = lv.cats.slice();
+        if (sort) {
+            const col = frame[lv['var']];
+            const m = new Map();
+            for (const c of cats) {
+                let val = NaN;
+                if (sort.by === 'index') {
+                    val = 0;
+                    for (const r of table) {
+                        if (r.over[lv.k] === c.key && r.y === sort.k - 1 &&
+                                isFinite(r.value)) val += r.value;
+                    }
+                } else {
+                    const sc = frame[sort['var']];
+                    const vals = [], ws = [];
+                    for (const i of rows) {
+                        if (dash_shapes_key(col[i]) !== c.key ||
+                                dash_shapes_missing(sc[i])) continue;
+                        vals.push(sc[i]);
+                        ws.push(wv ? wv[i] : 1);
+                    }
+                    val = dash_shape_stat(vals, ws,
+                        sort.by === 'stat' ? sort.stat : 'mean', wk,
+                        spec.level).value;
+                }
+                m.set(c.key, val);
+            }
+            const at = new Map(cats.map((c, i) => [c.key, i]));
+            cats.sort(function (a, b) {
+                const va = m.get(a.key), vb = m.get(b.key);
+                const na = !isFinite(va), nb = !isFinite(vb);
+                if (na || nb) return (na ? 1 : 0) - (nb ? 1 : 0) || at.get(a.key) - at.get(b.key);
+                return va - vb || at.get(a.key) - at.get(b.key);
+            });
+        }
+        if (opt.descending) cats.reverse();
+        if (opt.reverse) cats.reverse();
+        return Object.assign({}, lv, {cats: cats});
+    };
+    return {cats: groups.cats.map(order), series: order(groups.series)};
+}
+// The shapes' columns over a layout: `slots' holds one row per shape with
+// its place (key, slot, series, pos, lo, hi, labels), and each row takes
+// its record's value, text, row count and members, or nothing (NaN, "",
+// 0, []) when the table has no record of its key.  Under flags.stack the
+// shapes of a slot pile up in row order, positive values upward from 0
+// and negative ones downward; a dot's base and end are its value.
+function dash_shapes_fill(slots, table, spec) {
+    const SEP = String.fromCharCode(31);
+    const P = spec.prefix + '_';
+    const flags = spec.flags || {}, stats = spec.stats || [];
+    const formats = spec.formats || {}, storage = spec.storage || {};
+    const dot = spec.kind === 'dot';
+    const hasci = stats.some(s => s[0] === 'meanci');
+    const byKey = new Map(table.map(r => [r.key, r]));
+    const keys = slots[P + 'key'], n = keys.length;
+    const base = [], end = [], value = [], text = [], cnt = [], lo = [],
+        hi = [], cil = [], cih = [], members = [];
+    const up = new Map(), down = new Map();
+    for (let r = 0; r < n; r++) {
+        const rec = byKey.get(keys[r]);
+        const s = stats[Number(keys[r].split(SEP).pop())] || ['', ''];
+        const v = (rec && typeof rec.value === 'number' && isFinite(rec.value))
+            ? rec.value : NaN;
+        value.push(v);
+        cnt.push(rec ? rec.n : 0);
+        members.push(rec ? rec.members : []);
+        cil.push(rec ? rec.ci_lo : NaN);
+        cih.push(rec ? rec.ci_hi : NaN);
+        const plain = (s[0] === 'count' || s[0] === 'percent' ||
+            flags.percentages || !s[1]);
+        text.push(isNaN(v) ? '' : dash_kpi_text(v,
+            plain ? '%9.0g' : (formats[s[1]] || '%9.0g'), null,
+            plain ? undefined : storage[s[1]]));
+        if (isNaN(v)) {
+            base.push(NaN); end.push(NaN);
+        } else if (dot) {
+            base.push(v); end.push(v);
+        } else if (flags.stack) {
+            const slot = slots[P + 'slot'][r];
+            const acc = v >= 0 ? up : down;
+            const from = acc.get(slot) || 0;
+            base.push(from); end.push(from + v);
+            acc.set(slot, from + v);
+        } else {
+            base.push(0); end.push(v);
+        }
+        lo.push(dot ? slots[P + 'pos'][r] : slots[P + 'lo'][r]);
+        hi.push(dot ? slots[P + 'pos'][r] : slots[P + 'hi'][r]);
+    }
+    const out = {};
+    out[P + 'pos'] = slots[P + 'pos'].slice();
+    out[P + 'lo'] = lo;
+    out[P + 'hi'] = hi;
+    out[P + 'base'] = base;
+    out[P + 'end'] = end;
+    out[P + 'value'] = value;
+    out[P + 'text'] = text;
+    out[P + 'stat'] = slots[P + 'stat'].slice();
+    out[P + 'n'] = cnt;
+    for (const g of ['g1', 'g2', 'g3', 'yvar', 'series', 'slot', 'key']) {
+        out[P + g] = slots[P + g].slice();
+    }
+    if (hasci) { out[P + 'ci_lo'] = cil; out[P + 'ci_hi'] = cih; }
+    out[P + 'members'] = members;
+    return out;
+}
+// The value axis's reach over the shapes: their bases and ends, and 0
+// unless spec.exclude0.  [min, max]; [0, 0] when nothing is drawn.
+function dash_shapes_reach(shapes, spec) {
+    const P = spec.prefix + '_';
+    let lo = Infinity, hi = -Infinity;
+    for (const c of [P + 'base', P + 'end', P + 'ci_lo', P + 'ci_hi']) {
+        for (const v of (shapes[c] || [])) {
+            if (typeof v === 'number' && isFinite(v)) {
+                if (v < lo) lo = v;
+                if (v > hi) hi = v;
+            }
+        }
+    }
+    if (!spec.exclude0 || lo === Infinity) {
+        if (0 < lo) lo = 0;
+        if (0 > hi) hi = 0;
+    }
+    return [lo, hi];
+}
+// Bars' places (PD-52.8), in bar widths, and their columns: {shapes,
+// axis}.  Every combination of the category levels has a slot for each
+// series, drawn or not; under flags.nofill only the combinations the
+// table holds.  The first shape's centre is at outer_gap + 0.5; the next
+// is 1 further plus the gap of what changed: bar_gap between the series
+// of one category, group_gap between innermost categories, supgroup_gap
+// between outer ones (a level's own gap() replaces or multiplies its
+// gap); under flags.stack the series of a category share one slot.  A
+// category's tick is midway between its first and last slot.
+function dash_shapes_place_bar(table, groups, spec) {
+    const SEP = String.fromCharCode(31);
+    const P = spec.prefix + '_';
+    const flags = spec.flags || {}, stats = spec.stats || [];
+    const geo = Object.assign({bar_gap: 0, group_gap: 67, supgroup_gap: 200,
+                               outer_gap: 20}, spec.geometry || {});
+    const C = groups.cats, S = groups.series, L = C.length;
+    const gap_of = function (lv, dflt) {
+        const g = lv && lv.opt ? lv.opt.gap : null;
+        if (!g) return dflt / 100;
+        return g[0] === 'mul' ? dflt / 100 * g[1] : g[1] / 100;
+    };
+    const sgap = gap_of(S, geo.bar_gap);
+    const cgap = C.map((lv, h) => gap_of(lv, h === 0 ? geo.group_gap : geo.supgroup_gap));
+    const have = new Set(), haveS = new Set();
+    for (const r of table) {
+        have.add(r.cat.join(SEP));
+        haveS.add(r.cat.concat([String(r.s)]).join(SEP));
+    }
+    // The category combinations, outermost level varying slowest.
+    let combos = [[]];
+    for (let h = L - 1; h >= 0; h--) {
+        const next = [];
+        for (const c of combos) {
+            for (let a = 0; a < C[h].cats.length; a++) {
+                const w = c.slice();
+                w[h] = a;
+                next.push(w);
+            }
+        }
+        combos = next;
+    }
+    const slots = {};
+    for (const c of ['key', 'slot', 'series', 'pos', 'lo', 'hi', 'g1', 'g2',
+                     'g3', 'yvar', 'stat']) slots[P + c] = [];
+    const outer = geo.outer_gap / 100;
+    let pos = 0, slot = -1, prev = null, any = false;
+    const centres = [];
+    for (const combo of combos) {
+        const ck = combo.map((a, h) => C[h].cats[a].key);
+        if (flags.nofill && L && !have.has(ck.join(SEP))) continue;
+        let first = true;
+        for (let si = 0; si < S.cats.length; si++) {
+            if (flags.nofill && S.src === 'over' &&
+                    !haveS.has(ck.concat([String(si)]).join(SEP))) continue;
+            if (!any) {
+                pos = outer + 0.5; slot = 0; any = true;
+            } else if (first) {
+                let h = 0;
+                for (let q = L - 1; q >= 0; q--) {
+                    if (prev[q] !== combo[q]) { h = q; break; }
+                }
+                pos += 1 + (L ? cgap[h] : sgap); slot += 1;
+            } else if (!flags.stack) {
+                pos += 1 + sgap; slot += 1;
+            }
+            first = false;
+            let y = si, okeys = ck;
+            if (S.src === 'over') { y = 0; okeys = [S.cats[si].key].concat(ck); }
+            if (S.src === 'none') { y = Number(ck[0]); okeys = ck.slice(1); }
+            const st = stats[y] || ['', '', ''];
+            slots[P + 'key'].push(okeys.concat([String(y)]).join(SEP));
+            slots[P + 'slot'].push(slot);
+            slots[P + 'series'].push(si);
+            slots[P + 'pos'].push(pos);
+            slots[P + 'lo'].push(pos - 0.5);
+            slots[P + 'hi'].push(pos + 0.5);
+            for (let h = 0; h < 3; h++) {
+                slots[P + 'g' + (h + 1)].push(h < L ? C[h].cats[combo[h]].text : '');
+            }
+            slots[P + 'yvar'].push(S.src === 'over' ? S.cats[si].text
+                : (st[2] || dash_shapes_stat_text(st)));
+            slots[P + 'stat'].push(dash_shapes_stat_text(st));
+            centres.push({combo: combo, pos: pos});
+        }
+        prev = combo;
+    }
+    const levels = C.map(function (lv, h) {
+        const ticks = [], labels = [];
+        let run = null;
+        const same = (a, b) => { for (let q = h; q < L; q++) { if (a[q] !== b[q]) return false; } return true; };
+        for (const c of centres) {
+            if (run && same(run.combo, c.combo)) { run.b = c.pos; continue; }
+            if (run) { ticks.push((run.a + run.b) / 2); labels.push(lv.cats[run.combo[h]].text); }
+            run = {combo: c.combo, a: c.pos, b: c.pos};
+        }
+        if (run) { ticks.push((run.a + run.b) / 2); labels.push(lv.cats[run.combo[h]].text); }
+        return {'var': lv['var'], title: lv.title, ticks: ticks, labels: labels};
+    });
+    const shapes = dash_shapes_fill(slots, table, spec);
+    const texts = Array.from(new Set(slots[P + 'stat']));
+    const reach = dash_shapes_reach(shapes, spec);
+    return {shapes: shapes, axis: {
+        orient: spec.orient === 'h' ? 'h' : 'v', levels: levels,
+        range: [0, any ? pos + 0.5 + outer : 1 + 2 * outer], width: 1,
+        slots: slot + 1,
+        // Stata titles the value axis with the one statistic drawn,
+        // "percent" under percentages, and not at all for several.
+        value_title: flags.percentages ? 'percent'
+            : (texts.length === 1 ? texts[0] : ''),
+        value_min: reach[0], value_max: reach[1], stale: false, notes: [],
+        series: {src: S.src, 'var': S['var'], title: S.title,
+                 labels: S.cats.map(c => c.text)}}};
+}
+// The shapes of one aggregated layer and its category axis (WP-52 SE-1):
+// {shapes, axis} over frame (equal-length columns by variable name, with
+// the row-id column spec.row_id) for spec (kind, stats, over, flags,
+// weights and the optional keys the helpers read).  With spec.keep (the
+// build's {axis, slots}) the places, labels and order are the build's
+// and only the values are counted afresh; axis.stale then says whether a
+// fresh graph of these rows would show other categories or another
+// order.  Throws for a kind that is not bar or dot.
+function dash_agg_shapes(frame, spec) {
+    const kind = spec.kind;
+    if (kind === 'box' || kind === 'pie') {
+        throw new Error('kind ' + kind + ' is drawn from WP-53');
+    }
+    if (kind !== 'bar' && kind !== 'dot') {
+        throw new Error('kind ' + kind + ' unknown');
+    }
+    const rows = dash_shapes_rows(frame, spec);
+    const found = dash_shapes_groups(frame, spec, rows);
+    const table = dash_shapes_table(frame, spec, found, rows);
+    const groups = dash_shapes_sort(frame, spec, found, rows, table);
+    const fresh = dash_shapes_place_bar(table, groups, spec);
+    if (!spec.keep) return fresh;
+    const K = spec.prefix + '_key';
+    const shapes = dash_shapes_fill(spec.keep.slots, table, spec);
+    const a = fresh.shapes[K], b = shapes[K];
+    let stale = a.length !== b.length;
+    for (let i = 0; !stale && i < a.length; i++) stale = a[i] !== b[i];
+    const reach = dash_shapes_reach(shapes, spec);
+    return {shapes: shapes, axis: Object.assign({}, spec.keep.axis, {
+        value_min: reach[0], value_max: reach[1], stale: stale})};
 }
 // A histogram's bin -> rows after a move: the kept rows' values (and ids)
 // as the histogram branch keeps them -- a missing value, a missing or
@@ -5693,6 +6224,20 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
         for (let i = 0; i < _rid.length; i++) if (_m.has(_rid[i])) _keep.push(i);
     }
     const _pick = (c) => (_keep === null || !c) ? c : _keep.map(i => c[i]);
+    if (ac.type === 'shapes') {
+        // WP-52 SE-5: a graph family's shapes are counted again over the
+        // kept rows by the function the build ran, dash_agg_shapes, with
+        // the build's categories kept in their places (ac.keep); the
+        // layer is marked only when a fresh graph of these rows would
+        // show other categories or another order (axis.stale).
+        const _sfr = {};
+        for (const c of ac.cols) _sfr[c] = _pick(_ac_data[c]) || [];
+        const _sh = dash_agg_shapes(_sfr, Object.assign({}, ac.spec,
+            {keep: ac.keep, rows: null}));
+        src.data = _sh.shapes;
+        if (ac.mark !== undefined && ac.mark !== null) _dash_unrefit[ac.mark] = _sh.axis.stale;
+        continue;
+    }
     // Two shapes (WP-31 F1, D-10.b): a histogram or a density reads one
     // variable (ac.varname) into vals/wts below; a fit layer reads x, y
     // and a weight jointly (ac.xvar, ac.yvar, ac.wvar) into fx/fy/fw, and
@@ -6450,14 +6995,52 @@ if (typeof stale_configs_json !== "undefined") {
 # branch and the %9.0g general format; a second copy would drift from
 # the one the build calls.  The two constants are concatenated at
 # wiring time so the function is in scope.
+#: WP-52 SE-4: which shapes hold a selected row.  A block of its own, joined
+#: to the brush script only on a page that wires a shape layer.
+_DASH_SHAPE_PICKS_JS = """
+// The positions, ascending, of the shapes whose member list (members[s],
+// row ids) holds the id of at least one selected row (rid[i] for i in
+// idx); none when no row is selected.
+function dash_shape_picks(members, rid, idx) {
+    if (!idx || !idx.length) return [];
+    const sel = new Set();
+    for (const i of idx) sel.add(rid[i]);
+    const out = [];
+    for (let s = 0; s < members.length; s++) {
+        const m = members[s] || [];
+        for (let k = 0; k < m.length; k++) {
+            if (sel.has(m[k])) { out.push(s); break; }
+        }
+    }
+    return out;
+}
+"""
+
 _BRUSH_JS = """
 // `brush_source' is the source the user brushed; cb_obj is its Selection.
 const idx = (cb_obj && cb_obj.indices) ? cb_obj.indices : [];
 const src_data = brush_source.data;
 const cols = Object.keys(src_data);
-const _bins = src_data.@@DASH_RP@@_bin_rows;
+const _bins = src_data.@@DASH_RP@@_bin_rows || src_data.@@DASH_RP@@_members;
+// WP-52 SE-4 (D-52-05.g): a graph family's shapes are drawn selected when
+// a row of theirs is selected elsewhere (_dash_shape_select_callback), and
+// that write arrives here as a selection of shapes.  It is no gesture: the
+// shapes selected are exactly those the rows now selected give, and
+// selecting their rows would widen three points picked inside one bar to
+// the whole bar.  So such a selection writes nothing.
+let _echo = false;
+if (_bins && src_data.@@DASH_RP@@_bin_rows === undefined &&
+        typeof raw_source !== "undefined" && raw_source &&
+        (raw_source.selected.indices || []).length) {
+    const _own = dash_shape_picks(_bins, raw_source.data[ROW_ID] || [],
+                                  raw_source.selected.indices);
+    const _got = Array.from(idx).sort((a, b) => a - b);
+    _echo = _own.length === _got.length && _own.every((v, i) => v === _got[i]);
+}
 
-if (_bins && typeof raw_source !== "undefined" && raw_source) {
+if (_echo) {
+    // The reverse step's own write: nothing to do.
+} else if (_bins && typeof raw_source !== "undefined" && raw_source) {
     // WP-31 H2l: a selection on histogram bars selects the rows each bar
     // counts (GlyphMapper.map_histogram's __dash_bin_rows), in the
     // layer's own source; that source's own callback does the rest.
