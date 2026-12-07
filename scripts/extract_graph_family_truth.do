@@ -645,6 +645,37 @@ P_COMMANDS = (
     ("o_ax2line", "graph bar price, over(rep78) over(foreign, axis(line lcolor(red)))"),
     ("o_haxalt", p_o("axis(alternate)", "hbar")),
     ("o_haxnoext", p_o("axis(noextend)", "hbar")),
+    # the suboptions Stata's manual does not list for graph bar (measured
+    # 07dec2026): a bar label's compass place and its box's size, a
+    # category row's grid, an axis style and the category range
+    ("o_blpls", "graph bar price, over(rep78) over(foreign) blabel(bar, placement(s))"),
+    ("o_blple", "graph bar price, over(rep78) over(foreign) blabel(bar, placement(e))"),
+    ("o_blplsw", "graph bar price, over(rep78) over(foreign) blabel(bar, placement(sw))"),
+    ("o_blplin", "graph bar price, over(rep78) over(foreign) blabel(bar, position(inside) placement(n))"),
+    ("o_blplcn", "graph bar price, over(rep78) over(foreign) blabel(bar, position(center) placement(n))"),
+    ("o_blh", "graph bar price, over(rep78) over(foreign) blabel(bar, height(10))"),
+    ("o_blht", "graph bar price, over(rep78) over(foreign) blabel(bar, height(10) alignment(top))"),
+    ("o_blwl", "graph bar price, over(rep78) over(foreign) blabel(bar, width(8) justification(left))"),
+    ("o_blwr", "graph bar price, over(rep78) over(foreign) blabel(bar, width(8) justification(right))"),
+    ("o_blbxw", "graph bar price, over(rep78) over(foreign) blabel(bar, box width(8))"),
+    ("o_blbxh", "graph bar price, over(rep78) over(foreign) blabel(bar, box height(10))"),
+    ("o_blbxwh", "graph bar price, over(rep78) over(foreign) blabel(bar, box width(8) height(10) placement(e) justification(left) alignment(top))"),
+    ("o_hblpln", "graph hbar price, over(rep78) over(foreign) blabel(bar, placement(n))"),
+    ("o_hblbxw", "graph hbar price, over(rep78) over(foreign) blabel(bar, box width(8) height(5))"),
+    ("o_lgrid", "graph bar price, over(rep78, label(grid)) over(foreign)"),
+    ("o_lgridc", "graph bar price, over(rep78, label(grid glcolor(red))) over(foreign)"),
+    ("o_lgridw", "graph bar price, over(rep78, label(grid glwidth(thick) glpattern(solid))) over(foreign)"),
+    ("o_lgrids", "graph bar price, over(rep78, label(grid glstyle(minor))) over(foreign)"),
+    ("o_lgrid2", "graph bar price, over(rep78) over(foreign, label(grid))"),
+    ("o_hlgrid", "graph hbar price, over(rep78, label(grid)) over(foreign)"),
+    ("o_axsty", "graph bar price, over(rep78, axis(style(horizontal_nogrid))) over(foreign)"),
+    ("o_axstyd", "graph bar price, over(rep78, axis(style(horizontal_default))) over(foreign)"),
+    ("o_axstynl", "graph bar price, over(rep78, axis(style(horizontal_noline))) over(foreign)"),
+    ("o_ax2sty", "graph bar price, over(rep78) over(foreign, axis(style(horizontal_default)))"),
+    ("o_haxsty", "graph hbar price, over(rep78, axis(style(horizontal_default))) over(foreign)"),
+    ("o_axrng", "graph bar price, over(rep78, axis(range(0 200))) over(foreign)"),
+    ("o_axrngm", "graph bar price, over(rep78, axis(range(-100 100))) over(foreign)"),
+    ("o_haxrng", "graph hbar price, over(rep78, axis(range(0 200))) over(foreign)"),
     # taken and drawing nothing different (the SVG equals the plain one's)
     ("o_total", p_o("total")), ("o_addmax", p_o("catlabeladdmax")),
     ("o_axext", p_o("axis(extend)")), ("o_axfill", p_o("axis(fill)")),
@@ -653,6 +684,22 @@ P_COMMANDS = (
     ("o_bllinegap", P_B + " blabel(bar, linegap(20))"),
     ("o_blang", P_B + " blabel(bar, angle(45))"),
     ("o_yvtotal", P_Y + " yvaroptions(total)"),
+    ("o_blplx", "graph bar price, over(rep78) over(foreign) blabel(bar, placement(zzz))"),
+    ("o_blbm", "graph bar price, over(rep78) over(foreign) blabel(bar, bmargin(large))"),
+    ("o_blbex", "graph bar price, over(rep78) over(foreign) blabel(bar, bexpand)"),
+    ("o_blnob", "graph bar price, over(rep78) over(foreign) blabel(bar, nobexpand)"),
+    ("o_blw", "graph bar price, over(rep78) over(foreign) blabel(bar, width(8))"),
+    ("o_lnogrid", "graph bar price, over(rep78, label(nogrid)) over(foreign)"),
+    ("o_lglc", "graph bar price, over(rep78, label(glcolor(red))) over(foreign)"),
+    ("o_lvallab", "graph bar price, over(rep78, label(valuelabel)) over(foreign)"),
+    ("o_lcustom", "graph bar price, over(rep78, label(custom)) over(foreign)"),
+    ("o_lnoresc", "graph bar price, over(rep78, label(norescale)) over(foreign)"),
+    ("o_lgridng", "graph bar price, over(rep78, label(grid nogrid)) over(foreign)"),
+    ("o_lgmin", "graph bar price, over(rep78, label(grid gmin gmax)) over(foreign)"),
+    ("o_lgext", "graph bar price, over(rep78, label(grid gextend)) over(foreign)"),
+    ("o_axstyx", "graph bar price, over(rep78, axis(style(horizontal_default)) label(noticks glcolor(red) labcolor(red) tlcolor(red))) over(foreign)"),
+    ("o_axstynt", "graph bar price, over(rep78, axis(style(horizontal_notick))) over(foreign)"),
+    ("o_axrng0", "graph bar price, over(rep78, axis(range(20 50))) over(foreign)"),
     # LAST: Stata takes the value label off the variable in memory for
     # the rest of the session (measured 07dec2026), so no probe follows.
     ("o_onolab", "graph bar price, over(foreign, nolabel)"),
@@ -661,7 +708,23 @@ P_COMMANDS = (
 P_SAME = {"o_total": "o_base", "o_addmax": "o_base", "o_axext": "o_base",
           "o_axfill": "o_base", "o_axtgap": "o_base", "o_ladd": "o_base",
           "o_lfmt": "o_base", "o_bllinegap": "o_blbar", "o_blang": "o_blbar",
-          "o_yvtotal": "o_ybase"}
+          "o_yvtotal": "o_ybase",
+          "o_blplx": "o_blple",
+          "o_blbm": "o_blbar",
+          "o_blbex": "o_blbar",
+          "o_blnob": "o_blbar",
+          "o_blw": "o_blbar",
+          "o_lnogrid": "o_base",
+          "o_lglc": "o_base",
+          "o_lvallab": "o_base",
+          "o_lcustom": "o_base",
+          "o_lnoresc": "o_base",
+          "o_lgridng": "o_lgrid",
+          "o_lgmin": "o_lgrid",
+          "o_lgext": "o_lgrid",
+          "o_axstyx": "o_axstyd",
+          "o_axstynt": "o_base",
+          "o_axrng0": "o_base"}
 
 
 def p_probes():
@@ -1387,7 +1450,8 @@ if gf_part("G"):
 def p_read(path, horizontal):
     """One option probe as drawn: the plot region, every rectangle after
     the plot region's own pair (a bar's fill, its outline, a label's box),
-    every line that is not the grid's, and every text with its role --
+    every line that is not the grid's, the category grid's places
+    (``cat_grid``), and every text with its role --
     ``legend``, ``vtick`` (a value axis tick label), ``vtitle`` or
     None."""
     pr = svg_truth.svg_plotregion(path)
@@ -1418,6 +1482,18 @@ def p_read(path, horizontal):
               "dash": l.get("dasharray")}
              for l in lines["h"] + lines["v"] + lines["diag"]
              if l["stroke"] != "#f0f0f0"]
+    # The category grid in the scheme's grid colour (label(grid), an
+    # axis style): the lines across the category axis, one row a place
+    # (a dashed line is written as its dashes).
+    across = lines["h"] if horizontal else lines["v"]
+    places = {}
+    for l in across:
+        if l["stroke"] == "#f0f0f0":
+            k = (g_r(l["y1"] if horizontal else l["x1"]), l["width"])
+            places.setdefault(k, []).append(l)
+    out_g = [{"at": at, "stroke": "#f0f0f0", "width": width,
+              "dash": len(v) > 2 or bool(v[0].get("dasharray"))}
+             for (at, width), v in sorted(places.items())]
     out_t = [{"text": t["text"], "x": g_r(t["x"]), "y": g_r(t["y"]),
               "size": t["size"], "fill": t.get("fill"),
               "rotate": t.get("rotate"), "anchor": t.get("anchor"),
@@ -1428,7 +1504,7 @@ def p_read(path, horizontal):
             "plotregion_px": {"x0": g_r(pr["left"]), "y0": g_r(pr["top"]),
                               "x1": g_r(pr["right"]), "y1": g_r(pr["bottom"])},
             "rects": out_r, "lines": out_l, "texts": out_t,
-            "boxes": p_boxes(path)}
+            "cat_grid": out_g, "boxes": p_boxes(path)}
 
 
 _P_PATH = re.compile(r'<path id="([^"]+)" d="([^"]*)"')

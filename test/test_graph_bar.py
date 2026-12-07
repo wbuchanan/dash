@@ -177,6 +177,22 @@ def _px_units(px):
     return float(px) / T.PX_PER_PT / T.PT_PER_RS * UNIT
 
 
+def _pads(padding):
+    """A text glyph's padding as its four sides, in Stata's SVG units."""
+    p = padding or 0
+    if not isinstance(p, dict):
+        p = {"left": p, "right": p, "top": p, "bottom": p}
+    elif "x" in p:
+        p = {"left": p["x"], "right": p["x"], "top": p["y"], "bottom": p["y"]}
+    return {k: _px_units(v) for k, v in p.items()}
+
+
+def _text_width(text, size):
+    """A bar label's width in Helvetica at *size*: a digit or a letter
+    is .556 of the size wide, a point or a comma half that."""
+    return sum(0.278 if c in ".,' " else 0.556 for c in str(text)) * size
+
+
 def _runs(lines, along):
     """Lines that lie on one line (a dashed line is written as its
     dashes) as one run each: (place across, start, end, stroke, width,
@@ -281,8 +297,27 @@ class _Stata:
 
     def spikes(self):
         """A confidence interval's lines: runs across the axis inside
-        the plot, off its edges and off the bars' edges: (place, low
-        end, high end, stroke, width, dashed)."""
+        the plot, off its edges and off the bars' edges, that do not
+        cross the whole plot: (place, low end, high end, stroke, width,
+        dashed)."""
+        return [r for r in self._across() if not self._whole(r)]
+
+    def grid(self):
+        """The category grid: the fixture's ``cat_grid`` (the lines in
+        the scheme's grid colour) and the runs of another colour that
+        cross the whole plot: (place, stroke, width, dashed)."""
+        return sorted(
+            [(r["at"], r["stroke"], r["width"], r["dash"])
+             for r in self.g.get("cat_grid") or []]
+            + [(r[0], r[3], r[4], r[5]) for r in self._across()
+               if self._whole(r)])
+
+    def _whole(self, run):
+        pr = self.pr
+        span = (pr["x1"] - pr["x0"]) if self.horiz else (pr["y1"] - pr["y0"])
+        return run[2] - run[1] > 0.9 * span
+
+    def _across(self):
         pr = self.pr
         i, j = (2, 3) if self.horiz else (0, 1)
         off = [e for b in self.bars() for e in (b[i], b[j])] + (
@@ -471,6 +506,8 @@ class TestOptions:
             # An interval's dashes near the edge are no tick marks.
             own = {(s[3], s[4]) for s in ([] if g["boxes"] else st.spikes())
                    if s[2] - s[1] > 60}
+            # Nor are a category grid's dashes at the plot's edge.
+            own |= {(t[1], t[2]) for t in st.grid()}
             ticks = [t for t in st.cat_ticks() if (t[2], t[3]) not in own]
             drawn = main.major_tick_line_color is not None
             assert drawn == bool(ticks), cid
@@ -483,12 +520,35 @@ class TestOptions:
                     == pytest.approx(ticks[0][1], abs=max(
                         12, 0.25 * ticks[0][1])), cid
 
-            # -- the bar labels --------------------------------------------
+            # -- the category grid ----------------------------------------
+            # label(grid) and an axis style's grid: a line across the
+            # plot at each of the row's labels, in the scheme's grid
+            # look or glcolor()'s, glwidth()'s and glpattern()'s.
+            mine = sorted(
+                (cat_px(tick), gr.grid_line_color, gr.grid_line_width,
+                 bool(gr.grid_line_dash))
+                for gr in (getattr(m, "_dash_cat_grid", None)
+                           for m in layer._dash_shape_axes)
+                if gr is not None for tick in gr.ticker.ticks)
+            theirs = st.grid()
+            assert len(mine) == len(theirs), cid
+            for m, t in zip(mine, theirs):
+                assert m[0] == pytest.approx(t[0], abs=0.02 * CAT), cid
+                assert m[1] == t[1], cid
+                assert m[2] / scheme.grid_line_width * 9.72 == pytest.approx(
+                    t[2], rel=0.15), cid
+                assert m[3] == t[3], cid
+            for gr in fig.center:
+                if "dash_cat_grid" in (getattr(gr, "tags", None) or ()):
+                    assert gr.level == "underlay" and gr.visible, cid
+
+            # Each text by its middle across and its baseline, as Stata
+            # writes it: placement()'s compass point, and the text's
+            # place in a box width() or height() sizes.
             mine = []
             for lab in getattr(layer, "_dash_shape_label_sets", []):
                 gl = lab.glyph
                 tr = getattr(gl.text, "transform", None)
-                acol = gl.x if horiz else gl.y
                 for i in range(len(d[P + "pos"])):
                     v = d[lab._dash_label_col][i]
                     if tr is not None:
@@ -502,35 +562,42 @@ class TestOptions:
                         if not text or d[P + "value"][i] != d[P + "value"][i]:
                             continue
                     size = _units(gl.text_font_size)
-                    pad = _px_units(gl.padding or 0)
-                    if horiz:
-                        # Where the text starts, ends or is centred.
-                        at = val_px(d[acol][i]) + _px_units(gl.x_offset) + {
-                            "left": pad, "right": -pad}.get(gl.text_align, 0)
-                    else:
-                        # The text's baseline: a fifth of its size above
-                        # its bottom.
-                        at = val_px(d[acol][i]) + _px_units(gl.y_offset) + {
-                            "bottom": -0.2 * size - pad,
-                            "top": 0.8 * size + pad}.get(
+                    pad = _pads(gl.padding)
+                    wide = _text_width(text, size)
+                    x = gh.stata_px(fig, pr, x=float(d[gl.x][i])) \
+                        + _px_units(gl.x_offset) + {
+                            "left": wide / 2 + pad["left"],
+                            "right": -wide / 2 - pad["right"]}.get(
+                                gl.text_align, 0)
+                    y = gh.stata_px(fig, pr, y=float(d[gl.y][i])) \
+                        + _px_units(gl.y_offset) + {
+                            "bottom": -0.2 * size - pad["bottom"],
+                            "top": 0.8 * size + pad["top"]}.get(
                                 gl.text_baseline, 0.3 * size)
-                    mine.append((text, cat_px(d[P + "pos"][i]), at, size,
+                    mine.append((text, round(x), round(y), size,
                                  gl.text_color, gl))
-            theirs = sorted((t["text"], t["y" if horiz else "x"],
-                             t["x" if horiz else "y"], t["size"], t["fill"])
-                            for t in st.bar_labels())
+            theirs = sorted(
+                (t["text"], round(t["x"] + {"middle": 0, "end": -1}.get(
+                    t["anchor"], 1) * _text_width(t["text"], t["size"]) / 2),
+                 round(t["y"]), t["size"], t["fill"])
+                for t in st.bar_labels())
             mine.sort(key=lambda m: m[:3])
             assert [m[0] for m in mine] == [t[0] for t in theirs], cid
             for m, t in zip(mine, theirs):
-                assert m[1] == pytest.approx(t[1], abs=0.02 * CAT), (cid, m[0])
-                assert m[2] == pytest.approx(t[2], abs=0.015 * VAL), (cid, m[0])
+                assert m[1] == pytest.approx(t[1], abs=0.012 * W), (cid, m[0])
+                # An interval's end labels stand 41 units off (D89).
+                assert m[2] == pytest.approx(t[2], abs=(
+                    0.015 if cid.startswith("o_ci") else 0.012) * H), (
+                        cid, m[0])
                 assert m[3] == pytest.approx(t[3], rel=0.10), (cid, m[0])
                 assert m[4] == t[4], (cid, m[0])
             boxes = g["boxes"]
+            frames = getattr(layer, "_dash_shape_label_boxes", [])
             for m in mine:
                 gl = m[5]
-                assert (gl.background_fill_color is not None) == bool(boxes), cid
-                if not boxes:
+                assert (gl.background_fill_color is not None or bool(frames)) \
+                    == bool(boxes), cid
+                if not boxes or frames:
                     continue
                 b = boxes[0]
                 assert gl.background_fill_color == b["fill"], cid
@@ -544,8 +611,40 @@ class TestOptions:
                     # it.
                     assert gl.border_line_width / thin * THIN == \
                         pytest.approx(b["stroke_width"] / 2, rel=0.15), cid
-                assert (gl.padding > 0) == (
+                pad = _pads(gl.padding)
+                assert (pad["top"] + pad["bottom"] > 0) == (
                     b["y1"] - b["y0"] > 1.5 * m[3]), cid
+                if pad["top"] + pad["bottom"] > 0:
+                    # margin(), or height(): the box is as high as
+                    # Stata's.
+                    assert m[3] + pad["top"] + pad["bottom"] == \
+                        pytest.approx(b["y1"] - b["y0"], rel=0.15), cid
+            # A box drawn at a size of its own (width()): its sides
+            # stand where Stata's do.
+            got = []
+            for fr in frames:
+                gl = fr.glyph
+                wide, high = (_px_units(v) for v in fr._dash_box_size)
+                assert gl.background_fill_color == boxes[0]["fill"], cid
+                assert gl.border_line_color == boxes[0]["stroke"], cid
+                for i, v in enumerate(d[fr._dash_label_col]):
+                    if v != v:
+                        continue
+                    x = gh.stata_px(fig, pr, x=float(d[gl.x][i])) \
+                        + _px_units(gl.x_offset)
+                    y = gh.stata_px(fig, pr, y=float(d[gl.y][i])) \
+                        + _px_units(gl.y_offset)
+                    got.append((x - wide / 2, x + wide / 2,
+                                y - high / 2, y + high / 2))
+            if frames:
+                want = sorted((b["x0"], b["x1"], b["y0"], b["y1"])
+                              for b in boxes)
+                assert len(got) == len(want), cid
+                for m, t in zip(sorted(got), want):
+                    assert m[0] == pytest.approx(t[0], abs=0.012 * W), cid
+                    assert m[1] == pytest.approx(t[1], abs=0.012 * W), cid
+                    assert m[2] == pytest.approx(t[2], abs=0.012 * H), cid
+                    assert m[3] == pytest.approx(t[3], abs=0.012 * H), cid
 
             # -- a confidence interval's lines -----------------------------
             ci = getattr(layer, "_dash_shape_ci", None)

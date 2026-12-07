@@ -198,9 +198,9 @@ string matrix _dash_family_opts(string scalar key)
                  "suffix", "suffix", "required", "1", "na" \
                  "tstyle", "tsty", "required", "1", "na" \
                  "fcolor", "fc", "required", "1", "na")
-        t = t \ ("placement", "placement", "required", "1", "na" \
-                 "justification", "justification", "required", "1", "na" \
-                 "alignment", "alignment", "required", "1", "na" \
+        t = t \ ("placement", "place", "required", "1", "na" \
+                 "justification", "j", "required", "1", "na" \
+                 "alignment", "a", "required", "1", "na" \
                  "orientation", "orientation", "required", "1", "na" \
                  "width", "width", "required", "1", "na" \
                  "height", "height", "required", "1", "na")
@@ -208,8 +208,9 @@ string matrix _dash_family_opts(string scalar key)
                  "blcolor", "blcolor", "required", "1", "na" \
                  "bfcolor", "bfcolor", "required", "1", "na" \
                  "blstyle", "blstyle", "required", "1", "na" \
-                 "bexpand", "bexpand", "never", "1", "none" \
+                 "bexpand", "b", "never", "1", "none" \
                  "nobox", "nobox", "never", "1", "none")
+        t = t \ ("nobexpand", "nob", "never", "1", "none")
         // END table family_options.gbar.blabel
     }
     else if (key == "gbar.ciline") {
@@ -241,8 +242,8 @@ string matrix _dash_family_opts(string scalar key)
                  "outergap", "outerg", "required", "1", "na" \
                  "reverse", "rev", "never", "1", "none" \
                  "titlegap", "titleg", "required", "1", "na")
-        t = t \ ("style", "style", "required", "1", "na" \
-                 "range", "range", "required", "1", "na")
+        t = t \ ("style", "sty", "required", "1", "na" \
+                 "range", "r", "required", "1", "na")
         // END table family_options.gbar.axis
     }
     else if (key == "gbar.label") {
@@ -267,11 +268,21 @@ string matrix _dash_family_opts(string scalar key)
                  "tposition", "tp", "required", "1", "is")
         t = t \ ("tstyle", "tsty", "required", "1", "is" \
                  "noticks", "noticks", "never", "1", "none" \
-                 "grid", "grid", "never", "1", "none" \
-                 "nogrid", "nogrid", "never", "1", "none" \
-                 "valuelabel", "valuelabel", "never", "1", "none" \
+                 "grid", "g", "never", "1", "none" \
+                 "nogrid", "nog", "never", "1", "none" \
+                 "valuelabel", "val", "never", "1", "none" \
                  "custom", "custom", "never", "1", "none")
-        t = t \ ("glcolor", "glcolor", "required", "1", "is")
+        t = t \ ("glcolor", "glc", "required", "1", "is" \
+                 "glwidth", "glw", "required", "1", "is" \
+                 "glpattern", "glp", "required", "1", "is" \
+                 "glstyle", "gls", "required", "1", "is" \
+                 "gmin", "gmin", "never", "1", "none" \
+                 "gmax", "gmax", "never", "1", "none")
+        t = t \ ("gextend", "gex", "never", "1", "none" \
+                 "nogmin", "nogmin", "never", "1", "none" \
+                 "nogmax", "nogmax", "never", "1", "none" \
+                 "nogextend", "nogex", "never", "1", "none" \
+                 "norescale", "norescale", "never", "1", "none")
         // END table family_options.gbar.label
     }
     return(t)
