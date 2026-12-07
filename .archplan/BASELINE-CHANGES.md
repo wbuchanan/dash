@@ -1049,4 +1049,4 @@ A deliberate change of dash's, a fault put right (BUGS.md).  The page function `
 
 ### Records that changed
 
-`jsvec.json` (four vectors).  `model-bokeh3.9.json` and `model-bokeh3.8.json` are to be re-taken on the maintainer's word.
+`jsvec.json` (four vectors).  `model-bokeh3.9.json` and `model-bokeh3.8.json` were re-taken on the maintainer's word (07dec2026, 1,002 entries each, tree db2d7b8e): against the records held before, no entry differs with the script's text left out, under either version.
