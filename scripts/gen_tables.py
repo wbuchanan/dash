@@ -202,6 +202,18 @@ def _magic_blocks(first):
                             for a, b, key, on in tables.first_word_sets(first)]}
 
 
+def _graph_blocks(fam):
+    """``dash_graph.mata``'s blocks: a graph family's option rows, six a
+    statement, as the sub-option families are written."""
+    b = {}
+    for key in sorted({r["family"] for r in fam}):
+        rows = tables.family_options(fam, key)
+        b["family_options." + key] = [
+            ln for i in range(0, len(rows), 6)
+            for ln in mata_rows(rows[i:i + 6], "t = t \\ ")]
+    return b
+
+
 def blocks(root=tables.TABLES, dicts=PY_DICTS):
     """``{file: {block id: [lines]}}``: every block the tables give.
     Raises ``ValueError`` for a table of first words the code cannot be
@@ -210,11 +222,15 @@ def blocks(root=tables.TABLES, dicts=PY_DICTS):
                                 ("options", "suboptions", "plot_types",
                                  "first_words"))
     tables.check_first_words(first, types)
+    # A folder written before the graph families had options holds no
+    # such table: it gives no block.
+    fam = (tables.load("family_options", root) if os.path.exists(
+        os.path.join(root, "family_options.tsv")) else [])
     return {"dash.ado": _ado_blocks(opts, types),
             "dash_parse.mata": _mata_blocks(opts, subs, types, first),
             "dash_render.py": _py_blocks(opts, subs, types, dicts),
             "dash_magic.py": _magic_blocks(first),
-            "dash_graph.mata": {}}
+            "dash_graph.mata": _graph_blocks(fam)}
 
 
 def type_lists(root=tables.TABLES):

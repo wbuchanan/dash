@@ -267,17 +267,24 @@ if inlist("`only'", "", "S04") {
     // twoway's bar is twoway's; the refusal names the families' words.
     // ------------------------------------------------------------
     capture dash clear
-    foreach c in "hbar mpg" "graph bar mpg" "gr dot mpg" {
-        _gf_log_on
-        capture noisily dash `c'
-        local rc = _rc
-        _gf_log_off
-        _gf_expect Q5204-6 "(`rc' == 198)" "dash `c' rc `rc', expected 198"
-        _gf_says, needle("dash: internal error:")
-        _gf_expect Q5204-6 "(`says' == 1)" "dash `c' did not reach the entry program"
-        _gf_says, needle("is not a recognized plot type")
-        _gf_expect Q5204-6 "(`says' == 0)" "dash `c' was refused as a plot type"
+    // graph bar and hbar are parsed by their grammar and stored under
+    // their keys (WP-52 GB-1); graph dot has no grammar yet.
+    foreach c in "hbar mpg" "graph bar mpg" "gr bar mpg" {
+        capture noisily dash `c', name(q52046b, replace)
+        _gf_expect Q5204-6 "(_rc == 0)" "dash `c' rc `=_rc'"
+        local want = cond("`c'" == "hbar mpg", "ghbar", "gbar")
+        mata: st_local("ok", strofreal(strpos(st_global("dash_json_q52046b"), char(34) + "type" + char(34) + ":" + char(34) + st_local("want") + char(34)) > 0))
+        _gf_expect Q5204-6 "(`ok' == 1)" "dash `c' did not store a `want' plot"
     }
+    _gf_log_on
+    capture noisily dash gr dot mpg
+    local rc = _rc
+    _gf_log_off
+    _gf_expect Q5204-6 "(`rc' == 198)" "dash gr dot mpg rc `rc', expected 198"
+    _gf_says, needle("dash: internal error:")
+    _gf_expect Q5204-6 "(`says' == 1)" "dash gr dot mpg did not reach the entry program"
+    _gf_says, needle("is not a recognized plot type")
+    _gf_expect Q5204-6 "(`says' == 0)" "dash gr dot mpg was refused as a plot type"
     _gf_log_on
     capture noisily dash graph box mpg
     local rc = _rc
@@ -658,6 +665,170 @@ if inlist("`only'", "", "S04") {
     display as text "S04 end " c(current_date) " " c(current_time)
 }
 * ==== end S04 ====
+
+* ==== S06 GB-1: graph bar grammar and errors ====
+if inlist("`only'", "", "S06") {
+    display as text "S06 start " c(current_date) " " c(current_time)
+    sysuse auto, clear
+    capture dash clear
+    quietly generate byte headroom5 = headroom > 3
+    quietly generate byte trunk5 = trunk > 13
+    // _gf_bar <id> <rc> <Stata's line> @ <key and the rest as typed>
+    // The grammar is reached as dash reaches it for a routed word.  An
+    // empty line checks the return code alone.
+    capture program drop _gf_bar
+    program define _gf_bar
+        version 19
+        gettoken head 0 : 0, parse("@")
+        gettoken colon 0 : 0, parse("@")
+        gettoken id head : head
+        gettoken rc head : head
+        local msg : copy local head
+        mata: st_local("msg", strtrim(st_local("msg")))
+        _gf_log_on
+        capture noisily _dash_family _dash_graph `macval(0)'
+        local got = _rc
+        _gf_log_off
+        _gf_expect `id' "(`got' == `rc')" `"[`macval(0)']: rc `got', expected `rc'"'
+        if `: length local msg' {
+            _gf_says, needle(`"`macval(msg)'"')
+            _gf_expect `id' "(`says' == 1)" `"[`macval(0)']: the line [`macval(msg)'] was not printed"'
+        }
+    end
+    capture mata: mata drop _gf_stored()
+    // 1 when the stored graph g holds the text.
+    mata: real scalar _gf_stored(string scalar g, string scalar text) { return(strpos(st_global("dash_json_" + g), text) > 0); }
+
+    // ------------------------------------------------------------
+    // Q5206-1: Stata's errors, its code and its line, for bar and hbar
+    // (wp52_command_words_truth.json, errors).
+    // ------------------------------------------------------------
+    foreach key in gbar ghbar {
+        _gf_bar Q5206-1 198 graph specification required @ `key'
+        _gf_bar Q5206-1 109 string variable make not allowed with statistic mean @ `key' make
+        _gf_bar Q5206-1 111 variable nosuch not found @ `key' price, over(nosuch)
+        _gf_bar Q5206-1 198 (foo) invalid statistic @ `key' (foo) price
+        _gf_bar Q5206-1 101 iweights not allowed @ `key' price [iw=mpg]
+        _gf_bar Q5206-1 198 pweights not allowed with statistic meanci @ `key' (meanci) price [pw=mpg]
+        _gf_bar Q5206-1 198 may not specify more than 3 over() options @ `key' price, over(foreign) over(rep78) over(headroom5) over(trunk5)
+        _gf_bar Q5206-1 198 may not specify more than two by variables when a varlist is specified @ `key' price mpg, over(foreign) over(rep78) over(headroom5)
+        _gf_bar Q5206-1 198 option junk not allowed @ `key' price, junk
+        _gf_bar Q5206-1 2000 no observations @ `key' price if price<0
+    }
+    _gf_done Q5206-1 "graph bar's and hbar's errors carry Stata's codes and lines"
+
+    // ------------------------------------------------------------
+    // Q5206-2: a bar command is taken under both keys; graph box is
+    // refused as before.
+    // ------------------------------------------------------------
+    _gf_bar Q5206-2 0 @ gbar price, over(foreign) nodraw
+    _gf_bar Q5206-2 0 @ ghbar price, over(foreign) nodraw
+    capture dash graph box price
+    _gf_expect Q5206-2 "(_rc != 0)" "dash graph box price rc `=_rc'"
+    _gf_done Q5206-2 "a bar command is taken under gbar and ghbar"
+
+    // ------------------------------------------------------------
+    // Q5206-3: the yvars, as (statistic:variable or pattern:name= target)
+    // per variable, and the weight.
+    // ------------------------------------------------------------
+    capture mata: mata drop _gf_yv()
+    mata:
+    real scalar _gf_yv(string scalar text, real scalar nover, string scalar want)
+    {
+        string scalar got
+        real scalar   k
+
+        _dash_gbar_yvars(text, nover)
+        got = st_local("_gb_rc")
+        for (k = 1; k <= strtoreal(st_local("_gb_n")); k++) {
+            got = got + " " + st_local("_gb_stat" + strofreal(k)) + ":" + st_local("_gb_pat" + strofreal(k)) + ":" + st_local("_gb_name" + strofreal(k))
+        }
+        if (st_local("_gb_wtype") != "") got = got + " [" + st_local("_gb_wtype") + "|" + st_local("_gb_wexp") + "]"
+        if (got != want) printf("{err}  [%s] -> [%s], expected [%s]\n", text, got, want)
+        return(got == want)
+    }
+    end
+    mata: st_local("ok", strofreal( ///
+        _gf_yv("price", 0, "0 mean:price:") & ///
+        _gf_yv("price mpg", 0, "0 mean:price: mean:mpg:") & ///
+        _gf_yv("(median) price mpg", 0, "0 median:price: median:mpg:") & ///
+        _gf_yv("(mean) price (median) mpg weight", 0, "0 mean:price: median:mpg: median:weight:") & ///
+        _gf_yv("(p25) lo=price (p75) hi=price", 0, "0 p25:price:lo p75:price:hi") & ///
+        _gf_yv("(p05) price", 0, "0 p5:price:") & ///
+        _gf_yv("(asis) price mpg", 0, "0 asis:price: asis:mpg:") & ///
+        _gf_yv("(percent)", 0, "0 percent::") & ///
+        _gf_yv("(count)", 1, "0 count::") & ///
+        _gf_yv("", 1, "0 percent::") & ///
+        _gf_yv("(count) rep78", 0, "0 count:rep78:") & ///
+        _gf_yv("price (percent) mpg", 0, "0 mean:price: percent:mpg:") & ///
+        _gf_yv("(mean) pr*", 0, "0 mean:pr*:") & ///
+        _gf_yv("price [aweight= weight/2]", 0, "0 mean:price: [aweight|weight/2]") & ///
+        _gf_yv("", 0, "198")))
+    _gf_expect Q5206-3 "(`ok' == 1)" "a yvars text was not read as expected"
+    _gf_done Q5206-3 "the (stat) yvars forms are read as Stata reads them"
+
+    // ------------------------------------------------------------
+    // Q5206-4: commas, parentheses and quotes inside the qualifier, the
+    // weight, an over() and a title are kept whole.
+    // ------------------------------------------------------------
+    capture noisily _dash_family _dash_graph gbar (mean) price (median) mpg if strpos(make, ",") > 0 | (price > 5000) [aw=weight], over(rep78, relabel(1 "a, b") sort((median) mpg) descending) over(foreign, gap(*2)) title("T, (x)") name(q52064, replace)
+    _gf_expect Q5206-4 "(_rc == 0)" "the command rc `=_rc'"
+    local q = char(34)
+    mata: st_local("ok", strofreal( ///
+        _gf_stored("q52064", `"`q'gb_stats`q':[[`q'mean`q',`q'price`q',`q'`q'],[`q'median`q',`q'mpg`q',`q'`q']]"') & ///
+        _gf_stored("q52064", `"`q'relab`q':{`q'1`q':`q'a, b`q'}"') & ///
+        _gf_stored("q52064", `"`q'sort`q':{`q'by`q':`q'st`q',`q'st`q':`q'median`q',`q'var`q':`q'mpg`q'}"') & ///
+        _gf_stored("q52064", `"`q'desc`q':true"') & ///
+        _gf_stored("q52064", `"`q'gap`q':[`q'mul`q',2]"') & ///
+        _gf_stored("q52064", `"`q'weight`q':`q'aweight`q',`q'wexp`q':`q'weight`q'"') & ///
+        _gf_stored("q52064", `"`q'vars`q':`q'price mpg rep78 foreign weight`q'"') & ///
+        _gf_stored("q52064", "T, (x)") & ///
+        _gf_stored("q52064", "strpos(make,") & _gf_stored("q52064", "| (price > 5000)")))
+    _gf_expect Q5206-4 "(`ok' == 1)" "the stored graph does not hold the command's pieces: $dash_json_q52064"
+    _gf_done Q5206-4 "qualifier, weight, over() and title are kept whole"
+
+    // ------------------------------------------------------------
+    // Q5206-5: dash bar is twoway's bar.
+    // ------------------------------------------------------------
+    capture noisily dash bar mpg weight, name(q52065, replace)
+    _gf_expect Q5206-5 "(_rc == 0)" "dash bar mpg weight rc `=_rc'"
+    mata: st_local("ok", strofreal(_gf_stored("q52065", char(34) + "type" + char(34) + ":" + char(34) + "bar" + char(34))))
+    _gf_expect Q5206-5 "(`ok' == 1)" "dash bar did not store a twoway bar plot"
+    _gf_done Q5206-5 "dash bar draws twoway's bar"
+
+    // ------------------------------------------------------------
+    // Q5206-6: the grammar's edges, as measured (the same fixture): a
+    // variable twice, name= targets and the forms with no variable are
+    // taken; Stata has no limit on the y variables.
+    // ------------------------------------------------------------
+    _gf_bar Q5206-6 0 @ gbar price price, name(q52066, replace)
+    mata: st_local("ok", strofreal(_gf_stored("q52066", "[[" + char(34) + "mean" + char(34) + "," + char(34) + "price" + char(34) + "," + char(34) + char(34) + "],[" + char(34) + "mean" + char(34) + "," + char(34) + "price" + char(34))))
+    _gf_expect Q5206-6 "(`ok' == 1)" "price price did not store two statistics"
+    _gf_bar Q5206-6 0 @ gbar (p25) lo=price (p75) hi=price, name(q52066, replace)
+    _gf_bar Q5206-6 0 @ gbar (count), over(rep78) name(q52066, replace)
+    _gf_bar Q5206-6 0 @ gbar (percent), name(q52066, replace)
+    _gf_bar Q5206-6 0 @ gbar price [aw=weight/2], name(q52066, replace)
+    _gf_bar Q5206-6 0 @ gbar price, over(rep78, sort(nosuch)) name(q52066, replace)
+    _gf_bar Q5206-6 0 @ gbar price, over() name(q52066, replace)
+    _gf_bar Q5206-6 459 variables foreign and _variables do not uniquely identify the observations @ gbar (asis) price, over(foreign)
+    _gf_bar Q5206-6 109 type mismatch @ gbar (asis) make
+    _gf_bar Q5206-6 100 varlist, if exp, or in range required @ gbar (asis)
+    _gf_bar Q5206-6 198 (asis) invalid statistic @ gbar price (asis) mpg
+    _gf_bar Q5206-6 100 varlist required @ gbar (mean), over(rep78)
+    _gf_bar Q5206-6 100 varlist required @ gbar (mean) price (median)
+    _gf_bar Q5206-6 111 variable median not found @ gbar (mean) (median) price
+    _gf_bar Q5206-6 198 (med) invalid statistic @ gbar (med) price
+    _gf_bar Q5206-6 198 (0) invalid statistic @ gbar (p0) price
+    _gf_bar Q5206-6 198 parentheses do not balance @ gbar (mean price
+    _gf_bar Q5206-6 198 invalid varlist: unmatched close parenthesis or bracket @ gbar mean) price
+    _gf_bar Q5206-6 198 1price invalid name @ gbar 1price
+    _gf_bar Q5206-6 5 using data not sorted @ gbar price, over(rep78) over(rep78)
+    _gf_bar Q5206-6 103 too many variables specified @ gbar price, over(rep78 foreign)
+    _gf_bar Q5206-6 198 xtitle(a) not allowed, xaxis1 does not exist @ gbar price, xtitle(a)
+    _gf_done Q5206-6 "the grammar's edges are Stata's"
+    capture dash clear
+}
+* ==== end S06 ====
 
 * ---- append new blocks above this line ----
 

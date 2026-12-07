@@ -11,9 +11,10 @@
 // ================================================================
 // <key> is a key of the table of first words (tables/first_words.tsv).
 // The family's own grammar is one program a key:
-//     _dash_graph_k_<key> <text_sc> <opts_sc> <plot_sc> <vars_sc>
-// rclass, its four arguments the names of string scalars read and
-// written by value.  In: <text_sc> the text before the top-level comma
+//     _dash_graph_k_<key> <text_sc> <opts_sc> <plot_sc> <vars_sc> <touse>
+// rclass, its first four arguments the names of string scalars read and
+// written by value, its fifth a variable that is 1 on the rows if, in
+// and the weight keep.  In: <text_sc> the text before the top-level comma
 // without if and in, a typed weight as " [<type>=<exp>]" at its end;
 // <opts_sc> the text after that comma.  Out: <opts_sc> with the family's
 // own options taken out, <plot_sc> one plot's JSON object, <vars_sc> the
@@ -36,7 +37,12 @@ program _dash_graph, rclass
         display as error "dash: internal error: _dash_graph was asked for a type that does not exist."
         exit 198
     }
-    capture program list _dash_graph_k_`_gf_key'
+    // This file's own grammars are private to it, where -program list-
+    // does not see them: they are named here.  Another key's grammar is a
+    // program in memory.
+    local _gf_own gbar ghbar
+    if !`: list _gf_key in _gf_own' capture program list _dash_graph_k_`_gf_key'
+    else capture
     if _rc {
         display as error "dash: internal error: `_gf_key' has no drawing code yet."
         exit 198
@@ -50,16 +56,22 @@ program _dash_graph, rclass
     mata: _dash_comma_pos(st_local("_gf_rest"), "_gf_cp")
     mata: st_local("_gf_seg", strtoreal(st_local("_gf_cp")) ? substr(st_local("_gf_rest"), 1, strtoreal(st_local("_gf_cp")) - 1) : st_local("_gf_rest"))
     mata: st_local("_gf_opts", strtoreal(st_local("_gf_cp")) ? substr(st_local("_gf_rest"), strtoreal(st_local("_gf_cp")) + 1, .) : "")
+    mata: _dash_graph_parens(st_local("_gf_seg"))
+    if "`_go_rc'" != "" {
+        mata: _dash_say("err", "", st_local("_go_msg"), "")
+        exit `_go_rc'
+    }
     local 0 : copy local _gf_seg
     syntax [anything(equalok)] [if] [in] [aweight fweight pweight]
     local _gf_if : copy local if
     local _gf_in : copy local in
+    marksample _gf_touse, novarlist
     tempname text_sc opts_sc plot_sc vars_sc
     mata: st_strscalar(st_local("text_sc"), st_local("anything") + (st_local("weight") != "" ? " [" + st_local("weight") + st_local("exp") + "]" : ""))
     mata: st_strscalar(st_local("opts_sc"), st_local("_gf_opts"))
     mata: st_strscalar(st_local("plot_sc"), "")
     mata: st_strscalar(st_local("vars_sc"), "")
-    capture noisily _dash_graph_k_`_gf_key' `text_sc' `opts_sc' `plot_sc' `vars_sc'
+    capture noisily _dash_graph_k_`_gf_key' `text_sc' `opts_sc' `plot_sc' `vars_sc' `_gf_touse'
     local _gf_rc = _rc
     if `_gf_rc' {
         capture scalar drop `text_sc' `opts_sc' `plot_sc' `vars_sc'
@@ -71,6 +83,174 @@ program _dash_graph, rclass
     mata: st_local("_gf_opts", st_strscalar(st_local("opts_sc")))
     capture scalar drop `text_sc' `opts_sc' `plot_sc' `vars_sc'
     mata: _dash_stg_put("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+end
+
+// ================================================================
+// _dash_graph_k_gbar, _dash_graph_k_ghbar -- graph bar's and graph
+// hbar's grammar (WP-52 GB-1): one program, _dash_gbar_main, under the
+// two keys
+// ================================================================
+program _dash_graph_k_gbar, rclass
+    version 19
+    _dash_gbar_main gbar `0'
+    return add
+end
+
+program _dash_graph_k_ghbar, rclass
+    version 19
+    _dash_gbar_main ghbar `0'
+    return add
+end
+
+// ================================================================
+// _dash_gbar_main <key> <text_sc> <opts_sc> <plot_sc> <vars_sc> <touse>
+// ================================================================
+// Stata's `graph bar yvars [if] [in] [weight] [, options]' read as Stata
+// reads it: the options sorted by the family's table
+// (_dash_gbar_options), the yvars (_dash_gbar_yvars), every variable
+// written out, each over() (_dash_gbar_over), then Stata's own refusals,
+// in its words and codes (wp52_command_words_truth.json; the probes of
+// 07dec2026 in scripts/extract_graph_family_truth.do).  The plot is
+// _dash_gbar_plot's.  Stata's graph bar leaves nothing in r(), so
+// nothing is returned here.  User text is read by value and reaches the
+// screen through _dash_say alone.
+// ================================================================
+program _dash_gbar_main, rclass
+    version 19
+    args key text_sc opts_sc plot_sc vars_sc touse
+    mata: _dash_gbar_options(st_strscalar(st_local("opts_sc")), st_local("key"))
+    if `_gb_rc' {
+        mata: _dash_say("err", "", st_local("_gb_msg"), "")
+        exit `_gb_rc'
+    }
+    mata: _dash_gbar_yvars(st_strscalar(st_local("text_sc")), strtoreal(st_local("_gb_nover")))
+    if `_gb_rc' {
+        mata: _dash_say("err", "", st_local("_gb_msg"), "")
+        exit `_gb_rc'
+    }
+    // The y variables written out: a pattern may name several.
+    local _gb_ny 0
+    local _gb_form "stat"
+    forvalues k = 1/`_gb_n' {
+        if "`_gb_stat`k''" == "asis" local _gb_form "asis"
+        if "`_gb_pat`k''" == "" {
+            local ++_gb_ny
+            local _gb_ystat`_gb_ny' `_gb_stat`k''
+            local _gb_yvar`_gb_ny' ""
+            local _gb_yname`_gb_ny' ""
+            continue
+        }
+        unab _gb_one : `_gb_pat`k''
+        local _gb_first 1
+        foreach v of local _gb_one {
+            capture confirm string variable `v'
+            if !_rc {
+                if "`_gb_stat`k''" == "asis" {
+                    display as error "type mismatch"
+                    exit 109
+                }
+                display as error "string variable `v' not allowed with statistic `_gb_stat`k''"
+                exit 109
+            }
+            local ++_gb_ny
+            // (asis) draws the one value of each group: its first.
+            local _gb_ystat`_gb_ny' = cond("`_gb_stat`k''" == "asis", "first", "`_gb_stat`k''")
+            local _gb_yvar`_gb_ny' `v'
+            local _gb_yname`_gb_ny' = cond(`_gb_first', "`_gb_name`k''", "")
+            local _gb_first 0
+            if "`_gb_stat`k''" == "meanci" & "`_gb_wtype'" == "pweight" {
+                display as error "pweights not allowed with statistic meanci"
+                exit 198
+            }
+        }
+    }
+    // The over() options, in the order typed.
+    local _gb_overs ""
+    local _gb_nlev 0
+    forvalues k = 1/`_gb_nover' {
+        mata: _dash_gbar_over(st_local("_gb_over`k'"), `k')
+        if `_gb_rc' {
+            mata: _dash_say("err", "", st_local("_gb_msg"), "")
+            exit `_gb_rc'
+        }
+        if "`_gb_ovar`k''" != "" {
+            local ++_gb_nlev
+            local _gb_overs `_gb_overs' `_gb_ovar`k''
+        }
+    }
+    if `_gb_nover' > 3 {
+        display as error "may not specify more than 3 over() options"
+        exit 198
+    }
+    if `_gb_nlev' == 3 & `_gb_ny' > 1 {
+        display as error "may not specify more than two by variables when a varlist is specified"
+        exit 198
+    }
+    if "`: list dups _gb_overs'" != "" {
+        display as error "using data not sorted"
+        exit 5
+    }
+    // The rows: if, in and the weight (the caller's marker), less a
+    // missing over() value unless -missing-.
+    if "`touse'" != "" {
+        if !`: list posof "missing" in _gb_flags' & "`_gb_overs'" != "" {
+            markout `touse' `_gb_overs', strok
+        }
+        quietly count if `touse'
+        if r(N) == 0 {
+            display as error "no observations"
+            exit 2000
+        }
+        // (asis): the over() variables name one row each.
+        if "`_gb_form'" == "asis" {
+            tempvar _gb_dup
+            if "`_gb_overs'" == "" quietly generate byte `_gb_dup' = _N > 1 if `touse'
+            else quietly bysort `touse' `_gb_overs': generate byte `_gb_dup' = _N > 1 if `touse'
+            quietly count if `_gb_dup' == 1
+            if r(N) {
+                if `_gb_nlev' == 0 display as error "variable _variables does not uniquely identify the observations"
+                else display as error "variables `_gb_overs' and _variables do not uniquely identify the observations"
+                exit 459
+            }
+        }
+    }
+    // A weight that is one variable is written out.
+    if "`_gb_wtype'" != "" {
+        mata: st_local("_gb_wone", strofreal(ustrregexm(st_local("_gb_wexp"), "^[A-Za-z_][A-Za-z0-9_~]*$")))
+        if `_gb_wone' {
+            capture unab _gb_wv : `_gb_wexp', max(1)
+            if !_rc local _gb_wexp `_gb_wv'
+        }
+    }
+    if "`_gb_notes'" != "" {
+        _dash_family_noted `key' `_gb_notes'
+    }
+    mata: _dash_gbar_plot(st_local("key"))
+    mata: st_strscalar(st_local("plot_sc"), st_local("_gb_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_gb_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_local("_gb_pass"))
+end
+
+// ================================================================
+// _dash_family_noted <key> <names>  -- the note for each option a graph
+// family takes and does not draw (WP-52 GB-2, M5), once per option
+// ================================================================
+// <names> are full option names; a suboption is named inside its option,
+// over(label).  The command is named as the user types it.
+// ================================================================
+program _dash_family_noted
+    version 19
+    gettoken key names : 0
+    local cmd "dash graph bar"
+    if "`key'" == "ghbar" local cmd "dash hbar"
+    if "`key'" == "gdot" local cmd "dash graph dot"
+    local said ""
+    foreach nm of local names {
+        if `: list posof "`nm'" in said' continue
+        local said `said' `nm'
+        mata: st_local("_fn_show", ustrregexm(st_local("nm"), "^([a-z0-9_]+)\(([a-z0-9_]+)\)$") ? ustrregexs(1) + "(, " + ustrregexs(2) + ")" : st_local("nm"))
+        display as text "dash: option `_fn_show' is not drawn by `cmd'"
+    }
 end
 
 // ================================================================
@@ -88,7 +268,8 @@ program _dash_require_graph_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_family_opts _dash_family_overlay _dash_graph_overlay
+    local _needed _dash_family_opts _dash_family_overlay _dash_graph_overlay ///
+        _dash_graph_parens _dash_gbar_yvars _dash_gbar_options _dash_gbar_over _dash_gbar_plot
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

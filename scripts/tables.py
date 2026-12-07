@@ -44,6 +44,7 @@ FIRST_WORD_COLUMNS = ("word", "word2", "min", "min2", "key", "program", "chooser
                       "active", "bokeh_min")
 #: dash's own subcommand words (program dash in dash.ado): no first word
 #: of first_words.tsv may be spelled as one.
+FAMILY_OPTION_COLUMNS = ("family", "name", "min", "takes_value", "drawn", "route")
 SUBCOMMANDS = ("kpi", "image", "build", "clear", "serve", "notebook")
 
 
@@ -279,6 +280,13 @@ def first_words(rows):
     """``_dash_first_words()``'s rows: one tuple of the table's nine cells
     a row, in the table's order."""
     return [tuple(r[c] for c in FIRST_WORD_COLUMNS) for r in rows]
+
+
+def family_options(rows, family):
+    """``_dash_family_opts()``'s rows for *family*: ``(name, min, takes
+    value, drawn, route)``, in the table's order."""
+    return [tuple(r[c] for c in FAMILY_OPTION_COLUMNS[1:])
+            for r in rows if r["family"] == family]
 
 
 def first_word_sets(rows):

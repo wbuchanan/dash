@@ -1,9 +1,9 @@
 {
   "_meta": {
     "born_date": "04 Nov 2026",
-    "dash_commit": "b6d4384c956a218f707aab60ce0a060da0823ef8",
+    "dash_commit": "cdf2c55ec4ab637a0540ac549329fbddea05c2ee",
     "dataset": "sysuse auto, clear",
-    "extracted": " 3 Dec 2026 17:01:44",
+    "extracted": " 7 Dec 2026 02:52:34",
     "source": "scripts/extract_graph_family_truth.do",
     "stata_version": "19.5"
   },
@@ -89,6 +89,182 @@
       "rc": 2000
     },
     {
+      "case": "asis_not_unique",
+      "cmd": "graph bar (asis) price, over(foreign)",
+      "family": "bar",
+      "id": "er-bar-asis_not_unique",
+      "line": "variables foreign and _variables do not uniquely identify the observations",
+      "rc": 459
+    },
+    {
+      "case": "asis_string",
+      "cmd": "graph bar (asis) make",
+      "family": "bar",
+      "id": "er-bar-asis_string",
+      "line": "type mismatch",
+      "rc": 109
+    },
+    {
+      "case": "asis_alone",
+      "cmd": "graph bar (asis)",
+      "family": "bar",
+      "id": "er-bar-asis_alone",
+      "line": "varlist, if exp, or in range required",
+      "rc": 100
+    },
+    {
+      "case": "asis_later",
+      "cmd": "graph bar price (asis) mpg",
+      "family": "bar",
+      "id": "er-bar-asis_later",
+      "line": "(asis) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "stat_alone",
+      "cmd": "graph bar (mean), over(rep78)",
+      "family": "bar",
+      "id": "er-bar-stat_alone",
+      "line": "varlist required",
+      "rc": 100
+    },
+    {
+      "case": "stat_last",
+      "cmd": "graph bar (mean) price (median)",
+      "family": "bar",
+      "id": "er-bar-stat_last",
+      "line": "varlist required",
+      "rc": 100
+    },
+    {
+      "case": "two_stats",
+      "cmd": "graph bar (mean) (median) price",
+      "family": "bar",
+      "id": "er-bar-two_stats",
+      "line": "variable median not found",
+      "rc": 111
+    },
+    {
+      "case": "short_stat",
+      "cmd": "graph bar (med) price",
+      "family": "bar",
+      "id": "er-bar-short_stat",
+      "line": "(med) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "p0",
+      "cmd": "graph bar (p0) price",
+      "family": "bar",
+      "id": "er-bar-p0",
+      "line": "(0) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "open_paren",
+      "cmd": "graph bar (mean price",
+      "family": "bar",
+      "id": "er-bar-open_paren",
+      "line": "parentheses do not balance",
+      "rc": 198
+    },
+    {
+      "case": "close_paren",
+      "cmd": "graph bar mean) price",
+      "family": "bar",
+      "id": "er-bar-close_paren",
+      "line": "invalid varlist: unmatched close parenthesis or bracket",
+      "rc": 198
+    },
+    {
+      "case": "bad_name",
+      "cmd": "graph bar 1price",
+      "family": "bar",
+      "id": "er-bar-bad_name",
+      "line": "1price invalid name",
+      "rc": 198
+    },
+    {
+      "case": "over_twice",
+      "cmd": "graph bar price, over(rep78) over(rep78)",
+      "family": "bar",
+      "id": "er-bar-over_twice",
+      "line": "using data not sorted",
+      "rc": 5
+    },
+    {
+      "case": "over_two_vars",
+      "cmd": "graph bar price, over(rep78 foreign)",
+      "family": "bar",
+      "id": "er-bar-over_two_vars",
+      "line": "too many variables specified",
+      "rc": 103
+    },
+    {
+      "case": "xtitle",
+      "cmd": "graph bar price, xtitle(a)",
+      "family": "bar",
+      "id": "er-bar-xtitle",
+      "line": "xtitle(a) not allowed, xaxis1 does not exist",
+      "rc": 198
+    },
+    {
+      "case": "same_twice",
+      "cmd": "graph bar price price",
+      "family": "bar",
+      "id": "er-bar-same_twice",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "named",
+      "cmd": "graph bar (p25) lo=price (p75) hi=price",
+      "family": "bar",
+      "id": "er-bar-named",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "count_alone",
+      "cmd": "graph bar (count), over(rep78)",
+      "family": "bar",
+      "id": "er-bar-count_alone",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "percent_alone",
+      "cmd": "graph bar (percent)",
+      "family": "bar",
+      "id": "er-bar-percent_alone",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "weight_exp",
+      "cmd": "graph bar price [aw=weight/2]",
+      "family": "bar",
+      "id": "er-bar-weight_exp",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "sort_novar",
+      "cmd": "graph bar price, over(rep78, sort(nosuch))",
+      "family": "bar",
+      "id": "er-bar-sort_novar",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "over_empty",
+      "cmd": "graph bar price, over()",
+      "family": "bar",
+      "id": "er-bar-over_empty",
+      "line": "",
+      "rc": 0
+    },
+    {
       "case": "nothing",
       "cmd": "graph hbar",
       "family": "hbar",
@@ -169,6 +345,182 @@
       "rc": 2000
     },
     {
+      "case": "asis_not_unique",
+      "cmd": "graph hbar (asis) price, over(foreign)",
+      "family": "hbar",
+      "id": "er-hbar-asis_not_unique",
+      "line": "variables foreign and _variables do not uniquely identify the observations",
+      "rc": 459
+    },
+    {
+      "case": "asis_string",
+      "cmd": "graph hbar (asis) make",
+      "family": "hbar",
+      "id": "er-hbar-asis_string",
+      "line": "type mismatch",
+      "rc": 109
+    },
+    {
+      "case": "asis_alone",
+      "cmd": "graph hbar (asis)",
+      "family": "hbar",
+      "id": "er-hbar-asis_alone",
+      "line": "varlist, if exp, or in range required",
+      "rc": 100
+    },
+    {
+      "case": "asis_later",
+      "cmd": "graph hbar price (asis) mpg",
+      "family": "hbar",
+      "id": "er-hbar-asis_later",
+      "line": "(asis) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "stat_alone",
+      "cmd": "graph hbar (mean), over(rep78)",
+      "family": "hbar",
+      "id": "er-hbar-stat_alone",
+      "line": "varlist required",
+      "rc": 100
+    },
+    {
+      "case": "stat_last",
+      "cmd": "graph hbar (mean) price (median)",
+      "family": "hbar",
+      "id": "er-hbar-stat_last",
+      "line": "varlist required",
+      "rc": 100
+    },
+    {
+      "case": "two_stats",
+      "cmd": "graph hbar (mean) (median) price",
+      "family": "hbar",
+      "id": "er-hbar-two_stats",
+      "line": "variable median not found",
+      "rc": 111
+    },
+    {
+      "case": "short_stat",
+      "cmd": "graph hbar (med) price",
+      "family": "hbar",
+      "id": "er-hbar-short_stat",
+      "line": "(med) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "p0",
+      "cmd": "graph hbar (p0) price",
+      "family": "hbar",
+      "id": "er-hbar-p0",
+      "line": "(0) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "open_paren",
+      "cmd": "graph hbar (mean price",
+      "family": "hbar",
+      "id": "er-hbar-open_paren",
+      "line": "parentheses do not balance",
+      "rc": 198
+    },
+    {
+      "case": "close_paren",
+      "cmd": "graph hbar mean) price",
+      "family": "hbar",
+      "id": "er-hbar-close_paren",
+      "line": "invalid varlist: unmatched close parenthesis or bracket",
+      "rc": 198
+    },
+    {
+      "case": "bad_name",
+      "cmd": "graph hbar 1price",
+      "family": "hbar",
+      "id": "er-hbar-bad_name",
+      "line": "1price invalid name",
+      "rc": 198
+    },
+    {
+      "case": "over_twice",
+      "cmd": "graph hbar price, over(rep78) over(rep78)",
+      "family": "hbar",
+      "id": "er-hbar-over_twice",
+      "line": "using data not sorted",
+      "rc": 5
+    },
+    {
+      "case": "over_two_vars",
+      "cmd": "graph hbar price, over(rep78 foreign)",
+      "family": "hbar",
+      "id": "er-hbar-over_two_vars",
+      "line": "too many variables specified",
+      "rc": 103
+    },
+    {
+      "case": "xtitle",
+      "cmd": "graph hbar price, xtitle(a)",
+      "family": "hbar",
+      "id": "er-hbar-xtitle",
+      "line": "xtitle(a) not allowed, xaxis1 does not exist",
+      "rc": 198
+    },
+    {
+      "case": "same_twice",
+      "cmd": "graph hbar price price",
+      "family": "hbar",
+      "id": "er-hbar-same_twice",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "named",
+      "cmd": "graph hbar (p25) lo=price (p75) hi=price",
+      "family": "hbar",
+      "id": "er-hbar-named",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "count_alone",
+      "cmd": "graph hbar (count), over(rep78)",
+      "family": "hbar",
+      "id": "er-hbar-count_alone",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "percent_alone",
+      "cmd": "graph hbar (percent)",
+      "family": "hbar",
+      "id": "er-hbar-percent_alone",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "weight_exp",
+      "cmd": "graph hbar price [aw=weight/2]",
+      "family": "hbar",
+      "id": "er-hbar-weight_exp",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "sort_novar",
+      "cmd": "graph hbar price, over(rep78, sort(nosuch))",
+      "family": "hbar",
+      "id": "er-hbar-sort_novar",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "over_empty",
+      "cmd": "graph hbar price, over()",
+      "family": "hbar",
+      "id": "er-hbar-over_empty",
+      "line": "",
+      "rc": 0
+    },
+    {
       "case": "nothing",
       "cmd": "graph dot",
       "family": "dot",
@@ -247,6 +599,182 @@
       "id": "er-dot-no_obs",
       "line": "no observations",
       "rc": 2000
+    },
+    {
+      "case": "asis_not_unique",
+      "cmd": "graph dot (asis) price, over(foreign)",
+      "family": "dot",
+      "id": "er-dot-asis_not_unique",
+      "line": "variables foreign and _variables do not uniquely identify the observations",
+      "rc": 459
+    },
+    {
+      "case": "asis_string",
+      "cmd": "graph dot (asis) make",
+      "family": "dot",
+      "id": "er-dot-asis_string",
+      "line": "type mismatch",
+      "rc": 109
+    },
+    {
+      "case": "asis_alone",
+      "cmd": "graph dot (asis)",
+      "family": "dot",
+      "id": "er-dot-asis_alone",
+      "line": "varlist, if exp, or in range required",
+      "rc": 100
+    },
+    {
+      "case": "asis_later",
+      "cmd": "graph dot price (asis) mpg",
+      "family": "dot",
+      "id": "er-dot-asis_later",
+      "line": "(asis) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "stat_alone",
+      "cmd": "graph dot (mean), over(rep78)",
+      "family": "dot",
+      "id": "er-dot-stat_alone",
+      "line": "varlist required",
+      "rc": 100
+    },
+    {
+      "case": "stat_last",
+      "cmd": "graph dot (mean) price (median)",
+      "family": "dot",
+      "id": "er-dot-stat_last",
+      "line": "varlist required",
+      "rc": 100
+    },
+    {
+      "case": "two_stats",
+      "cmd": "graph dot (mean) (median) price",
+      "family": "dot",
+      "id": "er-dot-two_stats",
+      "line": "variable median not found",
+      "rc": 111
+    },
+    {
+      "case": "short_stat",
+      "cmd": "graph dot (med) price",
+      "family": "dot",
+      "id": "er-dot-short_stat",
+      "line": "(med) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "p0",
+      "cmd": "graph dot (p0) price",
+      "family": "dot",
+      "id": "er-dot-p0",
+      "line": "(0) invalid statistic",
+      "rc": 198
+    },
+    {
+      "case": "open_paren",
+      "cmd": "graph dot (mean price",
+      "family": "dot",
+      "id": "er-dot-open_paren",
+      "line": "parentheses do not balance",
+      "rc": 198
+    },
+    {
+      "case": "close_paren",
+      "cmd": "graph dot mean) price",
+      "family": "dot",
+      "id": "er-dot-close_paren",
+      "line": "invalid varlist: unmatched close parenthesis or bracket",
+      "rc": 198
+    },
+    {
+      "case": "bad_name",
+      "cmd": "graph dot 1price",
+      "family": "dot",
+      "id": "er-dot-bad_name",
+      "line": "1price invalid name",
+      "rc": 198
+    },
+    {
+      "case": "over_twice",
+      "cmd": "graph dot price, over(rep78) over(rep78)",
+      "family": "dot",
+      "id": "er-dot-over_twice",
+      "line": "using data not sorted",
+      "rc": 5
+    },
+    {
+      "case": "over_two_vars",
+      "cmd": "graph dot price, over(rep78 foreign)",
+      "family": "dot",
+      "id": "er-dot-over_two_vars",
+      "line": "too many variables specified",
+      "rc": 103
+    },
+    {
+      "case": "xtitle",
+      "cmd": "graph dot price, xtitle(a)",
+      "family": "dot",
+      "id": "er-dot-xtitle",
+      "line": "xtitle(a) not allowed, xaxis1 does not exist",
+      "rc": 198
+    },
+    {
+      "case": "same_twice",
+      "cmd": "graph dot price price",
+      "family": "dot",
+      "id": "er-dot-same_twice",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "named",
+      "cmd": "graph dot (p25) lo=price (p75) hi=price",
+      "family": "dot",
+      "id": "er-dot-named",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "count_alone",
+      "cmd": "graph dot (count), over(rep78)",
+      "family": "dot",
+      "id": "er-dot-count_alone",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "percent_alone",
+      "cmd": "graph dot (percent)",
+      "family": "dot",
+      "id": "er-dot-percent_alone",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "weight_exp",
+      "cmd": "graph dot price [aw=weight/2]",
+      "family": "dot",
+      "id": "er-dot-weight_exp",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "sort_novar",
+      "cmd": "graph dot price, over(rep78, sort(nosuch))",
+      "family": "dot",
+      "id": "er-dot-sort_novar",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "over_empty",
+      "cmd": "graph dot price, over()",
+      "family": "dot",
+      "id": "er-dot-over_empty",
+      "line": "",
+      "rc": 0
     }
   ],
   "graph_words": [

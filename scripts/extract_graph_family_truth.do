@@ -265,6 +265,30 @@ W_ERRORS = (
     ("two_yvars_three_over", "graph %s price mpg, over(foreign) over(rep78) over(headroom5)"),
     ("unknown_option", "graph %s price, junk"),
     ("no_obs", "graph %s price if price<0"),
+    # The yvars grammar's edges (WP-52 GB-1, 07dec2026); a row with rc 0
+    # is a form Stata takes.
+    ("asis_not_unique", "graph %s (asis) price, over(foreign)"),
+    ("asis_string", "graph %s (asis) make"),
+    ("asis_alone", "graph %s (asis)"),
+    ("asis_later", "graph %s price (asis) mpg"),
+    ("stat_alone", "graph %s (mean), over(rep78)"),
+    ("stat_last", "graph %s (mean) price (median)"),
+    ("two_stats", "graph %s (mean) (median) price"),
+    ("short_stat", "graph %s (med) price"),
+    ("p0", "graph %s (p0) price"),
+    ("open_paren", "graph %s (mean price"),
+    ("close_paren", "graph %s mean) price"),
+    ("bad_name", "graph %s 1price"),
+    ("over_twice", "graph %s price, over(rep78) over(rep78)"),
+    ("over_two_vars", "graph %s price, over(rep78 foreign)"),
+    ("xtitle", "graph %s price, xtitle(a)"),
+    ("same_twice", "graph %s price price"),
+    ("named", "graph %s (p25) lo=price (p75) hi=price"),
+    ("count_alone", "graph %s (count), over(rep78)"),
+    ("percent_alone", "graph %s (percent)"),
+    ("weight_exp", "graph %s price [aw=weight/2]"),
+    ("sort_novar", "graph %s price, over(rep78, sort(nosuch))"),
+    ("over_empty", "graph %s price, over()"),
 )
 
 
