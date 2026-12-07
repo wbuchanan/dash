@@ -2812,6 +2812,9 @@ def _dash_layer_series(plot, var_labels=None, default_level=None,
     opts = plot.get("options")
     opts = opts if isinstance(opts, dict) else {}
     ptype = str(plot.get("type", "") or "").strip().lower()
+    if ptype in getattr(GlyphMapper, "_SHAPE_ROWS", ()):
+        # WP-52 GB-3: a graph family's layer titles its value axis alone.
+        return _dash_family_series(plot)
     # WP-46 RH-3: a range source drawn as a yx type (dash.ado's
     # options.recast_hi, its second bound) is titled and keyed as its
     # range type is, by both bounds (twoway's y2xview_g dimtitle;
@@ -3025,6 +3028,15 @@ def _dash_legend_keys(plot_renderers, var_labels=None, default_level=None):
     # plot of the same rows.
     gvl = _dash_graph_varlabels([p for p, _ in plot_renderers])
     for plot, rends in plot_renderers:
+        # WP-52 GB-3: a graph family's layer keys each of its series, by
+        # the layer and the series' swatch (_dash_gbar_legend).
+        _fam = next((r for r in rends
+                     if getattr(r, "_dash_shape_keys", None)), None)
+        if _fam is not None:
+            for j, (text, swatch) in enumerate(_fam._dash_shape_keys):
+                out.append((n + j, text, [_fam, swatch]))
+            n += len(_fam._dash_shape_keys)
+            continue
         # WP-34 PIC-1: a layer with key glyphs (an area's outlined swatch)
         # is keyed by them alone.
         keyed = [r for r in rends if getattr(r, "_dash_key_glyph", False)]

@@ -11,7 +11,7 @@
 *!      its minimum spelling, whether it takes a value, and Stata's refusal
 *!      -> test/fixtures/gbar_options_truth.json   (bar, hbar)
 *!      -> test/fixtures/gdot_options_truth.json   (dot)
-*!   G  the default geometry of 21 commands (d6 in two forms) under two schemes, read from
+*!   G  the default geometry of 24 commands (d6 in two forms) under two schemes, read from
 *!      Stata's own SVG
 *!      -> test/fixtures/graph_family_geometry_truth.json
 *!
@@ -96,6 +96,7 @@ foreach h in graph_bar graph_dot blabel_option cat_axis_label_options cat_axis_l
 sysuse auto, clear
 generate byte headroom5 = headroom > 3
 generate byte trunk5 = trunk > 15
+generate double neg = -weight
 
 * gf_run <list> <folder>: run every probe of probes_<list>.txt.
 capture program drop gf_run
@@ -225,7 +226,8 @@ def gf_meta():
             "dash_commit": head,
             "extracted": Macro.getGlobal("GF_WHEN"),
             "source": "scripts/extract_graph_family_truth.do",
-            "dataset": "sysuse auto, clear"}
+            "dataset": "sysuse auto, clear; headroom5 = headroom > 3; "
+                       "trunk5 = trunk > 15; neg = -weight"}
 
 
 def gf_dump(name, doc):
@@ -505,6 +507,11 @@ G_COMMANDS = (
     ("h3", "graph hbar price, over(foreign) over(rep78)"),
     ("h4", "graph hbar price mpg, over(rep78)"),
     ("h5", "graph hbar price, over(foreign) over(rep78) asyvars"),
+    # WP-52 GB-3: the three structural rows the drawing tests add, under
+    # the ids gbar_spec_samples.json gives them.
+    ("ex0", "graph bar price, over(rep78) exclude0"),
+    ("st1", "graph bar price neg, over(foreign) stack"),
+    ("hb2", "graph hbar (median) price, over(rep78) over(foreign)"),
     ("d1", "graph dot price"),
     ("d2", "graph dot price, over(rep78)"),
     ("d3", "graph dot price mpg, over(rep78)"),
@@ -894,6 +901,8 @@ G_LEVELS = {
     "b10": ("groups",),
     "h1": (), "h2": ("groups",), "h3": ("groups", "supergroups"),
     "h4": ("bars", "groups"), "h5": ("bars", "groups"),
+    "ex0": ("groups",), "st1": ("groups",),
+    "hb2": ("groups", "supergroups"),
 }
 G_TOL = 1.0          # px of the SVG's own 5400-wide grid
 _G_CIRCLE = re.compile(r"<circle\b([^>]*)>")

@@ -5066,6 +5066,12 @@ def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None, plots=None,
         if not math.isfinite(rs) or rs < 0:
             rs = 2.2
         sides = [rs] * 4
+    if any(isinstance(p, dict) and str(p.get("type", "") or "").lower()
+           in getattr(GlyphMapper, "_SHAPE_ROWS", ()) for p in plots or ()):
+        # WP-52 GB-3: graph bar's plot region has the scheme's bargraph
+        # margin, 3.5% a side (graph_family_geometry_truth.json: 100.75 of
+        # 2880 units under s2color, 113.4 of 3240 under stcolor).
+        sides = [float(getattr(scheme, "bar_margin_rs", 3.5))] * 4
     sides = [float(v) for v in sides]
     raw_pr = str(go.get("plotregion") or "")
     if "m" in raw_pr.lower():
@@ -6695,6 +6701,9 @@ def _dash_embed_plan(spec, frame, masks, link_names, filters, csv=False):
                 r = r | (gq_t & _dash_embed_rows_of(tplots[pi], frame, masks))
             pcols = [str(p.get(k) or "") for k in _DASH_PLOT_VAR_KEYS]
             pcols += _dash_option_columns(p.get("options") or {})
+            # A graph family's plot names its variables under "vars"
+            # (WP-52 EN-3); no twoway plot has the key.
+            pcols += str(p.get("vars", "") or "").split()
             for c in pcols + extra:
                 if c in need:
                     need[c] = need[c] | r

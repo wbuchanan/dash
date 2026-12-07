@@ -4830,9 +4830,9 @@ true
 [
 "__dash_stat",
 [
-"median of y",
-"median of y",
-"median of y"
+"p 50 of y",
+"p 50 of y",
+"p 50 of y"
 ]
 ],
 [
@@ -4870,9 +4870,9 @@ true
 [
 "__dash_yvar",
 [
-"median of y",
-"median of y",
-"median of y"
+"p 50 of y",
+"p 50 of y",
+"p 50 of y"
 ]
 ],
 [
@@ -4981,7 +4981,7 @@ true
 ],
 [
 "value_title",
-"median of y"
+"p 50 of y"
 ],
 [
 "value_min",
@@ -5018,7 +5018,7 @@ false
 [
 "labels",
 [
-"median of y"
+"p 50 of y"
 ]
 ]
 ]
@@ -169370,7 +169370,7 @@ true
 ],
 [
 "text",
-"median of y"
+"p 50 of y"
 ]
 ]
 }
@@ -175268,9 +175268,9 @@ false
 [
 "__dash_stat",
 [
-"median of y",
-"median of y",
-"median of y"
+"p 50 of y",
+"p 50 of y",
+"p 50 of y"
 ]
 ],
 [
@@ -175308,9 +175308,9 @@ false
 [
 "__dash_yvar",
 [
-"median of y",
-"median of y",
-"median of y"
+"p 50 of y",
+"p 50 of y",
+"p 50 of y"
 ]
 ],
 [
@@ -175419,7 +175419,7 @@ false
 ],
 [
 "value_title",
-"median of y"
+"p 50 of y"
 ],
 [
 "value_min",
@@ -185934,7 +185934,7 @@ true
 ""
 ]
 ],
-"ret": "median of y"
+"ret": "p 50 of y"
 },
 {
 "args": [

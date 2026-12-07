@@ -1,9 +1,9 @@
 {
   "_meta": {
     "born_date": "04 Nov 2026",
-    "dash_commit": "b6d4384c956a218f707aab60ce0a060da0823ef8",
-    "dataset": "sysuse auto, clear",
-    "extracted": " 3 Dec 2026 17:45:47",
+    "dash_commit": "5316ffb26bd0fad23e67bcefc4e3ed9ac9bce6ba",
+    "dataset": "sysuse auto, clear; headroom5 = headroom > 3; trunk5 = trunk > 15; neg = -weight",
+    "extracted": " 7 Dec 2026 03:17:18",
     "levels": "a command's gaps are named innermost first: bars (between the y variables, or the first over() under asyvars), groups, supergroups, third level; the distinct gaps are matched to the names in ascending order, and a gap widened by an empty cell is left out (gaps_px holds every distinct gap); a level's ratio is null when no two neighbours show its gap unwidened",
     "reader": "scripts/svg_truth.py svg_rects, svg_plotregion, svg_texts, svg_lines and svg_axis_reading; the circles of graph dot, the bars, the gaps, the legend and the category labels are read by this script's own g_* functions, since svg_truth has no reader for them",
     "schemes": [
@@ -4575,6 +4575,229 @@
         }
       }
     },
+    "ex0": {
+      "cmd": "graph bar price, over(rep78) exclude0",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 404.29,
+        "bar_width_ratio": 0.1166,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 572.47,
+            "x1": 976.76,
+            "y0": 2541.29,
+            "y1": 2619.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1247.65,
+            "x1": 1651.94,
+            "y0": 845.12,
+            "y1": 2619.26
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 1922.83,
+            "x1": 2327.12,
+            "y0": 287.11,
+            "y1": 2619.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2598.01,
+            "x1": 3002.3,
+            "y0": 719.63,
+            "y1": 2619.25
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 3273.19,
+            "x1": 3677.48,
+            "y0": 911.2,
+            "y1": 2619.25
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 774.55,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 1449.73,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2124.91,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 2800.09,
+            "y": 2729.16
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 3475.27,
+            "y": 2729.16
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          270.89
+        ],
+        "gaps_px": [
+          270.89
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 181.54,
+        "outer_gap_px": 181.67,
+        "outer_gap_ratio": 0.4494,
+        "plotregion_px": {
+          "x0": 390.8,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2619.25
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "6,500",
+            "6,000",
+            "5,500",
+            "5,000",
+            "4,500"
+          ],
+          "title": "mean of price",
+          "zero_included": false
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 541.52,
+        "bar_width_ratio": 0.1177,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 906.19,
+            "x1": 1447.71,
+            "y0": 2858.96,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 1810.52,
+            "x1": 2352.04,
+            "y0": 950.74,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2714.85,
+            "x1": 3256.37,
+            "y0": 322.99,
+            "y1": 2946.55
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 3619.18,
+            "x1": 4160.53,
+            "y0": 809.49,
+            "y1": 2946.54
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 4523.34,
+            "x1": 5064.86,
+            "y0": 1024.99,
+            "y1": 2946.55
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "1",
+            "x": 1177.03,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 2081.36,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 2985.53,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 3889.86,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 4794.19,
+            "y": 3070.31
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          362.81
+        ],
+        "gaps_px": [
+          362.81
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 221.74,
+        "outer_gap_px": 221.57,
+        "outer_gap_ratio": 0.4092,
+        "plotregion_px": {
+          "x0": 684.62,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2946.54
+        },
+        "slots": 5,
+        "value_axis": {
+          "tick_labels": [
+            "6,500",
+            "6,000",
+            "5,500",
+            "5,000",
+            "4,500"
+          ],
+          "title": "mean of price",
+          "zero_included": false
+        }
+      }
+    },
     "h1": {
       "cmd": "graph hbar price",
       "s2color": {
@@ -5856,6 +6079,538 @@
             "8,000"
           ],
           "title": "mean of price",
+          "zero_included": true
+        }
+      }
+    },
+    "hb2": {
+      "cmd": "graph hbar (median) price, over(rep78) over(foreign)",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 123.14,
+        "bar_width_ratio": 0.0516,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 812.67,
+            "x1": 3517.1,
+            "y0": 2240.69,
+            "y1": 2363.83
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 812.67,
+            "x1": 3758.29,
+            "y0": 2035.01,
+            "y1": 2158.15
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 812.67,
+            "x1": 2844.15,
+            "y0": 1829.45,
+            "y1": 1952.46
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 812.67,
+            "x1": 2800.96,
+            "y0": 1048.69,
+            "y1": 1171.83
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 812.67,
+            "x1": 3510.54,
+            "y0": 843.14,
+            "y1": 966.28
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 812.67,
+            "x1": 3058.36,
+            "y0": 637.46,
+            "y1": 760.6
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 812.67,
+            "x1": 3005.89,
+            "y0": 431.9,
+            "y1": 555.04
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 812.67,
+            "x1": 2971.12,
+            "y0": 226.22,
+            "y1": 349.36
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 2,
+            "text": "Foreign",
+            "x": 625.56,
+            "y": 1929.5
+          },
+          {
+            "level": 2,
+            "text": "Domestic",
+            "x": 625.56,
+            "y": 737.62
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 772.7,
+            "y": 2337.22
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 772.7,
+            "y": 2131.67
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 772.7,
+            "y": 1925.99
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 772.7,
+            "y": 1720.31
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 772.7,
+            "y": 1514.75
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 772.7,
+            "y": 1145.35
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 772.7,
+            "y": 939.67
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 772.7,
+            "y": 734.11
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 772.7,
+            "y": 528.44
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 772.7,
+            "y": 322.88
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.6692,
+        "gap_between_supergroups_ratio": 5.3404,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          82.41,
+          657.62
+        ],
+        "gaps_px": [
+          82.41,
+          657.62
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 125.36,
+        "outer_gap_px": 125.36,
+        "outer_gap_ratio": 1.018,
+        "plotregion_px": {
+          "x0": 812.67,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2489.19
+        },
+        "slots": 8,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "p 50 of price",
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 136.69,
+        "bar_width_ratio": 0.0515,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 914.29,
+            "x1": 4824.57,
+            "y0": 2489.23,
+            "y1": 2625.92
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 914.29,
+            "x1": 5173.2,
+            "y0": 2261.08,
+            "y1": 2397.77
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 914.29,
+            "x1": 3851.55,
+            "y0": 2032.93,
+            "y1": 2169.62
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 914.29,
+            "x1": 3788.95,
+            "y0": 1166.74,
+            "y1": 1303.43
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 914.29,
+            "x1": 4814.95,
+            "y0": 938.59,
+            "y1": 1075.28
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 914.29,
+            "x1": 4161.21,
+            "y0": 710.44,
+            "y1": 847.13
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 914.29,
+            "x1": 4085.44,
+            "y0": 482.29,
+            "y1": 618.98
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 914.29,
+            "x1": 4035.15,
+            "y0": 254.14,
+            "y1": 390.83
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 2,
+            "text": "Foreign",
+            "x": 703.69,
+            "y": 2144.61
+          },
+          {
+            "level": 2,
+            "text": "Domestic",
+            "x": 703.69,
+            "y": 822.12
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 869.23,
+            "y": 2597.01
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 869.23,
+            "y": 2368.86
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 869.23,
+            "y": 2140.71
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 869.23,
+            "y": 1912.56
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 869.23,
+            "y": 1684.41
+          },
+          {
+            "level": 1,
+            "text": "5",
+            "x": 869.23,
+            "y": 1274.52
+          },
+          {
+            "level": 1,
+            "text": "4",
+            "x": 869.23,
+            "y": 1046.37
+          },
+          {
+            "level": 1,
+            "text": "3",
+            "x": 869.23,
+            "y": 818.22
+          },
+          {
+            "level": 1,
+            "text": "2",
+            "x": 869.23,
+            "y": 590.07
+          },
+          {
+            "level": 1,
+            "text": "1",
+            "x": 869.23,
+            "y": 361.92
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.6691,
+        "gap_between_supergroups_ratio": 5.3369,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          91.46,
+          729.5
+        ],
+        "gaps_px": [
+          91.46,
+          729.5
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": "none",
+        "outer_gap_far_px": 140.74,
+        "outer_gap_px": 140.74,
+        "outer_gap_ratio": 1.0296,
+        "plotregion_px": {
+          "x0": 914.29,
+          "x1": 5286.6,
+          "y0": 113.4,
+          "y1": 2766.66
+        },
+        "slots": 8,
+        "value_axis": {
+          "tick_labels": [
+            "0",
+            "2,000",
+            "4,000",
+            "6,000"
+          ],
+          "title": "p 50 of price",
+          "zero_included": true
+        }
+      }
+    },
+    "st1": {
+      "cmd": "graph bar price neg, over(foreign) stack",
+      "s2color": {
+        "bar_labels": [],
+        "bar_width_px": 1096.55,
+        "bar_width_ratio": 0.3073,
+        "bars": [
+          {
+            "fill": "#1a476f",
+            "x0": 610.95,
+            "x1": 1707.5,
+            "y0": 263.6,
+            "y1": 1468.96
+          },
+          {
+            "fill": "#90353b",
+            "x0": 610.95,
+            "x1": 1707.5,
+            "y0": 1468.96,
+            "y1": 2127.33
+          },
+          {
+            "fill": "#1a476f",
+            "x0": 2442.33,
+            "x1": 3539.0,
+            "y0": 201.6,
+            "y1": 1468.96
+          },
+          {
+            "fill": "#90353b",
+            "x0": 2442.33,
+            "x1": 3539.0,
+            "y0": 1468.96,
+            "y1": 1928.58
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 1159.29,
+            "y": 2473.6
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 2990.67,
+            "y": 2473.6
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.6701,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          734.83
+        ],
+        "gaps_px": [
+          734.83
+        ],
+        "graph_px": {
+          "h": 2880.0,
+          "w": 3960.0
+        },
+        "legend": [
+          "mean of price",
+          "mean of neg"
+        ],
+        "outer_gap_far_px": 320.02,
+        "outer_gap_px": 320.14,
+        "outer_gap_ratio": 0.292,
+        "plotregion_px": {
+          "x0": 290.81,
+          "x1": 3859.02,
+          "y0": 100.86,
+          "y1": 2363.7
+        },
+        "slots": 2,
+        "value_axis": {
+          "tick_labels": [
+            "6,000",
+            "4,000",
+            "2,000",
+            "0",
+            "-2,000",
+            "-4,000"
+          ],
+          "title": null,
+          "zero_included": true
+        }
+      },
+      "stcolor": {
+        "bar_labels": [],
+        "bar_width_px": 1057.89,
+        "bar_width_ratio": 0.3045,
+        "bars": [
+          {
+            "fill": "#1a85ff",
+            "x0": 936.06,
+            "x1": 1993.95,
+            "y0": 305.1,
+            "y1": 1829.25
+          },
+          {
+            "fill": "#d41159",
+            "x0": 936.06,
+            "x1": 1993.95,
+            "y0": 1829.25,
+            "y1": 2661.86
+          },
+          {
+            "fill": "#1a85ff",
+            "x0": 2702.7,
+            "x1": 3760.59,
+            "y0": 226.8,
+            "y1": 1829.25
+          },
+          {
+            "fill": "#d41159",
+            "x0": 2702.7,
+            "x1": 3760.59,
+            "y0": 1829.25,
+            "y1": 2410.59
+          }
+        ],
+        "category_labels": [
+          {
+            "level": 1,
+            "text": "Domestic",
+            "x": 1464.92,
+            "y": 3070.31
+          },
+          {
+            "level": 1,
+            "text": "Foreign",
+            "x": 3231.73,
+            "y": 3070.31
+          }
+        ],
+        "gap_between_bars_ratio": null,
+        "gap_between_groups_ratio": 0.67,
+        "gap_between_supergroups_ratio": null,
+        "gap_between_third_level_ratio": null,
+        "gaps_kept_px": [
+          708.75
+        ],
+        "gaps_px": [
+          708.75
+        ],
+        "graph_px": {
+          "h": 3240.0,
+          "w": 5400.0
+        },
+        "legend": [
+          "mean of price",
+          "mean of neg"
+        ],
+        "outer_gap_far_px": 325.01,
+        "outer_gap_px": 325.02,
+        "outer_gap_ratio": 0.3072,
+        "plotregion_px": {
+          "x0": 611.04,
+          "x1": 4085.6,
+          "y0": 113.4,
+          "y1": 2946.54
+        },
+        "slots": 2,
+        "value_axis": {
+          "tick_labels": [
+            "6,000",
+            "4,000",
+            "2,000",
+            "0",
+            "-2,000",
+            "-4,000"
+          ],
+          "title": null,
           "zero_included": true
         }
       }

@@ -1,4 +1,4 @@
 word	word2	min	min2	key	program	chooser	active	bokeh_min
-hbar		hbar		ghbar	_dash_graph		0	
-graph	bar	gr graph	bar	gbar	_dash_graph		0	
+hbar		hbar		ghbar	_dash_graph		1	
+graph	bar	gr graph	bar	gbar	_dash_graph		1	
 graph	dot	gr graph	dot	gdot	_dash_graph		0	

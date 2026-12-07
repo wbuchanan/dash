@@ -1038,3 +1038,15 @@ A deliberate change of dash's.  The page's filter script gains one statistics fu
 ### Records that changed
 
 `jsvec.json` (14 functions added); `model-bokeh3.9.json` and `model-bokeh3.8.json` (re-taken).
+
+## 20. 07dec2026: the median's statistic text (WP-52 GB-3)
+
+A deliberate change of dash's, a fault put right (BUGS.md).  The page function `dash_shapes_stat_text` wrote `median of <var>` where Stata writes `p 50 of <var>` (and `p <n> of <var>` for a percentile), measured against `graph bar` and held by row `hb2` of `test/fixtures/gbar_spec_samples.json`.
+
+- **Page functions (`jsvec.json`):** four held vectors changed, each only by that text (`dash_shapes_stat_text`, and the three whose answer carries it: `dash_agg_shapes`, `dash_shapes_groups`, `dash_shapes_place_bar`); checked by putting the old text back into the new answer and comparing with the held one.
+- **Model records:** with the script's text left out (`record.py check --set fast --allow code`, Bokeh 3.9) the 186 entries are identical.  The full digests of the entries that carry the filter script move with its text (115 of the 186), so `make arch-check-fast` names them until the model records are taken again.
+- **Stata surface and pictures:** not re-taken; no existing graph type draws differently.
+
+### Records that changed
+
+`jsvec.json` (four vectors).  `model-bokeh3.9.json` and `model-bokeh3.8.json` are to be re-taken on the maintainer's word.

@@ -20,7 +20,7 @@ def _dash_family_dispatch(mapper):
     here as it does for ``_dash_glyph_dispatch``.  ``_dash_add_glyph``
     reads this table only after twoway's tables hold no such type.
     """
-    return {}
+    return {k: getattr(mapper, "map_" + k) for k in GlyphMapper._SHAPE_ROWS}
 
 
 def _dash_agg_shapes(frame, spec):
@@ -304,3 +304,290 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
     r._dash_agg_config = _dash_shape_config(spec, shapes, axis)
     r._dash_agg_rows = GlyphMapper._agg_member_ids(source, view)
     return r
+
+
+# ---------------------------------------------------------------------------
+# graph bar and graph hbar (WP-52 GB-3)
+# ---------------------------------------------------------------------------
+
+#: A weight's kind as the page's statistics read it, by the two letters
+#: ``_dash_weight_spec`` gives.
+_DASH_GBAR_WEIGHTS = {"aw": "aweight", "fw": "fweight", "pw": "pweight"}
+
+
+def _dash_gbar_engine_spec(options, orient, scheme=None):
+    """The page function's spec for a bar plot's options (WP-52 GB-3):
+    what dash's grammar stored under ``gb_stats``, ``gb_over``,
+    ``gb_flags``, ``gb_formats``, ``gb_types`` and twoway's two weight
+    keys, in ``dash_agg_shapes``'s words, with *scheme*'s gaps (percent
+    of a bar's width).  The first ``over()`` typed is the innermost
+    level, as in Stata."""
+    flags = dict(options.get("gb_flags") or {})
+    over = []
+    for var, o in options.get("gb_over") or []:
+        e = {"title": o.get("ttl") or var}
+        if o.get("lab"):
+            e["labels"] = o["lab"]
+        if o.get("relab"):
+            e["relabel"] = o["relab"]
+        s = o.get("sort")
+        if s:
+            e["sort"] = ({"by": "index", "k": s["k"]} if s["by"] == "index"
+                         else {"by": "var", "var": s["var"]} if s["by"] == "var"
+                         else {"by": "stat", "stat": s["st"], "var": s["var"]})
+        if o.get("desc"):
+            e["descending"] = True
+        if o.get("rev"):
+            e["reverse"] = True
+        if o.get("gap"):
+            e["gap"] = list(o["gap"])
+        over.append([var, e])
+    spec = {
+        "kind": "bar", "orient": orient,
+        "stats": [[s[0], s[1], ""] for s in options.get("gb_stats") or []],
+        "over": over,
+        "flags": {k: True for k in (
+            "asyvars", "ascategory", "stack", "percentages", "cw", "nofill",
+            "missing", "allcategories") if flags.get(k)},
+        "formats": dict(options.get("gb_formats") or {}),
+        "storage": dict(options.get("gb_types") or {}),
+        "exclude0": bool(flags.get("exclude0")),
+        "geometry": {
+            "bar_gap": getattr(scheme, "bar_gap", 0.0),
+            "group_gap": getattr(scheme, "bar_group_gap", 67.0),
+            "supgroup_gap": getattr(scheme, "bar_supgroup_gap", 200.0),
+            "outer_gap": getattr(scheme, "bar_outer_gap", 20.0)},
+    }
+    wtype, wexp = _dash_weight_spec(options)
+    if wtype:
+        spec["weights"] = {"var": wexp, "kind": _DASH_GBAR_WEIGHTS[wtype]}
+    return spec
+
+
+def _dash_gbar_look(options, scheme, n_series, mapper=None):
+    """A bar plot's look (WP-52 GB-3): per series the fill (the scheme's
+    bar colour at its bar intensity) and the outline, for *n_series*
+    series."""
+    fills, lines = [], []
+    for i in range(max(1, n_series)):
+        base = scheme.default_color(i, "gbar")
+        inten = getattr(scheme, "bar_fill_intensity", None)
+        inten = 1.0 if inten is None else inten
+        fills.append(GlyphMapper._blend_intensity(
+            base, inten, scheme.naturally_white) if inten != 1.0 else base)
+        lines.append(base)
+    return {"fill": fills, "line": lines}
+
+
+def _dash_gbar_value_title(options):
+    """The value axis's default title of a bar plot's options (WP-52
+    GB-3; graph_family_geometry_truth.json ``value_axis.title``):
+    ``percent`` under percentages, the statistic's own text (``mean of
+    price``, the page's ``dash_shapes_stat_text``) when every bar shows
+    the one statistic, and none for several."""
+    options = options if isinstance(options, dict) else {}
+    if (options.get("gb_flags") or {}).get("percentages"):
+        return "percent"
+    texts = []
+    for st in options.get("gb_stats") or []:
+        t = str(_dash_js_memo("dash_shapes_stat_text",
+                              [str(st[0]), str(st[1]), ""]))
+        if t not in texts:
+            texts.append(t)
+    return texts[0] if len(texts) == 1 else ""
+
+
+def _dash_family_series(plot):
+    """``[(y title, x title)]`` of a graph family's plot, as
+    ``_dash_layer_series`` answers for a twoway layer (WP-52 GB-3): the
+    value axis's default title on the side the row's orientation gives
+    it; the category axis has none."""
+    row = GlyphMapper._SHAPE_ROWS[str(plot.get("type", "")).lower()]
+    title = row["title"](plot.get("options"))
+    return [("", title)] if row["orient"] == "h" else [(title, "")]
+
+
+def _dash_gbar_value_axis(mapper, fig, r, options, look):
+    """Finish a bar layer's two scales (WP-52 GB-3), through what the
+    axis code already reads.  The category scale spans the engine's range
+    (the outer gaps), as ``xscale(range())`` would ask: recorded in
+    ``fig._dash_scale_values``.  The value scale has no plot-region
+    margin at its low end when the bars stand on it -- every value at or
+    above 0, or exclude0 -- as Stata draws it (measured: the bars' base
+    is the plot region's edge; with a negative value both ends keep the
+    margin): ``fig._dash_margin``'s start on that letter becomes 0.
+    Under exclude0 the bars' base is the scale's low end, not 0: the
+    layer is tagged as a default base is, so no scale reads the base
+    column and the finish fills it."""
+    axis = r._dash_shape_axis
+    cat, val = ("y", "x") if axis["orient"] == "h" else ("x", "y")
+    held = dict(getattr(fig, "_dash_scale_values", None) or {})
+    held[cat] = list(held.get(cat) or []) + [float(v) for v in axis["range"]]
+    fig._dash_scale_values = held
+    margins = dict(getattr(fig, "_dash_margin", None) or {})
+    pair = _dash_margin_pair(margins.get(val)) if val in margins else None
+    lo = axis.get("value_min")
+    spec = r._dash_shape_spec
+    if pair is not None and (spec.get("exclude0")
+                             or (lo is not None and lo >= 0)):
+        margins[val] = (0.0, pair[1])
+        fig._dash_margin = margins
+    if spec.get("exclude0") and not (spec.get("flags") or {}).get("stack"):
+        # The bars start at the scale's low end, which holds no 0 for
+        # them: the default base twoway bar has (GlyphMapper._tag_base).
+        GlyphMapper._tag_base(r, "left" if val == "x" else "bottom", True,
+                              0.0, letter=val)
+
+
+#: A bar label's text from its value (WP-52 GB-3): the shipped Stata
+#: formatter under the args fmt and dp; nothing for an empty slot.
+_DASH_GBAR_LABEL_JS = (
+    "return (typeof x === 'number' && isFinite(x))"
+    " ? dash_fmt_text(x, fmt, null, dp, null).trim() : '';",
+    "return Array.from(xs, x => (typeof x === 'number' && isFinite(x))"
+    " ? dash_fmt_text(x, fmt, null, dp, null).trim() : '');")
+#: blabel(bar)'s default format (measured on 07dec2026: 4564.5, 5967.63,
+#: 6429.23, 5913, 19.8269, 6.1e+06 and .019827 are %8.0g's texts).
+_DASH_GBAR_LABEL_FMT = "%8.0g"
+
+
+def _dash_gbar_labels(mapper, fig, r, options, look):
+    """Draw ``blabel(bar)`` (WP-52 GB-3, D-52-06.f): one ``Text`` glyph
+    tagged ``_DASH_MLABEL_TAG`` on the shapes' own source, so a recount
+    moves and rewrites the labels with the bars.  Each label is its bar's
+    value in ``%8.0g`` (the shipped formatter, through a transform), at
+    the bar's end and beyond it by the scheme's bar label gap, in the
+    scheme's bar label size.  Returns the renderer, or None when the
+    plot asks for no label."""
+    from bokeh.models import CustomJSTransform, GlyphRenderer, Text
+    from bokeh.transform import transform
+    what = [str(w) for w in (options.get("gb_look") or {}).get("blabel")
+            or []]
+    if not what or what[0].split(",")[0].strip() != "bar":
+        return None
+    T = OptionTranslator
+    scheme = mapper.scheme
+    P = r._dash_shape_spec["prefix"] + "_"
+    horiz = r._dash_shape_axis["orient"] == "h"
+    gap = getattr(scheme, "bar_label_gap_px", None)
+    if gap is None:
+        gap = (T.css_to_pt(scheme._gsize("gsize barlabel_gap", "4pt"))
+               or 4.0) * T.PX_PER_PT
+    size = (getattr(scheme, "bar_label_size", None)
+            or scheme._gsize("gsize pbarlabel", "8pt"))
+    cache = getattr(mapper, "_fmt_models", None)
+    text = transform(P + "value", CustomJSTransform(
+        args={"fmt": _DASH_GBAR_LABEL_FMT, "dp": _dash_cache_dp(cache)},
+        func=_DASH_FMT_JS + _DASH_GBAR_LABEL_JS[0],
+        v_func=_DASH_FMT_JS + _DASH_GBAR_LABEL_JS[1]))
+    place = (dict(x=P + "end", y=P + "pos", x_offset=gap, y_offset=0,
+                  text_align="left", text_baseline="middle") if horiz else
+             dict(x=P + "pos", y=P + "end", x_offset=0, y_offset=-gap,
+                  text_align="center", text_baseline="bottom"))
+    glyph = dict(place, text=text, text_font_size=size,
+                 text_color=getattr(scheme, "bar_label_color", None)
+                 or "#000000", tags=[_DASH_MLABEL_TAG])
+    labels = GlyphRenderer(
+        data_source=r.data_source, glyph=Text(**glyph),
+        selection_glyph=Text(**glyph), nonselection_glyph=Text(**glyph),
+        level="annotation", tags=[_DASH_MLABEL_TAG])
+    fig.renderers.append(labels)
+    r._dash_shape_labels = labels
+    return labels
+
+
+def _dash_gbar_legend(mapper, fig, r, options, look):
+    """Give a bar layer its legend keys (WP-52 GB-3, D-52-06.g): one per
+    series, the series' label (``axis["series"]["labels"]``: ``mean of
+    price``, or a category under asyvars) with a swatch in the series'
+    fill and outline, as ``r._dash_shape_keys`` -- ``[(text, swatch),
+    ...]``, which ``_dash_legend_keys`` numbers and the legend code draws
+    by twoway's rule: no legend for one key.  A swatch is a quad with no
+    place, named as every swatch is, so no filter, brush or scale reads
+    it; drawing it with a label starts the figure's legend, which the
+    legend code rebuilds in place.  Returns the keys."""
+    labels = list((r._dash_shape_axis.get("series") or {}).get("labels")
+                  or [])
+    fills, lines = look["fill"], look["line"]
+    nan = [float("nan")]
+    keys = []
+    for i, text in enumerate(labels):
+        sw = fig.quad(left=nan, right=nan, top=nan, bottom=nan,
+                      fill_color=fills[i % len(fills)],
+                      line_color=lines[i % len(lines)],
+                      legend_label=str(text) or " ",
+                      name="%sshape_key_%d" % (_DASH_SWATCH_PREFIX,
+                                               len(fig.renderers)))
+        sw._dash_key_glyph = True
+        keys.append((str(text), sw))
+    r._dash_shape_keys = keys
+    return keys
+
+
+def _shapes_gbar(self, row, fig, source, yvar, xvar, options, view, color_idx):
+    """graph bar's and graph hbar's compute function: the page
+    function's spec (``_dash_gbar_engine_spec``) and the look
+    (``_dash_gbar_look``) for the row's orientation."""
+    spec = _dash_gbar_engine_spec(options, row["orient"], self.scheme)
+    look = _dash_gbar_look(options, self.scheme, 15, self)
+    look["build_options"] = getattr(self, "build_options", None)
+    return spec, look
+
+
+def _map_shapes(self, ptype, compute, fig, source, yvar, xvar, options,
+                view=None, color_idx=0):
+    """Draw a graph family's layer of type *ptype* (WP-52 GB-3, A-29):
+    the skeleton every row of ``_SHAPE_ROWS`` shares, in the form of
+    ``_map_fit`` and ``_FIT_ROWS``.
+
+    *compute* answers the page function's spec and the look for the
+    layer's options; the skeleton draws the shapes and their category
+    axis (``_dash_shape_layer``, which prints the size note once a
+    render), and runs the row's finishing steps in order, each called as
+    ``step(mapper, fig, renderer, options, look)``.  What a row holds:
+
+    ======  ====  ======  ======================  =======================
+    row     kind  orient  title                   finish
+    ======  ====  ======  ======================  =======================
+    gbar    bar   v       _dash_gbar_value_title  value axis, bar labels,
+                                                  legend
+    ghbar   bar   h       _dash_gbar_value_title  the same
+    ======  ====  ======  ======================  =======================
+
+    ``title`` gives the value axis's default title from the plot's
+    options (``_dash_family_series``).  Held by
+    test_graph_bar.py::TestDraw.  Returns the shapes' renderer.
+    """
+    row = self._SHAPE_ROWS[ptype]
+    spec, look = compute(self, row, fig, source, yvar, xvar, options, view,
+                         color_idx)
+    r = _dash_shape_layer(fig, source, spec, look, view=view,
+                          color_idx=color_idx)
+    for step in row.get("finish") or ():
+        step(self, fig, r, options, look)
+    return r
+
+
+def _shape_mapper(ptype, compute, summary):
+    """The mapper of family type *ptype*, ``map_<ptype>``."""
+    def mapper(self, fig, source, yvar, xvar, options, view=None,
+               color_idx=0):
+        return self._map_shapes(ptype, compute, fig, source, yvar, xvar,
+                                options, view, color_idx)
+    mapper.__name__ = "map_" + ptype
+    mapper.__qualname__ = "GlyphMapper.map_" + ptype
+    mapper.__doc__ = summary
+    return mapper
+
+
+_DASH_GBAR_FINISH = (_dash_gbar_value_axis, _dash_gbar_labels,
+                     _dash_gbar_legend)
+GlyphMapper._SHAPE_ROWS = {
+    "gbar": {"kind": "bar", "orient": "v", "title": _dash_gbar_value_title,
+             "finish": _DASH_GBAR_FINISH},
+    "ghbar": {"kind": "bar", "orient": "h", "title": _dash_gbar_value_title,
+              "finish": _DASH_GBAR_FINISH},
+}
+GlyphMapper._map_shapes = _map_shapes
+GlyphMapper.map_gbar = _shape_mapper("gbar", _shapes_gbar, "graph bar.")
+GlyphMapper.map_ghbar = _shape_mapper("ghbar", _shapes_gbar, "graph hbar.")

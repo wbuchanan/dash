@@ -1,0 +1,1751 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "5316ffb26bd0fad23e67bcefc4e3ed9ac9bce6ba",
+  "dataset": "sysuse auto, clear; headroom5 = headroom > 3; trunk5 = trunk > 15; neg = -weight",
+  "extracted": " 7 Dec 2026 02:58:42",
+  "source": "scripts/extract_gbar_spec_samples.do",
+  "stata_version": "19.5"
+ },
+ "data": {
+  "foreign": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "headroom5": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   0,
+   1,
+   1,
+   1,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "mpg": [
+   22,
+   17,
+   22,
+   20,
+   15,
+   18,
+   26,
+   20,
+   16,
+   19,
+   14,
+   14,
+   21,
+   29,
+   16,
+   22,
+   22,
+   24,
+   19,
+   30,
+   18,
+   16,
+   17,
+   28,
+   21,
+   12,
+   12,
+   14,
+   22,
+   14,
+   15,
+   18,
+   14,
+   20,
+   21,
+   19,
+   19,
+   18,
+   19,
+   24,
+   16,
+   28,
+   34,
+   25,
+   26,
+   18,
+   18,
+   18,
+   19,
+   19,
+   19,
+   24,
+   17,
+   23,
+   25,
+   23,
+   35,
+   24,
+   21,
+   21,
+   25,
+   28,
+   30,
+   14,
+   26,
+   35,
+   18,
+   31,
+   18,
+   23,
+   41,
+   25,
+   25,
+   17
+  ],
+  "neg": [
+   -2930.0,
+   -3350.0,
+   -2640.0,
+   -3250.0,
+   -4080.0,
+   -3670.0,
+   -2230.0,
+   -3280.0,
+   -3880.0,
+   -3400.0,
+   -4330.0,
+   -3900.0,
+   -4290.0,
+   -2110.0,
+   -3690.0,
+   -3180.0,
+   -3220.0,
+   -2750.0,
+   -3430.0,
+   -2120.0,
+   -3600.0,
+   -3600.0,
+   -3740.0,
+   -1800.0,
+   -2650.0,
+   -4840.0,
+   -4720.0,
+   -3830.0,
+   -2580.0,
+   -4060.0,
+   -3720.0,
+   -3370.0,
+   -4130.0,
+   -2830.0,
+   -4060.0,
+   -3310.0,
+   -3300.0,
+   -3690.0,
+   -3370.0,
+   -2730.0,
+   -4030.0,
+   -3260.0,
+   -1800.0,
+   -2200.0,
+   -2520.0,
+   -3330.0,
+   -3700.0,
+   -3470.0,
+   -3210.0,
+   -3200.0,
+   -3420.0,
+   -2690.0,
+   -2830.0,
+   -2070.0,
+   -2650.0,
+   -2370.0,
+   -2020.0,
+   -2280.0,
+   -2750.0,
+   -2130.0,
+   -2240.0,
+   -1760.0,
+   -1980.0,
+   -3420.0,
+   -1830.0,
+   -2050.0,
+   -2410.0,
+   -2200.0,
+   -2670.0,
+   -2160.0,
+   -2040.0,
+   -1930.0,
+   -1990.0,
+   -3170.0
+  ],
+  "price": [
+   4099,
+   4749,
+   3799,
+   4816,
+   7827,
+   5788,
+   4453,
+   5189,
+   10372,
+   4082,
+   11385,
+   14500,
+   15906,
+   3299,
+   5705,
+   4504,
+   5104,
+   3667,
+   3955,
+   3984,
+   4010,
+   5886,
+   6342,
+   4389,
+   4187,
+   11497,
+   13594,
+   13466,
+   3829,
+   5379,
+   6165,
+   4516,
+   6303,
+   3291,
+   8814,
+   5172,
+   4733,
+   4890,
+   4181,
+   4195,
+   10371,
+   4647,
+   4425,
+   4482,
+   6486,
+   4060,
+   5798,
+   4934,
+   5222,
+   4723,
+   4424,
+   4172,
+   9690,
+   6295,
+   9735,
+   6229,
+   4589,
+   5079,
+   8129,
+   4296,
+   5799,
+   4499,
+   3995,
+   12990,
+   3895,
+   3798,
+   5899,
+   3748,
+   5719,
+   7140,
+   5397,
+   4697,
+   6850,
+   11995
+  ],
+  "rep78": [
+   3,
+   3,
+   null,
+   3,
+   4,
+   3,
+   null,
+   3,
+   3,
+   3,
+   3,
+   2,
+   3,
+   3,
+   4,
+   3,
+   2,
+   2,
+   3,
+   5,
+   2,
+   2,
+   2,
+   4,
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   3,
+   3,
+   4,
+   3,
+   4,
+   3,
+   3,
+   4,
+   3,
+   1,
+   3,
+   3,
+   5,
+   3,
+   null,
+   2,
+   4,
+   1,
+   3,
+   3,
+   null,
+   2,
+   5,
+   3,
+   4,
+   4,
+   5,
+   4,
+   4,
+   3,
+   5,
+   4,
+   4,
+   null,
+   3,
+   5,
+   5,
+   5,
+   5,
+   4,
+   5,
+   4,
+   4,
+   5
+  ],
+  "trunk5": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   0,
+   1,
+   1,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   1,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "weight": [
+   2930,
+   3350,
+   2640,
+   3250,
+   4080,
+   3670,
+   2230,
+   3280,
+   3880,
+   3400,
+   4330,
+   3900,
+   4290,
+   2110,
+   3690,
+   3180,
+   3220,
+   2750,
+   3430,
+   2120,
+   3600,
+   3600,
+   3740,
+   1800,
+   2650,
+   4840,
+   4720,
+   3830,
+   2580,
+   4060,
+   3720,
+   3370,
+   4130,
+   2830,
+   4060,
+   3310,
+   3300,
+   3690,
+   3370,
+   2730,
+   4030,
+   3260,
+   1800,
+   2200,
+   2520,
+   3330,
+   3700,
+   3470,
+   3210,
+   3200,
+   3420,
+   2690,
+   2830,
+   2070,
+   2650,
+   2370,
+   2020,
+   2280,
+   2750,
+   2130,
+   2240,
+   1760,
+   1980,
+   3420,
+   1830,
+   2050,
+   2410,
+   2200,
+   2670,
+   2160,
+   2040,
+   1930,
+   1990,
+   3170
+  ]
+ },
+ "labels": {
+  "foreign": {
+   "0": "Domestic",
+   "1": "Foreign"
+  }
+ },
+ "samples": {
+  "b1": {
+   "dash": "dash graph bar price",
+   "graph": {
+    "graph_options": {
+     "name": "b1"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price"
+  },
+  "b10": {
+   "dash": "dash graph bar , over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "b10"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "percent",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph bar , over(rep78)"
+  },
+  "b2": {
+   "dash": "dash graph bar price, over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "b2"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price, over(rep78)"
+  },
+  "b3": {
+   "dash": "dash graph bar price, over(foreign) over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "b3"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ],
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price foreign rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price, over(foreign) over(rep78)"
+  },
+  "b4": {
+   "dash": "dash graph bar price mpg, over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "b4"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "mpg": "Mileage (mpg)",
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ],
+        [
+         "mean",
+         "mpg",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price mpg rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price mpg, over(rep78)"
+  },
+  "b5": {
+   "dash": "dash graph bar price, over(foreign) over(rep78) asyvars",
+   "graph": {
+    "graph_options": {
+     "name": "b5"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "asyvars": true
+       },
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ],
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price foreign rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price, over(foreign) over(rep78) asyvars"
+  },
+  "b6": {
+   "dash": "dash graph bar price weight, over(rep78) stack",
+   "graph": {
+    "graph_options": {
+     "name": "b6"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "stack": true
+       },
+       "gb_formats": {
+        "price": "%8.0gc",
+        "rep78": "%8.0g",
+        "weight": "%8.0gc"
+       },
+       "gb_labels": {
+        "price": "Price",
+        "weight": "Weight (lbs.)"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ],
+        [
+         "mean",
+         "weight",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "rep78": "int",
+        "weight": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price weight rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price weight, over(rep78) stack"
+  },
+  "b7": {
+   "dash": "dash graph bar (sum) price weight, over(rep78) stack percentages",
+   "graph": {
+    "graph_options": {
+     "name": "b7"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "percentages": true,
+        "stack": true
+       },
+       "gb_formats": {
+        "price": "%8.0gc",
+        "rep78": "%8.0g",
+        "weight": "%8.0gc"
+       },
+       "gb_labels": {
+        "price": "Price",
+        "weight": "Weight (lbs.)"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "weight",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "rep78": "int",
+        "weight": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price weight rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar (sum) price weight, over(rep78) stack percentages"
+  },
+  "b8": {
+   "dash": "dash graph bar price, over(foreign) over(rep78) over(headroom5)",
+   "graph": {
+    "graph_options": {
+     "name": "b8"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "headroom5": "%8.0g",
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ],
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ],
+        [
+         "headroom5",
+         {
+          "ttl": "headroom5"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "headroom5": "byte",
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price foreign rep78 headroom5",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price, over(foreign) over(rep78) over(headroom5)"
+  },
+  "b9": {
+   "dash": "dash graph bar price, over(rep78) blabel(bar)",
+   "graph": {
+    "graph_options": {
+     "name": "b9"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {
+        "blabel": [
+         "bar"
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price, over(rep78) blabel(bar)"
+  },
+  "ex0": {
+   "dash": "dash graph bar price, over(rep78) exclude0",
+   "graph": {
+    "graph_options": {
+     "name": "ex0"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "exclude0": true
+       },
+       "gb_formats": {
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price, over(rep78) exclude0"
+  },
+  "h1": {
+   "dash": "dash hbar price",
+   "graph": {
+    "graph_options": {
+     "name": "h1"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int"
+       }
+      },
+      "type": "ghbar",
+      "vars": "price",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph hbar price"
+  },
+  "h2": {
+   "dash": "dash hbar price, over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "h2"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "ghbar",
+      "vars": "price rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph hbar price, over(rep78)"
+  },
+  "h3": {
+   "dash": "dash hbar price, over(foreign) over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "h3"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ],
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "ghbar",
+      "vars": "price foreign rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph hbar price, over(foreign) over(rep78)"
+  },
+  "h4": {
+   "dash": "dash hbar price mpg, over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "h4"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "mpg": "Mileage (mpg)",
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ],
+        [
+         "mean",
+         "mpg",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "ghbar",
+      "vars": "price mpg rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph hbar price mpg, over(rep78)"
+  },
+  "h5": {
+   "dash": "dash hbar price, over(foreign) over(rep78) asyvars",
+   "graph": {
+    "graph_options": {
+     "name": "h5"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "asyvars": true
+       },
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ],
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "ghbar",
+      "vars": "price foreign rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph hbar price, over(foreign) over(rep78) asyvars"
+  },
+  "hb2": {
+   "dash": "dash hbar (median) price, over(rep78) over(foreign)",
+   "graph": {
+    "graph_options": {
+     "name": "hb2"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ],
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "median",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "ghbar",
+      "vars": "price rep78 foreign",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph hbar (median) price, over(rep78) over(foreign)"
+  },
+  "ov2": {
+   "dash": "dash graph bar price, over(rep78) over(foreign)",
+   "graph": {
+    "graph_options": {
+     "name": "ov2"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ],
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price rep78 foreign",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price, over(rep78) over(foreign)"
+  },
+  "st1": {
+   "dash": "dash graph bar price neg, over(foreign) stack",
+   "graph": {
+    "graph_options": {
+     "name": "st1"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "stack": true
+       },
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "neg": "%10.0g",
+        "price": "%8.0gc"
+       },
+       "gb_labels": {
+        "neg": "",
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ],
+        [
+         "mean",
+         "neg",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "neg": "double",
+        "price": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price neg foreign",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar price neg, over(foreign) stack"
+  },
+  "yv2": {
+   "dash": "dash graph bar (mean) price weight, over(foreign)",
+   "graph": {
+    "graph_options": {
+     "name": "yv2"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "price": "%8.0gc",
+        "weight": "%8.0gc"
+       },
+       "gb_labels": {
+        "price": "Price",
+        "weight": "Weight (lbs.)"
+       },
+       "gb_look": {},
+       "gb_over": [
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "mean",
+         "price",
+         ""
+        ],
+        [
+         "mean",
+         "weight",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "price": "int",
+        "weight": "int"
+       }
+      },
+      "type": "gbar",
+      "vars": "price weight foreign",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph bar (mean) price weight, over(foreign)"
+  }
+ }
+}

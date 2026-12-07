@@ -30,12 +30,12 @@ def truth():
         return json.load(fh)
 
 
-def geometry():
-    """Stata's bar places (s2color), by command id."""
+def geometry(scheme="s2color"):
+    """Stata's bar places under *scheme*, by command id."""
     with open(os.path.join(_HERE, "fixtures",
                            "graph_family_geometry_truth.json"),
               encoding="utf-8") as fh:
-        return {k: dict(v["s2color"], cmd=v["cmd"])
+        return {k: dict(v[scheme], cmd=v["cmd"])
                 for k, v in json.load(fh)["commands"].items()}
 
 
@@ -250,9 +250,10 @@ def page_spec(graphs, link="", filters="", build=None):
     return {"graphs": gs, "kpis": [], "build_options": bo}
 
 
-def render(spec, df, page=None):
+def render(spec, df, page=None, **labels):
     """The renderer after a render of *spec* over *df*; with *page*, the
-    saved page is written there too."""
+    saved page is written there too.  *labels* are make_data_json's
+    (value_labels, value_label_names, variable_labels)."""
     from conftest import make_data_json
     tag = next(_SEQ)
     sp = os.path.join(_TMP, "spec_%d.json" % tag)
@@ -260,7 +261,7 @@ def render(spec, df, page=None):
     with open(sp, "w") as fh:
         json.dump(spec, fh)
     with open(dp, "w") as fh:
-        json.dump(make_data_json(df), fh)
+        json.dump(make_data_json(df, **labels), fh)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         r = dr.DashRenderer(sp, dp, page) if page else dr.DashRenderer(sp, dp)
@@ -269,6 +270,60 @@ def render(spec, df, page=None):
         with open(page, "w", encoding="utf-8") as fh:
             fh.write(html)
     return r
+
+
+# ---------------------------------------------------------------------------
+# Pages of the graphs dash itself stored (52-06 on)
+# ---------------------------------------------------------------------------
+
+def family_samples(name="gbar_spec_samples.json"):
+    """What dash stored for a family's sample commands, and their data
+    (scripts/extract_gbar_spec_samples.do)."""
+    with open(os.path.join(_HERE, "fixtures", name), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def family_page(case_ids, scheme="stcolor", page=None, filters="",
+                samples=None):
+    """The renderer after a render of the sample graphs *case_ids*, one
+    graph each, named by its id, under *scheme*: each graph is what the
+    dash command of that id stored, over the fixture's rows with their
+    formats and labels, so a test types no spec.  With *page* the saved
+    page is written there."""
+    S = samples or family_samples()
+    df = pd.DataFrame({k: [np.nan if v is None else v for v in vs]
+                       for k, vs in S["data"].items()})
+    gs, formats, vlabels = [], {}, {}
+    for cid in case_ids:
+        g = S["samples"][cid]["graph"]
+        go = dict(g["graph_options"], name=cid)
+        gs.append({"name": cid, "graph_options": go, "options": dict(go),
+                   "plots": g["plots"], "if_expr": g["if_expr"],
+                   "in_expr": g["in_expr"]})
+        for p in g["plots"]:
+            formats.update(p["options"].get("gb_formats") or {})
+            vlabels.update({k: v for k, v in (
+                p["options"].get("gb_labels") or {}).items() if v})
+    spec = {"graphs": gs, "kpis": [], "build_options": {
+        "layout": "auto", "link": "", "filter": filters, "theme": "",
+        "title": "", "scheme": scheme, "registry": " ".join(case_ids),
+        "formats": formats}}
+    return render(spec, df, page, value_labels=S["labels"],
+                  value_label_names={k: k for k in S["labels"]},
+                  variable_labels=vlabels)
+
+
+def stata_px(fig, region, x=None, y=None):
+    """Where the data place *x* or *y* of *fig* falls in Stata's picture
+    whose plot region is *region* (``plotregion_px``: y runs down), given
+    that the figure's finished ranges span that region."""
+    if x is not None:
+        r = fig.x_range
+        return region["x0"] + (x - r.start) / (r.end - r.start) * (
+            region["x1"] - region["x0"])
+    r = fig.y_range
+    return region["y1"] - (y - r.start) / (r.end - r.start) * (
+        region["y1"] - region["y0"])
 
 
 def page_path():
@@ -414,18 +469,80 @@ def against_stata(spec_local, matrix, out_local):
     fr = {n: [r[i] for r in rows] for i, n in enumerate(names)}
     fr[ROW_ID] = list(range(len(rows)))
     shapes, _axis = dr._dash_agg_shapes(fr, sp)
-    want = sfi.Matrix.get(matrix)
+    sfi.Macro.setLocal(out_local, _differs(shapes, sfi.Matrix.get(matrix)))
+
+
+def _differs(shapes, want):
+    """"ok", or how the drawn shapes of *shapes* differ from Stata's rows
+    *want* (the innermost over()'s value, or -1 for "not compared", and
+    the value), in drawn order."""
     got = drawn(shapes)
-    said = "ok"
     if len(got) != len(want):
-        said = "%d shapes drawn, Stata has %d" % (len(got), len(want))
+        return "%d shapes drawn, Stata has %d" % (len(got), len(want))
+    for i, (k, v) in zip(got, want):
+        key = shapes[P + "key"][i].split(SEP)[0]
+        if k != -1 and key != str(int(k)):
+            return "category %s where Stata has %d" % (key, k)
+        if not close(shapes[P + "value"][i], v):
+            return "%s: %r, Stata %r" % (key, shapes[P + "value"][i], v)
+    return "ok"
+
+
+def _models(node, name, out):
+    """Every model called *name* in a saved document's JSON."""
+    if isinstance(node, dict):
+        if node.get("name") == name and "attributes" in node:
+            out.append(node)
+        for v in node.values():
+            _models(v, name, out)
+    elif isinstance(node, list):
+        for v in node:
+            _models(v, name, out)
+    return out
+
+
+def _column(value):
+    """A source column of a saved document as a list (a missing number
+    is NaN)."""
+    if isinstance(value, dict) and value.get("type") == "ndarray":
+        import base64
+        raw = value["array"]
+        raw = base64.b64decode(raw["data"]) if isinstance(raw, dict) else raw
+        return np.frombuffer(raw, dtype=value["dtype"]).tolist()
+    return [float(v["value"]) if isinstance(v, dict)
+            and v.get("type") == "number" else v for v in value]
+
+
+def page_shapes(path):
+    """``(figures, shapes)`` of the saved page at *path*: how many
+    figures it holds and the columns of each shape layer's source, in
+    document order."""
+    from embedded_rows_helpers import _page_docs
+    with open(path, encoding="utf-8") as fh:
+        docs = _page_docs(fh.read())
+    figures, shapes = 0, []
+    for doc in docs:
+        figures += len(_models(doc, "Figure", []))
+        for src in _models(doc, "ColumnDataSource", []):
+            data = src["attributes"].get("data") or {}
+            cols = (dict(data["entries"]) if data.get("type") == "map"
+                    else data)
+            if P + "value" in cols and P + "key" in cols:
+                shapes.append({k: _column(v) for k, v in cols.items()
+                               if k != P + "members"})
+    return figures, shapes
+
+
+def page_against_stata(path_local, matrix, out_local):
+    """The shapes of the page whose path is in the Stata local
+    *path_local* -- a page dash wrote with one graph family's layer --
+    against the Stata matrix *matrix*, as :func:`against_stata` compares
+    them.  Sets the local *out_local* to "ok" or to what differs."""
+    import sfi
+    figures, shapes = page_shapes(sfi.Macro.getLocal(path_local))
+    if figures != 1 or len(shapes) != 1:
+        said = "%d figures and %d shape layers on the page" % (
+            figures, len(shapes))
     else:
-        for i, (k, v) in zip(got, want):
-            key = shapes[P + "key"][i].split(SEP)[0]
-            if k != -1 and key != str(int(k)):
-                said = "category %s where Stata has %d" % (key, k)
-                break
-            if not close(shapes[P + "value"][i], v):
-                said = "%s: %r, Stata %r" % (key, shapes[P + "value"][i], v)
-                break
+        said = _differs(shapes[0], sfi.Matrix.get(matrix))
     sfi.Macro.setLocal(out_local, said)

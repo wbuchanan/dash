@@ -444,6 +444,88 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w52_run' {
 }
 * ==== end S05 ====
 
+* ==== S06 GB-3: bars against Stata ====
+local only : env WP52_ONLY
+if inlist("`only'", "", "S06") & `: list posof "S06" in w52_run' {
+    display as text "S06 start " c(current_date) " " c(current_time)
+    // The shapes' test helpers, from Stata's Python (as S05 loads them).
+    local s06_repo = substr("`c(pwd)'", 1, strlen("`c(pwd)'") - strlen("/test"))
+    capture python: pass
+    capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s06_repo"), sfi.Macro.getLocal("s06_repo") + "/test"]
+    if _rc != 0 capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s06_repo"), sfi.Macro.getLocal("s06_repo") + "/test"]
+    capture python: import graph_shapes_helpers
+    if _rc != 0 capture noisily python: import graph_shapes_helpers
+    _w52_expect Q5206-10 "(_rc == 0)" "the shapes' helpers could not be imported (rc `=_rc')"
+    local s06_type "`c(type)'"
+    set type double
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q5206-10: dash graph bar (mean) price, over(foreign): the bars of
+    // the page dash wrote are collapse's means.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    preserve
+    collapse (mean) price, by(foreign)
+    mkmat foreign price, matrix(S06T)
+    restore
+    local s06_page "`w52_work'/q520610.html"
+    capture noisily dash graph bar (mean) price, over(foreign) saving("`s06_page'", replace)
+    _w52_expect Q5206-10 "(_rc == 0)" "dash graph bar rc `=_rc'"
+    local s06_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.page_against_stata("s06_page", "S06T", "s06_said")
+    _w52_expect Q5206-10 `"("`s06_said'" == "ok")"' "`s06_said'"
+    _w52_done Q5206-10 "dash graph bar's bars over foreign equal collapse's means"
+
+    // ------------------------------------------------------------
+    // Q5206-11: dash hbar with two y variables, two over()s and stack:
+    // each piece of each stack is collapse's mean, the first over()
+    // typed innermost.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    preserve
+    drop if missing(rep78)
+    collapse (mean) price weight, by(rep78 foreign)
+    mata: s06 = st_data(., "foreign price weight")
+    mata: st_matrix("S06T", colshape((s06[., 1], s06[., 2], s06[., 1], s06[., 3]), 2))
+    restore
+    local s06_page "`w52_work'/q520611.html"
+    capture noisily dash hbar price weight, over(foreign) over(rep78) stack saving("`s06_page'", replace)
+    _w52_expect Q5206-11 "(_rc == 0)" "dash hbar rc `=_rc'"
+    local s06_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.page_against_stata("s06_page", "S06T", "s06_said")
+    _w52_expect Q5206-11 `"("`s06_said'" == "ok")"' "`s06_said'"
+    _w52_done Q5206-11 "dash hbar's stacked pieces over two levels equal collapse's means"
+
+    // ------------------------------------------------------------
+    // Q5206-12: the typed form dash gr bar draws: rc 0, the page named
+    // in r(filename) exists and holds one figure with five bars.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    preserve
+    drop if missing(rep78)
+    collapse (mean) price, by(rep78)
+    mkmat rep78 price, matrix(S06T)
+    restore
+    capture noisily dash gr bar price, over(rep78) saving("`w52_work'/q520612.html", replace)
+    local s06_rc = _rc
+    local s06_page `"`r(filename)'"'
+    _w52_expect Q5206-12 "(`s06_rc' == 0)" "dash gr bar rc `s06_rc'"
+    capture confirm file `"`s06_page'"'
+    _w52_expect Q5206-12 "(_rc == 0)" "r(filename) [`s06_page'] does not exist"
+    local s06_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.page_against_stata("s06_page", "S06T", "s06_said")
+    _w52_expect Q5206-12 `"("`s06_said'" == "ok")"' "`s06_said'"
+    _w52_done Q5206-12 "dash gr bar writes a page of one figure whose five bars are collapse's"
+
+    capture matrix drop S06T
+    capture mata: mata drop s06
+    capture dash clear
+    set type `s06_type'
+    display as text "S06 end " c(current_date) " " c(current_time)
+}
+* ==== end S06 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

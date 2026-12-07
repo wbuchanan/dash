@@ -5693,9 +5693,10 @@ class TestTheServerDispatchesThroughTheSharedTable:
     def test_every_shipped_plot_type_has_a_mapper(self, dr_module):
         """AC-09.1's precondition, asserted directly.
 
-        Every ``map_*`` method must be reachable from a table, and every
-        table entry must name a real method. A type in neither is a type one
-        render mode cannot draw.
+        Every ``map_*`` method must be reachable from a table -- twoway's
+        three or the graph families' -- and every table entry must name a
+        real method. A type in neither is a type one render mode cannot
+        draw.
         """
         class _Probe:
             def __getattr__(self, name):
@@ -5706,7 +5707,11 @@ class TestTheServerDispatchesThroughTheSharedTable:
         probe = _Probe()
         std, rng = dr_module._dash_glyph_dispatch(probe)
         pc = dr_module._dash_pc_dispatch(probe)
-        named = set(std.values()) | set(rng.values()) | set(pc.values())
+        # The graph families' table, read after twoway's (WP-52 GB-3).
+        fam = dr_module._dash_family_dispatch(probe)
+        assert not set(fam) & (set(std) | set(rng) | set(pc))
+        named = (set(std.values()) | set(rng.values()) | set(pc.values())
+                 | set(fam.values()))
 
         import inspect
         defined = {

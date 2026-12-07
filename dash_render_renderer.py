@@ -3534,6 +3534,12 @@ class DashRenderer:
         """Return deduplicated list of variable columns for a graph,
         including hover tooltip variables from graph_options.hover."""
         seen = DashRenderer._collect_plot_vars(g_spec.get("plots", []))
+        # A graph family's plot names every variable it reads under
+        # "vars" (WP-52 EN-3, N-5); no twoway plot has the key.
+        for plot in g_spec.get("plots", []):
+            for pv in str(plot.get("vars", "") or "").split():
+                if pv not in seen and pv in df.columns:
+                    seen.append(pv)
         hover_str = g_spec.get("graph_options", {}).get("hover", "").strip()
         for hv in hover_str.split():
             if hv and hv not in seen and hv in df.columns:
@@ -3650,6 +3656,8 @@ class DashRenderer:
 
         self.mapper = GlyphMapper(scheme=self.scheme,
                                   default_level=self.default_level)
+        # The soft caps a graph family's layer reads (WP-52 GB-3).
+        self.mapper.build_options = self.master_spec.get("build_options")
 
         # Populated during _load_data()
         self.df: pd.DataFrame = pd.DataFrame()

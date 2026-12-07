@@ -605,6 +605,17 @@ FUNCTIONS = {
  '_dash_shape_layer': 'test/test_graph_shapes.py::TestSizeNote::test_size_note',
  '_dash_shape_select_callback': 'test/test_graph_shapes_chrome.py::TestClick::test_rows_highlight_their_bars',
  '_dash_shape_config': 'test/test_graph_shapes_chrome.py::TestRecount::test_values_follow_the_filter',
+ '_dash_family_series': 'test/test_graph_bar.py::TestDraw::test_labels_titles_and_legend',
+ '_dash_gbar_engine_spec': 'test/test_graph_bar.py::TestDraw::test_bars_equal_stata',
+ '_dash_gbar_labels': 'test/test_graph_bar.py::TestDraw::test_labels_titles_and_legend',
+ '_dash_gbar_legend': 'test/test_graph_bar.py::TestDraw::test_labels_titles_and_legend',
+ '_dash_gbar_look': 'test/test_graph_bar.py::TestDraw::test_bars_equal_stata',
+ '_dash_gbar_value_axis': 'test/test_graph_bar.py::TestDraw::test_bars_equal_stata',
+ '_dash_gbar_value_title': 'test/test_graph_bar.py::TestDraw::test_labels_titles_and_legend',
+ '_map_shapes': 'test/test_graph_bar.py::TestDraw::test_bars_equal_stata',
+ '_shape_mapper': 'test/test_graph_bar.py::TestDraw::test_bars_equal_stata',
+ '_shape_mapper.<locals>.mapper': 'test/test_graph_bar.py::TestDraw::test_bars_equal_stata',
+ '_shapes_gbar': 'test/test_graph_bar.py::TestDraw::test_bars_equal_stata',
  '_dash_graph_color': 'test/test_help_claims_7.py::TestRegionColours::test_the_option_sets_the_property',
  '_dash_graph_options_of': 'test/test_help_claims_5.py::TestTheOneLineFormHonoursCols::test_the_options_are_found_by_the_layout_key',
  '_dash_grid_dims': 'test/test_adversarial_matrix.py::TestLayoutGridBound::test_grid_dims',
@@ -1937,41 +1948,6 @@ DEAD = {}
 #: runs) -- and pointed their tests at the production functions.  Each kept
 #: one has its test in FUNCTIONS too.
 TEST_ONLY = {
-    "_dash_soft_cap": (
-        "WP-52 EN-3 keeps it under WP-26's seam rule until a graph family "
-        "draws: _dash_shape_layer (section 52-05) calls it for every "
-        "family graph, and this entry leaves the list with that "
-        "function's own (section 52-06)."),
-    "_dash_agg_shapes": (
-        "WP-52 section 52-05 (the shape engine) keeps it under WP-26's seam "
-        "rule until a graph family draws with it: section 52-06 (graph bar "
-        "and hbar) is its first caller in a build, and this entry leaves "
-        "the list in the commit that adds that call."),
-    "_dash_cat_axis": (
-        "WP-52 section 52-05 (the shape engine) keeps it under WP-26's seam "
-        "rule until a graph family draws with it: section 52-06 (graph bar "
-        "and hbar) is its first caller in a build, and this entry leaves "
-        "the list in the commit that adds that call."),
-    "_dash_shape_config": (
-        "WP-52 section 52-05 (the shape engine) keeps it under WP-26's seam "
-        "rule until a graph family draws with it: section 52-06 (graph bar "
-        "and hbar) is its first caller in a build, and this entry leaves "
-        "the list in the commit that adds that call."),
-    "_dash_shape_layer": (
-        "WP-52 section 52-05 (the shape engine) keeps it under WP-26's seam "
-        "rule until a graph family draws with it: section 52-06 (graph bar "
-        "and hbar) is its first caller in a build, and this entry leaves "
-        "the list in the commit that adds that call."),
-    "_dash_shape_select_callback": (
-        "WP-52 section 52-05 (the shape engine) keeps it under WP-26's seam "
-        "rule until a graph family draws with it: section 52-06 (graph bar "
-        "and hbar) is its first caller in a build, and this entry leaves "
-        "the list in the commit that adds that call."),
-    "_dash_shapes_keep": (
-        "WP-52 section 52-05 (the shape engine) keeps it under WP-26's seam "
-        "rule until a graph family draws with it: section 52-06 (graph bar "
-        "and hbar) is its first caller in a build, and this entry leaves "
-        "the list in the commit that adds that call."),
     "_dash_layer_extent": (
         "ARCH-4's retirement (02dec2026) took the build's unused extent pass "
         "out of _dash_count_axes, its last caller; this keeps it under WP-26's seam "

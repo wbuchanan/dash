@@ -2143,8 +2143,11 @@ function dash_shapes_key(v) {
 // price"; "percent" and "frequency" for (percent) and (count) of no
 // variable; a meanci is its mean.
 function dash_shapes_stat_text(s) {
-    const stat = s[0] === 'meanci' ? 'mean' : s[0];
+    let stat = s[0] === 'meanci' ? 'mean' : s[0];
     if (!s[1]) return stat === 'count' ? 'frequency' : stat;
+    // Stata names a percentile "p 25" and the median "p 50" (measured).
+    if (stat === 'median') stat = 'p 50';
+    else if (/^p[1-9][0-9]?$/.test(String(stat))) stat = 'p ' + String(stat).slice(1);
     return stat + ' of ' + s[1];
 }
 // One statistic of graph bar's (stat) list over a group's kept values and
