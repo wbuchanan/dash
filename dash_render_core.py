@@ -723,10 +723,11 @@ _DASH_LIMITS = {
 }
 #: WP-52 EN-3 (M12): the soft caps -- above the cap dash notes and draws,
 #: and nothing is refused: (cap, ceiling, global, the noun of the note).
-#: dash.ado's twin is _dash_limit_table's warn rows.  bar_shapes starts at
-#: 50,000 (D95).
+#: dash.ado's twin is _dash_limit_table's warn rows.  bar_shapes is
+#: 10,000: graph bar's pages measured in a browser (WP-52 GB-5), the
+#: largest count that draws in under 2 seconds.
 _DASH_WARN_LIMITS = {
-    "bar_shapes": (50_000, 1_000_000, "dash_max_bar_shapes", "shapes"),
+    "bar_shapes": (10_000, 1_000_000, "dash_max_bar_shapes", "shapes"),
 }
 #: WP-29 P0.17 (M3): what a marked layer's legend key gains, by kind.
 _DASH_STALE_SUFFIX = {"fit": " (unfiltered)", "bins": " (bins unfiltered)",

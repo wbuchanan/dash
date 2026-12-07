@@ -526,6 +526,78 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w52_run' {
 }
 * ==== end S06 ====
 
+* ==== S06 GB-5: results, overlays, size ====
+if inlist("`only'", "", "S06") & `: list posof "S06" in w52_run' {
+    display as text "S06 GB-5 start " c(current_date) " " c(current_time)
+    sysuse auto, clear
+    capture dash clear
+    local s06_log "`w52_work'/q5206_gb5.log"
+    // ------------------------------------------------------------
+    // Q5206-30: Stata's graph bar leaves nothing in r(); dash graph bar
+    // leaves the page's name alone.
+    // ------------------------------------------------------------
+    capture noisily dash graph bar price, over(rep78) saving("`w52_work'/q520630.html", replace)
+    local s06_rc = _rc
+    local s06_names "`: r(macros)' | `: r(scalars)' | `: r(matrices)'"
+    _w52_expect Q5206-30 "(`s06_rc' == 0)" "dash graph bar rc `s06_rc'"
+    _w52_expect Q5206-30 `"("`s06_names'" == "filename |  | ")"' "r() holds [`s06_names']"
+    _w52_done Q5206-30 "dash graph bar leaves r(filename) alone"
+
+    // ------------------------------------------------------------
+    // Q5206-31: a bar graph joined to another plot is refused with
+    // Stata's code and line, every measured form
+    // (wp52_command_words_truth.json, overlay; the helper writes the
+    // rows out, none is typed here).
+    // ------------------------------------------------------------
+    local s06_cases "`w52_work'/q5206_overlay.txt"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.overlay_cases(sfi.Macro.getLocal("s06_cases"))
+    _w52_expect Q5206-31 "(_rc == 0)" "the overlay cases could not be written (rc `=_rc')"
+    tempname s06_fh
+    local s06_n 0
+    capture file open `s06_fh' using "`s06_cases'", read text
+    if _rc == 0 {
+        file read `s06_fh' s06_want
+        while r(eof) == 0 {
+            file read `s06_fh' s06_line
+            file read `s06_fh' s06_cmd
+            quietly log using `"`s06_log'"', text replace name(w52s06)
+            capture noisily dash `macval(s06_cmd)'
+            local s06_rc = _rc
+            quietly log close w52s06
+            _w52_expect Q5206-31 "(`s06_rc' == `s06_want')" `"[dash `macval(s06_cmd)']: rc `s06_rc', expected `s06_want'"'
+            cert_file_has "`s06_log'", needle(`"`macval(s06_line)'"')
+            _w52_expect Q5206-31 "(r(found) == 1)" `"[dash `macval(s06_cmd)']: the line [`macval(s06_line)'] was not printed"'
+            local ++s06_n
+            file read `s06_fh' s06_want
+        }
+        file close `s06_fh'
+    }
+    _w52_expect Q5206-31 "(`s06_n' >= 8)" "`s06_n' overlay cases were read, 8 or more expected"
+    _w52_done Q5206-31 "a bar graph joined to another plot is refused in Stata's words"
+    capture erase "`s06_cases'"
+
+    // ------------------------------------------------------------
+    // Q5206-32: over the soft cap dash notes the count and still draws.
+    // ------------------------------------------------------------
+    global dash_max_bar_shapes 3
+    quietly log using `"`s06_log'"', text replace name(w52s06)
+    capture noisily dash graph bar price, over(rep78) saving("`w52_work'/q520632.html", replace)
+    local s06_rc = _rc
+    local s06_page `"`r(filename)'"'
+    quietly log close w52s06
+    macro drop dash_max_bar_shapes
+    _w52_expect Q5206-32 "(`s06_rc' == 0)" "dash graph bar over the cap: rc `s06_rc'"
+    cert_file_has "`s06_log'", needle("dash: 5 shapes may be slow in the browser (over 3)")
+    _w52_expect Q5206-32 "(r(found) == 1)" "the size note was not printed"
+    capture confirm file `"`s06_page'"'
+    _w52_expect Q5206-32 "(_rc == 0)" "the page [`s06_page'] was not written"
+    _w52_done Q5206-32 "over the soft cap dash notes five shapes and draws them"
+    capture erase "`s06_log'"
+    capture dash clear
+    display as text "S06 GB-5 end " c(current_date) " " c(current_time)
+}
+* ==== end S06 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

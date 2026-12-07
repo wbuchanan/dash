@@ -6430,8 +6430,9 @@ program define _dash_limit_table
     // WP-52 EN-3 (M12): soft caps -- key:cap:ceiling.  Above the cap dash
     // notes and draws; nothing is refused.  Written with colons so that no
     // reader of the rows above takes them for refusing limits.  bar_shapes
-    // starts at 50,000 (D95) and is measured again on graph bar's pages.
-    local warn bar_shapes:50000:1000000
+    // is 10,000: graph bar's pages measured in a browser (WP-52 GB-5), the
+    // largest count that draws in under 2 seconds.
+    local warn bar_shapes:10000:1000000
     c_local _dash_warn_rows "`warn'"
 end
 

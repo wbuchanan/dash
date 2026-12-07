@@ -388,14 +388,14 @@ if inlist("`only'", "", "S04") {
     capture noisily _dash_limit, name(bar_shapes)
     local rc = _rc
     local ok = 0
-    if !`rc' local ok = (r(value) == 50000 & r(ceiling) == 1000000 & "`r(kind)'" == "warn" & "`r(global)'" == "dash_max_bar_shapes")
+    if !`rc' local ok = (r(value) == 10000 & r(ceiling) == 1000000 & "`r(kind)'" == "warn" & "`r(global)'" == "dash_max_bar_shapes")
     _gf_expect Q5204-17 "(`rc' == 0 & `ok' == 1)" "_dash_limit, name(bar_shapes): rc `rc'"
     capture noisily _dash_limit, name(graphs)
     local rc = _rc
     local ok = 0
     if !`rc' local ok = (r(value) == 100 & "`r(kind)'" == "refuse")
     _gf_expect Q5204-17 "(`rc' == 0 & `ok' == 1)" "_dash_limit, name(graphs): rc `rc'"
-    _gf_done Q5204-17 "bar_shapes is a warn limit of 50,000; graphs still refuses at 100"
+    _gf_done Q5204-17 "bar_shapes is a warn limit of 10,000; graphs still refuses at 100"
 
     // ------------------------------------------------------------
     // Q5204-18: at the cap nothing is said; over it one note, and the
@@ -403,16 +403,16 @@ if inlist("`only'", "", "S04") {
     // global is refused in _dash_limit's own line.
     // ------------------------------------------------------------
     _gf_log_on
-    capture noisily _dash_soft_cap, name(bar_shapes) n(50000)
+    capture noisily _dash_soft_cap, name(bar_shapes) n(10000)
     local rc = _rc
     _gf_log_off
     _gf_says, needle("may be slow")
     _gf_expect Q5204-18 "(`rc' == 0 & `says' == 0)" "at the cap: rc `rc', said `says'"
     _gf_log_on
-    capture noisily _dash_soft_cap, name(bar_shapes) n(50001)
+    capture noisily _dash_soft_cap, name(bar_shapes) n(10001)
     local rc = _rc
     _gf_log_off
-    _gf_says, needle("dash: 50,001 shapes may be slow in the browser (over 50,000)")
+    _gf_says, needle("dash: 10,001 shapes may be slow in the browser (over 10,000)")
     _gf_expect Q5204-18 "(`rc' == 0 & `says' == 1)" "over the cap: rc `rc', said `says'"
     global dash_max_bar_shapes 10
     _gf_log_on

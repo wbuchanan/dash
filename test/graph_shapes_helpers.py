@@ -111,6 +111,28 @@ def option_cases(path):
     return len(out)
 
 
+def overlay_cases(path, families=("bar", "hbar")):
+    """Write Stata's refusals of a graph family joined to another plot
+    (``wp52_command_words_truth.json``, overlay) to *path* for the truth
+    cscript, three lines a case: Stata's code, its line, the command as
+    it is typed after ``dash``.
+    Returns the number of cases."""
+    with open(os.path.join(_HERE, "fixtures",
+                           "wp52_command_words_truth.json"),
+              encoding="utf-8") as fh:
+        rows = [r for r in json.load(fh)["overlay"]
+                if r["family"] in families]
+    with open(path, "w", encoding="utf-8") as fh:
+        for r in rows:
+            # dash's word for graph hbar is hbar (dash graph hbar is
+            # refused).
+            cmd = r["cmd"]
+            if cmd.startswith("graph hbar "):
+                cmd = cmd[len("graph "):]
+            fh.write("%d\n%s\n%s\n" % (r["rc"], r["line"], cmd))
+    return len(rows)
+
+
 def frame(which="auto", t=None):
     """The dataset's columns as the fixture holds them (NaN for a missing
     value) and row ids 1000, 1001, ... so that no id is its position."""
