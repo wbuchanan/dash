@@ -3,6 +3,10 @@
 *! graph hbar stores, and the data it reads (WP-52, section 52-06), so that
 *! a saved-page test draws what the command wrote and types no spec by hand.
 *!   -> test/fixtures/gbar_spec_samples.json
+*! With the environment variable GS_SET=dot, the same for graph dot (WP-52,
+*! section 52-07): every probe of test/fixtures/gdot_truth.json that Stata
+*! drew, under the probe's id
+*!   -> test/fixtures/gdot_spec_samples.json
 *!
 *! Keys of the fixture:
 *!   data      auto's columns the samples read, in row order (a missing
@@ -43,6 +47,7 @@ if _rc {
     exit 601
 }
 global GS_WORK `"`c(pwd)'"'
+global GS_SET : environment GS_SET
 global GS_WHEN = c(current_date) + " " + c(current_time)
 global GS_BORN = c(born_date)
 global GS_VER  = c(stata_version)
@@ -67,16 +72,36 @@ program define gs_one
     version 19
     gettoken id 0 : 0
     gettoken fam 0 : 0, parse(" ,")
-    local key = cond("`fam'" == "hbar", "ghbar", "gbar")
+    local key = cond("`fam'" == "hbar", "ghbar", cond("`fam'" == "dot", "gdot", "gbar"))
     mata: st_local("rest", strtrim(st_local("0")))
     mata: st_local("has", strofreal(strpos(st_local("rest"), ",") > 0))
     local sep = cond(`has', " ", ", ")
     _dash_family _dash_graph `key' `macval(rest)'`sep'name(`id', replace)
     global GS_IDS "$GS_IDS `id'"
     mata: st_global("GS_stata_`id'", "graph " + st_local("fam") + " " + st_local("rest"))
-    mata: st_global("GS_dash_`id'", (st_local("fam") == "hbar" ? "dash hbar " : "dash graph bar ") + st_local("rest"))
+    mata: st_global("GS_dash_`id'", (st_local("fam") == "hbar" ? "dash hbar " : "dash graph " + st_local("fam") + " ") + st_local("rest"))
 end
 
+* graph dot's samples: the probes Stata drew, each run as it was typed.  A
+* command dash refuses is named in the log and left out.
+if "$GS_SET" == "dot" {
+python:
+import json, os
+from sfi import Macro
+truth = json.load(open(os.path.join(Macro.getGlobal("GS_REPO"), "test",
+                                    "fixtures", "gdot_truth.json"),
+                       encoding="utf-8"))["probes"]
+with open(os.path.join(Macro.getGlobal("GS_WORK"), "gs_dot.do"), "w",
+          encoding="utf-8") as fh:
+    for pid, row in truth.items():
+        if row.get("rc") != 0 or not row["cmd"].startswith("graph dot "):
+            continue
+        fh.write("capture noisily gs_one %s %s\n" % (pid, row["cmd"][6:]))
+        fh.write('if _rc display "GS REFUSED %s " _rc\n' % pid)
+end
+do "$GS_WORK/gs_dot.do"
+}
+if "$GS_SET" != "dot" {
 gs_one b1  bar price
 gs_one b2  bar price, over(rep78)
 gs_one b3  bar price, over(foreign) over(rep78)
@@ -257,14 +282,19 @@ gs_one o_yvrelab bar price mpg, over(foreign) showyvars yvaroptions(relabel(1 "P
 gs_one o_yvrev bar price mpg, over(foreign) yvaroptions(reverse)
 gs_one o_yvsort bar price mpg, over(foreign) yvaroptions(sort(1))
 gs_one o_yvtotal bar price mpg, over(foreign) yvaroptions(total)
+}
 
 python:
 import json, os
 from sfi import Data, Macro, ValueLabel
 WORK = Macro.getGlobal("GS_WORK")
 REPO = Macro.getGlobal("GS_REPO")
+DOT = Macro.getGlobal("GS_SET") == "dot"
 cols = ["price", "mpg", "weight", "rep78", "foreign", "headroom5", "trunk5",
         "neg"]
+if DOT:
+    cols += ["trunk", "turn", "headroom", "gear_ratio", "length",
+             "displacement"]
 data = {}
 for c in cols:
     vals = Data.get(c)
@@ -293,7 +323,8 @@ out = {
     },
     "data": data, "labels": labels, "samples": samples,
 }
-path = os.path.join(REPO, "test", "fixtures", "gbar_spec_samples.json")
+path = os.path.join(REPO, "test", "fixtures",
+                    "gdot_spec_samples.json" if DOT else "gbar_spec_samples.json")
 with open(path, "w", encoding="utf-8") as fh:
     json.dump(out, fh, indent=1, sort_keys=True)
     fh.write("\n")

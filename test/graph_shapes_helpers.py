@@ -49,10 +49,13 @@ def option_geometry():
         return json.load(fh)["probes"]
 
 
-def option_cases(path):
+def option_cases(path, family="bar"):
     """Write graph bar's option cases to *path* for the cscript's block
-    S06 GB-2, one a line as ``<id> <rc> <Stata's line> @ <command>``,
-    from ``gbar_options_truth.json`` (never a typed list):
+    S06 GB-2 (or, with *family* ``"dot"``, graph dot's for block S07
+    GD-1, every one under the id Q5207-3), one a line as
+    ``<id> <rc> <Stata's line> @ <command>``, from
+    ``gbar_options_truth.json`` or ``gdot_options_truth.json`` (never a
+    typed list):
 
     Q5206-20  every option at its shortest and its full spelling, with
               the fixture's value where it takes one: rc 0;
@@ -65,12 +68,20 @@ def option_cases(path):
               spelling: Stata's code; and every name Stata refuses
               there: r(198) with Stata's line for the first of each.
 
+    For graph dot the lines end with every probe of ``gdot_truth.json``
+    that Stata refused, or answered with the note of a linetype() it
+    does not know: its code and its line.  (A size Stata does not know
+    is noted when the graph is drawn, as every size is.)
+
     name(), saving() and by() are left to their own cases.  Returns the
     number of lines."""
-    with open(os.path.join(_HERE, "fixtures", "gbar_options_truth.json"),
+    word = "g" + family
+    with open(os.path.join(_HERE, "fixtures", word + "_options_truth.json"),
               encoding="utf-8") as fh:
-        fam = json.load(fh)["families"]["bar"]
-    base = "gbar price mpg, over(rep78) %s name(q5206o, replace)"
+        fam = json.load(fh)["families"][family]
+    ids = ["Q5206-20", "Q5206-21", "Q5206-22"] if family == "bar" \
+        else ["Q5207-3"] * 3
+    base = word + " price mpg, over(rep78) %s name(q5206o, replace)"
     rows = [o for o in fam["options"]
             if o["name"] not in ("name", "saving", "by")]
     out = []
@@ -81,31 +92,44 @@ def option_cases(path):
 
     for o in rows:
         for spell in dict.fromkeys((o["min"], o["name"])):
-            out.append("Q5206-20 0 @ " + base % typed(o, spell))
+            out.append(ids[0] + " 0 @ " + base % typed(o, spell))
         short = o["min"][:-1]
         if short and not any(q["name"].startswith(short)
                              and len(short) >= len(q["min"])
                              for q in fam["options"]):
-            out.append("Q5206-21 198 @ " + base % typed(o, short))
+            out.append(ids[1] + " 198 @ " + base % typed(o, short))
         if o["takes_value"] == "required":
-            out.append("Q5206-22 %d %s @ %s" % (
-                o["rc_bare"], o["line_bare"], base % o["name"]))
+            out.append("%s %d %s @ %s" % (
+                ids[2], o["rc_bare"], o["line_bare"], base % o["name"]))
         else:
-            out.append("Q5206-22 %d %s @ %s" % (
-                o["rc_value"], o["line_bad"], base % (o["name"] + "(1)")))
+            out.append("%s %d %s @ %s" % (
+                ids[2], o["rc_value"], o["line_bad"],
+                base % (o["name"] + "(1)")))
     for key, refused in fam["subopts_refused"].items():
-        cmd = refused["command"].replace("graph bar ", "gbar ", 1) \
+        cmd = refused["command"].replace("graph %s " % family, word + " ", 1) \
             + " name(q5206o, replace)"
         for o in fam["subopts"][key]:
             text = o["min"] + ("(%s)" % o["value"]
                                if o.get("value") is not None else "")
-            out.append("Q5206-22 %d @ %s" % (
-                o["rc_value"] if o.get("value") is not None
+            out.append("%s %d @ %s" % (
+                ids[2], o["rc_value"] if o.get("value") is not None
                 else o["rc_bare"], cmd.replace("{S}", text)))
         for i, name in enumerate(refused["names"]):
-            out.append("Q5206-22 198 %s @ %s" % (
-                refused["line"].replace("<name>", name) if i == 0 else "",
+            out.append("%s 198 %s @ %s" % (
+                ids[2], refused["line"].replace("<name>", name) if i == 0 else "",
                 cmd.replace("{S}", name)))
+    if family == "dot":
+        with open(os.path.join(_HERE, "fixtures", "gdot_truth.json"),
+                  encoding="utf-8") as fh:
+            probes = json.load(fh)["probes"]
+        for row in probes.values():
+            # A line with a double quote cannot be a macro's text here.
+            if (row["rc"] or "dottypestyle" in (row.get("note") or "")) \
+                    and '"' not in row["line"]:
+                out.append("%s %d %s @ %s" % (
+                    ids[2], row["rc"], row["line"],
+                    row["cmd"].replace("graph dot", "gdot", 1)
+                    + (" name(q5206o, replace)" if not row["rc"] else "")))
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")
     return len(out)

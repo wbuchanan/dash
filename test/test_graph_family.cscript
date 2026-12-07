@@ -174,6 +174,32 @@ real scalar _gf_prefix(string scalar cmd, string scalar want)
 }
 end
 
+// _gf_bar <id> <rc> <Stata's line> @ <key and the rest as typed>
+// The grammar is reached as dash reaches it for a routed word.  An
+// empty line checks the return code alone.
+capture program drop _gf_bar
+program define _gf_bar
+    version 19
+    gettoken head 0 : 0, parse("@")
+    gettoken colon 0 : 0, parse("@")
+    gettoken id head : head
+    gettoken rc head : head
+    local msg : copy local head
+    mata: st_local("msg", strtrim(st_local("msg")))
+    _gf_log_on
+    capture noisily _dash_family _dash_graph `macval(0)'
+    local got = _rc
+    _gf_log_off
+    _gf_expect `id' "(`got' == `rc')" `"[`macval(0)']: rc `got', expected `rc'"'
+    if `: length local msg' {
+        _gf_says, needle(`"`macval(msg)'"')
+        _gf_expect `id' "(`says' == 1)" `"[`macval(0)']: the line [`macval(msg)'] was not printed"'
+    }
+end
+capture mata: mata drop _gf_stored()
+// 1 when the stored graph g holds the text.
+mata: real scalar _gf_stored(string scalar g, string scalar text) { return(strpos(st_global("dash_json_" + g), text) > 0); }
+
 local only : env GF_ONLY
 
 * ==== S04 EN-2: first words ====
@@ -268,23 +294,14 @@ if inlist("`only'", "", "S04") {
     // ------------------------------------------------------------
     capture dash clear
     // graph bar and hbar are parsed by their grammar and stored under
-    // their keys (WP-52 GB-1); graph dot has no grammar yet.
-    foreach c in "hbar mpg" "graph bar mpg" "gr bar mpg" {
+    // their keys (WP-52 GB-1), graph dot by its own (WP-52 GD-1).
+    foreach c in "hbar mpg" "graph bar mpg" "gr bar mpg" "gr dot mpg" {
         capture noisily dash `c', name(q52046b, replace)
         _gf_expect Q5204-6 "(_rc == 0)" "dash `c' rc `=_rc'"
-        local want = cond("`c'" == "hbar mpg", "ghbar", "gbar")
+        local want = cond("`c'" == "hbar mpg", "ghbar", cond("`c'" == "gr dot mpg", "gdot", "gbar"))
         mata: st_local("ok", strofreal(strpos(st_global("dash_json_q52046b"), char(34) + "type" + char(34) + ":" + char(34) + st_local("want") + char(34)) > 0))
         _gf_expect Q5204-6 "(`ok' == 1)" "dash `c' did not store a `want' plot"
     }
-    _gf_log_on
-    capture noisily dash gr dot mpg
-    local rc = _rc
-    _gf_log_off
-    _gf_expect Q5204-6 "(`rc' == 198)" "dash gr dot mpg rc `rc', expected 198"
-    _gf_says, needle("dash: internal error:")
-    _gf_expect Q5204-6 "(`says' == 1)" "dash gr dot mpg did not reach the entry program"
-    _gf_says, needle("is not a recognized plot type")
-    _gf_expect Q5204-6 "(`says' == 0)" "dash gr dot mpg was refused as a plot type"
     _gf_log_on
     capture noisily dash graph box mpg
     local rc = _rc
@@ -681,31 +698,6 @@ if inlist("`only'", "", "S06") {
     capture dash clear
     quietly generate byte headroom5 = headroom > 3
     quietly generate byte trunk5 = trunk > 13
-    // _gf_bar <id> <rc> <Stata's line> @ <key and the rest as typed>
-    // The grammar is reached as dash reaches it for a routed word.  An
-    // empty line checks the return code alone.
-    capture program drop _gf_bar
-    program define _gf_bar
-        version 19
-        gettoken head 0 : 0, parse("@")
-        gettoken colon 0 : 0, parse("@")
-        gettoken id head : head
-        gettoken rc head : head
-        local msg : copy local head
-        mata: st_local("msg", strtrim(st_local("msg")))
-        _gf_log_on
-        capture noisily _dash_family _dash_graph `macval(0)'
-        local got = _rc
-        _gf_log_off
-        _gf_expect `id' "(`got' == `rc')" `"[`macval(0)']: rc `got', expected `rc'"'
-        if `: length local msg' {
-            _gf_says, needle(`"`macval(msg)'"')
-            _gf_expect `id' "(`says' == 1)" `"[`macval(0)']: the line [`macval(msg)'] was not printed"'
-        }
-    end
-    capture mata: mata drop _gf_stored()
-    // 1 when the stored graph g holds the text.
-    mata: real scalar _gf_stored(string scalar g, string scalar text) { return(strpos(st_global("dash_json_" + g), text) > 0); }
 
     // ------------------------------------------------------------
     // Q5206-1: Stata's errors, its code and its line, for bar and hbar
@@ -885,6 +877,82 @@ if inlist("`only'", "", "S06") {
     capture dash clear
 }
 * ==== end S06 ====
+
+* ==== S07 GD-1: graph dot grammar ====
+if inlist("`only'", "", "S07") {
+    display as text "S07 start " c(current_date) " " c(current_time)
+    sysuse auto, clear
+    capture dash clear
+    quietly generate byte headroom5 = headroom > 3
+    quietly generate byte trunk5 = trunk > 15
+    // Stata's note of a linetype() is longer than a default log line.
+    local s07_ls = c(linesize)
+    set linesize 200
+    // ------------------------------------------------------------
+    // Q5207-3: every option and suboption Stata takes for graph dot is
+    // taken at its shortest and full spelling, every form it refuses is
+    // refused with its code and line, and every probe it refused or
+    // answered with a note is answered so (gdot_options_truth.json and
+    // gdot_truth.json, written out by option_cases: none is typed here).
+    // ------------------------------------------------------------
+    local s07_repo = substr("`c(pwd)'", 1, strlen("`c(pwd)'") - strlen("/test"))
+    local s07_cases "`gf_work'/q5207_cases.txt"
+    capture python: pass
+    capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s07_repo"), sfi.Macro.getLocal("s07_repo") + "/test"]
+    if _rc != 0 capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s07_repo"), sfi.Macro.getLocal("s07_repo") + "/test"]
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.option_cases(sfi.Macro.getLocal("s07_cases"), "dot")
+    _gf_expect Q5207-3 "(_rc == 0)" "the option cases could not be written (rc `=_rc')"
+    tempname s07_fh
+    local s07_n 0
+    capture file open `s07_fh' using "`s07_cases'", read text
+    if _rc == 0 {
+        file read `s07_fh' s07_line
+        while r(eof) == 0 {
+            _gf_bar `macval(s07_line)'
+            local ++s07_n
+            file read `s07_fh' s07_line
+        }
+        file close `s07_fh'
+    }
+    _gf_expect Q5207-3 "(`s07_n' > 2000)" "`s07_n' option cases were read, over 2000 expected"
+    _gf_done Q5207-3 "graph dot's options, suboptions, refusals and notes are Stata's"
+    capture erase "`s07_cases'"
+
+    // ------------------------------------------------------------
+    // Q5207-5: dash dot is twoway's dot, never the family's.
+    // ------------------------------------------------------------
+    capture noisily dash dot mpg weight, name(q52075, replace)
+    _gf_expect Q5207-5 "(_rc == 0)" "dash dot mpg weight rc `=_rc'"
+    mata: st_local("ok", strofreal(_gf_stored("q52075", char(34) + "type" + char(34) + ":" + char(34) + "dot" + char(34))))
+    _gf_expect Q5207-5 "(`ok' == 1)" "dash dot did not store a twoway dot plot"
+    _gf_done Q5207-5 "dash dot draws twoway's dot"
+
+    // ------------------------------------------------------------
+    // Q5207-6: a linetype() that is no guide is Stata's note and the
+    // default guide; a guide's name is stored.
+    // ------------------------------------------------------------
+    _gf_bar Q5207-6 0 (note:  named style foo not found in class dottypestyle, default attributes used) @ gdot mpg, over(rep78) linetype(foo) name(q52076, replace)
+    mata: st_local("ok", strofreal(_gf_stored("q52076", char(34) + "linetype" + char(34) + ":" + char(34))))
+    _gf_expect Q5207-6 "(`ok' == 0)" "linetype(foo) was stored as a guide"
+    _gf_bar Q5207-6 0 @ gdot mpg, over(rep78) linetype(rectangle) name(q52076, replace)
+    mata: st_local("ok", strofreal(_gf_stored("q52076", char(34) + "linetype" + char(34) + ":" + char(34) + "rectangle" + char(34))))
+    _gf_expect Q5207-6 "(`ok' == 1)" "linetype(rectangle) was not stored"
+    _gf_done Q5207-6 "linetype(foo) is Stata's note and the default guide"
+
+    // ------------------------------------------------------------
+    // Q5207-10: a flag taken back by its opposite when it was the only
+    // one typed (BUGS.md: the emptied list stopped dash with Mata's
+    // error 3202), for dot and for bar.
+    // ------------------------------------------------------------
+    _gf_bar Q5207-10 0 @ gdot mpg, over(rep78) noextendline extendline name(q520710, replace)
+    mata: st_local("ok", strofreal(_gf_stored("q520710", "noextendline")))
+    _gf_expect Q5207-10 "(`ok' == 0)" "noextendline extendline left the flag set"
+    _gf_bar Q5207-10 0 @ gbar price mpg, over(rep78) stack nostack name(q520710, replace)
+    _gf_done Q5207-10 "a lone flag taken back by its opposite leaves no flag"
+    set linesize `s07_ls'
+    capture dash clear
+}
+* ==== end S07 ====
 
 * ---- append new blocks above this line ----
 

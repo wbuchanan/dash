@@ -28,6 +28,7 @@ Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and no
 - The cards and the graph families take their statistics from one function, dash_stat_value; a card of sd or semean over one row with a frequency weight of 2 or more shows 0, as summarize gives, where it was blank (WP-52, SE-1)
 - A graph family's layer has a category axis in Stata's layout, a tooltip of its groups, statistic and row count, and a table of one row per shape (WP-52, SE-3)
 - A click or a box on a shape selects its rows in linked graphs, and rows selected elsewhere highlight their shapes; after a filter move the shapes keep their places and show the kept rows' statistics, and the layer is marked "(groups unfiltered)" only while a fresh graph would show other categories or another order (WP-52, SE-4, SE-5)
+- dash graph dot takes Stata's graph dot grammar and options, at Stata's shortest spellings and with Stata's refusals and notes; the words are not switched on until the dots are drawn (WP-52, GD-1)
 
 ## 0.1.0, 19nov2026
 

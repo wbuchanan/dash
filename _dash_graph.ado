@@ -40,7 +40,7 @@ program _dash_graph, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another key's grammar is a
     // program in memory.
-    local _gf_own gbar ghbar
+    local _gf_own gbar ghbar gdot
     if !`: list _gf_key in _gf_own' capture program list _dash_graph_k_`_gf_key'
     else capture
     if _rc {
@@ -103,6 +103,16 @@ program _dash_graph_k_ghbar, rclass
 end
 
 // ================================================================
+// _dash_graph_k_gdot -- graph dot's grammar (WP-52 GD-1): graph bar's,
+// read by graph dot's table of options (D-52-07.a)
+// ================================================================
+program _dash_graph_k_gdot, rclass
+    version 19
+    _dash_gbar_main gdot `0'
+    return add
+end
+
+// ================================================================
 // _dash_gbar_main <key> <text_sc> <opts_sc> <plot_sc> <vars_sc> <touse>
 // ================================================================
 // Stata's `graph bar yvars [if] [in] [weight] [, options]' read as Stata
@@ -110,7 +120,9 @@ end
 // (_dash_gbar_options), the yvars (_dash_gbar_yvars), every variable
 // written out, each over() (_dash_gbar_over), then Stata's own refusals,
 // in its words and codes (wp52_command_words_truth.json; the probes of
-// 07dec2026 in scripts/extract_graph_family_truth.do).  The plot is
+// 07dec2026 in scripts/extract_graph_family_truth.do).  A dot graph's
+// linetype() that is not dot, line or rectangle is Stata's note and the
+// default guide (gdot_truth.json d_ltfoo).  The plot is
 // _dash_gbar_plot's.  Stata's graph bar leaves nothing in r(), so
 // nothing is returned here.  User text is read by value and reaches the
 // screen through _dash_say alone.
@@ -188,6 +200,9 @@ program _dash_gbar_main, rclass
     if `_gb_rc' {
         mata: _dash_say("err", "", st_local("_gb_msg"), "")
         exit `_gb_rc'
+    }
+    if "`_gb_ltnote'" != "" {
+        mata: _dash_say("txt", "(note:  named style ", st_local("_gb_ltnote"), " not found in class dottypestyle, default attributes used)")
     }
     if `: list posof "ascategory" in _gb_flags' & `: list posof "assecondcategory" in _gb_flags' {
         display as error "only one of options ascategory or assecondcategory is allowed"

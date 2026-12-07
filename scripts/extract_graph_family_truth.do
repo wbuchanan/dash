@@ -18,6 +18,11 @@
 *!      option or suboption, under stcolor, with every rectangle, line and
 *!      text of Stata's SVG
 *!      -> test/fixtures/gbar_option_geometry_truth.json
+*!   D  what graph dot draws (WP-52 GD-1, GD-2): one probe a layout, a
+*!      guide, a marker or an option, under stcolor, with every circle and
+*!      polygon of Stata's SVG beside part P's rectangles, lines and texts;
+*!      Stata's refusals and what it leaves in r()
+*!      -> test/fixtures/gdot_truth.json
 *!
 *! Run from a scratch directory (batch mode writes its log to the working
 *! directory, and this script writes its probe lists, logs and SVGs there):
@@ -80,7 +85,7 @@ global GF_WHEN = c(current_date) + " " + c(current_time)
 global GF_BORN = c(born_date)
 global GF_VER  = c(stata_version)
 quietly shell git -C "${GF_REPO}" rev-parse HEAD > "${GF_WORK}/git_head.txt"
-foreach d in svg svgo geo opt {
+foreach d in svg svgo geo opt dot {
     capture mkdir "${GF_WORK}/`d'"
 }
 
@@ -101,6 +106,14 @@ sysuse auto, clear
 generate byte headroom5 = headroom > 3
 generate byte trunk5 = trunk > 15
 generate double neg = -weight
+
+* gf_rlist <command>: run it and list what it left in r().
+capture program drop gf_rlist
+program define gf_rlist
+    `0'
+    display "##RLIST"
+    return list
+end
 
 * gf_run <list> <folder>: run every probe of probes_<list>.txt.
 capture program drop gf_run
@@ -734,6 +747,247 @@ def p_probes():
 
 if gf_part("P"):
     gf_write("P", p_probes())
+
+# ---- part D: what graph dot draws (WP-52 GD-1, GD-2) -----------------------
+D_B = "graph dot mpg, over(rep78)"
+D_Y = "graph dot mpg trunk, over(rep78)"
+D_2 = "graph dot mpg, over(rep78) over(foreign)"
+D_M = "graph dot mpg trunk turn headroom, over(foreign)"
+
+D_COMMANDS = (
+    # the layout
+    ("d_base", D_B), ("d_ybase", D_Y), ("d_2over", D_2), ("d_mbase", D_M),
+    ("d_noover", "graph dot mpg trunk"),
+    ("d_one", "graph dot mpg"),
+    ("d_3over", "graph dot mpg, over(headroom5) over(rep78) over(foreign)"),
+    ("d_lg0", D_Y + " linegap(0)"), ("d_lg20", D_Y + " linegap(20)"),
+    ("d_lg50", D_Y + " linegap(50)"), ("d_lg100", D_Y + " linegap(100)"),
+    ("d_lg200", D_Y + " linegap(200)"), ("d_lgneg", D_Y + " linegap(-50)"),
+    ("d_lgbad", D_Y + " linegap(abc)"),
+    ("d_bargap", D_Y + " bargap(20)"), ("d_bargap0", D_Y + " bargap(0)"),
+    ("d_bargapn", D_Y + " bargap(-100)"),
+    ("d_bargaplg", D_Y + " bargap(20) linegap(50)"),
+    ("d_lgbargap", D_Y + " linegap(50) bargap(20)"),
+    ("d_asy", D_2 + " asyvars"),
+    ("d_nofill", D_2 + " nofill"), ("d_missing", D_2 + " missing"),
+    ("d_outer", D_B + " outergap(50)"), ("d_outerm", D_B + " outergap(*2)"),
+    ("d_ogap", "graph dot mpg, over(rep78, gap(50)) over(foreign)"),
+    ("d_ogap2", "graph dot mpg, over(rep78) over(foreign, gap(200))"),
+    ("d_ogapm", "graph dot mpg, over(rep78, gap(*3)) over(foreign)"),
+    ("d_if", "graph dot mpg if foreign == 1, over(rep78)"),
+    ("d_by", D_B + " by(foreign)"),
+    ("d_wide", "graph dot weight, over(rep78)"),
+    ("d_neg", "graph dot neg, over(rep78)"),
+    ("d_negpos", "graph dot neg mpg, over(rep78)"),
+    # the guide
+    ("d_nd20", D_B + " ndots(20)"), ("d_nd1", D_B + " ndots(1)"),
+    ("d_nd2", D_B + " ndots(2)"), ("d_nd3", D_B + " ndots(3)"),
+    ("d_nd0", D_B + " ndots(0)"),
+    ("d_ndneg", D_B + " ndots(-5)"), ("d_ndfrac", D_B + " ndots(20.5)"),
+    ("d_ndtext", D_B + " ndots(abc)"), ("d_nd500", D_B + " ndots(500)"),
+    ("d_noext", D_B + " noextendline"), ("d_ext", D_B + " extendline"),
+    ("d_noextext", D_B + " noextendline extendline"),
+    ("d_low", D_B + " lowextension(5)"), ("d_high", D_B + " highextension(5)"),
+    ("d_lowhigh", D_B + " lowextension(5) highextension(10)"),
+    ("d_noextlow", D_B + " noextendline lowextension(5)"),
+    ("d_noexthigh", D_B + " noextendline highextension(5)"),
+    ("d_lowbad", D_B + " lowextension(abc)"),
+    ("d_lowneg", D_B + " lowextension(-5)"),
+    ("d_ex0", D_B + " exclude0"), ("d_ex0noext", D_B + " exclude0 noextendline"),
+    ("d_noextnd", D_B + " noextendline ndots(20)"),
+    ("d_noexty", D_Y + " noextendline"),
+    ("d_noextneg", "graph dot neg mpg, over(rep78) noextendline"),
+    ("d_line", D_B + " linetype(line)"), ("d_rect", D_B + " linetype(rectangle)"),
+    ("d_ltdot", D_B + " linetype(dot)"),
+    ("d_ltfoo", D_B + " linetype(foo)"), ("d_ltl", D_B + " linetype(l)"),
+    ("d_ltrect", D_B + " linetype(rect)"), ("d_ltr", D_B + " linetype(r)"),
+    ("d_ltd", D_B + " linetype(d)"), ("d_ltdots", D_B + " linetype(dots)"),
+    ("d_linenoext", D_B + " linetype(line) noextendline"),
+    ("d_rectnoext", D_B + " linetype(rectangle) noextendline"),
+    ("d_linelow", D_B + " linetype(line) lowextension(5) highextension(5)"),
+    ("d_rectlow", D_B + " linetype(rectangle) lowextension(5) highextension(5)"),
+    ("d_rw", D_B + " linetype(rectangle) rwidth(1.5)"),
+    ("d_rw5", D_B + " linetype(rectangle) rwidth(5)"),
+    ("d_rwl", D_B + " linetype(rectangle) rwidth(large)"),
+    ("d_rwm", D_B + " linetype(rectangle) rwidth(*2)"),
+    ("d_rwbad", D_B + " linetype(rectangle) rwidth(abc)"),
+    ("d_rwdot", D_B + " rwidth(5)"),
+    ("d_liney", D_Y + " linetype(line)"), ("d_recty", D_Y + " linetype(rectangle)"),
+    ("d_linelg", D_Y + " linetype(line) linegap(50)"),
+    # the guide's look
+    ("d_dots", D_B + " dots(mcolor(red))"),
+    ("d_dotssym", D_B + " dots(msymbol(D) msize(small))"),
+    ("d_dotss", D_B + " dots(symbol(S))"),
+    ("d_dotsfl", D_B + " dots(mfcolor(red) mlcolor(blue) mlwidth(medium) msize(medium))"),
+    ("d_dotssty", D_B + " dots(mstyle(p2))"),
+    ("d_dotsline", D_B + " linetype(line) dots(mcolor(red))"),
+    ("d_lines", D_B + " linetype(line) lines(lcolor(red) lwidth(thick) lpattern(dash))"),
+    ("d_linessty", D_B + " linetype(line) lines(lstyle(grid))"),
+    ("d_linesdot", D_B + " lines(lcolor(red))"),
+    ("d_rects", D_B + " linetype(rectangle) rectangles(fcolor(red) lcolor(blue) lwidth(thick))"),
+    ("d_rectsc", D_B + " linetype(rectangle) rectangles(color(green))"),
+    ("d_rectsp", D_B + " linetype(rectangle) rectangles(lcolor(blue) lpattern(dash) lwidth(medium))"),
+    ("d_rectsfi", D_B + " linetype(rectangle) rectangles(fintensity(50))"),
+    ("d_rectsdot", D_B + " rectangles(fcolor(red))"),
+    ("d_rectslc", D_B + " linetype(rectangle) rectangles(lcolor(red))"),
+    ("d_rectslw", D_B + " linetype(rectangle) rectangles(lwidth(thick))"),
+    ("d_highbad", D_B + " highextension(abc)"),
+    ("d_highneg", D_B + " highextension(-5)"),
+    ("d_rwneg", D_B + " linetype(rectangle) rwidth(-1)"),
+    # the markers
+    ("d_m11", "graph dot mpg trunk turn headroom gear_ratio rep78 length weight displacement price foreign"),
+    ("d_mov", D_Y + " marker(2, msymbol(D) mcolor(red))"),
+    ("d_mov1", D_Y + " marker(1, msize(large) mfcolor(none) mlcolor(green) mlwidth(thick))"),
+    ("d_movs", D_M + " marker(1, msymbol(S)) marker(2, msymbol(T)) marker(3, msymbol(X)) marker(4, msymbol(+))"),
+    ("d_movh", D_M + " marker(1, msymbol(Oh)) marker(2, msymbol(Dh)) marker(3, msymbol(Sh)) marker(4, msymbol(Th))"),
+    ("d_movsm", D_M + " marker(1, msymbol(o)) marker(2, msymbol(d)) marker(3, msymbol(s)) marker(4, msymbol(t))"),
+    ("d_movsty", D_Y + " marker(1, mstyle(p3))"),
+    ("d_mov9", D_Y + " marker(9, mcolor(red))"),
+    ("d_mov0", D_Y + " marker(0, mcolor(red))"),
+    ("d_movbad", D_Y + " marker(x, mcolor(red))"),
+    ("d_movtwice", D_Y + " marker(1, mcolor(red)) marker(1, msymbol(D))"),
+    ("d_movang", D_Y + " marker(1, msymbol(T) msangle(45))"),
+    ("d_movlab", D_Y + " marker(1, mlabel(rep78))"),
+    ("d_pcyc", D_M + " pcycle(2)"),
+    ("d_mone", D_B + " marker(1, mcolor(red))"),
+    # options of graph bar that graph dot takes
+    ("d_stack", D_Y + " stack"), ("d_stack1", D_B + " stack"),
+    ("d_bar", D_Y + " bar(1, color(red))"),
+    ("d_inten", D_Y + " intensity(50)"), ("d_linten", D_Y + " lintensity(50)"),
+    ("d_blabel", D_B + " blabel(bar)"), ("d_blabely", D_Y + " blabel(bar)"),
+    ("d_blabelg", D_B + " blabel(group)"), ("d_blabeln", D_Y + " blabel(name)"),
+    ("d_blabelt", D_Y + " blabel(total)"),
+    ("d_blabelf", D_B + " blabel(bar, format(%5.1f) color(red) size(large))"),
+    ("d_blabelp", D_B + " blabel(bar, position(inside))"),
+    ("d_blabelc", D_B + " blabel(bar, position(center))"),
+    ("d_blabelb", D_B + " blabel(bar, position(base))"),
+    ("d_blabelgap", D_B + " blabel(bar, gap(5))"),
+    ("d_ci", "graph dot (meanci) mpg, over(rep78)"),
+    ("d_cilvl", "graph dot (meanci) mpg, over(rep78) cilevel(90)"),
+    ("d_ciline", "graph dot (meanci) mpg, over(rep78) ciline(lcolor(red) lwidth(thick))"),
+    ("d_ciy", "graph dot (meanci) mpg trunk, over(rep78)"),
+    ("d_cinoext", "graph dot (meanci) mpg, over(rep78) noextendline"),
+    # the y variables, the legend and the titles
+    ("d_showyv", D_Y + " showyvars"), ("d_showyv1", D_B + " showyvars"),
+    ("d_nolab", D_Y + " nolabel"), ("d_legoff", D_Y + " legend(off)"),
+    ("d_percent", D_Y + " percentages"), ("d_asc", D_Y + " ascategory"),
+    ("d_asec", D_Y + " assecondcategory"), ("d_groupyv", D_Y + " groupyvars"),
+    ("d_yvrelab", D_Y + ' yvaroptions(relabel(1 "P" 2 "M"))'),
+    ("d_yvgap", D_Y + " linegap(50) yvaroptions(gap(50))"),
+    ("d_yvdesc", D_Y + " yvaroptions(descending)"),
+    ("d_allc", D_2 + " asyvars allcategories"),
+    ("d_cw", "graph dot mpg rep78, over(foreign) cw"),
+    ("d_stats", "graph dot (median) price (sd) mpg, over(foreign)"),
+    ("d_sort", "graph dot (median) price, over(rep78, sort(1) descending)"),
+    ("d_orev", "graph dot mpg, over(rep78, reverse)"),
+    ("d_orelab", 'graph dot mpg, over(foreign, relabel(1 "Dom" 2 "For"))'),
+    # the value axis
+    ("d_ytitle", D_B + ' ytitle("Miles per gallon")'),
+    ("d_ylabel", D_B + " ylabel(15(5)30)"),
+    ("d_ylabex", D_B + " exclude0 ylabel(15(5)30)"),
+    ("d_ylabgrid", D_B + " ylabel(, grid)"),
+    ("d_ylabnogrid", D_B + " ylabel(, nogrid)"),
+    ("d_yrev", D_B + " yreverse"), ("d_yalt", D_B + " yalternate"),
+    ("d_xalt", D_B + " xalternate"),
+    ("d_ysc", D_B + " yscale(range(0 40))"),
+    ("d_yscoff", D_B + " yscale(off)"),
+    ("d_yline", D_B + " yline(20)"), ("d_ytick", D_B + " ytick(0(2)24)"),
+    ("d_ymtick", D_B + " ymtick(0(1)24)"),
+    ("d_text", D_B + ' text(10 50 "t")'),
+    ("d_titles", D_B + ' title("T") subtitle("S") note("N") caption("C")'),
+    # an over()'s axis and labels
+    ("d_lgrid", "graph dot mpg, over(rep78, label(grid))"),
+    ("d_lang", "graph dot mpg, over(rep78, label(angle(45) labcolor(red) labsize(large)))"),
+    ("d_lticks", "graph dot mpg, over(rep78, label(ticks))"),
+    ("d_lnolab", "graph dot mpg, over(rep78, label(nolabels))"),
+    ("d_lalt", "graph dot mpg, over(rep78, label(alternate))"),
+    ("d_axline", "graph dot mpg, over(rep78, axis(lcolor(red) lwidth(thick)))"),
+    ("d_axnoline", "graph dot mpg, over(rep78, axis(noline))"),
+    ("d_axoff", "graph dot mpg, over(rep78, axis(off))"),
+    ("d_axouter", "graph dot mpg, over(rep78, axis(outergap(10)))"),
+    ("d_axrev", "graph dot mpg, over(rep78, axis(reverse))"),
+    ("d_axalt", "graph dot mpg, over(rep78, axis(alternate))"),
+    ("d_axnoext", "graph dot mpg, over(rep78, axis(noextend))"),
+    # Stata's refusals and results
+    ("d_err_none", "graph dot"),
+    ("d_err_string", "graph dot make"),
+    ("d_err_noobs", "graph dot mpg if price < 0"),
+    ("d_err_iw", "graph dot mpg [iw=weight]"),
+    ("d_err_over", "graph dot mpg, over(nosuch)"),
+    ("d_err_stat", "graph dot (foo) mpg"),
+    ("d_err_4over", "graph dot mpg, over(foreign) over(rep78) over(headroom5) over(trunk5)"),
+    ("d_err_3over2y", "graph dot mpg trunk, over(foreign) over(rep78) over(headroom5)"),
+    ("d_err_junk", "graph dot mpg, junk"),
+    ("d_err_xtitle", 'graph dot mpg, xtitle("x")'),
+    ("d_results", "gf_rlist graph dot mpg, over(rep78)"),
+    ("d_results2", "gf_rlist graph dot mpg trunk, over(rep78) over(foreign)"),
+    ("d_results0", "gf_rlist graph dot mpg trunk"),
+)
+
+
+#: The suboptions of graph dot's own options: {table: (the command with
+#: {S} where the suboptions go, {name: a value, or None for a word that
+#: takes none})}.  Each name is probed in full, bare, and at every
+#: shorter spelling.
+_D_MARKER = {
+    "msymbol": "D", "symbol": "D", "mcolor": "red", "msize": "large",
+    "msangle": "45", "msymangle": "45", "mfcolor": "red", "mlcolor": "red",
+    "mlwidth": "thick", "mlalign": "inside", "mlstyle": "p2", "mstyle": "p2",
+    "mlpattern": "dash", "mfintensity": "50",
+    "mlabel": "rep78", "mlabstyle": "p2", "mlabposition": "3",
+    "mlabvposition": "rep78", "mlabgap": "2", "mlabangle": "45",
+    "mlabtextstyle": "heading", "mlabsize": "large", "mlabcolor": "red",
+    "mlabformat": "%9.0g", "mlabalignment": "top",
+    "mlabjustification": "left", "mlabfontface": "Courier",
+    "jitter": "5", "jitterseed": "1", "pstyle": "p2", "color": "red",
+    "size": "large",
+}
+_D_LINE = {
+    "lcolor": "red", "lwidth": "thick", "lpattern": "dash",
+    "lalign": "inside", "lstyle": "grid", "pstyle": "p2", "color": "red",
+    "clcolor": "red", "clwidth": "thick", "clpattern": "dash",
+    "connect": "l",
+}
+_D_AREA = {
+    "color": "red", "fcolor": "red", "fintensity": "50", "lcolor": "red",
+    "lwidth": "thick", "lpattern": "dash", "lalign": "inside",
+    "lstyle": "grid", "astyle": "ci", "pstyle": "p2", "bstyle": "p2",
+    "bcolor": "red", "bfcolor": "red", "bfintensity": "50", "blcolor": "red",
+    "blwidth": "thick", "blpattern": "dash", "blalign": "inside",
+    "blstyle": "grid", "intensity": "50",
+}
+D_SUBS = {
+    "marker": ("graph dot mpg trunk, over(rep78) marker(1, {S})", _D_MARKER),
+    "dots": ("graph dot mpg trunk, over(rep78) dots({S})", _D_MARKER),
+    "lines": ("graph dot mpg trunk, over(rep78) linetype(line) lines({S})", _D_LINE),
+    "rectangles": ("graph dot mpg trunk, over(rep78) linetype(rectangle) rectangles({S})", _D_AREA),
+}
+
+
+def d_sub_probes():
+    out = []
+    for tab, (cmd, names) in D_SUBS.items():
+        out.append(("s_%s__base" % tab, True,
+                    cmd.replace("{S}", "") + " scheme(stcolor)"))
+        for name, value in names.items():
+            for k in range(1, len(name) + 1):
+                sp = name[:k]
+                arg = sp if value is None else "%s(%s)" % (sp, value)
+                out.append(("s_%s__%s__%s" % (tab, name, sp), True,
+                            cmd.replace("{S}", arg) + " scheme(stcolor)"))
+            out.append(("s_%s__%s__bare" % (tab, name), False,
+                        cmd.replace("{S}", name) + " scheme(stcolor)"))
+    return out
+
+
+def d_probes():
+    return [(pid, not pid.startswith(("d_err", "d_results")), "%s%sscheme(stcolor)" % (
+        cmd, " " if "," in cmd else ", ") if cmd != "graph dot" else cmd)
+        for pid, cmd in D_COMMANDS]
+
+
+if gf_part("D"):
+    gf_write("D", d_probes() + d_sub_probes())
 end
 
 gf_run W svg
@@ -859,6 +1113,7 @@ end
 gf_run O2 svgo
 gf_run G geo
 gf_run P opt
+gf_run D dot
 
 * ---------------------------------------------------------------------------
 * The reader: logs and SVGs to JSON.
@@ -1559,4 +1814,151 @@ def p_fixture():
 
 if gf_part("P"):
     p_fixture()
+
+# ---- part D: the reader ----------------------------------------------------
+_D_CIRCLE = re.compile(r"<circle\b([^>]*)>")
+_D_POLY = re.compile(r"<polygon\b([^>]*)>")
+
+
+def _d_style(a):
+    st = dict(p.split(":", 1) for p in a.get("style", "").split(";")
+              if ":" in p)
+    fill = st.get("fill", "").lower()
+    stroke = st.get("stroke", "").lower()
+    return (None if fill in ("", "none") else fill,
+            None if stroke in ("", "none") else stroke,
+            float(st["stroke-width"]) if st.get("stroke-width") else None)
+
+
+def d_marks(path):
+    """Every circle and polygon of an SVG as marks, in document order.
+    Stata writes a filled mark as its fill and then an outline twin at
+    the same centre; the two are one mark here: ``{"shape": "circle" |
+    "polygon", "cx", "cy", "r" (a polygon's: half its width), "fill",
+    "stroke", "stroke_width", "r_line" (the outline twin's radius),
+    "points" (a polygon's corners)}``."""
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    raw = []
+    for m in re.finditer(r"<(circle|polygon)\b([^>]*)>", text):
+        a = dict(_G_ATTR.findall(m.group(2)))
+        fill, stroke, sw = _d_style(a)
+        if m.group(1) == "circle":
+            raw.append({"shape": "circle", "cx": float(a["cx"]),
+                        "cy": float(a["cy"]), "r": float(a["r"]),
+                        "fill": fill, "stroke": stroke, "stroke_width": sw})
+        else:
+            pts = [tuple(float(v) for v in q.split(","))
+                   for q in a.get("points", "").split()]
+            xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+            raw.append({"shape": "polygon",
+                        "cx": (min(xs) + max(xs)) / 2,
+                        "cy": (min(ys) + max(ys)) / 2,
+                        "r": (max(xs) - min(xs)) / 2,
+                        "fill": fill, "stroke": stroke, "stroke_width": sw,
+                        "points": [[g_r(x), g_r(y)] for x, y in pts]})
+    out = []
+    for c in raw:
+        last = out[-1] if out else None
+        if (last is not None and c["fill"] is None and last["fill"] is not None
+                and last["stroke"] is None and last["shape"] == c["shape"]
+                and abs(last["cx"] - c["cx"]) < 0.6
+                and abs(last["cy"] - c["cy"]) < 0.6):
+            last.update(stroke=c["stroke"], stroke_width=c["stroke_width"],
+                        r_line=c["r"])
+            continue
+        out.append(dict(c, r_line=None))
+    return out
+
+
+def d_rows(marks):
+    """Marks as rows: those of one look on one height are one row --
+    ``{"cy", "shape", "r", "r_line", "fill", "stroke", "stroke_width",
+    "n", "x0", "x1", "even" (equally spaced, within 0.35 px), "xs" (every
+    centre, for a row of at most 12 or one unevenly spaced), "points"
+    (the first polygon's corners)}`` -- in the order first drawn."""
+    rows, at = [], {}
+    for m in marks:
+        k = (round(m["cy"], 1), m["shape"], round(m["r"], 2), m["fill"],
+             m["stroke"], m["stroke_width"])
+        if k not in at:
+            at[k] = len(rows)
+            rows.append({"cy": g_r(m["cy"]), "shape": m["shape"],
+                         "r": g_r(m["r"]),
+                         "r_line": None if m["r_line"] is None else g_r(m["r_line"]),
+                         "fill": m["fill"], "stroke": m["stroke"],
+                         "stroke_width": m["stroke_width"], "xs": []})
+            if m["shape"] == "polygon":
+                rows[-1]["points"] = m["points"]
+        rows[at[k]]["xs"].append(m["cx"])
+    for r in rows:
+        xs = sorted(r["xs"])
+        n = len(xs)
+        step = (xs[-1] - xs[0]) / (n - 1) if n > 1 else 0.0
+        # Stata puts a mark on its device's grid, a sixth of a unit
+        # either way.
+        even = all(abs(xs[i] - (xs[0] + i * step)) < 0.35 for i in range(n))
+        r.update(n=n, x0=g_r(xs[0]), x1=g_r(xs[-1]), even=even)
+        if n <= 12 or not even:
+            r["xs"] = [g_r(v) for v in xs]
+        else:
+            del r["xs"]
+    return rows
+
+
+def d_fixture():
+    log = gf_log("D")
+    doc = {"_meta": gf_meta(), "probes": {}}
+    doc["_meta"]["units"] = "px of Stata's SVG at its default size (graph_px)"
+    doc["_meta"]["scheme"] = "stcolor"
+    seen = {}
+    for pid, cmd in D_COMMANDS:
+        got = log.get(pid) or {}
+        path = os.path.join(GF_WORK, "dot", pid + ".svg")
+        row = {"cmd": cmd, "rc": got.get("rc"), "line": got.get("line")}
+        if pid.startswith("d_results"):
+            lines = got.get("lines") or []
+            row["r"] = lines[lines.index("##RLIST") + 1:] if "##RLIST" in lines else None
+        if got.get("rc") == 0 and os.path.exists(path):
+            if got.get("line"):
+                row["note"] = got["line"]
+            row.update(p_read(path, True))
+            row["marks"] = d_rows(d_marks(path))
+            # The first earlier probe Stata drew the same, byte for byte.
+            raw = gf_svg("dot", pid)
+            row["same_as"] = seen.get(raw)
+            seen.setdefault(raw, pid)
+        doc["probes"][pid] = row
+    # The suboptions: a name Stata takes, the shortest spelling that
+    # draws what the full name draws, whether it draws anything, and
+    # Stata's line for the name typed bare.
+    doc["subopts"] = {}
+    for tab, (cmd, names) in D_SUBS.items():
+        base = gf_svg("dot", "s_%s__base" % tab)
+        rows = []
+        for name, value in names.items():
+            full = log.get("s_%s__%s__%s" % (tab, name, name)) or {}
+            bare = log.get("s_%s__%s__bare" % (tab, name)) or {}
+            row = {"name": name, "value": value, "rc": full.get("rc"),
+                   "line": full.get("line"), "rc_bare": bare.get("rc"),
+                   "line_bare": bare.get("line")}
+            if full.get("rc") == 0:
+                want = gf_svg("dot", "s_%s__%s__%s" % (tab, name, name))
+                row["drawn"] = want != base
+                for k in range(1, len(name) + 1):
+                    pid = "s_%s__%s__%s" % (tab, name, name[:k])
+                    if (log.get(pid) or {}).get("rc") == 0 and gf_svg("dot", pid) == want \
+                            and (log.get(pid) or {}).get("line") == full.get("line"):
+                        row["min"] = name[:k]
+                        break
+                # A spelling of a name that draws nothing is told from
+                # another name's only by Stata taking it: the shortest
+                # that no other name of the table draws differently.
+            rows.append(row)
+        doc["subopts"][tab] = rows
+    gf_dump("gdot_truth.json", doc)
+
+
+if gf_part("D"):
+    d_fixture()
 end
