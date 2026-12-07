@@ -901,6 +901,30 @@ margin bargraph         bargraph
 plotregionstyle bargraph         bargraph
 
 * ---------------------------------------------------------------------------
+* Added 07dec2026 by scripts/extract_scheme_truth.py (WP-16): directives
+* Stata consumes that the translation above did not carry.  Values are
+* resolved from the same Stata #include chain and style files as the
+* rest of this file (chain: s2color -> stcolor); colours are
+* pre-resolved #rrggbb.  Re-running the script re-checks every directive
+* in this file and appends only what is missing.
+* ---------------------------------------------------------------------------
+
+* graph dot (WP-52 GD-2): the guide's dot count and its reach
+* beyond the plot, the gaps between a category's lines, between
+* groups and super-groups and at the ends (percent of a line's
+* slot), the rectangle guide's height and its fill.  twoway
+* reads none of them.
+numstyle dot_num_dots     100
+numstyle dot_extend_high  0
+numstyle dot_extend_low   0
+relsize dot_gap          neg100pct
+relsize dot_groupgap     0pct
+relsize dot_supgroupgap  67pct
+relsize dot_outergap     0pct
+gsize dot_rectangle    third_tiny
+color dot_area         #404040
+
+* ---------------------------------------------------------------------------
 * BEGIN provenance (WP-17)
 * Where every directive above comes from, written by
 * scripts/extract_scheme_truth.py from the fixture's per-scheme `provenance'
@@ -1274,5 +1298,14 @@ plotregionstyle bargraph         bargraph
 * provenance: axisstyle bar_scale_vert -- transcribed from scheme-s2color.scheme:1832 `axisstyle bar_scale_vert vertical_withgrid'
 * provenance: margin bargraph -- transcribed from scheme-s2color.scheme:744 `margin bargraph bargraph'
 * provenance: plotregionstyle bargraph -- transcribed from scheme-s2color.scheme:1988 `plotregionstyle bargraph bargraph'
+* provenance: numstyle dot_num_dots -- transcribed from scheme-s2color.scheme:50 `numstyle dot_num_dots 100'
+* provenance: numstyle dot_extend_high -- transcribed from scheme-s2color.scheme:51 `numstyle dot_extend_high 0'
+* provenance: numstyle dot_extend_low -- transcribed from scheme-s2color.scheme:52 `numstyle dot_extend_low 0'
+* provenance: relsize dot_gap -- transcribed from scheme-s2color.scheme:235 `relsize dot_gap neg100pct'
+* provenance: relsize dot_groupgap -- transcribed from scheme-s2color.scheme:236 `relsize dot_groupgap 0pct'
+* provenance: relsize dot_supgroupgap -- transcribed from scheme-s2color.scheme:237 `relsize dot_supgroupgap 67pct'
+* provenance: relsize dot_outergap -- transcribed from scheme-s2color.scheme:238 `relsize dot_outergap 0pct'
+* provenance: gsize dot_rectangle -- transcribed from scheme-s2color.scheme:150 `gsize dot_rectangle third_tiny'
+* provenance: color dot_area -- transcribed from scheme-s2color.scheme:398 `color dot_area gs4'
 * END provenance (WP-17)
 * ---------------------------------------------------------------------------

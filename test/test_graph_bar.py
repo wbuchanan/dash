@@ -157,24 +157,9 @@ class TestDraw:
             assert lab.text_align == "center"
 
 
-#: Stata's units a relative size unit: its SVG is 3240 units high.
-UNIT = 32.4
+UNIT, _units, _px_units = gh.UNIT, gh.units, gh.px_units
 #: Stata's thin line and its bar label's size, in those units.
 THIN, BLABEL = 6.48, 89.94
-
-
-def _units(css):
-    """A font size dash drew (pt or px) in Stata's SVG units."""
-    T = dr.OptionTranslator
-    v = float(str(css)[:-2])
-    pt = v if str(css).endswith("pt") else v / T.PX_PER_PT
-    return pt / T.PT_PER_RS * UNIT
-
-
-def _px_units(px):
-    """A length dash drew in pixels, in Stata's SVG units."""
-    T = dr.OptionTranslator
-    return float(px) / T.PX_PER_PT / T.PT_PER_RS * UNIT
 
 
 def _pads(padding):

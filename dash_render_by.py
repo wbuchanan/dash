@@ -1886,7 +1886,7 @@ def _dash_by_numticks(scheme, graph_opts, plots=None):
         # #4 is 2,800(200)3,400).
         return out
     if any(str((p or {}).get("type", "")).strip().lower()
-           in ("gbar", "ghbar") for p in plots or ()
+           in ("gbar", "ghbar", "gdot") for p in plots or ()
            if isinstance(p, dict)):
         return out
     if _by.strip():

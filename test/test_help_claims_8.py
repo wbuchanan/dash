@@ -1176,6 +1176,14 @@ class TestTheShippedFiles:
         # Flipped (WP-31 D4): `margin legend_boxmargin' is the space
         # around the legend box, drawn as its Bokeh margin.
         bad = [k for k in bad if k != "margin legend_boxmargin"]
+        # Flipped (WP-52 GD-2): graph dot's keys (`numstyle dot_num_dots',
+        # `relsize dot_gap', `gsize dot_rectangle', `color dot_area' and
+        # the rest) are carried by the scheme dash draws graph dot in
+        # (SchemeParser._init_dot_family; test_gdot_draw.py).
+        dot = {k for name in dr.SchemeParser._BUILTIN_NAMES
+               if truth[name]["dot"]["written"]
+               for k in truth[name]["dot"]["keys"]}
+        bad = [k for k in bad if k not in dot]
         assert not bad, bad  # P1.2a: the scheme's tick keys are carried and drawn
 
 

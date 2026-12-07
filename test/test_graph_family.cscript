@@ -329,24 +329,24 @@ if inlist("`only'", "", "S04") {
     _gf_table_off
 
     // ------------------------------------------------------------
-    // Q5204-2, Q5204-3 (shipped): the rows of hbar and graph bar are
-    // active (WP-52 GB-3) and graph dot's is not, so dot is not routed
-    // and the prefix word refuses graph and gr before it.
+    // Q5204-2, Q5204-3 (shipped): the rows of hbar, graph bar (WP-52
+    // GB-3) and graph dot (WP-52 GD-2) are active, so each is routed
+    // and graph and gr pass before bar and dot.
     // ------------------------------------------------------------
     mata: st_local("ok", strofreal(                                         ///
         _gf_route("hbar mpg", "ghbar", " mpg") &                            ///
         _gf_route("graph bar mpg, over(foreign)", "gbar", " mpg, over(foreign)") & ///
         _gf_route("gr bar (mean) mpg", "gbar", " (mean) mpg") &             ///
-        _gf_route("graph  dot mpg", "", "") &                               ///
+        _gf_route("graph  dot mpg", "gdot", " mpg") &                       ///
         _gf_route("graph bar", "gbar", "") &                                ///
         _gf_route("zzfam mpg", "", "") &                                    ///
         _gf_route("bar mpg weight", "", "") &                               ///
         _gf_route("scatter mpg weight", "", "")))
     _gf_expect Q5204-2 "(`ok' == 1)" "the shipped table routed a command wrongly"
-    _gf_done Q5204-2 "with the shipped table hbar and graph bar are routed, graph dot is not"
+    _gf_done Q5204-2 "with the shipped table hbar, graph bar and graph dot are routed"
     mata: st_local("ok", strofreal(                                         ///
         _gf_prefix("graph bar mpg", "") &                                   ///
-        _gf_prefix("gr dot mpg", "gr") &                                    ///
+        _gf_prefix("gr dot mpg", "") &                                      ///
         _gf_prefix("graph", "graph") &                                      ///
         _gf_prefix("twoway bar mpg weight", "twoway") &                     ///
         _gf_prefix("gra bar mpg", "") &                                     ///
@@ -356,37 +356,27 @@ if inlist("`only'", "", "S04") {
     _gf_done Q5204-3 "graph and gr pass only before bar or dot of an active row"
 
     // ------------------------------------------------------------
-    // Q5204-5: end to end, the shipped state.  graph dot, whose row is
-    // not active, is refused with twoway's code for the same words; the
-    // registry is unchanged.
+    // Q5204-5: end to end, the shipped state.  graph dot's words reach
+    // its grammar and store its plot; the registry holds it alone.
     // ------------------------------------------------------------
     foreach c in "graph dot mpg" "gr dot mpg" {
-        capture twoway `c'
-        local tw_rc = _rc
-        local w : word 1 of `c'
-        _gf_log_on
-        capture noisily dash `c'
-        local rc = _rc
-        _gf_log_off
-        _gf_expect Q5204-5 "(`rc' == `tw_rc' & `rc' == 198)" "dash `c' rc `rc', twoway `tw_rc'"
-        _gf_says, needle("`w' is not a recognized plot type")
-        _gf_expect Q5204-5 "(`says' == 1)" "dash `c' did not print its refusal"
-        _gf_says, needle("dash: internal error:")
-        _gf_expect Q5204-5 "(`says' == 0)" "dash `c' reached the entry program"
+        capture noisily dash `c', name(q52045, replace)
+        _gf_expect Q5204-5 "(_rc == 0)" "dash `c' rc `=_rc'"
+        mata: st_local("ok", strofreal(strpos(st_global("dash_json_q52045"), char(34) + "type" + char(34) + ":" + char(34) + "gdot" + char(34)) > 0))
+        _gf_expect Q5204-5 "(`ok' == 1)" "dash `c' did not store a gdot plot"
     }
+    capture dash clear
     // An unknown word names the active rows after twoway's types.
     _gf_log_on
     capture noisily dash zzz mpg
     _gf_log_off
     _gf_says, needle("Supported: scatter line connected area bar spike")
     _gf_expect Q5204-5 "(`says' == 1)" "dash zzz did not print the Supported: lines"
-    _gf_says, needle("Also: hbar, graph bar")
+    _gf_says, needle("Also: hbar, graph bar, graph dot")
     _gf_expect Q5204-5 "(`says' == 1)" "dash zzz did not print the Also: line of the active rows"
-    _gf_says, needle("graph dot")
-    _gf_expect Q5204-5 "(`says' == 0)" "dash zzz named graph dot, whose row is not active"
     mata: st_local("ok", strofreal(st_global("dash_json_q52046") == "" & st_global("dash__fw_words") == ""))
     _gf_expect Q5204-5 "(`ok' == 1)" "the registry or dash__fw_words was left changed"
-    _gf_done Q5204-5 "in the shipped state graph dot's words are refused"
+    _gf_done Q5204-5 "in the shipped state graph dot's words store its plot"
     _gf_done Q5204-6 "with the rows on the families' words reach the entry program"
 
     display as text "S04 end " c(current_date) " " c(current_time)

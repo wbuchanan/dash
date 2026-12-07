@@ -598,6 +598,121 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w52_run' {
 }
 * ==== end S06 ====
 
+* ==== S07 GD-2: graph dot as typed ====
+local only : env WP52_ONLY
+if inlist("`only'", "", "S07") & `: list posof "S07" in w52_run' {
+    display as text "S07 start " c(current_date) " " c(current_time)
+    local s07_repo = substr("`c(pwd)'", 1, strlen("`c(pwd)'") - strlen("/test"))
+    capture python: pass
+    capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s07_repo"), sfi.Macro.getLocal("s07_repo") + "/test"]
+    if _rc != 0 capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s07_repo"), sfi.Macro.getLocal("s07_repo") + "/test"]
+    capture python: import graph_shapes_helpers
+    if _rc != 0 capture noisily python: import graph_shapes_helpers
+    _w52_expect Q5207-1 "(_rc == 0)" "the shapes' helpers could not be imported (rc `=_rc')"
+    local s07_type "`c(type)'"
+    set type double
+    capture dash clear
+    local s07_log "`w52_work'/q5207.log"
+
+    // ------------------------------------------------------------
+    // Q5207-1, Q5207-2, Q5207-8: dash graph dot mpg, over(rep78) writes
+    // a page of one figure, one layer of dots and one guide; the dots
+    // are collapse's means; r() holds the page's name alone, as Stata's
+    // graph dot leaves nothing (gdot_truth.json).
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    preserve
+    collapse (mean) mpg, by(rep78)
+    drop if missing(rep78)
+    mkmat rep78 mpg, matrix(S07T)
+    restore
+    capture noisily dash graph dot mpg, over(rep78) saving("`w52_work'/q520701.html", replace)
+    local s07_rc = _rc
+    local s07_page `"`r(filename)'"'
+    local s07_names "`: r(macros)' | `: r(scalars)' | `: r(matrices)'"
+    _w52_expect Q5207-1 "(`s07_rc' == 0)" "dash graph dot rc `s07_rc'"
+    capture confirm file `"`s07_page'"'
+    _w52_expect Q5207-1 "(_rc == 0)" "r(filename) [`s07_page'] does not exist"
+    local s07_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.page_layers("s07_page", "s07_said")
+    _w52_expect Q5207-1 `"("`s07_said'" == "1 1 1")"' "figures, layers and guides: `s07_said'"
+    _w52_done Q5207-1 "dash graph dot writes a page of one figure, its dots and their guide"
+    _w52_expect Q5207-2 `"("`s07_names'" == "filename |  | ")"' "r() holds [`s07_names']"
+    _w52_done Q5207-2 "dash graph dot leaves r(filename) alone"
+    local s07_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.page_against_stata("s07_page", "S07T", "s07_said")
+    _w52_expect Q5207-8 `"("`s07_said'" == "ok")"' "one over(): `s07_said'"
+    // two y variables: a line a variable, mpg first
+    preserve
+    collapse (mean) mpg trunk, by(rep78)
+    drop if missing(rep78)
+    mkmat rep78 mpg trunk, matrix(s07)
+    restore
+    mata: st_matrix("S07T", colshape((st_matrix("s07")[., 1], st_matrix("s07")[., 2], st_matrix("s07")[., 1], st_matrix("s07")[., 3]), 2))
+    local s07_page "`w52_work'/q520708.html"
+    capture noisily dash graph dot mpg trunk, over(rep78) saving("`s07_page'", replace)
+    _w52_expect Q5207-8 "(_rc == 0)" "two y variables: rc `=_rc'"
+    local s07_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.page_against_stata("s07_page", "S07T", "s07_said")
+    _w52_expect Q5207-8 `"("`s07_said'" == "ok")"' "two y variables: `s07_said'"
+    _w52_done Q5207-8 "the dots of one and of two y variables equal collapse's means"
+
+    // ------------------------------------------------------------
+    // Q5207-4: the typed form dash gr dot.
+    // ------------------------------------------------------------
+    preserve
+    collapse (mean) mpg, by(foreign)
+    mkmat foreign mpg, matrix(S07T)
+    restore
+    local s07_page "`w52_work'/q520704.html"
+    capture noisily dash gr dot mpg, over(foreign) saving("`s07_page'", replace)
+    _w52_expect Q5207-4 "(_rc == 0)" "dash gr dot rc `=_rc'"
+    local s07_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.page_against_stata("s07_page", "S07T", "s07_said")
+    _w52_expect Q5207-4 `"("`s07_said'" == "ok")"' "`s07_said'"
+    _w52_done Q5207-4 "dash gr dot draws graph dot"
+
+    // ------------------------------------------------------------
+    // Q5207-7: by(foreign): two panels, each with its dots and guide.
+    // ------------------------------------------------------------
+    local s07_page "`w52_work'/q520707.html"
+    capture noisily dash graph dot mpg, over(rep78) by(foreign) saving("`s07_page'", replace)
+    _w52_expect Q5207-7 "(_rc == 0)" "by(): rc `=_rc'"
+    local s07_said "not run"
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.page_layers("s07_page", "s07_said")
+    _w52_expect Q5207-7 `"("`s07_said'" == "2 2 2")"' "figures, layers and guides: `s07_said'"
+    _w52_done Q5207-7 "by() draws a panel a group, each with its dots and guide"
+
+    // ------------------------------------------------------------
+    // Q5207-9: over the soft cap dash notes the dots, the guide's
+    // included, and still draws.
+    // ------------------------------------------------------------
+    global dash_max_bar_shapes 3
+    quietly log using `"`s07_log'"', text replace name(w52s07)
+    capture noisily dash graph dot mpg, over(rep78) saving("`w52_work'/q520709.html", replace)
+    local s07_rc = _rc
+    local s07_page `"`r(filename)'"'
+    quietly log close w52s07
+    macro drop dash_max_bar_shapes
+    _w52_expect Q5207-9 "(`s07_rc' == 0)" "dash graph dot over the cap: rc `s07_rc'"
+    cert_file_has "`s07_log'", needle("dash: 505 dots may be slow in the browser (over 3)")
+    _w52_expect Q5207-9 "(r(found) == 1)" "the size note was not printed"
+    capture confirm file `"`s07_page'"'
+    _w52_expect Q5207-9 "(_rc == 0)" "the page [`s07_page'] was not written"
+    _w52_done Q5207-9 "over the soft cap dash notes 505 dots and draws them"
+
+    capture matrix drop S07T
+    capture matrix drop s07
+    foreach s07_f in q520701 q520704 q520707 q520708 q520709 {
+        capture erase "`w52_work'/`s07_f'.html"
+    }
+    capture erase "`s07_log'"
+    set type `s07_type'
+    capture dash clear
+    display as text "S07 end " c(current_date) " " c(current_time)
+}
+* ==== end S07 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

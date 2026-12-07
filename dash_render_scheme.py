@@ -319,6 +319,17 @@ class SchemeParser:
         "axisstyle bar_scale_vert":   "vertical_withgrid",
         "margin bargraph":            "bargraph",
         "plotregionstyle bargraph":   "bargraph",
+        # graph dot's keys (WP-52 GD-2), at scheme-s2color.scheme's values
+        # (:50-52, :235-238, :150, :398):
+        "numstyle dot_num_dots":      "100",
+        "numstyle dot_extend_high":   "0",
+        "numstyle dot_extend_low":    "0",
+        "relsize dot_gap":            "neg100pct",
+        "relsize dot_groupgap":       "0pct",
+        "relsize dot_supgroupgap":    "67pct",
+        "relsize dot_outergap":       "0pct",
+        "gsize dot_rectangle":        "third_tiny",
+        "color dot_area":             "#404040",
         # The chrome (WP-30 P1.2a), at scheme-s2color.scheme's values:
         # anglestyle :1964-1965, linepattern :565-566, color tick :349-350,
         # linewidth tick :1206, gsize tick :153, tickposition :1892,
@@ -3781,13 +3792,17 @@ class SchemeParser:
                                f"linewidth p{_i}"))
             for _i in range(1, 16)]
         self._init_bar_family()
+        self._init_dot_family()
 
     def _relsize(self, key: str, default: float) -> float:
-        """A ``relsize`` directive (``67pct``) as its percent, a finite
-        number in [-100, 10000]; anything else is *default*."""
+        """A ``relsize`` directive (``67pct``; ``neg100pct`` is -100) as
+        its percent, a finite number in [-100, 10000]; anything else is
+        *default*."""
         raw = self._props.get(key, "").strip().strip('"').lower()[:32]
         if raw.endswith("pct"):
             raw = raw[:-3]
+        if raw.startswith("neg"):
+            raw = "-" + raw[3:]
         try:
             v = float(raw)
         except ValueError:
@@ -3849,6 +3864,52 @@ class SchemeParser:
                                          (True, True))
             for k in ("bar_super", "bar_group", "bar_var",
                       "bar_scale_horiz", "bar_scale_vert")}
+
+    def _init_dot_family(self) -> None:
+        """graph dot's keys (WP-52 GD-2), which twoway does not read: the
+        guide's dot count (``numstyle dot_num_dots``) and its reach
+        beyond the plot in percent of the plot's span (``numstyle
+        dot_extend_low`` and ``dot_extend_high``), the gaps in percent of
+        a line's slot, and the rectangle guide's height (``gsize
+        dot_rectangle``, relative units), fill (``color dot_area``),
+        outline (``color dot_arealine``, ``linewidth dot_area``) and the
+        line guide's look (``color dot_line``, ``linewidth dot_line``).
+        The guide's dots are ``dots_style()``; a marker is the scheme's
+        plot marker outlined at ``linewidth p`` (linestyle p#dotmark
+        sets no width of its own: measured medium, 9.72 of 3240 units,
+        gdot_truth.json).  A scheme file without a key reads s2color's
+        (``_FALLBACK_PROPS``)."""
+        T = OptionTranslator
+
+        def number(key, default, lo, hi):
+            raw = (self._props.get(key, "")
+                   or self._FALLBACK_PROPS.get(key, "")).strip().strip('"')
+            v = T.stata_number(raw[:32])
+            return float(v) if v is not None and lo <= v <= hi \
+                else float(default)
+        self.dot_num_dots: int = int(number(
+            "numstyle dot_num_dots", 100, 0, 100000))
+        self.dot_extend_low: float = number(
+            "numstyle dot_extend_low", 0, -100, 1000)
+        self.dot_extend_high: float = number(
+            "numstyle dot_extend_high", 0, -100, 1000)
+        self.dot_gap: float = self._relsize("relsize dot_gap", -100.0)
+        self.dot_group_gap: float = self._relsize("relsize dot_groupgap", 0.0)
+        self.dot_supgroup_gap: float = self._relsize(
+            "relsize dot_supgroupgap", 67.0)
+        self.dot_outer_gap: float = self._relsize("relsize dot_outergap", 0.0)
+        self.dot_rectangle_rs: float = self._gsize_units(
+            "gsize dot_rectangle", "third_tiny")
+        self.dot_area_color: str = self._color("color dot_area", "#404040")
+        self.dot_area_line_color: str = self._color(
+            "color dot_arealine", "#808080")
+        self.dot_area_line_width: float = self._lwidth(
+            "linewidth dot_area", T.translate_lwidth("medium"))
+        self.dot_line_color: str = self._color("color dot_line", "#808080")
+        self.dot_line_width: float = self._lwidth(
+            "linewidth dot_line", T.translate_lwidth("medthick"))
+        self.dot_mark_line_width: float = self._lwidth(
+            "linewidth p", T.translate_lwidth("medium"))
 
     def _band_color(self, key: str, default: str
                     ) -> "tuple[str | None, float | None]":

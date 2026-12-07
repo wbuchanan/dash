@@ -2,10 +2,10 @@
   "_meta": {
     "generated_by": "scripts/extract_scheme_truth.py",
     "do_not_hand_edit": "This file is GENERATED ground truth extracted from Stata's own scheme and style files. Regenerate it by re-running scripts/extract_scheme_truth.py; do not hand-edit.",
-    "generated_utc": "2026-12-07T08:35:49Z",
+    "generated_utc": "2026-12-07T17:05:50Z",
     "stata_version": "StataNow 19.5 (MP), born 12 Aug 2026",
     "born_date": "12 Aug 2026",
-    "dash_commit": "aedd55d323b83b715cf7bdcc494ae4a80de3a884",
+    "dash_commit": "7b8b4169251bb697aa175d28dc6ce72e296dc44a",
     "extracted": "7 Dec 2026",
     "source": "scripts/extract_scheme_truth.py",
     "scheme_dir": "/Applications/StataNow/ado/base/s",
@@ -12038,6 +12038,30 @@
         }
       ]
     },
+    "dot": {
+      "written": true,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -12818,6 +12842,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -16400,6 +16433,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -18975,6 +19071,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -19755,6 +19875,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -23337,6 +23466,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -25912,6 +26104,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -26692,6 +26908,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -30274,6 +30499,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -32927,6 +33215,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -33721,6 +34033,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -37290,6 +37611,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s1color.scheme",
+        "line": 67
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -40040,6 +40424,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -40850,6 +41258,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -44432,6 +44849,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -47291,6 +47771,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -48101,6 +48605,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -51683,6 +52196,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -54463,6 +55039,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -55243,6 +55843,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -58825,6 +59434,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -61473,6 +62145,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -62283,6 +62979,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -65865,6 +66570,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -68646,6 +69414,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -69426,6 +70218,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -73008,6 +73809,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -75579,6 +76443,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -76359,6 +77247,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -79944,6 +80841,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s1color.scheme",
+        "line": 67
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -82593,6 +83553,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -83387,6 +84371,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -86956,6 +87949,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s1color.scheme",
+        "line": 67
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -89626,6 +90682,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -90406,6 +91486,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -93991,6 +95080,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s1rcolor.scheme",
+        "line": 82
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -96566,6 +97718,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "1.1",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#dae7fd"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -97363,6 +98539,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -100985,6 +102170,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "1.1",
+        "file": "scheme-economist.scheme",
+        "line": 18
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-economist.scheme",
+        "line": 67
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-economist.scheme",
+        "line": 68
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-economist.scheme",
+        "line": 69
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-economist.scheme",
+        "line": 70
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-economist.scheme",
+        "line": 35
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "218 231 253",
+        "file": "scheme-economist.scheme",
+        "line": 154
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -103753,6 +105001,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -104563,6 +105835,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -108145,6 +109426,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -111004,6 +112348,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -111814,6 +113182,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -115396,6 +116773,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -118256,6 +119696,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -119059,6 +120523,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -122628,6 +124101,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s1color.scheme",
+        "line": 67
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -125361,6 +126897,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -126185,6 +127745,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -129751,6 +131320,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -132630,6 +134262,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -133410,6 +135066,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -136992,6 +138657,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -139566,6 +141294,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       20.0,
       20.0,
@@ -140346,6 +142098,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -143928,6 +145689,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -146504,6 +148328,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -147284,6 +149132,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -150866,6 +152723,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -153437,6 +155357,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -154218,6 +156162,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -157808,6 +159761,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -160383,6 +162399,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -161163,6 +163203,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -164745,6 +166794,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -167321,6 +169433,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -168101,6 +170237,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -171683,6 +173828,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -174258,6 +176466,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -175038,6 +177270,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -178620,6 +180861,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -181196,6 +183500,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -181976,6 +184304,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -185558,6 +187895,69 @@
         "file": "scheme-s2color.scheme",
         "line": 1988
       },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
+      },
       "named_style_directives.color axisline": {
         "kind": "transcribed",
         "directive": "color axisline",
@@ -188135,6 +190535,30 @@
         }
       ]
     },
+    "dot": {
+      "written": false,
+      "keys": {
+        "numstyle dot_num_dots": "100",
+        "numstyle dot_extend_high": "0",
+        "numstyle dot_extend_low": "0",
+        "relsize dot_gap": "neg100pct",
+        "relsize dot_groupgap": "0pct",
+        "relsize dot_supgroupgap": "67pct",
+        "relsize dot_outergap": "0pct",
+        "gsize dot_rectangle": "third_tiny",
+        "color dot_area": "#404040"
+      },
+      "gap": -100.0,
+      "group_gap": 0.0,
+      "supgroup_gap": 67.0,
+      "outer_gap": 0.0,
+      "rectangle": {
+        "name": "third_tiny",
+        "value": 0.46296,
+        "sztype": "relative",
+        "pt_at_4in": 1.33
+      }
+    },
     "p_colors_opacity": [
       null,
       null,
@@ -188915,6 +191339,15 @@
       "bar.axisstyle bar_scale_vert": "axisstyle bar_scale_vert",
       "bar.margin bargraph": "margin bargraph",
       "bar.plotregionstyle bargraph": "plotregionstyle bargraph",
+      "dot.numstyle dot_num_dots": "numstyle dot_num_dots",
+      "dot.numstyle dot_extend_high": "numstyle dot_extend_high",
+      "dot.numstyle dot_extend_low": "numstyle dot_extend_low",
+      "dot.relsize dot_gap": "relsize dot_gap",
+      "dot.relsize dot_groupgap": "relsize dot_groupgap",
+      "dot.relsize dot_supgroupgap": "relsize dot_supgroupgap",
+      "dot.relsize dot_outergap": "relsize dot_outergap",
+      "dot.gsize dot_rectangle": "gsize dot_rectangle",
+      "dot.color dot_area": "color dot_area",
       "named_style_directives.color axisline": "color axisline",
       "named_style_directives.color background": "color background",
       "named_style_directives.color ci2_area": "color ci2_area",
@@ -192496,6 +194929,69 @@
         "value": "bargraph",
         "file": "scheme-s2color.scheme",
         "line": 1988
+      },
+      "dot.numstyle dot_num_dots": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_num_dots",
+        "value": "100",
+        "file": "scheme-s2color.scheme",
+        "line": 50
+      },
+      "dot.numstyle dot_extend_high": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_high",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 51
+      },
+      "dot.numstyle dot_extend_low": {
+        "kind": "transcribed",
+        "directive": "numstyle dot_extend_low",
+        "value": "0",
+        "file": "scheme-s2color.scheme",
+        "line": 52
+      },
+      "dot.relsize dot_gap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_gap",
+        "value": "neg100pct",
+        "file": "scheme-s2color.scheme",
+        "line": 235
+      },
+      "dot.relsize dot_groupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_groupgap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 236
+      },
+      "dot.relsize dot_supgroupgap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_supgroupgap",
+        "value": "67pct",
+        "file": "scheme-s2color.scheme",
+        "line": 237
+      },
+      "dot.relsize dot_outergap": {
+        "kind": "transcribed",
+        "directive": "relsize dot_outergap",
+        "value": "0pct",
+        "file": "scheme-s2color.scheme",
+        "line": 238
+      },
+      "dot.gsize dot_rectangle": {
+        "kind": "transcribed",
+        "directive": "gsize dot_rectangle",
+        "value": "third_tiny",
+        "file": "scheme-s2color.scheme",
+        "line": 150
+      },
+      "dot.color dot_area": {
+        "kind": "transcribed",
+        "directive": "color dot_area",
+        "value": "gs4",
+        "file": "scheme-s2color.scheme",
+        "line": 398
       },
       "named_style_directives.color axisline": {
         "kind": "transcribed",

@@ -826,19 +826,20 @@ def _dash_limit_hint(key, verb="raise the limit", start=False):
             f"(at most {ceiling:,})")
 
 
-def _dash_soft_cap(key, n, build_options=None):
+def _dash_soft_cap(key, n, build_options=None, noun=None):
     """``True``, and one note a render, when *n* is over the soft cap *key*
     (WP-52 EN-3, M12): ``dash: <n> <things> may be slow in the browser
     (over <cap>)``.  Nothing is refused, and at or under the cap nothing is
     said.  The cap is :data:`_DASH_WARN_LIMITS`'s, or the value the user
-    set (``build_options["limits"]``)."""
+    set (``build_options["limits"]``); *noun* names the things in place
+    of the table's word (a dot graph's "dots")."""
     cap = _dash_limits(build_options, kind="warn")[key]
     if n <= cap:
         return False
     _dash_warn_once(
         ("softcap", key),
-        f"dash: {n:,} {_DASH_WARN_LIMITS[key][3]} may be slow in the "
-        f"browser (over {cap:,})", stacklevel=3)
+        f"dash: {n:,} {noun or _DASH_WARN_LIMITS[key][3]} may be slow in "
+        f"the browser (over {cap:,})", stacklevel=3)
     return True
 
 

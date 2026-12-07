@@ -857,20 +857,40 @@ FAMILY_BAR_KEYS = [
     ("margin", "bargraph"), ("plotregionstyle", "bargraph"),
 ]
 
-#: The schemes whose translated file carries FAMILY_BAR_KEYS (D-52-06.h):
+#: The scheme directives `graph dot' reads beside the dots', the dotted
+#: line's and the rectangle's line keys the files already carry (WP-52
+#: GD-2): the guide's dot count and its reach beyond the plot, the gaps
+#: (percent of a line's slot), the rectangle's height and its fill.  The
+#: markers have no key of their own in Stata's files: markerstyle p#dot
+#: draws `symbol p', `symbolsize p' and the p# colour, outlined at
+#: `linewidth dotmark' (measured, gdot_truth.json).
+FAMILY_DOT_KEYS = [
+    ("numstyle", "dot_num_dots"), ("numstyle", "dot_extend_high"),
+    ("numstyle", "dot_extend_low"),
+    ("relsize", "dot_gap"), ("relsize", "dot_groupgap"),
+    ("relsize", "dot_supgroupgap"), ("relsize", "dot_outergap"),
+    ("gsize", "dot_rectangle"), ("color", "dot_area"),
+]
+
+#: The schemes whose translated file carries FAMILY_BAR_KEYS (D-52-06.h)
+#: and FAMILY_DOT_KEYS (D-52-07.f):
 #: the default scheme alone until WP-53 writes the other 25, which read
 #: SchemeParser's built-in s2color values meanwhile.
 FAMILY_SCHEMES_WRITTEN = {"stcolor"}
 
 
 def resolve_relsize(r: SchemeResolver, token: str | None):
-    """A relsize token (``67pct``) -> its percent as a float, or None."""
+    """A relsize token (``67pct``, ``neg100pct``) -> its percent as a
+    float, or None."""
     if token is None:
         return None
     tok = token.strip().strip('"').lower()
     m = re.fullmatch(r"(-?[0-9]+(?:\.[0-9]+)?)pct", tok)
     if m:
         return float(m.group(1))
+    m = re.fullmatch(r"neg([0-9]+(?:\.[0-9]+)?)pct", tok)
+    if m:
+        return -float(m.group(1))
     v = _as_number(tok)
     return None if v is None else float(v)
 
@@ -2265,6 +2285,35 @@ def extract(stata_base: str, scheme: str) -> dict:
                 "bar_scale_vert")},
             "series": series,
         }
+    def dot_truth():
+        """WP-52 GD-2: what graph dot reads.  ``keys`` holds each of
+        FAMILY_DOT_KEYS as the translated file spells it (a colour as
+        its hex); the gaps are resolved in percent of a line's slot and
+        the rectangle's height as a size."""
+        tok = lambda t: t.strip().strip('"')
+        keys = {}
+        for cls, key in FAMILY_DOT_KEYS:
+            name = f"dot.{cls} {key}"
+            t, s_, prov = getsrc(cls, [key], class_default=False)
+            sources[name] = s_
+            provenance[name] = prov
+            if t is None:
+                unresolvable.append(f"{name}: not set in the #include chain")
+            v = None if t is None else tok(t)
+            if cls == "color" and v is not None:
+                v, _pct = c.resolve_with_opacity(v)
+            keys[f"{cls} {key}"] = v
+        return {
+            "written": scheme in FAMILY_SCHEMES_WRITTEN,
+            "keys": keys,
+            "gap": resolve_relsize(r, keys["relsize dot_gap"]),
+            "group_gap": resolve_relsize(r, keys["relsize dot_groupgap"]),
+            "supgroup_gap": resolve_relsize(
+                r, keys["relsize dot_supgroupgap"]),
+            "outer_gap": resolve_relsize(r, keys["relsize dot_outergap"]),
+            "rectangle": resolve_sized(r, "gsize",
+                                       keys["gsize dot_rectangle"]),
+        }
     out.update(by_chrome_truth())
     out.update(xyline_truth())
     out.update(plotregion_line_truth())
@@ -2275,6 +2324,7 @@ def extract(stata_base: str, scheme: str) -> dict:
     out.update(text_option_truth())
     out.update(textbox_truth())
     out["bar"] = bar_truth()
+    out["dot"] = dot_truth()
     out.update(opacities)
     # WP-30 P1.14b: the keys the named styles read (scheme.class chain).
     _nsd, _hops, _bad = named_style_directives(r, provenance, sources)
@@ -2933,6 +2983,17 @@ def expected_directives(e: dict) -> "list[tuple[list[str], list[tuple], bool]]":
                "none of them."], [
             (cls, key, (_bar.get("keys") or {}).get(f"{cls} {key}"),
              (f"bar.{cls} {key}", None)) for cls, key in FAMILY_BAR_KEYS])
+
+    # WP-52 GD-2: graph dot's keys, in the same schemes (D-52-07.f).
+    _dot = e.get("dot") or {}
+    if _dot.get("written"):
+        group(["graph dot (WP-52 GD-2): the guide's dot count and its reach",
+               "beyond the plot, the gaps between a category's lines, between",
+               "groups and super-groups and at the ends (percent of a line's",
+               "slot), the rectangle guide's height and its fill.  twoway",
+               "reads none of them."], [
+            (cls, key, (_dot.get("keys") or {}).get(f"{cls} {key}"),
+             (f"dot.{cls} {key}", None)) for cls, key in FAMILY_DOT_KEYS])
 
     # A directive an earlier group already carries is not carried twice
     # (note()'s small_body box is `gsize small_body' above).

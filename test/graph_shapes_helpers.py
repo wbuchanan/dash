@@ -368,10 +368,11 @@ def page_spec(graphs, link="", filters="", build=None):
     return {"graphs": gs, "kpis": [], "build_options": bo}
 
 
-def render(spec, df, page=None, **labels):
+def render(spec, df, page=None, notes=None, **labels):
     """The renderer after a render of *spec* over *df*; with *page*, the
     saved page is written there too.  *labels* are make_data_json's
-    (value_labels, value_label_names, variable_labels)."""
+    (value_labels, value_label_names, variable_labels).  A list given
+    as *notes* takes the render's notes, in order."""
     from conftest import make_data_json
     tag = next(_SEQ)
     sp = os.path.join(_TMP, "spec_%d.json" % tag)
@@ -380,10 +381,12 @@ def render(spec, df, page=None, **labels):
         json.dump(spec, fh)
     with open(dp, "w") as fh:
         json.dump(make_data_json(df, **labels), fh)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
+    with warnings.catch_warnings(record=notes is not None) as seen:
+        warnings.simplefilter("ignore" if notes is None else "always")
         r = dr.DashRenderer(sp, dp, page) if page else dr.DashRenderer(sp, dp)
         html = r.render()
+    if notes is not None:
+        notes.extend(str(w.message) for w in seen)
     if page:
         with open(page, "w", encoding="utf-8") as fh:
             fh.write(html)
@@ -436,12 +439,12 @@ def family_spec(case_ids, scheme="stcolor", filters="", samples=None,
                           variable_labels=vlabels)
 
 
-def family_page(case_ids, page=None, **how):
+def family_page(case_ids, page=None, notes=None, **how):
     """The renderer after a render of ``family_spec(case_ids, **how)``, so
     a test types no spec.  With *page* the saved page is written
-    there."""
+    there; a list given as *notes* takes the render's notes."""
     spec, df, labels = family_spec(case_ids, **how)
-    return render(spec, df, page, **labels)
+    return render(spec, df, page, notes, **labels)
 
 
 def stata_px(fig, region, x=None, y=None):
@@ -455,6 +458,24 @@ def stata_px(fig, region, x=None, y=None):
     r = fig.y_range
     return region["y1"] - (y - r.start) / (r.end - r.start) * (
         region["y1"] - region["y0"])
+
+
+#: Stata's units a relative size unit: its SVG is 3240 units high.
+UNIT = 32.4
+
+
+def units(css):
+    """A font size dash drew (pt or px) in Stata's SVG units."""
+    T = dr.OptionTranslator
+    v = float(str(css)[:-2])
+    pt = v if str(css).endswith("pt") else v / T.PX_PER_PT
+    return pt / T.PT_PER_RS * UNIT
+
+
+def px_units(px):
+    """A length dash drew in pixels, in Stata's SVG units."""
+    T = dr.OptionTranslator
+    return float(px) / T.PX_PER_PT / T.PT_PER_RS * UNIT
 
 
 def page_path():
@@ -662,6 +683,22 @@ def page_shapes(path):
                 shapes.append({k: _column(v) for k, v in cols.items()
                                if k != P + "members"})
     return figures, shapes
+
+
+def page_layers(path_local, out_local):
+    """Sets the Stata local *out_local* to "<figures> <shape layers>
+    <dot guides>" of the page whose path is in the local *path_local*."""
+    import sfi
+    from embedded_rows_helpers import _page_docs
+    path = sfi.Macro.getLocal(path_local)
+    figures, shapes = page_shapes(path)
+    with open(path, encoding="utf-8") as fh:
+        docs = _page_docs(fh.read())
+    guides = sum(dr._DASH_GDOT_GUIDE_TAG in (r["attributes"].get("tags")
+                                             or [])
+                 for doc in docs for r in _models(doc, "GlyphRenderer", []))
+    sfi.Macro.setLocal(out_local, "%d %d %d" % (figures, len(shapes),
+                                                guides))
 
 
 def page_against_stata(path_local, matrix, out_local):

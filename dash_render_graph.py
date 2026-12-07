@@ -387,8 +387,11 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
     (``_dash_agg_source``, ``_dash_agg_config``, ``_dash_agg_rows``).  A
     click or a box on shapes selects their rows; rows selected elsewhere
     select their shapes.  More shapes than the ``bar_shapes`` soft cap of
-    ``look["build_options"]`` adds the size note to ``axis["notes"]``.
-    Returns the renderer.
+    ``look["build_options"]`` adds the size note to ``axis["notes"]``
+    (``look["count"]``, called with the shapes and their number, gives
+    another number to compare, and ``look["noun"]`` another word for
+    them).  A layer of kind ``dot`` draws one marker a shape in place of
+    the quads (``_gdot_markers``).  Returns the renderer.
     """
     from bokeh.models import (ColumnDataSource, CustomJSTransform, TapTool)
     from bokeh.transform import transform
@@ -415,11 +418,15 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
                                          spec["prefix"])
     shapes, axis = _dash_agg_shapes(frame, dict(spec, rows=members))
     n = sum(1 for v in shapes[P + "value"] if v == v)
-    if _dash_soft_cap("bar_shapes", n, look.get("build_options")):
+    if look.get("count") is not None:
+        n = int(look["count"](shapes, n))
+    if _dash_soft_cap("bar_shapes", n, look.get("build_options"),
+                      noun=look.get("noun")):
         cap = _dash_limits(look.get("build_options"), kind="warn")[
             "bar_shapes"]
+        noun = look.get("noun") or _DASH_WARN_LIMITS["bar_shapes"][3]
         axis["notes"].append(
-            f"dash: {n:,} {_DASH_WARN_LIMITS['bar_shapes'][3]} may be slow "
+            f"dash: {n:,} {noun} may be slow "
             f"in the browser (over {cap:,})")
     src = ColumnDataSource(shapes)
     fills = list(look.get("fill") or _DASH_SHAPE_FILLS)
@@ -433,12 +440,15 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
            dict(left=P + "lo", right=P + "hi", bottom=P + "base",
                 top=P + "end"))
     widths = look.get("line_widths")
-    r = fig.quad(source=src, fill_color=paint(fills),
-                 line_color=paint(lines),
-                 line_width=(paint([float(w) for w in widths]) if widths
-                             else look.get("line_width", 1)),
-                 nonselection_fill_alpha=_NONSELECTION_ALPHA,
-                 nonselection_line_alpha=_NONSELECTION_ALPHA, **box)
+    if spec.get("kind") == "dot":
+        r = _gdot_markers(fig, src, P, look, paint)
+    else:
+        r = fig.quad(source=src, fill_color=paint(fills),
+                     line_color=paint(lines),
+                     line_width=(paint([float(w) for w in widths]) if widths
+                                 else look.get("line_width", 1)),
+                     nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                     nonselection_line_alpha=_NONSELECTION_ALPHA, **box)
     # A series' dashed outline: Bokeh takes one dash pattern a glyph, so
     # the series' rows get an outline of their own (a recount keeps the
     # rows' places, so the row numbers hold).
@@ -988,7 +998,8 @@ def _dash_gbar_value_axis(mapper, fig, r, options, look):
                         if (options.get("gb_flags") or {}).get("yreverse")
                         else (0.0, pair[1]))
         fig._dash_margin = margins
-    if spec.get("exclude0") and not (spec.get("flags") or {}).get("stack"):
+    if spec.get("exclude0") and spec.get("kind") == "bar" \
+            and not (spec.get("flags") or {}).get("stack"):
         # The bars start at the scale's low end, which holds no 0 for
         # them: the default base twoway bar has (GlyphMapper._tag_base).
         GlyphMapper._tag_base(r, "left" if val == "x" else "bottom", True,
@@ -1411,6 +1422,365 @@ def _shapes_gbar(self, row, fig, source, yvar, xvar, options, view, color_idx):
     return spec, look
 
 
+# ---------------------------------------------------------------------------
+# graph dot (WP-52 GD-2)
+# ---------------------------------------------------------------------------
+
+#: The tag of a dot graph's guide: the dots, the line or the rectangle
+#: of every line, drawn under the markers.
+_DASH_GDOT_GUIDE_TAG = "dash_gdot_guide"
+#: The x range the guide is drawn on: 0 at the plot's left edge, 1 at
+#: its right, so the guide spans the plot whatever the value scale.
+_DASH_GDOT_GUIDE_RANGE = "dash_gdot_guide"
+#: marker()'s and dots()'s suboptions dash draws, as twoway's marker
+#: options read them (gdot_truth.json: the rest draw nothing).
+_DASH_GDOT_MARKER_OPTS = {
+    "msymbol": "msymbol", "symbol": "msymbol", "mcolor": "mcolor",
+    "msize": "msize", "msangle": "msangle", "mfcolor": "mfcolor",
+    "mlcolor": "mlcolor", "mlwidth": "mlwidth", "mstyle": "mstyle",
+    "mlstyle": "mlstyle"}
+#: A marker's properties a series may have of its own.
+_DASH_GDOT_MARKER_KEYS = ("marker", "size", "fill_color", "fill_alpha",
+                          "line_color", "line_alpha", "line_width", "angle")
+
+
+def _gdot_marker_of(mapper, base, subs):
+    """One marker's look: *base* (``marker``, ``size``, ``fill_color``,
+    ``line_color``, ``line_width``) after the marker suboptions *subs*
+    (pairs, in the order typed), read as twoway's marker options are
+    (``GlyphMapper._apply_marker_opts`` on a renderer that is never
+    drawn): the properties of ``_DASH_GDOT_MARKER_KEYS``."""
+    from bokeh.models import ColumnDataSource, GlyphRenderer, Scatter
+    nan = [float("nan")]
+    probe = GlyphRenderer(
+        data_source=ColumnDataSource({"x": nan, "y": nan}),
+        glyph=Scatter(x="x", y="y", **base))
+    opts = {}
+    for name, val in subs or []:
+        if str(name) in _DASH_GDOT_MARKER_OPTS and val is not True:
+            opts[_DASH_GDOT_MARKER_OPTS[str(name)]] = str(val)
+    if opts:
+        mapper._apply_marker_opts(probe, opts, traits=(False, 1.0))
+    g = probe.glyph
+    out = {}
+    for k in _DASH_GDOT_MARKER_KEYS:
+        v = getattr(g, k)
+        out[k] = v if isinstance(v, (int, float, str)) or v is None else \
+            getattr(v, "value", v)
+    return out
+
+
+def _gdot_look(scheme, options, mapper):
+    """A dot graph's look (WP-52 GD-2, gdot_truth.json): ``markers``, one
+    look a series for fifteen series -- the scheme's plot symbol and
+    size in the series' colour, outlined at ``linewidth p``
+    (markerstyle p#dot has no key of its own), cycling after
+    ``pcycle(#)`` series, then every ``marker(#, ...)`` of that series in
+    the order typed -- and ``guide``: ``type`` (``linetype()``: dot,
+    line or rectangle), ``ndots``, ``extend`` (no ``noextendline``),
+    ``low`` and ``high`` (``lowextension()`` and ``highextension()``,
+    percent of the guide's span), the guide's own suboptions (``dots``,
+    ``lines``, ``rectangles``) and ``rwidth``."""
+    opts = options.get("gb_opts") or {}
+    flags = options.get("gb_flags") or {}
+    n = 15
+    if opts.get("pcycle"):
+        n = max(1, min(n, int(opts["pcycle"])))
+    typed = {}
+    for num, pairs in opts.get("marker") or []:
+        typed.setdefault(int(num) - 1, []).extend(pairs or [])
+    markers = []
+    for i in range(15):
+        j = i % n
+        colour = scheme.default_color(j, "scatter")
+        markers.append(_gdot_marker_of(mapper, dict(
+            marker="circle", size=float(scheme.default_marker_size(j)),
+            fill_color=colour, line_color=colour,
+            line_width=float(scheme.dot_mark_line_width)), typed.get(i)))
+    return {
+        "markers": markers,
+        "ticks": scheme.bar_axis["bar_group"][1],
+        "guide": {
+            "type": str(opts.get("linetype") or "dot"),
+            "ndots": int(opts["ndots"]) if opts.get("ndots") is not None
+            else int(scheme.dot_num_dots),
+            "extend": not flags.get("noextendline"),
+            "low": float(opts.get("lowextension",
+                                  scheme.dot_extend_low) or 0.0),
+            "high": float(opts.get("highextension",
+                                   scheme.dot_extend_high) or 0.0),
+            "dots": opts.get("dots") or [],
+            "lines": opts.get("lines") or [],
+            "rectangles": opts.get("rectangles") or [],
+            "rwidth": opts.get("rwidth")}}
+
+
+def _gdot_markers(fig, src, P, look, paint):
+    """A dot layer's markers (WP-52 GD-2): one ``Scatter`` on the shapes'
+    source *src*, a marker at each shape's value on its line, the look
+    by series from ``look["markers"]`` (*paint* turns a list a series
+    into a property read from the series' number; a property every
+    series shares is set plainly).  Returns the renderer."""
+    marks = look["markers"]
+
+    def by_series(key, of=lambda v: v):
+        vals = [of(m[key]) for m in marks]
+        return vals[0] if all(v == vals[0] for v in vals) else paint(vals)
+    dim = lambda a: min(1.0 if a is None else float(a),  # noqa: E731
+                        _NONSELECTION_ALPHA)
+    r = fig.scatter(
+        x=P + "end", y=P + "pos", source=src,
+        marker=by_series("marker"), size=by_series("size"),
+        fill_color=by_series("fill_color"),
+        fill_alpha=by_series("fill_alpha"),
+        line_color=by_series("line_color"),
+        line_alpha=by_series("line_alpha"),
+        line_width=by_series("line_width"), angle=by_series("angle"),
+        nonselection_fill_alpha=by_series("fill_alpha", dim),
+        nonselection_line_alpha=by_series("line_alpha", dim))
+    r.tags = ["dash_gdot"]
+    return r
+
+
+def _gdot_guide_positions(lo, hi, lines, ndots, ends=None):
+    """The guide's dots (``linetype(dot)``, gdot_truth.json): for each of
+    *lines* (their places on the category scale) *ndots* + 1 dots from
+    *lo* to *hi*, equally spaced, the first on *lo* and the last on
+    *hi*; none for *ndots* below 1.  With *ends* ``(a, b)``, the ends
+    after ``lowextension()`` and ``highextension()``, the dots keep that
+    spacing and run from *a* to *b* instead: Stata adds or leaves out
+    whole dots (d_low: 5 percent of 100 dots is 5 more).  Returns
+    ``(x, y)``."""
+    n = int(ndots)
+    if n < 1:
+        return [], []
+    step = (hi - lo) / n
+    a, b = ends if ends is not None else (lo, hi)
+    first = int(math.ceil((a - lo) / step - 1e-6)) if step else 0
+    last = int(math.floor((b - lo) / step + 1e-6)) if step else n
+    xs = [lo + step * i for i in range(first, last + 1)]
+    return ([x for _y in lines for x in xs],
+            [float(y) for y in lines for _x in xs])
+
+
+def _gdot_guide(mapper, fig, r, options, look):
+    """Draw a dot graph's guide under its markers (WP-52 GD-2): one
+    renderer tagged ``_DASH_GDOT_GUIDE_TAG`` with a row for every line
+    of the graph, a category with no value included, as Stata draws it.
+
+    The guide lies across the plot on an x range of its own that runs 0
+    to 1 over the plot's width, so it spans the plot whatever the value
+    scale shows.  With ``noextendline`` it runs between the scale's
+    margins instead (the same for every line, not to the marker).
+    ``lowextension()`` and ``highextension()`` lengthen it by that
+    percent of its span at each end, or shorten it when negative; the
+    part beyond the plot's edge is not drawn (Bokeh keeps a glyph inside
+    its plot), which is noted.
+
+    ``linetype(dot)``: ``ndots()`` + 1 dots a line in the scheme's dot
+    (``SchemeParser.dots_style``) after ``dots()``, read as twoway's
+    marker options; ``linetype(line)``: a line in ``color dot_line`` and
+    ``linewidth dot_line`` after ``lines()``; ``linetype(rectangle)``: a
+    rectangle ``rwidth()`` tenths of a line's slot high (``gsize
+    dot_rectangle``), filled ``color dot_area`` and outlined ``color
+    dot_arealine`` at ``linewidth dot_area``, after ``rectangles()``
+    (``lcolor()`` beside ``lwidth()`` draws nothing, as in Stata).
+    Returns the renderer, also ``r._dash_gdot_guide``; None when the
+    guide has nothing to draw."""
+    from bokeh.models import ColumnDataSource, Range1d
+    T = OptionTranslator
+    scheme = mapper.scheme
+    g = look["guide"]
+    spec, axis = r._dash_shape_spec, r._dash_shape_axis
+    P = spec["prefix"] + "_"
+    lines = sorted({float(v) for v in r.data_source.data[P + "pos"]
+                    if v == v})
+    lo, hi = 0.0, 1.0
+    if not g["extend"]:
+        pair = _dash_margin_pair(
+            (getattr(fig, "_dash_margin", None) or {}).get("x"))
+        if pair is not None:
+            lo, hi = float(pair[0]), 1.0 - float(pair[1])
+    span = hi - lo
+    base = (lo, hi)
+    lo, hi = lo - span * g["low"] / 100.0, hi + span * g["high"] / 100.0
+    if lo < -1e-9 or hi > 1 + 1e-9:
+        _dash_warn_once(
+            "gdot_extension",
+            "dash: lowextension() and highextension() are drawn to the "
+            "plot's edge; the part beyond it is not drawn")
+    ranges = dict(fig.extra_x_ranges or {})
+    ranges[_DASH_GDOT_GUIDE_RANGE] = Range1d(start=0.0, end=1.0)
+    fig.extra_x_ranges = ranges
+    on = dict(x_range_name=_DASH_GDOT_GUIDE_RANGE,
+              name="%sgdot_guide_%d" % (_DASH_SWATCH_PREFIX,
+                                        len(fig.renderers)))
+    gr = None
+    if g["type"] == "line":
+        st = _dash_gbar_stroke(
+            _dash_gbar_subs(g["lines"]), scheme,
+            {"color": scheme.dot_line_color,
+             "width": scheme.dot_line_width, "dash": []})
+        src = ColumnDataSource({"x0": [lo] * len(lines),
+                                "x1": [hi] * len(lines), "y": lines})
+        gr = fig.segment(x0="x0", x1="x1", y0="y", y1="y", source=src,
+                         line_color=st["color"], line_width=st["width"],
+                         **on)
+        gr.glyph.line_dash = list(st["dash"])
+    elif g["type"] == "rectangle":
+        rs = scheme.dot_rectangle_rs
+        if g["rwidth"] is not None:
+            try:
+                rs = abs(T.resolve_size(
+                    str(g["rwidth"]), "text", rs * T.PT_PER_RS)
+                    / T.PT_PER_RS)
+            except ValueError:
+                _dash_style_note("rwidth", str(g["rwidth"]), "size",
+                                 cls="gsize")
+                rs = T._GSIZE_RS["medium"]
+        # a tenth of a line's slot for each unit of the size
+        # (gdot_truth.json d_rw5: rwidth(5) is half the slot)
+        half = float(axis.get("width") or 1.0) * rs / 20.0
+        subs = _dash_gbar_subs(g["rectangles"])
+        if any(k == "lwidth" for k, _v in subs):
+            subs = [(k, v) for k, v in subs if k != "lcolor"]
+        fill = scheme.dot_area_color
+        edge = {"color": scheme.dot_area_line_color,
+                "width": scheme.dot_area_line_width, "dash": []}
+        white = bool(getattr(scheme, "naturally_white", True))
+        for name, val in subs:
+            if name in ("color", "fcolor"):
+                c = _dash_gbar_colour(val, scheme, fill)
+                if c:
+                    fill = c
+                    if name == "color":
+                        edge["color"] = c
+            elif name == "fintensity":
+                v = T.stata_number(str(val).lstrip("*"))
+                if v is not None:
+                    fill = GlyphMapper._blend_intensity(
+                        fill, v if str(val).strip().startswith("*")
+                        else v / 100.0, white)
+        edge = _dash_gbar_stroke(subs, scheme, edge)
+        src = ColumnDataSource({
+            "x0": [lo] * len(lines), "x1": [hi] * len(lines),
+            "y0": [y - half for y in lines],
+            "y1": [y + half for y in lines]})
+        gr = fig.quad(left="x0", right="x1", bottom="y0", top="y1",
+                      source=src, fill_color=fill,
+                      line_color=edge["color"], line_width=edge["width"],
+                      **on)
+        gr.glyph.line_dash = list(edge["dash"])
+    else:
+        xs, ys = _gdot_guide_positions(base[0], base[1], lines,
+                                       g["ndots"],
+                                       ends=(max(lo, 0.0), min(hi, 1.0)))
+        if xs:
+            st = scheme.dots_style()
+            kw = dict(x="x", y="y", source=ColumnDataSource(
+                          {"x": xs, "y": ys}),
+                      marker=st["marker"],
+                      size=float(st["size"]) * float(st["factor"]),
+                      fill_color=st["fill"], line_color=st["line"],
+                      line_width=float(st["line_width"]), **on)
+            if st["fill_alpha"] is not None:
+                kw["fill_alpha"] = st["fill_alpha"]
+            if st["hollow"]:
+                kw["fill_alpha"] = 0.0
+            if st["line_alpha"] is not None:
+                kw["line_alpha"] = st["line_alpha"]
+            gr = fig.scatter(**kw)
+            opts = {}
+            for name, val in g["dots"]:
+                if str(name) in _DASH_GDOT_MARKER_OPTS and val is not True:
+                    opts[_DASH_GDOT_MARKER_OPTS[str(name)]] = str(val)
+            if opts:
+                mapper._apply_marker_opts(gr, opts,
+                                          traits=(st["hollow"], 1.0))
+    if gr is not None:
+        gr.tags = [_DASH_GDOT_GUIDE_TAG]
+        gr._dash_key_glyph = True
+        rends = list(fig.renderers)
+        rends.remove(gr)
+        rends.insert(rends.index(r), gr)
+        fig.renderers = rends
+    r._dash_gdot_guide = gr
+    return gr
+
+
+def _gdot_value_axis(mapper, fig, r, options, look):
+    """Finish a dot layer's two scales (WP-52 GD-2): graph bar's rule
+    (``_dash_gbar_value_axis``: no margin at the value scale's low end
+    when every value is at or above 0, or under exclude0), the value
+    scale reaching 0 unless exclude0, as Stata's does (gdot_truth.json
+    d_base, d_ex0, d_neg)."""
+    if not r._dash_shape_spec.get("exclude0"):
+        # 0 is a value of the scale, which its ticks are counted over
+        # (a source of its own, read through the axis plan as a fit's
+        # evaluated extent is; a filter move leaves it).
+        from bokeh.models import ColumnDataSource
+        r._dash_eval_extent = {"letter": "x",
+                               "source": ColumnDataSource({"v": [0.0]})}
+    _dash_gbar_value_axis(mapper, fig, r, options, look)
+
+
+def _gdot_legend(mapper, fig, r, options, look):
+    """Give a dot layer its legend keys (WP-52 GD-2), as
+    ``_dash_gbar_legend`` gives a bar layer's: one a series, the series'
+    label with its marker as the swatch (a marker with no place)."""
+    labels = list((r._dash_shape_axis.get("series") or {}).get("labels")
+                  or [])
+    nan = [float("nan")]
+    keys = []
+    for i, text in enumerate(labels):
+        m = look["markers"][i % len(look["markers"])]
+        sw = fig.scatter(x=nan, y=nan, legend_label=str(text) or " ",
+                         name="%sshape_key_%d" % (_DASH_SWATCH_PREFIX,
+                                                  len(fig.renderers)), **m)
+        sw._dash_key_glyph = True
+        keys.append((str(text), sw))
+    r._dash_shape_keys = keys
+    return keys
+
+
+def _shapes_gdot(self, row, fig, source, yvar, xvar, options, view, color_idx):
+    """Stata's graph dot (WP-52 GD-2): the engine's spec for kind dot
+    and the look of the guide and of the markers.  The lines are laid
+    out as bars are, in the scheme's dot gaps: a category's y variables
+    share one line (``relsize dot_gap``, -100 percent of a slot) unless
+    ``linegap(#)`` parts them (# - 100) or ``bargap()`` says otherwise,
+    which wins; ``outergap()`` is the room at the ends.  ``stack`` is
+    not drawn."""
+    scheme = self.scheme
+    spec, look = _shapes_gbar(self, row, fig, source, yvar, xvar, options,
+                              view, color_idx)
+    opts = options.get("gb_opts") or {}
+    spec["kind"] = "dot"
+    spec["flags"].pop("stack", None)
+    geo = {"bar_gap": scheme.dot_gap, "group_gap": scheme.dot_group_gap,
+           "supgroup_gap": scheme.dot_supgroup_gap,
+           "outer_gap": scheme.dot_outer_gap}
+    if opts.get("bargap") is not None:
+        geo["bar_gap"] = float(opts["bargap"])
+    elif opts.get("linegap") is not None:
+        geo["bar_gap"] = float(opts["linegap"]) - 100.0
+    if opts.get("outergap"):
+        how, n = opts["outergap"]
+        geo["outer_gap"] = (scheme.dot_outer_gap * float(n) if how == "mul"
+                            else float(n))
+    spec["geometry"] = geo
+    dots = _gdot_look(scheme, options, self)
+    for k in ("build_options", "whole", "rows", "alternate"):
+        dots[k] = look[k]
+    g = dots["guide"]
+    if g["type"] == "dot":
+        P = spec.get("prefix", _DASH_RP) + "_"
+        dots["count"] = lambda shapes, n: n + len(
+            {v for v in shapes[P + "pos"] if v == v}) * max(0, g["ndots"])
+    dots["noun"] = "dots"
+    return spec, dots
+
+
 def _map_shapes(self, ptype, compute, fig, source, yvar, xvar, options,
                 view=None, color_idx=0):
     """Draw a graph family's layer of type *ptype* (WP-52 GB-3, A-29):
@@ -1429,7 +1799,14 @@ def _map_shapes(self, ptype, compute, fig, source, yvar, xvar, options,
     gbar    bar   v       _dash_gbar_value_title  value axis, bar labels,
                                                   ci spikes, legend
     ghbar   bar   h       _dash_gbar_value_title  the same
+    gdot    dot   h       _dash_gbar_value_title  value axis, guide, bar
+                                                  labels, ci spikes,
+                                                  marker legend
     ======  ====  ======  ======================  =======================
+
+    A dot row draws markers, not quads, with its guide under them
+    (``r._dash_gdot_guide``; test_gdot_draw.py::TestGdotGuide and
+    TestGdotMarkers).
 
     ``title`` gives the value axis's default title from the plot's
     options (``_dash_family_series``).  Held by
@@ -1464,7 +1841,13 @@ GlyphMapper._SHAPE_ROWS = {
              "finish": _DASH_GBAR_FINISH},
     "ghbar": {"kind": "bar", "orient": "h", "title": _dash_gbar_value_title,
               "finish": _DASH_GBAR_FINISH},
+    "gdot": {"kind": "dot", "orient": "h", "title": _dash_gbar_value_title,
+             "finish": (_gdot_value_axis, _gdot_guide, _dash_gbar_labels,
+                        _dash_gbar_ci, _gdot_legend)},
 }
 GlyphMapper._map_shapes = _map_shapes
 GlyphMapper.map_gbar = _shape_mapper("gbar", _shapes_gbar, "graph bar.")
 GlyphMapper.map_ghbar = _shape_mapper("ghbar", _shapes_gbar, "graph hbar.")
+GlyphMapper.map_gdot = _shape_mapper(
+    "gdot", _shapes_gdot, "Stata's graph dot: the guide of every line, "
+    "then one marker per statistic.")
