@@ -301,6 +301,24 @@ class SchemeParser:
         "color histogram_line":   "#d7d29e",
         "intensity histogram":    "full",
         "linewidth histogram":    "medium",
+        # graph bar's keys (WP-52 GB-4), at scheme-s2color.scheme's values:
+        "relsize bar_gap":            "0pct",
+        "relsize bar_groupgap":       "67pct",
+        "relsize bar_supgroupgap":    "200pct",
+        "relsize bar_outergap":       "20pct",
+        "intensity bar":              "full",
+        "intensity bar_line":         "full",
+        "barlabelstyle bar":          "none",
+        "barlabelpos bar":            "outside",
+        "gsize barlabel_gap":         "tiny",
+        "textboxstyle barlabel":      "small_label",
+        "axisstyle bar_super":        "horizontal_nolinetick",
+        "axisstyle bar_group":        "horizontal_notick",
+        "axisstyle bar_var":          "horizontal_notick",
+        "axisstyle bar_scale_horiz":  "horizontal_withgrid",
+        "axisstyle bar_scale_vert":   "vertical_withgrid",
+        "margin bargraph":            "bargraph",
+        "plotregionstyle bargraph":   "bargraph",
         # The chrome (WP-30 P1.2a), at scheme-s2color.scheme's values:
         # anglestyle :1964-1965, linepattern :565-566, color tick :349-350,
         # linewidth tick :1206, gsize tick :153, tickposition :1892,
@@ -3762,6 +3780,70 @@ class SchemeParser:
             self._band_lwidth((f"linewidth p{_i}area", "linewidth parea",
                                f"linewidth p{_i}"))
             for _i in range(1, 16)]
+        self._init_bar_family()
+
+    def _relsize(self, key: str, default: float) -> float:
+        """A ``relsize`` directive (``67pct``) as its percent, a finite
+        number in [-100, 10000]; anything else is *default*."""
+        raw = self._props.get(key, "").strip().strip('"').lower()[:32]
+        if raw.endswith("pct"):
+            raw = raw[:-3]
+        try:
+            v = float(raw)
+        except ValueError:
+            return float(default)
+        return v if math.isfinite(v) and -100 <= v <= 10000 \
+            else float(default)
+
+    def _init_bar_family(self) -> None:
+        """graph bar's and graph hbar's keys (WP-52 GB-4), which twoway
+        does not read: the gaps in percent of a bar's width, the fill and
+        outline (the p#bar colour at ``intensity bar`` and ``intensity
+        bar_line``, ``linewidth pbar`` wide; twoway's bar reads the p#bar
+        intensity chain instead), the bar labels' style, place, gap and size, the plot
+        region's margin and the five axis styles' (line, ticks) flags.  A
+        scheme file without a key reads s2color's (``_FALLBACK_PROPS``)."""
+        T = OptionTranslator
+        self.bar_gap: float = self._relsize("relsize bar_gap", 0.0)
+        self.bar_group_gap: float = self._relsize("relsize bar_groupgap", 67.0)
+        self.bar_supgroup_gap: float = self._relsize(
+            "relsize bar_supgroupgap", 200.0)
+        self.bar_outer_gap: float = self._relsize("relsize bar_outergap", 20.0)
+        self.bar_fill_intensity: float = self._intensity(
+            "intensity bar", 1.0, clamp=False)
+        self.bar_line_intensity: float = self._intensity(
+            "intensity bar_line", 1.0, clamp=False)
+        self.bar_fill: list = [
+            GlyphMapper._blend_intensity(c, self.bar_fill_intensity,
+                                         self.naturally_white)
+            if self.bar_fill_intensity != 1.0 else c
+            for c in self.p_bar_colors]
+        self.bar_line: list = [
+            GlyphMapper._blend_intensity(c, self.bar_line_intensity,
+                                         self.naturally_white)
+            if self.bar_line_intensity != 1.0 else c
+            for c in self.p_bar_colors]
+        name = lambda k, d: ((self._props.get(k, "")
+                              or self._FALLBACK_PROPS.get(k, ""))
+                             .strip().strip('"').lower()[:64] or d)
+        self.bar_line_width: float = self._lwidth(
+            "linewidth pbar", T.translate_lwidth("thin"))
+        self.bar_label_style: str = name("barlabelstyle bar", "none")
+        self.bar_label_pos: str = name("barlabelpos bar", "outside")
+        self.bar_label_gap_px: float = (
+            self._gsize_units("gsize barlabel_gap", "tiny")
+            * T.PT_PER_RS * T.PX_PER_PT)
+        self.bar_label_size: str = self._gsize("gsize pbarlabel", "8pt")
+        sides = self.margin_sides(name("margin bargraph", "bargraph")) \
+            or self.margin_sides("bargraph")
+        self.bar_margin_sides: list = sides
+        self.bar_margin_rs: float = max(
+            [float(v) for v in sides if not isinstance(v, tuple)] or [3.5])
+        self.bar_axis: dict = {
+            k: self._AXISSTYLE_FLAGS.get(name("axisstyle " + k, ""),
+                                         (True, True))
+            for k in ("bar_super", "bar_group", "bar_var",
+                      "bar_scale_horiz", "bar_scale_vert")}
 
     def _band_color(self, key: str, default: str
                     ) -> "tuple[str | None, float | None]":
@@ -3833,6 +3915,8 @@ class SchemeParser:
         if plot_type in {"connected", "rconnected"}:
             return "line"
         if plot_type in {"bar", "rbar", "area", "rarea", "histogram"}:  # types: key_colour_bar
+            return "bar"
+        if plot_type in {"gbar", "ghbar"}:      # graph bar (WP-52 GB-4)
             return "bar"
         # A MARKER fills from `color p#markfill' (style/markerstyle-p#
         # .style's fillcolor), which falls back to `color p#' at parse

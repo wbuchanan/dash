@@ -239,7 +239,8 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
     (those *view* selects), drawn as one quad renderer on a source of
     their own -- upright for ``spec["orient"]`` ``"v"``, lying for
     ``"h"`` -- filled by series from ``look["fill"]`` and outlined from
-    ``look["line"]`` (``color_idx`` starts the cycle), with the category
+    ``look["line"]`` (``color_idx`` starts the cycle), ``look["line_width"]``
+    pixels wide, with the category
     axis (``_dash_cat_axis``).  The renderer carries what the rest of the
     renderer reads (D-52-05.j): its tooltip rows (``_dash_shape_hover``),
     its table (``_dash_shape_table``), the axis models and the spec, the
@@ -285,6 +286,7 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
                 top=P + "end"))
     r = fig.quad(source=src, fill_color=paint(fills),
                  line_color=paint(lines),
+                 line_width=look.get("line_width", 1),
                  nonselection_fill_alpha=_NONSELECTION_ALPHA,
                  nonselection_line_alpha=_NONSELECTION_ALPHA, **box)
     r._dash_shape_axes = _dash_cat_axis(fig, axis, look)
@@ -353,10 +355,10 @@ def _dash_gbar_engine_spec(options, orient, scheme=None):
         "storage": dict(options.get("gb_types") or {}),
         "exclude0": bool(flags.get("exclude0")),
         "geometry": {
-            "bar_gap": getattr(scheme, "bar_gap", 0.0),
-            "group_gap": getattr(scheme, "bar_group_gap", 67.0),
-            "supgroup_gap": getattr(scheme, "bar_supgroup_gap", 200.0),
-            "outer_gap": getattr(scheme, "bar_outer_gap", 20.0)},
+            "bar_gap": scheme.bar_gap,
+            "group_gap": scheme.bar_group_gap,
+            "supgroup_gap": scheme.bar_supgroup_gap,
+            "outer_gap": scheme.bar_outer_gap},
     }
     wtype, wexp = _dash_weight_spec(options)
     if wtype:
@@ -365,18 +367,18 @@ def _dash_gbar_engine_spec(options, orient, scheme=None):
 
 
 def _dash_gbar_look(options, scheme, n_series, mapper=None):
-    """A bar plot's look (WP-52 GB-3): per series the fill (the scheme's
-    bar colour at its bar intensity) and the outline, for *n_series*
-    series."""
-    fills, lines = [], []
-    for i in range(max(1, n_series)):
-        base = scheme.default_color(i, "gbar")
-        inten = getattr(scheme, "bar_fill_intensity", None)
-        inten = 1.0 if inten is None else inten
-        fills.append(GlyphMapper._blend_intensity(
-            base, inten, scheme.naturally_white) if inten != 1.0 else base)
-        lines.append(base)
-    return {"fill": fills, "line": lines}
+    """A bar plot's look (WP-52 GB-3, GB-4): per series the fill and the
+    outline the scheme gives graph bar (``SchemeParser.bar_fill`` and
+    ``bar_line``, the bar colour cycle at ``intensity bar`` and
+    ``intensity bar_line``), for *n_series* series, the outline's width
+    (``linewidth pbar``) and whether the category axis draws tick marks
+    (``axisstyle bar_group``)."""
+    n = len(scheme.bar_fill)
+    idx = [i % n for i in range(max(1, n_series))]
+    return {"fill": [scheme.bar_fill[i] for i in idx],
+            "line": [scheme.bar_line[i] for i in idx],
+            "line_width": scheme.bar_line_width,
+            "ticks": scheme.bar_axis["bar_group"][1]}
 
 
 def _dash_gbar_value_title(options):
@@ -469,12 +471,8 @@ def _dash_gbar_labels(mapper, fig, r, options, look):
     scheme = mapper.scheme
     P = r._dash_shape_spec["prefix"] + "_"
     horiz = r._dash_shape_axis["orient"] == "h"
-    gap = getattr(scheme, "bar_label_gap_px", None)
-    if gap is None:
-        gap = (T.css_to_pt(scheme._gsize("gsize barlabel_gap", "4pt"))
-               or 4.0) * T.PX_PER_PT
-    size = (getattr(scheme, "bar_label_size", None)
-            or scheme._gsize("gsize pbarlabel", "8pt"))
+    gap = scheme.bar_label_gap_px
+    size = scheme.bar_label_size
     cache = getattr(mapper, "_fmt_models", None)
     text = transform(P + "value", CustomJSTransform(
         args={"fmt": _DASH_GBAR_LABEL_FMT, "dp": _dash_cache_dp(cache)},

@@ -16,6 +16,7 @@ Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and no
 - The graph families' shapes are computed by one set of page functions, at the build and again after a filter move: Stata's statistics (collapse's answers, weights included), its categories and their order, its bar places and its stacks; no command draws with them until graph bar arrives (WP-52, SE-1, SE-2)
 - A card's sum under analytic weights is collapse's, the weights scaled to sum to the observations kept: dash kpi sum(mpg) [aw=weight] shows summarize's r(sum) times r(N)/r(sum_w), where it showed r(sum); under frequency and importance weights nothing changes (WP-52, SE-1; ruling of 06dec2026)
 - dash graph bar, dash gr bar and dash hbar take Stata's (stat) yvars grammar, weights and errors; the words are not switched on until the bars are drawn (WP-52, GB-1)
+- The default scheme supplies bar colours, outlines, intensity, gaps and label sizes (WP-52, GB-4)
 - dash graph bar and dash hbar draw Stata's bars, gaps, stacks, bar labels, legend and titles in saved pages and notebooks (WP-52, GB-3)
 - A bar of a median or a percentile is named as Stata names it, "p 50 of price" (WP-52, GB-3)
 - The cards and the graph families take their statistics from one function, dash_stat_value; a card of sd or semean over one row with a frequency weight of 2 or more shows 0, as summarize gives, where it was blank (WP-52, SE-1)

@@ -868,6 +868,39 @@ gsize zyx2legend_key_xsize  vhuge
 gsize zyx2legend_key_ysize  medium
 
 * ---------------------------------------------------------------------------
+* Added 07dec2026 by scripts/extract_scheme_truth.py (WP-16): directives
+* Stata consumes that the translation above did not carry.  Values are
+* resolved from the same Stata #include chain and style files as the
+* rest of this file (chain: s2color -> stcolor); colours are
+* pre-resolved #rrggbb.  Re-running the script re-checks every directive
+* in this file and appends only what is missing.
+* ---------------------------------------------------------------------------
+
+* graph bar and graph hbar (WP-52 GB-4): the gaps between bars,
+* groups and super-groups and at the ends (percent of a bar's
+* width), the fill and outline intensities, the bar labels'
+* style, place, gap and text box, the category and value axis
+* styles, and the plot region's margin and style.  twoway reads
+* none of them.
+relsize bar_gap          0pct
+relsize bar_groupgap     67pct
+relsize bar_supgroupgap  200pct
+relsize bar_outergap     20pct
+intensity bar              full
+intensity bar_line         full
+barlabelstyle bar              none
+barlabelpos bar              outside
+gsize barlabel_gap     tiny
+textboxstyle barlabel         small_label
+axisstyle bar_super        horizontal_nolinetick
+axisstyle bar_group        horizontal_notick
+axisstyle bar_var          horizontal_notick
+axisstyle bar_scale_horiz  horizontal_withgrid
+axisstyle bar_scale_vert   vertical_withgrid
+margin bargraph         bargraph
+plotregionstyle bargraph         bargraph
+
+* ---------------------------------------------------------------------------
 * BEGIN provenance (WP-17)
 * Where every directive above comes from, written by
 * scripts/extract_scheme_truth.py from the fixture's per-scheme `provenance'
@@ -1224,5 +1257,22 @@ gsize zyx2legend_key_ysize  medium
 * provenance: symbolsize ci2 -- transcribed from scheme-s2color.scheme:257 `symbolsize ci2 medium'
 * provenance: symbolsize histogram -- transcribed from scheme-s2color.scheme:253 `symbolsize histogram medlarge'
 * provenance: symbolsize parrow -- transcribed from scheme-s2color.scheme:276 `symbolsize parrow medium'
+* provenance: relsize bar_gap -- transcribed from scheme-s2color.scheme:230 `relsize bar_gap 0pct'
+* provenance: relsize bar_groupgap -- transcribed from scheme-s2color.scheme:231 `relsize bar_groupgap 67pct'
+* provenance: relsize bar_supgroupgap -- transcribed from scheme-s2color.scheme:232 `relsize bar_supgroupgap 200pct'
+* provenance: relsize bar_outergap -- transcribed from scheme-s2color.scheme:233 `relsize bar_outergap 20pct'
+* provenance: intensity bar -- transcribed from scheme-s2color.scheme:1285 `intensity bar full'
+* provenance: intensity bar_line -- transcribed from scheme-s2color.scheme:1286 `intensity bar_line full'
+* provenance: barlabelstyle bar -- transcribed from scheme-s2color.scheme:2254 `barlabelstyle bar none'
+* provenance: barlabelpos bar -- transcribed from scheme-s2color.scheme:1894 `barlabelpos bar outside'
+* provenance: gsize barlabel_gap -- transcribed from scheme-s2color.scheme:171 `gsize barlabel_gap tiny'
+* provenance: textboxstyle barlabel -- transcribed from scheme-s2color.scheme:1346 `textboxstyle barlabel small_label'
+* provenance: axisstyle bar_super -- transcribed from scheme-s2color.scheme:1825 `axisstyle bar_super horizontal_nolinetick'
+* provenance: axisstyle bar_group -- transcribed from scheme-s2color.scheme:1827 `axisstyle bar_group horizontal_notick'
+* provenance: axisstyle bar_var -- transcribed from scheme-s2color.scheme:1829 `axisstyle bar_var horizontal_notick'
+* provenance: axisstyle bar_scale_horiz -- transcribed from scheme-s2color.scheme:1831 `axisstyle bar_scale_horiz horizontal_withgrid'
+* provenance: axisstyle bar_scale_vert -- transcribed from scheme-s2color.scheme:1832 `axisstyle bar_scale_vert vertical_withgrid'
+* provenance: margin bargraph -- transcribed from scheme-s2color.scheme:744 `margin bargraph bargraph'
+* provenance: plotregionstyle bargraph -- transcribed from scheme-s2color.scheme:1988 `plotregionstyle bargraph bargraph'
 * END provenance (WP-17)
 * ---------------------------------------------------------------------------

@@ -606,6 +606,36 @@ MARGIN_LADDER = ("sidemargin", "medmargin", "medsmmargin", "medlgmargin",
                  "vsmallmargin", "tinymargin", "emargin", "esubmargin")
 
 
+def resolve_margin_sides(r: SchemeResolver, token: str | None):
+    """WP-52 GB-4: a marginstyle name -> its four relative sizes
+    ``[left, right, top, bottom]`` (``zero`` is 0), or None for a name
+    with no style file or a side that does not resolve.  graph bar's
+    ``margin-bargraph.style`` has three sides of ``medmargin`` and a
+    bottom of ``zero``."""
+    if token is None:
+        return None
+    st = r.style("margin", token.strip().strip('"').lower())
+    if not st:
+        return None
+    vals = []
+    for side in ("gleft", "gright", "gtop", "gbottom"):
+        raw = (st.get(side) or "").strip()
+        if raw.startswith("scheme "):
+            raw = (r.get("gsize", raw[len("scheme "):].strip(),
+                         class_default=False) or "").strip()
+        m = re.fullmatch(r"relative(\d+)(?:p(\d+))?", raw)
+        if m:
+            v = float(m.group(1) + ("." + m.group(2) if m.group(2) else ""))
+        elif raw == "zero":
+            v = 0.0
+        else:
+            v = _as_number(raw)
+        if v is None:
+            return None
+        vals.append(float(v))
+    return vals
+
+
 def resolve_margin_rs(r: SchemeResolver, token: str | None):
     """WP-30 P1.3a (D-21a): a marginstyle name -> its one relative size.
 
@@ -804,6 +834,45 @@ def axis_style_flags(r: SchemeResolver, role_key: str) -> dict:
     return {"role": role_key, "axisstyle": name, "declared": tok is not None,
             "line": line, "ticks": ticks,
             "style_file": f"style/axisstyle-{name.lower()}.style"}
+
+
+# --------------------------------------------------------------------------- #
+# graph bar's keys (WP-52 GB-4)
+# --------------------------------------------------------------------------- #
+
+#: The scheme directives `graph bar' and `graph hbar' read that twoway
+#: does not: the gaps (percent of a bar's width), the fill and outline
+#: intensities, the bar labels' style, place, gap and text box, the five
+#: axis styles, the plot region's margin and its style.  The fixture
+#: holds them for every scheme (``scheme_truth.json[<scheme>]["bar"]``).
+FAMILY_BAR_KEYS = [
+    ("relsize", "bar_gap"), ("relsize", "bar_groupgap"),
+    ("relsize", "bar_supgroupgap"), ("relsize", "bar_outergap"),
+    ("intensity", "bar"), ("intensity", "bar_line"),
+    ("barlabelstyle", "bar"), ("barlabelpos", "bar"),
+    ("gsize", "barlabel_gap"), ("textboxstyle", "barlabel"),
+    ("axisstyle", "bar_super"), ("axisstyle", "bar_group"),
+    ("axisstyle", "bar_var"), ("axisstyle", "bar_scale_horiz"),
+    ("axisstyle", "bar_scale_vert"),
+    ("margin", "bargraph"), ("plotregionstyle", "bargraph"),
+]
+
+#: The schemes whose translated file carries FAMILY_BAR_KEYS (D-52-06.h):
+#: the default scheme alone until WP-53 writes the other 25, which read
+#: SchemeParser's built-in s2color values meanwhile.
+FAMILY_SCHEMES_WRITTEN = {"stcolor"}
+
+
+def resolve_relsize(r: SchemeResolver, token: str | None):
+    """A relsize token (``67pct``) -> its percent as a float, or None."""
+    if token is None:
+        return None
+    tok = token.strip().strip('"').lower()
+    m = re.fullmatch(r"(-?[0-9]+(?:\.[0-9]+)?)pct", tok)
+    if m:
+        return float(m.group(1))
+    v = _as_number(tok)
+    return None if v is None else float(v)
 
 
 # --------------------------------------------------------------------------- #
@@ -2141,6 +2210,61 @@ def extract(stata_base: str, scheme: str) -> dict:
                                 class_default=False, required=False),
     }
     out["margin_twoway_rs"] = resolve_margin_rs(r, out.get("margin_twoway"))
+
+    def bar_truth():
+        """WP-52 GB-4: what graph bar reads.  ``keys`` holds each of
+        FAMILY_BAR_KEYS as Stata's file spells it; the rest is resolved:
+        the gaps in percent of a bar's width, the label gap and size, the
+        margin's four sides, the axis styles' line and tick flags, and per
+        series p1bar..p15bar the fill (the p#bar colour at `intensity
+        bar') and the outline (the same colour at `intensity bar_line',
+        `linewidth pbar', the p#bar line pattern): scheme.class builds
+        areastyle p#bar from shadestyle p#bar and linestyle p#bar, which
+        have no style file."""
+        tok = lambda t: t.strip().strip('"')
+        keys = {}
+        for cls, key in FAMILY_BAR_KEYS:
+            name = f"bar.{cls} {key}"
+            t, s_, prov = getsrc(cls, [key], class_default=False)
+            sources[name] = s_
+            provenance[name] = prov
+            if t is None:
+                unresolvable.append(f"{name}: not set in the #include chain")
+            keys[f"{cls} {key}"] = None if t is None else tok(t)
+        fill_i = resolve_intensity(r, keys["intensity bar"])
+        line_i = resolve_intensity(r, keys["intensity bar_line"])
+        series = []
+        for i in range(1, N_PLOTS + 1):
+            pat, _s, _p = p_chain("linepattern", i, "bar")
+            series.append({
+                "fill": p_bar_colors[i - 1],
+                "fill_intensity": (fill_i or {}).get("alpha"),
+                "line": p_bar_colors[i - 1],
+                "line_intensity": (line_i or {}).get("alpha"),
+                "line_width": out.get("bar_line_width"),
+                "line_pattern": None if pat is None else tok(pat)})
+        box = r.style("textboxstyle", (keys["textboxstyle barlabel"]
+                                       or "").lower()) or {}
+        return {
+            "written": scheme in FAMILY_SCHEMES_WRITTEN,
+            "keys": keys,
+            "gap": resolve_relsize(r, keys["relsize bar_gap"]),
+            "group_gap": resolve_relsize(r, keys["relsize bar_groupgap"]),
+            "supgroup_gap": resolve_relsize(
+                r, keys["relsize bar_supgroupgap"]),
+            "outer_gap": resolve_relsize(r, keys["relsize bar_outergap"]),
+            "label_style": keys["barlabelstyle bar"],
+            "label_pos": keys["barlabelpos bar"],
+            "label_gap": resolve_sized(r, "gsize",
+                                       keys["gsize barlabel_gap"]),
+            "label_size": out.get("textbox_pbarlabel_size"),
+            "label_textbox": {k: box.get(k) for k in sorted(box)},
+            "margin_sides": resolve_margin_sides(r, keys["margin bargraph"]),
+            "axis": {k: axis_style_flags(r, k) for k in (
+                "bar_super", "bar_group", "bar_var", "bar_scale_horiz",
+                "bar_scale_vert")},
+            "series": series,
+        }
     out.update(by_chrome_truth())
     out.update(xyline_truth())
     out.update(plotregion_line_truth())
@@ -2150,6 +2274,7 @@ def extract(stata_base: str, scheme: str) -> dict:
     out.update(chrome_truth())
     out.update(text_option_truth())
     out.update(textbox_truth())
+    out["bar"] = bar_truth()
     out.update(opacities)
     # WP-30 P1.14b: the keys the named styles read (scheme.class chain).
     _nsd, _hops, _bad = named_style_directives(r, provenance, sources)
@@ -2796,6 +2921,19 @@ def expected_directives(e: dict) -> "list[tuple[list[str], list[tuple], bool]]":
             (f"named_style_directives.{k}", None))
            for k in sorted(_nsd) if " " in k])
 
+    # WP-52 GB-4: graph bar's keys, as Stata's file spells them, in the
+    # schemes of FAMILY_SCHEMES_WRITTEN alone (D-52-06.h).
+    _bar = e.get("bar") or {}
+    if _bar.get("written"):
+        group(["graph bar and graph hbar (WP-52 GB-4): the gaps between bars,",
+               "groups and super-groups and at the ends (percent of a bar's",
+               "width), the fill and outline intensities, the bar labels'",
+               "style, place, gap and text box, the category and value axis",
+               "styles, and the plot region's margin and style.  twoway reads",
+               "none of them."], [
+            (cls, key, (_bar.get("keys") or {}).get(f"{cls} {key}"),
+             (f"bar.{cls} {key}", None)) for cls, key in FAMILY_BAR_KEYS])
+
     # A directive an earlier group already carries is not carried twice
     # (note()'s small_body box is `gsize small_body' above).
     # An optional group (checked where a file carries it, never appended)
@@ -3104,7 +3242,8 @@ def _drop_undeclared_stubs(lines: list[str], groups) -> list[str]:
     them as ``"<class> <key>"``.  A paragraph (the lines between blank
     lines) left with no directive goes whole, its comment with it, since
     the comment described the lines removed.  A directive in
-    ``_RETIRED_DIRECTIVES`` is removed and reported likewise."""
+    ``_RETIRED_DIRECTIVES`` is removed and reported likewise, unless
+    *groups* expects it (graph bar's `intensity bar', WP-52 GB-4)."""
     expected = {(c, k.lower()) for _cm, items, _o in groups
                 for c, k, _v, _r in items}
     present = _file_directives(lines)
@@ -3112,7 +3251,8 @@ def _drop_undeclared_stubs(lines: list[str], groups) -> list[str]:
     for (cls, key), (idx, _old) in present.items():
         pat = _STUB_KEY.get(cls)
         if ((pat and pat.fullmatch(key) and (cls, key) not in expected)
-                or (cls, key) in _RETIRED_DIRECTIVES):
+                or ((cls, key) in _RETIRED_DIRECTIVES
+                    and (cls, key) not in expected)):
             drop[idx] = f"{cls} {key}"
     if not drop:
         return []

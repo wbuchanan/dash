@@ -139,3 +139,53 @@ class TestDraw:
                 assert 0 < m[1] - t[1] < 0.03 * H, cid
             assert lab.y_offset < 0 and lab.text_baseline == "bottom"
             assert lab.text_align == "center"
+
+
+class TestScheme:
+
+    def test_drawn_look_equals_the_scheme(self):
+        """The fill, the outline and its width, the gaps between bars,
+        between groups and at the ends, and blabel()'s size, gap and
+        place are the scheme's (``scheme_truth.json``'s ``bar``): under
+        stcolor, whose file carries graph bar's keys, and under s2color,
+        whose file does not, so the built-in values stand in.  The
+        scheme's label style is none: a graph without blabel() has no
+        bar label."""
+        from legend_box_helpers import SCHEMES as SCHEME_TRUTH
+        px = dr.OptionTranslator.PX_PER_PT
+        for name in ("stcolor", "s2color"):
+            want = SCHEME_TRUTH[name]["bar"]
+            assert want["written"] == (name == "stcolor")
+            page = gh.family_page(["yv2", "b9"], scheme=name)
+            fig = page.figures["yv2"]
+            layer = _layer(fig)
+            g, d = layer.glyph, layer.data_source.data
+            two = want["series"][:2]
+            assert g.fill_color.transform.args["colors"][:2] == [
+                dr.GlyphMapper._blend_intensity(s["fill"],
+                                                s["fill_intensity"])
+                for s in two], name
+            assert g.line_color.transform.args["colors"][:2] == [
+                dr.GlyphMapper._blend_intensity(s["line"],
+                                                s["line_intensity"])
+                for s in two], name
+            assert g.line_width == pytest.approx(
+                two[0]["line_width"]["pt_at_4in"] * px), name
+            # Two series in two groups: bars 0 and 1, then 2 and 3.
+            lo, hi = d[P + "lo"], d[P + "hi"]
+            w = hi[0] - lo[0]
+            start = min(layer._dash_shape_axis["range"])
+            assert (lo[1] - hi[0]) / w * 100 == pytest.approx(
+                want["gap"], abs=1e-6), name
+            assert (lo[2] - hi[1]) / w * 100 == pytest.approx(
+                want["group_gap"]), name
+            assert (lo[0] - start) / w * 100 == pytest.approx(
+                want["outer_gap"]), name
+            assert want["label_style"] == "none" and not mlabel_sets(fig)
+            (lab,) = mlabel_sets(page.figures["b9"])
+            assert lab.text_font_size == "%gpt" % want[
+                "label_size"]["pt_at_4in"], name
+            assert want["label_pos"] == "outside"
+            assert lab.text_baseline == "bottom" and lab.y_offset == \
+                pytest.approx(-want["label_gap"]["pt_at_4in"] * px,
+                              rel=1e-3), name
