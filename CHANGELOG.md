@@ -21,6 +21,8 @@ Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and no
 - dash graph bar and dash hbar take every option and suboption Stata takes, at Stata's shortest spellings and with Stata's refusals, and draw them: bar(), blabel() with its positions, look and box, bargap(), outergap(), intensity(), lintensity(), pcycle(), showyvars, ascategory, assecondcategory, groupyvars, nolabel, xalternate, yalternate, yreverse, yvaroptions(), cilevel() and ciline() with the intervals of (meanci), and an over()'s label() and axis(); by() draws a panel for each group (WP-52, GB-2, D103)
 - A bar graph of three or more series keeps one legend key for each, where the second onward were drawn as one (WP-52, GB-2)
 - dash graph bar leaves r(filename) alone, as Stata's graph bar leaves nothing in r(), refuses overlays in Stata's words, and notes graphs over 10,000 bars (WP-52, GB-5)
+- graph bar and hbar are compared with Stata in 24 image pairs and tested in a notebook and in a browser (WP-52, GB-6)
+- Under by(), a bar graph's panels keep every category of the whole graph and tick the value scale as Stata does; a legend key takes bar()'s outline width and pattern; axis(outergap()) keeps its room; label(alternate) draws its further row (WP-52, GB-6)
 - A bar of a median or a percentile is named as Stata names it, "p 50 of price" (WP-52, GB-3)
 - The cards and the graph families take their statistics from one function, dash_stat_value; a card of sd or semean over one row with a frequency weight of 2 or more shows 0, as summarize gives, where it was blank (WP-52, SE-1)
 - A graph family's layer has a category axis in Stata's layout, a tooltip of its groups, statistic and row count, and a table of one row per shape (WP-52, SE-3)

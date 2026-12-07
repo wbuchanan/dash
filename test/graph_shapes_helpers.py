@@ -377,13 +377,14 @@ def family_samples(name="gbar_spec_samples.json"):
         return json.load(fh)
 
 
-def family_page(case_ids, scheme="stcolor", page=None, filters="",
-                samples=None):
-    """The renderer after a render of the sample graphs *case_ids*, one
-    graph each, named by its id, under *scheme*: each graph is what the
-    dash command of that id stored, over the fixture's rows with their
-    formats and labels, so a test types no spec.  With *page* the saved
-    page is written there."""
+def family_spec(case_ids, scheme="stcolor", filters="", samples=None,
+                more=(), link=""):
+    """``(spec, frame, labels)`` of a page of the sample graphs
+    *case_ids*, one graph each, named by its id, under *scheme*: each
+    graph is what the dash command of that id stored, over the fixture's
+    rows with their formats and labels (*labels* are make_data_json's).
+    *more* are further graphs beside them, as ``(name, plots)``, and
+    *link* the graphs linked."""
     S = samples or family_samples()
     df = pd.DataFrame({k: [np.nan if v is None else v for v in vs]
                        for k, vs in S["data"].items()})
@@ -398,13 +399,25 @@ def family_page(case_ids, scheme="stcolor", page=None, filters="",
             formats.update(p["options"].get("gb_formats") or {})
             vlabels.update({k: v for k, v in (
                 p["options"].get("gb_labels") or {}).items() if v})
+    for name, plots in more:
+        go = {"name": name}
+        gs.append({"name": name, "graph_options": go, "options": dict(go),
+                   "plots": plots, "if_expr": "", "in_expr": ""})
     spec = {"graphs": gs, "kpis": [], "build_options": {
-        "layout": "auto", "link": "", "filter": filters, "theme": "",
-        "title": "", "scheme": scheme, "registry": " ".join(case_ids),
-        "formats": formats}}
-    return render(spec, df, page, value_labels=S["labels"],
-                  value_label_names={k: k for k in S["labels"]},
-                  variable_labels=vlabels)
+        "layout": "auto", "link": link, "filter": filters, "theme": "",
+        "title": "", "scheme": scheme,
+        "registry": " ".join(g["name"] for g in gs), "formats": formats}}
+    return spec, df, dict(value_labels=S["labels"],
+                          value_label_names={k: k for k in S["labels"]},
+                          variable_labels=vlabels)
+
+
+def family_page(case_ids, page=None, **how):
+    """The renderer after a render of ``family_spec(case_ids, **how)``, so
+    a test types no spec.  With *page* the saved page is written
+    there."""
+    spec, df, labels = family_spec(case_ids, **how)
+    return render(spec, df, page, **labels)
 
 
 def stata_px(fig, region, x=None, y=None):

@@ -601,6 +601,7 @@ FUNCTIONS = {
  '_dash_family_dispatch': 'test/test_graph_part.py::TestTheFamilyTable::test_a_page_builds_and_no_family_key_is_a_twoway_type',
  '_dash_agg_shapes': 'test/test_graph_shapes.py::TestStats::test_every_fixture_row',
  '_dash_shapes_keep': 'test/test_graph_shapes.py::TestShapes::test_keep_holds_slots',
+ '_dash_by_whole_rows': 'test/test_graph_bar.py::TestOptions::test_by_panels',
  '_dash_cat_axis': 'test/test_graph_shapes.py::TestCatAxis::test_ticks_and_labels',
  '_dash_shape_hover': 'test/test_graph_shapes.py::TestHover::test_default_rows',
  '_dash_shape_table': 'test/test_graph_shapes.py::TestTable::test_one_row_per_shape',

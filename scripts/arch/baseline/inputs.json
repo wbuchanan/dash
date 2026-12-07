@@ -223207,6 +223207,234 @@ null,
 }
 ]
 }
+},
+{
+"data": "0a269bf2bb9382bd",
+"group": "family",
+"id": "family/graph bar price, over(rep78)",
+"js": false,
+"move": null,
+"spec": {
+"build_options": {
+"filter": "",
+"formats": {
+"price": "%8.0gc",
+"rep78": "%8.0g"
+},
+"layout": "auto",
+"link": "",
+"registry": "b2",
+"scheme": "stcolor",
+"theme": "",
+"title": ""
+},
+"graphs": [
+{
+"graph_options": {
+"name": "b2"
+},
+"if_expr": "",
+"in_expr": "",
+"name": "b2",
+"options": {
+"name": "b2"
+},
+"plots": [
+{
+"options": {
+"gb_flags": {},
+"gb_formats": {
+"price": "%8.0gc",
+"rep78": "%8.0g"
+},
+"gb_labels": {
+"price": "Price"
+},
+"gb_look": {},
+"gb_opts": {},
+"gb_over": [
+[
+"rep78",
+{
+"ttl": "Repair record 1978"
+}
+]
+],
+"gb_stats": [
+[
+"mean",
+"price",
+""
+]
+],
+"gb_types": {
+"price": "int",
+"rep78": "int"
+}
+},
+"type": "gbar",
+"vars": "price rep78",
+"xvar": "",
+"yvar": "price"
+}
+]
+}
+],
+"kpis": []
+}
+},
+{
+"data": "0a269bf2bb9382bd",
+"group": "family",
+"id": "family/hbar price, over(rep78)",
+"js": false,
+"move": null,
+"spec": {
+"build_options": {
+"filter": "",
+"formats": {
+"price": "%8.0gc",
+"rep78": "%8.0g"
+},
+"layout": "auto",
+"link": "",
+"registry": "h2",
+"scheme": "stcolor",
+"theme": "",
+"title": ""
+},
+"graphs": [
+{
+"graph_options": {
+"name": "h2"
+},
+"if_expr": "",
+"in_expr": "",
+"name": "h2",
+"options": {
+"name": "h2"
+},
+"plots": [
+{
+"options": {
+"gb_flags": {},
+"gb_formats": {
+"price": "%8.0gc",
+"rep78": "%8.0g"
+},
+"gb_labels": {
+"price": "Price"
+},
+"gb_look": {},
+"gb_opts": {},
+"gb_over": [
+[
+"rep78",
+{
+"ttl": "Repair record 1978"
+}
+]
+],
+"gb_stats": [
+[
+"mean",
+"price",
+""
+]
+],
+"gb_types": {
+"price": "int",
+"rep78": "int"
+}
+},
+"type": "ghbar",
+"vars": "price rep78",
+"xvar": "",
+"yvar": "price"
+}
+]
+}
+],
+"kpis": []
+}
+},
+{
+"data": "0a269bf2bb9382bd",
+"group": "move",
+"id": "move/family: graph bar price, over(rep78), dropdown to Foreign",
+"js": true,
+"move": [
+"Select",
+"Foreign"
+],
+"spec": {
+"build_options": {
+"filter": "foreign, type(dropdown)",
+"formats": {
+"price": "%8.0gc",
+"rep78": "%8.0g"
+},
+"layout": "auto",
+"link": "",
+"registry": "b2",
+"scheme": "stcolor",
+"theme": "",
+"title": ""
+},
+"graphs": [
+{
+"graph_options": {
+"name": "b2"
+},
+"if_expr": "",
+"in_expr": "",
+"name": "b2",
+"options": {
+"name": "b2"
+},
+"plots": [
+{
+"options": {
+"gb_flags": {},
+"gb_formats": {
+"price": "%8.0gc",
+"rep78": "%8.0g"
+},
+"gb_labels": {
+"price": "Price"
+},
+"gb_look": {},
+"gb_opts": {},
+"gb_over": [
+[
+"rep78",
+{
+"ttl": "Repair record 1978"
+}
+]
+],
+"gb_stats": [
+[
+"mean",
+"price",
+""
+]
+],
+"gb_types": {
+"price": "int",
+"rep78": "int"
+}
+},
+"type": "gbar",
+"vars": "price rep78",
+"xvar": "",
+"yvar": "price"
+}
+]
+}
+],
+"kpis": []
+}
 }
 ]
 }

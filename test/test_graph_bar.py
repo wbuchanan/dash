@@ -412,6 +412,30 @@ class TestOptions:
                     import math
                     assert math.degrees(m[4]) == pytest.approx(
                         t[4], abs=1), (cid, m[0])
+            # A staggered row (label(alternate)): the labels that stand
+            # on the further row are those of Stata's picture.
+            edge = (pr["x1"] if "right" in side else pr["x0"]) if horiz \
+                else (pr["y0"] if "above" in side else pr["y1"])
+            for near in layer._dash_shape_axes:
+                rest = [m for m in layer._dash_shape_axes
+                        if getattr(m, "_dash_cat_far", False)
+                        and m._dash_cat_level == near._dash_cat_level]
+                if near._dash_cat_far or not rest:
+                    continue
+                got = sorted([(cat_px(k), False)
+                              for k in near.major_label_overrides]
+                             + [(cat_px(k), True)
+                                for k in rest[0].major_label_overrides])
+                texts = {str(v) for m in (near, rest[0])
+                         for v in m.major_label_overrides.values()}
+                row = sorted((t for t in st.cat_labels()
+                              if t["text"] in texts and abs(t["size"] - _units(
+                                  near.major_label_text_font_size))
+                              < 0.05 * t["size"]),
+                             key=lambda t: t["y" if horiz else "x"])
+                off = [abs(t["x" if horiz else "y"] - edge) for t in row]
+                assert [f for _a, f in got] == [
+                    d > min(off) + 30 for d in off], cid
             if theirs:
                 their_side = {
                     ("right" if t["x"] > pr["x1"] else "left") if horiz
@@ -554,10 +578,22 @@ class TestOptions:
                 else:
                     assert (fig.yaxis[0] in fig.right) == (
                         vt[0]["x"] > pr["x1"]), cid
-            keys = [i.label.value for lg in fig.legend if lg.visible
-                    for i in lg.items]
-            assert keys == [t["text"] for t in g["texts"]
-                            if t["role"] == "legend"], cid
+            items = [i for lg in fig.legend if lg.visible for i in lg.items]
+            assert [i.label.value for i in items] == [
+                t["text"] for t in g["texts"] if t["role"] == "legend"], cid
+            # A key is its series' swatch alone, its edge as wide as the
+            # series' bars' (pair gbar-opt-bar: bar(1, lwidth(thick))).
+            lw = layer.glyph.line_width
+            tr = getattr(lw, "transform", None)
+            for k, item in enumerate(items):
+                assert len(item.renderers) == 1, cid
+                want = tr.args["colors"][k] if tr is not None else lw
+                assert item.renderers[0].glyph.line_width == want, (cid, k)
+            # Room beyond a row (axis(outergap())) is an axis with a tick:
+            # Bokeh gives one with none no depth (pair gbar-opt-outer).
+            for ax in fig.below + fig.above + fig.left + fig.right:
+                if "dash_cat_gap" in (getattr(ax, "tags", None) or ()):
+                    assert ax.ticker.ticks and ax.major_tick_out > 0, cid
             if "same" in g:
                 assert g["same"], cid
 
@@ -565,7 +601,11 @@ class TestOptions:
     def test_by_panels(self):
         """by() draws a panel for each group and one more under total,
         each with its own group's bars: the means of price over rep78
-        among the panel's rows."""
+        among the panel's rows.  Every panel keeps the whole graph's
+        categories, empty where it has no row, and the value scale is
+        ticked at the scheme's count, as Stata draws ``graph bar price,
+        over(rep78) by(foreign)`` (pair gbar-by: Foreign keeps 1 and 2;
+        0(2,000)8,000 over means to 6,607)."""
         S = gh.family_samples()
         df = pd.DataFrame(S["data"]).dropna(subset=["rep78"])
         want = [df[df["foreign"] == v].groupby("rep78")["price"].mean()
@@ -578,6 +618,14 @@ class TestOptions:
                 d = _layer(figs["%s__by__%d" % (cid, k)]).data_source.data
                 got = [v for v in d[P + "value"] if v == v]
                 assert got == pytest.approx(list(means)), (cid, k)
+                fig = figs["%s__by__%d" % (cid, k)]
+                cats = [str(int(v)) for v in sorted(df["rep78"].unique())]
+                axis = _layer(fig)._dash_shape_axes[0]
+                assert [axis.major_label_overrides[t]
+                        for t in axis.ticker.ticks] == cats, (cid, k)
+                assert len(d[P + "value"]) == len(cats), (cid, k)
+                assert list(fig.yaxis[0].ticker.ticks) == [
+                    0, 2000, 4000, 6000, 8000], (cid, k)
 
 
 class TestScheme:

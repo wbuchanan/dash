@@ -27,7 +27,7 @@ INPUTS = os.path.join(FIX, "inputs.json")
 #: Stata's installed files; a spec's scheme_dirs may name its ado/base.
 STATA_DIR = os.environ.get("DASH_STATA_DIR", "/Applications/StataNow")
 
-GROUPS = ("corpus", "date", "ado_scheme", "move")
+GROUPS = ("corpus", "date", "ado_scheme", "move", "family")
 
 
 def _map_strings(o, fn):
@@ -120,31 +120,31 @@ def freeze(parity, fix=FIX, repo=REPO, stata=STATA_DIR):
     return len(entries)
 
 
-def append_moves(parity, cases, fix=FIX, repo=REPO, stata=STATA_DIR):
-    """Add move entries to the frozen inputs: *cases* is [(name, spec,
-    move)], a spec as test_mode_parity builds one.  An entry whose id is
-    already frozen is left as it is.  The ids added, in order."""
+def append_entries(cases, fix=FIX, repo=REPO, stata=STATA_DIR):
+    """Add entries to the frozen inputs: *cases* is [(group, name, spec,
+    data, move)], the spec as dash.ado writes one, *data* the data
+    file's bytes and *move* a widget move or None for a drawn entry (the
+    saved page's filter script is run for a move entry alone).  An entry
+    whose id is already frozen is left as it is.  The ids added, in
+    order."""
     with open(os.path.join(fix, "inputs.json"), encoding="utf-8") as fh:
         entries = json.load(fh)["entries"]
     seen, added = {e["id"] for e in entries}, []
-    for name, spec, move in cases:
-        i = entry_id("move", name)
+    for group, name, written, data, move in cases:
+        i = entry_id(group, name)
         if i in seen:
             continue
-        _, sp, dp = parity._write(spec)
-        with open(sp, encoding="utf-8") as fh:
-            written = json.load(fh)
-        with open(dp, "rb") as fh:
-            data = fh.read()
         sha = hashlib.sha256(data).hexdigest()[:16]
         blob = os.path.join(fix, "data", sha + ".json")
         if not os.path.exists(blob):
             with open(blob, "wb") as fh:
                 fh.write(data)
         ext = {}
-        entries.append({"id": i, "group": "move",
+        entries.append({"id": i, "group": group,
                         "spec": to_placeholders(written, repo, fix, stata, ext),
-                        "data": sha, "move": list(move), "js": True})
+                        "data": sha,
+                        "move": None if move is None else list(move),
+                        "js": move is not None})
         if ext:
             raise ValueError("%s names a directory outside the repository" % i)
         seen.add(i)
@@ -153,6 +153,21 @@ def append_moves(parity, cases, fix=FIX, repo=REPO, stata=STATA_DIR):
         json.dump({"entries": entries}, fh, sort_keys=True, indent=0)
         fh.write("\n")
     return added
+
+
+def append_moves(parity, cases, fix=FIX, repo=REPO, stata=STATA_DIR):
+    """Add move entries to the frozen inputs: *cases* is [(name, spec,
+    move)], a spec as test_mode_parity builds one.  An entry whose id is
+    already frozen is left as it is.  The ids added, in order."""
+    full = []
+    for name, spec, move in cases:
+        _, sp, dp = parity._write(spec)
+        with open(sp, encoding="utf-8") as fh:
+            written = json.load(fh)
+        with open(dp, "rb") as fh:
+            data = fh.read()
+        full.append(("move", name, written, data, move))
+    return append_entries(full, fix, repo, stata)
 
 
 def load(path=INPUTS):

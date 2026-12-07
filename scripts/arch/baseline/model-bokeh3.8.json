@@ -1,7 +1,7 @@
 {
 "meta": {
 "bokeh": "3.8.0",
-"entries": 1002,
+"entries": 1005,
 "layer": "model",
 "python": "3.13",
 "rev": "db2d7b8e"
@@ -8375,6 +8375,26 @@
 ]
 }
 },
+"family/graph bar price, over(rep78)": {
+"saved": {
+"full": "6962fb2d814152a5d87f233bde4bb996f8e28bf3723998ae9a3e15cc5a7ac0f7",
+"nocode": "b7fbf0ec1b240b374d435350543dbbcac0a3ea36abf3a1b35d493333c4383b83",
+"notes": []
+},
+"served": {
+"error": "AttributeError: type object 'GlyphMapper' has no attribute '_SHAPE_ROWS'"
+}
+},
+"family/hbar price, over(rep78)": {
+"saved": {
+"full": "c7d391cc88ff7f0b01ad5fc179b123f961c120da93c7e6b6d022040370d205ae",
+"nocode": "fabd7f627d89e2dc6c07ce76c2740cfa77086a6064ed73a969992e774c42498e",
+"notes": []
+},
+"served": {
+"error": "AttributeError: type object 'GlyphMapper' has no attribute '_SHAPE_ROWS'"
+}
+},
 "move/DG-5: rarea cmissing(n) outline, dropdown move": {
 "saved": {
 "full": "776eeb2c9916ce3ab0e8c0ddbf9c41aa6c4098ba1f48bdcfcfa3baee3ceeb2d1",
@@ -10263,6 +10283,23 @@
 "full": "fbaa111b948a92d018b133f8a95a90333c6fa4e74e8748d7a90d4f3d692d4ba3",
 "nocode": "278d36f1e1c653b8750c8e1627fb424633f037f3d6465b3d7328cf6966bfda39",
 "notes": []
+}
+},
+"move/family: graph bar price, over(rep78), dropdown to Foreign": {
+"saved": {
+"full": "d3f28f074bf2261ef9d98b7d62e2f3f4d8c61de23bdc05cef47c2cffd29b116a",
+"nocode": "be739f6cba59ef34b58759e301fb68a096f0911e69548628e5c7dc60719598dd",
+"notes": []
+},
+"saved_after": {
+"full": "a4ba33fd0c90af284efacc131a6f7fc06dde00931bc9fcb9f5e34edb7a9e1195",
+"nocode": "e3449b403e6ba369c485f56b1ec0ca8fa1fb3f44ddabe06dec14b0492f8c609f"
+},
+"served": {
+"error": "AttributeError: type object 'GlyphMapper' has no attribute '_SHAPE_ROWS'"
+},
+"served_after": {
+"error": "AttributeError: type object 'GlyphMapper' has no attribute '_SHAPE_ROWS'"
 }
 },
 "move/fpfit [aw=weight] (plot grid rule), slider": {

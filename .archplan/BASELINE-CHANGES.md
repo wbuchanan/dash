@@ -1062,3 +1062,16 @@ A deliberate change of dash's (ruling D103: every option of graph bar is drawn).
 ### Records that changed
 
 `jsvec.json` (29 vectors of four functions).
+
+## 22. 07dec2026: graph bar and hbar join the frozen inputs (WP-52 GB-6)
+
+An addition, not a change.  `scripts/arch/family_inputs.py` adds three entries built from the graphs dash stored for the bar commands (`test/fixtures/gbar_spec_samples.json`, samples b2 and h2): `family/graph bar price, over(rep78)`, `family/hbar price, over(rep78)` and `move/family: graph bar price, over(rep78), dropdown to Foreign`.  `inputs.py` gains the group `family` and `append_entries`, which `append_moves` now goes through.
+
+- **Model records:** each entry was rendered twice under Bokeh 3.9 and twice under 3.8 (`record.py model --only <id>`, merged with `record.py stable`: 3 entries, 0 values that vary) and added to `model-bokeh3.9.json` and `model-bokeh3.8.json` (1,002 to 1,005 entries).  Every older entry's record is the same object as before (compared entry by entry as the files were written).
+- **The served parts:** the served application does not draw a graph family, so the three entries' `served` and `served_after` parts hold the error it raises (`GlyphMapper` has no `_SHAPE_ROWS`).  dash serve is suspended; nothing was changed for it.
+- **Page functions, Stata surface and pictures:** not touched.
+
+### Records that changed
+
+None; 3 entries added.
+

@@ -3037,7 +3037,7 @@ def _dash_legend_keys(plot_renderers, var_labels=None, default_level=None):
                      if getattr(r, "_dash_shape_keys", None)), None)
         if _fam is not None:
             for j, (text, swatch) in enumerate(_fam._dash_shape_keys):
-                out.append((n + j, text, [_fam, swatch]))
+                out.append((n + j, text, [swatch]))
             n += len(_fam._dash_shape_keys)
             continue
         # WP-34 PIC-1: a layer with key glyphs (an area's outlined swatch)

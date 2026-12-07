@@ -5020,7 +5020,8 @@ class DashRenderer:
                                              level=_mlevel)
         fig._dash_margin_args = (self.scheme, graph_opts, plots, _mlabels,
                                  _mlevel)
-        fig._dash_numticks = _dash_by_numticks(self.scheme, graph_opts)
+        fig._dash_numticks = _dash_by_numticks(self.scheme, graph_opts,
+                                               plots=plots)
         fig._dash_by_graph = bool(str((graph_opts or {}).get("by", "") or "").strip())
         # The axes' date kinds, for the axis options below: a number given
         # for a date axis is a Stata date in the variable's unit.
@@ -6656,6 +6657,26 @@ class DashRenderer:
                 if name in self._facet_map:
                     shared_src_render = self.sources.get(name)
                     masks_render      = self._facet_masks.get(name, [])
+                    # WP-52 GB-6: a graph bar's panels keep every
+                    # category of the whole graph (the Total panel's rows
+                    # are the others' again).
+                    self.mapper._dash_by_whole = None
+                    if any(str((_p or {}).get("type", "")).lower()
+                           in ("gbar", "ghbar")
+                           for _p in g.get("plots") or ()
+                           if isinstance(_p, dict)):
+                        _shared = (shared_src_render is not None
+                                   and name in link_names)
+                        self.mapper._dash_by_whole = _dash_by_whole_rows([
+                            ((shared_src_render.data,
+                              masks_render[_i][1]
+                              if _i < len(masks_render) else None)
+                             if _shared else
+                             (getattr(self.sources.get(_fk), "data", None),
+                              None))
+                            for _i, (_fk, _lb) in enumerate(
+                                self._facet_map[name])
+                            if _fk not in self._facet_total_keys])
                     for panel_idx_r, (fkey, label) in enumerate(self._facet_map[name]):
                         # D80 batch 7: twoway prints each note once a panel.
                         _dash_note_place(panel=panel_idx_r)
@@ -6722,6 +6743,7 @@ class DashRenderer:
                             raise RuntimeError(
                                 f"dash_render: failed to build facet figure '{fkey}': {exc}"
                             ) from exc
+                    self.mapper._dash_by_whole = None
                     _dash_note_place(panel=None)
                     # D80 batch 8: by()'s own sub-options' notes, once, last.
                     _dash_by_notes(g, after=True)

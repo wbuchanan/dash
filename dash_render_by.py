@@ -1858,7 +1858,7 @@ def _dash_span_keep(fig, kinds=None, ref=None, sides=None):
 _DASH_BY_GMETRIC = (3.0, 0.3, 1.0)
 
 
-def _dash_by_numticks(scheme, graph_opts):
+def _dash_by_numticks(scheme, graph_opts, plots=None):
     """The default tick count of a graph's axes, ``{"x": n, "y": n}``
     (WP-30 P1.3a): the scheme's ``numticks_g`` (5 in every shipped
     scheme), one fewer on the first x and y axes of a by() graph's panels,
@@ -1871,7 +1871,10 @@ def _dash_by_numticks(scheme, graph_opts):
     15(5)40 and #4 is 10(10)40 on both; f02's x2 is #5's 140(20)240,
     c17's y2 #5's 4000(2000)14000: the second axes keep the scheme's
     count, ``"x2"``/``"y2"``).  An explicit ``#N`` is N either way
-    (c28)."""
+    (c28).  A graph bar's panels (*plots* of type gbar or ghbar) keep the
+    scheme's count (WP-52 GB-6, measured 07dec2026: ``graph bar price,
+    over(rep78) by(foreign)`` draws 0(2,000)8,000 over means to 6,607,
+    #5's ticks, where #4's are 0(2,000)6,000; six more graphs agree)."""
     nx = getattr(scheme, "numticks_x", 5) or 5
     ny = getattr(scheme, "numticks_y", 5) or 5
     out = {"x": nx, "y": ny, "x2": nx, "y2": ny}
@@ -1881,6 +1884,10 @@ def _dash_by_numticks(scheme, graph_opts):
         # draws a graph, at the scheme's count (figure_geometry_truth.json
         # P2: panel 1's x 2,800(200)3,600, Stata's _natscale 2730 3470 5;
         # #4 is 2,800(200)3,400).
+        return out
+    if any(str((p or {}).get("type", "")).strip().lower()
+           in ("gbar", "ghbar") for p in plots or ()
+           if isinstance(p, dict)):
         return out
     if _by.strip():
         out["x"] = max(1, nx - 1)

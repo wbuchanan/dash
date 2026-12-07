@@ -66,6 +66,27 @@ def _dash_agg_shapes(frame, spec):
     return shapes, axis
 
 
+def _dash_by_whole_rows(panels):
+    """The rows of every panel of a by() graph as one frame (WP-52
+    GB-6): *panels* is ``[(columns, mask or None), ...]``, a panel's
+    source data and the rows of it the panel draws; the answer is
+    ``{column: [values...]}`` over the columns every panel has, None for
+    no panel."""
+    panels = [(d, m) for d, m in panels or () if d]
+    if not panels:
+        return None
+    names = set(panels[0][0])
+    for d, _m in panels[1:]:
+        names &= set(d)
+    out = {c: [] for c in names}
+    for d, m in panels:
+        for c in names:
+            vals = list(d[c])
+            out[c].extend(vals if m is None else
+                          [v for v, k in zip(vals, m) if k])
+    return out
+
+
 def _dash_shapes_keep(shapes, axis, prefix):
     """What a recount keeps of the build's shapes (D-52-05.h): ``{"axis":
     axis, "slots": {...}}``, the columns that place and label each shape
@@ -108,7 +129,8 @@ def _dash_cat_axis(fig, axis, look=None):
     side: above, or right for lying bars) and ``rows``, ``{level index
     (-1 for the bar row): {...}}`` with a row's own ``label_size``,
     ``label_color``, ``label_angle``, ``standoff``, ``nolabels``,
-    ``stagger`` (every other label one line further out), ``ticks``,
+    ``stagger`` (every other label on a row of its own, further out:
+    that row's model has ``_dash_cat_far``), ``ticks``,
     ``tick_color``, ``tick_width``, ``tick_out``, ``tick_in``, ``line``
     (True or False), ``line_color``, ``line_width``, ``line_dash``,
     ``noextend`` (the line runs from the first label to the last),
@@ -141,19 +163,31 @@ def _dash_cat_axis(fig, axis, look=None):
     if axis.get("bar_row"):
         rows.insert(0, (-1, axis["bar_row"]))
     own = look.get("rows") or {}
+    # A staggered row (label(alternate)) is two rows: the first label
+    # and every other one after it near the plot, the rest on a row of
+    # their own beyond it (pair gbar-opt-stagger).
+    split = []
+    for k, lv in rows:
+        if (own.get(k) or {}).get("stagger"):
+            for far in (0, 1):
+                split.append((k, dict(lv, ticks=lv["ticks"][far::2],
+                                      labels=lv["labels"][far::2]),
+                              bool(far)))
+        else:
+            split.append((k, lv, False))
     out = []
-    for at, (k, lv) in enumerate(rows or [(0, {"ticks": [], "labels": []})]):
+    for at, (k, lv, far) in enumerate(
+            split or [(0, {"ticks": [], "labels": []}, False)]):
         mine = own.get(k) or {}
+        if far:
+            # The far row is labels alone, close under the near row.
+            mine = dict(mine, ticks=False, line=False, line_color=None,
+                        standoff=0, outergap=None)
+        elif mine.get("stagger"):
+            mine = dict(mine, outergap=None)
         get = lambda key: mine[key] if mine.get(key) is not None else look.get(key)  # noqa: E731
         ticks = [float(v) for v in lv["ticks"]]
         labels = [str(t) for t in lv["labels"]]
-        if mine.get("stagger"):
-            # Every other label one line further from the plot.
-            labels = [t if i % 2 else ((t + "\n") if alt and not horiz
-                                       else ("\n" + t) if not horiz
-                                       else (t + "    ") if not alt
-                                       else ("    " + t))
-                      for i, t in enumerate(labels)]
         if mine.get("nolabels") or mine.get("off"):
             labels = ["" for _t in labels]
         model = main if at == 0 else LinearAxis()
@@ -176,14 +210,17 @@ def _dash_cat_axis(fig, axis, look=None):
             if get(key) is not None:
                 setattr(model, prop, get(key))
         model._dash_cat_level = k
+        model._dash_cat_far = far
         model._dash_cat_look = dict(mine, ticks=bool(get("ticks"))
                                     and not mine.get("off"))
         model.tags = list(model.tags or []) + ["dash_cat_axis"]
         out.append(model)
         if mine.get("outergap"):
             # Room beyond the row: an axis that draws nothing and is as
-            # deep as the gap.
-            gap = LinearAxis(ticker=FixedTicker(ticks=[]),
+            # deep as the gap.  It has one tick, unseen and unlabelled:
+            # Bokeh gives an axis with no tick no depth.
+            gap = LinearAxis(ticker=FixedTicker(ticks=ticks[:1]),
+                             major_label_overrides={t: "" for t in ticks[:1]},
                              axis_line_color=None,
                              major_tick_line_color=None,
                              minor_tick_line_color=None,
@@ -324,6 +361,15 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
     frame = {c: source.data[c] for c in cols}
     members = (GlyphMapper._agg_member_ids(source, view)
                if view is not None else None)
+    whole = look.get("whole")
+    if whole is not None and all(c in whole for c in cols):
+        # A by() panel keeps every category of the whole graph in its
+        # place, empty where the panel has no row, as Stata draws it
+        # (pair gbar-by: Foreign keeps repair records 1 and 2).
+        all_shapes, all_axis = _dash_agg_shapes(
+            {c: whole[c] for c in cols}, dict(spec, rows=None))
+        spec["keep"] = _dash_shapes_keep(all_shapes, all_axis,
+                                         spec["prefix"])
     shapes, axis = _dash_agg_shapes(frame, dict(spec, rows=members))
     n = sum(1 for v in shapes[P + "value"] if v == v)
     if _dash_soft_cap("bar_shapes", n, look.get("build_options")):
@@ -1117,15 +1163,23 @@ def _dash_gbar_legend(mapper, fig, r, options, look):
     labels = list((r._dash_shape_axis.get("series") or {}).get("labels")
                   or [])
     fills, lines = look["fill"], look.get("key_line") or look["line"]
+    # A key's outline is its series' own: bar(1, lwidth(thick)) thickens
+    # the first key's edge, lpattern() dashes it (pair gbar-opt-bar).
+    widths = look.get("line_widths") or [look.get("line_width", 1)]
+    dashes = look.get("line_dashes") or {}
     nan = [float("nan")]
     keys = []
     for i, text in enumerate(labels):
         sw = fig.quad(left=nan, right=nan, top=nan, bottom=nan,
                       fill_color=fills[i % len(fills)],
                       line_color=lines[i % len(lines)],
+                      line_width=float(widths[i % len(widths)]),
                       legend_label=str(text) or " ",
                       name="%sshape_key_%d" % (_DASH_SWATCH_PREFIX,
                                                len(fig.renderers)))
+        if dashes.get(i % len(fills)):
+            # Set on the glyph: the glyph method reads a list as a column.
+            sw.glyph.line_dash = list(dashes[i % len(fills)])
         sw._dash_key_glyph = True
         keys.append((str(text), sw))
     r._dash_shape_keys = keys
@@ -1139,6 +1193,9 @@ def _shapes_gbar(self, row, fig, source, yvar, xvar, options, view, color_idx):
     spec = _dash_gbar_engine_spec(options, row["orient"], self.scheme)
     look = _dash_gbar_look(options, self.scheme, 15, self)
     look["build_options"] = getattr(self, "build_options", None)
+    # Under by(): the whole graph's rows, whose categories every panel
+    # keeps (set by the renderer's panel loop).
+    look["whole"] = getattr(self, "_dash_by_whole", None)
     # Each category row's own look: an over()'s label() and axis(), and
     # yvaroptions()'s for the row showyvars adds.
     flags = options.get("gb_flags") or {}

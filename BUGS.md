@@ -1,3 +1,21 @@
+- [x] Title: A graph bar's by() panels dropped the categories a panel has no row for, and ticked the value scale one tick short
+  - File Names and Line Numbers: dash_render_graph.py _dash_shape_layer, _dash_by_whole_rows; dash_render_renderer.py (the by() panel loop); dash_render_by.py _dash_by_numticks
+  - Description: Found 07dec2026 in WP-52 section 52-06 (GB-6) by the image pair gbar-by (docs/bugs/pairs/gbar-by/gbar-by.png).  `graph bar price, over(rep78) by(foreign)` keeps repair records 1 and 2 in the Foreign panel as empty places and ticks the value scale 0(2,000)8,000; dash drew Foreign with three wide bars and ticked 0(2,000)6,000.  (1) Each panel counted its own rows' categories.  (2) by() lowered the tick count to 4 as for twoway; Stata's graph bar keeps the scheme's 5 (measured on seven graphs: top ticks 30, 4,000, 40, 4, 8,000, 200, 200,000 over maxima 32, 3,532, 43.4, 3.44, 6,607, 204.4, 178,391).
+  - Suggested fix: Hand each panel the places of the whole graph's categories; keep the scheme's tick count for a graph bar's panels.
+  - Resolution: Fixed 07dec2026.  The panel loop gathers every panel's rows, the shape layer keeps their categories' places (the page function's keep), and _dash_by_numticks leaves a graph bar's count alone.  The pair now cannot be told apart.  Pinned by test/test_graph_bar.py::TestOptions::test_by_panels.
+
+- [x] Title: axis(outergap()) of a graph bar's category row kept no room on the page
+  - File Names and Line Numbers: dash_render_graph.py _dash_cat_axis (the gap axis)
+  - Description: Found 07dec2026 in WP-52 section 52-06 (GB-6) by the image pair gbar-opt-outer (docs/bugs/pairs/gbar-opt-outer/gbar-opt-outer.png).  `graph bar price, over(rep78, axis(outergap(5) lcolor(red))) over(foreign, label(labcolor(red)))` keeps 19 px between the rep78 labels and the row beyond them; dash drew the rows as close as with no outergap().  The room was an axis with no tick, and Bokeh gives such an axis no depth.
+  - Suggested fix: Give the gap axis one unseen, unlabelled tick.
+  - Resolution: Fixed 07dec2026.  The gap axis carries the row's first tick with no line and an empty label; the pair now cannot be told apart.  Pinned by test/test_graph_bar.py::TestOptions::test_drawn_options (probe o_axouter: a gap axis has a tick and a depth).
+
+- [x] Title: A graph bar's legend key ignored bar(#, lwidth()) and lpattern(), and showed the first series' outline under every key
+  - File Names and Line Numbers: dash_render_graph.py _dash_gbar_legend; dash_render_legend.py _dash_legend_keys
+  - Description: Found 07dec2026 in WP-52 section 52-06 (GB-6) by the image pair gbar-opt-bar (docs/bugs/pairs/gbar-opt-bar/gbar-opt-bar.png).  With `bar(1, lcolor(black) lwidth(thick)) bar(2, fintensity(50))` Stata's first key has the thick black edge and the second a thin edge in its own colour; dash drew both keys with a thin dark edge.  The swatch took the series' colours only, and each key also drew the bar layer's own glyph, whose first row is the first series.
+  - Suggested fix: Give the swatch its series' outline width and pattern, and key a series by its swatch alone.
+  - Resolution: Fixed 07dec2026.  Pinned by test/test_graph_bar.py::TestOptions::test_drawn_options (every key is one swatch, its edge as wide as its series' bars').
+
 - [x] Title: A default-tier test failed since the bar scheme entries landed and was not seen
   - File Names and Line Numbers: test/test_help_claims_8.py (TestTheShippedFiles::test_no_directive_for_what_dash_does_not_draw)
   - Description: Found 07dec2026 running the tests beside WP-52 GB-2; it fails the same way on the commit before (a copy of that tree).  The test holds that the shipped scheme files carry no entry dash does not draw, and listed the bar family's keys (barstyle, barlabel..., axisstyle bar_...) among those.  WP-52 GB-4 (e9931fae) added those entries to the default scheme because graph bar is drawn in them, and the test's list was not changed.  No product fault.
