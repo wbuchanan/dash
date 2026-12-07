@@ -838,6 +838,54 @@ if inlist("`only'", "", "S06") {
 }
 * ==== end S06 ====
 
+* ==== S06 GB-2: graph bar options ====
+if inlist("`only'", "", "S06") {
+    display as text "S06 GB-2 start " c(current_date) " " c(current_time)
+    sysuse auto, clear
+    capture dash clear
+    // ------------------------------------------------------------
+    // Q5206-20..22: every option and suboption Stata takes is taken at
+    // its shortest and full spelling, and every form Stata refuses is
+    // refused with its code and line.  The cases are the rows of
+    // gbar_options_truth.json, written out by the shapes' test helper
+    // (option_cases, which says what each id holds): none is typed here.
+    // ------------------------------------------------------------
+    local s06_repo = substr("`c(pwd)'", 1, strlen("`c(pwd)'") - strlen("/test"))
+    local s06_cases "`gf_work'/q5206_cases.txt"
+    capture python: pass
+    capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s06_repo"), sfi.Macro.getLocal("s06_repo") + "/test"]
+    if _rc != 0 capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s06_repo"), sfi.Macro.getLocal("s06_repo") + "/test"]
+    capture noisily python: import graph_shapes_helpers as _gh; _gh.option_cases(sfi.Macro.getLocal("s06_cases"))
+    _gf_expect Q5206-20 "(_rc == 0)" "the option cases could not be written (rc `=_rc')"
+    tempname s06_fh
+    local s06_n 0
+    capture file open `s06_fh' using "`s06_cases'", read text
+    if _rc == 0 {
+        file read `s06_fh' s06_line
+        while r(eof) == 0 {
+            _gf_bar `macval(s06_line)'
+            local ++s06_n
+            file read `s06_fh' s06_line
+        }
+        file close `s06_fh'
+    }
+    _gf_expect Q5206-20 "(`s06_n' > 2000)" "`s06_n' option cases were read, over 2000 expected"
+    _gf_done Q5206-20 "every option is taken at its shortest and its full spelling"
+    _gf_done Q5206-21 "a spelling one letter short of an option's shortest is refused"
+    _gf_done Q5206-22 "bare and valued forms, and every suboption, are taken or refused as Stata does"
+    capture erase "`s06_cases'"
+
+    // ------------------------------------------------------------
+    // Q5206-23: an option that is no option, and the two layouts Stata
+    // refuses together.
+    // ------------------------------------------------------------
+    _gf_bar Q5206-23 198 option junk not allowed @ gbar price, over(rep78) junk
+    _gf_bar Q5206-23 198 only one of options ascategory or assecondcategory is allowed @ gbar price mpg, over(rep78) ascategory assecondcategory
+    _gf_done Q5206-23 "an unknown option and a clash of layouts are refused in Stata's words"
+    capture dash clear
+}
+* ==== end S06 ====
+
 * ---- append new blocks above this line ----
 
 capture erase "$gf_log"

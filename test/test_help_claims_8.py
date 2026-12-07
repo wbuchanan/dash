@@ -1163,9 +1163,11 @@ class TestTheShippedFiles:
             # Flipped (WP-32 D-30.c): `margin heading', `margin body' and
             # `margin small_body' pad a framed title, caption and note.
             r"margin(?! twoway| by_indiv| subheading| text_option| legend"
-            r"| graph| heading| body| small_body)|"
-            r"barlabel|"
-            r"barstyle|bar_",
+            # Flipped (WP-52 GB-4): the bar family's keys (`barstyle',
+            # `barlabelstyle', `barlabelpos', `axisstyle bar_*' and the
+            # rest) are carried because dash draws graph bar in them
+            # (SchemeParser._init_bar_family; test_graph_bar.py).
+            r"| graph| heading| body| small_body| bargraph)",
             k))
         # Flipped (WP-31 B5b): `symbol dots' and `symbolsize dots' are
         # carried because dash draws twoway dot's rows of dots in them

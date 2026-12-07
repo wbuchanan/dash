@@ -1050,3 +1050,15 @@ A deliberate change of dash's, a fault put right (BUGS.md).  The page function `
 ### Records that changed
 
 `jsvec.json` (four vectors).  `model-bokeh3.9.json` and `model-bokeh3.8.json` were re-taken on the maintainer's word (07dec2026, 1,002 entries each, tree db2d7b8e): against the records held before, no entry differs with the script's text left out, under either version.
+
+## 21. 07dec2026: graph bar's options in the shape functions (WP-52 GB-2)
+
+A deliberate change of dash's (ruling D103: every option of graph bar is drawn).  The page functions that compute a graph family's shapes take the options' layouts: the y variables as a level of their own (ascategory, assecondcategory, groupyvars, showyvars, yvaroptions()), a level's label list and format, a mirrored axis, and each bar's centre.
+
+- **Page functions (`jsvec.json`):** the 29 held vectors of `dash_agg_shapes`, `dash_shapes_groups`, `dash_shapes_fill` and `dash_shapes_place_bar` changed.  Each new answer holds the old one whole and adds fields, checked field by field; the one exception is seven vectors of `dash_shapes_place_bar`, whose recorded arguments were groups in the old form, without the y variables' texts the function now reads its series labels from.  The four functions' vectors were taken again from the same hand-written calls (`scripts/arch/jsdrive.py`), 29 as before; every other record is as held, and `jsvec check` is identical.
+- **Model records:** with the script's text left out (`record.py check --set fast --allow code`, Bokeh 3.9) the 186 entries are identical: no existing graph type draws differently.  The full digests of the entries that carry the filter script move with its text (115 of the 186), so the fast architecture check names them until the model records are taken again on the maintainer's word.
+- **Stata surface and pictures:** not re-taken.
+
+### Records that changed
+
+`jsvec.json` (29 vectors of four functions).

@@ -93,37 +93,74 @@ def _dash_cat_axis(fig, axis, look=None):
     *fig* (WP-52 SE-2, PD-52.8): a numeric axis with labels at computed
     places.  The category dimension is x, or y when ``axis["orient"]`` is
     ``"h"``, where the range runs downward so that the first category is
-    on top.  The figure's own axis carries the innermost level's labels
-    (a ``FixedTicker`` with label overrides, the route ``xlabel(...,
-    valuelabel)`` takes); each further level gets one more ``LinearAxis``
-    on the same side, with no line and no tick marks.  The category grid
-    is off and the innermost labels carry no tick mark unless
-    ``look["ticks"]``.  *look* may also hold ``label_size``,
-    ``label_color``, ``label_angle`` and ``standoff``.  Returns the axis
-    models, innermost first.
+    on top; ``axis["mirror"]`` turns the range round, bars and labels
+    (Stata's axis(reverse)).  The figure's own axis carries the
+    innermost row's labels (a ``FixedTicker`` with label overrides, the
+    route ``xlabel(..., valuelabel)`` takes); each further row gets one
+    more ``LinearAxis`` on the same side, with no line and no tick marks.
+    The rows are ``axis["bar_row"]`` (showyvars: a label under every
+    bar) when there is one, then the levels, innermost first.  The
+    category grid is off and the labels carry no tick mark unless
+    ``look["ticks"]``.
+
+    *look* may also hold ``label_size``, ``label_color``, ``label_angle``
+    and ``standoff`` for every row, ``alternate`` (the rows on the other
+    side: above, or right for lying bars) and ``rows``, ``{level index
+    (-1 for the bar row): {...}}`` with a row's own ``label_size``,
+    ``label_color``, ``label_angle``, ``standoff``, ``nolabels``,
+    ``stagger`` (every other label one line further out), ``ticks``,
+    ``tick_color``, ``tick_width``, ``tick_out``, ``tick_in``, ``line``
+    (True or False), ``line_color``, ``line_width``, ``line_dash``,
+    ``noextend`` (the line runs from the first label to the last),
+    ``off`` (no line and no labels) and ``outergap`` (px of room beyond
+    the row).  Returns the axis models, innermost first, each with its
+    level index as ``_dash_cat_level``.
     """
     from bokeh.models import FixedTicker, LinearAxis, Range1d
     look = look or {}
     horiz = axis.get("orient") == "h"
     lo, hi = (float(v) for v in axis["range"])
-    rng = Range1d(start=hi, end=lo) if horiz else Range1d(start=lo, end=hi)
+    down = horiz != bool(axis.get("mirror"))
+    rng = Range1d(start=hi, end=lo) if down else Range1d(start=lo, end=hi)
+    alt = bool(look.get("alternate"))
     if horiz:
         fig.y_range = rng
-        main, grid, side = fig.yaxis[0], fig.ygrid, "left"
+        main, grid = fig.yaxis[0], fig.ygrid
+        side, panel, other = (("right", fig.right, fig.left) if alt
+                              else ("left", fig.left, fig.right))
     else:
         fig.x_range = rng
-        main, grid, side = fig.xaxis[0], fig.xgrid, "below"
+        main, grid = fig.xaxis[0], fig.xgrid
+        side, panel, other = (("above", fig.above, fig.below) if alt
+                              else ("below", fig.below, fig.above))
+    if alt and main in other:
+        other.remove(main)
+        fig.add_layout(main, side)
     grid.grid_line_color = None
-    levels = list(axis.get("levels") or [])
+    rows = [(k, lv) for k, lv in enumerate(axis.get("levels") or [])]
+    if axis.get("bar_row"):
+        rows.insert(0, (-1, axis["bar_row"]))
+    own = look.get("rows") or {}
     out = []
-    for at, lv in enumerate(levels or [{"ticks": [], "labels": []}]):
+    for at, (k, lv) in enumerate(rows or [(0, {"ticks": [], "labels": []})]):
+        mine = own.get(k) or {}
+        get = lambda key: mine[key] if mine.get(key) is not None else look.get(key)  # noqa: E731
         ticks = [float(v) for v in lv["ticks"]]
+        labels = [str(t) for t in lv["labels"]]
+        if mine.get("stagger"):
+            # Every other label one line further from the plot.
+            labels = [t if i % 2 else ((t + "\n") if alt and not horiz
+                                       else ("\n" + t) if not horiz
+                                       else (t + "    ") if not alt
+                                       else ("    " + t))
+                      for i, t in enumerate(labels)]
+        if mine.get("nolabels") or mine.get("off"):
+            labels = ["" for _t in labels]
         model = main if at == 0 else LinearAxis()
         model.ticker = FixedTicker(ticks=ticks)
-        model.major_label_overrides = {
-            t: str(s) for t, s in zip(ticks, lv["labels"])}
+        model.major_label_overrides = dict(zip(ticks, labels))
         model.minor_tick_line_color = None
-        if at or not look.get("ticks"):
+        if not get("ticks") or mine.get("off"):
             model.major_tick_line_color = None
         if at:
             model.axis_line_color = None
@@ -136,10 +173,30 @@ def _dash_cat_axis(fig, axis, look=None):
                           ("label_color", "major_label_text_color"),
                           ("label_angle", "major_label_orientation"),
                           ("standoff", "major_label_standoff")):
-            if look.get(key) is not None:
-                setattr(model, prop, look[key])
+            if get(key) is not None:
+                setattr(model, prop, get(key))
+        model._dash_cat_level = k
+        model._dash_cat_look = dict(mine, ticks=bool(get("ticks"))
+                                    and not mine.get("off"))
         model.tags = list(model.tags or []) + ["dash_cat_axis"]
         out.append(model)
+        if mine.get("outergap"):
+            # Room beyond the row: an axis that draws nothing and is as
+            # deep as the gap.
+            gap = LinearAxis(ticker=FixedTicker(ticks=[]),
+                             axis_line_color=None,
+                             major_tick_line_color=None,
+                             minor_tick_line_color=None,
+                             major_label_text_font_size="0pt",
+                             major_label_standoff=0,
+                             major_tick_out=int(round(mine["outergap"])),
+                             major_tick_in=0)
+            if horiz:
+                gap.y_range_name = main.y_range_name
+            else:
+                gap.x_range_name = main.x_range_name
+            gap.tags = ["dash_cat_gap"]
+            fig.add_layout(gap, side)
     return out
 
 
@@ -240,8 +297,10 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
     their own -- upright for ``spec["orient"]`` ``"v"``, lying for
     ``"h"`` -- filled by series from ``look["fill"]`` and outlined from
     ``look["line"]`` (``color_idx`` starts the cycle), ``look["line_width"]``
-    pixels wide, with the category
-    axis (``_dash_cat_axis``).  The renderer carries what the rest of the
+    pixels wide -- or by series from ``look["line_widths"]``, a series
+    of ``look["line_dashes"]`` (``{series: dash}``, with ``dash_colors``
+    and ``dash_widths``) taking a dashed outline of its own -- with the
+    category axis (``_dash_cat_axis``).  The renderer carries what the rest of the
     renderer reads (D-52-05.j): its tooltip rows (``_dash_shape_hover``),
     its table (``_dash_shape_table``), the axis models and the spec, the
     row source for a click (``_dash_bin_raw``) and the recount config
@@ -284,11 +343,32 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
                 top=P + "hi") if axis["orient"] == "h" else
            dict(left=P + "lo", right=P + "hi", bottom=P + "base",
                 top=P + "end"))
+    widths = look.get("line_widths")
     r = fig.quad(source=src, fill_color=paint(fills),
                  line_color=paint(lines),
-                 line_width=look.get("line_width", 1),
+                 line_width=(paint([float(w) for w in widths]) if widths
+                             else look.get("line_width", 1)),
                  nonselection_fill_alpha=_NONSELECTION_ALPHA,
                  nonselection_line_alpha=_NONSELECTION_ALPHA, **box)
+    # A series' dashed outline: Bokeh takes one dash pattern a glyph, so
+    # the series' rows get an outline of their own (a recount keeps the
+    # rows' places, so the row numbers hold).
+    r._dash_shape_outlines = []
+    for si, dash in sorted((look.get("line_dashes") or {}).items()):
+        from bokeh.models import CDSView, IndexFilter
+        rows = [i for i, v in enumerate(shapes[P + "series"])
+                if int(v) == int(si)]
+        o = fig.quad(source=src, fill_color=None,
+                     line_color=look["dash_colors"][si],
+                     line_width=look["dash_widths"][si],
+                     view=CDSView(filter=IndexFilter(indices=rows)), **box)
+        # Set on the glyph: the glyph method reads a list as a column.
+        for g in (o.glyph, o.selection_glyph, o.nonselection_glyph,
+                  o.hover_glyph, o.muted_glyph):
+            if g is not None and hasattr(g, "line_dash"):
+                g.line_dash = list(dash)
+        o._dash_key_glyph = True
+        r._dash_shape_outlines.append(o)
     r._dash_shape_axes = _dash_cat_axis(fig, axis, look)
     r._dash_shape_spec = spec
     r._dash_shape_axis = axis
@@ -322,14 +402,25 @@ def _dash_gbar_engine_spec(options, orient, scheme=None):
     what dash's grammar stored under ``gb_stats``, ``gb_over``,
     ``gb_flags``, ``gb_formats``, ``gb_types`` and twoway's two weight
     keys, in ``dash_agg_shapes``'s words, with *scheme*'s gaps (percent
-    of a bar's width).  The first ``over()`` typed is the innermost
-    level, as in Stata."""
+    of a bar's width) unless ``bargap()`` or ``outergap()`` (``gb_opts``)
+    give others, ``cilevel()`` as ``level`` and ``yvaroptions()`` as
+    ``yvar``.  The first ``over()`` typed is the innermost level, as in
+    Stata; its ``nolabel``, ``catlabelformat()``, ``catlabellist()`` and
+    ``axis(reverse)`` are the level's ``labels`` left out, ``format``,
+    ``only`` and ``axis_reverse``."""
     flags = dict(options.get("gb_flags") or {})
+    opts = options.get("gb_opts") or {}
     over = []
     for var, o in options.get("gb_over") or []:
         e = {"title": o.get("ttl") or var}
-        if o.get("lab"):
+        if o.get("lab") and not o.get("nolab"):
             e["labels"] = o["lab"]
+        if o.get("cfmt"):
+            e["format"] = o["cfmt"]
+        if o.get("clist"):
+            e["only"] = [int(v) for v in o["clist"]]
+        if dict(_dash_gbar_subs(o.get("ax"))).get("reverse"):
+            e["axis_reverse"] = True
         if o.get("relab"):
             e["relabel"] = o["relab"]
         s = o.get("sort")
@@ -346,10 +437,13 @@ def _dash_gbar_engine_spec(options, orient, scheme=None):
         over.append([var, e])
     spec = {
         "kind": "bar", "orient": orient,
-        "stats": [[s[0], s[1], ""] for s in options.get("gb_stats") or []],
+        # nolabel: a y variable is named by its name, not its statistic.
+        "stats": [[s[0], s[1], s[1] if flags.get("nolabel") and s[1] else ""]
+                  for s in options.get("gb_stats") or []],
         "over": over,
         "flags": {k: True for k in (
-            "asyvars", "ascategory", "stack", "percentages", "cw", "nofill",
+            "asyvars", "ascategory", "assecondcategory", "groupyvars",
+            "showyvars", "stack", "percentages", "cw", "nofill",
             "missing", "allcategories") if flags.get(k)},
         "formats": dict(options.get("gb_formats") or {}),
         "storage": dict(options.get("gb_types") or {}),
@@ -360,25 +454,314 @@ def _dash_gbar_engine_spec(options, orient, scheme=None):
             "supgroup_gap": scheme.bar_supgroup_gap,
             "outer_gap": scheme.bar_outer_gap},
     }
+    if opts.get("bargap") is not None:
+        spec["geometry"]["bar_gap"] = float(opts["bargap"])
+    if opts.get("outergap"):
+        how, n = opts["outergap"]
+        spec["geometry"]["outer_gap"] = (
+            scheme.bar_outer_gap * float(n) if how == "mul" else float(n))
+    if opts.get("cilevel") is not None:
+        spec["level"] = float(opts["cilevel"])
+    yv = opts.get("yvar") or {}
+    if yv:
+        y = {}
+        if yv.get("relab"):
+            y["relabel"] = yv["relab"]
+        if yv.get("gap"):
+            y["gap"] = list(yv["gap"])
+        if yv.get("sort"):
+            y["sort"] = {"by": "index", "k": yv["sort"].get("k", 1)}
+        if yv.get("desc"):
+            y["descending"] = True
+        if yv.get("rev"):
+            y["reverse"] = True
+        spec["yvar"] = y
     wtype, wexp = _dash_weight_spec(options)
     if wtype:
         spec["weights"] = {"var": wexp, "kind": _DASH_GBAR_WEIGHTS[wtype]}
     return spec
 
 
+def _dash_gbar_subs(pairs, box=False):
+    """A suboption list as dash's grammar stored it (``[[name, value |
+    True], ...]``, ``_dash_gbar_subs`` of dash_graph.mata) as pairs, the
+    line's and the fill's ``b`` spellings under their plain names
+    (``blcolor`` is ``lcolor``, ``bfcolor`` ``fcolor``, ``bfintensity``
+    ``fintensity``, ``bcolor`` ``color``).  With *box* -- a text's
+    suboptions, where ``color()`` is the text's -- ``bcolor`` keeps its
+    name.  A name typed twice keeps its last value in ``dict()`` of the
+    answer."""
+    same = {"blcolor": "lcolor", "blwidth": "lwidth", "blpattern": "lpattern",
+            "blalign": "lalign", "blstyle": "lstyle", "bfcolor": "fcolor",
+            "bfintensity": "fintensity", "bcolor": "color"}
+    if box:
+        del same["bcolor"]
+    return [(same.get(str(k), str(k)), v) for k, v in pairs or []]
+
+
+def _dash_gbar_colour(value, scheme, base=None):
+    """A colour a bar option names, as twoway reads it (``#rrggbb``), or
+    None when it names none."""
+    T = OptionTranslator
+    hx, _al = T.parse_color_alpha(
+        str(value), base=base if isinstance(base, str) else None,
+        **T.scheme_colour_context(scheme))
+    return hx
+
+
+def _dash_gbar_px(value, kind, default_px):
+    """A size a bar option names (``large``, ``3``, ``*2``) in pixels,
+    *default_px* when it names none."""
+    T = OptionTranslator
+    try:
+        return T.resolve_size(str(value), kind,
+                              float(default_px) / T.PX_PER_PT) * T.PX_PER_PT
+    except ValueError:
+        return float(default_px)
+
+
+def _dash_gbar_css_px(css):
+    """A font size the scheme gives (``8.5pt``) in pixels."""
+    T = OptionTranslator
+    return float(T.css_to_pt(css) or 0.0) * T.PX_PER_PT
+
+
+def _dash_gbar_stroke(subs, scheme, base):
+    """A line's look after ``lstyle()``, ``lcolor()``, ``lwidth()`` and
+    ``lpattern()`` of *subs* (pairs, in the order typed), from *base*
+    (``{"color", "width", "dash"}``): the same keys."""
+    T = OptionTranslator
+    out = dict(base)
+    for name, val in subs:
+        if name == "lstyle":
+            b = scheme.style_bundle("line", val) or {}
+            if b.get("line"):
+                out["color"] = b["line"]
+            if b.get("line_width") is not None:
+                out["width"] = float(b["line_width"])
+            if b.get("line_dash") is not None:
+                out["dash"] = list(b["line_dash"] or [])
+        elif name == "lcolor":
+            out["color"] = _dash_gbar_colour(val, scheme, out.get("color")) \
+                or out.get("color")
+        elif name == "lwidth":
+            try:
+                out["width"] = T.translate_lwidth(
+                    str(val), default_px=out.get("width"))
+            except ValueError:
+                pass
+        elif name == "lpattern":
+            try:
+                out["dash"] = list(T.translate_lpattern(str(val)) or [])
+            except ValueError:
+                pass
+    return out
+
+
 def _dash_gbar_look(options, scheme, n_series, mapper=None):
-    """A bar plot's look (WP-52 GB-3, GB-4): per series the fill and the
-    outline the scheme gives graph bar (``SchemeParser.bar_fill`` and
-    ``bar_line``, the bar colour cycle at ``intensity bar`` and
+    """A bar plot's look (WP-52 GB-3, GB-4, GB-2): per series the fill
+    and the outline the scheme gives graph bar (``SchemeParser.bar_fill``
+    and ``bar_line``, the bar colour cycle at ``intensity bar`` and
     ``intensity bar_line``), for *n_series* series, the outline's width
     (``linewidth pbar``) and whether the category axis draws tick marks
-    (``axisstyle bar_group``)."""
+    (``axisstyle bar_group``).
+
+    The plot's own options then apply (``gb_opts``, D103): ``pcycle(#)``
+    cycles the colours after # series; ``intensity()`` and
+    ``lintensity()`` shade the fills and the outlines from the scheme's
+    full colours; each ``bar(#, ...)`` changes series #: ``color()``
+    (both), ``fcolor()``, ``fintensity()``, ``lcolor()``, ``lwidth()``,
+    ``lpattern()``, ``lstyle()`` and ``bstyle(p#)`` (series #'s scheme
+    look).  A width another series does not share makes ``line_widths``
+    (one a series); a dashed outline is ``line_dashes`` ``{series:
+    dash}`` with ``dash_colors`` and ``dash_widths``, the series' own
+    outline then clear.  ``lalign()`` is not drawn: Bokeh strokes a
+    shape on its edge only."""
+    opts = options.get("gb_opts") or {}
     n = len(scheme.bar_fill)
+    if opts.get("pcycle"):
+        n = max(1, min(n, int(opts["pcycle"])))
     idx = [i % n for i in range(max(1, n_series))]
-    return {"fill": [scheme.bar_fill[i] for i in idx],
-            "line": [scheme.bar_line[i] for i in idx],
+    full = list(scheme.p_bar_colors)
+    blend = GlyphMapper._blend_intensity
+    white = bool(getattr(scheme, "naturally_white", True))
+
+    def shade(amount, default):
+        how, v = amount
+        return default * float(v) if how == "mul" else float(v) / 100.0
+    fi = shade(opts["intensity"], scheme.bar_fill_intensity) \
+        if opts.get("intensity") else None
+    li = shade(opts["lintensity"], scheme.bar_line_intensity) \
+        if opts.get("lintensity") else None
+    fill = [scheme.bar_fill[i] if fi is None else blend(full[i], fi, white)
+            for i in idx]
+    line = [scheme.bar_line[i] if li is None else blend(full[i], li, white)
+            for i in idx]
+    width = [float(scheme.bar_line_width) for _i in idx]
+    dash = {}
+    for num, pairs in opts.get("bar") or []:
+        si = int(num) - 1
+        if not 0 <= si < len(idx):
+            continue
+        subs = _dash_gbar_subs(pairs)
+        for name, val in subs:
+            if name == "bstyle":
+                m = re.fullmatch(r"p([1-9][0-9]?)", str(val).strip())
+                if m and int(m.group(1)) <= len(scheme.bar_fill):
+                    j = int(m.group(1)) - 1
+                    fill[si], line[si] = scheme.bar_fill[j], scheme.bar_line[j]
+            elif name in ("color", "fcolor"):
+                c = _dash_gbar_colour(val, scheme, fill[si])
+                if c:
+                    fill[si] = c
+                    if name == "color":
+                        line[si] = c
+            elif name == "fintensity":
+                v = OptionTranslator.stata_number(str(val).lstrip("*"))
+                if v is not None:
+                    fill[si] = blend(fill[si], v if str(val).strip().startswith("*")
+                                     else v / 100.0, white)
+        st = _dash_gbar_stroke(subs, scheme, {
+            "color": line[si], "width": width[si], "dash": []})
+        line[si], width[si] = st["color"], st["width"]
+        if st["dash"]:
+            dash[si] = st["dash"]
+    look = {"fill": fill, "line": line,
             "line_width": scheme.bar_line_width,
             "ticks": scheme.bar_axis["bar_group"][1]}
+    if any(w != width[0] for w in width):
+        look["line_widths"] = width
+    if dash:
+        look["line_dashes"] = dash
+        look["dash_colors"] = {si: line[si] for si in dash}
+        look["dash_widths"] = {si: width[si] for si in dash}
+        look["line"] = [("rgba(0,0,0,0)" if i in dash else c)
+                        for i, c in enumerate(line)]
+        look["key_line"] = line
+    return look
+
+
+#: A named text style a label option takes: the scheme's size and colour
+#: keys of that name (``gsize heading``, ``color heading``).
+def _dash_gbar_textstyle(scheme, name):
+    """``(css size or None, colour or None)`` of the text style *name*
+    (``labstyle(heading)``, ``tstyle(heading)``): the scheme's ``gsize``
+    and ``color`` keys of that name; ``(None, None)`` for a name the
+    scheme has no size for."""
+    key = str(name).strip()
+    props = getattr(scheme, "_props", {})
+    if not re.fullmatch(r"[a-z_0-9]{1,40}", key) or (
+            "gsize " + key) not in props:
+        return None, None
+    return (scheme._gsize("gsize " + key),
+            scheme._color("color " + key) if ("color " + key) in props
+            else None)
+
+
+def _dash_gbar_row_look(o, scheme, big=False):
+    """One category row's look from an over()'s (or yvaroptions()'s)
+    ``label()`` and ``axis()`` suboptions (*o*: the level as dash's
+    grammar stored it, ``lbl`` and ``ax``), in ``_dash_cat_axis``'s
+    words.  *big* is an outer over()'s row, whose default text is the
+    scheme's big tick label."""
+    T = OptionTranslator
+    row = {}
+    base_size = scheme.bar_super_label_size if big else None
+    tick_px = None
+    tick = {"color": getattr(scheme, "tick_color", "#000000"),
+            "width": getattr(scheme, "tick_line_width", 1), "dash": []}
+    pos = "outside"
+    for name, val in _dash_gbar_subs(o.get("lbl")):
+        if name == "angle":
+            v = T.stata_number(str(val))
+            names = {"horizontal": 0, "vertical": 90, "rvertical": -90,
+                     "forty_five": 45, "rhorizontal": 180, "stdarrow": 0}
+            deg = v if v is not None else names.get(str(val).strip())
+            if deg is not None:
+                row["label_angle"] = math.radians(float(deg))
+        elif name == "labsize":
+            dflt = _dash_gbar_css_px(
+                base_size or scheme._gsize("gsize tick_label", "8pt"))
+            row["label_size"] = "%gpx" % round(
+                _dash_gbar_px(val, "text", dflt), 2)
+        elif name == "labcolor":
+            c = _dash_gbar_colour(val, scheme)
+            if c:
+                row["label_color"] = c
+        elif name == "labgap":
+            row["standoff"] = int(round(_dash_gbar_px(val, "text", 5)))
+        elif name == "labstyle":
+            size, colour = _dash_gbar_textstyle(scheme, val)
+            if size:
+                row["label_size"] = size
+            if colour:
+                row["label_color"] = colour
+        elif name in ("nolabels", "nolabel"):
+            row["nolabels"] = True
+        elif name == "labels":
+            row["nolabels"] = False
+        elif name == "alternate":
+            row["stagger"] = True
+        elif name == "ticks":
+            row["ticks"] = True
+        elif name == "noticks":
+            row["ticks"] = False
+        elif name == "tstyle":
+            # The tick style: minor is the scheme's minor tick and its
+            # label (measured: label 67.5, tick 22.44 of 3240 units).
+            if str(val).strip() == "minor":
+                row["ticks"] = True
+                row["label_size"] = scheme._gsize("gsize minortick_label")
+                tick_px = _dash_gbar_px(
+                    scheme._props.get("gsize minortick", "half_tiny"),
+                    "text", 3)
+            elif str(val).strip() == "major":
+                row["ticks"] = True
+        elif name == "tlstyle":
+            tick = _dash_gbar_stroke([("lstyle", val)], scheme, tick)
+        elif name == "tlcolor":
+            tick = _dash_gbar_stroke([("lcolor", val)], scheme, tick)
+        elif name == "tlwidth":
+            tick = _dash_gbar_stroke([("lwidth", val)], scheme, tick)
+        elif name == "tlength":
+            tick_px = _dash_gbar_px(val, "text", 5)
+        elif name == "tposition":
+            pos = str(val).strip()
+    if row.get("ticks"):
+        row["tick_color"], row["tick_width"] = tick["color"], tick["width"]
+        if tick_px is None:
+            tick_px = _dash_gbar_px(scheme._props.get("gsize tick", "tiny"),
+                                    "text", 5)
+        ln = int(round(tick_px))
+        row["tick_out"], row["tick_in"] = (
+            (0, ln) if pos == "inside" else
+            (int(round(ln / 2.0)), int(round(ln / 2.0)))
+            if pos == "crossing" else (ln, 0))
+    line = {"color": getattr(scheme, "axis_line_color", "#000000"),
+            "width": getattr(scheme, "axis_line_width", 1), "dash": []}
+    subs = _dash_gbar_subs(o.get("ax"))
+    for name, val in subs:
+        if name == "off":
+            row["off"] = True
+        elif name == "on":
+            row["off"] = False
+        elif name == "noline":
+            row["line"] = False
+        elif name == "line":
+            row["line"] = True
+        elif name == "noextend":
+            row["noextend"] = True
+        elif name in ("extend", "fextend"):
+            row["noextend"] = False
+        elif name == "alternate":
+            row["alternate"] = True
+        elif name == "outergap":
+            row["outergap"] = _dash_gbar_px(val, "text", 0)
+    new = _dash_gbar_stroke(subs, scheme, line)
+    if new != line:
+        row["line_color"], row["line_width"], row["line_dash"] = (
+            new["color"], new["width"], new["dash"])
+    return row
 
 
 def _dash_gbar_value_title(options):
@@ -437,9 +820,21 @@ def _dash_gbar_value_axis(mapper, fig, r, options, look):
     pair = _dash_margin_pair(margins.get(val)) if val in margins else None
     lo = axis.get("value_min")
     spec = r._dash_shape_spec
+    P = spec["prefix"] + "_"
+    d = r.data_source.data
+    if (P + "ci_lo") in d:
+        # A confidence interval widens the scale and leaves the rule to
+        # the bars: an interval's end below 0 is the plot's edge, with
+        # no margin (gbar_option_geometry_truth.json o_cibase).
+        ends = [float(v) for c in ("base", "end") for v in d[P + c]
+                if v == v]
+        lo = min(ends) if ends else lo
     if pair is not None and (spec.get("exclude0")
                              or (lo is not None and lo >= 0)):
-        margins[val] = (0.0, pair[1])
+        # yreverse turns the scale round, and the margin's sides with it.
+        margins[val] = ((pair[1], 0.0)
+                        if (options.get("gb_flags") or {}).get("yreverse")
+                        else (0.0, pair[1]))
         fig._dash_margin = margins
     if spec.get("exclude0") and not (spec.get("flags") or {}).get("stack"):
         # The bars start at the scale's low end, which holds no 0 for
@@ -459,72 +854,254 @@ def _dash_gbar_value_axis(mapper, fig, r, options, look):
     # (measured: 123.69 of 3240 units, medium, beside the inner labels'
     # 112.56, medsmall).
     scheme = mapper.scheme
-    for model in r._dash_shape_axes[1:]:
-        scheme.apply_to_axis(model)
-        model.axis_line_color = None
-        model.major_tick_line_color = None
-        model.minor_tick_line_color = None
-        if axis["orient"] != "h":
-            # Upright bars: no room for the tick that is not drawn (the
-            # rows are 187.68 of 3240 units apart in Stata's picture,
-            # 25 px at the default size).  Lying bars keep it: their
-            # label columns then stand where Stata's do, within 1 px.
-            model.major_tick_out = model.minor_tick_out = 0
-        model.major_label_text_font_size = scheme.bar_super_label_size
-        model.major_label_text_color = scheme.bar_super_label_color
+    main = r._dash_shape_axes[0]
+    for model in r._dash_shape_axes:
+        k = getattr(model, "_dash_cat_level", 0)
+        mine = getattr(model, "_dash_cat_look", None) or {}
+        if model is not main:
+            scheme.apply_to_axis(model)
+            model.axis_line_color = None
+            model.major_tick_line_color = None
+            model.minor_tick_line_color = None
+            if axis["orient"] != "h":
+                # Upright bars: no room for the tick that is not drawn
+                # (the rows are 187.68 of 3240 units apart in Stata's
+                # picture, 25 px at the default size).  Lying bars keep
+                # it: their label columns then stand where Stata's do,
+                # within 1 px.
+                model.major_tick_out = model.minor_tick_out = 0
+            if k > 0:
+                model.major_label_text_font_size = scheme.bar_super_label_size
+                model.major_label_text_color = scheme.bar_super_label_color
+        # The row's own look (label() and axis(), D103), after the
+        # scheme's.
+        for key, prop in (("label_size", "major_label_text_font_size"),
+                          ("label_color", "major_label_text_color"),
+                          ("label_angle", "major_label_orientation"),
+                          ("standoff", "major_label_standoff")):
+            if mine.get(key) is not None:
+                setattr(model, prop, mine[key])
+        if mine.get("ticks"):
+            model.major_tick_line_color = mine.get("tick_color") or "#000000"
+            model.major_tick_line_width = mine.get("tick_width") or 1
+            model.major_tick_out = mine.get("tick_out", 0)
+            model.major_tick_in = mine.get("tick_in", 0)
+        if mine.get("off") or mine.get("line") is False:
+            model.axis_line_color = None
+        elif mine.get("line") or mine.get("line_color"):
+            model.axis_line_color = (mine.get("line_color")
+                                     or scheme.axis_line_color)
+            model.axis_line_width = (mine.get("line_width")
+                                     or scheme.axis_line_width)
+        if mine.get("line_color") and mine.get("line") is not False \
+                and not mine.get("off"):
+            model.axis_line_width = mine["line_width"]
+            model.axis_line_dash = mine.get("line_dash") or []
+        if mine.get("noextend") and model.ticker.ticks:
+            model.bounds = (min(model.ticker.ticks), max(model.ticker.ticks))
+    # The row look is the last word on these axes: the axis code that
+    # runs after the layers must leave what is set here.
+    fig._dash_cat_rows = [(m, getattr(m, "_dash_cat_look", None) or {})
+                          for m in r._dash_shape_axes]
 
 
 #: A bar label's text from its value (WP-52 GB-3): the shipped Stata
-#: formatter under the args fmt and dp; nothing for an empty slot.
+#: formatter under the args fmt and dp, between the args pre and post;
+#: nothing for an empty slot.
 _DASH_GBAR_LABEL_JS = (
     "return (typeof x === 'number' && isFinite(x))"
-    " ? dash_fmt_text(x, fmt, null, dp, null).trim() : '';",
+    " ? pre + dash_fmt_text(x, fmt, null, dp, null).trim() + post : '';",
     "return Array.from(xs, x => (typeof x === 'number' && isFinite(x))"
-    " ? dash_fmt_text(x, fmt, null, dp, null).trim() : '');")
+    " ? pre + dash_fmt_text(x, fmt, null, dp, null).trim() + post : '');")
 #: blabel(bar)'s default format (measured on 07dec2026: 4564.5, 5967.63,
 #: 6429.23, 5913, 19.8269, 6.1e+06 and .019827 are %8.0g's texts).
 _DASH_GBAR_LABEL_FMT = "%8.0g"
+#: What blabel() writes and the shapes' column it reads: a number through
+#: the formatter, or a text as it stands.
+_DASH_GBAR_LABEL_WHAT = {"bar": ("value", True), "total": ("end", True),
+                         "name": ("yvar", False), "group": ("g1", False)}
 
 
 def _dash_gbar_labels(mapper, fig, r, options, look):
-    """Draw ``blabel(bar)`` (WP-52 GB-3, D-52-06.f): one ``Text`` glyph
+    """Draw ``blabel()`` (WP-52 GB-3, GB-2, D-52-06.f): ``Text`` glyphs
     tagged ``_DASH_MLABEL_TAG`` on the shapes' own source, so a recount
-    moves and rewrites the labels with the bars.  Each label is its bar's
-    value in ``%8.0g`` (the shipped formatter, through a transform), at
-    the bar's end and beyond it by the scheme's bar label gap, in the
-    scheme's bar label size.  Returns the renderer, or None when the
-    plot asks for no label."""
+    moves and rewrites the labels with the bars.
+
+    ``blabel(bar)`` writes each bar's value in ``%8.0g`` (the shipped
+    formatter, through a transform; ``format()`` gives another),
+    ``blabel(total)`` a stack's running total, ``blabel(name)`` the y
+    variable's text and ``blabel(group)`` the first over()'s category.
+    ``position()`` is ``outside`` (the scheme's default: beyond the
+    bar's end by the label gap), ``inside`` (within the end), ``center``
+    or ``base``; ``gap()``, ``size()``, ``color()``, ``tstyle()``,
+    ``orientation()``, ``prefix()`` and ``suffix()`` are the text's;
+    ``box`` draws the text's box, with ``fcolor()``, ``lcolor()``,
+    ``lwidth()``, ``lpattern()``, ``lstyle()`` and ``margin()``
+    (``bcolor()`` is both colours).  ``cilower`` and ``ciupper`` write a
+    confidence interval's ends at the ends.  Returns the first
+    renderer, or None when the plot asks for no label; all of them are
+    ``r._dash_shape_label_sets``."""
     from bokeh.models import CustomJSTransform, GlyphRenderer, Text
     from bokeh.transform import transform
-    what = [str(w) for w in (options.get("gb_look") or {}).get("blabel")
-            or []]
-    if not what or what[0].split(",")[0].strip() != "bar":
+    T = OptionTranslator
+    scheme = mapper.scheme
+    bl = (options.get("gb_opts") or {}).get("blabel")
+    if not bl:
+        # A plot stored before gb_opts: the raw text.
+        raw = [str(w) for w in (options.get("gb_look") or {}).get("blabel")
+               or []]
+        bl = [raw[-1].split(",")[0].strip(), []] if raw else None
+    r._dash_shape_label_sets = []
+    if not bl or bl[0] not in _DASH_GBAR_LABEL_WHAT:
+        return None
+    what, subs = bl[0], _dash_gbar_subs(bl[1], box=True)
+    sub = dict(subs)
+    P = r._dash_shape_spec["prefix"] + "_"
+    horiz = r._dash_shape_axis["orient"] == "h"
+    size_px = _dash_gbar_css_px(scheme.bar_label_size)
+    size = scheme.bar_label_size
+    colour = getattr(scheme, "bar_label_color", None) or "#000000"
+    if sub.get("tstyle"):
+        css, col = _dash_gbar_textstyle(scheme, sub["tstyle"])
+        size, colour = css or size, col or colour
+        size_px = _dash_gbar_css_px(size)
+    if sub.get("size"):
+        size_px = _dash_gbar_px(sub["size"], "text", size_px)
+        size = "%gpx" % round(size_px, 2)
+    if sub.get("color"):
+        colour = _dash_gbar_colour(sub["color"], scheme, colour) or colour
+    gap = scheme.bar_label_gap_px
+    if sub.get("gap"):
+        gap = _dash_gbar_px(sub["gap"], "text", gap)
+    pos = str(sub.get("position") or scheme.bar_label_pos).strip()
+    if pos not in ("outside", "inside", "center", "base"):
+        pos = "outside"
+    cache = getattr(mapper, "_fmt_models", None)
+    fmt = str(sub.get("format") or _DASH_GBAR_LABEL_FMT)
+
+    def text_of(col, number):
+        if not number:
+            return P + col
+        return transform(P + col, CustomJSTransform(
+            args={"fmt": fmt, "dp": _dash_cache_dp(cache),
+                  "pre": str(sub.get("prefix") or ""),
+                  "post": str(sub.get("suffix") or "")},
+            func=_DASH_FMT_JS + _DASH_GBAR_LABEL_JS[0],
+            v_func=_DASH_FMT_JS + _DASH_GBAR_LABEL_JS[1]))
+
+    def place(col, out, mid=False):
+        # *out*: +1 beyond the value (up, or right), -1 before it.
+        if horiz:
+            return dict(x=P + col, y=P + "pos", x_offset=0 if mid else out * gap,
+                        y_offset=0, text_baseline="middle",
+                        text_align="center" if mid
+                        else ("left" if out > 0 else "right"))
+        return dict(x=P + "pos", y=P + col, x_offset=0,
+                    y_offset=0 if mid else -out * gap, text_align="center",
+                    text_baseline="middle" if mid
+                    else ("bottom" if out > 0 else "top"))
+    box = {}
+    if sub.get("box") and not sub.get("nobox"):
+        # bcolor() is the box's fill and its line; the b spellings and
+        # the plain ones are read in the order typed.
+        edge = {"color": "#000000", "width": T.translate_lwidth("thin"),
+                "dash": []}
+        fillc = "#ffffff"
+        for name, val in subs:
+            if name in ("bcolor", "fcolor"):
+                fillc = _dash_gbar_colour(val, scheme, fillc) or fillc
+            if name == "bcolor":
+                name = "lcolor"
+            edge = _dash_gbar_stroke([(name, val)], scheme, edge)
+        pad = 0
+        if sub.get("margin"):
+            sides = scheme.margin_sides(str(sub["margin"]).strip()) or []
+            nums = [float(v) for v in sides if not isinstance(v, tuple)]
+            pad = int(round(max(nums or [0]) * T.PT_PER_RS * T.PX_PER_PT))
+        box = dict(background_fill_color=fillc,
+                   border_line_color=edge["color"],
+                   border_line_width=edge["width"],
+                   border_line_dash=edge["dash"], padding=pad)
+
+    def add(col, number, where):
+        glyph = dict(where, text=text_of(col, number), text_font_size=size,
+                     text_color=colour, tags=[_DASH_MLABEL_TAG], **box)
+        if str(sub.get("orientation") or "").strip() in ("vertical",
+                                                         "rvertical"):
+            glyph["angle"] = math.radians(
+                90 if sub["orientation"].strip() == "vertical" else -90)
+        lab = GlyphRenderer(
+            data_source=r.data_source, glyph=Text(**glyph),
+            selection_glyph=Text(**glyph), nonselection_glyph=Text(**glyph),
+            level="annotation", tags=[_DASH_MLABEL_TAG])
+        lab._dash_label_col = P + col
+        fig.renderers.append(lab)
+        r._dash_shape_label_sets.append(lab)
+        return lab
+    col, number = _DASH_GBAR_LABEL_WHAT[what]
+    where = (place("end", 1) if pos == "outside" else
+             place("end", -1) if pos == "inside" else
+             place("mid", 0, mid=True) if pos == "center" else
+             place("base", 1))
+    first = add(col, number, where)
+    has_ci = (P + "ci_lo") in r.data_source.data
+    if sub.get("cilower") and has_ci:
+        add("ci_lo", True, place("ci_lo", -1))
+    if sub.get("ciupper") and has_ci:
+        add("ci_hi", True, place("ci_hi", 1))
+    r._dash_shape_labels = first
+    return first
+
+
+def _dash_gbar_ci(mapper, fig, r, options, look):
+    """Draw a (meanci) statistic's confidence interval (WP-52 GB-2): one
+    segment on the shapes' own source, from ``ci_lo`` to ``ci_hi`` at
+    each bar's centre, with a ``Whisker``'s cap at both ends, in the
+    scheme's ci line
+    (``color ci_line``, ``linewidth ci``; measured #a0a0a0, 9.72 of 3240
+    units, caps 43.2 across) unless ``ciline()`` gives another colour,
+    width, pattern or style.  A recount moves it with the bars.  Returns
+    the segment's renderer, or None when no statistic is a meanci."""
+    from bokeh.models import TeeHead, Whisker
+    P = r._dash_shape_spec["prefix"] + "_"
+    if (P + "ci_lo") not in r.data_source.data:
         return None
     T = OptionTranslator
     scheme = mapper.scheme
-    P = r._dash_shape_spec["prefix"] + "_"
+    colour, _alpha = scheme._band_color("color ci_line", "#808080")
+    base = {"color": colour or "#808080",
+            "width": scheme._bounded_lwidth(
+                "linewidth ci", T.translate_lwidth("medium")), "dash": []}
+    st = _dash_gbar_stroke(
+        _dash_gbar_subs((options.get("gb_opts") or {}).get("ciline")),
+        scheme, base)
+    # The caps: 43.2 of 3240 units across, 1.33 of Stata's relative units.
+    cap = max(1, int(round(1.3333 * T.PT_PER_RS * T.PX_PER_PT)))
+    line = dict(line_color=st["color"], line_width=st["width"],
+                line_dash=st["dash"])
     horiz = r._dash_shape_axis["orient"] == "h"
-    gap = scheme.bar_label_gap_px
-    size = scheme.bar_label_size
-    cache = getattr(mapper, "_fmt_models", None)
-    text = transform(P + "value", CustomJSTransform(
-        args={"fmt": _DASH_GBAR_LABEL_FMT, "dp": _dash_cache_dp(cache)},
-        func=_DASH_FMT_JS + _DASH_GBAR_LABEL_JS[0],
-        v_func=_DASH_FMT_JS + _DASH_GBAR_LABEL_JS[1]))
-    place = (dict(x=P + "end", y=P + "pos", x_offset=gap, y_offset=0,
-                  text_align="left", text_baseline="middle") if horiz else
-             dict(x=P + "pos", y=P + "end", x_offset=0, y_offset=-gap,
-                  text_align="center", text_baseline="bottom"))
-    glyph = dict(place, text=text, text_font_size=size,
-                 text_color=getattr(scheme, "bar_label_color", None)
-                 or "#000000", tags=[_DASH_MLABEL_TAG])
-    labels = GlyphRenderer(
-        data_source=r.data_source, glyph=Text(**glyph),
-        selection_glyph=Text(**glyph), nonselection_glyph=Text(**glyph),
-        level="annotation", tags=[_DASH_MLABEL_TAG])
-    fig.renderers.append(labels)
-    r._dash_shape_labels = labels
-    return labels
+    # The interval's line is a layer of its own, so the value scale and
+    # its tick marks reach the intervals' ends as they reach the bars'
+    # (Stata's axis runs to 10,000 over an interval that ends at 9,259:
+    # gbar_option_geometry_truth.json o_cibase); the whisker draws the
+    # caps alone.
+    pos, low, high = P + "pos", P + "ci_lo", P + "ci_hi"
+    plain = dict(line_color=st["color"], line_width=st["width"],
+                 source=r.data_source, view=r.view)
+    seg = (fig.segment(x0=low, y0=pos, x1=high, y1=pos, **plain)
+           if horiz else
+           fig.segment(x0=pos, y0=low, x1=pos, y1=high, **plain))
+    # A pattern is set on the glyph: the figure reads a list as a column.
+    seg.glyph.line_dash = st["dash"]
+    w = Whisker(source=r.data_source, base=pos, lower=low, upper=high,
+                dimension="width" if horiz else "height",
+                upper_head=TeeHead(size=cap, **line),
+                lower_head=TeeHead(size=cap, **line), level="annotation",
+                line_alpha=0)
+    fig.add_layout(w)
+    r._dash_shape_ci = seg.glyph
+    r._dash_shape_ci_caps = w
+    return seg
 
 
 def _dash_gbar_legend(mapper, fig, r, options, look):
@@ -539,7 +1116,7 @@ def _dash_gbar_legend(mapper, fig, r, options, look):
     legend code rebuilds in place.  Returns the keys."""
     labels = list((r._dash_shape_axis.get("series") or {}).get("labels")
                   or [])
-    fills, lines = look["fill"], look["line"]
+    fills, lines = look["fill"], look.get("key_line") or look["line"]
     nan = [float("nan")]
     keys = []
     for i, text in enumerate(labels):
@@ -562,6 +1139,16 @@ def _shapes_gbar(self, row, fig, source, yvar, xvar, options, view, color_idx):
     spec = _dash_gbar_engine_spec(options, row["orient"], self.scheme)
     look = _dash_gbar_look(options, self.scheme, 15, self)
     look["build_options"] = getattr(self, "build_options", None)
+    # Each category row's own look: an over()'s label() and axis(), and
+    # yvaroptions()'s for the row showyvars adds.
+    flags = options.get("gb_flags") or {}
+    rows = {k: _dash_gbar_row_look(o, self.scheme, big=k > 0)
+            for k, (_var, o) in enumerate(options.get("gb_over") or [])}
+    rows[-1] = _dash_gbar_row_look(
+        (options.get("gb_opts") or {}).get("yvar") or {}, self.scheme)
+    look["rows"] = rows
+    look["alternate"] = bool(flags.get("xalternate")) or any(
+        r.get("alternate") for r in rows.values())
     return spec, look
 
 
@@ -581,7 +1168,7 @@ def _map_shapes(self, ptype, compute, fig, source, yvar, xvar, options,
     row     kind  orient  title                   finish
     ======  ====  ======  ======================  =======================
     gbar    bar   v       _dash_gbar_value_title  value axis, bar labels,
-                                                  legend
+                                                  ci spikes, legend
     ghbar   bar   h       _dash_gbar_value_title  the same
     ======  ====  ======  ======================  =======================
 
@@ -612,7 +1199,7 @@ def _shape_mapper(ptype, compute, summary):
 
 
 _DASH_GBAR_FINISH = (_dash_gbar_value_axis, _dash_gbar_labels,
-                     _dash_gbar_legend)
+                     _dash_gbar_ci, _dash_gbar_legend)
 GlyphMapper._SHAPE_ROWS = {
     "gbar": {"kind": "bar", "orient": "v", "title": _dash_gbar_value_title,
              "finish": _DASH_GBAR_FINISH},

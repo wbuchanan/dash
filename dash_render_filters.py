@@ -2206,8 +2206,12 @@ function dash_shapes_rows(frame, spec) {
 // the levels are laid out: `cats' the category levels, innermost first,
 // and `series' what the colours tell apart -- the y variables, or the
 // first over level under asyvars (three over levels make it so, as Stata
-// does), or nothing under ascategory, where the y variables are the
-// innermost category level.
+// does) and under groupyvars, where the y variables are the innermost
+// category level, or nothing under ascategory and assecondcategory, where
+// the y variables are the innermost category level or the one outside
+// the first over().  A y variable's text is its statistic's, or
+// spec.yvar.relabel's by 1-based place; a category's number is written
+// in opt.format when the level has one (catlabelformat()).
 function dash_shapes_groups(frame, spec, rows) {
     const flags = spec.flags || {};
     const over = spec.over || [];
@@ -2233,8 +2237,8 @@ function dash_shapes_groups(frame, spec, rows) {
             const named = opt.labels && opt.labels[c.key];
             c.text = (named !== undefined && named !== null && opt.labels) ? String(named)
                 : dash_shapes_missing(c.value) ? c.key
-                : (typeof c.value === 'number' && formats[o[0]])
-                    ? dash_fmt_text(c.value, formats[o[0]]).trim()
+                : (typeof c.value === 'number' && (opt.format || formats[o[0]]))
+                    ? dash_fmt_text(c.value, opt.format || formats[o[0]]).trim()
                     : String(c.value);
             const re = opt.relabel && opt.relabel[String(at + 1)];
             if (re !== undefined && re !== null && opt.relabel) c.text = String(re);
@@ -2242,18 +2246,36 @@ function dash_shapes_groups(frame, spec, rows) {
         return {src: 'over', k: k, 'var': o[0], title: opt.title || o[0],
                 opt: opt, cats: cats};
     });
-    const ylev = {src: 'y', k: -1, 'var': '', title: 'variable', opt: {},
-        cats: stats.map((s, j) => ({key: String(j), value: j,
-            text: s[2] || dash_shapes_stat_text(s)}))};
+    const yopt = spec.yvar || {};
+    const ylev = {src: 'y', k: -1, 'var': '', title: 'variable', opt: yopt,
+        cats: stats.map(function (s, j) {
+            const re = yopt.relabel && yopt.relabel[String(j + 1)];
+            return {key: String(j), value: j,
+                text: (re !== undefined && re !== null && yopt.relabel)
+                    ? String(re) : (s[2] || dash_shapes_stat_text(s))};
+        })};
+    const ytext = ylev.cats.map(c => c.text);
+    const none = {src: 'none', 'var': '', title: '', opt: {},
+                  cats: [{key: '0', value: 0, text: ''}]};
+    // `ypos' is the y variables' place among the category levels, -1
+    // when they are the series.
     if (flags.ascategory) {
-        return {cats: [ylev].concat(lev),
-                series: {src: 'none', 'var': '', title: '', opt: {},
-                         cats: [{key: '0', value: 0, text: ''}]}};
+        return {cats: [ylev].concat(lev), series: none, ypos: 0, ytext: ytext};
+    }
+    if (flags.assecondcategory) {
+        // The y variables are the level outside the first over().
+        return {cats: lev.length ? [lev[0], ylev].concat(lev.slice(1)) : [ylev],
+                series: none, ypos: lev.length ? 1 : 0, ytext: ytext};
+    }
+    if (flags.groupyvars && lev.length) {
+        // The y variables are the groups and the first over() the series.
+        return {cats: [ylev].concat(lev.slice(1)), series: lev[0], ypos: 0,
+                ytext: ytext};
     }
     if ((flags.asyvars || over.length === 3) && stats.length <= 1 && lev.length) {
-        return {cats: lev.slice(1), series: lev[0]};
+        return {cats: lev.slice(1), series: lev[0], ypos: -1, ytext: ytext};
     }
-    return {cats: lev, series: ylev};
+    return {cats: lev, series: ylev, ypos: -1, ytext: ytext};
 }
 // One record per (over combination, statistic) seen in the kept rows:
 // {key, over, y, cat, s, value, n, ci_lo, ci_hi, members}.  A statistic
@@ -2281,6 +2303,13 @@ function dash_shapes_table(frame, spec, groups, rows) {
         b.rows.push(i);
     }
     const ssrc = groups.series.src;
+    const yp = (groups.ypos === undefined || groups.ypos === null) ? -1 : groups.ypos;
+    const withy = function (keys, j) {
+        if (yp < 0) return keys;
+        const c = keys.slice();
+        c.splice(yp, 0, String(j));
+        return c;
+    };
     const sat = new Map(groups.series.cats.map((c, at) => [c.key, at]));
     const recs = [];
     const totals = stats.map(() => 0);
@@ -2309,8 +2338,7 @@ function dash_shapes_table(frame, spec, groups, rows) {
             if (s[0] === 'percent') totals[j] += r.value;
             recs.push({
                 key: b.over.concat([String(j)]).join(SEP), over: b.over, y: j,
-                cat: ssrc === 'none' ? [String(j)].concat(b.over)
-                    : (ssrc === 'over' ? b.over.slice(1) : b.over),
+                cat: withy(ssrc === 'over' ? b.over.slice(1) : b.over, j),
                 s: ssrc === 'none' ? 0 : (ssrc === 'over' ? sat.get(b.over[0]) : j),
                 value: r.value, n: r.n, ci_lo: r.ci_lo, ci_hi: r.ci_hi,
                 members: mem});
@@ -2343,7 +2371,26 @@ function dash_shapes_table(frame, spec, groups, rows) {
 function dash_shapes_sort(frame, spec, groups, rows, table) {
     const wk = spec.weights ? spec.weights.kind : '';
     const wv = spec.weights ? frame[spec.weights.var] : null;
-    const order = function (lv) {
+    const order = function (lv, series) {
+        if (lv.src === 'y') {
+            // yvaroptions(): sort(#) orders the y variables by their
+            // summed heights; descending turns them round; reverse does
+            // too when they are a category level (as the series it turns
+            // the whole axis round: dash_shapes_place_bar).
+            const yo = lv.opt || {};
+            let ys = lv.cats.slice();
+            if (yo.sort && yo.sort.by === 'index') {
+                const sum = new Map(ys.map(c => [c.key, 0]));
+                for (const r of table) {
+                    if (isFinite(r.value)) sum.set(String(r.y), (sum.get(String(r.y)) || 0) + r.value);
+                }
+                const was = new Map(ys.map((c, i) => [c.key, i]));
+                ys.sort((a, b) => sum.get(a.key) - sum.get(b.key) || was.get(a.key) - was.get(b.key));
+            }
+            if (yo.descending) ys.reverse();
+            if (yo.reverse && !series) ys.reverse();
+            return Object.assign({}, lv, {cats: ys});
+        }
         if (lv.src !== 'over') return lv;
         const opt = lv.opt || {}, sort = opt.sort;
         let cats = lv.cats.slice();
@@ -2385,7 +2432,8 @@ function dash_shapes_sort(frame, spec, groups, rows, table) {
         if (opt.reverse) cats.reverse();
         return Object.assign({}, lv, {cats: cats});
     };
-    return {cats: groups.cats.map(order), series: order(groups.series)};
+    return Object.assign({}, groups, {cats: groups.cats.map(c => order(c, false)),
+                                      series: order(groups.series, true)});
 }
 // The shapes' columns over a layout: `slots' holds one row per shape with
 // its place (key, slot, series, pos, lo, hi, labels), and each row takes
@@ -2442,6 +2490,7 @@ function dash_shapes_fill(slots, table, spec) {
     out[P + 'hi'] = hi;
     out[P + 'base'] = base;
     out[P + 'end'] = end;
+    out[P + 'mid'] = base.map((b, i) => (b + end[i]) / 2);
     out[P + 'value'] = value;
     out[P + 'text'] = text;
     out[P + 'stat'] = slots[P + 'stat'].slice();
@@ -2488,6 +2537,8 @@ function dash_shapes_place_bar(table, groups, spec) {
     const geo = Object.assign({bar_gap: 0, group_gap: 67, supgroup_gap: 200,
                                outer_gap: 20}, spec.geometry || {});
     const C = groups.cats, S = groups.series, L = C.length;
+    const yp = (groups.ypos === undefined || groups.ypos === null) ? -1 : groups.ypos;
+    const ytext = groups.ytext || [];
     const gap_of = function (lv, dflt) {
         const g = lv && lv.opt ? lv.opt.gap : null;
         if (!g) return dflt / 100;
@@ -2538,13 +2589,16 @@ function dash_shapes_place_bar(table, groups, spec) {
                 pos += 1 + sgap; slot += 1;
             }
             first = false;
-            let y = si, okeys = ck;
-            if (S.src === 'over') { y = 0; okeys = [S.cats[si].key].concat(ck); }
-            if (S.src === 'none') { y = Number(ck[0]); okeys = ck.slice(1); }
+            // The y variable is the series' own (in the order typed, so a
+            // variable keeps its colour when yvaroptions() moves it), or
+            // the category level at ypos, or the only one.
+            let y = S.src === 'y' ? Number(S.cats[si].key) : 0, okeys = ck;
+            if (yp >= 0) { y = Number(ck[yp]); okeys = ck.filter((_k, q) => q !== yp); }
+            if (S.src === 'over') okeys = [S.cats[si].key].concat(okeys);
             const st = stats[y] || ['', '', ''];
             slots[P + 'key'].push(okeys.concat([String(y)]).join(SEP));
             slots[P + 'slot'].push(slot);
-            slots[P + 'series'].push(si);
+            slots[P + 'series'].push(S.src === 'y' ? y : si);
             slots[P + 'pos'].push(pos);
             slots[P + 'lo'].push(pos - 0.5);
             slots[P + 'hi'].push(pos + 0.5);
@@ -2552,7 +2606,8 @@ function dash_shapes_place_bar(table, groups, spec) {
                 slots[P + 'g' + (h + 1)].push(h < L ? C[h].cats[combo[h]].text : '');
             }
             slots[P + 'yvar'].push(S.src === 'over' ? S.cats[si].text
-                : (st[2] || dash_shapes_stat_text(st)));
+                : (ytext[y] !== undefined ? ytext[y]
+                    : (st[2] || dash_shapes_stat_text(st))));
             slots[P + 'stat'].push(dash_shapes_stat_text(st));
             centres.push({combo: combo, pos: pos});
         }
@@ -2568,13 +2623,27 @@ function dash_shapes_place_bar(table, groups, spec) {
             run = {combo: c.combo, a: c.pos, b: c.pos};
         }
         if (run) { ticks.push((run.a + run.b) / 2); labels.push(lv.cats[run.combo[h]].text); }
-        return {'var': lv['var'], title: lv.title, ticks: ticks, labels: labels};
+        // catlabellist(): only the labels at these 1-based places.
+        const only = lv.opt && lv.opt.only;
+        return {'var': lv['var'], title: lv.title, ticks: ticks,
+                labels: only ? labels.map((t, i) => only.indexOf(i + 1) >= 0 ? t : '') : labels,
+                src: lv.src, k: lv.k};
     });
+    // showyvars: every bar named by its series, a row inside the levels'.
+    const bar_row = (flags.showyvars && !flags.stack)
+        ? {ticks: slots[P + 'pos'].slice(), labels: slots[P + 'yvar'].slice()}
+        : null;
+    // The axis turned round: yvaroptions(reverse) with the y variables
+    // as the series turns bars and labels, and so does an over()'s
+    // axis(reverse) (gbar_option_geometry_truth.json o_axrev, o_yvrev).
+    const turn = C.some(lv => lv.opt && lv.opt.axis_reverse);
+    const mirror = turn !== !!(S.src === 'y' && S.opt && S.opt.reverse);
     const shapes = dash_shapes_fill(slots, table, spec);
     const texts = Array.from(new Set(slots[P + 'stat']));
     const reach = dash_shapes_reach(shapes, spec);
     return {shapes: shapes, axis: {
         orient: spec.orient === 'h' ? 'h' : 'v', levels: levels,
+        bar_row: bar_row, mirror: mirror,
         range: [0, any ? pos + 0.5 + outer : 1 + 2 * outer], width: 1,
         slots: slot + 1,
         // Stata titles the value axis with the one statistic drawn,
@@ -2583,7 +2652,7 @@ function dash_shapes_place_bar(table, groups, spec) {
             : (texts.length === 1 ? texts[0] : ''),
         value_min: reach[0], value_max: reach[1], stale: false, notes: [],
         series: {src: S.src, 'var': S['var'], title: S.title,
-                 labels: S.cats.map(c => c.text)}}};
+                 labels: S.src === 'y' ? ytext.slice() : S.cats.map(c => c.text)}}};
 }
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with

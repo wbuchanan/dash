@@ -14,6 +14,10 @@
 *!   G  the default geometry of 24 commands (d6 in two forms) under two schemes, read from
 *!      Stata's own SVG
 *!      -> test/fixtures/graph_family_geometry_truth.json
+*!   P  the options graph bar and graph hbar draw (WP-52 GB-2): one probe an
+*!      option or suboption, under stcolor, with every rectangle, line and
+*!      text of Stata's SVG
+*!      -> test/fixtures/gbar_option_geometry_truth.json
 *!
 *! Run from a scratch directory (batch mode writes its log to the working
 *! directory, and this script writes its probe lists, logs and SVGs there):
@@ -76,7 +80,7 @@ global GF_WHEN = c(current_date) + " " + c(current_time)
 global GF_BORN = c(born_date)
 global GF_VER  = c(stata_version)
 quietly shell git -C "${GF_REPO}" rev-parse HEAD > "${GF_WORK}/git_head.txt"
-foreach d in svg svgo geo {
+foreach d in svg svgo geo opt {
     capture mkdir "${GF_WORK}/`d'"
 }
 
@@ -533,6 +537,140 @@ def g_probes():
 
 if gf_part("G"):
     gf_write("G", g_probes())
+
+# ---- part P: the options graph bar draws (WP-52 GB-2, D103) ---------------
+# One probe per option or suboption with a drawn effect, under stcolor, each
+# beside the plain command it changes.  The ids are gbar_spec_samples.json's.
+P_B = "graph bar price, over(rep78) over(foreign)"
+P_Y = "graph bar price mpg, over(foreign)"
+P_H = "graph hbar price, over(rep78) over(foreign)"
+P_C = "graph bar (meanci) price, over(rep78)"
+
+
+def p_o(sub, cmd="bar"):
+    return "graph %s price, over(rep78, %s) over(foreign)" % (cmd, sub)
+
+
+P_COMMANDS = (
+    ("o_base", P_B), ("o_ybase", P_Y), ("o_hbase", P_H), ("o_cibase", P_C),
+    # the y variables
+    ("o_showyv", P_Y + " showyvars"),
+    ("o_showyv1", P_B + " showyvars"),
+    ("o_showyvh", "graph hbar price mpg, over(foreign) showyvars"),
+    ("o_yvrelab", P_Y + ' showyvars yvaroptions(relabel(1 "P" 2 "M"))'),
+    ("o_yvgap", P_Y + " yvaroptions(gap(50))"),
+    ("o_yvdesc", P_Y + " yvaroptions(descending)"),
+    ("o_yvrev", P_Y + " yvaroptions(reverse)"),
+    ("o_yvsort", P_Y + " yvaroptions(sort(1))"),
+    ("o_yvlabel", P_Y + " showyvars yvaroptions(label(angle(45) labcolor(red)))"),
+    ("o_yvaxis", P_Y + " showyvars yvaroptions(axis(lcolor(red)))"),
+    ("o_asec", P_Y + " assecondcategory"),
+    ("o_groupyv", P_Y + " groupyvars"),
+    ("o_groupyvs", P_Y + " groupyvars showyvars"),
+    ("o_nolab", P_Y + " nolabel"),
+    # the two scales
+    ("o_xalt", P_B + " xalternate"), ("o_yalt", P_B + " yalternate"),
+    ("o_yrev", P_B + " yreverse"), ("o_hxalt", P_H + " xalternate"),
+    ("o_hyalt", P_H + " yalternate"), ("o_hyrev", P_H + " yreverse"),
+    # the bars' look and gaps
+    ("o_inten", P_B + " intensity(50)"), ("o_intenm", P_B + " intensity(*.5)"),
+    ("o_linten", P_B + " lintensity(50)"),
+    ("o_bargap", P_Y + " bargap(20)"), ("o_bargapn", P_Y + " bargap(-30)"),
+    ("o_outergap", P_B + " outergap(50)"),
+    ("o_outergapm", P_B + " outergap(*2)"),
+    ("o_barc", P_Y + " bar(1, color(red))"),
+    ("o_barfc", P_Y + " bar(2, fcolor(green) lcolor(black))"),
+    ("o_barbc", P_Y + " bar(1, bcolor(red))"),
+    ("o_barfi", P_Y + " bar(1, bfintensity(50))"),
+    ("o_barlw", P_Y + " bar(1, lwidth(thick) lcolor(black))"),
+    ("o_barblw", P_Y + " bar(1, blwidth(thick) lcolor(black))"),
+    ("o_barlp", P_Y + " bar(1, lwidth(thick) lcolor(black) lpattern(dash))"),
+    ("o_barblp", P_Y + " bar(1, lwidth(thick) lcolor(black) blpattern(dash))"),
+    ("o_barlsty", P_Y + " bar(1, lstyle(grid))"),
+    ("o_barlal", P_Y + " bar(1, lwidth(vvthick) lcolor(red) lalign(outside))"),
+    ("o_bartwo", P_Y + " bar(1, color(red)) bar(2, color(green))"),
+    ("o_pcyc", "graph bar price, over(rep78) asyvars pcycle(2)"),
+    # blabel()
+    ("o_blbar", P_B + " blabel(bar)"), ("o_blname", P_Y + " blabel(name)"),
+    ("o_blgroup", P_Y + " blabel(group)"),
+    ("o_bltotal", "graph bar price mpg, over(foreign) stack blabel(total)"),
+    ("o_blstack", "graph bar price mpg, over(foreign) stack blabel(bar)"),
+    ("o_blpin", P_B + " blabel(bar, position(inside))"),
+    ("o_blpcen", P_B + " blabel(bar, position(center))"),
+    ("o_blpbase", P_B + " blabel(bar, position(base))"),
+    ("o_blfmt", P_B + " blabel(bar, format(%9.1f))"),
+    ("o_blgap", P_B + " blabel(bar, gap(3))"),
+    ("o_blsize", P_B + " blabel(bar, size(large))"),
+    ("o_blcolor", P_B + " blabel(bar, color(red))"),
+    ("o_bltsty", P_B + " blabel(bar, tstyle(heading))"),
+    ("o_blbox", P_B + " blabel(bar, box)"),
+    ("o_blboxc", P_B + " blabel(bar, box bcolor(red))"),
+    ("o_blboxf", P_B + " blabel(bar, box fcolor(yellow) lcolor(red) lwidth(thick))"),
+    ("o_blboxp", P_B + " blabel(bar, box lcolor(red) lwidth(thick) lpattern(dash))"),
+    ("o_blboxs", P_B + " blabel(bar, box lstyle(grid))"),
+    ("o_blboxm", P_B + " blabel(bar, box margin(medium))"),
+    ("o_blboxw", P_B + " blabel(bar, box blwidth(thick) blpattern(dash))"),
+    ("o_hbl", P_H + " blabel(bar)"),
+    ("o_hblpin", P_H + " blabel(bar, position(inside))"),
+    ("o_hblpbase", P_H + " blabel(bar, position(base))"),
+    # the confidence interval
+    ("o_cilev", P_C + " cilevel(50)"),
+    ("o_ciline", P_C + " ciline(lcolor(red) lwidth(thick) lpattern(dash))"),
+    ("o_cilsty", P_C + " ciline(lstyle(grid))"),
+    ("o_cilow", P_C + " blabel(bar, cilower)"),
+    ("o_ciup", P_C + " blabel(bar, ciupper)"),
+    ("o_ciboth", P_C + " blabel(bar, cilower ciupper)"),
+    # over(): the labels
+    ("o_onolabel", p_o("label(nolabels)")), ("o_oang", p_o("label(angle(45))")),
+    ("o_osize", p_o("label(labsize(large))")),
+    ("o_ocol", p_o("label(labcolor(red))")),
+    ("o_ogap", p_o("label(labgap(3))")), ("o_oalt", p_o("label(alternate)")),
+    ("o_olabsty", p_o("label(labstyle(heading))")),
+    ("o_oticks", p_o("label(ticks)")),
+    ("o_otlook", p_o("label(ticks tlcolor(red) tlwidth(thick) tlength(5))")),
+    ("o_otin", p_o("label(ticks tposition(inside))")),
+    ("o_otcross", p_o("label(ticks tposition(crossing))")),
+    ("o_otlsty", p_o("label(ticks tlstyle(grid))")),
+    ("o_otsty", p_o("label(tstyle(minor))")),
+    ("o_hticks", p_o("label(ticks)", "hbar")),
+    ("o_catfmt", p_o("catlabelformat(%9.1f)")),
+    ("o_catlist", p_o("catlabellist(1 3)")),
+    # over(): the axis
+    ("o_axoff", p_o("axis(off)")), ("o_axnoline", p_o("axis(noline)")),
+    ("o_axlook", p_o("axis(lcolor(red) lwidth(thick) lpattern(dash))")),
+    ("o_axlsty", p_o("axis(lstyle(grid))")),
+    ("o_axnoext", p_o("axis(noextend)")), ("o_axalt", p_o("axis(alternate)")),
+    ("o_axouter", p_o("axis(outergap(5))")), ("o_axrev", p_o("axis(reverse)")),
+    ("o_ax2off", "graph bar price, over(rep78) over(foreign, axis(off))"),
+    ("o_ax2line", "graph bar price, over(rep78) over(foreign, axis(line lcolor(red)))"),
+    ("o_haxalt", p_o("axis(alternate)", "hbar")),
+    ("o_haxnoext", p_o("axis(noextend)", "hbar")),
+    # taken and drawing nothing different (the SVG equals the plain one's)
+    ("o_total", p_o("total")), ("o_addmax", p_o("catlabeladdmax")),
+    ("o_axext", p_o("axis(extend)")), ("o_axfill", p_o("axis(fill)")),
+    ("o_axtgap", p_o("axis(titlegap(5))")), ("o_ladd", p_o("label(add)")),
+    ("o_lfmt", p_o("label(format(%9.1f))")),
+    ("o_bllinegap", P_B + " blabel(bar, linegap(20))"),
+    ("o_blang", P_B + " blabel(bar, angle(45))"),
+    ("o_yvtotal", P_Y + " yvaroptions(total)"),
+    # LAST: Stata takes the value label off the variable in memory for
+    # the rest of the session (measured 07dec2026), so no probe follows.
+    ("o_onolab", "graph bar price, over(foreign, nolabel)"),
+)
+#: The probes of the last block with the plain command each one equals.
+P_SAME = {"o_total": "o_base", "o_addmax": "o_base", "o_axext": "o_base",
+          "o_axfill": "o_base", "o_axtgap": "o_base", "o_ladd": "o_base",
+          "o_lfmt": "o_base", "o_bllinegap": "o_blbar", "o_blang": "o_blbar",
+          "o_yvtotal": "o_ybase"}
+
+
+def p_probes():
+    return [(pid, True, "%s%sscheme(stcolor)" % (
+        cmd, " " if "," in cmd else ", ")) for pid, cmd in P_COMMANDS]
+
+
+if gf_part("P"):
+    gf_write("P", p_probes())
 end
 
 gf_run W svg
@@ -657,6 +795,7 @@ end
 
 gf_run O2 svgo
 gf_run G geo
+gf_run P opt
 
 * ---------------------------------------------------------------------------
 * The reader: logs and SVGs to JSON.
@@ -1243,4 +1382,105 @@ def g_one(log, gid, scheme):
 
 if gf_part("G"):
     g_fixture()
+
+# ---- part P: the reader ----------------------------------------------------
+def p_read(path, horizontal):
+    """One option probe as drawn: the plot region, every rectangle after
+    the plot region's own pair (a bar's fill, its outline, a label's box),
+    every line that is not the grid's, and every text with its role --
+    ``legend``, ``vtick`` (a value axis tick label), ``vtitle`` or
+    None."""
+    pr = svg_truth.svg_plotregion(path)
+    rects = svg_truth.svg_rects(path)
+    texts = svg_truth.svg_texts(path)
+    fills = set(b["fill"] for b in g_bars(rects, pr))
+    _legend, used = g_legend(texts, rects, g_circles(path), pr, fills)
+    try:
+        _axis, ticks = g_value_axis(path, texts, horizontal, used)
+    except Exception:       # an axis the reader cannot place
+        ticks = set()
+    out_r, seen = [], 0
+    for r in rects:
+        if None in (r["x"], r["y"], r["w"], r["h"]):
+            continue
+        if seen < 2:
+            if abs(r["x"] - pr["left"]) < 8 and abs(r["y"] - pr["top"]) < 8:
+                seen += 1
+            continue
+        out_r.append({"x0": g_r(r["x"]), "y0": g_r(r["y"]),
+                      "x1": g_r(r["x"] + r["w"]), "y1": g_r(r["y"] + r["h"]),
+                      "fill": r["fill"], "stroke": r["stroke"],
+                      "stroke_width": r["stroke_width"],
+                      "dash": r["dasharray"]})
+    lines = svg_truth.svg_lines(path)
+    out_l = [{"x1": g_r(l["x1"]), "y1": g_r(l["y1"]), "x2": g_r(l["x2"]),
+              "y2": g_r(l["y2"]), "stroke": l["stroke"], "width": l["width"],
+              "dash": l.get("dasharray")}
+             for l in lines["h"] + lines["v"] + lines["diag"]
+             if l["stroke"] != "#f0f0f0"]
+    out_t = [{"text": t["text"], "x": g_r(t["x"]), "y": g_r(t["y"]),
+              "size": t["size"], "fill": t.get("fill"),
+              "rotate": t.get("rotate"), "anchor": t.get("anchor"),
+              "role": ("legend" if i in used else "vtick" if i in ticks
+                       else None)}
+             for i, t in enumerate(texts)]
+    return {"graph_px": {"w": rects[0]["w"], "h": rects[0]["h"]},
+            "plotregion_px": {"x0": g_r(pr["left"]), "y0": g_r(pr["top"]),
+                              "x1": g_r(pr["right"]), "y1": g_r(pr["bottom"])},
+            "rects": out_r, "lines": out_l, "texts": out_t,
+            "boxes": p_boxes(path)}
+
+
+_P_PATH = re.compile(r'<path id="([^"]+)" d="([^"]*)"')
+_P_USE = re.compile(r'<use xlink:href="#([^"]+)" style="([^"]*)"')
+
+
+def p_boxes(path):
+    """A text's box: Stata writes it as a path in <defs> used twice, once
+    filled and once stroked.  One row per path: its corners and the two
+    uses' fill, stroke, stroke width and dash."""
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    out, at = {}, {}
+    for pid, d in _P_PATH.findall(text):
+        nums = [float(v) for v in re.findall(r"-?[0-9.]+", d)]
+        xs, ys = nums[0::2], nums[1::2]
+        at[pid] = len(out)
+        out[pid] = {"x0": g_r(min(xs)), "y0": g_r(min(ys)),
+                    "x1": g_r(max(xs)), "y1": g_r(max(ys)), "fill": None,
+                    "stroke": None, "stroke_width": None, "dash": None}
+    for pid, style in _P_USE.findall(text):
+        st = dict(p.split(":", 1) for p in style.split(";") if ":" in p)
+        row = out.get(pid)
+        if row is None:
+            continue
+        if st.get("fill", "none") != "none":
+            row["fill"] = st["fill"].lower()
+        if st.get("stroke", "none") != "none":
+            row["stroke"] = st["stroke"].lower()
+            row["stroke_width"] = float(st.get("stroke-width", "0") or 0)
+            row["dash"] = st.get("stroke-dasharray")
+    return [out[k] for k in sorted(out, key=at.get)]
+
+
+def p_fixture():
+    log = gf_log("P")
+    doc = {"_meta": gf_meta(), "probes": {}}
+    doc["_meta"]["units"] = "px of Stata's SVG at its default size (graph_px)"
+    doc["_meta"]["scheme"] = "stcolor"
+    for pid, cmd in P_COMMANDS:
+        got = log.get(pid) or {}
+        path = os.path.join(GF_WORK, "opt", pid + ".svg")
+        row = {"cmd": cmd, "rc": got.get("rc")}
+        if got.get("rc") == 0 and os.path.exists(path):
+            row.update(p_read(path, cmd.startswith("graph hbar")))
+            if pid in P_SAME:
+                row["same_as"] = P_SAME[pid]
+                row["same"] = gf_svg("opt", pid) == gf_svg("opt", P_SAME[pid])
+        doc["probes"][pid] = row
+    gf_dump("gbar_option_geometry_truth.json", doc)
+
+
+if gf_part("P"):
+    p_fixture()
 end

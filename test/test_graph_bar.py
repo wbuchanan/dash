@@ -8,6 +8,7 @@ module, and held to what Stata drew for the command of the same id
 (``test/fixtures/graph_family_geometry_truth.json``,
 ``scripts/extract_graph_family_truth.do``, under stcolor).
 """
+import pandas as pd
 import pytest
 
 import graph_shapes_helpers as gh
@@ -154,6 +155,429 @@ class TestDraw:
                 assert 0 < m[1] - t[1] < 0.03 * H, cid
             assert lab.y_offset < 0 and lab.text_baseline == "bottom"
             assert lab.text_align == "center"
+
+
+#: Stata's units a relative size unit: its SVG is 3240 units high.
+UNIT = 32.4
+#: Stata's thin line and its bar label's size, in those units.
+THIN, BLABEL = 6.48, 89.94
+
+
+def _units(css):
+    """A font size dash drew (pt or px) in Stata's SVG units."""
+    T = dr.OptionTranslator
+    v = float(str(css)[:-2])
+    pt = v if str(css).endswith("pt") else v / T.PX_PER_PT
+    return pt / T.PT_PER_RS * UNIT
+
+
+def _px_units(px):
+    """A length dash drew in pixels, in Stata's SVG units."""
+    T = dr.OptionTranslator
+    return float(px) / T.PX_PER_PT / T.PT_PER_RS * UNIT
+
+
+def _runs(lines, along):
+    """Lines that lie on one line (a dashed line is written as its
+    dashes) as one run each: (place across, start, end, stroke, width,
+    dashed)."""
+    a, b, c = (("x1", "x2", "y1") if along == "x" else ("y1", "y2", "x1"))
+    by = {}
+    for ln in lines:
+        by.setdefault((round(ln[c]), ln["stroke"], ln["width"]), []).append(ln)
+    out = []
+    for k, v in by.items():
+        # Three or more pieces are dashes; fewer are lines of their own
+        # (a value axis's tick mark lies on the category axis's line).
+        for part in ([v] if len(v) > 2 else [[ln] for ln in v]):
+            out.append((k[0], min(min(ln[a], ln[b]) for ln in part),
+                        max(max(ln[a], ln[b]) for ln in part), k[1], k[2],
+                        len(part) > 2 or bool(part[0]["dash"])))
+    return sorted(out)
+
+
+class _Stata:
+    """One probe of the option fixture, read by what each mark is."""
+
+    def __init__(self, g):
+        self.g, self.pr = g, g["plotregion_px"]
+        self.horiz = g["cmd"].startswith("graph hbar")
+        self.W, self.H = g["graph_px"]["w"], g["graph_px"]["h"]
+        self.skip = set()
+
+    def inside(self, x, y, tol=1.0):
+        pr = self.pr
+        return (pr["x0"] - tol <= x <= pr["x1"] + tol
+                and pr["y0"] - tol <= y <= pr["y1"] + tol)
+
+    def bars(self):
+        """(x0, x1, y0, y1, fill, outline colour, outline width)."""
+        out, rects = [], self.g["rects"]
+        for i, r in enumerate(rects):
+            if r["fill"] in (None, "none") or not (
+                    self.inside(r["x0"], r["y0"]) and self.inside(r["x1"], r["y1"])):
+                continue
+            nxt = rects[i + 1] if i + 1 < len(rects) else {}
+            edge = nxt if nxt.get("fill") == "none" else {}
+            out.append((r["x0"], r["x1"], r["y0"], r["y1"], r["fill"],
+                        edge.get("stroke"), edge.get("stroke_width")))
+        return out
+
+    def _texts(self):
+        return [t for t in self.g["texts"] if t["role"] is None]
+
+    def bar_labels(self):
+        return [t for t in self._texts()
+                if self.inside(t["x"], t["y"], -5)
+                or abs(t["size"] - BLABEL) < 1]
+
+    def cat_labels(self):
+        pr, own = self.pr, self.bar_labels()
+        out = []
+        for t in self._texts():
+            if t in own:
+                continue
+            if self.horiz:
+                ok = (pr["y0"] - 60 <= t["y"] <= pr["y1"] + 60
+                      and not pr["x0"] + 5 <= t["x"] <= pr["x1"] - 5)
+            else:
+                ok = (pr["x0"] - 60 <= t["x"] <= pr["x1"] + 60
+                      and not pr["y0"] + 5 <= t["y"] <= pr["y1"] - 5)
+            if ok:
+                out.append(t)
+        return out
+
+    def _split(self):
+        """The lines along the category axis and those across it, less
+        the dashes of a bar's or a label box's outline (``skip``: their
+        colours, where the width is not the thin line's)."""
+        own = [ln for ln in self.g["lines"]
+               if not (ln["stroke"] in self.skip and ln["width"] != THIN)]
+        h = [ln for ln in own if ln["y1"] == ln["y2"]]
+        v = [ln for ln in own if ln["x1"] == ln["x2"]]
+        return (v, h) if self.horiz else (h, v)
+
+    def cat_lines(self):
+        """The category rows' lines: runs along the axis, off the plot's
+        inside, longer than a third of it."""
+        pr = self.pr
+        lo, hi = ((pr["x0"], pr["x1"]) if self.horiz else (pr["y0"], pr["y1"]))
+        span = (pr["y1"] - pr["y0"]) if self.horiz else (pr["x1"] - pr["x0"])
+        return [r for r in _runs(self._split()[0], "y" if self.horiz else "x")
+                if (r[0] <= lo + 2 or r[0] >= hi - 2) and r[2] - r[1] > span / 3]
+
+    def cat_ticks(self):
+        """Short lines across the axis that touch or cross one of the
+        plot's two category edges: (place, length, stroke, width)."""
+        pr = self.pr
+        edges = ((pr["x0"], pr["x1"]) if self.horiz else (pr["y0"], pr["y1"]))
+        a, b, c = ("x1", "x2", "y1") if self.horiz else ("y1", "y2", "x1")
+        out = []
+        for ln in self._split()[1]:
+            p, q = sorted((ln[a], ln[b]))
+            if q - p < 400 and any(p - 3 <= e <= q + 3 for e in edges):
+                out.append((ln[c], q - p, ln["stroke"], ln["width"]))
+        return out
+
+    def spikes(self):
+        """A confidence interval's lines: runs across the axis inside
+        the plot, off its edges and off the bars' edges: (place, low
+        end, high end, stroke, width, dashed)."""
+        pr = self.pr
+        i, j = (2, 3) if self.horiz else (0, 1)
+        off = [e for b in self.bars() for e in (b[i], b[j])] + (
+            [pr["y0"], pr["y1"]] if self.horiz else [pr["x0"], pr["x1"]])
+        c = "y1" if self.horiz else "x1"
+        return [r for r in _runs(
+            [ln for ln in self._split()[1]
+             if self.inside(ln["x1"], ln["y1"], 3)
+             and self.inside(ln["x2"], ln["y2"], 3)
+             and all(abs(ln[c] - e) > 3 for e in off)],
+            "x" if self.horiz else "y")]
+
+
+class TestOptions:
+
+    @pytest.fixture(scope="class")
+    def probes(self):
+        return gh.option_geometry()
+
+    @pytest.fixture(scope="class")
+    def opage(self, probes):
+        """The probes' graphs by id and the scheme, from pages of sixty
+        graphs (a page holds a hundred at most)."""
+        ids, figs, scheme = sorted(probes), {}, None
+        for at in range(0, len(ids), 60):
+            page = gh.family_page(ids[at:at + 60], scheme=SCHEME)
+            figs.update(page.figures)
+            scheme = page.scheme
+        return figs, scheme
+
+    def test_drawn_options(self, probes, opage):
+        """Every option and suboption graph bar takes is drawn as Stata
+        draws it (D103), one probe each: the bars' places, fills and
+        outlines; every row of category labels with its texts, places,
+        size, colour, angle and side; the category rows' lines and tick
+        marks; the bar labels' texts, places, look and boxes; a
+        confidence interval's lines; the value axis's side; the legend.
+        A probe Stata draws no differently (``same``) holds the plain
+        command's picture."""
+        figures, scheme = opage
+        thin = scheme.bar_line_width
+        for cid, g in probes.items():
+            st = _Stata(g)
+            fig = figures[cid]
+            layer = _layer(fig)
+            # A dashed outline's dashes are no axis line and no tick.
+            st.skip = {o.glyph.line_color for o in layer._dash_shape_outlines}
+            st.skip |= {lab.glyph.border_line_color
+                        for lab in getattr(layer, "_dash_shape_label_sets", [])
+                        if lab.glyph.border_line_dash}
+            # The value scale's end margin is a share of an estimated
+            # plot; with two label columns beside lying bars the bars'
+            # ends stand 1% of the graph off, inside D89's 2%.
+            place = 0.02 if cid == "o_showyvh" else PLACE
+            horiz = st.horiz
+            W, H, pr = st.W, st.H, st.pr
+            assert (layer._dash_shape_axis["orient"] == "h") == horiz, cid
+            d = layer.data_source.data
+            cat_px = (lambda v: gh.stata_px(fig, pr, y=float(v))) if horiz \
+                else (lambda v: gh.stata_px(fig, pr, x=float(v)))
+            val_px = (lambda v: gh.stata_px(fig, pr, x=float(v))) if horiz \
+                else (lambda v: gh.stata_px(fig, pr, y=float(v)))
+            CAT, VAL = (H, W) if horiz else (W, H)
+
+            # -- the bars -------------------------------------------------
+            key = (lambda b: (round(b[2]), b[0])) if horiz else (
+                lambda b: (round(b[0]), b[2]))
+            lines = layer.glyph.line_color.transform.args["colors"]
+            lw = layer.glyph.line_width
+            widths = (lw.transform.args["colors"]
+                      if getattr(lw, "transform", None) is not None else None)
+            dashed = {o.view.filter.indices[0]: o
+                      for o in layer._dash_shape_outlines}
+            mine = []
+            for i, b in zip([i for i, v in enumerate(d[P + "value"])
+                             if v == v], _boxes(fig, layer, pr)):
+                si = d[P + "series"][i]
+                o = next((o for o in layer._dash_shape_outlines
+                          if i in o.view.filter.indices), None)
+                mine.append(b + (
+                    o.glyph.line_color if o else lines[si % len(lines)],
+                    o.glyph.line_width if o else
+                    (widths[si % len(widths)] if widths else lw),
+                    bool(o)))
+            mine.sort(key=key)
+            theirs = sorted(st.bars(), key=key)
+            assert len(mine) == len(theirs), cid
+            for m, t in zip(mine, theirs):
+                assert m[0] == pytest.approx(t[0], abs=place * W), cid
+                assert m[1] == pytest.approx(t[1], abs=place * W), cid
+                assert m[2] == pytest.approx(t[2], abs=place * H), cid
+                assert m[3] == pytest.approx(t[3], abs=place * H), cid
+                assert m[4] == t[4], cid
+                if m[7]:
+                    # A dashed outline: Stata writes its dashes as lines.
+                    assert m[5] in {ln["stroke"] for ln in g["lines"]}, cid
+                elif t[5]:
+                    assert m[5] == t[5], cid
+                    assert m[6] / thin * THIN == pytest.approx(
+                        t[6], rel=0.15), cid
+
+            # -- the category labels --------------------------------------
+            mine, side = [], set()
+            for model in layer._dash_shape_axes:
+                where = ("right" if model in fig.right else "left") if horiz \
+                    else ("above" if model in fig.above else "below")
+                for tick, text in model.major_label_overrides.items():
+                    if str(text).strip():
+                        side.add(where)
+                        mine.append((
+                            str(text).strip(), cat_px(tick),
+                            _units(model.major_label_text_font_size),
+                            model.major_label_text_color,
+                            abs(float(model.major_label_orientation))
+                            if not isinstance(model.major_label_orientation,
+                                              str) else 0.0))
+            theirs = sorted((t["text"], t["y" if horiz else "x"], t["size"],
+                             t["fill"], abs(float(t["rotate"] or 0)))
+                            for t in st.cat_labels())
+            mine.sort()
+            assert [m[0] for m in mine] == [t[0] for t in theirs], cid
+            for m, t in zip(mine, theirs):
+                assert m[1] == pytest.approx(t[1], abs=0.02 * CAT), (cid, m[0])
+                assert m[2] == pytest.approx(t[2], rel=0.10), (cid, m[0])
+                assert m[3] == t[3], (cid, m[0])
+                if not horiz:
+                    import math
+                    assert math.degrees(m[4]) == pytest.approx(
+                        t[4], abs=1), (cid, m[0])
+            if theirs:
+                their_side = {
+                    ("right" if t["x"] > pr["x1"] else "left") if horiz
+                    else ("above" if t["y"] < pr["y0"] else "below")
+                    for t in st.cat_labels()}
+                assert side == their_side, cid
+
+            # -- the category rows' lines and tick marks -------------------
+            lo, hi = ((pr["y0"], pr["y1"]) if horiz else (pr["x0"], pr["x1"]))
+            mine = []
+            for model in layer._dash_shape_axes:
+                if model.axis_line_color is None:
+                    continue
+                b = model.bounds
+                ext = (lo, hi) if isinstance(b, str) else tuple(
+                    sorted(cat_px(v) for v in b))
+                mine.append((model.axis_line_color,
+                             model.axis_line_width, bool(model.axis_line_dash),
+                             ext))
+            theirs = st.cat_lines()
+            assert len(mine) == len(theirs), cid
+            for m, t in zip(mine, theirs if not layer._dash_shape_axes[0]
+                            in (fig.above + fig.right) else theirs[::-1]):
+                assert m[0] == t[3], cid
+                assert m[1] / scheme.axis_line_width * THIN == pytest.approx(
+                    t[4], rel=0.15), cid
+                assert m[2] == t[5], cid
+                if not isinstance(layer._dash_shape_axes[0].bounds, str) \
+                        or len(mine) == 1:
+                    assert m[3][0] == pytest.approx(t[1], abs=0.02 * CAT), cid
+                    assert m[3][1] == pytest.approx(t[2], abs=0.02 * CAT), cid
+            main = layer._dash_shape_axes[0]
+            # An interval's dashes near the edge are no tick marks.
+            own = {(s[3], s[4]) for s in ([] if g["boxes"] else st.spikes())
+                   if s[2] - s[1] > 60}
+            ticks = [t for t in st.cat_ticks() if (t[2], t[3]) not in own]
+            drawn = main.major_tick_line_color is not None
+            assert drawn == bool(ticks), cid
+            if drawn:
+                assert len(ticks) == len(main.ticker.ticks), cid
+                assert main.major_tick_line_color == ticks[0][2], cid
+                assert main.major_tick_line_width / scheme.tick_line_width \
+                    * THIN == pytest.approx(ticks[0][3], rel=0.15), cid
+                assert _px_units(main.major_tick_out + main.major_tick_in) \
+                    == pytest.approx(ticks[0][1], abs=max(
+                        12, 0.25 * ticks[0][1])), cid
+
+            # -- the bar labels --------------------------------------------
+            mine = []
+            for lab in getattr(layer, "_dash_shape_label_sets", []):
+                gl = lab.glyph
+                tr = getattr(gl.text, "transform", None)
+                acol = gl.x if horiz else gl.y
+                for i in range(len(d[P + "pos"])):
+                    v = d[lab._dash_label_col][i]
+                    if tr is not None:
+                        if v != v:
+                            continue
+                        text = (tr.args["pre"] + dr._dash_js(
+                            "dash_fmt_text", v, tr.args["fmt"], None,
+                            "period", None).strip() + tr.args["post"])
+                    else:
+                        text = str(v)
+                        if not text or d[P + "value"][i] != d[P + "value"][i]:
+                            continue
+                    size = _units(gl.text_font_size)
+                    pad = _px_units(gl.padding or 0)
+                    if horiz:
+                        # Where the text starts, ends or is centred.
+                        at = val_px(d[acol][i]) + _px_units(gl.x_offset) + {
+                            "left": pad, "right": -pad}.get(gl.text_align, 0)
+                    else:
+                        # The text's baseline: a fifth of its size above
+                        # its bottom.
+                        at = val_px(d[acol][i]) + _px_units(gl.y_offset) + {
+                            "bottom": -0.2 * size - pad,
+                            "top": 0.8 * size + pad}.get(
+                                gl.text_baseline, 0.3 * size)
+                    mine.append((text, cat_px(d[P + "pos"][i]), at, size,
+                                 gl.text_color, gl))
+            theirs = sorted((t["text"], t["y" if horiz else "x"],
+                             t["x" if horiz else "y"], t["size"], t["fill"])
+                            for t in st.bar_labels())
+            mine.sort(key=lambda m: m[:3])
+            assert [m[0] for m in mine] == [t[0] for t in theirs], cid
+            for m, t in zip(mine, theirs):
+                assert m[1] == pytest.approx(t[1], abs=0.02 * CAT), (cid, m[0])
+                assert m[2] == pytest.approx(t[2], abs=0.015 * VAL), (cid, m[0])
+                assert m[3] == pytest.approx(t[3], rel=0.10), (cid, m[0])
+                assert m[4] == t[4], (cid, m[0])
+            boxes = g["boxes"]
+            for m in mine:
+                gl = m[5]
+                assert (gl.background_fill_color is not None) == bool(boxes), cid
+                if not boxes:
+                    continue
+                b = boxes[0]
+                assert gl.background_fill_color == b["fill"], cid
+                if gl.border_line_dash:
+                    # A dashed outline: Stata writes its dashes as lines.
+                    assert gl.border_line_color in {
+                        ln["stroke"] for ln in g["lines"]}, cid
+                else:
+                    assert gl.border_line_color == b["stroke"], cid
+                    # Stata strokes a box's path twice as wide and clips
+                    # it.
+                    assert gl.border_line_width / thin * THIN == \
+                        pytest.approx(b["stroke_width"] / 2, rel=0.15), cid
+                assert (gl.padding > 0) == (
+                    b["y1"] - b["y0"] > 1.5 * m[3]), cid
+
+            # -- a confidence interval's lines -----------------------------
+            ci = getattr(layer, "_dash_shape_ci", None)
+            spikes = st.spikes()
+            long = [] if g["boxes"] else [
+                s for s in spikes if s[2] - s[1] > 60]
+            assert (ci is not None) == bool(long), cid
+            if ci is not None:
+                mine = sorted((cat_px(d[P + "pos"][i]),
+                               *sorted((val_px(d[P + "ci_lo"][i]),
+                                        val_px(d[P + "ci_hi"][i])))
+                               ) for i, v in enumerate(d[P + "ci_lo"]) if v == v)
+                assert len(mine) == len(long), cid
+                for m, t in zip(mine, long):
+                    assert m[0] == pytest.approx(t[0], abs=PLACE * CAT), cid
+                    assert m[1] == pytest.approx(t[1], abs=PLACE * VAL), cid
+                    assert m[2] == pytest.approx(t[2], abs=PLACE * VAL), cid
+                assert ci.line_color == long[0][3], cid
+                assert bool(ci.line_dash) == long[0][5], cid
+                medium = dr.OptionTranslator.translate_lwidth("medium")
+                assert ci.line_width / medium * 9.72 == pytest.approx(
+                    long[0][4], rel=0.15), cid
+
+            # -- the value axis's side and the legend ----------------------
+            vt = [t for t in g["texts"] if t["role"] == "vtick"]
+            if vt:
+                if horiz:
+                    assert (fig.xaxis[0] in fig.above) == (
+                        vt[0]["y"] < pr["y0"]), cid
+                else:
+                    assert (fig.yaxis[0] in fig.right) == (
+                        vt[0]["x"] > pr["x1"]), cid
+            keys = [i.label.value for lg in fig.legend if lg.visible
+                    for i in lg.items]
+            assert keys == [t["text"] for t in g["texts"]
+                            if t["role"] == "legend"], cid
+            if "same" in g:
+                assert g["same"], cid
+
+
+    def test_by_panels(self):
+        """by() draws a panel for each group and one more under total,
+        each with its own group's bars: the means of price over rep78
+        among the panel's rows."""
+        S = gh.family_samples()
+        df = pd.DataFrame(S["data"]).dropna(subset=["rep78"])
+        want = [df[df["foreign"] == v].groupby("rep78")["price"].mean()
+                for v in sorted(df["foreign"].unique())]
+        for cid, groups in (("by2", want), ("by3", want + [
+                df.groupby("rep78")["price"].mean()])):
+            figs = gh.family_page([cid], scheme=SCHEME).figures
+            assert len(figs) == len(groups), cid
+            for k, means in enumerate(groups):
+                d = _layer(figs["%s__by__%d" % (cid, k)]).data_source.data
+                got = [v for v in d[P + "value"] if v == v]
+                assert got == pytest.approx(list(means)), (cid, k)
 
 
 class TestScheme:

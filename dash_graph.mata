@@ -24,7 +24,9 @@
 *!   _dash_graph_parens(text)
 *!       Stata's refusal of unbalanced parentheses before the comma.
 *!   _dash_gbar_options(opts, key), _dash_gbar_yvars(text, nover),
-*!   _dash_gbar_over(text, k), _dash_gbar_plot(key)
+*!   _dash_gbar_over(text, k), _dash_gbar_plot(key), _dash_gbar_subs(text, fam),
+*!   _dash_gbar_amount(text, name), _dash_gbar_levelopts(sub, k, isy),
+*!   _dash_gbar_values()
 *!       graph bar's and graph hbar's grammar: the options sorted by the
 *!       family's table, the (stat) yvars, one over(), and the plot.
 mata:
@@ -48,17 +50,17 @@ string matrix _dash_family_opts(string scalar key)
                  "ascategory", "asc", "never", "1", "flag" \
                  "aspect", "aspect", "required", "1", "graph" \
                  "aspectratio", "aspect", "required", "1", "graph" \
-                 "assecondcategory", "assecondc", "never", "0", "flag" \
+                 "assecondcategory", "assecondc", "never", "1", "flag" \
                  "asyvars", "asy", "never", "1", "flag")
-        t = t \ ("bar", "bar", "required", "0", "value" \
-                 "bargap", "bargap", "required", "0", "value" \
+        t = t \ ("bar", "bar", "required", "1", "value" \
+                 "bargap", "bargap", "required", "1", "value" \
                  "bgcolor", "bgc", "required", "1", "graph" \
                  "blabel", "blab", "required", "1", "value" \
                  "box", "box", "required", "1", "none" \
                  "by", "by", "required", "1", "graph")
         t = t \ ("caption", "capt", "required", "1", "graph" \
-                 "cilevel", "cilevel", "required", "0", "value" \
-                 "ciline", "ciline", "required", "0", "value" \
+                 "cilevel", "cilevel", "required", "1", "value" \
+                 "ciline", "ciline", "required", "1", "value" \
                  "clegend", "cleg", "required", "1", "graph" \
                  "copyscheme", "copysch", "never", "1", "none" \
                  "cw", "cw", "never", "1", "flag")
@@ -71,15 +73,15 @@ string matrix _dash_family_opts(string scalar key)
         t = t \ ("fxsize", "fxsiz", "required", "1", "graph" \
                  "fysize", "fysiz", "required", "1", "graph" \
                  "graphregion", "graphr", "required", "1", "graph" \
-                 "groupyvars", "groupyvars", "never", "0", "flag" \
+                 "groupyvars", "groupyvars", "never", "1", "flag" \
                  "highextension", "highex", "required", "1", "none" \
-                 "intensity", "inten", "required", "0", "value")
+                 "intensity", "inten", "required", "1", "value")
         t = t \ ("label", "lab", "never", "1", "noflag" \
                  "legend", "leg", "required", "1", "graph" \
                  "linegap", "lineg", "required", "1", "none" \
                  "lines", "line", "required", "1", "none" \
                  "linetype", "linet", "required", "1", "none" \
-                 "lintensity", "linten", "required", "0", "value")
+                 "lintensity", "linten", "required", "1", "value")
         t = t \ ("lowextension", "lowex", "required", "1", "none" \
                  "marker", "m", "required", "1", "none" \
                  "missing", "miss", "never", "1", "flag" \
@@ -96,7 +98,7 @@ string matrix _dash_family_opts(string scalar key)
                  "noextendline", "noext", "never", "1", "none" \
                  "nofill", "nofill", "never", "1", "flag" \
                  "nogroupyvars", "nogroupyvars", "never", "1", "noflag" \
-                 "nolabel", "nolab", "never", "0", "flag" \
+                 "nolabel", "nolab", "never", "1", "flag" \
                  "nomissing", "nomiss", "never", "1", "noflag")
         t = t \ ("nooutside", "noout", "never", "1", "none" \
                  "nopercentages", "noper", "never", "1", "noflag" \
@@ -111,7 +113,7 @@ string matrix _dash_family_opts(string scalar key)
                  "omitanymiss", "omitanym", "never", "1", "none" \
                  "omitdupmiss", "omitdup", "never", "1", "none")
         t = t \ ("omitnothing", "omitn", "never", "1", "none" \
-                 "outergap", "outergap", "required", "0", "value" \
+                 "outergap", "outergap", "required", "1", "value" \
                  "outside", "out", "never", "1", "none" \
                  "over", "o", "required", "1", "over" \
                  "pcycle", "pcyc", "required", "1", "graph" \
@@ -125,29 +127,152 @@ string matrix _dash_family_opts(string scalar key)
         t = t \ ("saving", "sav", "required", "1", "graph" \
                  "scale", "scale", "required", "1", "graph" \
                  "scheme", "sch", "required", "1", "graph" \
-                 "showyvars", "showyvar", "never", "0", "flag" \
+                 "showyvars", "showyvar", "never", "1", "flag" \
                  "stack", "stack", "never", "1", "flag" \
                  "subtitle", "sub", "required", "1", "graph")
         t = t \ ("text", "text", "required", "1", "graph" \
                  "title", "ti", "required", "1", "graph" \
                  "ttext", "ttext", "required", "1", "graph" \
                  "usescheme", "usescheme", "required", "1", "none" \
-                 "xalternate", "xalt", "never", "0", "flag" \
+                 "xalternate", "xalt", "never", "1", "flag" \
                  "xoverhangs", "xoverhang", "never", "1", "graph")
         t = t \ ("xsize", "xsiz", "required", "1", "graph" \
-                 "yalternate", "yalt", "never", "0", "flag" \
+                 "yalternate", "yalt", "never", "1", "flag" \
                  "ylabel", "yl", "required", "1", "gaxis" \
                  "yline", "yli", "required", "1", "gaxis" \
                  "ymlabel", "yml", "required", "1", "gaxis" \
                  "ymtick", "ymt", "required", "1", "gaxis")
         t = t \ ("yoverhangs", "yoverhang", "never", "1", "graph" \
-                 "yreverse", "yrev", "never", "0", "flag" \
+                 "yreverse", "yrev", "never", "1", "flag" \
                  "yscale", "ysc", "required", "1", "gaxis" \
                  "ysize", "ysiz", "required", "1", "graph" \
                  "ytick", "ytic", "required", "1", "gaxis" \
                  "ytitle", "yt", "required", "1", "gaxis")
-        t = t \ ("yvaroptions", "yvar", "required", "0", "value")
+        t = t \ ("yvaroptions", "yvar", "required", "1", "value")
         // END table family_options.gbar
+    }
+    else if (key == "gbar.bar") {
+        // BEGIN table family_options.gbar.bar (generated by scripts/gen_tables.py from tables/; edit the table, not this text)
+        t = t \ ("bcolor", "bc", "required", "1", "is" \
+                 "bfintensity", "bfi", "required", "1", "is" \
+                 "blalign", "bla", "required", "1", "is" \
+                 "blpattern", "blp", "required", "1", "is" \
+                 "blwidth", "blw", "required", "1", "is" \
+                 "color", "c", "required", "1", "is")
+        t = t \ ("lalign", "la", "required", "1", "is" \
+                 "lcolor", "lc", "required", "1", "is" \
+                 "lpattern", "lp", "required", "1", "is" \
+                 "lstyle", "ls", "required", "1", "is" \
+                 "lwidth", "lw", "required", "1", "is" \
+                 "fcolor", "fc", "required", "1", "is")
+        t = t \ ("fintensity", "fi", "required", "1", "is" \
+                 "bstyle", "bstyle", "required", "1", "is" \
+                 "blcolor", "blc", "required", "1", "is" \
+                 "bfcolor", "bfc", "required", "1", "is" \
+                 "blstyle", "blstyle", "required", "1", "is")
+        // END table family_options.gbar.bar
+    }
+    else if (key == "gbar.blabel") {
+        // BEGIN table family_options.gbar.blabel (generated by scripts/gen_tables.py from tables/; edit the table, not this text)
+        t = t \ ("angle", "angle", "required", "1", "na" \
+                 "bcolor", "bc", "required", "1", "na" \
+                 "blalign", "bla", "required", "1", "na" \
+                 "blpattern", "blp", "required", "1", "na" \
+                 "blwidth", "blw", "required", "1", "na" \
+                 "box", "box", "never", "1", "none")
+        t = t \ ("cilower", "cilower", "never", "1", "none" \
+                 "ciupper", "ciupper", "never", "1", "none" \
+                 "color", "c", "required", "1", "na" \
+                 "format", "format", "required", "1", "na" \
+                 "gap", "gap", "required", "1", "na" \
+                 "lalign", "la", "required", "1", "na")
+        t = t \ ("lcolor", "lc", "required", "1", "na" \
+                 "linegap", "linegap", "required", "1", "na" \
+                 "lpattern", "lp", "required", "1", "na" \
+                 "lstyle", "lst", "required", "1", "na" \
+                 "lwidth", "lw", "required", "1", "na" \
+                 "margin", "m", "required", "1", "na")
+        t = t \ ("position", "pos", "required", "1", "na" \
+                 "prefix", "prefix", "required", "1", "na" \
+                 "size", "s", "required", "1", "na" \
+                 "suffix", "suffix", "required", "1", "na" \
+                 "tstyle", "tsty", "required", "1", "na" \
+                 "fcolor", "fc", "required", "1", "na")
+        t = t \ ("placement", "placement", "required", "1", "na" \
+                 "justification", "justification", "required", "1", "na" \
+                 "alignment", "alignment", "required", "1", "na" \
+                 "orientation", "orientation", "required", "1", "na" \
+                 "width", "width", "required", "1", "na" \
+                 "height", "height", "required", "1", "na")
+        t = t \ ("bmargin", "bmargin", "required", "1", "na" \
+                 "blcolor", "blcolor", "required", "1", "na" \
+                 "bfcolor", "bfcolor", "required", "1", "na" \
+                 "blstyle", "blstyle", "required", "1", "na" \
+                 "bexpand", "bexpand", "never", "1", "none" \
+                 "nobox", "nobox", "never", "1", "none")
+        // END table family_options.gbar.blabel
+    }
+    else if (key == "gbar.ciline") {
+        // BEGIN table family_options.gbar.ciline (generated by scripts/gen_tables.py from tables/; edit the table, not this text)
+        t = t \ ("lalign", "la", "required", "1", "is" \
+                 "lcolor", "lc", "required", "1", "is" \
+                 "lpattern", "lp", "required", "1", "is" \
+                 "lstyle", "lsty", "required", "1", "is" \
+                 "lwidth", "lw", "required", "1", "is")
+        // END table family_options.gbar.ciline
+    }
+    else if (key == "gbar.axis") {
+        // BEGIN table family_options.gbar.axis (generated by scripts/gen_tables.py from tables/; edit the table, not this text)
+        t = t \ ("alternate", "alt", "never", "1", "none" \
+                 "axis", "ax", "required", "1", "na" \
+                 "extend", "ex", "never", "1", "none" \
+                 "fextend", "fex", "never", "1", "none" \
+                 "fill", "fill", "never", "1", "none" \
+                 "lcolor", "lc", "required", "1", "na")
+        t = t \ ("line", "li", "never", "1", "none" \
+                 "lpattern", "lp", "required", "1", "na" \
+                 "lstyle", "lst", "required", "1", "na" \
+                 "lwidth", "lw", "required", "1", "na" \
+                 "noextend", "noex", "never", "1", "none" \
+                 "nofill", "nofill", "never", "1", "none")
+        t = t \ ("noline", "noli", "never", "1", "none" \
+                 "off", "off", "never", "1", "none" \
+                 "on", "on", "never", "1", "none" \
+                 "outergap", "outerg", "required", "1", "na" \
+                 "reverse", "rev", "never", "1", "none" \
+                 "titlegap", "titleg", "required", "1", "na")
+        t = t \ ("style", "style", "required", "1", "na" \
+                 "range", "range", "required", "1", "na")
+        // END table family_options.gbar.axis
+    }
+    else if (key == "gbar.label") {
+        // BEGIN table family_options.gbar.label (generated by scripts/gen_tables.py from tables/; edit the table, not this text)
+        t = t \ ("add", "add", "never", "1", "none" \
+                 "alternate", "alt", "never", "1", "none" \
+                 "angle", "ang", "required", "1", "is" \
+                 "axis", "ax", "required", "1", "is" \
+                 "format", "for", "required", "1", "is" \
+                 "labcolor", "labc", "required", "1", "is")
+        t = t \ ("labels", "labels", "never", "1", "none" \
+                 "labgap", "labgap", "required", "1", "is" \
+                 "labsize", "labs", "required", "1", "is" \
+                 "labstyle", "labsty", "required", "1", "is" \
+                 "nolabel", "nolab", "never", "1", "none" \
+                 "nolabels", "nolab", "never", "1", "none")
+        t = t \ ("ticks", "tick", "never", "1", "none" \
+                 "tlcolor", "tl", "required", "1", "is" \
+                 "tlength", "tl", "required", "1", "is" \
+                 "tlstyle", "tlsty", "required", "1", "is" \
+                 "tlwidth", "tl", "required", "1", "is" \
+                 "tposition", "tp", "required", "1", "is")
+        t = t \ ("tstyle", "tsty", "required", "1", "is" \
+                 "noticks", "noticks", "never", "1", "none" \
+                 "grid", "grid", "never", "1", "none" \
+                 "nogrid", "nogrid", "never", "1", "none" \
+                 "valuelabel", "valuelabel", "never", "1", "none" \
+                 "custom", "custom", "never", "1", "none")
+        t = t \ ("glcolor", "glcolor", "required", "1", "is")
+        // END table family_options.gbar.label
     }
     return(t)
 }
@@ -507,7 +632,10 @@ void _dash_gbar_options(string scalar opts, string scalar key)
             return
         }
         if (T[r, 3] == "required" & !has) {
-            _dash_gbar_fail(198, "option " + nm + " not allowed")
+            // Stata's line for a bare clegend or plegend is its own
+            // (gbar_options_truth.json, line_bare).
+            if (T[r, 1] == "clegend" | T[r, 1] == "plegend") _dash_gbar_fail(198, "option " + T[r, 1] + " incorrectly specified")
+            else _dash_gbar_fail(198, "option " + nm + " not allowed")
             return
         }
         if (T[r, 4] == "0" & !anyof(notes, full + (has ? "()" : ""))) notes = notes, full + (has ? "()" : "")
@@ -529,16 +657,288 @@ void _dash_gbar_options(string scalar opts, string scalar key)
             st_local("_gb_vtext" + strofreal(nval), arg)
         }
         else if (route == "graph" | route == "gaxis") {
+            if (full == "pcycle") {
+                // The bars' colours cycle by it too.
+                nval++
+                st_local("_gb_vname" + strofreal(nval), full)
+                st_local("_gb_vtext" + strofreal(nval), arg)
+            }
             if (full == "aspect") full = "aspectratio"
             if (route == "gaxis" & key == "ghbar") full = "x" + substr(full, 2, .)
             pass = pass + " " + full + (has ? "(" + arg + ")" : "")
         }
     }
+    // The value axis on the other side, or running the other way: the
+    // graph-wide scale option of the letter that axis has.
+    nm = key == "ghbar" ? "x" : "y"
+    if (anyof(flags, "yalternate")) pass = pass + " " + nm + "scale(alternate)"
+    if (anyof(flags, "yreverse")) pass = pass + " " + nm + "scale(reverse)"
     st_local("_gb_nover", strofreal(nover))
     st_local("_gb_nval", strofreal(nval))
     st_local("_gb_flags", invtokens(flags))
     st_local("_gb_notes", invtokens(notes))
     st_local("_gb_pass", strtrim(pass))
+}
+
+// _dash_gbar_subs(text, fam) -- the suboptions of bar(), blabel(),
+// ciline(), an over()'s axis() or its label() (fam: bar, blabel, ciline,
+// axis, label), read by the family's measured table
+// (_dash_family_opts("gbar." + fam): name, shortest spelling, takes a
+// value, 1, how Stata refuses the name typed bare).  Returns the JSON
+// list [["<full name>","<value>" | true], ...] in the order typed; sets
+// Stata's refusal (_dash_gbar_fail) for a word the table does not hold,
+// a value on a word that takes none and a bare word that needs one.
+string scalar _dash_gbar_subs(string scalar text, string scalar fam)
+{
+    string matrix    T
+    string rowvector toks
+    string scalar    nm, arg, out, q
+    real scalar      i, j, r, has
+
+    _dash_gbar_fail(0, "")
+    q = char(34)
+    T = _dash_family_opts("gbar." + fam)
+    toks = _dash_gbar_words(text)
+    out = ""
+    for (i = 1; i <= cols(toks); i++) {
+        if (!_dash_gbar_word(toks[i], nm, arg, has)) {
+            _dash_gbar_fail(198, "option " + substr(toks[i], 1, 80) + " not allowed")
+            return("[]")
+        }
+        r = 0
+        for (j = 1; j <= rows(T) & !r; j++) {
+            if (T[j, 1] == nm) r = j
+        }
+        for (j = 1; j <= rows(T) & !r; j++) {
+            if (strlen(nm) >= strlen(T[j, 2]) & substr(T[j, 1], 1, strlen(nm)) == nm) r = j
+        }
+        if (!r) {
+            _dash_gbar_fail(198, "option " + nm + " not allowed")
+            return("[]")
+        }
+        if (T[r, 3] == "never" & has) {
+            _dash_gbar_fail(198, "option " + T[r, 1] + "() not allowed")
+            return("[]")
+        }
+        if (T[r, 3] == "required" & !has) {
+            _dash_gbar_fail(198, T[r, 5] == "is" ? "option " + T[r, 1] + " incorrectly specified" : "option " + nm + " not allowed")
+            return("[]")
+        }
+        out = out + (out == "" ? "" : ",") + "[" + q + T[r, 1] + q + "," + (has ? q + _dash_json_escape(_dash_gbar_unquote(strtrim(arg))) + q : "true") + "]"
+    }
+    return("[" + out + "]")
+}
+
+// _dash_gbar_amount(text, name) -- a size typed as # or *#, as
+// ["abs",#] or ["mul",#]; Stata's refusal of name for anything else.
+string scalar _dash_gbar_amount(string scalar text, string scalar name)
+{
+    string scalar a
+    real scalar   mul, v
+
+    a = strtrim(text)
+    mul = substr(a, 1, 1) == "*"
+    v = strtoreal(mul ? substr(a, 2, .) : a)
+    if (v >= .) {
+        _dash_gbar_fail(198, "option " + name + "() incorrectly specified")
+        return("null")
+    }
+    return("[" + char(34) + (mul ? "mul" : "abs") + char(34) + "," + _dash_json_number(v) + "]")
+}
+
+// _dash_gbar_levelopts(sub, k, isy) -- the suboptions of one over()
+// (isy 0) or of yvaroptions() (isy 1, which takes eight of them), as the
+// text that follows the level's first keys: ,"desc":true ,"rev":true
+// ,"gap":["mul",#] | ["abs",#] ,"relab":{"<#>":"<text>"} ,"sort":{"by":
+// "var","var":"v"} | {"by":"st","st":"<stat>","var":"v"} | {"by":"index",
+// "k":#} ,"ax":[<axis() suboptions>] ,"lbl":[<label() suboptions>]
+// ,"cfmt":"<catlabelformat>" ,"clist":[<catlabellist>] ,"nolab":true.
+// total and catlabeladdmax are taken and change nothing, as in Stata
+// (measured 07dec2026).  Sets _gb_osort<k>, a sort() variable to send
+// with the data; one that does not exist is no sort, as in Stata.
+string scalar _dash_gbar_levelopts(string scalar sub, real scalar k, real scalar isy)
+{
+    string rowvector toks, parts
+    string scalar    js, nm, arg, sj, q, a, sv
+    real scalar      i, j, has, six
+    string matrix    S
+
+    q = char(34)
+    js = ""
+    // (name, shortest spelling, takes a value 0 no / 1 yes / 2 either,
+    // a level of yvaroptions() too, refused bare as "incorrectly
+    // specified").
+    S = ("axis", "ax", "1", "1", "1" \ "catlabeladdmax", "catlabeladdmax", "0", "0", "0" \
+         "catlabelformat", "catlabelformat", "1", "0", "0" \ "catlabellist", "catlabellist", "1", "0", "0" \
+         "descending", "des", "0", "1", "0" \ "gap", "gap", "1", "1", "1" \
+         "label", "lab", "2", "1", "1" \ "nolabel", "nolab", "0", "0", "0" \
+         "relabel", "rel", "1", "1", "0" \ "reverse", "rev", "0", "1", "0" \
+         "sort", "sort", "1", "1", "0" \ "total", "tot", "0", "1", "0")
+    if (isy) S = select(S, S[., 4] :== "1")
+    toks = _dash_gbar_words(sub)
+    for (i = 1; i <= cols(toks); i++) {
+        if (!_dash_gbar_word(toks[i], nm, arg, has)) {
+            _dash_gbar_fail(198, "option " + substr(toks[i], 1, 80) + " not allowed")
+            return("")
+        }
+        six = 0
+        for (j = 1; j <= rows(S) & !six; j++) {
+            if (S[j, 1] == nm) six = j
+        }
+        for (j = 1; j <= rows(S) & !six; j++) {
+            if (strlen(nm) >= strlen(S[j, 2]) & substr(S[j, 1], 1, strlen(nm)) == nm) six = j
+        }
+        if (!six) {
+            _dash_gbar_fail(198, "option " + nm + " not allowed")
+            return("")
+        }
+        if (S[six, 3] == "0" & has) {
+            _dash_gbar_fail(198, "option " + S[six, 1] + "() not allowed")
+            return("")
+        }
+        if ((S[six, 3] == "1" | (isy & S[six, 1] == "label")) & !has) {
+            _dash_gbar_fail(198, S[six, 5] == "1" ? "option " + S[six, 1] + " incorrectly specified" : "option " + nm + " not allowed")
+            return("")
+        }
+        nm = S[six, 1]
+        if (nm == "descending") js = js + "," + q + "desc" + q + ":true"
+        else if (nm == "reverse") js = js + "," + q + "rev" + q + ":true"
+        else if (nm == "nolabel") js = js + "," + q + "nolab" + q + ":true"
+        else if (nm == "axis" | nm == "label") {
+            sj = _dash_gbar_subs(has ? arg : "", nm)
+            if (st_local("_gb_rc") != "0") return("")
+            js = js + "," + q + (nm == "axis" ? "ax" : "lbl") + q + ":" + sj
+        }
+        else if (nm == "catlabelformat") js = js + "," + q + "cfmt" + q + ":" + q + _dash_json_escape(strtrim(arg)) + q
+        else if (nm == "catlabellist") {
+            parts = tokens(arg)
+            sj = ""
+            for (j = 1; j <= cols(parts); j++) {
+                if (strtoreal(parts[j]) >= .) {
+                    _dash_gbar_fail(121, "invalid numlist")
+                    return("")
+                }
+                sj = sj + (sj == "" ? "" : ",") + _dash_json_number(strtoreal(parts[j]))
+            }
+            js = js + "," + q + "clist" + q + ":[" + sj + "]"
+        }
+        else if (nm == "gap") {
+            sj = _dash_gbar_amount(arg, "gap")
+            if (st_local("_gb_rc") != "0") return("")
+            js = js + "," + q + "gap" + q + ":" + sj
+        }
+        else if (nm == "relabel") {
+            parts = tokens(arg)
+            sj = ""
+            for (j = 1; j + 1 <= cols(parts); j = j + 2) {
+                if (strtoreal(parts[j]) >= .) {
+                    _dash_gbar_fail(198, "option relabel() incorrectly specified")
+                    return("")
+                }
+                sj = sj + (sj == "" ? "" : ",") + q + strofreal(strtoreal(parts[j])) + q + ":" + q + _dash_json_escape(_dash_gbar_unquote(parts[j + 1])) + q
+            }
+            js = js + "," + q + "relab" + q + ":{" + sj + "}"
+        }
+        else if (nm == "sort") {
+            a = strtrim(arg)
+            if (ustrregexm(a, "^[0-9]+$")) js = js + "," + q + "sort" + q + ":{" + q + "by" + q + ":" + q + "index" + q + "," + q + "k" + q + ":" + a + "}"
+            else {
+                sv = a
+                sj = ""
+                if (ustrregexm(a, "^\(([a-z0-9]+)\)[ ]*(.*)$")) {
+                    sj = ustrregexs(1)
+                    sv = strtrim(ustrregexs(2))
+                    if (_dash_gbar_stat(sj) != "") {
+                        _dash_gbar_fail(198, _dash_gbar_stat(sj))
+                        return("")
+                    }
+                }
+                six = ustrregexm(sv, "^[A-Za-z_][A-Za-z0-9_~]*$") ? _st_varindex(sv, 1) : .
+                if (six < .) {
+                    sv = st_varname(six)
+                    st_local("_gb_osort" + strofreal(k), sv)
+                    js = js + "," + q + "sort" + q + ":{" + q + "by" + q + ":" + q + (sj == "" ? "var" : "st") + q + (sj == "" ? "" : "," + q + "st" + q + ":" + q + sj + q) + "," + q + "var" + q + ":" + q + sv + q + "}"
+                }
+            }
+        }
+    }
+    return(js)
+}
+
+// _dash_gbar_values() -- the family's options with a value, from the
+// caller's _gb_nval, _gb_vname<k> and _gb_vtext<k>, read as Stata reads
+// them.  Sets _gb_vjson, the plot's "gb_opts" object: "bar":[[#,
+// [<suboptions>]], ...] one entry a bar() typed; "blabel":["<what>",
+// [<suboptions>]] (the last typed); "ciline":[<suboptions>];
+// "yvar":{<a level's suboptions, _dash_gbar_levelopts>}; "bargap":#;
+// "outergap", "intensity" and "lintensity": ["abs",#] | ["mul",#];
+// "cilevel":#; "pcycle":#.  Sets _gb_osort0, a sort() variable of
+// yvaroptions().
+void _dash_gbar_values()
+{
+    string scalar nm, tx, q, bars, bl, ci, yv, rest, a, b, sj
+    real scalar   i, n, cp, v
+
+    _dash_gbar_fail(0, "")
+    q = char(34)
+    st_local("_gb_osort0", "")
+    st_local("_gb_vjson", "{}")
+    n = strtoreal(st_local("_gb_nval"))
+    bars = bl = ci = yv = rest = ""
+    for (i = 1; i <= n; i++) {
+        nm = st_local("_gb_vname" + strofreal(i))
+        tx = st_local("_gb_vtext" + strofreal(i))
+        _dash_comma_pos(tx, "_gb_cp")
+        cp = strtoreal(st_local("_gb_cp"))
+        a = strtrim(cp ? substr(tx, 1, cp - 1) : tx)
+        b = cp ? substr(tx, cp + 1, .) : ""
+        if (nm == "bar") {
+            v = strtoreal(a)
+            if (v >= . | v < 1 | v != floor(v)) {
+                _dash_gbar_fail(198, "option bar() incorrectly specified")
+                return
+            }
+            sj = _dash_gbar_subs(b, "bar")
+            if (st_local("_gb_rc") != "0") return
+            bars = bars + (bars == "" ? "" : ",") + "[" + strofreal(v) + "," + sj + "]"
+        }
+        else if (nm == "blabel") {
+            sj = _dash_gbar_subs(b, "blabel")
+            if (st_local("_gb_rc") != "0") return
+            bl = "[" + q + _dash_json_escape(a) + q + "," + sj + "]"
+        }
+        else if (nm == "ciline") {
+            ci = _dash_gbar_subs(tx, "ciline")
+            if (st_local("_gb_rc") != "0") return
+        }
+        else if (nm == "yvaroptions") {
+            sj = _dash_gbar_levelopts(tx, 0, 1)
+            if (st_local("_gb_rc") != "0") return
+            yv = yv + sj
+        }
+        else if (nm == "pcycle") {
+            // Refused or noted by the graph-wide option; kept when a number.
+            if (strtoreal(strtrim(tx)) < .) rest = rest + "," + q + nm + q + ":" + _dash_json_number(strtoreal(strtrim(tx)))
+        }
+        else if (nm == "bargap" | nm == "cilevel") {
+            v = strtoreal(strtrim(tx))
+            if (v >= .) {
+                _dash_gbar_fail(198, "option " + nm + "() incorrectly specified")
+                return
+            }
+            rest = rest + "," + q + nm + q + ":" + _dash_json_number(v)
+        }
+        else if (nm == "outergap" | nm == "intensity" | nm == "lintensity") {
+            sj = _dash_gbar_amount(tx, nm)
+            if (st_local("_gb_rc") != "0") return
+            rest = rest + "," + q + nm + q + ":" + sj
+        }
+    }
+    if (bars != "") rest = rest + "," + q + "bar" + q + ":[" + bars + "]"
+    if (bl != "") rest = rest + "," + q + "blabel" + q + ":" + bl
+    if (ci != "") rest = rest + "," + q + "ciline" + q + ":" + ci
+    if (yv != "") rest = rest + "," + q + "yvar" + q + ":{" + substr(yv, 2, .) + "}"
+    st_local("_gb_vjson", "{" + substr(rest, 2, .) + "}")
 }
 
 // _dash_gbar_over(text, k) -- one over(): varname [, suboptions].  Sets
@@ -548,17 +948,14 @@ void _dash_gbar_options(string scalar opts, string scalar key)
 // it: ["<var>",{"ttl":"<variable label>","lab":{"<value>":"<label>"},
 // "sort":{"by":"var","var":"v"} | {"by":"st","st":"<stat>","var":"v"} |
 // {"by":"index","k":#},"desc":true,"rev":true,"relab":{"<#>":"<text>"},
-// "gap":["mul",#] | ["abs",#]}].  A sort() variable that does not exist
-// is no sort, as in Stata.  Suboptions taken and not drawn join
-// _gb_notes as over(<name>).
+// "gap":["mul",#] | ["abs",#], ...}], the suboptions as
+// _dash_gbar_levelopts writes them.
 void _dash_gbar_over(string scalar text, real scalar k)
 {
-    string rowvector toks, parts, notes
-    string scalar    vpart, sub, var, js, nm, arg, lab, sj, q, a, sv
-    real scalar      ix, i, j, has, six
+    string scalar    vpart, sub, var, js, lab, sj, q
+    real scalar      ix, i, j
     real colvector   vals
     string colvector txts
-    string matrix    S
 
     _dash_gbar_fail(0, "")
     q = char(34)
@@ -595,84 +992,9 @@ void _dash_gbar_over(string scalar text, real scalar k)
             }
         }
     }
-    // The suboptions: (name, shortest spelling, takes a value, drawn).
-    S = ("axis", "ax", "1", "0" \ "catlabeladdmax", "catlabeladdmax", "0", "0" \
-         "catlabelformat", "catlabelformat", "1", "0" \ "catlabellist", "catlabellist", "1", "0" \
-         "descending", "des", "0", "1" \ "gap", "gap", "1", "1" \
-         "label", "lab", "2", "0" \ "nolabel", "nolab", "0", "0" \
-         "relabel", "rel", "1", "1" \ "reverse", "rev", "0", "1" \
-         "sort", "sort", "1", "1" \ "total", "tot", "0", "0")
-    notes = tokens(st_local("_gb_notes"))
-    toks = _dash_gbar_words(sub)
-    for (i = 1; i <= cols(toks); i++) {
-        if (!_dash_gbar_word(toks[i], nm, arg, has)) {
-            _dash_gbar_fail(198, "option " + substr(toks[i], 1, 80) + " not allowed")
-            return
-        }
-        six = 0
-        for (j = 1; j <= rows(S) & !six; j++) {
-            if (S[j, 1] == nm) six = j
-        }
-        for (j = 1; j <= rows(S) & !six; j++) {
-            if (strlen(nm) >= strlen(S[j, 2]) & substr(S[j, 1], 1, strlen(nm)) == nm) six = j
-        }
-        if (!six | (six ? (S[six, 3] == "0" & has) | (S[six, 3] == "1" & !has) : 0)) {
-            _dash_gbar_fail(198, "option " + nm + " not allowed")
-            return
-        }
-        nm = S[six, 1]
-        if (S[six, 4] == "0") {
-            a = "over(" + nm + ")"
-            if (!anyof(notes, a)) notes = notes, a
-            continue
-        }
-        if (nm == "descending") js = js + "," + q + "desc" + q + ":true"
-        else if (nm == "reverse") js = js + "," + q + "rev" + q + ":true"
-        else if (nm == "gap") {
-            a = strtrim(arg)
-            j = substr(a, 1, 1) == "*"
-            if (strtoreal(j ? substr(a, 2, .) : a) >= .) {
-                _dash_gbar_fail(198, "option gap() incorrectly specified")
-                return
-            }
-            js = js + "," + q + "gap" + q + ":[" + q + (j ? "mul" : "abs") + q + "," + _dash_json_number(strtoreal(j ? substr(a, 2, .) : a)) + "]"
-        }
-        else if (nm == "relabel") {
-            parts = tokens(arg)
-            sj = ""
-            for (j = 1; j + 1 <= cols(parts); j = j + 2) {
-                if (strtoreal(parts[j]) >= .) {
-                    _dash_gbar_fail(198, "option relabel() incorrectly specified")
-                    return
-                }
-                sj = sj + (sj == "" ? "" : ",") + q + strofreal(strtoreal(parts[j])) + q + ":" + q + _dash_json_escape(_dash_gbar_unquote(parts[j + 1])) + q
-            }
-            js = js + "," + q + "relab" + q + ":{" + sj + "}"
-        }
-        else if (nm == "sort") {
-            a = strtrim(arg)
-            if (ustrregexm(a, "^[0-9]+$")) js = js + "," + q + "sort" + q + ":{" + q + "by" + q + ":" + q + "index" + q + "," + q + "k" + q + ":" + a + "}"
-            else {
-                sv = a
-                sj = ""
-                if (ustrregexm(a, "^\(([a-z0-9]+)\)[ ]*(.*)$")) {
-                    sj = ustrregexs(1)
-                    sv = strtrim(ustrregexs(2))
-                    if (_dash_gbar_stat(sj) != "") {
-                        _dash_gbar_fail(198, _dash_gbar_stat(sj))
-                        return
-                    }
-                }
-                six = ustrregexm(sv, "^[A-Za-z_][A-Za-z0-9_~]*$") ? _st_varindex(sv, 1) : .
-                if (six < .) {
-                    sv = st_varname(six)
-                    st_local("_gb_osort" + strofreal(k), sv)
-                    js = js + "," + q + "sort" + q + ":{" + q + "by" + q + ":" + q + (sj == "" ? "var" : "st") + q + (sj == "" ? "" : "," + q + "st" + q + ":" + q + sj + q) + "," + q + "var" + q + ":" + q + sv + q + "}"
-                }
-            }
-        }
-    }
-    st_local("_gb_notes", invtokens(notes))
+    sj = _dash_gbar_levelopts(sub, k, 0)
+    if (st_local("_gb_rc") != "0") return
+    js = js + sj
     st_local("_gb_ovar" + strofreal(k), var)
     st_local("_gb_ojson" + strofreal(k), "[" + q + var + q + ",{" + js + "}]")
 }
@@ -685,7 +1007,8 @@ void _dash_gbar_over(string scalar text, real scalar k)
 // "yvar":"<first y variable>","xvar":"","options":{"gb_stats":[[stat,
 // var, name= target], ...],"gb_over":[<level>, ...] (the first typed
 // first: Stata's innermost),"gb_flags":{"<word>":true},"gb_look":
-// {"<option>":["<text>", ...]},"gb_labels":{"<y variable>":"<label>"},
+// {"<option>":["<text>", ...]},"gb_opts":{<_dash_gbar_values>},
+// "gb_labels":{"<y variable>":"<label>"},
 // "gb_formats":{"<variable>":"<format>"},"gb_types":{"<variable>":
 // "<storage type>"},"weight":"<type>","wexp":"<expression>"}}, the
 // weight under twoway's two keys; and _gb_vars, every variable the plot
@@ -742,6 +1065,9 @@ void _dash_gbar_plot(string scalar key)
         a = a + (j > 1 ? "," : "") + q + names[j] + q + ":[" + c + "]"
     }
     js = js + "," + q + "gb_look" + q + ":{" + a + "}"
+    js = js + "," + q + "gb_opts" + q + ":" + (st_local("_gb_vjson") == "" ? "{}" : st_local("_gb_vjson"))
+    v = st_local("_gb_osort0")
+    if (v != "" & !anyof(vars, v)) vars = vars, v
     js = js + "," + q + "gb_labels" + q + ":{" + b + "}"
     c = ""
     d = ""

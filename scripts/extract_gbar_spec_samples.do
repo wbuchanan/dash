@@ -13,8 +13,9 @@
 *!             "graph": the stored graph (plots, graph_options, if_expr,
 *!             in_expr)}.  b1..b10 and h1..h5 are the commands of
 *!             graph_family_geometry_truth.json under the same ids; st1 is
-*!             the stacked graph of gbar_stats_truth.json, stack; the others
-*!             are named for what they add.
+*!             the stacked graph of gbar_stats_truth.json, stack; o_* are
+*!             the option probes of gbar_option_geometry_truth.json; the
+*!             others are named for what they add.
 *!
 *! Run from a scratch directory through the slot:
 *!   printf 'global dash_nobrowser 1\nadopath ++ "<repo>"\ndo "<repo>/scripts/extract_gbar_spec_samples.do"\n' > <dir>/run_gs.do
@@ -26,6 +27,8 @@ clear all
 set more off
 set linesize 255
 global dash_nobrowser 1
+* More samples than one dashboard's default holds.
+global dash_max_graphs 400
 
 capture findfile dash.ado
 if _rc {
@@ -94,6 +97,122 @@ gs_one ex0 bar price, over(rep78) exclude0
 gs_one yv2 bar (mean) price weight, over(foreign)
 gs_one ov2 bar price, over(rep78) over(foreign)
 gs_one hb2 hbar (median) price, over(rep78) over(foreign)
+* WP-52 GB-2: the option probes of gbar_option_geometry_truth.json, under
+* the same ids (scripts/extract_graph_family_truth.do, part P).
+gs_one o_addmax bar price, over(rep78, catlabeladdmax) over(foreign)
+gs_one o_asec bar price mpg, over(foreign) assecondcategory
+gs_one o_ax2line bar price, over(rep78) over(foreign, axis(line lcolor(red)))
+gs_one o_ax2off bar price, over(rep78) over(foreign, axis(off))
+gs_one o_axalt bar price, over(rep78, axis(alternate)) over(foreign)
+gs_one o_axext bar price, over(rep78, axis(extend)) over(foreign)
+gs_one o_axfill bar price, over(rep78, axis(fill)) over(foreign)
+gs_one o_axlook bar price, over(rep78, axis(lcolor(red) lwidth(thick) lpattern(dash))) over(foreign)
+gs_one o_axlsty bar price, over(rep78, axis(lstyle(grid))) over(foreign)
+gs_one o_axnoext bar price, over(rep78, axis(noextend)) over(foreign)
+gs_one o_axnoline bar price, over(rep78, axis(noline)) over(foreign)
+gs_one o_axoff bar price, over(rep78, axis(off)) over(foreign)
+gs_one o_axouter bar price, over(rep78, axis(outergap(5))) over(foreign)
+gs_one o_axrev bar price, over(rep78, axis(reverse)) over(foreign)
+gs_one o_axtgap bar price, over(rep78, axis(titlegap(5))) over(foreign)
+gs_one o_barbc bar price mpg, over(foreign) bar(1, bcolor(red))
+gs_one o_barblp bar price mpg, over(foreign) bar(1, lwidth(thick) lcolor(black) blpattern(dash))
+gs_one o_barblw bar price mpg, over(foreign) bar(1, blwidth(thick) lcolor(black))
+gs_one o_barc bar price mpg, over(foreign) bar(1, color(red))
+gs_one o_barfc bar price mpg, over(foreign) bar(2, fcolor(green) lcolor(black))
+gs_one o_barfi bar price mpg, over(foreign) bar(1, bfintensity(50))
+gs_one o_bargap bar price mpg, over(foreign) bargap(20)
+gs_one o_bargapn bar price mpg, over(foreign) bargap(-30)
+gs_one o_barlal bar price mpg, over(foreign) bar(1, lwidth(vvthick) lcolor(red) lalign(outside))
+gs_one o_barlp bar price mpg, over(foreign) bar(1, lwidth(thick) lcolor(black) lpattern(dash))
+gs_one o_barlsty bar price mpg, over(foreign) bar(1, lstyle(grid))
+gs_one o_barlw bar price mpg, over(foreign) bar(1, lwidth(thick) lcolor(black))
+gs_one o_bartwo bar price mpg, over(foreign) bar(1, color(red)) bar(2, color(green))
+gs_one o_base bar price, over(rep78) over(foreign)
+gs_one o_blang bar price, over(rep78) over(foreign) blabel(bar, angle(45))
+gs_one o_blbar bar price, over(rep78) over(foreign) blabel(bar)
+gs_one o_blbox bar price, over(rep78) over(foreign) blabel(bar, box)
+gs_one o_blboxc bar price, over(rep78) over(foreign) blabel(bar, box bcolor(red))
+gs_one o_blboxf bar price, over(rep78) over(foreign) blabel(bar, box fcolor(yellow) lcolor(red) lwidth(thick))
+gs_one o_blboxm bar price, over(rep78) over(foreign) blabel(bar, box margin(medium))
+gs_one o_blboxp bar price, over(rep78) over(foreign) blabel(bar, box lcolor(red) lwidth(thick) lpattern(dash))
+gs_one o_blboxs bar price, over(rep78) over(foreign) blabel(bar, box lstyle(grid))
+gs_one o_blboxw bar price, over(rep78) over(foreign) blabel(bar, box blwidth(thick) blpattern(dash))
+gs_one o_blcolor bar price, over(rep78) over(foreign) blabel(bar, color(red))
+gs_one o_blfmt bar price, over(rep78) over(foreign) blabel(bar, format(%9.1f))
+gs_one o_blgap bar price, over(rep78) over(foreign) blabel(bar, gap(3))
+gs_one o_blgroup bar price mpg, over(foreign) blabel(group)
+gs_one o_bllinegap bar price, over(rep78) over(foreign) blabel(bar, linegap(20))
+gs_one o_blname bar price mpg, over(foreign) blabel(name)
+gs_one o_blpbase bar price, over(rep78) over(foreign) blabel(bar, position(base))
+gs_one o_blpcen bar price, over(rep78) over(foreign) blabel(bar, position(center))
+gs_one o_blpin bar price, over(rep78) over(foreign) blabel(bar, position(inside))
+gs_one o_blsize bar price, over(rep78) over(foreign) blabel(bar, size(large))
+gs_one o_blstack bar price mpg, over(foreign) stack blabel(bar)
+gs_one o_bltotal bar price mpg, over(foreign) stack blabel(total)
+gs_one o_bltsty bar price, over(rep78) over(foreign) blabel(bar, tstyle(heading))
+gs_one o_catfmt bar price, over(rep78, catlabelformat(%9.1f)) over(foreign)
+gs_one o_catlist bar price, over(rep78, catlabellist(1 3)) over(foreign)
+gs_one o_cibase bar (meanci) price, over(rep78)
+gs_one o_ciboth bar (meanci) price, over(rep78) blabel(bar, cilower ciupper)
+gs_one o_cilev bar (meanci) price, over(rep78) cilevel(50)
+gs_one o_ciline bar (meanci) price, over(rep78) ciline(lcolor(red) lwidth(thick) lpattern(dash))
+gs_one o_cilow bar (meanci) price, over(rep78) blabel(bar, cilower)
+gs_one o_cilsty bar (meanci) price, over(rep78) ciline(lstyle(grid))
+gs_one o_ciup bar (meanci) price, over(rep78) blabel(bar, ciupper)
+gs_one o_groupyv bar price mpg, over(foreign) groupyvars
+gs_one o_groupyvs bar price mpg, over(foreign) groupyvars showyvars
+gs_one o_haxalt hbar price, over(rep78, axis(alternate)) over(foreign)
+gs_one o_haxnoext hbar price, over(rep78, axis(noextend)) over(foreign)
+gs_one o_hbase hbar price, over(rep78) over(foreign)
+gs_one o_hbl hbar price, over(rep78) over(foreign) blabel(bar)
+gs_one o_hblpbase hbar price, over(rep78) over(foreign) blabel(bar, position(base))
+gs_one o_hblpin hbar price, over(rep78) over(foreign) blabel(bar, position(inside))
+gs_one o_hticks hbar price, over(rep78, label(ticks)) over(foreign)
+gs_one o_hxalt hbar price, over(rep78) over(foreign) xalternate
+gs_one o_hyalt hbar price, over(rep78) over(foreign) yalternate
+gs_one o_hyrev hbar price, over(rep78) over(foreign) yreverse
+gs_one o_inten bar price, over(rep78) over(foreign) intensity(50)
+gs_one o_intenm bar price, over(rep78) over(foreign) intensity(*.5)
+gs_one o_ladd bar price, over(rep78, label(add)) over(foreign)
+gs_one o_lfmt bar price, over(rep78, label(format(%9.1f))) over(foreign)
+gs_one o_linten bar price, over(rep78) over(foreign) lintensity(50)
+gs_one o_nolab bar price mpg, over(foreign) nolabel
+gs_one o_oalt bar price, over(rep78, label(alternate)) over(foreign)
+gs_one o_oang bar price, over(rep78, label(angle(45))) over(foreign)
+gs_one o_ocol bar price, over(rep78, label(labcolor(red))) over(foreign)
+gs_one o_ogap bar price, over(rep78, label(labgap(3))) over(foreign)
+gs_one o_olabsty bar price, over(rep78, label(labstyle(heading))) over(foreign)
+* by(): a panel for each group, and one more under total.
+gs_one by2 bar price, over(rep78) by(foreign)
+gs_one by3 bar price, over(rep78) by(foreign, total)
+gs_one o_onolab bar price, over(foreign, nolabel)
+gs_one o_onolabel bar price, over(rep78, label(nolabels)) over(foreign)
+gs_one o_osize bar price, over(rep78, label(labsize(large))) over(foreign)
+gs_one o_otcross bar price, over(rep78, label(ticks tposition(crossing))) over(foreign)
+gs_one o_oticks bar price, over(rep78, label(ticks)) over(foreign)
+gs_one o_otin bar price, over(rep78, label(ticks tposition(inside))) over(foreign)
+gs_one o_otlook bar price, over(rep78, label(ticks tlcolor(red) tlwidth(thick) tlength(5))) over(foreign)
+gs_one o_otlsty bar price, over(rep78, label(ticks tlstyle(grid))) over(foreign)
+gs_one o_otsty bar price, over(rep78, label(tstyle(minor))) over(foreign)
+gs_one o_outergap bar price, over(rep78) over(foreign) outergap(50)
+gs_one o_outergapm bar price, over(rep78) over(foreign) outergap(*2)
+gs_one o_pcyc bar price, over(rep78) asyvars pcycle(2)
+gs_one o_showyv bar price mpg, over(foreign) showyvars
+gs_one o_showyv1 bar price, over(rep78) over(foreign) showyvars
+gs_one o_showyvh hbar price mpg, over(foreign) showyvars
+gs_one o_total bar price, over(rep78, total) over(foreign)
+gs_one o_xalt bar price, over(rep78) over(foreign) xalternate
+gs_one o_yalt bar price, over(rep78) over(foreign) yalternate
+gs_one o_ybase bar price mpg, over(foreign)
+gs_one o_yrev bar price, over(rep78) over(foreign) yreverse
+gs_one o_yvaxis bar price mpg, over(foreign) showyvars yvaroptions(axis(lcolor(red)))
+gs_one o_yvdesc bar price mpg, over(foreign) yvaroptions(descending)
+gs_one o_yvgap bar price mpg, over(foreign) yvaroptions(gap(50))
+gs_one o_yvlabel bar price mpg, over(foreign) showyvars yvaroptions(label(angle(45) labcolor(red)))
+gs_one o_yvrelab bar price mpg, over(foreign) showyvars yvaroptions(relabel(1 "P" 2 "M"))
+gs_one o_yvrev bar price mpg, over(foreign) yvaroptions(reverse)
+gs_one o_yvsort bar price mpg, over(foreign) yvaroptions(sort(1))
+gs_one o_yvtotal bar price mpg, over(foreign) yvaroptions(total)
 
 python:
 import json, os

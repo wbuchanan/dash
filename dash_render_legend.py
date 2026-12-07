@@ -1718,8 +1718,11 @@ def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
                 _o = _pl.get("options") if isinstance(_pl.get("options"),
                                                       dict) else {}
                 # A plot's numkeys() keys are its own, never merged
-                # (noted_drawn_truth.json NK01: three keys and the next).
-                if _dash_numkeys(_pl) != 1 or any(
+                # (noted_drawn_truth.json NK01: three keys and the next);
+                # so are a graph family's, one per series
+                # (gbar_option_geometry_truth.json o_pcyc: five keys).
+                if any(getattr(_r, "_dash_key_glyph", False)
+                       for _r in _rends) or _dash_numkeys(_pl) != 1 or any(
                         str(_k).lower() in _DASH_KEY_STYLE_OPTS
                         and str(_v).strip() for _k, _v in _o.items()):
                     _kept.append((_n, _t, list(_rends)))

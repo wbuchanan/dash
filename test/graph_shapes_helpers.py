@@ -39,6 +39,78 @@ def geometry(scheme="s2color"):
                 for k, v in json.load(fh)["commands"].items()}
 
 
+def option_geometry():
+    """Stata's picture of every option probe of graph bar and graph hbar
+    under stcolor, by probe id (scripts/extract_graph_family_truth.do,
+    part P): the plot region, every rectangle, line, text and text box."""
+    with open(os.path.join(_HERE, "fixtures",
+                           "gbar_option_geometry_truth.json"),
+              encoding="utf-8") as fh:
+        return json.load(fh)["probes"]
+
+
+def option_cases(path):
+    """Write graph bar's option cases to *path* for the cscript's block
+    S06 GB-2, one a line as ``<id> <rc> <Stata's line> @ <command>``,
+    from ``gbar_options_truth.json`` (never a typed list):
+
+    Q5206-20  every option at its shortest and its full spelling, with
+              the fixture's value where it takes one: rc 0;
+    Q5206-21  one letter less than the shortest spelling, where no other
+              option answers to it: r(198);
+    Q5206-22  an option that needs a value given bare, and one that
+              takes none given a value: Stata's code and line; every
+              suboption of bar(), blabel(), ciline(), over(), its
+              axis() and label(), and yvaroptions() at its shortest
+              spelling: Stata's code; and every name Stata refuses
+              there: r(198) with Stata's line for the first of each.
+
+    name(), saving() and by() are left to their own cases.  Returns the
+    number of lines."""
+    with open(os.path.join(_HERE, "fixtures", "gbar_options_truth.json"),
+              encoding="utf-8") as fh:
+        fam = json.load(fh)["families"]["bar"]
+    base = "gbar price mpg, over(rep78) %s name(q5206o, replace)"
+    rows = [o for o in fam["options"]
+            if o["name"] not in ("name", "saving", "by")]
+    out = []
+
+    def typed(o, spell):
+        return spell + ("(%s)" % o["value"] if o["takes_value"] == "required"
+                        else "")
+
+    for o in rows:
+        for spell in dict.fromkeys((o["min"], o["name"])):
+            out.append("Q5206-20 0 @ " + base % typed(o, spell))
+        short = o["min"][:-1]
+        if short and not any(q["name"].startswith(short)
+                             and len(short) >= len(q["min"])
+                             for q in fam["options"]):
+            out.append("Q5206-21 198 @ " + base % typed(o, short))
+        if o["takes_value"] == "required":
+            out.append("Q5206-22 %d %s @ %s" % (
+                o["rc_bare"], o["line_bare"], base % o["name"]))
+        else:
+            out.append("Q5206-22 %d %s @ %s" % (
+                o["rc_value"], o["line_bad"], base % (o["name"] + "(1)")))
+    for key, refused in fam["subopts_refused"].items():
+        cmd = refused["command"].replace("graph bar ", "gbar ", 1) \
+            + " name(q5206o, replace)"
+        for o in fam["subopts"][key]:
+            text = o["min"] + ("(%s)" % o["value"]
+                               if o.get("value") is not None else "")
+            out.append("Q5206-22 %d @ %s" % (
+                o["rc_value"] if o.get("value") is not None
+                else o["rc_bare"], cmd.replace("{S}", text)))
+        for i, name in enumerate(refused["names"]):
+            out.append("Q5206-22 198 %s @ %s" % (
+                refused["line"].replace("<name>", name) if i == 0 else "",
+                cmd.replace("{S}", name)))
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out) + "\n")
+    return len(out)
+
+
 def frame(which="auto", t=None):
     """The dataset's columns as the fixture holds them (NaN for a missing
     value) and row ids 1000, 1001, ... so that no id is its position."""

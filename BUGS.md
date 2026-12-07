@@ -1,3 +1,15 @@
+- [x] Title: A default-tier test failed since the bar scheme entries landed and was not seen
+  - File Names and Line Numbers: test/test_help_claims_8.py (TestTheShippedFiles::test_no_directive_for_what_dash_does_not_draw)
+  - Description: Found 07dec2026 running the tests beside WP-52 GB-2; it fails the same way on the commit before (a copy of that tree).  The test holds that the shipped scheme files carry no entry dash does not draw, and listed the bar family's keys (barstyle, barlabel..., axisstyle bar_...) among those.  WP-52 GB-4 (e9931fae) added those entries to the default scheme because graph bar is drawn in them, and the test's list was not changed.  No product fault.
+  - Suggested fix: Take the bar family's keys out of the test's not-drawn list.
+  - Resolution: Fixed 07dec2026.  The list no longer names them; the test passes again.  It was missed because GB-4's commit ran the scheme tests and not this file.
+
+- [x] Title: A graph bar with three or more legend keys drew the second key onward as one key ("2/3/4/5")
+  - File Names and Line Numbers: dash_render_legend.py _dash_apply_legend (the fold of two plots' keys in one pstyle)
+  - Description: Found 07dec2026 in WP-52 section 52-06 (GB-2), holding the legend of `graph bar price, over(rep78) asyvars pcycle(2)` to Stata's five keys (test/fixtures/gbar_option_geometry_truth.json, probe o_pcyc).  twoway folds the keys of two plots that share a pstyle into one key whose text joins theirs with "/".  A graph family's layer is one plot with a key for each series; the fold matched each key to a plot by its number, found none past the first, and read every later key as the same style, so keys 2 to 5 became one key "2/3/4/5".  The same fold ran for any bar graph of three or more series, pcycle() or not.
+  - Suggested fix: Never fold a graph family's own keys.
+  - Resolution: Fixed 07dec2026.  A key whose swatch is a family's (the swatch's _dash_key_glyph) is kept as it is.  Pinned by test/test_graph_bar.py::TestOptions::test_drawn_options (probe o_pcyc; failing with "['1', '2/3/4/5']" without the fix).
+
 - [x] Title: hbar's value axis wrote its ticks without the y variable's format ("2000" for Stata's "2,000")
   - File Names and Line Numbers: dash_render_axes.py _dash_role_letter (which variable a layer shows on an axis)
   - Description: Found 07dec2026 in WP-52 section 52-06 by the first image pairs (docs/bugs/pairs/gbar-hbar/gbar-hbar.png).  `graph hbar (median) price, over(rep78) over(foreign)` writes its value axis's ticks 2,000 4,000 6,000, price's %8.0gc; dash hbar wrote 2000 4000 6000.  The value axis of a lying family is x, and the axis code read x's format from the layer's x variable, which a graph family has none of.

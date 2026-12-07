@@ -182,6 +182,17 @@ program _dash_gbar_main, rclass
         display as error "may not specify more than 3 over() options"
         exit 198
     }
+    // The family's options with a value: bar(), blabel(), ciline(),
+    // yvaroptions() and the sizes, each read as Stata reads it.
+    mata: _dash_gbar_values()
+    if `_gb_rc' {
+        mata: _dash_say("err", "", st_local("_gb_msg"), "")
+        exit `_gb_rc'
+    }
+    if `: list posof "ascategory" in _gb_flags' & `: list posof "assecondcategory" in _gb_flags' {
+        display as error "only one of options ascategory or assecondcategory is allowed"
+        exit 198
+    }
     if `_gb_nlev' == 3 & `_gb_ny' > 1 {
         display as error "may not specify more than two by variables when a varlist is specified"
         exit 198
@@ -269,7 +280,8 @@ program _dash_require_graph_mata
 
     // Every Mata function this file calls, named once.
     local _needed _dash_family_opts _dash_family_overlay _dash_graph_overlay ///
-        _dash_graph_parens _dash_gbar_yvars _dash_gbar_options _dash_gbar_over _dash_gbar_plot
+        _dash_graph_parens _dash_gbar_yvars _dash_gbar_options _dash_gbar_over _dash_gbar_plot ///
+        _dash_gbar_subs _dash_gbar_amount _dash_gbar_levelopts _dash_gbar_values
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'
