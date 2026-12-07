@@ -1,3 +1,27 @@
+- [x] Title: graph dot drew a grid on its value axis, which Stata does not draw
+  - File Names and Line Numbers: dash_render_graph.py _gdot_value_axis
+  - Description: Found 07dec2026 in WP-52 section 52-07 (GD-3) by the image pairs (docs/bugs/pairs/gdot-yvars/gdot-yvars.png and the other thirteen).  Under stcolor dash drew the scheme's dashed grid lines at the value axis's ticks; Stata draws none on a dot graph, with ylabel(, grid) too (test/fixtures/gdot_truth.json d_base, d_ylabgrid).
+  - Suggested fix: Draw no grid on a dot graph's value axis.
+  - Resolution: Fixed 07dec2026.  Pinned by test/test_gdot_draw.py::TestGdotOptions::test_axes_equal_stata (every probe: no grid line in Stata's picture and none on the figure).
+
+- [x] Title: graph dot's legend keyed each marker in a wide key box, which moved the plot 3% of the graph
+  - File Names and Line Numbers: dash_render_graph.py _gdot_legend; dash_render_key.py _dash_key_painter
+  - Description: Found 07dec2026 in WP-52 section 52-07 (GD-3) by the image pairs gdot-yvars, gdot-asyvars, gdot-marker and gdot-linegap.  Stata keys a dot graph's series by its marker at the marker's own width, as twoway keys a marker; dash drew the key in the symxsize() box a bar's swatch has, so the legend was 24 px wider and the markers stood up to 22 px from Stata's.
+  - Suggested fix: Key a dot graph's swatch as a marker key.
+  - Resolution: Fixed 07dec2026.  The swatch is marked a marker key and the key painter takes it; the four pairs are inside D89.  Pinned by test/test_gdot_draw.py::TestGdotMarkers::test_legend_and_labels.
+
+- [x] Title: graph dot drew nothing for a variable whose marker() names a shape dash draws itself (msymbol(D))
+  - File Names and Line Numbers: dash_render_graph.py _gdot_marker_of, _gdot_markers
+  - Description: Found 07dec2026 in WP-52 section 52-07 (GD-3) by the image pair gdot-marker (docs/bugs/pairs/gdot-marker/gdot-marker.png): `graph dot (mean) mpg trunk, over(rep78) marker(2, msymbol(D) mcolor(red))` drew mpg's dots and no diamond.  The layer named the shape (@dash_diamond) without carrying its definition, so the browser drew nothing; the Python model looked right.
+  - Suggested fix: Carry every series' shape definitions on the layer's glyph.
+  - Resolution: Fixed 07dec2026.  Pinned by test/test_gdot_draw.py::TestGdotMarkers::test_markers_per_yvar_follow_the_scheme (every named shape is defined on the layer).
+
+- [x] Title: graph dot with by() labelled the lines of the first panel only
+  - File Names and Line Numbers: dash_render_by.py (the by() finish, before _dash_by_outer_axes)
+  - Description: Found 07dec2026 in WP-52 section 52-07 (GD-3) by the image pair gdot-by (docs/bugs/pairs/gdot-by/gdot-by.png): Stata draws the category axis, its line and labels, on every panel of `graph dot mpg, over(rep78) by(foreign)`; dash drew it on the leftmost panel, as twoway's by() draws a y axis.
+  - Suggested fix: Draw the category axis on every panel of a dot graph.
+  - Resolution: Fixed 07dec2026.  Pinned by test/test_gdot_draw.py::TestGdotGuide::test_by_panels.
+
 - [x] Title: A graph bar flag taken back by its opposite stopped dash with a Mata error when it was the only flag typed
   - File Names and Line Numbers: dash_graph.mata _dash_gbar_options (the no-word branch)
   - Description: Found 07dec2026 in WP-52 section 52-07 (GD-1) by graph dot's probe `graph dot mpg, over(rep78) noextendline extendline`, which Stata draws.  dash stopped with "invtokens(): 3202 flags[0,0] found where rowvector required".  The same held for graph bar since 52-06: `dash graph bar price mpg, over(rep78) stack nostack`.  Taking the one flag out of the list left a 0 x 0 matrix, which the next step could not join.

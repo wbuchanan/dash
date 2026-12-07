@@ -187,6 +187,9 @@ class TestGdotMarkers:
                 "marker", "size", "fill_color", "fill_alpha", "line_color",
                 "line_width")]))
             marks = _stata_marks(t)
+            # a shape dash draws itself is defined on the layer
+            assert {m for m, *_rest in look if str(m).startswith("@")} <= \
+                set(g.defs or {}), pid
             for i, v in enumerate(d[P + "value"]):
                 if v != v:
                     continue
@@ -222,6 +225,7 @@ class TestGdotMarkers:
         the series' label beside its marker.  blabel() writes each
         marker's value beside it, the label gap from the marker's
         centre, and a (meanci) statistic's interval is drawn."""
+        keyed = 0
         for pid, t in sorted(stata.items()):
             if pid in NOT_COMPARED:
                 continue
@@ -240,6 +244,13 @@ class TestGdotMarkers:
                             else getattr(spec, "value", spec))
                     got = getattr(sw.glyph, prop)
                     assert getattr(got, "value", got) == want, (pid, i, prop)
+            for lg in fig.legend if len(keys) > 1 else ():
+                # Stata keys a series by its marker at the marker's own
+                # width, not in a symxsize() box (pair gdot-yvars)
+                kinds = {v[0] for v in (getattr(lg, "_dash_key_info", None)
+                                        or {}).values()}
+                assert kinds <= {"marker"}, (pid, kinds)
+                keyed += bool(kinds)
             texts = [x for x in t["texts"] if x["role"] is None
                      and x["anchor"] is None and x["size"] < 100]
             sets = mlabel_sets(fig)
@@ -271,7 +282,7 @@ class TestGdotMarkers:
                 for a, b in zip(ends, caps):
                     assert a == pytest.approx(b, abs=DX), pid
                 assert layer._dash_shape_ci.line_color == "#a0a0a0", pid
-
+        assert keyed > 5
 
     def test_hover_and_recount_come_from_the_engine(self, stata, drawn):
         """A dot's tooltip names its group, the statistic with its name
@@ -437,6 +448,8 @@ class TestGdotGuide:
         panels = [figs["d_by__by__%d" % k] for k in range(2)]
         assert len(figs) == 2
         for f in panels:
+            # Stata labels the lines of every panel (pair gdot-by)
+            assert all(a.visible for a in f.yaxis), f.name
             layer = _layer(f)
             lines = {float(v) for v in layer.data_source.data[P + "pos"]}
             assert len(lines) == 5
@@ -467,6 +480,13 @@ class TestGdotOptions:
                 x for x in t["texts"] if x["anchor"] == "middle"
                 and x["text"].lstrip("-").isdigit()]
             ticks = [x for x in vt if x["y"] == min(q["y"] for q in vt)]
+            assert not [ln for ln in t["lines"] if ln["x1"] == ln["x2"]
+                        and pr["x0"] + 1 < ln["x1"] < pr["x1"] - 1
+                        and abs(ln["y2"] - ln["y1"]) > 1000], pid
+            assert all(g.grid_line_color is None and g.visible
+                       and g.minor_grid_line_color is None
+                       for g in fig.xgrid) or not any(
+                           g.visible for g in fig.xgrid), pid
             axis = fig.below[0] if fig.below else fig.above[0]
             ticker = axis.ticker
             if not hasattr(ticker, "ticks"):

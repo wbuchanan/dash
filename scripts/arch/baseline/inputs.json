@@ -223435,6 +223435,159 @@ null,
 ],
 "kpis": []
 }
+},
+{
+"data": "cf4ce9a630eee5c3",
+"group": "family",
+"id": "family/graph dot mpg, over(rep78)",
+"js": false,
+"move": null,
+"spec": {
+"build_options": {
+"filter": "",
+"formats": {
+"mpg": "%8.0g",
+"rep78": "%8.0g"
+},
+"layout": "auto",
+"link": "",
+"registry": "d_base",
+"scheme": "stcolor",
+"theme": "",
+"title": ""
+},
+"graphs": [
+{
+"graph_options": {
+"name": "d_base"
+},
+"if_expr": "",
+"in_expr": "",
+"name": "d_base",
+"options": {
+"name": "d_base"
+},
+"plots": [
+{
+"options": {
+"gb_flags": {},
+"gb_formats": {
+"mpg": "%8.0g",
+"rep78": "%8.0g"
+},
+"gb_labels": {
+"mpg": "Mileage (mpg)"
+},
+"gb_look": {},
+"gb_opts": {},
+"gb_over": [
+[
+"rep78",
+{
+"ttl": "Repair record 1978"
+}
+]
+],
+"gb_stats": [
+[
+"mean",
+"mpg",
+""
+]
+],
+"gb_types": {
+"mpg": "int",
+"rep78": "int"
+}
+},
+"type": "gdot",
+"vars": "mpg rep78",
+"xvar": "",
+"yvar": "mpg"
+}
+]
+}
+],
+"kpis": []
+}
+},
+{
+"data": "cf4ce9a630eee5c3",
+"group": "move",
+"id": "move/family: graph dot mpg, over(rep78), dropdown to Foreign",
+"js": true,
+"move": [
+"Select",
+"Foreign"
+],
+"spec": {
+"build_options": {
+"filter": "foreign, type(dropdown)",
+"formats": {
+"mpg": "%8.0g",
+"rep78": "%8.0g"
+},
+"layout": "auto",
+"link": "",
+"registry": "d_base",
+"scheme": "stcolor",
+"theme": "",
+"title": ""
+},
+"graphs": [
+{
+"graph_options": {
+"name": "d_base"
+},
+"if_expr": "",
+"in_expr": "",
+"name": "d_base",
+"options": {
+"name": "d_base"
+},
+"plots": [
+{
+"options": {
+"gb_flags": {},
+"gb_formats": {
+"mpg": "%8.0g",
+"rep78": "%8.0g"
+},
+"gb_labels": {
+"mpg": "Mileage (mpg)"
+},
+"gb_look": {},
+"gb_opts": {},
+"gb_over": [
+[
+"rep78",
+{
+"ttl": "Repair record 1978"
+}
+]
+],
+"gb_stats": [
+[
+"mean",
+"mpg",
+""
+]
+],
+"gb_types": {
+"mpg": "int",
+"rep78": "int"
+}
+},
+"type": "gdot",
+"vars": "mpg rep78",
+"xvar": "",
+"yvar": "mpg"
+}
+]
+}
+],
+"kpis": []
+}
 }
 ]
 }

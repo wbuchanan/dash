@@ -1,7 +1,7 @@
 {
 "meta": {
 "bokeh": "3.9.0",
-"entries": 1005,
+"entries": 1007,
 "layer": "model",
 "python": "3.14",
 "rev": "be805907"
@@ -8385,6 +8385,16 @@
 "error": "AttributeError: type object 'GlyphMapper' has no attribute '_SHAPE_ROWS'"
 }
 },
+"family/graph dot mpg, over(rep78)": {
+"saved": {
+"full": "587b7a5b1e0131b24931ee0da614ae747b421c18cfadbc940dbcdca4fe394a24",
+"nocode": "75bf2f443604b1d4212bcf94d31f4f5d9d62971ba497041e02d1f0dd5ccb9780",
+"notes": []
+},
+"served": {
+"error": "AttributeError: type object 'GlyphMapper' has no attribute '_SHAPE_ROWS'"
+}
+},
 "family/hbar price, over(rep78)": {
 "saved": {
 "full": "c7d391cc88ff7f0b01ad5fc179b123f961c120da93c7e6b6d022040370d205ae",
@@ -10294,6 +10304,23 @@
 "saved_after": {
 "full": "a4ba33fd0c90af284efacc131a6f7fc06dde00931bc9fcb9f5e34edb7a9e1195",
 "nocode": "e3449b403e6ba369c485f56b1ec0ca8fa1fb3f44ddabe06dec14b0492f8c609f"
+},
+"served": {
+"error": "AttributeError: type object 'GlyphMapper' has no attribute '_SHAPE_ROWS'"
+},
+"served_after": {
+"error": "AttributeError: type object 'GlyphMapper' has no attribute '_SHAPE_ROWS'"
+}
+},
+"move/family: graph dot mpg, over(rep78), dropdown to Foreign": {
+"saved": {
+"full": "9c8a183172be3ac0254a73f01dbaecdeabf6867664e76e5e57be2ed04bbed32a",
+"nocode": "076c0ac3d4d6e9d1439e21480d7ff48c66517ba4f5326f8653dfbf00a4aaf594",
+"notes": []
+},
+"saved_after": {
+"full": "3afe4350d4135d3d170ee62bea027c3736f7b6437194018e9e2cbf7deb4a2ffd",
+"nocode": "d622ffb8128b8250530c4e0204940414a95821c093255cd13c33f9a18730bf3c"
 },
 "served": {
 "error": "AttributeError: type object 'GlyphMapper' has no attribute '_SHAPE_ROWS'"

@@ -4393,9 +4393,12 @@ def _dash_key_painter(fig, legend, ptypes=None):
                 out.append(done)
                 continue
             g = getattr(r, "glyph", None)
+            # A graph family's marker swatch (graph dot's keys, WP-52
+            # GD-3) is a marker key as a layer's own marker is.
             ok = (isinstance(g, Scatter)
-                  and not getattr(r, "_dash_key_glyph", False)
-                  and not _dash_is_swatch(r)
+                  and (getattr(r, "_dash_key_marker", False)
+                       or (not getattr(r, "_dash_key_glyph", False)
+                           and not _dash_is_swatch(r)))
                   and str(getattr(g, "angle_units", "rad")) == "rad")
             size = _dash_spec_value(g.size) if ok else None
             # A weighted layer's key is its own size, whatever the weights

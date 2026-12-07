@@ -1449,7 +1449,8 @@ def _gdot_marker_of(mapper, base, subs):
     ``line_color``, ``line_width``) after the marker suboptions *subs*
     (pairs, in the order typed), read as twoway's marker options are
     (``GlyphMapper._apply_marker_opts`` on a renderer that is never
-    drawn): the properties of ``_DASH_GDOT_MARKER_KEYS``."""
+    drawn): the properties of ``_DASH_GDOT_MARKER_KEYS``, and ``defs``,
+    the shapes dash draws itself (a diamond is ``@dash_diamond``)."""
     from bokeh.models import ColumnDataSource, GlyphRenderer, Scatter
     nan = [float("nan")]
     probe = GlyphRenderer(
@@ -1467,6 +1468,7 @@ def _gdot_marker_of(mapper, base, subs):
         v = getattr(g, k)
         out[k] = v if isinstance(v, (int, float, str)) or v is None else \
             getattr(v, "value", v)
+    out["defs"] = dict(g.defs or {})
     return out
 
 
@@ -1538,6 +1540,13 @@ def _gdot_markers(fig, src, P, look, paint):
         line_width=by_series("line_width"), angle=by_series("angle"),
         nonselection_fill_alpha=by_series("fill_alpha", dim),
         nonselection_line_alpha=by_series("line_alpha", dim))
+    # the shapes dash draws itself, by name (pair gdot-marker: a
+    # diamond with no definition draws nothing)
+    defs = {}
+    for m in marks:
+        defs.update(m.get("defs") or {})
+    if defs:
+        r.glyph.defs = defs
     r.tags = ["dash_gdot"]
     return r
 
@@ -1713,7 +1722,12 @@ def _gdot_value_axis(mapper, fig, r, options, look):
     (``_dash_gbar_value_axis``: no margin at the value scale's low end
     when every value is at or above 0, or under exclude0), the value
     scale reaching 0 unless exclude0, as Stata's does (gdot_truth.json
-    d_base, d_ex0, d_neg)."""
+    d_base, d_ex0, d_neg).  The value axis has no grid, whatever the
+    scheme draws for an axis and with ylabel(, grid) too: Stata draws
+    none on a dot graph (d_base under stcolor, d_ylabgrid)."""
+    for g in fig.xgrid:
+        g.grid_line_color = None
+        g.minor_grid_line_color = None
     if not r._dash_shape_spec.get("exclude0"):
         # 0 is a value of the scale, which its ticks are counted over
         # (a source of its own, read through the axis plan as a fit's
@@ -1727,7 +1741,10 @@ def _gdot_value_axis(mapper, fig, r, options, look):
 def _gdot_legend(mapper, fig, r, options, look):
     """Give a dot layer its legend keys (WP-52 GD-2), as
     ``_dash_gbar_legend`` gives a bar layer's: one a series, the series'
-    label with its marker as the swatch (a marker with no place)."""
+    label with its marker as the swatch (a marker with no place),
+    which the legend keys at the marker's own width as it keys a twoway
+    marker (pair gdot-yvars: Stata's key is its marker, not a
+    symxsize() box)."""
     labels = list((r._dash_shape_axis.get("series") or {}).get("labels")
                   or [])
     nan = [float("nan")]
@@ -1738,6 +1755,8 @@ def _gdot_legend(mapper, fig, r, options, look):
                          name="%sshape_key_%d" % (_DASH_SWATCH_PREFIX,
                                                   len(fig.renderers)), **m)
         sw._dash_key_glyph = True
+        # a marker key: as wide as its marker (_dash_key_painter)
+        sw._dash_key_marker = True
         keys.append((str(text), sw))
     r._dash_shape_keys = keys
     return keys

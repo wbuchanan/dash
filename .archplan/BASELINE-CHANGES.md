@@ -1086,3 +1086,16 @@ A re-take on the maintainer's word (07dec2026), not a change of what dash draws.
 ### Records that changed
 
 `model-bokeh3.9.json` and `model-bokeh3.8.json` (full digests of 337 entries).
+
+
+## 24. 07dec2026: graph dot added to the output record (WP-52 GD-3)
+
+An addition, not a change.  `scripts/arch/family_inputs.py` adds two entries built from the graph dash stored for `graph dot mpg, over(rep78)` (`test/fixtures/gdot_spec_samples.json`, sample d_base): `family/graph dot mpg, over(rep78)` and `move/family: graph dot mpg, over(rep78), dropdown to Foreign`.
+
+- **Model records:** each entry was rendered twice under Bokeh 3.9 and twice under 3.8 (`record.py model --only <id>`, merged with `record.py stable`: 2 entries, 0 values that vary) and added to `model-bokeh3.9.json` and `model-bokeh3.8.json` (1,005 to 1,007 entries).  Every older entry's record is the same as before (compared as the files were written); 31 older entries (the bar family's, by(), dot and legend entries) were rendered again under 3.9 and equal their records.
+- **The served parts:** as entry 22: the served application does not draw a graph family, so the parts hold the error it raises.  dash serve is suspended; nothing was changed for it.
+- **Page functions, Stata surface and pictures:** not touched.
+
+### Records that changed
+
+None; 2 entries added.
