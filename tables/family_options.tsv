@@ -298,7 +298,7 @@ gdot	saving	sav	required	1	graph
 gdot	scale	scale	required	1	graph
 gdot	scheme	sch	required	1	graph
 gdot	showyvars	showyvar	never	1	flag
-gdot	stack	stack	never	0	flag
+gdot	stack	stack	never	1	flag
 gdot	subtitle	sub	required	1	graph
 gdot	text	text	required	1	graph
 gdot	title	ti	required	1	graph

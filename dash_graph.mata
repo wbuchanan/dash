@@ -374,7 +374,7 @@ string matrix _dash_family_opts(string scalar key)
                  "scale", "scale", "required", "1", "graph" \
                  "scheme", "sch", "required", "1", "graph" \
                  "showyvars", "showyvar", "never", "1", "flag" \
-                 "stack", "stack", "never", "0", "flag" \
+                 "stack", "stack", "never", "1", "flag" \
                  "subtitle", "sub", "required", "1", "graph")
         t = t \ ("text", "text", "required", "1", "graph" \
                  "title", "ti", "required", "1", "graph" \

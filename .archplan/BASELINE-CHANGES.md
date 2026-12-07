@@ -1099,3 +1099,16 @@ An addition, not a change.  `scripts/arch/family_inputs.py` adds two entries bui
 ### Records that changed
 
 None; 2 entries added.
+
+
+## 25. 07dec2026: the page's shape function piles a dot graph's stack (WP-52 GD-2)
+
+A change of one page function on the maintainer's word (07dec2026): `dash_shapes_fill` gives a dot under `flags.stack` the top of its pile as base and end.  No shipped path set that flag for a dot before, so no entry draws differently.
+
+- **Model records:** not re-taken.  The fast set under Bokeh 3.9, with the script's text left out (`record.py check --set fast --allow code`): 191 entries, identical.  The full digests of the entries that carry the filter script are stale until the records are re-taken on the maintainer's word, as after entry 21.
+- **Page functions:** `jsvec check`: identical (no recorded input stacks a dot).
+- **Stata surface and pictures:** not touched.
+
+### Records that changed
+
+None written; the full digests of the entries carrying the filter script are stale.

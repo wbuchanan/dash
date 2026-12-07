@@ -2440,7 +2440,9 @@ function dash_shapes_sort(frame, spec, groups, rows, table) {
 // its record's value, text, row count and members, or nothing (NaN, "",
 // 0, []) when the table has no record of its key.  Under flags.stack the
 // shapes of a slot pile up in row order, positive values upward from 0
-// and negative ones downward; a dot's base and end are its value.
+// and negative ones downward; a dot's base and end are its value, or
+// under flags.stack the top of its pile (Stata's graph dot, stack: a
+// marker at the sum of its value and those before it on the line).
 function dash_shapes_fill(slots, table, spec) {
     const SEP = String.fromCharCode(31);
     const P = spec.prefix + '_';
@@ -2470,14 +2472,14 @@ function dash_shapes_fill(slots, table, spec) {
             plain ? undefined : storage[s[1]]));
         if (isNaN(v)) {
             base.push(NaN); end.push(NaN);
-        } else if (dot) {
-            base.push(v); end.push(v);
         } else if (flags.stack) {
             const slot = slots[P + 'slot'][r];
             const acc = v >= 0 ? up : down;
             const from = acc.get(slot) || 0;
-            base.push(from); end.push(from + v);
+            base.push(dot ? from + v : from); end.push(from + v);
             acc.set(slot, from + v);
+        } else if (dot) {
+            base.push(v); end.push(v);
         } else {
             base.push(0); end.push(v);
         }

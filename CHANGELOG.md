@@ -29,8 +29,9 @@ Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and no
 - A graph family's layer has a category axis in Stata's layout, a tooltip of its groups, statistic and row count, and a table of one row per shape (WP-52, SE-3)
 - A click or a box on a shape selects its rows in linked graphs, and rows selected elsewhere highlight their shapes; after a filter move the shapes keep their places and show the kept rows' statistics, and the layer is marked "(groups unfiltered)" only while a fresh graph would show other categories or another order (WP-52, SE-4, SE-5)
 - dash graph dot takes Stata's graph dot grammar and options, at Stata's shortest spellings and with Stata's refusals and notes; the words are not switched on until the dots are drawn (WP-52, GD-1)
-- dash graph dot is drawn in saved pages and notebooks: a marker per statistic on a category axis, with the dotted, line or rectangle guides of linetype(); marker(), dots(), lines(), rectangles(), ndots(), rwidth(), linegap(), noextendline and the extensions are drawn as Stata draws them (the part of an extension beyond the plot's edge is noted, as is stack) (WP-52, GD-2)
+- dash graph dot is drawn in saved pages and notebooks: a marker per statistic on a category axis, with the dotted, line or rectangle guides of linetype(); marker(), dots(), lines(), rectangles(), ndots(), rwidth(), linegap(), noextendline and the extensions are drawn as Stata draws them (the part of an extension beyond the plot's edge is noted) (WP-52, GD-2)
 - dash graph dot was compared with Stata in 14 image pairs (docs/bugs/pairs/gdot-summary.md), each inside the bounds of D89 as a whole image after four fixes: no grid on the value axis, legend keys as wide as their markers, marker() shapes such as msymbol(D) drawn, and the category axis on every by() panel (WP-52, GD-3)
+- dash graph dot draws stack as Stata does: each variable's marker stands at the sum of its value and those before it on the line, in the build and after a filter move (WP-52, GD-2)
 
 ## 0.1.0, 19nov2026
 

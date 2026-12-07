@@ -1768,14 +1768,15 @@ def _shapes_gdot(self, row, fig, source, yvar, xvar, options, view, color_idx):
     out as bars are, in the scheme's dot gaps: a category's y variables
     share one line (``relsize dot_gap``, -100 percent of a slot) unless
     ``linegap(#)`` parts them (# - 100) or ``bargap()`` says otherwise,
-    which wins; ``outergap()`` is the room at the ends.  ``stack`` is
-    not drawn."""
+    which wins; ``outergap()`` is the room at the ends.  Under
+    ``stack`` a variable's marker stands at the sum of its value and
+    those before it on the line, the page function's pile
+    (gdot_truth.json d_stack)."""
     scheme = self.scheme
     spec, look = _shapes_gbar(self, row, fig, source, yvar, xvar, options,
                               view, color_idx)
     opts = options.get("gb_opts") or {}
     spec["kind"] = "dot"
-    spec["flags"].pop("stack", None)
     geo = {"bar_gap": scheme.dot_gap, "group_gap": scheme.dot_group_gap,
            "supgroup_gap": scheme.dot_supgroup_gap,
            "outer_gap": scheme.dot_outer_gap}

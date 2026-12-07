@@ -18,3 +18,4 @@ Each pair is Stata's drawing, dash's and their overlay, drawn by `scripts/corpus
 | [gdot-sort](gdot-sort/gdot-sort.png) | `graph dot (median) price, over(rep78, sort(1) descending)` | cannot be seen (D89) | Fixed: the value grid (BUGS.md). |
 | [gdot-yaxis](gdot-yaxis/gdot-yaxis.png) | `graph dot mpg, over(rep78) exclude0 ytitle("Miles per gallon") ylabel(15(5)30)` | cannot be seen (D89) | Fixed: the value grid (BUGS.md). |
 | [gdot-noextend](gdot-noextend/gdot-noextend.png) | `graph dot (mean) wage, over(occupation) noextendline` | cannot be seen (D89) | Fixed: the value grid (BUGS.md). |
+| [gdot-stack](gdot-stack/gdot-stack.png) | `graph dot (mean) mpg trunk, over(rep78) stack` | cannot be seen (D89) | Drawn since the maintainer's ruling of 07dec2026: a marker at the sum of its value and those before it. |

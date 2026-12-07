@@ -22,10 +22,10 @@ SCHEME = "stcolor"
 #: D89's bound on a place is 2% of the graph; the marks are held to 1%
 #: of Stata's picture, 5400 by 3240 units.
 DX, DY = 54.0, 32.4
-#: Probes whose picture is not this file's to compare mark for mark:
-#: Stata piles a stack's values up, which dash notes and does not draw;
-#: by() is test_by_panels'.
-NOT_COMPARED = {"d_stack", "d_by"}
+#: The probe whose picture is not this file's to compare mark for mark:
+#: by() is test_by_panels'.  (Under stack a variable's marker stands at
+#: the sum of its value and those before it on the line: d_stack.)
+NOT_COMPARED = {"d_by"}
 # The two probes of a negative and a positive y variable are ticked by
 # Stata's own _natscale when Stata builds the page (-3,000 to 0); the
 # page's model of it, which draws here, counts -4,000 too.
