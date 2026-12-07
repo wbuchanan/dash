@@ -1075,3 +1075,14 @@ An addition, not a change.  `scripts/arch/family_inputs.py` adds three entries b
 
 None; 3 entries added.
 
+
+## 23. 07dec2026: the model records re-taken after graph bar's options (WP-52 GB-2)
+
+A re-take on the maintainer's word (07dec2026), not a change of what dash draws.  Entry 21 left the full digests of the entries that carry the filter script stale; the drawing of graph bar's label placement, category grid, axis style and category range (tree be805907) changed no page function.
+
+- **Model records:** every frozen entry was rendered twice under Bokeh 3.9 and twice under 3.8 (`record.py model --set all`, merged with `record.py stable`: 1,005 entries, 0 values that vary) and written to `model-bokeh3.9.json` and `model-bokeh3.8.json`.  Against the records held before, with the script's text left out (`record.py compare --allow code`), the 1,005 entries are identical under both versions: no graph draws differently.  The full digests of 337 entries moved with the script's text.
+- **Page functions, Stata surface and pictures:** not touched.
+
+### Records that changed
+
+`model-bokeh3.9.json` and `model-bokeh3.8.json` (full digests of 337 entries).
