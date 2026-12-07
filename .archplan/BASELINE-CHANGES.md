@@ -1112,3 +1112,15 @@ A change of one page function on the maintainer's word (07dec2026): `dash_shapes
 ### Records that changed
 
 None written; the full digests of the entries carrying the filter script are stale.
+
+
+## 26. 07dec2026: the model records re-taken after the dot stack change (WP-52 GD-2)
+
+A re-take on the maintainer's word (07dec2026), not a change of what dash draws.  Entry 25 left the full digests of the entries that carry the filter script stale.
+
+- **Model records:** every frozen entry was rendered twice under Bokeh 3.9 and twice under 3.8 (`record.py model --set all`, merged with `record.py stable`: 1,007 entries, 0 values that vary) and written to `model-bokeh3.9.json` and `model-bokeh3.8.json`.  Against the records held before, with the script's text left out (`record.py compare --allow code`), the 1,007 entries are identical under both versions: no graph draws differently.  The full digests of 339 entries (3.9) and 339 (3.8) moved with the script's text.
+- **Page functions, Stata surface and pictures:** not touched.
+
+### Records that changed
+
+`model-bokeh3.9.json` and `model-bokeh3.8.json` (full digests only).
