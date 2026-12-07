@@ -158,6 +158,12 @@ class TestMeasuring:
                                                          [False, False, False, False]]
         assert pairs.key_mask(a, "cyan").tolist() == [[False, False, False, False],
                                                       [True, True, False, False]]
+        # A scheme colour (a graph family's bars): itself and its light
+        # edge, not the scheme's next colour and not white.
+        b = numpy.array([[[26, 133, 255], [100, 170, 255], [212, 17, 89],
+                          [255, 255, 255]]], dtype=numpy.uint8)
+        assert pairs.key_mask(b, "stc1").tolist() == [[True, True, False, False]]
+        assert pairs.key_mask(b, "stc2").tolist() == [[False, False, True, False]]
         with pytest.raises(ValueError):
             pairs.key_mask(a, "red")
 

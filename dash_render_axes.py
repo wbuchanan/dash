@@ -7624,8 +7624,15 @@ def _dash_role_letter(plot, letter):
     """The data role physical axis *letter* shows for *plot*: the other
     letter for a horizontal layer, *letter* otherwise; any other letter
     unchanged (WP-30 P1.9a, D-49b).  Every reader of a layer's axis
-    variables calls it once."""
-    if letter in ("x", "y") and _dash_is_horizontal(plot):
+    variables calls it once.  A lying graph family (hbar) is such a
+    layer: its value axis is x and takes the y variable's format (WP-52:
+    Stata writes hbar's ticks "2,000" under price's %8.0gc)."""
+    if letter not in ("x", "y"):
+        return letter
+    lying = isinstance(plot, dict) and (getattr(
+        GlyphMapper, "_SHAPE_ROWS", {}).get(
+            str(plot.get("type", "")).lower()) or {}).get("orient") == "h"
+    if lying or _dash_is_horizontal(plot):
         return "y" if letter == "x" else "x"
     return letter
 

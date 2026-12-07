@@ -3834,6 +3834,11 @@ class SchemeParser:
             self._gsize_units("gsize barlabel_gap", "tiny")
             * T.PT_PER_RS * T.PX_PER_PT)
         self.bar_label_size: str = self._gsize("gsize pbarlabel", "8pt")
+        # An outer over()'s labels: tickstyle major_notickbig's text.
+        self.bar_super_label_size: str = self._gsize(
+            "gsize tick_biglabel", "11pt")
+        self.bar_super_label_color: str = self._color(
+            "color tick_biglabel", "#000000")
         sides = self.margin_sides(name("margin bargraph", "bargraph")) \
             or self.margin_sides("bargraph")
         self.bar_margin_sides: list = sides

@@ -12,11 +12,15 @@ import pytest
 
 import graph_shapes_helpers as gh
 from conftest import mlabel_sets
+from legend_box_helpers import SCHEMES
 
 dr, P = gh.dr, gh.P
 SCHEME = "stcolor"
 #: D89's bound on a place is 2% of the graph; the bars are held to 1%.
 PLACE = 0.01
+#: The scheme's big tick label, an outer over()'s label.
+BIG = {"size": SCHEMES[SCHEME]["textbox_tick_biglabel_size"],
+       "color": SCHEMES[SCHEME]["textbox_tick_biglabel_color"]}
 
 
 @pytest.fixture(scope="module")
@@ -93,7 +97,7 @@ class TestDraw:
                 for t in g["value_axis"]["tick_labels"]), cid
 
     def test_labels_titles_and_legend(self, stata, page):
-        """The value axis's title, the legend's keys (none for one
+        """The value axis's title and number format, the legend's keys (none for one
         series), every row of category labels and blabel(bar)'s texts
         and places are Stata's."""
         for cid, g in stata.items():
@@ -104,6 +108,11 @@ class TestDraw:
             val, cat = ((fig.xaxis[0], fig.yaxis[0]) if horiz
                         else (fig.yaxis[0], fig.xaxis[0]))
             assert (val.axis_label or None) == g["value_axis"]["title"], cid
+            # The value axis writes its ticks in the y variable's format
+            # on either side: where Stata writes "2,000", dash's format
+            # has the comma (%8.0gc).
+            if any("," in t for t in g["value_axis"]["tick_labels"]):
+                assert val.formatter.args["fmt"].endswith("c"), cid
             assert not cat.axis_label, cid
             keys = [i.label.value for lg in fig.legend if lg.visible
                     for i in lg.items]
@@ -116,6 +125,12 @@ class TestDraw:
                      if lab["level"] == at + 1), key=lambda lab: lab[c])]
                 over = model.major_label_overrides
                 assert [over[t] for t in sorted(over)] == want, (cid, at)
+                # An outer over()'s labels are the scheme's big tick
+                # labels (Stata's SVG: 123.69 of 3240 units, medium).
+                if at:
+                    assert (model.major_label_text_font_size,
+                            model.major_label_text_color) == (
+                        "%gpt" % BIG["size"]["pt_at_4in"], BIG["color"]), cid
             sets = mlabel_sets(fig)
             assert len(sets) == (1 if g["bar_labels"] else 0), cid
             if not sets:
@@ -151,10 +166,9 @@ class TestScheme:
         whose file does not, so the built-in values stand in.  The
         scheme's label style is none: a graph without blabel() has no
         bar label."""
-        from legend_box_helpers import SCHEMES as SCHEME_TRUTH
         px = dr.OptionTranslator.PX_PER_PT
         for name in ("stcolor", "s2color"):
-            want = SCHEME_TRUTH[name]["bar"]
+            want = SCHEMES[name]["bar"]
             assert want["written"] == (name == "stcolor")
             page = gh.family_page(["yv2", "b9"], scheme=name)
             fig = page.figures["yv2"]

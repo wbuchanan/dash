@@ -1,3 +1,21 @@
+- [x] Title: hbar's value axis wrote its ticks without the y variable's format ("2000" for Stata's "2,000")
+  - File Names and Line Numbers: dash_render_axes.py _dash_role_letter (which variable a layer shows on an axis)
+  - Description: Found 07dec2026 in WP-52 section 52-06 by the first image pairs (docs/bugs/pairs/gbar-hbar/gbar-hbar.png).  `graph hbar (median) price, over(rep78) over(foreign)` writes its value axis's ticks 2,000 4,000 6,000, price's %8.0gc; dash hbar wrote 2000 4000 6000.  The value axis of a lying family is x, and the axis code read x's format from the layer's x variable, which a graph family has none of.
+  - Suggested fix: Treat a lying graph family as a turned layer where the axis variables are read.
+  - Resolution: Fixed 07dec2026.  _dash_role_letter answers the other letter for a graph family whose row lies (ghbar), as for a horizontal twoway layer.  Pinned by test/test_graph_bar.py::TestDraw::test_labels_titles_and_legend (rows h1..h5, hb2; failing without the fix).
+
+- [x] Title: A graph bar with no over() stood 8 px too low and its "0" tick label was cut
+  - File Names and Line Numbers: dash_render_graph.py _dash_gbar_value_axis
+  - Description: Found 07dec2026 in WP-52 section 52-06 by the first image pairs (docs/bugs/pairs/gbar-plain/gbar-plain.png).  With no over() Stata still keeps room under the category axis: the plot region ends 180.9 of 3240 units from the graph's edge (test/fixtures/graph_family_geometry_truth.json rows b1, h1).  dash kept none, so the bar's base was 8 px lower than Stata's and the value axis's "0" was cut by the graph's edge.
+  - Suggested fix: Keep that room on the category side when the layer has no category level.
+  - Resolution: Fixed 07dec2026.  The bar finish sets the figure's border on the category side (1.88 relative units, 7 px).  The pair now measures 2 px.  No test holds a pixel place of the frame; the pair is the record.
+
+- [x] Title: An outer over()'s labels were drawn small and grey, not in Stata's big tick label
+  - File Names and Line Numbers: dash_render_graph.py _dash_gbar_value_axis; dash_render_scheme.py SchemeParser._init_bar_family
+  - Description: Found 07dec2026 in WP-52 section 52-06 by the first image pairs (docs/bugs/pairs/gbar-over2/gbar-over2.png).  The second over()'s labels ("Domestic", "Foreign") are axisstyle bar_super's: tickstyle major_notickbig, text `gsize tick_biglabel' (medium, 123.69 of 3240 units) in `color tick_biglabel'.  dash drew them on a second axis the scheme never styled: Bokeh's 11 px grey.
+  - Suggested fix: Style every outer label row from the scheme, at the big tick label's size and colour.
+  - Resolution: Fixed 07dec2026.  The bar finish styles each outer axis from the scheme (apply_to_axis), at SchemeParser.bar_super_label_size and bar_super_label_color, with no line and no ticks; upright bars keep no room for the undrawn tick, so the rows are Stata's 25 px apart.  Pinned by test/test_graph_bar.py::TestDraw::test_labels_titles_and_legend.
+
 - [x] Title: A bar of a median or a percentile was named "median of price", not Stata's "p 50 of price"
   - File Names and Line Numbers: dash_render_filters.py dash_shapes_stat_text (the page's name for one statistic of a graph family's layer)
   - Description: Found 07dec2026 in WP-52 section 52-06, holding the drawn value-axis title of `graph hbar (median) price, over(rep78) over(foreign)` to Stata's (test/fixtures/graph_family_geometry_truth.json, row hb2).  Stata titles the axis, keys the legend and names the statistic "p 50 of price" for (median) and (p50), and "p 25 of price" for (p25); every other statistic is "<word> of <variable>" (measured for all 21 words).  The page's function, landed in section 52-05, wrote the word as typed, so the title, the legend key, the tooltip row and the table's column said "median of price".

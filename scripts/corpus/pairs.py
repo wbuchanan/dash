@@ -48,7 +48,10 @@ SLOT_CMD = ["sh", os.path.join(REPO, "scripts", "stata_slot.sh")]
 KINDS = ("image", "png", "text")
 MEASURES = ("box", "ink")
 #: The colours a spec may draw a measured object in, as Stata RGB triples.
-COLOURS = {"magenta": (255, 0, 255), "cyan": (0, 255, 255)}
+COLOURS = {"magenta": (255, 0, 255), "cyan": (0, 255, 255),
+           # stcolor's first two plot colours (WP-52): a graph family's
+           # bars are measured in the colours the scheme gives them.
+           "stc1": (26, 133, 255), "stc2": (212, 17, 89)}
 #: Width in px of the PNG twoway exports; resized to its SVG's size.
 TWOWAY_PNG_W = 2400
 #: D89's bounds: place as a share of the graph, size as a share of the object.
@@ -270,6 +273,18 @@ def key_mask(rgb, colour):
         return (r - g > 60) & (b - g > 60) & (abs(r - b) < 70) & (numpy.maximum(r, b) > 150)
     if colour == "cyan":
         return (g - r > 60) & (b - r > 60) & (abs(g - b) < 70) & (numpy.maximum(g, b) > 150)
+    if colour in COLOURS:
+        # A scheme colour c over white at coverage t is 255 - t (255 - c):
+        # the pixels whose channels agree on a t of a half or more.
+        c = numpy.array(COLOURS[colour], dtype=float)
+        use = [k for k in range(3) if 255 - c[k] > 40]
+        t = numpy.stack([(255.0 - a[..., k]) / (255.0 - c[k]) for k in use])
+        flat = numpy.ones(a.shape[:2], dtype=bool)
+        for k in range(3):
+            if k not in use:
+                flat &= a[..., k] > 200
+        return (t.min(axis=0) > 0.5) & (t.max(axis=0) - t.min(axis=0) < 0.2) \
+            & (t.max(axis=0) < 1.15) & flat
     raise ValueError("no colour %r" % colour)
 
 

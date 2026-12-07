@@ -409,6 +409,12 @@ def _dash_family_series(plot):
     return [("", title)] if row["orient"] == "h" else [(title, "")]
 
 
+#: The room graph bar keeps on the category side when there is no
+#: over(), beyond the graph's own margin, in Stata's relative units
+#: (measured: 8 px at the default size).
+_DASH_GBAR_BARE_EDGE_RS = 1.88
+
+
 def _dash_gbar_value_axis(mapper, fig, r, options, look):
     """Finish a bar layer's two scales (WP-52 GB-3), through what the
     axis code already reads.  The category scale spans the engine's range
@@ -418,6 +424,7 @@ def _dash_gbar_value_axis(mapper, fig, r, options, look):
     above 0, or exclude0 -- as Stata draws it (measured: the bars' base
     is the plot region's edge; with a negative value both ends keep the
     margin): ``fig._dash_margin``'s start on that letter becomes 0.
+    An outer over()'s label row takes the scheme's big tick label look.
     Under exclude0 the bars' base is the scale's low end, not 0: the
     layer is tagged as a default base is, so no scale reads the base
     column and the finish fills it."""
@@ -439,6 +446,32 @@ def _dash_gbar_value_axis(mapper, fig, r, options, look):
         # them: the default base twoway bar has (GlyphMapper._tag_base).
         GlyphMapper._tag_base(r, "left" if val == "x" else "bottom", True,
                               0.0, letter=val)
+    if not axis.get("levels"):
+        # No over(): Stata still keeps room under the category axis
+        # (graph_family_geometry_truth.json b1, h1: the plot region ends
+        # 180.9 of 3240 units from the graph's edge).
+        T = OptionTranslator
+        side = "left" if axis["orient"] == "h" else "bottom"
+        setattr(fig, "min_border_" + side, int(round(
+            _DASH_GBAR_BARE_EDGE_RS * T.PT_PER_RS * T.PX_PER_PT)))
+    # An outer over()'s labels (axisstyle bar_super): the scheme's axis
+    # text at the big tick label's size and colour, no line and no ticks
+    # (measured: 123.69 of 3240 units, medium, beside the inner labels'
+    # 112.56, medsmall).
+    scheme = mapper.scheme
+    for model in r._dash_shape_axes[1:]:
+        scheme.apply_to_axis(model)
+        model.axis_line_color = None
+        model.major_tick_line_color = None
+        model.minor_tick_line_color = None
+        if axis["orient"] != "h":
+            # Upright bars: no room for the tick that is not drawn (the
+            # rows are 187.68 of 3240 units apart in Stata's picture,
+            # 25 px at the default size).  Lying bars keep it: their
+            # label columns then stand where Stata's do, within 1 px.
+            model.major_tick_out = model.minor_tick_out = 0
+        model.major_label_text_font_size = scheme.bar_super_label_size
+        model.major_label_text_color = scheme.bar_super_label_color
 
 
 #: A bar label's text from its value (WP-52 GB-3): the shipped Stata
