@@ -1,3 +1,9 @@
+- [x] Title: graph bar, hbar and graph dot refused table, dash's own option for a graph's data table
+  - File Names and Line Numbers: tables/family_options.tsv (gbar, gdot); dash_graph.mata _dash_family_opts (generated)
+  - Description: Found 08dec2026 in WP-52 section 52-08 (DC-2) while the help's example was run: `dash hbar (median) price, over(rep78) table` stopped with "option table not allowed", r(198).  The renderer has listed a graph family's shapes for table since SE-3 (dash_render_graph.py _dash_shape_table: a row a shape, with its groups, the statistic's name, its value and the rows behind it), but the families' option tables held Stata's options alone, so no command could ask for it.
+  - Suggested fix: A row for table in each family's option table, taken bare or as table(rows(#) open) and handed to the graph options' stages as twoway's is.
+  - Resolution: Fixed 08dec2026 (WP-52 GB-1).  Pinned by test/test_wp52_truth.cscript Q5206-33 (graph bar, hbar and graph dot: one table, a row a shape, its columns), which failed with "option table not allowed" before the rows.  hover(), dash's other own option, names variables of the observations and stays refused on these graphs, whose tooltip is the shape's own.
+
 - [x] Title: graph dot drew a grid on its value axis, which Stata does not draw
   - File Names and Line Numbers: dash_render_graph.py _gdot_value_axis
   - Description: Found 07dec2026 in WP-52 section 52-07 (GD-3) by the image pairs (docs/bugs/pairs/gdot-yvars/gdot-yvars.png and the other thirteen).  Under stcolor dash drew the scheme's dashed grid lines at the value axis's ticks; Stata draws none on a dot graph, with ylabel(, grid) too (test/fixtures/gdot_truth.json d_base, d_ylabgrid).

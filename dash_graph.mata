@@ -135,25 +135,26 @@ string matrix _dash_family_opts(string scalar key)
                  "showyvars", "showyvar", "never", "1", "flag" \
                  "stack", "stack", "never", "1", "flag" \
                  "subtitle", "sub", "required", "1", "graph")
-        t = t \ ("text", "text", "required", "1", "graph" \
+        t = t \ ("table", "table", "optional", "1", "graph" \
+                 "text", "text", "required", "1", "graph" \
                  "title", "ti", "required", "1", "graph" \
                  "ttext", "ttext", "required", "1", "graph" \
                  "usescheme", "usescheme", "required", "1", "none" \
-                 "xalternate", "xalt", "never", "1", "flag" \
-                 "xoverhangs", "xoverhang", "never", "1", "graph")
-        t = t \ ("xsize", "xsiz", "required", "1", "graph" \
+                 "xalternate", "xalt", "never", "1", "flag")
+        t = t \ ("xoverhangs", "xoverhang", "never", "1", "graph" \
+                 "xsize", "xsiz", "required", "1", "graph" \
                  "yalternate", "yalt", "never", "1", "flag" \
                  "ylabel", "yl", "required", "1", "gaxis" \
                  "yline", "yli", "required", "1", "gaxis" \
-                 "ymlabel", "yml", "required", "1", "gaxis" \
-                 "ymtick", "ymt", "required", "1", "gaxis")
-        t = t \ ("yoverhangs", "yoverhang", "never", "1", "graph" \
+                 "ymlabel", "yml", "required", "1", "gaxis")
+        t = t \ ("ymtick", "ymt", "required", "1", "gaxis" \
+                 "yoverhangs", "yoverhang", "never", "1", "graph" \
                  "yreverse", "yrev", "never", "1", "flag" \
                  "yscale", "ysc", "required", "1", "gaxis" \
                  "ysize", "ysiz", "required", "1", "graph" \
-                 "ytick", "ytic", "required", "1", "gaxis" \
-                 "ytitle", "yt", "required", "1", "gaxis")
-        t = t \ ("yvaroptions", "yvar", "required", "1", "value")
+                 "ytick", "ytic", "required", "1", "gaxis")
+        t = t \ ("ytitle", "yt", "required", "1", "gaxis" \
+                 "yvaroptions", "yvar", "required", "1", "value")
         // END table family_options.gbar
     }
     else if (key == "gbar.bar") {
@@ -376,25 +377,26 @@ string matrix _dash_family_opts(string scalar key)
                  "showyvars", "showyvar", "never", "1", "flag" \
                  "stack", "stack", "never", "1", "flag" \
                  "subtitle", "sub", "required", "1", "graph")
-        t = t \ ("text", "text", "required", "1", "graph" \
+        t = t \ ("table", "table", "optional", "1", "graph" \
+                 "text", "text", "required", "1", "graph" \
                  "title", "ti", "required", "1", "graph" \
                  "ttext", "ttext", "required", "1", "graph" \
                  "usescheme", "usescheme", "required", "1", "none" \
-                 "xalternate", "xalt", "never", "1", "flag" \
-                 "xoverhangs", "xoverhang", "never", "1", "graph")
-        t = t \ ("xsize", "xsiz", "required", "1", "graph" \
+                 "xalternate", "xalt", "never", "1", "flag")
+        t = t \ ("xoverhangs", "xoverhang", "never", "1", "graph" \
+                 "xsize", "xsiz", "required", "1", "graph" \
                  "yalternate", "yalt", "never", "1", "flag" \
                  "ylabel", "yl", "required", "1", "gaxis" \
                  "yline", "yli", "required", "1", "gaxis" \
-                 "ymlabel", "yml", "required", "1", "gaxis" \
-                 "ymtick", "ymt", "required", "1", "gaxis")
-        t = t \ ("yoverhangs", "yoverhang", "never", "1", "graph" \
+                 "ymlabel", "yml", "required", "1", "gaxis")
+        t = t \ ("ymtick", "ymt", "required", "1", "gaxis" \
+                 "yoverhangs", "yoverhang", "never", "1", "graph" \
                  "yreverse", "yrev", "never", "1", "flag" \
                  "yscale", "ysc", "required", "1", "gaxis" \
                  "ysize", "ysiz", "required", "1", "graph" \
-                 "ytick", "ytic", "required", "1", "gaxis" \
-                 "ytitle", "yt", "required", "1", "gaxis")
-        t = t \ ("yvaroptions", "yvar", "required", "1", "value")
+                 "ytick", "ytic", "required", "1", "gaxis")
+        t = t \ ("ytitle", "yt", "required", "1", "gaxis" \
+                 "yvaroptions", "yvar", "required", "1", "value")
         // END table family_options.gdot
     }
     else if (key == "gdot.marker") {

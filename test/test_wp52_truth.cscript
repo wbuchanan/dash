@@ -592,6 +592,28 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w52_run' {
     capture confirm file `"`s06_page'"'
     _w52_expect Q5206-32 "(_rc == 0)" "the page [`s06_page'] was not written"
     _w52_done Q5206-32 "over the soft cap dash notes five shapes and draws them"
+
+    // ------------------------------------------------------------
+    // Q5206-33: table, dash's own graph option, lists what a graph
+    // family draws, a row a shape: its group, the statistic's name,
+    // its value and the rows behind it (and the variable when several
+    // are drawn); table(rows(#)) lists the first #.
+    // ------------------------------------------------------------
+    capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s06_repo"), sfi.Macro.getLocal("s06_repo") + "/test"]
+    local s06_page "`w52_work'/q520633.html"
+    foreach s06_c in "graph bar price, over(rep78) table|1 5 Repair record 1978|statistic|value|rows" ///
+                     "hbar (median) price, over(rep78) table(rows(3))|1 3 Repair record 1978|statistic|value|rows" ///
+                     "graph dot price mpg, over(rep78) table|1 10 Repair record 1978|variable|statistic|value|rows" {
+        gettoken s06_cmd s06_want : s06_c, parse("|")
+        local s06_want = substr(`"`s06_want'"', 2, .)
+        capture noisily dash `s06_cmd' saving("`s06_page'", replace)
+        _w52_expect Q5206-33 "(_rc == 0)" "[dash `s06_cmd']: rc `=_rc'"
+        local s06_said "not run"
+        capture noisily python: import graph_shapes_helpers as _gh; _gh.page_tables("s06_page", "s06_said")
+        _w52_expect Q5206-33 `"("`s06_said'" == "`s06_want'")"' "[dash `s06_cmd']: tables, rows and columns [`s06_said'], expected [`s06_want']"
+        capture erase "`s06_page'"
+    }
+    _w52_done Q5206-33 "table lists the shapes a graph family draws"
     capture erase "`s06_log'"
     capture dash clear
     display as text "S06 GB-5 end " c(current_date) " " c(current_time)

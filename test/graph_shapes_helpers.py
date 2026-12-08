@@ -701,6 +701,24 @@ def page_layers(path_local, out_local):
                                                 guides))
 
 
+def page_tables(path_local, out_local):
+    """Sets the Stata local *out_local* to "<data tables> <rows listed>
+    <columns>" of the page whose path is in the local *path_local*: the
+    rows are those the tables' views list, the columns their titles
+    joined by "|"."""
+    import sfi
+    from embedded_rows_helpers import _page_docs
+    with open(sfi.Macro.getLocal(path_local), encoding="utf-8") as fh:
+        docs = _page_docs(fh.read())
+    tables = [t["attributes"] for doc in docs
+              for t in _models(doc, "DataTable", [])]
+    rows = sum(len(t["view"]["attributes"]["filter"]["attributes"]["indices"])
+               for t in tables)
+    titles = "|".join(c["attributes"]["title"] for t in tables
+                      for c in t["columns"])
+    sfi.Macro.setLocal(out_local, "%d %d %s" % (len(tables), rows, titles))
+
+
 def page_against_stata(path_local, matrix, out_local):
     """The shapes of the page whose path is in the Stata local
     *path_local* -- a page dash wrote with one graph family's layer --

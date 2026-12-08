@@ -83,6 +83,7 @@ gbar	scheme	sch	required	1	graph
 gbar	showyvars	showyvar	never	1	flag
 gbar	stack	stack	never	1	flag
 gbar	subtitle	sub	required	1	graph
+gbar	table	table	optional	1	graph
 gbar	text	text	required	1	graph
 gbar	title	ti	required	1	graph
 gbar	ttext	ttext	required	1	graph
@@ -300,6 +301,7 @@ gdot	scheme	sch	required	1	graph
 gdot	showyvars	showyvar	never	1	flag
 gdot	stack	stack	never	1	flag
 gdot	subtitle	sub	required	1	graph
+gdot	table	table	optional	1	graph
 gdot	text	text	required	1	graph
 gdot	title	ti	required	1	graph
 gdot	ttext	ttext	required	1	graph
