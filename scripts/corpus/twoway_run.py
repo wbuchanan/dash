@@ -64,10 +64,12 @@ def invalid_pairs(examples):
     return out
 
 
-def do_text(examples, out_dir, cache):
+def do_text(examples, out_dir, cache, twins=True):
     """The do-file that runs one chunk of examples between ## markers; refuses
-    (ValueError) an example whose pair differs beyond twoway/dash (D57)."""
-    bad = invalid_pairs(examples)
+    (ValueError) an example whose pair differs beyond twoway/dash (D57).
+    With twins False the pairs are not checked: the gallery's graph families
+    (gallery.py --families) are not twoway commands."""
+    bad = invalid_pairs(examples) if twins else {}
     if bad:
         raise ValueError("%s: %s" % (INVALID, ", ".join(sorted(bad))))
     out = ["version 19", "set more off", "set linesize 255",

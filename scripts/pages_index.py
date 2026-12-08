@@ -59,9 +59,12 @@ PAGES_URL = "https://wbuchanan.github.io/dash/"
 GALLERY_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                            "docs", "gallery")
 #: The footer's first sentence on a gallery page.
-GALLERY_NOTE = ("Each page is a dash build of the twoway examples Stata ships: "
-                "Stata's twoway graph of each command beside the live graph dash "
+GALLERY_NOTE = ("Each page is a dash build of examples of Stata's graph commands: "
+                "Stata's own graph of each command beside the live graph dash "
                 "draws from it.")
+#: The pages of Stata's other graph commands, in the menu's order: page
+#: name -> the Stata command it shows (bar.html and dot.html are twoway's).
+FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "graph dot"}
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"
@@ -444,7 +447,9 @@ def gallery_pages(names):
     """[(page, label)] of the gallery's comparison pages *names* (scatter,
     scatter-2, ...) as the Gallery menu lists them: by plot type, each plot
     type's parts in order, labelled "scatter" or, for a plot type built in
-    parts, "scatter (part 2 of 3)" as the gallery's front page names them.
+    parts, "scatter (part 2 of 3)" as the gallery's front page names them;
+    then the pages of Stata's other graph commands (FAMILY_LABELS), each
+    labelled by its command, "graph bar".
     ValueError for a name that is not a plot type and part."""
     by_type = {}
     for n in names:
@@ -453,11 +458,13 @@ def gallery_pages(names):
             raise ValueError("the gallery page %r is not <plot type> or <plot type>-<part>" % n)
         by_type.setdefault(m.group(1), []).append((int(m.group(2) or 1), n))
     out = []
-    for pt in sorted(by_type):
+    for pt in sorted(t for t in by_type if t not in FAMILY_LABELS) + [
+            t for t in FAMILY_LABELS if t in by_type]:
         parts = sorted(by_type[pt])
+        label = FAMILY_LABELS.get(pt, pt)
         for k, n in parts:
-            out.append((n, pt if len(parts) == 1 else
-                        "%s (part %d of %d)" % (pt, k, len(parts))))
+            out.append((n, label if len(parts) == 1 else
+                        "%s (part %d of %d)" % (label, k, len(parts))))
     return out
 
 

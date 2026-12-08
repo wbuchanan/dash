@@ -39,6 +39,7 @@ Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and no
 - A bar label Stata writes in the graph's margin, such as a boxed label over the tallest bar, is drawn whole; dash cut it off at the figure's edge. (WP-52, GB-3)
 - blabel()'s box of a given height() or width() is Stata's size at every page size; it kept one size in pixels. (WP-52, GB-3)
 - The help has a section for Stata's other graph commands, their differences and the options not drawn. (WP-52, DC-2)
+- Gallery pages for graph bar, hbar and graph dot. (WP-52, DC-3)
 
 ## 0.1.0, 19nov2026
 

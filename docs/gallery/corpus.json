@@ -110,7 +110,10 @@
       "lpoly",
       "contourline",
       "mspline",
-      "mband"
+      "mband",
+      "graphbar",
+      "hbar",
+      "graphdot"
     ],
     "stata_version": "19.5"
   },

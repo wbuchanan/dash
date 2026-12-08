@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- This is a Stata 19.5 generated SVG file (http://www.stata.com) -->
+
+<svg version="1.1" width="7.500in" height="4.500in" viewBox="0 0 5400 3240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>Stata Graph - Graph</desc>
+	<rect x="0" y="0" width="5400" height="3240" style="fill:#FFFFFF;stroke:none"/>
+	<rect x="0.00" y="0.00" width="5400.00" height="3240.00" style="fill:#FFFFFF"/>
+	<rect x="3.24" y="3.24" width="5393.52" height="3233.52" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<rect x="278.94" y="113.40" width="5007.66" height="2653.26" style="fill:#FFFFFF"/>
+	<rect x="282.18" y="116.64" width="5001.18" height="2646.78" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<line x1="278.94" y1="2410.59" x2="5286.60" y2="2410.59" style="stroke:#808080;stroke-width:14.58"/>
+	<line x1="278.94" y1="1925.27" x2="5286.60" y2="1925.27" style="stroke:#808080;stroke-width:14.58"/>
+	<line x1="278.94" y1="1439.94" x2="5286.60" y2="1439.94" style="stroke:#808080;stroke-width:14.58"/>
+	<line x1="278.94" y1="954.79" x2="5286.60" y2="954.79" style="stroke:#808080;stroke-width:14.58"/>
+	<line x1="278.94" y1="469.46" x2="5286.60" y2="469.46" style="stroke:#808080;stroke-width:14.58"/>
+	<circle cx="4743.06" cy="2410.59" r="21.74" style="fill:#1A85FF"/>
+	<circle cx="4743.06" cy="2410.59" r="16.88" style="fill:none;stroke:#1A85FF;stroke-width:9.72"/>
+	<circle cx="3813.75" cy="1925.27" r="21.74" style="fill:#1A85FF"/>
+	<circle cx="3813.75" cy="1925.27" r="16.88" style="fill:none;stroke:#1A85FF;stroke-width:9.72"/>
+	<circle cx="3449.25" cy="1439.94" r="21.74" style="fill:#1A85FF"/>
+	<circle cx="3449.25" cy="1439.94" r="16.88" style="fill:none;stroke:#1A85FF;stroke-width:9.72"/>
+	<circle cx="3398.96" cy="954.79" r="21.74" style="fill:#1A85FF"/>
+	<circle cx="3398.96" cy="954.79" r="16.88" style="fill:none;stroke:#1A85FF;stroke-width:9.72"/>
+	<circle cx="3704.91" cy="469.46" r="21.74" style="fill:#1A85FF"/>
+	<circle cx="3704.91" cy="469.46" r="16.88" style="fill:none;stroke:#1A85FF;stroke-width:9.72"/>
+	<line x1="278.94" y1="2766.66" x2="5286.60" y2="2766.66" style="stroke:#000000;stroke-width:6.48"/>
+	<line x1="278.94" y1="2766.66" x2="278.94" y2="2811.54" style="stroke:#000000;stroke-width:6.48"/>
+	<text x="278.94" y="2912.86" style="font-family:'Helvetica';font-size:112.56px;fill:#000000" text-anchor="middle">0</text>
+	<line x1="1910.42" y1="2766.66" x2="1910.42" y2="2811.54" style="stroke:#000000;stroke-width:6.48"/>
+	<text x="1910.42" y="2912.86" style="font-family:'Helvetica';font-size:112.56px;fill:#000000" text-anchor="middle">10</text>
+	<line x1="3541.73" y1="2766.66" x2="3541.73" y2="2811.54" style="stroke:#000000;stroke-width:6.48"/>
+	<text x="3541.73" y="2912.86" style="font-family:'Helvetica';font-size:112.56px;fill:#000000" text-anchor="middle">20</text>
+	<line x1="5173.20" y1="2766.66" x2="5173.20" y2="2811.54" style="stroke:#000000;stroke-width:6.48"/>
+	<text x="5173.20" y="2912.86" style="font-family:'Helvetica';font-size:112.56px;fill:#000000" text-anchor="middle">30</text>
+	<text x="2782.69" y="3070.31" style="font-family:'Helvetica';font-size:112.56px;fill:#000000" text-anchor="middle">mean of mpg</text>
+	<line x1="278.94" y1="2766.66" x2="278.94" y2="113.40" style="stroke:#000000;stroke-width:6.48"/>
+	<text x="233.89" y="2450.03" style="font-family:'Helvetica';font-size:112.56px;fill:#000000" text-anchor="end">5</text>
+	<text x="233.89" y="1964.71" style="font-family:'Helvetica';font-size:112.56px;fill:#000000" text-anchor="end">4</text>
+	<text x="233.89" y="1479.38" style="font-family:'Helvetica';font-size:112.56px;fill:#000000" text-anchor="end">3</text>
+	<text x="233.89" y="994.22" style="font-family:'Helvetica';font-size:112.56px;fill:#000000" text-anchor="end">2</text>
+	<text x="233.89" y="508.90" style="font-family:'Helvetica';font-size:112.56px;fill:#000000" text-anchor="end">1</text>
+</svg>

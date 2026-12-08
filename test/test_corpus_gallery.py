@@ -22,8 +22,8 @@ import time
 import pytest
 
 from corpus_gallery_helpers import (  # noqa: E402,F401
-    _PANEL_ROWS, _ROOT, _SMOKE, _example, _panel_rows, _row, _verdict,
-    gallery_page_html)
+    FAMILY_TEXT, _PANEL_ROWS, _ROOT, _SMOKE, _example, _panel_rows, _row, _verdict,
+    family_file, family_row, gallery_page_html, stata_stand_in)
 sys.path.insert(0, _ROOT)
 
 from scripts.corpus import gallery, ledger, summary, twoway_run  # noqa: E402
@@ -239,6 +239,9 @@ class TestCaptions:
         cap, alt = gallery.captions(_row("d-4", cmd=long_cmd), "twoway")
         assert cap == "" and "\r" not in alt and "\n" not in alt
         assert len(alt) == 200 and alt.endswith("...")
+        # A graph family's picture is not twoway's.
+        assert gallery.captions(family_row("graph dot mpg, over(rep78)"), "twoway") == (
+            "", "Stata: graph dot mpg, over(rep78)")
 
     def test_stata_terms_only(self):
         for bad in ("x ticks (AX-4)", "plot:PT-13", "glyph_extents", "frame gf2"):
@@ -246,9 +249,66 @@ class TestCaptions:
         assert gallery.stata_terms_only("x-axis ticks, legend keys") is True
 
 
+class TestFamilies:
+    """WP-52 DC-3: graph bar, graph hbar and graph dot have pages of their
+    own, built from a list of Stata commands apart from the twoway corpus."""
+
+    def test_family_page_is_named_by_the_first_two_words(self):
+        for cmd, page in (("graph bar mpg, over(foreign)", "graphbar"),
+                          ("gr bar, over(rep78)", "graphbar"),
+                          ("graph hbar (mean) price", "hbar"), ("gr hbar price", "hbar"),
+                          ("graph dot mpg", "graphdot"), ("  graph  dot mpg", "graphdot"),
+                          ("graph box mpg", None), ("graph twoway bar y x", None),
+                          ("twoway bar y x", None), ("bar y x", None), ("hbar price", None),
+                          ("graph", None), ("", None)):
+            assert gallery.family_page(cmd) == page, cmd
+
+    def test_family_dash_is_the_notebooks_rewrite(self):
+        import dash_magic
+        for cmd, dash in (("graph bar mpg, over(foreign)", "dash graph bar mpg, over(foreign)"),
+                          ("gr bar mpg", "dash gr bar mpg"), ("graph hbar x", "dash hbar x"),
+                          ("graph dot mpg, over(rep78)", "dash graph dot mpg, over(rep78)")):
+            assert gallery.family_dash(cmd) == dash == dash_magic.rewrite_line(cmd).text
+
+    def test_family_rows_reads_the_list(self, tmp_path):
+        rows = gallery.family_rows(family_file(tmp_path))
+        assert rows == [family_row("graph bar mpg, over(foreign)"), family_row("gr hbar mpg"),
+                        family_row("graph dot wage, over(race)", data="nlsw88")]
+        assert [r["id"][:-8] for r in rows] == ["family-graphbar-", "family-hbar-",
+                                                "family-graphdot-"]
+        assert all(re.match(r"^family-[a-z]+-[0-9a-f]{8}$", r["id"]) for r in rows)
+        assert rows[1]["example"]["dash_cmd"] == "dash hbar mpg"
+        # Every row is on the gallery, on its family's page.
+        assert {p: len(r) for p, r in gallery.pages(rows).items()} == {
+            "graphbar": 1, "hbar": 1, "graphdot": 1}
+        for bad in ("graph bar mpg\n",                       # no data: line before it
+                    "data: auto\nscatter mpg weight\n",      # not a family's command
+                    "data: auto\ngraph bar mpg\ngraph bar mpg\n",   # twice
+                    "data: Auto x\ngraph bar mpg\n"):
+            with pytest.raises(ValueError):
+                gallery.family_rows(family_file(tmp_path, bad))
+
+
 class TestPanelTexts:
 
+    def test_the_label_is_the_rows(self):
+        for cmd, label in (("graph bar mpg", "Stata on graph bar"),
+                           ("graph hbar mpg", "Stata on graph hbar"),
+                           ("graph dot mpg", "Stata on graph dot")):
+            r = family_row(cmd)
+            assert gallery.panel_label(r, "twoway") == label
+            assert gallery.panel_label(r, "dash") == "Stata on dash"
+        # twoway's bar and dot are not the families'.
+        for r in (_row("a-1"), _row("b-2", plottype="bar"), _row("c-3", plottype="dot")):
+            assert gallery.panel_label(r, "twoway") == "Stata on twoway"
+            assert gallery.panel_label(r, "dash") == "Stata on dash"
+
     def test_label_command_and_a_refusals_note(self):
+        f = family_row("graph hbar mpg, over(rep78)")
+        assert gallery.panel_texts(f, "twoway", "live") == (
+            "Stata on graph hbar", "graph hbar mpg, over(rep78)", "")
+        assert gallery.panel_texts(f, "dash", "live") == (
+            "Stata on dash", "dash hbar mpg, over(rep78)", "")
         r = _row("a-1", verdict="Close", summary_="x-axis ticks, legend keys")
         assert gallery.panel_texts(r, "twoway", "live") == (
             "Stata on twoway", "scatter mpg weight", "")
@@ -694,6 +754,14 @@ class TestHeroes:
         assert gallery._KEY_HTML in hero and 'class="parts"' not in hero
         assert gallery.page_hero("area", ["area"], 1, _META)[1].startswith(
             "1 example of twoway area:")
+        # A graph family's page is named by its command, in its heading and key.
+        title, lead, hero = gallery.page_hero("graphbar", ["graphbar"], 2, _META)
+        assert title == "graph bar beside dash"
+        assert lead == ("2 examples of graph bar: each row puts Stata's graph beside the "
+                        "live graph dash draws from the same data and options. "
+                        "Drawn on 23nov2026 at dash commit 0123456.")
+        assert '<span class="swatch twoway"></span>Stata on graph bar:' in hero
+        assert "twoway" not in hero.replace("swatch twoway", "")
 
     def test_a_page_of_three_parts_links_each(self):
         parts = ["scatter", "scatter-2", "scatter-3"]
@@ -737,6 +805,13 @@ class TestDressPages:
             assert text == pi.dress(built_page, title, lead, hero, current, menu), p
             # dash's own title is gone from the page's heading.
             assert "<title>%s</title>" % title in text
+        # The families' pages are dressed with no front page of their own.
+        (tmp_path / "f").mkdir()
+        (tmp_path / "f" / "hbar.html").write_text(built_page, encoding="utf-8")
+        gallery.dress_pages({"hbar": [1]}, str(tmp_path / "f"), _META, index=False)
+        assert os.listdir(tmp_path / "f") == ["hbar.html"]
+        assert "<title>graph hbar beside dash</title>" in (
+            tmp_path / "f" / "hbar.html").read_text(encoding="utf-8")
 
 
 class TestSwapIn:
@@ -1047,6 +1122,64 @@ class TestMain:
                           "--ids", str(ids)])
         assert (_tree(str(g)), readme.read_bytes()) == before
 
+    def test_families_adds_its_pages_and_leaves_twoways(self, tmp_path, cache, monkeypatch,
+                                                         capsys, built_page):
+        g, run = tmp_path / "g", tmp_path / "scratch"
+        (g / "svg").mkdir(parents=True)
+        (g / "svg" / "old-twoway.svg").write_text("old")
+        (g / "scatter.html").write_text("old page")
+        (g / "index.html").write_text("old index")
+        corpus = {"_meta": {"pages": ["scatter"], "load_s": {"scatter.html": 1.5},
+                            "generated": "23nov2026"}, "examples": [{"id": "a-1"}]}
+        gallery.write_corpus_json(corpus, str(g))
+        before = _tree(str(g))
+        monkeypatch.setattr(twoway_run, "SLOT_CMD", stata_stand_in(tmp_path))
+
+        def fake_run_page(page_dir):  # a built page is written as dash build writes it
+            with open(os.path.join(os.path.dirname(page_dir), "out", "%s.html"
+                                   % os.path.basename(page_dir)), "w") as fh:
+                fh.write(built_page)
+            return {"frames": {}, "images": {}, "graphs": {}, "static": {}, "build": 0,
+                    "error": None}
+        monkeypatch.setattr(gallery, "run_page", fake_run_page)
+        monkeypatch.setattr(gallery, "panel_page", lambda *a: 0)
+        monkeypatch.setattr(gallery, "measure_load",
+                            lambda paths: {os.path.basename(p): 0.25 for p in paths})
+        want = gallery.pages(gallery.family_rows(gallery.FAMILY_PATH))
+        assert set(want) == {"graphbar", "hbar", "graphdot"}
+
+        def check(pages):
+            got = _tree(str(g))
+            mine = {"%s.html" % p for p in pages} | {
+                "svg/%s-twoway.svg" % r["id"] for p in pages for r in want[p]}
+            assert set(got) == set(before) | mine
+            # Nothing of twoway's changed but corpus.json's list of pages.
+            assert {k: v for k, v in got.items() if k not in mine | {"corpus.json"}} == {
+                k: v for k, v in before.items() if k != "corpus.json"}
+            now = json.loads((g / "corpus.json").read_text(encoding="utf-8"))
+            assert now["_meta"].pop("pages") == ["scatter"] + pages
+            corpus["_meta"].pop("pages", None)
+            assert now == corpus
+            out = capsys.readouterr().out
+            for p in pages:
+                assert "<title>graph " in (g / (p + ".html")).read_text(encoding="utf-8")
+                assert re.search(r"gallery: %s\.html is \d+\.\d\d MB, loads in 0\.25 s in "
+                                 r"headless Chrome \(%d examples\)" % (p, len(want[p])), out)
+
+        args = ["--families", "--run", str(run), "--gallery", str(g)]
+        assert gallery.main(args + ["--only", "hbar"]) == 0
+        check(["hbar"])
+        # The Stata side ran through twoway_run's wrapper, each command as written.
+        do = (run / "tw" / "twoway.do").read_text(encoding="utf-8")
+        for r in want["hbar"]:
+            assert "capture noisily %s\n" % r["example"]["cmd"] in do
+            assert '/%s.svg", as(svg) replace' % r["id"] in do
+        assert gallery.main(args) == 0
+        check(["hbar", "graphbar", "graphdot"])
+        with pytest.raises(SystemExit):
+            gallery.main(args + ["--only", "scatter"])
+        capsys.readouterr()
+
 
 class TestSummary:
 
@@ -1143,12 +1276,20 @@ class TestTheCommittedGallery:
         with open(os.path.join(_ROOT, "docs", "gallery", "corpus.json"), encoding="utf-8") as fh:
             corpus = json.load(fh)
         meta = corpus["_meta"]
-        want = {"corpus.json", "index.html"} | {"%s.html" % p for p in meta["pages"]}
+        # The families' pages (WP-52) are built apart: corpus.json lists them
+        # among its pages and holds nothing else of theirs.
+        family = [p for p in meta["pages"] if p in gallery.FAMILY_LABELS]
+        twoway = [p for p in meta["pages"] if p not in family]
+        want = {"corpus.json", "index.html"} | {"%s.html" % p for p in twoway}
         for e in corpus["examples"]:
             want |= {e[k] for k in ("twoway_svg", "dash_svg") if e[k]}
+        theirs = {"%s.html" % p for p in family} | {
+            "svg/%s-twoway.svg" % r["id"] for r in gallery.family_rows(gallery.FAMILY_PATH)
+            if r["example"]["plottype"] in family}
         got = {os.path.relpath(p, "docs/gallery") for p in _git_ls("docs/gallery")}
-        assert got == want
-        assert set(meta["load_s"]) == {"%s.html" % p for p in meta["pages"]} | {"index.html"}
+        assert got - theirs == want
+        assert got & theirs in (set(), theirs)
+        assert set(meta["load_s"]) == {"%s.html" % p for p in twoway} | {"index.html"}
         assert all(isinstance(v, (int, float)) and v > 0 for v in meta["load_s"].values())
         n = meta["counts"]
         assert n["Same"] + n["Close"] + n["Differs"] + n["skipped"] == n["examples"]

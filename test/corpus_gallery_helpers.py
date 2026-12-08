@@ -103,3 +103,46 @@ def gallery_page_html(rows, kinds, title="dash beside twoway: scatter"):
                 return dr.DashRenderer(sp, dp).render()
             finally:
                 curdoc().clear()
+
+
+#: A family example list as scripts/corpus/family_examples.txt is written.
+FAMILY_TEXT = ("# graph bar\n\ndata: auto\ngraph bar mpg, over(foreign)\n"
+               "gr hbar mpg\n\ndata: nlsw88\n# dots\ngraph dot wage, over(race)\n")
+
+
+def family_file(tmp_path, text=FAMILY_TEXT):
+    """The path of a family example list holding *text*."""
+    path = tmp_path / "family_examples.txt"
+    path.write_text(text, encoding="utf-8")
+    return str(path)
+
+
+def family_row(cmd, data="auto"):
+    """The row gallery.family_rows makes of the Stata command *cmd*."""
+    import hashlib
+    page = gallery.family_page(cmd)
+    return {"id": "family-%s-%s" % (page, hashlib.sha1(cmd.encode("utf-8")).hexdigest()[:8]),
+            "example": {"cmd": cmd, "dash_cmd": gallery.family_dash(cmd), "plottype": page,
+                        "data": data, "setup": ["sysuse %s, clear" % data]},
+            "verdict": {"gallery": True}}
+
+
+def stata_stand_in(tmp_path):
+    """A stand-in for stata_slot.sh on the Stata side of a families build:
+    it reads the do-file twoway_run.do_text wrote, writes the SVG each
+    `graph export' line names and the log Stata would leave beside it."""
+    script = tmp_path / "fake_stata.py"
+    script.write_text(
+        "import os, re, sys\n"
+        "d, do = sys.argv[1], sys.argv[2]\n"
+        "text = open(do, encoding='utf-8').read()\n"
+        "log = ['##VERSION 19.5']\n"
+        "for path, i in re.findall(r'graph export \"([^\"]+/([^/\"]+)\\.svg)\"', text):\n"
+        "    open(path, 'w').write(%r)\n"
+        "    log += ['##BEGIN ' + i, '##SETUP %%s 0' %% i, '##RC %%s 0' %% i,\n"
+        "            '##EXPORT %%s 0' %% i]\n"
+        "name = os.path.splitext(os.path.basename(do))[0] + '.log'\n"
+        "open(os.path.join(d, name), 'w').write('\\n'.join(log) + '\\n')\n"
+        % ('<svg xmlns="http://www.w3.org/2000/svg" width="5.5in" height="4in"></svg>',),
+        encoding="utf-8")
+    return [sys.executable, str(script)]

@@ -4,6 +4,8 @@
                                       [--ids <file>] [--pages-url <url>] [--jobs N]
                                       [--skip-build]
     python3 scripts/corpus/gallery.py --run <run> --suggest-ids
+    python3 scripts/corpus/gallery.py --families --run <scratch> [--gallery <dir>]
+                                      [--only PAGE ...] [--jobs N]
 
 Reads the run's examples.jsonl, twoway.jsonl, dash.jsonl and verdicts.jsonl
 and writes, into a staging folder <run>/gallery/out/ first: svg/<id>-twoway.svg
@@ -27,6 +29,21 @@ twoway refuses is dropped from the comparison, DECISIONS D52) and, with
 --readme, the README block written between its markers.
 The gallery is built only at WP-50's closeout (DECISIONS P4-8).
 
+--families (WP-52 DC-3) builds the pages of Stata's other graph commands
+apart from the corpus: graphbar.html (graph bar), hbar.html (graph hbar) and
+graphdot.html (graph dot), or those --only names.  --run then names a scratch
+folder to work in, not a corpus run.  The examples are the Stata commands of
+scripts/corpus/family_examples.txt; each one's dash command is the notebook's
+rewrite of it (dash_magic.rewrite_line).  Stata draws every example in one
+session (twoway_run.do_text's wrapper through scripts/stata_slot.sh), each
+page is one `dash build' as above, dressed and timed, and only when all have
+built are the pages and their svg/<id>-twoway.svg files added to --gallery and
+their names to corpus.json's _meta.pages.  Nothing else there changes: no
+page or SVG of twoway's, no other key of corpus.json, not index.html.  Run
+`scripts/pages_index.py --gallery <dir>' after it to put the new Gallery menu
+on every page.  A later whole build (--run <run> without --families) writes
+twoway's pages alone: run --families again after it.
+
 FRAME_LIMIT: measured 22oct2026, one Stata session created 99 frames besides
 `default' (100 in all), so a page holds at most FRAME_LIMIT - 2 setup frames
 with a live graph (one for `default', one for the stack frame dash build
@@ -46,6 +63,7 @@ import argparse
 import base64
 import concurrent.futures
 import datetime
+import hashlib
 import html
 import json
 import re
@@ -54,11 +72,17 @@ import subprocess
 import time
 import urllib.parse
 
+import dash_magic
 from scripts import pages_index
 from scripts.corpus import dash_run, datasets, twoway_run
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 IDS_PATH = os.path.join(REPO, "scripts", "corpus", "readme_examples.txt")
+#: The Stata commands of the graph families' pages (--families).
+FAMILY_PATH = os.path.join(REPO, "scripts", "corpus", "family_examples.txt")
+#: The graph families' pages, in the order they are built: page name -> the
+#: Stata command it shows (D-52-08.h: bar.html and dot.html are twoway's).
+FAMILY_LABELS = pages_index.FAMILY_LABELS
 
 #: Frames one Stata session held, `default' included (measured 22oct2026: 99 created).
 FRAME_LIMIT = 100
@@ -99,6 +123,8 @@ _MARK_RE = re.compile(r"^##(FRAME|IMAGE|GRAPH|STATIC|BUILD)\s+(\S+)(?:\s+(-?\d+)
 _DATA_URI_RE = re.compile(r"data:image/([^;,\"'\s)]+)((?:;[^,\"'\s)]*)?),([^\"'\s)<>]*)", re.I)
 _IMAGE_RE = re.compile(r"<image\b[^>]*>", re.I)
 _HREF_RE = re.compile(r"(?:^|\s)(?:xlink:)?href\s*=\s*(\"[^\"]*\"|'[^']*')", re.I)
+_TWO_WORDS_RE = re.compile(r"\s*([A-Za-z_]+)\s+([A-Za-z_]+)")
+_DATA_RE = re.compile(r"^data:\s*([a-z0-9_]+)$")
 
 
 # ---- reading a run ------------------------------------------------------------
@@ -160,6 +186,71 @@ def pages(rows):
             raise ValueError("gallery: %s has the plot type %r, not [a-z0-9]+" % (r["id"], pt))
         out.setdefault(pt, []).append(r)
     return out
+
+
+# ---- the graph families (WP-52 DC-3) ---------------------------------------------
+
+def family_page(cmd):
+    """The page of the Stata command *cmd*: "graphbar" for graph bar, "hbar"
+    for graph hbar, "graphdot" for graph dot, by its first two words as the
+    notebook's rewriter reads them (dash_magic's word sets); None for any
+    other command."""
+    m = _TWO_WORDS_RE.match(cmd)
+    if not m or m.group(1) not in dash_magic._GRAPH_WORDS:
+        return None
+    for page, words in (("graphbar", dash_magic._GRAPH_BAR_WORDS),
+                        ("hbar", dash_magic._GRAPH_HBAR_WORDS),
+                        ("graphdot", dash_magic._GRAPH_DOT_WORDS)):
+        if m.group(2) in words:
+            return page
+    return None
+
+
+def family_dash(cmd):
+    """The dash command of the Stata command *cmd*: the notebook's rewrite
+    of it, so the gallery and the notebook cannot drift."""
+    return dash_magic.rewrite_line(cmd).text
+
+
+def family_rows(path):
+    """The rows of the family example list *path*, in its order, in the
+    shape write_page reads.  The list holds one Stata command a line; blank
+    lines and # comments are skipped and a `data: <name>' line names the
+    dataset (sysuse <name>, clear) of the commands after it.  ValueError for
+    a command before any data: line, one that is no family's, or one listed
+    twice."""
+    rows, seen, data = [], set(), None
+    with open(path, encoding="utf-8") as fh:
+        for n, raw in enumerate(fh, 1):
+            cmd = raw.strip()
+            if not cmd or cmd.startswith("#"):
+                continue
+            if cmd.startswith("data:"):
+                m = _DATA_RE.match(cmd)
+                if not m:
+                    raise ValueError("gallery: %s line %d: not `data: <name>'" % (path, n))
+                data = m.group(1)
+                continue
+            page = family_page(cmd)
+            if page is None or data is None or cmd in seen:
+                raise ValueError("gallery: %s line %d: %s" % (path, n, (
+                    "not a graph bar, graph hbar or graph dot command" if page is None else
+                    "no data: line before it" if data is None else "listed twice")))
+            seen.add(cmd)
+            rows.append({
+                "id": "family-%s-%s" % (page,
+                                        hashlib.sha1(cmd.encode("utf-8")).hexdigest()[:8]),
+                "example": {"cmd": cmd, "dash_cmd": family_dash(cmd), "plottype": page,
+                            "data": data, "setup": ["sysuse %s, clear" % data]},
+                "verdict": {"gallery": True}})
+    return rows
+
+
+def _family(row):
+    """The Stata command a family row's page shows ("graph bar"), else None."""
+    if not row["id"].startswith("family-"):
+        return None
+    return FAMILY_LABELS.get(row["example"].get("plottype"))
 
 
 def _setup(row, cache):
@@ -303,7 +394,7 @@ def captions(row, kind):
         return (_clean("dash's exported SVG (static: dataset not in the cache: %s)"
                        % " ".join(_missing_names(row)), CAPTION_MAX),
                 _clean("dash: " + cmd, ALT_MAX))
-    return "", _clean("twoway: " + cmd, ALT_MAX)
+    return "", _clean(("Stata: " if _family(row) else "twoway: ") + cmd, ALT_MAX)
 
 
 # ---- panels -------------------------------------------------------------------
@@ -329,6 +420,13 @@ _NOTE_HTML = ('<div style="margin:6px 0;font:14px/1.4 -apple-system,BlinkMacSyst
 _DOC_RE = re.compile(r'(<script type="application/json" id="[^"]+">)(.*?)(</script>)', re.S)
 
 
+def panel_label(row, side):
+    """The label above a row's "twoway" or "dash" panel: PANEL_LABELS', but
+    "Stata on graph bar" (hbar, dot) on the Stata side of a family's row."""
+    family = _family(row)
+    return "Stata on " + family if family and side == "twoway" else PANEL_LABELS[side]
+
+
 def panel_texts(row, side, kind):
     """(label, command, note) of a row's "twoway" or "dash" panel.  The note
     says why a refused row has no dash graph; it is empty otherwise."""
@@ -343,7 +441,7 @@ def panel_texts(row, side, kind):
         note = ("dash r(%d): %s" % (rc, v.get("first_dash") or "") if rc not in (0, None)
                 else "dash did not draw this graph on this page")
         note = _clean(note, CAPTION_MAX)
-    return PANEL_LABELS[side], cmd, note
+    return panel_label(row, side), cmd, note
 
 
 def _div(ident, text):
@@ -631,10 +729,11 @@ def write_index(page_rows, shown, out_dir, index_dir, repo):
 
 #: The key under each page's heading: the colours of PANEL_COLOURS, drawn by
 #: the site's stylesheet (.swatch.twoway, .swatch.dash).
-_KEY_HTML = ('<ul class="key" aria-label="Key">'
-             '<li><span class="swatch twoway"></span>Stata on twoway: Stata\'s own graph</li>'
-             '<li><span class="swatch dash"></span>Stata on dash: the live dash graph '
-             "of the same command</li></ul>")
+_KEY_FMT = ('<ul class="key" aria-label="Key">'
+            '<li><span class="swatch twoway"></span>Stata on %s: Stata\'s own graph</li>'
+            '<li><span class="swatch dash"></span>Stata on dash: the live dash graph '
+            "of the same command</li></ul>")
+_KEY_HTML = _KEY_FMT % "twoway"
 
 
 def _drawn(meta):
@@ -645,18 +744,24 @@ def page_hero(page, parts, n, meta):
     """(title, lead, hero HTML) of the comparison page *page*, one of its
     plot type's *parts* (page names in order), holding *n* examples: its
     heading, a lead naming the count, date and commit, the key to its
-    panels' colours and, for a plot type built in parts, a link to each."""
+    panels' colours and, for a plot type built in parts, a link to each.
+    A graph family's page (FAMILY_LABELS) is named by its command, "graph
+    bar", where twoway's is "twoway bar"."""
     pt = page.split("-")[0]
     k = parts.index(page) + 1
-    title = "twoway %s beside dash" % pt + (
+    family = FAMILY_LABELS.get(pt)
+    name = family or "twoway %s" % pt
+    title = "%s beside dash" % name + (
         ", part %d of %d" % (k, len(parts)) if len(parts) > 1 else "")
-    lead = ("%d example%s of twoway %s: each row puts Stata's twoway graph beside the "
-            "live graph dash draws from the same command. %s"
-            % (n, "" if n == 1 else "s", pt, _drawn(meta)))
+    lead = ("%d example%s of %s: each row puts Stata's %s beside the "
+            "live graph dash draws from the same %s. %s"
+            % (n, "" if n == 1 else "s", name, "graph" if family else "twoway graph",
+               "data and options" if family else "command", _drawn(meta)))
     hero = ['<section class="hero">', "<h1>%s</h1>" % html.escape(title, quote=False),
-            '<p class="lead">%s</p>' % html.escape(lead, quote=False), _KEY_HTML]
+            '<p class="lead">%s</p>' % html.escape(lead, quote=False),
+            _KEY_FMT % family if family else _KEY_HTML]
     if len(parts) > 1:
-        hero += ['<nav class="parts" aria-label="Parts of twoway %s">' % pt,
+        hero += ['<nav class="parts" aria-label="Parts of %s">' % name,
                  "<span>Parts:</span>"]
         hero += ['<a href="%s.html"%s>%d</a>' % (p, ' aria-current="page"' if p == page
                                                  else "", j)
@@ -681,18 +786,20 @@ def index_hero(page_rows, meta):
     return title, lead, "\n".join(hero)
 
 
-def dress_pages(page_rows, out_dir, meta):
+def dress_pages(page_rows, out_dir, meta, index=True):
     """Put each built page in <out_dir> and the front page in the site's
     chrome (scripts/pages_index.dress): the bar with the Gallery menu
     listing every page, the page's heading (page_hero, index_hero) above
-    dash's graphs on a white canvas, and the footer."""
+    dash's graphs on a white canvas, and the footer.  With index False
+    there is no front page to dress (--families)."""
     menu = pages_index.gallery_pages(list(page_rows))
     by_type = {}
     for p in page_rows:
         by_type.setdefault(p.split("-")[0], []).append(p)
     todo = [(p, page_hero(p, by_type[p.split("-")[0]], len(r), meta))
             for p, r in page_rows.items()]
-    todo.append(("index", index_hero(page_rows, meta)))
+    if index:
+        todo.append(("index", index_hero(page_rows, meta)))
     for p, (title, lead, hero) in todo:
         path = os.path.join(out_dir, p + ".html")
         with open(path, encoding="utf-8") as fh:
@@ -959,6 +1066,96 @@ def _meta(run_dir, repo):
             "dash_commit": _git_head(repo), "stata_version": version}
 
 
+def _family_stata(rows, run_dir):
+    """Draw every family row's Stata command in one Stata session (the
+    wrapper of twoway_run.do_text, through scripts/stata_slot.sh) and give
+    each row its "twoway" record (the SVG at <run_dir>/twoway/<id>.svg) and
+    the "dash" record of a row dash is to draw on the page.  RuntimeError
+    naming the commands Stata did not draw."""
+    d = os.path.join(run_dir, "tw")
+    svg = os.path.join(d, "svg")
+    os.makedirs(svg, exist_ok=True)
+    examples = [dict(r["example"], id=r["id"]) for r in rows]
+    do, log = os.path.join(d, "twoway.do"), os.path.join(d, "twoway.log")
+    with open(do, "w", encoding="utf-8") as fh:
+        fh.write(twoway_run.do_text(examples, svg, datasets.cache_dir(), twins=False))
+    if os.path.exists(log):
+        os.remove(log)
+    subprocess.run(list(twoway_run.SLOT_CMD) + [d, do], check=False,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    parsed = twoway_run.parse_log(twoway_run._read(log))
+    recs = twoway_run.records(examples, parsed, svg, run_dir)
+    bad = [e["cmd"] for e, rec in zip(examples, recs) if rec["rc"] != 0 or not rec["svg"]]
+    if bad:
+        raise RuntimeError("gallery: Stata did not draw: %s (see %s)" % ("; ".join(bad), log))
+    if parsed.get("_version"):
+        with open(os.path.join(run_dir, "stata_version.txt"), "w", encoding="utf-8") as fh:
+            fh.write(parsed["_version"] + "\n")
+    for r, rec in zip(rows, recs):
+        r["twoway"] = rec
+        r["dash"] = {"id": r["id"], "rc": 0, "svg": None, "first_line": None}
+        r["verdict"].update(rc_twoway=0, rc_dash=0)
+
+
+def _families(a, only):
+    """main's --families branch: build the pages *only* names (every page
+    of FAMILY_LABELS by default) in the scratch folder a.run and add them to
+    a.gallery (the module's text says what changes there)."""
+    run_dir = os.path.abspath(a.run)
+    cpath = os.path.join(a.gallery, "corpus.json")
+    if not os.path.exists(cpath):
+        raise RuntimeError("gallery: %s holds no corpus.json: build twoway's gallery first"
+                           % a.gallery)
+    rows = family_rows(FAMILY_PATH)
+    page_rows = {p: [r for r in rows if r["example"]["plottype"] == p]
+                 for p in FAMILY_LABELS if p in only}
+    page_rows = {p: r for p, r in page_rows.items() if r}
+    todo = [r for prow in page_rows.values() for r in prow]
+    os.makedirs(run_dir, exist_ok=True)
+    _family_stata(todo, run_dir)
+    meta = _meta(run_dir, REPO)
+    out_dir = os.path.join(run_dir, "gallery", "out")
+    if os.path.exists(out_dir):
+        shutil.rmtree(out_dir)
+    os.makedirs(out_dir)
+    copy_svgs(todo, run_dir, out_dir)
+    built = build_pages(page_rows, run_dir, out_dir, REPO, a.jobs)
+    by_id = {r["id"]: r for r in todo}
+    refused = ["%s (%s.html)" % (by_id[i]["example"]["dash_cmd"], p)
+               for p, b in built.items() for i, k in b["shown"].items() if k != "live"]
+    if refused:
+        raise RuntimeError("gallery: dash did not draw: " + "; ".join(refused))
+    dress_pages(page_rows, out_dir, meta, index=False)
+    for p in page_rows:
+        if os.path.getsize(os.path.join(out_dir, p + ".html")) > PAGE_BYTES_MAX:
+            raise RuntimeError("gallery: %s.html is over %d bytes in the site's chrome"
+                               % (p, PAGE_BYTES_MAX))
+    load_s = measure_load([os.path.join(out_dir, p + ".html") for p in page_rows])
+    # Every page has built: add them to the gallery, replacing their own
+    # earlier files alone.
+    svg = os.path.join(a.gallery, "svg")
+    os.makedirs(svg, exist_ok=True)
+    for p, prow in page_rows.items():
+        for f in os.listdir(svg):
+            if f.startswith("family-%s-" % p):
+                os.remove(os.path.join(svg, f))
+        for r in prow:
+            f = "%s-twoway.svg" % r["id"]
+            shutil.copyfile(os.path.join(out_dir, "svg", f), os.path.join(svg, f))
+        shutil.copyfile(os.path.join(out_dir, p + ".html"),
+                        os.path.join(a.gallery, p + ".html"))
+    with open(cpath, encoding="utf-8") as fh:
+        corpus = json.load(fh)
+    listed = corpus["_meta"].get("pages") or []
+    corpus["_meta"]["pages"] = listed + [p for p in page_rows if p not in listed]
+    write_corpus_json(corpus, a.gallery)
+    for name, s in load_s.items():
+        size = os.path.getsize(os.path.join(a.gallery, name)) / 1e6
+        print("gallery: %s is %.2f MB, loads in %.2f s in headless Chrome (%d examples)"
+              % (name, size, s, len(page_rows[name[:-5]])))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--run", required=True, metavar="RUN_DIR")
@@ -969,7 +1166,18 @@ def main(argv=None):
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--skip-build", action="store_true")
     ap.add_argument("--suggest-ids", action="store_true")
+    ap.add_argument("--families", action="store_true")
+    ap.add_argument("--only", nargs="+", default=None, metavar="PAGE")
     a = ap.parse_args(argv)
+    if a.only is not None and not a.families:
+        ap.error("--only goes with --families")
+    if a.families:
+        if a.readme or a.skip_build or a.suggest_ids:
+            ap.error("--families takes --run, --gallery, --only and --jobs alone")
+        for p in a.only or ():
+            if p not in FAMILY_LABELS:
+                ap.error("--only %s: the pages are %s" % (p, ", ".join(FAMILY_LABELS)))
+        return _families(a, a.only or list(FAMILY_LABELS))
     run_dir = os.path.abspath(a.run)
     rows, dropped = load_run(run_dir)
     if dropped:

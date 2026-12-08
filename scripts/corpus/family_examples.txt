@@ -1,0 +1,68 @@
+# The gallery's examples of Stata's other graph commands (WP-52 DC-3):
+# scripts/corpus/gallery.py --families draws each beside the dash graph of
+# its rewrite (dash_magic.rewrite_line) on graphbar.html, hbar.html and
+# graphdot.html.  One Stata command a line; a `data: <name>' line names the
+# dataset (sysuse <name>, clear) of the commands after it.  Every command
+# is the Stata command of a judged image pair of
+# scripts/corpus/family_pairs.jsonl; scheme(stcolor) stays, as neither side
+# of a page sets a scheme of its own.
+
+# graph bar
+data: auto
+graph bar price, scheme(stcolor)
+graph bar (mean) price, over(rep78) scheme(stcolor)
+graph bar price, over(rep78) over(foreign) scheme(stcolor)
+graph bar (mean) price weight, over(foreign) scheme(stcolor)
+graph bar (sum) price weight, over(rep78) stack scheme(stcolor)
+graph bar price, over(rep78) over(foreign) asyvars scheme(stcolor)
+graph bar (sum) price weight, over(rep78) stack percentages scheme(stcolor)
+graph bar price, over(rep78) by(foreign) scheme(stcolor)
+graph bar price, over(rep78) blabel(bar, format(%9.0f)) scheme(stcolor)
+graph bar price, over(rep78, sort(1) descending) scheme(stcolor)
+graph bar price, over(rep78) missing scheme(stcolor)
+graph bar, over(rep78) scheme(stcolor)
+graph bar price weight, over(foreign) showyvars scheme(stcolor)
+graph bar price, over(rep78) over(foreign) xalternate yalternate scheme(stcolor)
+graph bar price, over(rep78, label(alternate)) over(foreign) scheme(stcolor)
+graph bar price, over(rep78, label(angle(45) labsize(large) ticks)) over(foreign) scheme(stcolor)
+graph bar (meanci) price, over(rep78) blabel(bar, cilower ciupper) scheme(stcolor)
+graph bar price, over(rep78) over(foreign) blabel(bar, box margin(medium)) scheme(stcolor)
+graph bar price mpg, over(foreign) bar(1, lcolor(black) lwidth(thick)) bar(2, fintensity(50)) bargap(20) outergap(50) scheme(stcolor)
+graph bar price mpg, over(rep78) assecondcategory scheme(stcolor)
+graph bar price, over(rep78, axis(outergap(5) lcolor(red))) over(foreign, label(labcolor(red))) scheme(stcolor)
+graph bar price, over(rep78) blabel(bar, placement(e)) scheme(stcolor)
+graph bar price, over(rep78) blabel(bar, position(inside) placement(nw)) scheme(stcolor)
+graph bar price, over(rep78) blabel(bar, box width(12) height(6) justification(left) alignment(top)) scheme(stcolor)
+graph bar price, over(rep78) blabel(bar, box height(8)) scheme(stcolor)
+graph bar price, over(rep78, label(grid glcolor(red))) over(foreign, label(grid glwidth(thick))) scheme(stcolor)
+graph bar price, over(rep78, axis(style(horizontal_default))) over(foreign) scheme(stcolor)
+graph bar price, over(rep78, axis(range(0 200))) scheme(stcolor)
+data: nlsw88
+graph bar wage, over(married) over(collgrad) over(race) scheme(stcolor)
+
+# graph hbar
+data: auto
+graph hbar (median) price, over(rep78) over(foreign) scheme(stcolor)
+graph hbar price, over(rep78) by(foreign) scheme(stcolor)
+graph hbar price, over(rep78, label(ticks)) over(foreign) blabel(bar, position(inside)) xalternate scheme(stcolor)
+graph hbar price, over(rep78) blabel(bar, placement(n)) scheme(stcolor)
+graph hbar price, over(rep78, label(grid)) scheme(stcolor)
+
+# graph dot
+data: auto
+graph dot mpg, over(rep78) scheme(stcolor)
+graph dot (mean) mpg trunk, over(foreign) scheme(stcolor)
+graph dot mpg, over(foreign) over(rep78) scheme(stcolor)
+graph dot mpg, over(foreign) over(rep78) asyvars scheme(stcolor)
+graph dot mpg, over(rep78) linetype(line) scheme(stcolor)
+graph dot mpg, over(rep78) linetype(rectangle) rwidth(1.5) scheme(stcolor)
+graph dot mpg, over(rep78) ndots(20) dots(mcolor(red)) scheme(stcolor)
+graph dot (mean) mpg trunk, over(rep78) marker(2, msymbol(D) mcolor(red)) scheme(stcolor)
+graph dot (mean) mpg trunk, over(rep78) linegap(40) scheme(stcolor)
+graph dot mpg, over(foreign) over(rep78) nofill missing scheme(stcolor)
+graph dot mpg, over(rep78) by(foreign) scheme(stcolor)
+graph dot (median) price, over(rep78, sort(1) descending) scheme(stcolor)
+graph dot mpg, over(rep78) exclude0 ytitle("Miles per gallon") ylabel(15(5)30) scheme(stcolor)
+graph dot (mean) mpg trunk, over(rep78) stack scheme(stcolor)
+data: nlsw88
+graph dot (mean) wage, over(occupation) noextendline scheme(stcolor)
