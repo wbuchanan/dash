@@ -5,6 +5,8 @@
 {viewerjumpto "Installation"      "dash##install"}{...}
 {viewerjumpto "Plot types"        "dash##plottypes"}{...}
 {viewerjumpto "Differences from twoway" "dash##differences"}{...}
+{viewerjumpto "Stata's other graph commands" "dash##graphfamilies"}{...}
+{viewerjumpto "Differences from Stata's other graph commands" "dash##differences_graph"}{...}
 {viewerjumpto "Subcommands"       "dash##subcommands"}{...}
 {viewerjumpto "The registry"      "dash##registry"}{...}
 {viewerjumpto "Dashboard Options" "dash##dashboard_options"}{...}
@@ -37,6 +39,7 @@
 {viewerjumpto "Marker and Transparency Options" "dash##markers"}{...}
 {viewerjumpto "Stata scheme support" "dash##scheme"}{...}
 {viewerjumpto "Unsupported Stata twoway options" "dash##unsupported"}{...}
+{viewerjumpto "Unsupported options of graph bar and graph dot" "dash##unsupported_graph"}{...}
 {viewerjumpto "Dependencies"      "dash##dependencies"}{...}
 {viewerjumpto "Author"            "dash##author"}{...}
 {viewerjumpto "Also see"          "dash##alsosee"}{...}
@@ -56,6 +59,8 @@
 {vieweralsosee "fpfit"               "help twoway_fpfit"}{...}
 {vieweralsosee "histogram"           "help twoway_histogram"}{...}
 {vieweralsosee "kdensity"            "help twoway_kdensity"}{...}
+{vieweralsosee "graph bar"           "help graph_bar"}{...}
+{vieweralsosee "graph dot"           "help graph_dot"}{...}
 {vieweralsosee "dash_setup"          "help dash_setup"}{...}
 
 {title:Title}
@@ -208,6 +213,11 @@ the file it wrote in {cmd:r(filename)}; see {help dash##export:Exporting} and
 {help dash##results:Stored results}.
 {help dash##graphintegration:Stata graph integration} says what each of them
 does after {cmd:dash}.
+
+{pstd}
+{cmd:dash} also draws Stata's {cmd:graph bar}, {cmd:graph hbar} and
+{cmd:graph dot}; see
+{help dash##graphfamilies:Stata's other graph commands}.
 
 {pstd}
 In a Jupyter notebook, {cmd:dash} draws {cmd:twoway}'s graphs in the cell; see
@@ -2142,6 +2152,117 @@ there, is an invalid point.  The literal is read as data and never run.
 {phang2}    {ul:A global's =exp outside the listed functions is drawn as written.}  A {cmd:`=}{it:exp}{cmd:'} in a global's value in a graph's text is evaluated as {cmd:twoway} evaluates it when {it:exp} uses only the operators and functions listed there; one that names a variable, a scalar, a result or another function, and a macro reference, is drawn as written with a note; see {help dash##added_text:Added text}.
 
 
+{marker graphfamilies}{...}
+{title:Stata's other graph commands}
+
+{pstd}
+{cmd:dash} also draws Stata's {helpb graph bar},
+{helpb graph_bar:graph hbar} and {helpb graph dot}, in saved pages and
+in notebooks.  Type the command as you type it for Stata, with
+{cmd:dash} in front:
+
+{p 8 16 2}{cmd:dash graph bar} {it:yvars} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash hbar} {it:yvars} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash graph dot} {it:yvars} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+
+{pstd}
+{it:yvars}, the statistics, the weights, {cmd:over()} and the options
+are Stata's: see {helpb graph bar} and {helpb graph dot}.  Where Stata
+stops with an error, {cmd:dash} stops with the same message and return
+code.  Stata's commands leave nothing in {cmd:r()}; {cmd:dash} leaves
+{cmd:r(filename)} (see {help dash##results:Stored results}).
+This section and the list after it say only what is different.
+
+{pstd}
+{ul:Names that mean two things.}  {cmd:bar} and {cmd:dot} are also
+{cmd:twoway} plot types, which {cmd:dash} draws under those names, so
+the word {cmd:graph} is kept for these two alone:
+
+{p2colset 9 44 46 2}{...}
+{p2col:Typed}Drawn{p_end}
+{p2line}
+{p2col:{cmd:dash bar}, {cmd:dash dot}}{cmd:twoway bar} and {cmd:twoway dot}, as before{p_end}
+{p2col:{cmd:dash graph bar}, {cmd:dash graph dot}}Stata's {cmd:graph bar} and {cmd:graph dot}{p_end}
+{p2col:{cmd:dash gr bar}, {cmd:dash gr dot}}the same: {cmd:gr} is the shortening of {cmd:graph} that Stata takes{p_end}
+{p2col:{cmd:dash hbar}}Stata's {cmd:graph hbar}{p_end}
+{p2colreset}{...}
+
+{p 12 12 2}{cmd:. sysuse auto, clear}{p_end}
+{p 12 12 2}{cmd:. dash graph bar (mean) mpg, over(foreign) over(rep78)}{p_end}
+{p 12 12 2}{cmd:. dash hbar (median) price, over(rep78) table}{p_end}
+{p 12 12 2}{cmd:. dash graph dot (mean) mpg trunk, over(foreign)}{p_end}
+
+{pstd}
+Every other {cmd:dash graph} {it:...}, {cmd:dash graph hbar} among
+them, and every {cmd:dash twoway} {it:...} is refused with
+{cmd:r(198)}.  These graphs cannot be overlaid with other plots:
+{cmd:||} and a plot in parentheses are refused as Stata refuses them.
+{cmd:by()}, {cmd:name()}, {cmd:saving()}, {cmd:nodraw},
+{cmd:scheme()}, the titles, and a dashboard's {cmd:layout()},
+{cmd:tabs()}, {cmd:filter()} and {cmd:link()} work as they do for a
+{cmd:twoway} graph.
+
+{pstd}
+{ul:Hover.}  Pointing at a bar, a segment of a stacked bar or a dot
+shows its group, the statistic with its name (for example
+{cmd:mean of mpg}) and the number of observations behind it.
+{cmd:hover()}, which names variables of the observations, is not
+taken here ({cmd:option hover not allowed}, {cmd:r(198)}).
+
+{pstd}
+{ul:Click and selection.}  A click on a bar, a segment or a dot
+highlights its observations in the dashboard's linked graphs and
+filters nothing; a click on empty space clears the highlight.  The
+box-select tool selects every bar or dot the box touches.  The
+lasso selects dots; it does not select bars.  See
+{help dash##linking:Linking and Brushing}.
+
+{pstd}
+{ul:The data table.}  {opt table} lists what is drawn, one row for
+each bar, segment or dot: its groups, the variable when several are
+drawn, the statistic's name, its value and the number of observations
+behind it; see {help dash##table:Data tables}.
+
+{pstd}
+{ul:Filters.}  A dashboard's filters recompute the statistics from
+the observations that remain.  The categories and their order stay
+as first drawn; while the observations that remain would give other
+categories or another order, the graph is marked
+{cmd:(groups unfiltered)}.
+
+
+{marker differences_graph}{...}
+{title:Differences from Stata's other graph commands}
+
+{pstd}
+For {cmd:dash graph bar}, {cmd:dash hbar} and {cmd:dash graph dot}.
+What {help dash##differences:Differences from twoway} says about the
+page, {cmd:name()}, fonts and the browser holds here too.
+
+{phang2}1.  {ul:The command names.}  {cmd:graph bar} and
+    {cmd:graph dot} keep the word {cmd:graph}; {cmd:graph hbar} is
+    typed {cmd:dash hbar}; see
+    {help dash##graphfamilies:Stata's other graph commands}.
+
+{phang2}2.  {ul:Filters keep the categories.}  Stata has no filters;
+    under a dashboard filter a category with no observations left
+    keeps its place, drawn empty.
+
+{phang2}3.  {ul:A dot graph's guides stop at the plot's edge.}
+    {cmd:lowextension()} and {cmd:highextension()} are drawn to the
+    edge of the plot, with a note; see
+    {help dash##unsupported_graph:Unsupported options of graph bar and graph dot}.
+
+{phang2}4.  {ul:dash's own options.}  {opt table} is taken and
+    {opt hover()} is not; see
+    {help dash##graphfamilies:Stata's other graph commands}.
+
+{phang2}5.  {ul:Size.}  Stata draws any number of bars and dots, and
+    so does {cmd:dash}; past {cmd:$dash_max_bar_shapes} (10,000) it
+    prints a note that they may be slow in the browser and draws the
+    graph; see {help dash##limits:Resource limits}.
+
+
 {marker subcommands}
 {title:Subcommands}
 
@@ -2635,8 +2756,11 @@ on {cmd:s()} after either command.
 
 {pstd}
 {ul:Commands that draw through twoway.}  {cmd:dash} takes the place of
-{cmd:twoway} only where a command is typed as {cmd:twoway} (or as one of
-its plot types); {cmd:histogram}, {cmd:kdensity} and {cmd:lowess} typed
+{cmd:twoway} where a command is typed as {cmd:twoway} (or as one of
+its plot types), and of {cmd:graph bar}, {cmd:graph hbar} and
+{cmd:graph dot} (see
+{help dash##graphfamilies:Stata's other graph commands});
+{cmd:histogram}, {cmd:kdensity} and {cmd:lowess} typed
 as commands, {cmd:marginsplot} and {cmd:sts graph} draw a Stata graph
 through {cmd:twoway} as before.  Their pictures can be drawn with
 {cmd:dash} from the numbers they plot.  {cmd:histogram mpg, normal}, the
@@ -4073,6 +4197,8 @@ after {cmd:else} and a one-line {cmd:if}'s condition:
 {p2col:{cmd:twoway}, {cmd:two}, {cmd:tw}}{cmd:dash}{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:twoway}, {cmd:twowa}, {cmd:twow}, {cmd:two}, {cmd:tw}}{cmd:dash}{p_end}
 {p2col:{cmd:scatter}, {cmd:sc}, {cmd:line}, {cmd:tsline}, {cmd:tsrline}}the same, with {cmd:dash} in front{p_end}
+{p2col:{cmd:graph} or {cmd:gr}, then {cmd:bar} or {cmd:dot}}the same, with {cmd:dash} in front{p_end}
+{p2col:{cmd:graph} or {cmd:gr}, then {cmd:hbar}}{cmd:dash hbar}{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}
@@ -4100,9 +4226,10 @@ Programs and ado-files defined outside a {cmd:dash} cell draw with Stata.
 {cmd:name()}, {cmd:nodraw} and {cmd:saving()} go to {cmd:dash} with the
 rest of the command: {cmd:name()} registers the graph for
 {cmd:dash build}, which draws it, and {cmd:dash} prints its one-line note.
-The cell keeps its lines, so Stata's line numbers still match.  Only twoway
-commands go to {cmd:dash}, so a cell may show {cmd:dash}'s graphs beside
-Stata's own pictures -- {cmd:graph bar}, {cmd:graph box}, {cmd:histogram}
+The cell keeps its lines, so Stata's line numbers still match.  Twoway
+commands and {cmd:graph bar}, {cmd:graph hbar} and {cmd:graph dot} go to
+{cmd:dash}, so a cell may show {cmd:dash}'s graphs beside
+Stata's own pictures -- {cmd:graph box}, {cmd:graph pie}, {cmd:histogram}
 and the other Stata graph commands -- and nothing is printed about it.
 
 {pstd}
@@ -4439,7 +4566,8 @@ formats grows a little for each.
 The quantities below decide how much {cmd:dash} builds -- the graphs in the
 registry and the plots in a graph, the panels of a {cmd:by()} graph, and
 the tabs, filters, dropdown values, reference lines, added texts and table
-rows a dashboard draws -- and each has a limit.  Neither {cmd:twoway} nor
+rows a dashboard draws -- and each has a limit.  One of them, the
+number of bars and dots, only warns.  Neither {cmd:twoway} nor
 {cmd:dash} limits the size of the data or of the page, and no image panel is
 limited by its file size: {cmd:$dash_max_images} counts images, not bytes.
 {cmd:twoway} has none of the count limits below either: it draws any number
@@ -4486,6 +4614,10 @@ of the session:
 {synopt:{cmd:$dash_max_table_rows}}rows a graph's {help dash##table:data table}
     lists when {cmd:table()} gives no {cmd:rows()}; default 1,000, at most
     100,000.  The first drawn rows are listed, with a note.{p_end}
+{synopt:{cmd:$dash_max_bar_shapes}}bars, bar segments and dots, with the
+    guide dots of {cmd:dash graph dot}, in one graph; default 10,000, at
+    most 1,000,000.  Past it the graph is drawn and a note says they may
+    be slow in the browser; nothing is refused.{p_end}
 {synoptline}
 
 {pstd}
@@ -8566,9 +8698,12 @@ line patterns, the marker symbols and the marker sizes are not written
 out: each file carries only the keys
 Stata's own chain declares, and {cmd:dash} follows the
 {cmd:p}{it:#}{it:stub} fallback itself, as Stata does.  Most of the
-directives {cmd:dash} does not carry govern what it does not draw: the styling of {cmd:graph bar}, {cmd:box}, {cmd:pie},
-{cmd:dot} and {cmd:matrix} charts, and margins (the line styles of those
+directives {cmd:dash} does not carry govern what it does not draw: the styling of {cmd:graph box}, {cmd:pie}
+and {cmd:matrix} charts, and margins (the line styles of those
 names, such as {cmd:tick} and {cmd:pie}, are carried for {cmd:lstyle()}).
+The {cmd:graph bar} and {cmd:graph dot} entries of the scheme in use are
+read for {cmd:dash graph bar}, {cmd:dash hbar} and {cmd:dash graph dot};
+a scheme file that has none is drawn with {cmd:s2color}'s.
 Some govern
 what it draws in its own way, so those can look different from Stata's.
 A confidence band's keys are carried -- {cmd:color ci_area},
@@ -8712,7 +8847,8 @@ in either direction.
 {phang2}{ul:Bar-family settings.}
     {opt bargap(#)} on {cmd:bar} and the other bar-derived types, an option
     of {cmd:graph bar}: {cmd:twoway bar} accepts it and draws nothing
-    different, and {cmd:dash} takes it in silence; {cmd:bartype()} is
+    different, and {cmd:dash} takes it in silence; {cmd:dash graph bar}
+    draws it; {cmd:bartype()} is
     named off {cmd:bar}.
 
 {phang2}{ul:A dot plot's line pattern.}
@@ -8861,7 +8997,8 @@ Nor are {opt at(varname)}, {opt blabel(...)}, {opt ciopts(...)},
 {opt fitopts(...)}, {opt lineopts(...)}, {opt mlabwidth(size)},
 {opt filter(varname, ...)} and {opt link(namelist)}:
 {cmd:twoway} refuses each on every plot type, "option at() not allowed",
-r(198) -- {cmd:blabel()} is {cmd:graph bar}'s, {cmd:ciopts()} belongs to
+r(198) -- {cmd:blabel()} is {cmd:graph bar}'s (typed on
+{cmd:dash graph bar} it is taken there), {cmd:ciopts()} belongs to
 commands such as {cmd:marginsplot} and {cmd:sts graph}, {cmd:lineopts()}
 to others such as {cmd:stcox}'s diagnostic plots, and {cmd:filter()} and
 {cmd:link()} to {cmd:dash build} and {cmd:dash serve} -- and so does
@@ -8890,6 +9027,33 @@ A misspelled option is refused as {cmd:twoway} refuses it: {cmd:titl(x)}
 abbreviates {cmd:title()} and works, {cmd:titel(x)} is
 {cmd:option titel() not allowed}, {cmd:r(198)}.
 
+
+{marker unsupported_graph}{...}
+{title:Unsupported options of graph bar and graph dot}
+
+{pstd}
+Every option {cmd:graph bar}, {cmd:graph hbar} and {cmd:graph dot}
+accept is accepted, and what Stata draws for it is drawn, with one
+exception: {opt lowextension(#)} and {opt highextension(#)} of
+{cmd:graph dot} are drawn to the edge of the plot, and the part of a
+guide beyond it is not drawn.  A note says so:
+
+{p 12 12 2}{cmd:. sysuse auto, clear}{p_end}
+{p 12 12 2}{cmd:. dash graph dot mpg, over(rep78) lowextension(10)}{p_end}
+{p 12 12 2}{cmd:(note: dash: lowextension() and highextension() are drawn to the plot's edge; the part beyond it is not drawn)}{p_end}
+
+{pstd}
+Stata takes the suboptions below and draws nothing different for them
+(its picture is the plain command's), so {cmd:dash} takes them in
+silence too:
+
+{p2colset 9 44 46 2}{...}
+{p2col:In}Suboptions{p_end}
+{p2line}
+{p2col:{opt marker()} and {opt dots()} of {cmd:graph dot}}{opt mlabel()}, {opt mlabstyle()}, {opt mlabposition()}, {opt mlabgap()}, {opt mlabangle()}, {opt mlabtextstyle()}, {opt mlabsize()}, {opt mlabcolor()}, {opt msangle()}, {opt msymangle()}, {opt mlalign()}, {opt mlpattern()}{p_end}
+{p2col:{opt dots()} alone}{opt mlabalignment()}, {opt mlabjustification()}, {opt mlabfontface()}{p_end}
+{p2col:{opt lines()} and {opt rectangles()}}{opt lalign()}{p_end}
+{p2colreset}{...}
 
 
 {marker dependencies}

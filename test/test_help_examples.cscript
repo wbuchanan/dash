@@ -611,6 +611,17 @@ _hx_pin shown fragment `"dash scatter mpg weight, name(g1)"'
 //   3,000,000 observations, which no example loads; S01 of
 //   test_wp40_truth.cscript runs it on 200,000 (Q4001-1)
 _hx_pin shown fragment `"dash scatter y x in 1/100"'
+// Stata's other graph commands (WP-52 DC-2): the names in prose.
+_hx_pin shown described `"dash graph bar"'
+_hx_pin shown described `"dash hbar"'
+_hx_pin shown described `"dash graph dot"'
+_hx_pin shown fragment `"dash bar"'
+_hx_pin shown fragment `"dash dot"'
+_hx_pin shown fragment `"dash gr bar"'
+_hx_pin shown fragment `"dash gr dot"'
+_hx_pin shown fragment `"dash graph"'
+_hx_pin shown fragment `"dash graph hbar"'
+_hx_pin shown fragment `"dash twoway"'
 //   recipe  (WP-48 ECO-16) the dash line of a recipe block in Commands
 //           that draw through twoway; test_help_claims_8.cscript
 //           Q4802-7 .. Q4802-9 run each recipe as shown
