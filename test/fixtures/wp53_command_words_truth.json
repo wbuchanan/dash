@@ -1,0 +1,1576 @@
+{
+  "_meta": {
+    "born_date": "04 Nov 2026",
+    "dash_commit": "ddb945de1f060397b4e8009be2eb462349db90b9",
+    "dataset": "sysuse auto, clear; headroom5 = headroom > 3; trunk5 = trunk > 15; neg = -weight; pm = price, missing in 1/5; mm = mpg, missing in 6/10; gsmall = 1 in row 1, 2 in rows 2-3, 3 in rows 4-6, else 4; same = 5 if foreign, else mpg; fwv = ceil(trunk/5)",
+    "extracted": " 8 Dec 2026 14:02:24",
+    "source": "scripts/extract_graph_family53_truth.do",
+    "stata_version": "19.5"
+  },
+  "errors": [
+    {
+      "case": "nothing",
+      "cmd": "graph box",
+      "family": "box",
+      "id": "er-box-nothing",
+      "line": "graph specification required",
+      "rc": 198
+    },
+    {
+      "case": "string",
+      "cmd": "graph box make",
+      "family": "box",
+      "id": "er-box-string",
+      "line": "string variables not allowed in varlist;",
+      "rc": 109
+    },
+    {
+      "case": "novar",
+      "cmd": "graph box price, over(nosuch)",
+      "family": "box",
+      "id": "er-box-novar",
+      "line": "variable nosuch not found",
+      "rc": 111
+    },
+    {
+      "case": "stat",
+      "cmd": "graph box (mean) price",
+      "family": "box",
+      "id": "er-box-stat",
+      "line": "variable mean not found",
+      "rc": 111
+    },
+    {
+      "case": "iweight",
+      "cmd": "graph box price [iw=mpg]",
+      "family": "box",
+      "id": "er-box-iweight",
+      "line": "iweights not allowed",
+      "rc": 101
+    },
+    {
+      "case": "aweight",
+      "cmd": "graph box price [aw=mpg]",
+      "family": "box",
+      "id": "er-box-aweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "fweight",
+      "cmd": "graph box price [fw=fwv]",
+      "family": "box",
+      "id": "er-box-fweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "pweight",
+      "cmd": "graph box price [pw=mpg]",
+      "family": "box",
+      "id": "er-box-pweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "weight_exp",
+      "cmd": "graph box price [aw=weight/2]",
+      "family": "box",
+      "id": "er-box-weight_exp",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "four_over",
+      "cmd": "graph box price, over(foreign) over(rep78) over(headroom5) over(trunk5)",
+      "family": "box",
+      "id": "er-box-four_over",
+      "line": "may not specify more than 3 over() options",
+      "rc": 198
+    },
+    {
+      "case": "three_over",
+      "cmd": "graph box price, over(foreign) over(rep78) over(headroom5)",
+      "family": "box",
+      "id": "er-box-three_over",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "two_yvars_three_over",
+      "cmd": "graph box price mpg, over(foreign) over(rep78) over(headroom5)",
+      "family": "box",
+      "id": "er-box-two_yvars_three_over",
+      "line": "may not specify more than two by variables when a varlist is specified",
+      "rc": 198
+    },
+    {
+      "case": "unknown_option",
+      "cmd": "graph box price, junk",
+      "family": "box",
+      "id": "er-box-unknown_option",
+      "line": "option junk not allowed",
+      "rc": 198
+    },
+    {
+      "case": "no_obs",
+      "cmd": "graph box price if price<0",
+      "family": "box",
+      "id": "er-box-no_obs",
+      "line": "No observations to graph",
+      "rc": 0
+    },
+    {
+      "case": "bad_name",
+      "cmd": "graph box 1price",
+      "family": "box",
+      "id": "er-box-bad_name",
+      "line": "1price invalid name",
+      "rc": 198
+    },
+    {
+      "case": "over_twice",
+      "cmd": "graph box price, over(rep78) over(rep78)",
+      "family": "box",
+      "id": "er-box-over_twice",
+      "line": "using data not sorted",
+      "rc": 5
+    },
+    {
+      "case": "over_two_vars",
+      "cmd": "graph box price, over(rep78 foreign)",
+      "family": "box",
+      "id": "er-box-over_two_vars",
+      "line": "too many variables specified",
+      "rc": 103
+    },
+    {
+      "case": "over_empty",
+      "cmd": "graph box price, over()",
+      "family": "box",
+      "id": "er-box-over_empty",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "over_string",
+      "cmd": "graph box price, over(make)",
+      "family": "box",
+      "id": "er-box-over_string",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "xtitle",
+      "cmd": "graph box price, xtitle(a)",
+      "family": "box",
+      "id": "er-box-xtitle",
+      "line": "xtitle(a) not allowed, xaxis1 does not exist",
+      "rc": 198
+    },
+    {
+      "case": "same_twice",
+      "cmd": "graph box price price",
+      "family": "box",
+      "id": "er-box-same_twice",
+      "line": "variables must be unique, the following are repeated:",
+      "rc": 198
+    },
+    {
+      "case": "total",
+      "cmd": "graph box price, over(rep78, total)",
+      "family": "box",
+      "id": "er-box-total",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "total_two_over",
+      "cmd": "graph box price, over(rep78, total) over(foreign)",
+      "family": "box",
+      "id": "er-box-total_two_over",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "sort_novar",
+      "cmd": "graph box price, over(rep78, sort(nosuch))",
+      "family": "box",
+      "id": "er-box-sort_novar",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "medtype_bad",
+      "cmd": "graph box price, medtype(zz)",
+      "family": "box",
+      "id": "er-box-medtype_bad",
+      "line": "(note:  named style zz not found in class medtypestyle, default attributes used)",
+      "rc": 0
+    },
+    {
+      "case": "stack",
+      "cmd": "graph box price mpg, stack",
+      "family": "box",
+      "id": "er-box-stack",
+      "line": "option stack not allowed",
+      "rc": 198
+    },
+    {
+      "case": "blabel",
+      "cmd": "graph box price, blabel(bar)",
+      "family": "box",
+      "id": "er-box-blabel",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "all_missing",
+      "cmd": "graph box price if missing(rep78), over(rep78)",
+      "family": "box",
+      "id": "er-box-all_missing",
+      "line": "No observations to graph",
+      "rc": 0
+    },
+    {
+      "case": "nothing",
+      "cmd": "graph hbox",
+      "family": "hbox",
+      "id": "er-hbox-nothing",
+      "line": "graph specification required",
+      "rc": 198
+    },
+    {
+      "case": "string",
+      "cmd": "graph hbox make",
+      "family": "hbox",
+      "id": "er-hbox-string",
+      "line": "string variables not allowed in varlist;",
+      "rc": 109
+    },
+    {
+      "case": "novar",
+      "cmd": "graph hbox price, over(nosuch)",
+      "family": "hbox",
+      "id": "er-hbox-novar",
+      "line": "variable nosuch not found",
+      "rc": 111
+    },
+    {
+      "case": "stat",
+      "cmd": "graph hbox (mean) price",
+      "family": "hbox",
+      "id": "er-hbox-stat",
+      "line": "variable mean not found",
+      "rc": 111
+    },
+    {
+      "case": "iweight",
+      "cmd": "graph hbox price [iw=mpg]",
+      "family": "hbox",
+      "id": "er-hbox-iweight",
+      "line": "iweights not allowed",
+      "rc": 101
+    },
+    {
+      "case": "aweight",
+      "cmd": "graph hbox price [aw=mpg]",
+      "family": "hbox",
+      "id": "er-hbox-aweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "fweight",
+      "cmd": "graph hbox price [fw=fwv]",
+      "family": "hbox",
+      "id": "er-hbox-fweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "pweight",
+      "cmd": "graph hbox price [pw=mpg]",
+      "family": "hbox",
+      "id": "er-hbox-pweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "weight_exp",
+      "cmd": "graph hbox price [aw=weight/2]",
+      "family": "hbox",
+      "id": "er-hbox-weight_exp",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "four_over",
+      "cmd": "graph hbox price, over(foreign) over(rep78) over(headroom5) over(trunk5)",
+      "family": "hbox",
+      "id": "er-hbox-four_over",
+      "line": "may not specify more than 3 over() options",
+      "rc": 198
+    },
+    {
+      "case": "three_over",
+      "cmd": "graph hbox price, over(foreign) over(rep78) over(headroom5)",
+      "family": "hbox",
+      "id": "er-hbox-three_over",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "two_yvars_three_over",
+      "cmd": "graph hbox price mpg, over(foreign) over(rep78) over(headroom5)",
+      "family": "hbox",
+      "id": "er-hbox-two_yvars_three_over",
+      "line": "may not specify more than two by variables when a varlist is specified",
+      "rc": 198
+    },
+    {
+      "case": "unknown_option",
+      "cmd": "graph hbox price, junk",
+      "family": "hbox",
+      "id": "er-hbox-unknown_option",
+      "line": "option junk not allowed",
+      "rc": 198
+    },
+    {
+      "case": "no_obs",
+      "cmd": "graph hbox price if price<0",
+      "family": "hbox",
+      "id": "er-hbox-no_obs",
+      "line": "No observations to graph",
+      "rc": 0
+    },
+    {
+      "case": "bad_name",
+      "cmd": "graph hbox 1price",
+      "family": "hbox",
+      "id": "er-hbox-bad_name",
+      "line": "1price invalid name",
+      "rc": 198
+    },
+    {
+      "case": "over_twice",
+      "cmd": "graph hbox price, over(rep78) over(rep78)",
+      "family": "hbox",
+      "id": "er-hbox-over_twice",
+      "line": "using data not sorted",
+      "rc": 5
+    },
+    {
+      "case": "over_two_vars",
+      "cmd": "graph hbox price, over(rep78 foreign)",
+      "family": "hbox",
+      "id": "er-hbox-over_two_vars",
+      "line": "too many variables specified",
+      "rc": 103
+    },
+    {
+      "case": "over_empty",
+      "cmd": "graph hbox price, over()",
+      "family": "hbox",
+      "id": "er-hbox-over_empty",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "over_string",
+      "cmd": "graph hbox price, over(make)",
+      "family": "hbox",
+      "id": "er-hbox-over_string",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "xtitle",
+      "cmd": "graph hbox price, xtitle(a)",
+      "family": "hbox",
+      "id": "er-hbox-xtitle",
+      "line": "xtitle(a) not allowed, xaxis1 does not exist",
+      "rc": 198
+    },
+    {
+      "case": "same_twice",
+      "cmd": "graph hbox price price",
+      "family": "hbox",
+      "id": "er-hbox-same_twice",
+      "line": "variables must be unique, the following are repeated:",
+      "rc": 198
+    },
+    {
+      "case": "total",
+      "cmd": "graph hbox price, over(rep78, total)",
+      "family": "hbox",
+      "id": "er-hbox-total",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "total_two_over",
+      "cmd": "graph hbox price, over(rep78, total) over(foreign)",
+      "family": "hbox",
+      "id": "er-hbox-total_two_over",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "sort_novar",
+      "cmd": "graph hbox price, over(rep78, sort(nosuch))",
+      "family": "hbox",
+      "id": "er-hbox-sort_novar",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "medtype_bad",
+      "cmd": "graph hbox price, medtype(zz)",
+      "family": "hbox",
+      "id": "er-hbox-medtype_bad",
+      "line": "(note:  named style zz not found in class medtypestyle, default attributes used)",
+      "rc": 0
+    },
+    {
+      "case": "stack",
+      "cmd": "graph hbox price mpg, stack",
+      "family": "hbox",
+      "id": "er-hbox-stack",
+      "line": "option stack not allowed",
+      "rc": 198
+    },
+    {
+      "case": "blabel",
+      "cmd": "graph hbox price, blabel(bar)",
+      "family": "hbox",
+      "id": "er-hbox-blabel",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "all_missing",
+      "cmd": "graph hbox price if missing(rep78), over(rep78)",
+      "family": "hbox",
+      "id": "er-hbox-all_missing",
+      "line": "No observations to graph",
+      "rc": 0
+    },
+    {
+      "case": "nothing",
+      "cmd": "graph pie",
+      "family": "pie",
+      "id": "er-pie-nothing",
+      "line": "graph specification required",
+      "rc": 198
+    },
+    {
+      "case": "string",
+      "cmd": "graph pie make",
+      "family": "pie",
+      "id": "er-pie-string",
+      "line": "string variables not allowed in varlist;",
+      "rc": 109
+    },
+    {
+      "case": "one_var",
+      "cmd": "graph pie price",
+      "family": "pie",
+      "id": "er-pie-one_var",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "two_vars_over",
+      "cmd": "graph pie price mpg, over(rep78)",
+      "family": "pie",
+      "id": "er-pie-two_vars_over",
+      "line": "option over() invalid with more than one variable",
+      "rc": 198
+    },
+    {
+      "case": "novar",
+      "cmd": "graph pie, over(nosuch)",
+      "family": "pie",
+      "id": "er-pie-novar",
+      "line": "variable nosuch not found",
+      "rc": 111
+    },
+    {
+      "case": "iweight",
+      "cmd": "graph pie price mpg [iw=weight]",
+      "family": "pie",
+      "id": "er-pie-iweight",
+      "line": "iweights not allowed",
+      "rc": 101
+    },
+    {
+      "case": "aweight",
+      "cmd": "graph pie price mpg [aw=weight]",
+      "family": "pie",
+      "id": "er-pie-aweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "fweight",
+      "cmd": "graph pie price mpg [fw=fwv]",
+      "family": "pie",
+      "id": "er-pie-fweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "pweight",
+      "cmd": "graph pie price mpg [pw=weight]",
+      "family": "pie",
+      "id": "er-pie-pweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "unknown_option",
+      "cmd": "graph pie price mpg, junk",
+      "family": "pie",
+      "id": "er-pie-unknown_option",
+      "line": "option junk not allowed",
+      "rc": 198
+    },
+    {
+      "case": "no_obs",
+      "cmd": "graph pie price mpg if price<0",
+      "family": "pie",
+      "id": "er-pie-no_obs",
+      "line": "sum of pie wedges is not positive",
+      "rc": 0
+    },
+    {
+      "case": "no_obs_over",
+      "cmd": "graph pie if price<0, over(rep78)",
+      "family": "pie",
+      "id": "er-pie-no_obs_over",
+      "line": "sum of pie wedges is not positive",
+      "rc": 0
+    },
+    {
+      "case": "negative",
+      "cmd": "graph pie neg mpg",
+      "family": "pie",
+      "id": "er-pie-negative",
+      "line": "sum for a pie wedge is negative",
+      "rc": 459
+    },
+    {
+      "case": "negative_sum",
+      "cmd": "graph pie neg",
+      "family": "pie",
+      "id": "er-pie-negative_sum",
+      "line": "sum for a pie wedge is negative",
+      "rc": 459
+    },
+    {
+      "case": "over_twice",
+      "cmd": "graph pie, over(rep78) over(foreign)",
+      "family": "pie",
+      "id": "er-pie-over_twice",
+      "line": "option over() not allowed",
+      "rc": 198
+    },
+    {
+      "case": "over_two_vars",
+      "cmd": "graph pie, over(rep78 foreign)",
+      "family": "pie",
+      "id": "er-pie-over_two_vars",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "over_empty",
+      "cmd": "graph pie, over()",
+      "family": "pie",
+      "id": "er-pie-over_empty",
+      "line": "sum of pie wedges is not positive",
+      "rc": 0
+    },
+    {
+      "case": "over_string",
+      "cmd": "graph pie, over(make)",
+      "family": "pie",
+      "id": "er-pie-over_string",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "over_suboption",
+      "cmd": "graph pie, over(rep78, sort)",
+      "family": "pie",
+      "id": "er-pie-over_suboption",
+      "line": "over() does not contain a valid varlist",
+      "rc": 198
+    },
+    {
+      "case": "same_twice",
+      "cmd": "graph pie price price",
+      "family": "pie",
+      "id": "er-pie-same_twice",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "bad_name",
+      "cmd": "graph pie 1price mpg",
+      "family": "pie",
+      "id": "er-pie-bad_name",
+      "line": "1price invalid name",
+      "rc": 198
+    },
+    {
+      "case": "xtitle",
+      "cmd": "graph pie price mpg, xtitle(a)",
+      "family": "pie",
+      "id": "er-pie-xtitle",
+      "line": "option xtitle() not allowed",
+      "rc": 198
+    },
+    {
+      "case": "ytitle",
+      "cmd": "graph pie price mpg, ytitle(a)",
+      "family": "pie",
+      "id": "er-pie-ytitle",
+      "line": "option ytitle() not allowed",
+      "rc": 198
+    },
+    {
+      "case": "angle0_400",
+      "cmd": "graph pie price mpg, angle0(400)",
+      "family": "pie",
+      "id": "er-pie-angle0_400",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "angle0_bad",
+      "cmd": "graph pie price mpg, angle0(zz)",
+      "family": "pie",
+      "id": "er-pie-angle0_bad",
+      "line": "(note:  named style zz not found in class numstyle, default attributes used)",
+      "rc": 0
+    },
+    {
+      "case": "pie_0",
+      "cmd": "graph pie price mpg, pie(0, explode)",
+      "family": "pie",
+      "id": "er-pie-pie_0",
+      "line": "invalid wedge numbers in pie(), 0",
+      "rc": 198
+    },
+    {
+      "case": "pie_9",
+      "cmd": "graph pie price mpg, pie(9, explode)",
+      "family": "pie",
+      "id": "er-pie-pie_9",
+      "line": "(9 exceeds number of pie wedges, ignored)",
+      "rc": 0
+    },
+    {
+      "case": "plabel_bad",
+      "cmd": "graph pie price mpg, plabel(1 zz)",
+      "family": "pie",
+      "id": "er-pie-plabel_bad",
+      "line": "not a plabel() type , zz",
+      "rc": 198
+    },
+    {
+      "case": "stat",
+      "cmd": "graph pie (mean) price mpg",
+      "family": "pie",
+      "id": "er-pie-stat",
+      "line": "variable mean not found",
+      "rc": 111
+    },
+    {
+      "case": "nothing",
+      "cmd": "graph matrix",
+      "family": "matrix",
+      "id": "er-matrix-nothing",
+      "line": "graph specification required",
+      "rc": 198
+    },
+    {
+      "case": "one_var",
+      "cmd": "graph matrix price",
+      "family": "matrix",
+      "id": "er-matrix-one_var",
+      "line": "too few variables specified",
+      "rc": 102
+    },
+    {
+      "case": "string",
+      "cmd": "graph matrix price make",
+      "family": "matrix",
+      "id": "er-matrix-string",
+      "line": "string variables not allowed in varlist;",
+      "rc": 109
+    },
+    {
+      "case": "iweight",
+      "cmd": "graph matrix price mpg [iw=weight]",
+      "family": "matrix",
+      "id": "er-matrix-iweight",
+      "line": "iweights not allowed",
+      "rc": 101
+    },
+    {
+      "case": "aweight",
+      "cmd": "graph matrix price mpg [aw=weight]",
+      "family": "matrix",
+      "id": "er-matrix-aweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "fweight",
+      "cmd": "graph matrix price mpg [fw=fwv]",
+      "family": "matrix",
+      "id": "er-matrix-fweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "pweight",
+      "cmd": "graph matrix price mpg [pw=weight]",
+      "family": "matrix",
+      "id": "er-matrix-pweight",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "unknown_option",
+      "cmd": "graph matrix price mpg, junk",
+      "family": "matrix",
+      "id": "er-matrix-unknown_option",
+      "line": "option junk not allowed",
+      "rc": 198
+    },
+    {
+      "case": "no_obs",
+      "cmd": "graph matrix price mpg if price<0",
+      "family": "matrix",
+      "id": "er-matrix-no_obs",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "same_twice",
+      "cmd": "graph matrix price price",
+      "family": "matrix",
+      "id": "er-matrix-same_twice",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "bad_name",
+      "cmd": "graph matrix 1price mpg",
+      "family": "matrix",
+      "id": "er-matrix-bad_name",
+      "line": "1price invalid name",
+      "rc": 198
+    },
+    {
+      "case": "over",
+      "cmd": "graph matrix price mpg, over(rep78)",
+      "family": "matrix",
+      "id": "er-matrix-over",
+      "line": "option over() not allowed",
+      "rc": 198
+    },
+    {
+      "case": "half_2",
+      "cmd": "graph matrix price mpg, half",
+      "family": "matrix",
+      "id": "er-matrix-half_2",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "half_3",
+      "cmd": "graph matrix price mpg weight, half",
+      "family": "matrix",
+      "id": "er-matrix-half_3",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "half_2_diag3",
+      "cmd": "graph matrix price mpg, half diagonal(a b c)",
+      "family": "matrix",
+      "id": "er-matrix-half_2_diag3",
+      "line": "option half not allowed",
+      "rc": 198
+    },
+    {
+      "case": "half_3_diag3",
+      "cmd": "graph matrix price mpg weight, half diagonal(a b c)",
+      "family": "matrix",
+      "id": "er-matrix-half_3_diag3",
+      "line": "option half not allowed",
+      "rc": 198
+    },
+    {
+      "case": "diag3_2",
+      "cmd": "graph matrix price mpg, diagonal(a b c)",
+      "family": "matrix",
+      "id": "er-matrix-diag3_2",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "diag2_2",
+      "cmd": "graph matrix price mpg, diagonal(a b)",
+      "family": "matrix",
+      "id": "er-matrix-diag2_2",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "half_2_diag2",
+      "cmd": "graph matrix price mpg, half diagonal(a b)",
+      "family": "matrix",
+      "id": "er-matrix-half_2_diag2",
+      "line": "option half not allowed",
+      "rc": 198
+    },
+    {
+      "case": "diag1_3",
+      "cmd": "graph matrix price mpg weight, diagonal(a)",
+      "family": "matrix",
+      "id": "er-matrix-diag1_3",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "diag3_half_3",
+      "cmd": "graph matrix price mpg weight, diagonal(a b c) half",
+      "family": "matrix",
+      "id": "er-matrix-diag3_half_3",
+      "line": "option half not allowed",
+      "rc": 198
+    },
+    {
+      "case": "half_3_diagq",
+      "cmd": "graph matrix price mpg weight, half diagonal(\"a\" \"b\" \"c\")",
+      "family": "matrix",
+      "id": "er-matrix-half_3_diagq",
+      "line": "option half not allowed",
+      "rc": 198
+    },
+    {
+      "case": "half_3_diagopts",
+      "cmd": "graph matrix price mpg weight, half diagopts(color(red))",
+      "family": "matrix",
+      "id": "er-matrix-half_3_diagopts",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "half_3_title",
+      "cmd": "graph matrix price mpg weight, half title(\"t\")",
+      "family": "matrix",
+      "id": "er-matrix-half_3_title",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "half_3_msymbol",
+      "cmd": "graph matrix price mpg weight, half msymbol(X)",
+      "family": "matrix",
+      "id": "er-matrix-half_3_msymbol",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "half_3_scale",
+      "cmd": "graph matrix price mpg weight, half scale(1.5)",
+      "family": "matrix",
+      "id": "er-matrix-half_3_scale",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "half_3_maxes",
+      "cmd": "graph matrix price mpg weight, half maxes(ylabel(#3))",
+      "family": "matrix",
+      "id": "er-matrix-half_3_maxes",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "half_3_by",
+      "cmd": "graph matrix price mpg weight, half by(foreign)",
+      "family": "matrix",
+      "id": "er-matrix-half_3_by",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "xtitle",
+      "cmd": "graph matrix price mpg, xtitle(a)",
+      "family": "matrix",
+      "id": "er-matrix-xtitle",
+      "line": "xtitle() not allowed",
+      "rc": 198
+    },
+    {
+      "case": "xlabel",
+      "cmd": "graph matrix price mpg, xlabel(#3)",
+      "family": "matrix",
+      "id": "er-matrix-xlabel",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "jitter_bad",
+      "cmd": "graph matrix price mpg, jitter(zz)",
+      "family": "matrix",
+      "id": "er-matrix-jitter_bad",
+      "line": "",
+      "rc": 0
+    },
+    {
+      "case": "scale_bad",
+      "cmd": "graph matrix price mpg, scale(zz)",
+      "family": "matrix",
+      "id": "er-matrix-scale_bad",
+      "line": "(note:  named style zz not found in class numstyle, default attributes used)",
+      "rc": 0
+    },
+    {
+      "case": "iscale_bad",
+      "cmd": "graph matrix price mpg, iscale(zz)",
+      "family": "matrix",
+      "id": "er-matrix-iscale_bad",
+      "line": "(note:  named style zz not found in class numstyle, default attributes used)",
+      "rc": 0
+    },
+    {
+      "case": "connect",
+      "cmd": "graph matrix price mpg, connect(l)",
+      "family": "matrix",
+      "id": "er-matrix-connect",
+      "line": "connect() not allowed",
+      "rc": 198
+    },
+    {
+      "case": "recast",
+      "cmd": "graph matrix price mpg, recast(line)",
+      "family": "matrix",
+      "id": "er-matrix-recast",
+      "line": "",
+      "rc": 0
+    }
+  ],
+  "graph_words": [
+    {
+      "accepted": false,
+      "line": "variable price already defined",
+      "rc": {
+        "box": 110,
+        "hbox": 110,
+        "matrix": 110,
+        "pie": 100,
+        "twoway": 110
+      },
+      "same_graph_as_graph": {
+        "box": false,
+        "hbox": false,
+        "matrix": false,
+        "pie": false,
+        "twoway": false
+      },
+      "word": "g"
+    },
+    {
+      "accepted": true,
+      "line": "",
+      "rc": {
+        "box": 0,
+        "hbox": 0,
+        "matrix": 0,
+        "pie": 0,
+        "twoway": 0
+      },
+      "same_graph_as_graph": {
+        "box": true,
+        "hbox": true,
+        "matrix": true,
+        "pie": false,
+        "twoway": true
+      },
+      "word": "gr"
+    },
+    {
+      "accepted": false,
+      "line": "command gra is unrecognized",
+      "rc": {
+        "box": 199,
+        "hbox": 199,
+        "matrix": 199,
+        "pie": 199,
+        "twoway": 199
+      },
+      "same_graph_as_graph": {
+        "box": false,
+        "hbox": false,
+        "matrix": false,
+        "pie": false,
+        "twoway": false
+      },
+      "word": "gra"
+    },
+    {
+      "accepted": false,
+      "line": "command grap is unrecognized",
+      "rc": {
+        "box": 199,
+        "hbox": 199,
+        "matrix": 199,
+        "pie": 199,
+        "twoway": 199
+      },
+      "same_graph_as_graph": {
+        "box": false,
+        "hbox": false,
+        "matrix": false,
+        "pie": false,
+        "twoway": false
+      },
+      "word": "grap"
+    },
+    {
+      "accepted": true,
+      "line": "",
+      "rc": {
+        "box": 0,
+        "hbox": 0,
+        "matrix": 0,
+        "pie": 0,
+        "twoway": 0
+      },
+      "same_graph_as_graph": {
+        "box": true,
+        "hbox": true,
+        "matrix": true,
+        "pie": true,
+        "twoway": true
+      },
+      "word": "graph"
+    }
+  ],
+  "overlay": [
+    {
+      "cmd": "graph box price, over(rep78) || scatter mpg weight",
+      "drawn": false,
+      "family": "box",
+      "form": "scatter",
+      "id": "ov-box-scatter",
+      "line": "option | not allowed",
+      "marks": null,
+      "marks_without": {
+        "circles": 20,
+        "paths": 0,
+        "rects": 15,
+        "texts": 10
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph box price || box mpg",
+      "drawn": false,
+      "family": "box",
+      "form": "same",
+      "id": "ov-box-same",
+      "line": "| invalid name",
+      "marks": null,
+      "marks_without": {
+        "circles": 24,
+        "paths": 0,
+        "rects": 7,
+        "texts": 5
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph box price (box mpg)",
+      "drawn": false,
+      "family": "box",
+      "form": "paren",
+      "id": "ov-box-paren",
+      "line": "variable box not found",
+      "marks": null,
+      "marks_without": {
+        "circles": 24,
+        "paths": 0,
+        "rects": 7,
+        "texts": 5
+      },
+      "rc": 111,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph box price, over(rep78) || , title(\"x\")",
+      "drawn": false,
+      "family": "box",
+      "form": "title",
+      "id": "ov-box-title",
+      "line": "invalid 'title'",
+      "marks": null,
+      "marks_without": {
+        "circles": 20,
+        "paths": 0,
+        "rects": 15,
+        "texts": 10
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph hbox price, over(rep78) || scatter mpg weight",
+      "drawn": false,
+      "family": "hbox",
+      "form": "scatter",
+      "id": "ov-hbox-scatter",
+      "line": "option | not allowed",
+      "marks": null,
+      "marks_without": {
+        "circles": 20,
+        "paths": 0,
+        "rects": 15,
+        "texts": 10
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph hbox price || hbox mpg",
+      "drawn": false,
+      "family": "hbox",
+      "form": "same",
+      "id": "ov-hbox-same",
+      "line": "| invalid name",
+      "marks": null,
+      "marks_without": {
+        "circles": 24,
+        "paths": 0,
+        "rects": 7,
+        "texts": 5
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph hbox price (hbox mpg)",
+      "drawn": false,
+      "family": "hbox",
+      "form": "paren",
+      "id": "ov-hbox-paren",
+      "line": "variable hbox not found",
+      "marks": null,
+      "marks_without": {
+        "circles": 24,
+        "paths": 0,
+        "rects": 7,
+        "texts": 5
+      },
+      "rc": 111,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph hbox price, over(rep78) || , title(\"x\")",
+      "drawn": false,
+      "family": "hbox",
+      "form": "title",
+      "id": "ov-hbox-title",
+      "line": "invalid 'title'",
+      "marks": null,
+      "marks_without": {
+        "circles": 20,
+        "paths": 0,
+        "rects": 15,
+        "texts": 10
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph pie, over(rep78) || scatter mpg weight",
+      "drawn": false,
+      "family": "pie",
+      "form": "scatter",
+      "id": "ov-pie-scatter",
+      "line": "option | not allowed",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "paths": 15,
+        "rects": 17,
+        "texts": 5
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph pie price mpg || pie weight length",
+      "drawn": false,
+      "family": "pie",
+      "form": "same",
+      "id": "ov-pie-same",
+      "line": "| invalid name",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "paths": 6,
+        "rects": 11,
+        "texts": 2
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph pie price mpg (pie weight length)",
+      "drawn": false,
+      "family": "pie",
+      "form": "paren",
+      "id": "ov-pie-paren",
+      "line": "variable pie not found",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "paths": 6,
+        "rects": 11,
+        "texts": 2
+      },
+      "rc": 111,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph pie, over(rep78) || , title(\"x\")",
+      "drawn": false,
+      "family": "pie",
+      "form": "title",
+      "id": "ov-pie-title",
+      "line": "invalid 'title'",
+      "marks": null,
+      "marks_without": {
+        "circles": 0,
+        "paths": 15,
+        "rects": 17,
+        "texts": 5
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph matrix price mpg weight || scatter mpg weight",
+      "drawn": false,
+      "family": "matrix",
+      "form": "scatter",
+      "id": "ov-matrix-scatter",
+      "line": "| invalid name",
+      "marks": null,
+      "marks_without": {
+        "circles": 888,
+        "paths": 0,
+        "rects": 21,
+        "texts": 27
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph matrix price mpg || matrix weight length",
+      "drawn": false,
+      "family": "matrix",
+      "form": "same",
+      "id": "ov-matrix-same",
+      "line": "| invalid name",
+      "marks": null,
+      "marks_without": {
+        "circles": 296,
+        "paths": 0,
+        "rects": 13,
+        "texts": 17
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph matrix price mpg (matrix weight length)",
+      "drawn": false,
+      "family": "matrix",
+      "form": "paren",
+      "id": "ov-matrix-paren",
+      "line": "variable matrix not found",
+      "marks": null,
+      "marks_without": {
+        "circles": 296,
+        "paths": 0,
+        "rects": 13,
+        "texts": 17
+      },
+      "rc": 111,
+      "second_plot_marks": false
+    },
+    {
+      "cmd": "graph matrix price mpg weight || , title(\"x\")",
+      "drawn": false,
+      "family": "matrix",
+      "form": "title",
+      "id": "ov-matrix-title",
+      "line": "| invalid name",
+      "marks": null,
+      "marks_without": {
+        "circles": 888,
+        "paths": 0,
+        "rects": 21,
+        "texts": 27
+      },
+      "rc": 198,
+      "second_plot_marks": false
+    }
+  ],
+  "results": [
+    {
+      "cmd": "graph box price",
+      "id": "box",
+      "rc": 0,
+      "return_list": []
+    },
+    {
+      "cmd": "graph box price, over(rep78)",
+      "id": "box_over",
+      "rc": 0,
+      "return_list": []
+    },
+    {
+      "cmd": "graph box price, by(foreign)",
+      "id": "box_by",
+      "rc": 0,
+      "return_list": []
+    },
+    {
+      "cmd": "graph hbox price mpg, over(foreign)",
+      "id": "hbox_over",
+      "rc": 0,
+      "return_list": []
+    },
+    {
+      "cmd": "graph pie price mpg weight",
+      "id": "pie_vars",
+      "rc": 0,
+      "return_list": []
+    },
+    {
+      "cmd": "graph pie, over(rep78)",
+      "id": "pie_over",
+      "rc": 0,
+      "return_list": []
+    },
+    {
+      "cmd": "graph pie price, over(rep78)",
+      "id": "pie_var_over",
+      "rc": 0,
+      "return_list": []
+    },
+    {
+      "cmd": "graph pie, over(rep78) by(foreign)",
+      "id": "pie_by",
+      "rc": 0,
+      "return_list": []
+    },
+    {
+      "cmd": "graph matrix price mpg weight",
+      "id": "matrix",
+      "rc": 0,
+      "return_list": []
+    },
+    {
+      "cmd": "graph matrix price mpg weight, half",
+      "id": "matrix_half",
+      "rc": 0,
+      "return_list": []
+    },
+    {
+      "cmd": "graph matrix price mpg, by(foreign)",
+      "id": "matrix_by",
+      "rc": 0,
+      "return_list": []
+    }
+  ],
+  "type_words": {
+    "box": {
+      "accepted": [
+        "box"
+      ],
+      "min": "box",
+      "rows": [
+        {
+          "cmd": "graph b price, over(rep78)",
+          "id": "tw-box-b",
+          "line": "bgraph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "b"
+        },
+        {
+          "cmd": "graph bo price, over(rep78)",
+          "id": "tw-box-bo",
+          "line": "bograph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "bo"
+        },
+        {
+          "cmd": "graph box price, over(rep78)",
+          "id": "tw-box-box",
+          "line": "",
+          "rc": 0,
+          "same_graph_as_full": true,
+          "word": "box"
+        }
+      ]
+    },
+    "hbox": {
+      "accepted": [
+        "hbox"
+      ],
+      "min": "hbox",
+      "rows": [
+        {
+          "cmd": "graph h price, over(rep78)",
+          "id": "tw-hbox-h",
+          "line": "hgraph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "h"
+        },
+        {
+          "cmd": "graph hb price, over(rep78)",
+          "id": "tw-hbox-hb",
+          "line": "hbgraph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "hb"
+        },
+        {
+          "cmd": "graph hbo price, over(rep78)",
+          "id": "tw-hbox-hbo",
+          "line": "hbograph_g.new price, over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "hbo"
+        },
+        {
+          "cmd": "graph hbox price, over(rep78)",
+          "id": "tw-hbox-hbox",
+          "line": "",
+          "rc": 0,
+          "same_graph_as_full": true,
+          "word": "hbox"
+        }
+      ]
+    },
+    "matrix": {
+      "accepted": [
+        "mat",
+        "matr",
+        "matri",
+        "matrix"
+      ],
+      "min": "mat",
+      "rows": [
+        {
+          "cmd": "graph m price mpg weight",
+          "id": "tw-matrix-m",
+          "line": "mgraph_g.new price mpg weight: class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "m"
+        },
+        {
+          "cmd": "graph ma price mpg weight",
+          "id": "tw-matrix-ma",
+          "line": "magraph_g.new price mpg weight: class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "ma"
+        },
+        {
+          "cmd": "graph mat price mpg weight",
+          "id": "tw-matrix-mat",
+          "line": "",
+          "rc": 0,
+          "same_graph_as_full": true,
+          "word": "mat"
+        },
+        {
+          "cmd": "graph matr price mpg weight",
+          "id": "tw-matrix-matr",
+          "line": "",
+          "rc": 0,
+          "same_graph_as_full": true,
+          "word": "matr"
+        },
+        {
+          "cmd": "graph matri price mpg weight",
+          "id": "tw-matrix-matri",
+          "line": "",
+          "rc": 0,
+          "same_graph_as_full": true,
+          "word": "matri"
+        },
+        {
+          "cmd": "graph matrix price mpg weight",
+          "id": "tw-matrix-matrix",
+          "line": "",
+          "rc": 0,
+          "same_graph_as_full": true,
+          "word": "matrix"
+        }
+      ]
+    },
+    "pie": {
+      "accepted": [
+        "pie"
+      ],
+      "min": "pie",
+      "rows": [
+        {
+          "cmd": "graph p , over(rep78)",
+          "id": "tw-pie-p",
+          "line": "pgraph_g.new , over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "p"
+        },
+        {
+          "cmd": "graph pi , over(rep78)",
+          "id": "tw-pie-pi",
+          "line": "pigraph_g.new , over(rep78): class member function not found",
+          "rc": 4023,
+          "same_graph_as_full": false,
+          "word": "pi"
+        },
+        {
+          "cmd": "graph pie , over(rep78)",
+          "id": "tw-pie-pie",
+          "line": "",
+          "rc": 0,
+          "same_graph_as_full": true,
+          "word": "pie"
+        }
+      ]
+    }
+  }
+}

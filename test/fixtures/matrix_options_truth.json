@@ -1,0 +1,5834 @@
+{
+  "_meta": {
+    "born_date": "04 Nov 2026",
+    "dash_commit": "ddb945de1f060397b4e8009be2eb462349db90b9",
+    "dataset": "sysuse auto, clear; headroom5 = headroom > 3; trunk5 = trunk > 15; neg = -weight; pm = price, missing in 1/5; mm = mpg, missing in 6/10; gsmall = 1 in row 1, 2 in rows 2-3, 3 in rows 4-6, else 4; same = 5 if foreign, else mpg; fwv = ceil(trunk/5)",
+    "extracted": " 8 Dec 2026 14:03:27",
+    "method": "phase 1: each full name bare, with values and with zz_bad; phase 2: each proper prefix in the accepted forms; an accepted spelling is the option only when its SVG equals the full name's",
+    "source": "scripts/extract_graph_family53_truth.do",
+    "stata_version": "19.5"
+  },
+  "families": {
+    "matrix": {
+      "options": [
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option afcolor not allowed",
+          "min": "afc",
+          "name": "afcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class intensity, default attributes used)",
+          "line_bare": "option afintensity not allowed",
+          "min": "afi",
+          "name": "afintensity",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "50"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class alignstroke, default attributes used)",
+          "line_bare": "option alalign not allowed",
+          "min": "al",
+          "name": "alalign",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "inside"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class areastyle, default attributes used)",
+          "line_bare": "option astyle not allowed",
+          "min": "ast",
+          "name": "astyle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "area_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class symbolsize, default attributes used)",
+          "line_bare": "option barbsize not allowed",
+          "min": "barbs",
+          "name": "barbsize",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "2"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option bcolor not allowed",
+          "min": "b",
+          "name": "bcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "textbox_options.sthlp (cmd)",
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option bfcolor not allowed",
+          "min": "bfc",
+          "name": "bfcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "textbox_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class intensity, default attributes used)",
+          "line_bare": "option bfintensity not allowed",
+          "min": "bfi",
+          "name": "bfintensity",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "50"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class alignstroke, default attributes used)",
+          "line_bare": "option blalign not allowed",
+          "min": "b",
+          "name": "blalign",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "inside"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class linepattern, default attributes used)",
+          "line_bare": "option blpattern not allowed",
+          "min": "b",
+          "name": "blpattern",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "dash"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class linewidth, default attributes used)",
+          "line_bare": "option blwidth not allowed",
+          "min": "b",
+          "name": "blwidth",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "thin"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option bmcolor not allowed",
+          "min": "bmc",
+          "name": "bmcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class alignstroke, default attributes used)",
+          "line_bare": "option bmlalign not allowed",
+          "min": "bml",
+          "name": "bmlalign",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "inside"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option bmlcolor not allowed",
+          "min": "bml",
+          "name": "bmlcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class linepattern, default attributes used)",
+          "line_bare": "option bmlpattern not allowed",
+          "min": "bml",
+          "name": "bmlpattern",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "dash"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class linewidth, default attributes used)",
+          "line_bare": "option bmlwidth not allowed",
+          "min": "bml",
+          "name": "bmlwidth",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "thin"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            },
+            {
+              "prefix": "bms",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class symbolsize, default attributes used)",
+          "line_bare": "option bmsize not allowed",
+          "min": "bms",
+          "name": "bmsize",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "small"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class symbol, default attributes used)",
+          "line_bare": "option bmsymbol not allowed",
+          "min": "bms",
+          "name": "bmsymbol",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "O"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class symbol, default attributes used)",
+          "line_bare": "option bsymbol not allowed",
+          "min": "bs",
+          "name": "bsymbol",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "O"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "b",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "variable zz_bad not found",
+          "line_bare": "option by not allowed",
+          "min": "by",
+          "name": "by",
+          "rc_bad": 111,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_box.sthlp (cmd)",
+            "graph_pie.sthlp (cmd)",
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "foreign"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "",
+          "line_bare": "option caption not allowed",
+          "min": "cap",
+          "name": "caption",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "textbox_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "\"t\""
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class alignstroke, default attributes used)",
+          "line_bare": "option clalign not allowed",
+          "min": "cla",
+          "name": "clalign",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "inside"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option clegend incorrectly specified",
+          "min": "cleg",
+          "name": "clegend",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "off"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option color not allowed",
+          "min": "col",
+          "name": "color",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_box.sthlp (cmd)",
+            "graph_pie.sthlp (cmd)",
+            "area_options.sthlp (cmd)",
+            "textbox_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option colorallowmultiple() not allowed",
+          "line_bare": "",
+          "min": "colorallowmultiple",
+          "name": "colorallowmultiple",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "col",
+              "resolved_to": "unknown"
+            },
+            {
+              "prefix": "colo",
+              "resolved_to": "unknown"
+            },
+            {
+              "prefix": "color",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option colorend not allowed",
+          "min": "col",
+          "name": "colorend",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "blue"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option colorfillonly() not allowed",
+          "line_bare": "",
+          "min": "colorfillonly",
+          "name": "colorfillonly",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "col",
+              "resolved_to": "color"
+            },
+            {
+              "prefix": "colo",
+              "resolved_to": "color"
+            },
+            {
+              "prefix": "color",
+              "resolved_to": "color"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option colorformissing not allowed",
+          "min": "colorformiss",
+          "name": "colorformissing",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option colorkeysrange() not allowed",
+          "line_bare": "",
+          "min": "colorkeysran",
+          "name": "colorkeysrange",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option colorkeysreverse() not allowed",
+          "line_bare": "",
+          "min": "colorkeysrev",
+          "name": "colorkeysreverse",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "col",
+              "resolved_to": "unknown"
+            },
+            {
+              "prefix": "colo",
+              "resolved_to": "unknown"
+            },
+            {
+              "prefix": "color",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option colorotherlabel not allowed",
+          "min": "colorotherlab",
+          "name": "colorotherlabel",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "other"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "col",
+              "resolved_to": "unknown"
+            },
+            {
+              "prefix": "colo",
+              "resolved_to": "unknown"
+            },
+            {
+              "prefix": "color",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option colorrule not allowed",
+          "min": "col",
+          "name": "colorrule",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "hue"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "col",
+              "resolved_to": "color"
+            },
+            {
+              "prefix": "colo",
+              "resolved_to": "color"
+            },
+            {
+              "prefix": "color",
+              "resolved_to": "color"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option colorstart not allowed",
+          "min": "colorst",
+          "name": "colorstart",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option copyscheme() not allowed",
+          "line_bare": "",
+          "min": "copysch",
+          "name": "copyscheme",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option dcolor not allowed",
+          "min": "d",
+          "name": "dcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option dfcolor not allowed",
+          "min": "dfc",
+          "name": "dfcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "d",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "",
+          "line_bare": "option diagonal not allowed",
+          "min": "diag",
+          "name": "diagonal",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "\"a\" \"b\" \"c\""
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "diag",
+              "resolved_to": "unknown"
+            },
+            {
+              "prefix": "diago",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "seen",
+          "help_min": "diagopts",
+          "line_bad": "option zz_bad not allowed",
+          "line_bare": "option diagopts not allowed",
+          "min": "diagopt",
+          "name": "diagopts",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_matrix.sthlp"
+          ],
+          "takes_value": "required",
+          "value": "color(red)"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option dlcolor not allowed",
+          "min": "d",
+          "name": "dlcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class linepattern, default attributes used)",
+          "line_bare": "option dlpattern not allowed",
+          "min": "d",
+          "name": "dlpattern",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "dash"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class linestyle, default attributes used)",
+          "line_bare": "option dlstyle not allowed",
+          "min": "d",
+          "name": "dlstyle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "p1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class linewidth, default attributes used)",
+          "line_bare": "option dlwidth not allowed",
+          "min": "d",
+          "name": "dlwidth",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "thin"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option draw() not allowed",
+          "line_bare": "",
+          "min": "draw",
+          "name": "draw",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option dropbase() not allowed",
+          "line_bare": "",
+          "min": "dropb",
+          "name": "dropbase",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class symbolsize, default attributes used)",
+          "line_bare": "option dsize not allowed",
+          "min": "d",
+          "name": "dsize",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "small"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class markerstyle, default attributes used)",
+          "line_bare": "option dstyle not allowed",
+          "min": "d",
+          "name": "dstyle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "p1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class symbol, default attributes used)",
+          "line_bare": "option dsymbol not allowed",
+          "min": "d",
+          "name": "dsymbol",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "O"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option fcolor not allowed",
+          "min": "fc",
+          "name": "fcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "area_options.sthlp (cmd)",
+            "textbox_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class intensity, default attributes used)",
+          "line_bare": "option fintensity not allowed",
+          "min": "fi",
+          "name": "fintensity",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "area_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "option fxsize() incorrectly specified",
+          "line_bare": "option fxsize not allowed",
+          "min": "fxsiz",
+          "name": "fxsize",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "50"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "option fysize() incorrectly specified",
+          "line_bare": "option fysize not allowed",
+          "min": "fysiz",
+          "name": "fysize",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "50"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "option zz_bad not allowed",
+          "line_bare": "option graphregion not allowed",
+          "min": "graphr",
+          "name": "graphregion",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "color(red)"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "option half() not allowed",
+          "line_bare": "",
+          "min": "half",
+          "name": "half",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class numstyle, default attributes used)",
+          "line_bare": "option iscale not allowed",
+          "min": "iscale",
+          "name": "iscale",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)",
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "1.5"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "",
+          "line_bare": "option jitter not allowed",
+          "min": "jitter",
+          "name": "jitter",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "5"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "jitter",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option jitterseed not allowed",
+          "min": "jitterseed",
+          "name": "jitterseed",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "l",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class alignstroke, default attributes used)",
+          "line_bare": "option lalign not allowed",
+          "min": "l",
+          "name": "lalign",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "line_options.sthlp (cmd)",
+            "area_options.sthlp (cmd)",
+            "textbox_options.sthlp (cmd)",
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "inside"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "l",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option lcolor not allowed",
+          "min": "l",
+          "name": "lcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "cat_axis_line_options.sthlp (cmd)",
+            "line_options.sthlp (cmd)",
+            "area_options.sthlp (cmd)",
+            "textbox_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "l",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option legend not allowed",
+          "min": "leg",
+          "name": "legend",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_box.sthlp (cmd)",
+            "graph_pie.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "off"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "l",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class linepattern, default attributes used)",
+          "line_bare": "option lpattern not allowed",
+          "min": "l",
+          "name": "lpattern",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_pie.sthlp (cmd)",
+            "cat_axis_line_options.sthlp (cmd)",
+            "line_options.sthlp (cmd)",
+            "area_options.sthlp (cmd)",
+            "textbox_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "dash"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "l",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class linestyle, default attributes used)",
+          "line_bare": "option lstyle not allowed",
+          "min": "l",
+          "name": "lstyle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "cat_axis_line_options.sthlp (cmd)",
+            "line_options.sthlp (cmd)",
+            "area_options.sthlp (cmd)",
+            "textbox_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "l",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class linewidth, default attributes used)",
+          "line_bare": "option lwidth not allowed",
+          "min": "l",
+          "name": "lwidth",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "cat_axis_line_options.sthlp (cmd)",
+            "line_options.sthlp (cmd)",
+            "area_options.sthlp (cmd)",
+            "textbox_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "thick"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class anglestyle, default attributes used)",
+          "line_bare": "option mangle not allowed",
+          "min": "mang",
+          "name": "mangle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "30"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option zz_bad not allowed",
+          "line_bare": "option maxes not allowed",
+          "min": "max",
+          "name": "maxes",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "ylabel(#3)"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option mcolor not allowed",
+          "min": "mc",
+          "name": "mcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)",
+            "marker_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "red"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option mfcolor not allowed",
+          "min": "mfc",
+          "name": "mfcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "marker_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class vertical_text, default attributes used)",
+          "line_bare": "option mlabalignment not allowed",
+          "min": "mlabalign",
+          "name": "mlabalignment",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "top"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "variable zz_bad not found",
+          "line_bare": "option mlabel not allowed",
+          "min": "ml",
+          "name": "mlabel",
+          "rc_bad": 111,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "make"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "variable zz_bad not found",
+          "line_bare": "option mlabels not allowed",
+          "min": "ml",
+          "name": "mlabels",
+          "rc_bad": 111,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "make"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class horizontal, default attributes used)",
+          "line_bare": "option mlabjustification not allowed",
+          "min": "mlabjust",
+          "name": "mlabjustification",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "left"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option mlabprefix not allowed",
+          "min": "mlabpre",
+          "name": "mlabprefix",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "a"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class labelstyle, default attributes used)",
+          "line_bare": "option mlabstyle not allowed",
+          "min": "mlabs",
+          "name": "mlabstyle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "p1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option mlabsuffix not allowed",
+          "min": "mlabsuff",
+          "name": "mlabsuffix",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "a"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class alignstroke, default attributes used)",
+          "line_bare": "option mlalign not allowed",
+          "min": "mlal",
+          "name": "mlalign",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "marker_options.sthlp (cmd)",
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "inside"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+          "line_bare": "option mlcolor not allowed",
+          "min": "mlc",
+          "name": "mlcolor",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "marker_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class linestyle, default attributes used)",
+          "line_bare": "option mlstyle not allowed",
+          "min": "mls",
+          "name": "mlstyle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "marker_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class linewidth, default attributes used)",
+          "line_bare": "option mlwidth not allowed",
+          "min": "mlw",
+          "name": "mlwidth",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "marker_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class symbol, default attributes used)",
+          "line_bare": "option ms not allowed",
+          "min": "m",
+          "name": "ms",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class anglestyle, default attributes used)",
+          "line_bare": "option msangle not allowed",
+          "min": "m",
+          "name": "msangle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "marker_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "no effect"
+            },
+            {
+              "prefix": "ms",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class symbolsize, default attributes used)",
+          "line_bare": "option msize not allowed",
+          "min": "msi",
+          "name": "msize",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)",
+            "marker_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "small"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "m",
+              "resolved_to": "no effect"
+            },
+            {
+              "prefix": "ms",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class markerstyle, default attributes used)",
+          "line_bare": "option mstyle not allowed",
+          "min": "mst",
+          "name": "mstyle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "marker_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class anglestyle, default attributes used)",
+          "line_bare": "option msymangle not allowed",
+          "min": "msyman",
+          "name": "msymangle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "45"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class symbol, default attributes used)",
+          "line_bare": "option msymbol not allowed",
+          "min": "m",
+          "name": "msymbol",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)",
+            "marker_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "X"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "",
+          "line_bare": "option name not allowed",
+          "min": "name",
+          "name": "name",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_pie.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "gfn, replace"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "option nodraw() not allowed",
+          "line_bare": "",
+          "min": "nodraw",
+          "name": "nodraw",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "syntax diagram",
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option nodropbase() not allowed",
+          "line_bare": "",
+          "min": "nodropb",
+          "name": "nodropbase",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option nohalf() not allowed",
+          "line_bare": "",
+          "min": "nohalf",
+          "name": "nohalf",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "no-form of half"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option norefscheme() not allowed",
+          "line_bare": "",
+          "min": "norefsch",
+          "name": "norefscheme",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option nosort() not allowed",
+          "line_bare": "",
+          "min": "nosort",
+          "name": "nosort",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "no-form of sort"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "",
+          "line_bare": "option note not allowed",
+          "min": "note",
+          "name": "note",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_pie.sthlp (cmd)",
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "\"t\""
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "zz_bad not found",
+          "line_bare": "option numkeys not allowed",
+          "min": "numkey",
+          "name": "numkeys",
+          "rc_bad": 4026,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option omitallmiss() not allowed",
+          "line_bare": "",
+          "min": "omitallm",
+          "name": "omitallmiss",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option omitanymiss() not allowed",
+          "line_bare": "",
+          "min": "omitanym",
+          "name": "omitanymiss",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option omitdupmiss() not allowed",
+          "line_bare": "",
+          "min": "omitdup",
+          "name": "omitdupmiss",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option omitnothing() not allowed",
+          "line_bare": "",
+          "min": "omitn",
+          "name": "omitnothing",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class seriesstyle, default attributes used)",
+          "line_bare": "option p1 not allowed",
+          "min": "p1",
+          "name": "p1",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "mcolor(red)"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option p20 not allowed",
+          "min": "p2",
+          "name": "p20",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "mcolor(red)"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "p",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option plegend incorrectly specified",
+          "min": "pleg",
+          "name": "plegend",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "off"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "option zz_bad not allowed",
+          "line_bare": "option plotregion not allowed",
+          "min": "plotr",
+          "name": "plotregion",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_pie.sthlp (cmd)",
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "color(red)"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class seriesstyle, default attributes used)",
+          "line_bare": "option pstyle not allowed",
+          "min": "psty",
+          "name": "pstyle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "marker_options.sthlp (cmd)",
+            "line_options.sthlp (cmd)",
+            "area_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [
+            {
+              "prefix": "r",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option recast not allowed",
+          "min": "recast",
+          "name": "recast",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "marker_options.sthlp (cmd)",
+            "area_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "option refscheme() not allowed",
+          "line_bare": "",
+          "min": "refsch",
+          "name": "refscheme",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "never",
+          "value": null
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "file zz_bad.gph already exists",
+          "line_bare": "option saving not allowed",
+          "min": "sav",
+          "name": "saving",
+          "rc_bad": 602,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram"
+          ],
+          "takes_value": "required",
+          "value": "gfsave, replace"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "s",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class numstyle, default attributes used)",
+          "line_bare": "option scale not allowed",
+          "min": "scale",
+          "name": "scale",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_matrix.sthlp (cmd)",
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "1.5"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "s",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "(note: scheme zz_bad not found, using s2color)",
+          "line_bare": "option scheme not allowed",
+          "min": "sch",
+          "name": "scheme",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "s2color"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "variable zz_bad not found",
+          "line_bare": "",
+          "min": "sort",
+          "name": "sort",
+          "rc_bad": 198,
+          "rc_bare": 0,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "syntax diagram",
+            "graph_box.sthlp (cmd)",
+            "graph_pie.sthlp (cmd)"
+          ],
+          "takes_value": "optional",
+          "value": "foreign"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "s",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "",
+          "line_bare": "option subtitle not allowed",
+          "min": "sub",
+          "name": "subtitle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_pie.sthlp (cmd)",
+            "graph_matrix.sthlp (cmd)",
+            "textbox_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "\"t\""
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "(note:  named style zz_bad not found in class symbol, default attributes used)",
+          "line_bare": "option symbol not allowed",
+          "min": "s",
+          "name": "symbol",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "O"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "t",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "",
+          "line_bare": "option title not allowed",
+          "min": "ti",
+          "name": "title",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_pie.sthlp (cmd)",
+            "line_options.sthlp (cmd)",
+            "textbox_options.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "\"t\""
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "t",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option tlabel not allowed",
+          "min": "tl",
+          "name": "tlabel",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "t",
+              "resolved_to": "no effect"
+            },
+            {
+              "prefix": "tl",
+              "resolved_to": "tlabel"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "invalid line argument, zz_bad",
+          "line_bare": "option tline not allowed",
+          "min": "tli",
+          "name": "tline",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "t",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option tmlabel not allowed",
+          "min": "tml",
+          "name": "tmlabel",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "t",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option tmtick not allowed",
+          "min": "tmt",
+          "name": "tmtick",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "t",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "option zz_bad not allowed",
+          "line_bare": "option tscale not allowed",
+          "min": "tsc",
+          "name": "tscale",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "off"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "t",
+              "resolved_to": "no effect"
+            },
+            {
+              "prefix": "tt",
+              "resolved_to": "unknown"
+            },
+            {
+              "prefix": "tti",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option ttick not allowed",
+          "min": "ttic",
+          "name": "ttick",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "t",
+              "resolved_to": "no effect"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "",
+          "line_bare": "option ttitle not allowed",
+          "min": "tt",
+          "name": "ttitle",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "a"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option xlabel not allowed",
+          "min": "xl",
+          "name": "xlabel",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_box.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "#3"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option xmtick not allowed",
+          "min": "xmt",
+          "name": "xmtick",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "graph_box.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "1"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class graphsize, default attributes used)",
+          "line_bare": "option xsize not allowed",
+          "min": "xsiz",
+          "name": "xsize",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "4"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "xt",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option xtick not allowed",
+          "min": "xtic",
+          "name": "xtick",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram"
+          ],
+          "takes_value": "required",
+          "value": "#3"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option xvarlabel not allowed",
+          "min": "xvarl",
+          "name": "xvarlabel",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "a"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option ylabel not allowed",
+          "min": "yl",
+          "name": "ylabel",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "syntax diagram",
+            "graph_box.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "0 10000"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option ymlabel not allowed",
+          "min": "yml",
+          "name": "ymlabel",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram"
+          ],
+          "takes_value": "required",
+          "value": "2500"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option ymtick not allowed",
+          "min": "ymt",
+          "name": "ymtick",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_box.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "2500"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "option zz_bad not allowed",
+          "line_bare": "option yscale not allowed",
+          "min": "ysc",
+          "name": "yscale",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "graph_box.sthlp (cmd)",
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "range(0 20000)"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "(note:  named style zz_bad not found in class graphsize, default attributes used)",
+          "line_bare": "option ysize not allowed",
+          "min": "ysiz",
+          "name": "ysize",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "3"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [
+            {
+              "prefix": "yt",
+              "resolved_to": "unknown"
+            }
+          ],
+          "effect": "seen",
+          "line_bad": "invalid label specifier, :  zz_bad:",
+          "line_bare": "option ytick not allowed",
+          "min": "ytic",
+          "name": "ytick",
+          "rc_bad": 198,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "syntax diagram",
+            "syntax diagram",
+            "graph_box.sthlp (cmd)"
+          ],
+          "takes_value": "required",
+          "value": "0 10000"
+        },
+        {
+          "by_rc_only": false,
+          "clashes": [],
+          "effect": "seen",
+          "line_bad": "",
+          "line_bare": "option yvarlabel not allowed",
+          "min": "yvarl",
+          "name": "yvarlabel",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "a"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option zvarformat not allowed",
+          "min": "zvarf",
+          "name": "zvarformat",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "%9.2f"
+        },
+        {
+          "by_rc_only": true,
+          "clashes": [],
+          "effect": "unseen",
+          "line_bad": "",
+          "line_bare": "option zvarlabel not allowed",
+          "min": "zvarl",
+          "name": "zvarlabel",
+          "rc_bad": 0,
+          "rc_bare": 198,
+          "rc_value": 0,
+          "sources": [
+            "twoway option"
+          ],
+          "takes_value": "required",
+          "value": "z"
+        }
+      ],
+      "refused": [
+        {
+          "line": "option add not allowed",
+          "name": "add",
+          "rc": 198
+        },
+        {
+          "line": "option allcategories not allowed",
+          "name": "allcategories",
+          "rc": 198
+        },
+        {
+          "line": "option alsize not allowed",
+          "name": "alsize",
+          "rc": 198
+        },
+        {
+          "line": "option alternate not allowed",
+          "name": "alternate",
+          "rc": 198
+        },
+        {
+          "line": "option angle0 not allowed",
+          "name": "angle0",
+          "rc": 198
+        },
+        {
+          "line": "option ascategory not allowed",
+          "name": "ascategory",
+          "rc": 198
+        },
+        {
+          "line": "option aspect not allowed",
+          "name": "aspect",
+          "rc": 198
+        },
+        {
+          "line": "option aspectratio not allowed",
+          "name": "aspectratio",
+          "rc": 198
+        },
+        {
+          "line": "option assecondcategory not allowed",
+          "name": "assecondcategory",
+          "rc": 198
+        },
+        {
+          "line": "option asyvars not allowed",
+          "name": "asyvars",
+          "rc": 198
+        },
+        {
+          "line": "option atobs not allowed",
+          "name": "atobs",
+          "rc": 198
+        },
+        {
+          "line": "option axis not allowed",
+          "name": "axis",
+          "rc": 198
+        },
+        {
+          "line": "option back not allowed",
+          "name": "back",
+          "rc": 198
+        },
+        {
+          "line": "option bargap not allowed",
+          "name": "bargap",
+          "rc": 198
+        },
+        {
+          "line": "option baroffset not allowed",
+          "name": "baroffset",
+          "rc": 198
+        },
+        {
+          "line": "option bartype not allowed",
+          "name": "bartype",
+          "rc": 198
+        },
+        {
+          "line": "option below not allowed",
+          "name": "below",
+          "rc": 198
+        },
+        {
+          "line": "option bexpand not allowed",
+          "name": "bexpand",
+          "rc": 198
+        },
+        {
+          "line": "option bgcolor not allowed",
+          "name": "bgcolor",
+          "rc": 198
+        },
+        {
+          "line": "option biweight not allowed",
+          "name": "biweight",
+          "rc": 198
+        },
+        {
+          "line": "option boundary not allowed",
+          "name": "boundary",
+          "rc": 198
+        },
+        {
+          "line": "option box not allowed",
+          "name": "box",
+          "rc": 198
+        },
+        {
+          "line": "option boxgap not allowed",
+          "name": "boxgap",
+          "rc": 198
+        },
+        {
+          "line": "option capsize not allowed",
+          "name": "capsize",
+          "rc": 198
+        },
+        {
+          "line": "option catlabeladdmax not allowed",
+          "name": "catlabeladdmax",
+          "rc": 198
+        },
+        {
+          "line": "option catlabelformat not allowed",
+          "name": "catlabelformat",
+          "rc": 198
+        },
+        {
+          "line": "option catlabellist not allowed",
+          "name": "catlabellist",
+          "rc": 198
+        },
+        {
+          "line": "option ciplot not allowed",
+          "name": "ciplot",
+          "rc": 198
+        },
+        {
+          "line": "option commonscheme not allowed",
+          "name": "commonscheme",
+          "rc": 198
+        },
+        {
+          "line": "option cosine not allowed",
+          "name": "cosine",
+          "rc": 198
+        },
+        {
+          "line": "option crossing not allowed",
+          "name": "crossing",
+          "rc": 198
+        },
+        {
+          "line": "option cw not allowed",
+          "name": "cw",
+          "rc": 198
+        },
+        {
+          "line": "option cwhiskers not allowed",
+          "name": "cwhiskers",
+          "rc": 198
+        },
+        {
+          "line": "option descending not allowed",
+          "name": "descending",
+          "rc": 198
+        },
+        {
+          "line": "option dotextend not allowed",
+          "name": "dotextend",
+          "rc": 198
+        },
+        {
+          "line": "option droplines not allowed",
+          "name": "droplines",
+          "rc": 198
+        },
+        {
+          "line": "option dropto not allowed",
+          "name": "dropto",
+          "rc": 198
+        },
+        {
+          "line": "option epan2 not allowed",
+          "name": "epan2",
+          "rc": 198
+        },
+        {
+          "line": "option epanechnikov not allowed",
+          "name": "epanechnikov",
+          "rc": 198
+        },
+        {
+          "line": "option estcmd not allowed",
+          "name": "estcmd",
+          "rc": 198
+        },
+        {
+          "line": "option estopts not allowed",
+          "name": "estopts",
+          "rc": 198
+        },
+        {
+          "line": "option explode not allowed",
+          "name": "explode",
+          "rc": 198
+        },
+        {
+          "line": "option extend not allowed",
+          "name": "extend",
+          "rc": 198
+        },
+        {
+          "line": "option fextend not allowed",
+          "name": "fextend",
+          "rc": 198
+        },
+        {
+          "line": "option fit not allowed",
+          "name": "fit",
+          "rc": 198
+        },
+        {
+          "line": "option fitplot not allowed",
+          "name": "fitplot",
+          "rc": 198
+        },
+        {
+          "line": "option format not allowed",
+          "name": "format",
+          "rc": 198
+        },
+        {
+          "line": "option gap not allowed",
+          "name": "gap",
+          "rc": 198
+        },
+        {
+          "line": "option gaussian not allowed",
+          "name": "gaussian",
+          "rc": 198
+        },
+        {
+          "line": "option graph not allowed",
+          "name": "graph",
+          "rc": 198
+        },
+        {
+          "line": "option groupyvars not allowed",
+          "name": "groupyvars",
+          "rc": 198
+        },
+        {
+          "line": "option headlabel not allowed",
+          "name": "headlabel",
+          "rc": 198
+        },
+        {
+          "line": "option heatlabel not allowed",
+          "name": "heatlabel",
+          "rc": 198
+        },
+        {
+          "line": "option intensity not allowed",
+          "name": "intensity",
+          "rc": 198
+        },
+        {
+          "line": "option labcolor not allowed",
+          "name": "labcolor",
+          "rc": 198
+        },
+        {
+          "line": "option label not allowed",
+          "name": "label",
+          "rc": 198
+        },
+        {
+          "line": "option labels not allowed",
+          "name": "labels",
+          "rc": 198
+        },
+        {
+          "line": "option labgap not allowed",
+          "name": "labgap",
+          "rc": 198
+        },
+        {
+          "line": "option labsize not allowed",
+          "name": "labsize",
+          "rc": 198
+        },
+        {
+          "line": "option labstyle not allowed",
+          "name": "labstyle",
+          "rc": 198
+        },
+        {
+          "line": "option legloc not allowed",
+          "name": "legloc",
+          "rc": 198
+        },
+        {
+          "line": "option line not allowed",
+          "name": "line",
+          "rc": 198
+        },
+        {
+          "line": "option lines not allowed",
+          "name": "lines",
+          "rc": 198
+        },
+        {
+          "line": "option lintensity not allowed",
+          "name": "lintensity",
+          "rc": 198
+        },
+        {
+          "line": "option logging not allowed",
+          "name": "logging",
+          "rc": 198
+        },
+        {
+          "line": "option margin not allowed",
+          "name": "margin",
+          "rc": 198
+        },
+        {
+          "line": "option marker not allowed",
+          "name": "marker",
+          "rc": 198
+        },
+        {
+          "line": "option maxaxes not allowed",
+          "name": "maxaxes",
+          "rc": 198
+        },
+        {
+          "line": "option medline not allowed",
+          "name": "medline",
+          "rc": 198
+        },
+        {
+          "line": "option medmarker not allowed",
+          "name": "medmarker",
+          "rc": 198
+        },
+        {
+          "line": "option medtype not allowed",
+          "name": "medtype",
+          "rc": 198
+        },
+        {
+          "line": "option missing not allowed",
+          "name": "missing",
+          "rc": 198
+        },
+        {
+          "line": "option mwidth not allowed",
+          "name": "mwidth",
+          "rc": 198
+        },
+        {
+          "line": "option ndots not allowed",
+          "name": "ndots",
+          "rc": 198
+        },
+        {
+          "line": "option noback not allowed",
+          "name": "noback",
+          "rc": 198
+        },
+        {
+          "line": "option noclockwise not allowed",
+          "name": "noclockwise",
+          "rc": 198
+        },
+        {
+          "line": "option noextend not allowed",
+          "name": "noextend",
+          "rc": 198
+        },
+        {
+          "line": "option nofill not allowed",
+          "name": "nofill",
+          "rc": 198
+        },
+        {
+          "line": "option nofit not allowed",
+          "name": "nofit",
+          "rc": 198
+        },
+        {
+          "line": "option nolabel not allowed",
+          "name": "nolabel",
+          "rc": 198
+        },
+        {
+          "line": "option nolabels not allowed",
+          "name": "nolabels",
+          "rc": 198
+        },
+        {
+          "line": "option noline not allowed",
+          "name": "noline",
+          "rc": 198
+        },
+        {
+          "line": "option nologging not allowed",
+          "name": "nologging",
+          "rc": 198
+        },
+        {
+          "line": "option nomaybedraw not allowed",
+          "name": "nomaybedraw",
+          "rc": 198
+        },
+        {
+          "line": "option nooutsides not allowed",
+          "name": "nooutsides",
+          "rc": 198
+        },
+        {
+          "line": "option norescaling not allowed",
+          "name": "norescaling",
+          "rc": 198
+        },
+        {
+          "line": "option notitling not allowed",
+          "name": "notitling",
+          "rc": 198
+        },
+        {
+          "line": "option onepanel not allowed",
+          "name": "onepanel",
+          "rc": 198
+        },
+        {
+          "line": "option outergap not allowed",
+          "name": "outergap",
+          "rc": 198
+        },
+        {
+          "line": "option outside not allowed",
+          "name": "outside",
+          "rc": 198
+        },
+        {
+          "line": "option over not allowed",
+          "name": "over",
+          "rc": 198
+        },
+        {
+          "line": "option parzen not allowed",
+          "name": "parzen",
+          "rc": 198
+        },
+        {
+          "line": "option pcycle not allowed",
+          "name": "pcycle",
+          "rc": 198
+        },
+        {
+          "line": "option percent not allowed",
+          "name": "percent",
+          "rc": 198
+        },
+        {
+          "line": "option pie not allowed",
+          "name": "pie",
+          "rc": 198
+        },
+        {
+          "line": "option plabel not allowed",
+          "name": "plabel",
+          "rc": 198
+        },
+        {
+          "line": "option placement not allowed",
+          "name": "placement",
+          "rc": 198
+        },
+        {
+          "line": "option play not allowed",
+          "name": "play",
+          "rc": 198
+        },
+        {
+          "line": "option predopts not allowed",
+          "name": "predopts",
+          "rc": 198
+        },
+        {
+          "line": "option ptext not allowed",
+          "name": "ptext",
+          "rc": 198
+        },
+        {
+          "line": "option pwidth not allowed",
+          "name": "pwidth",
+          "rc": 198
+        },
+        {
+          "line": "option readlog not allowed",
+          "name": "readlog",
+          "rc": 198
+        },
+        {
+          "line": "option rectangle not allowed",
+          "name": "rectangle",
+          "rc": 198
+        },
+        {
+          "line": "option relabel not allowed",
+          "name": "relabel",
+          "rc": 198
+        },
+        {
+          "line": "option rescaling not allowed",
+          "name": "rescaling",
+          "rc": 198
+        },
+        {
+          "line": "option reverse not allowed",
+          "name": "reverse",
+          "rc": 198
+        },
+        {
+          "line": "option showyvars not allowed",
+          "name": "showyvars",
+          "rc": 198
+        },
+        {
+          "line": "option size not allowed",
+          "name": "size",
+          "rc": 198
+        },
+        {
+          "line": "option spacers not allowed",
+          "name": "spacers",
+          "rc": 198
+        },
+        {
+          "line": "option subchar not allowed",
+          "name": "subchar",
+          "rc": 198
+        },
+        {
+          "line": "option text not allowed",
+          "name": "text",
+          "rc": 198
+        },
+        {
+          "line": "option titling not allowed",
+          "name": "titling",
+          "rc": 198
+        },
+        {
+          "line": "option tlcolor not allowed",
+          "name": "tlcolor",
+          "rc": 198
+        },
+        {
+          "line": "option tlstyle not allowed",
+          "name": "tlstyle",
+          "rc": 198
+        },
+        {
+          "line": "option tlwidth not allowed",
+          "name": "tlwidth",
+          "rc": 198
+        },
+        {
+          "line": "option total not allowed",
+          "name": "total",
+          "rc": 198
+        },
+        {
+          "line": "option triangle not allowed",
+          "name": "triangle",
+          "rc": 198
+        },
+        {
+          "line": "option ttext not allowed",
+          "name": "ttext",
+          "rc": 198
+        },
+        {
+          "line": "option useplotregion not allowed",
+          "name": "useplotregion",
+          "rc": 198
+        },
+        {
+          "line": "option usescheme not allowed",
+          "name": "usescheme",
+          "rc": 198
+        },
+        {
+          "line": "option var not allowed",
+          "name": "var",
+          "rc": 198
+        },
+        {
+          "line": "option weight not allowed",
+          "name": "weight",
+          "rc": 198
+        },
+        {
+          "line": "option xalternate not allowed",
+          "name": "xalternate",
+          "rc": 198
+        },
+        {
+          "line": "option xaxis not allowed",
+          "name": "xaxis",
+          "rc": 198
+        },
+        {
+          "line": "option xcommon not allowed",
+          "name": "xcommon",
+          "rc": 198
+        },
+        {
+          "line": "option xlog not allowed",
+          "name": "xlog",
+          "rc": 198
+        },
+        {
+          "line": "option xoverhangs not allowed",
+          "name": "xoverhangs",
+          "rc": 198
+        },
+        {
+          "line": "option xtransform not allowed",
+          "name": "xtransform",
+          "rc": 198
+        },
+        {
+          "line": "option yalternate not allowed",
+          "name": "yalternate",
+          "rc": 198
+        },
+        {
+          "line": "option yaxis not allowed",
+          "name": "yaxis",
+          "rc": 198
+        },
+        {
+          "line": "option yoverhangs not allowed",
+          "name": "yoverhangs",
+          "rc": 198
+        },
+        {
+          "line": "option yreverse not allowed",
+          "name": "yreverse",
+          "rc": 198
+        },
+        {
+          "line": "option yvaroptions not allowed",
+          "name": "yvaroptions",
+          "rc": 198
+        }
+      ],
+      "subopts": {
+        "diagonal": [
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class vertical_text, default attributes used)",
+            "line_bare": "option alignment not allowed",
+            "min": "a",
+            "name": "alignment",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [
+              {
+                "prefix": "a",
+                "resolved_to": "alignment"
+              }
+            ],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class anglestyle, default attributes used)",
+            "line_bare": "option angle not allowed",
+            "min": "angle",
+            "name": "angle",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "graph_pie.sthlp (cmd)",
+              "cat_axis_label_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+            "line_bare": "option bcolor not allowed",
+            "min": "bc",
+            "name": "bcolor",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)",
+              "twoway option"
+            ],
+            "takes_value": "required",
+            "value": "red"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "help_min": "bex",
+            "line_bad": "option bexpand() not allowed",
+            "line_bare": "",
+            "min": "bex",
+            "name": "bexpand",
+            "rc_bad": 198,
+            "rc_bare": 0,
+            "rc_value": 198,
+            "sources": [
+              "textbox_options.sthlp",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "never",
+            "value": null
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+            "line_bare": "option bfcolor not allowed",
+            "min": "bfc",
+            "name": "bfcolor",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class alignstroke, default attributes used)",
+            "line_bare": "option blalign not allowed",
+            "min": "bla",
+            "name": "blalign",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "twoway option"
+            ],
+            "takes_value": "required",
+            "value": "inside"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class linepattern, default attributes used)",
+            "line_bare": "option blpattern not allowed",
+            "min": "blp",
+            "name": "blpattern",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "twoway option"
+            ],
+            "takes_value": "required",
+            "value": "dash"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class linewidth, default attributes used)",
+            "line_bare": "option blwidth not allowed",
+            "min": "blw",
+            "name": "blwidth",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "twoway option"
+            ],
+            "takes_value": "required",
+            "value": "thin"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class margin, default attributes used)",
+            "line_bare": "option bmargin not allowed",
+            "min": "bm",
+            "name": "bmargin",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "option box() not allowed",
+            "line_bare": "",
+            "min": "b",
+            "name": "box",
+            "rc_bad": 198,
+            "rc_bare": 0,
+            "rc_value": 198,
+            "sources": [
+              "syntax diagram",
+              "syntax diagram",
+              "graph_box.sthlp (cmd)",
+              "cat_axis_line_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "never",
+            "value": null
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+            "line_bare": "option color not allowed",
+            "min": "c",
+            "name": "color",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "graph_box.sthlp (cmd)",
+              "graph_pie.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "red"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+            "line_bare": "option fcolor not allowed",
+            "min": "fc",
+            "name": "fcolor",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "red"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class gsize, default attributes used)",
+            "line_bare": "option height not allowed",
+            "min": "height",
+            "name": "height",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class horizontal, default attributes used)",
+            "line_bare": "option justification not allowed",
+            "min": "j",
+            "name": "justification",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class alignstroke, default attributes used)",
+            "line_bare": "option lalign not allowed",
+            "min": "la",
+            "name": "lalign",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "line_options.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)",
+              "twoway option"
+            ],
+            "takes_value": "required",
+            "value": "inside"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+            "line_bare": "option lcolor not allowed",
+            "min": "lc",
+            "name": "lcolor",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "cat_axis_line_options.sthlp (cmd)",
+              "line_options.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "red"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class gsize, default attributes used)",
+            "line_bare": "option linegap not allowed",
+            "min": "linegap",
+            "name": "linegap",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class linepattern, default attributes used)",
+            "line_bare": "option lpattern not allowed",
+            "min": "lp",
+            "name": "lpattern",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "graph_pie.sthlp (cmd)",
+              "cat_axis_line_options.sthlp (cmd)",
+              "line_options.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "dash"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class linestyle, default attributes used)",
+            "line_bare": "option lstyle not allowed",
+            "min": "lst",
+            "name": "lstyle",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "cat_axis_line_options.sthlp (cmd)",
+              "line_options.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class linewidth, default attributes used)",
+            "line_bare": "option lwidth not allowed",
+            "min": "lw",
+            "name": "lwidth",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "cat_axis_line_options.sthlp (cmd)",
+              "line_options.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "thick"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class margin, default attributes used)",
+            "line_bare": "option margin not allowed",
+            "min": "m",
+            "name": "margin",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "small"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "option nobox() not allowed",
+            "line_bare": "",
+            "min": "nob",
+            "name": "nobox",
+            "rc_bad": 198,
+            "rc_bare": 0,
+            "rc_value": 198,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "never",
+            "value": null
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class tb_orientstyle, default attributes used)",
+            "line_bare": "option orientation not allowed",
+            "min": "orient",
+            "name": "orientation",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class compass2dir, default attributes used)",
+            "line_bare": "option placement not allowed",
+            "min": "place",
+            "name": "placement",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "n"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class gsize, default attributes used)",
+            "line_bare": "option size not allowed",
+            "min": "s",
+            "name": "size",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "graph_pie.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "small"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class textboxstyle, default attributes used)",
+            "line_bare": "option tstyle not allowed",
+            "min": "tsty",
+            "name": "tstyle",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "cat_axis_label_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class gsize, default attributes used)",
+            "line_bare": "option width not allowed",
+            "min": "width",
+            "name": "width",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          }
+        ],
+        "diagopts": [
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class vertical_text, default attributes used)",
+            "line_bare": "option alignment not allowed",
+            "min": "a",
+            "name": "alignment",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [
+              {
+                "prefix": "a",
+                "resolved_to": "alignment"
+              }
+            ],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class anglestyle, default attributes used)",
+            "line_bare": "option angle not allowed",
+            "min": "angle",
+            "name": "angle",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "graph_pie.sthlp (cmd)",
+              "cat_axis_label_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+            "line_bare": "option bcolor not allowed",
+            "min": "bc",
+            "name": "bcolor",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)",
+              "twoway option"
+            ],
+            "takes_value": "required",
+            "value": "red"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "help_min": "bex",
+            "line_bad": "option bexpand() not allowed",
+            "line_bare": "",
+            "min": "bex",
+            "name": "bexpand",
+            "rc_bad": 198,
+            "rc_bare": 0,
+            "rc_value": 198,
+            "sources": [
+              "textbox_options.sthlp",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "never",
+            "value": null
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+            "line_bare": "option bfcolor not allowed",
+            "min": "bfc",
+            "name": "bfcolor",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class alignstroke, default attributes used)",
+            "line_bare": "option blalign not allowed",
+            "min": "bla",
+            "name": "blalign",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "twoway option"
+            ],
+            "takes_value": "required",
+            "value": "inside"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class linepattern, default attributes used)",
+            "line_bare": "option blpattern not allowed",
+            "min": "blp",
+            "name": "blpattern",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "twoway option"
+            ],
+            "takes_value": "required",
+            "value": "dash"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class linewidth, default attributes used)",
+            "line_bare": "option blwidth not allowed",
+            "min": "blw",
+            "name": "blwidth",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "twoway option"
+            ],
+            "takes_value": "required",
+            "value": "thin"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class margin, default attributes used)",
+            "line_bare": "option bmargin not allowed",
+            "min": "bm",
+            "name": "bmargin",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "option box() not allowed",
+            "line_bare": "",
+            "min": "b",
+            "name": "box",
+            "rc_bad": 198,
+            "rc_bare": 0,
+            "rc_value": 198,
+            "sources": [
+              "syntax diagram",
+              "syntax diagram",
+              "graph_box.sthlp (cmd)",
+              "cat_axis_line_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "never",
+            "value": null
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+            "line_bare": "option color not allowed",
+            "min": "c",
+            "name": "color",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "graph_box.sthlp (cmd)",
+              "graph_pie.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "red"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+            "line_bare": "option fcolor not allowed",
+            "min": "fc",
+            "name": "fcolor",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "red"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class gsize, default attributes used)",
+            "line_bare": "option height not allowed",
+            "min": "height",
+            "name": "height",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class horizontal, default attributes used)",
+            "line_bare": "option justification not allowed",
+            "min": "j",
+            "name": "justification",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class alignstroke, default attributes used)",
+            "line_bare": "option lalign not allowed",
+            "min": "la",
+            "name": "lalign",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "line_options.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)",
+              "twoway option"
+            ],
+            "takes_value": "required",
+            "value": "inside"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class color, default attributes used)",
+            "line_bare": "option lcolor not allowed",
+            "min": "lc",
+            "name": "lcolor",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "cat_axis_line_options.sthlp (cmd)",
+              "line_options.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "red"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class gsize, default attributes used)",
+            "line_bare": "option linegap not allowed",
+            "min": "linegap",
+            "name": "linegap",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class linepattern, default attributes used)",
+            "line_bare": "option lpattern not allowed",
+            "min": "lp",
+            "name": "lpattern",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "graph_pie.sthlp (cmd)",
+              "cat_axis_line_options.sthlp (cmd)",
+              "line_options.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "dash"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class linestyle, default attributes used)",
+            "line_bare": "option lstyle not allowed",
+            "min": "lst",
+            "name": "lstyle",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "cat_axis_line_options.sthlp (cmd)",
+              "line_options.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class linewidth, default attributes used)",
+            "line_bare": "option lwidth not allowed",
+            "min": "lw",
+            "name": "lwidth",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "cat_axis_line_options.sthlp (cmd)",
+              "line_options.sthlp (cmd)",
+              "area_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "thick"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class margin, default attributes used)",
+            "line_bare": "option margin not allowed",
+            "min": "m",
+            "name": "margin",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "small"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "option nobox() not allowed",
+            "line_bare": "",
+            "min": "nob",
+            "name": "nobox",
+            "rc_bad": 198,
+            "rc_bare": 0,
+            "rc_value": 198,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "never",
+            "value": null
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class tb_orientstyle, default attributes used)",
+            "line_bare": "option orientation not allowed",
+            "min": "orient",
+            "name": "orientation",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class compass2dir, default attributes used)",
+            "line_bare": "option placement not allowed",
+            "min": "place",
+            "name": "placement",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "n"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class gsize, default attributes used)",
+            "line_bare": "option size not allowed",
+            "min": "s",
+            "name": "size",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "graph_pie.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "small"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "(note:  named style zz_bad not found in class textboxstyle, default attributes used)",
+            "line_bare": "option tstyle not allowed",
+            "min": "tsty",
+            "name": "tstyle",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "cat_axis_label_options.sthlp (cmd)",
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "(note:  named style zz_bad not found in class gsize, default attributes used)",
+            "line_bare": "option width not allowed",
+            "min": "width",
+            "name": "width",
+            "rc_bad": 0,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "textbox_options.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          }
+        ],
+        "maxes": [
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "invalid label specifier, :  zz_bad:",
+            "line_bare": "option xlabel not allowed",
+            "min": "xl",
+            "name": "xlabel",
+            "rc_bad": 198,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "graph_box.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "#3"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "invalid label specifier, :  zz_bad:",
+            "line_bare": "option xmtick not allowed",
+            "min": "xmt",
+            "name": "xmtick",
+            "rc_bad": 198,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "graph_box.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "1"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "invalid label specifier, :  zz_bad:",
+            "line_bare": "option xtick not allowed",
+            "min": "xtic",
+            "name": "xtick",
+            "rc_bad": 198,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram"
+            ],
+            "takes_value": "required",
+            "value": "#3"
+          },
+          {
+            "by_rc_only": true,
+            "clashes": [],
+            "effect": "unseen",
+            "line_bad": "invalid label specifier, :  zz_bad:",
+            "line_bare": "option ylabel not allowed",
+            "min": "yl",
+            "name": "ylabel",
+            "rc_bad": 198,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "syntax diagram",
+              "graph_box.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "#3"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "invalid label specifier, :  zz_bad:",
+            "line_bare": "option ymlabel not allowed",
+            "min": "yml",
+            "name": "ymlabel",
+            "rc_bad": 198,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram"
+            ],
+            "takes_value": "required",
+            "value": "2500"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "invalid label specifier, :  zz_bad:",
+            "line_bare": "option ymtick not allowed",
+            "min": "ymt",
+            "name": "ymtick",
+            "rc_bad": 198,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "graph_box.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "2500"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "option zz_bad not allowed",
+            "line_bare": "option yscale not allowed",
+            "min": "ysc",
+            "name": "yscale",
+            "rc_bad": 198,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "graph_box.sthlp (cmd)",
+              "graph_matrix.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "range(0 20000)"
+          },
+          {
+            "by_rc_only": false,
+            "clashes": [],
+            "effect": "seen",
+            "line_bad": "invalid label specifier, :  zz_bad:",
+            "line_bare": "option ytick not allowed",
+            "min": "ytic",
+            "name": "ytick",
+            "rc_bad": 198,
+            "rc_bare": 198,
+            "rc_value": 0,
+            "sources": [
+              "syntax diagram",
+              "syntax diagram",
+              "graph_box.sthlp (cmd)"
+            ],
+            "takes_value": "required",
+            "value": "#3"
+          }
+        ]
+      },
+      "subopts_refused": {
+        "diagonal": {
+          "command": "graph matrix price mpg weight, diagonal(\"a\" \"b\" \"c\", {S})",
+          "line": "option <name> not allowed",
+          "names": [
+            "add",
+            "afcolor",
+            "afintensity",
+            "alalign",
+            "allcategories",
+            "alsize",
+            "alternate",
+            "angle0",
+            "ascategory",
+            "aspect",
+            "aspectratio",
+            "assecondcategory",
+            "asyvars",
+            "atobs",
+            "axis",
+            "back",
+            "barbsize",
+            "bargap",
+            "baroffset",
+            "bartype",
+            "below",
+            "bfintensity",
+            "bgcolor",
+            "biweight",
+            "bmcolor",
+            "bmlalign",
+            "bmlcolor",
+            "bmlpattern",
+            "bmlwidth",
+            "bmsize",
+            "bmsymbol",
+            "boundary",
+            "boxgap",
+            "bsymbol",
+            "by",
+            "capsize",
+            "caption",
+            "catlabeladdmax",
+            "catlabelformat",
+            "catlabellist",
+            "ciplot",
+            "clalign",
+            "clegend",
+            "colorallowmultiple",
+            "colorend",
+            "colorfillonly",
+            "colorformissing",
+            "colorkeysrange",
+            "colorkeysreverse",
+            "colorotherlabel",
+            "colorrule",
+            "colorstart",
+            "commonscheme",
+            "copyscheme",
+            "cosine",
+            "crossing",
+            "cw",
+            "cwhiskers",
+            "dcolor",
+            "descending",
+            "dfcolor",
+            "diagonal",
+            "diagopts",
+            "dlcolor",
+            "dlpattern",
+            "dlstyle",
+            "dlwidth",
+            "dotextend",
+            "draw",
+            "dropbase",
+            "droplines",
+            "dropto",
+            "dsize",
+            "dstyle",
+            "dsymbol",
+            "epan2",
+            "epanechnikov",
+            "estcmd",
+            "estopts",
+            "explode",
+            "extend",
+            "fextend",
+            "fit",
+            "fitplot",
+            "format",
+            "fxsize",
+            "fysize",
+            "gap",
+            "gaussian",
+            "graph",
+            "graphregion",
+            "groupyvars",
+            "half",
+            "headlabel",
+            "heatlabel",
+            "intensity",
+            "iscale",
+            "jitter",
+            "jitterseed",
+            "labcolor",
+            "label",
+            "labels",
+            "labgap",
+            "labsize",
+            "labstyle",
+            "legend",
+            "legloc",
+            "line",
+            "lines",
+            "lintensity",
+            "logging",
+            "mangle",
+            "marker",
+            "maxaxes",
+            "maxes",
+            "mcolor",
+            "medline",
+            "medmarker",
+            "medtype",
+            "missing",
+            "mlabalignment",
+            "mlabel",
+            "mlabels",
+            "mlabfontface",
+            "mlabjustification",
+            "mlabprefix",
+            "mlabstyle",
+            "mlabsuffix",
+            "mlalign",
+            "msize",
+            "msymangle",
+            "msymbol",
+            "mwidth",
+            "name",
+            "ndots",
+            "noback",
+            "noclockwise",
+            "nodraw",
+            "nodropbase",
+            "noextend",
+            "nofill",
+            "nofit",
+            "nolabel",
+            "nolabels",
+            "noline",
+            "nologging",
+            "nomaybedraw",
+            "nooutsides",
+            "norefscheme",
+            "norescaling",
+            "note",
+            "notitling",
+            "numkeys",
+            "omitallmiss",
+            "omitanymiss",
+            "omitdupmiss",
+            "omitnothing",
+            "onepanel",
+            "outergap",
+            "outside",
+            "over",
+            "p1",
+            "p20",
+            "parzen",
+            "pcycle",
+            "percent",
+            "pie",
+            "plabel",
+            "play",
+            "plegend",
+            "plotregion",
+            "predopts",
+            "ptext",
+            "pwidth",
+            "readlog",
+            "rectangle",
+            "refscheme",
+            "relabel",
+            "rescaling",
+            "reverse",
+            "saving",
+            "scale",
+            "scheme",
+            "serset",
+            "showyvars",
+            "sort",
+            "spacers",
+            "subchar",
+            "subtitle",
+            "symbol",
+            "text",
+            "title",
+            "titling",
+            "tlabel",
+            "tlcolor",
+            "tline",
+            "tlstyle",
+            "tlwidth",
+            "tmlabel",
+            "tmtick",
+            "total",
+            "triangle",
+            "tscale",
+            "ttext",
+            "ttick",
+            "ttitle",
+            "useplotregion",
+            "usescheme",
+            "var",
+            "weight",
+            "xalternate",
+            "xaxis",
+            "xcommon",
+            "xlabel",
+            "xlog",
+            "xoverhangs",
+            "xsize",
+            "xtick",
+            "xtransform",
+            "xvarlabel",
+            "yalternate",
+            "yaxis",
+            "ylabel",
+            "yline",
+            "ymlabel",
+            "ymtick",
+            "yoverhangs",
+            "yreverse",
+            "yscale",
+            "ysize",
+            "ytick",
+            "ytitle",
+            "yvarlabel",
+            "yvaroptions",
+            "zlabel",
+            "zmlabel",
+            "zmtick",
+            "zscale",
+            "ztick",
+            "ztitle",
+            "zvarformat",
+            "zvarlabel"
+          ],
+          "rc": 198,
+          "value_form_not_found": []
+        },
+        "diagopts": {
+          "command": "graph matrix price mpg weight, diagopts({S})",
+          "line": "option <name> not allowed",
+          "names": [
+            "add",
+            "afcolor",
+            "afintensity",
+            "alalign",
+            "allcategories",
+            "alsize",
+            "alternate",
+            "angle0",
+            "ascategory",
+            "aspect",
+            "aspectratio",
+            "assecondcategory",
+            "asyvars",
+            "atobs",
+            "axis",
+            "back",
+            "barbsize",
+            "bargap",
+            "baroffset",
+            "bartype",
+            "below",
+            "bfintensity",
+            "bgcolor",
+            "biweight",
+            "bmcolor",
+            "bmlalign",
+            "bmlcolor",
+            "bmlpattern",
+            "bmlwidth",
+            "bmsize",
+            "bmsymbol",
+            "boundary",
+            "boxgap",
+            "bsymbol",
+            "by",
+            "capsize",
+            "caption",
+            "catlabeladdmax",
+            "catlabelformat",
+            "catlabellist",
+            "ciplot",
+            "clalign",
+            "clegend",
+            "colorallowmultiple",
+            "colorend",
+            "colorfillonly",
+            "colorformissing",
+            "colorkeysrange",
+            "colorkeysreverse",
+            "colorotherlabel",
+            "colorrule",
+            "colorstart",
+            "commonscheme",
+            "copyscheme",
+            "cosine",
+            "crossing",
+            "cw",
+            "cwhiskers",
+            "dcolor",
+            "descending",
+            "dfcolor",
+            "diagonal",
+            "diagopts",
+            "dlcolor",
+            "dlpattern",
+            "dlstyle",
+            "dlwidth",
+            "dotextend",
+            "draw",
+            "dropbase",
+            "droplines",
+            "dropto",
+            "dsize",
+            "dstyle",
+            "dsymbol",
+            "epan2",
+            "epanechnikov",
+            "estcmd",
+            "estopts",
+            "explode",
+            "extend",
+            "fextend",
+            "fit",
+            "fitplot",
+            "format",
+            "fxsize",
+            "fysize",
+            "gap",
+            "gaussian",
+            "graph",
+            "graphregion",
+            "groupyvars",
+            "half",
+            "headlabel",
+            "heatlabel",
+            "intensity",
+            "iscale",
+            "jitter",
+            "jitterseed",
+            "labcolor",
+            "label",
+            "labels",
+            "labgap",
+            "labsize",
+            "labstyle",
+            "legend",
+            "legloc",
+            "line",
+            "lines",
+            "lintensity",
+            "logging",
+            "mangle",
+            "marker",
+            "maxaxes",
+            "maxes",
+            "mcolor",
+            "medline",
+            "medmarker",
+            "medtype",
+            "missing",
+            "mlabalignment",
+            "mlabel",
+            "mlabels",
+            "mlabfontface",
+            "mlabjustification",
+            "mlabprefix",
+            "mlabstyle",
+            "mlabsuffix",
+            "mlalign",
+            "msize",
+            "msymangle",
+            "msymbol",
+            "mwidth",
+            "name",
+            "ndots",
+            "noback",
+            "noclockwise",
+            "nodraw",
+            "nodropbase",
+            "noextend",
+            "nofill",
+            "nofit",
+            "nolabel",
+            "nolabels",
+            "noline",
+            "nologging",
+            "nomaybedraw",
+            "nooutsides",
+            "norefscheme",
+            "norescaling",
+            "note",
+            "notitling",
+            "numkeys",
+            "omitallmiss",
+            "omitanymiss",
+            "omitdupmiss",
+            "omitnothing",
+            "onepanel",
+            "outergap",
+            "outside",
+            "over",
+            "p1",
+            "p20",
+            "parzen",
+            "pcycle",
+            "percent",
+            "pie",
+            "plabel",
+            "play",
+            "plegend",
+            "plotregion",
+            "predopts",
+            "ptext",
+            "pwidth",
+            "readlog",
+            "rectangle",
+            "refscheme",
+            "relabel",
+            "rescaling",
+            "reverse",
+            "saving",
+            "scale",
+            "scheme",
+            "serset",
+            "showyvars",
+            "sort",
+            "spacers",
+            "subchar",
+            "subtitle",
+            "symbol",
+            "text",
+            "title",
+            "titling",
+            "tlabel",
+            "tlcolor",
+            "tline",
+            "tlstyle",
+            "tlwidth",
+            "tmlabel",
+            "tmtick",
+            "total",
+            "triangle",
+            "tscale",
+            "ttext",
+            "ttick",
+            "ttitle",
+            "useplotregion",
+            "usescheme",
+            "var",
+            "weight",
+            "xalternate",
+            "xaxis",
+            "xcommon",
+            "xlabel",
+            "xlog",
+            "xoverhangs",
+            "xsize",
+            "xtick",
+            "xtransform",
+            "xvarlabel",
+            "yalternate",
+            "yaxis",
+            "ylabel",
+            "yline",
+            "ymlabel",
+            "ymtick",
+            "yoverhangs",
+            "yreverse",
+            "yscale",
+            "ysize",
+            "ytick",
+            "ytitle",
+            "yvarlabel",
+            "yvaroptions",
+            "zlabel",
+            "zmlabel",
+            "zmtick",
+            "zscale",
+            "ztick",
+            "ztitle",
+            "zvarformat",
+            "zvarlabel"
+          ],
+          "rc": 198,
+          "value_form_not_found": []
+        },
+        "maxes": {
+          "command": "graph matrix price mpg weight, maxes({S})",
+          "line": "option <name> not allowed",
+          "names": [
+            "add",
+            "afcolor",
+            "afintensity",
+            "alalign",
+            "allcategories",
+            "alsize",
+            "alternate",
+            "angle0",
+            "ascategory",
+            "aspect",
+            "aspectratio",
+            "assecondcategory",
+            "asyvars",
+            "atobs",
+            "axis",
+            "back",
+            "barbsize",
+            "bargap",
+            "baroffset",
+            "bartype",
+            "bcolor",
+            "below",
+            "bexpand",
+            "bfintensity",
+            "bgcolor",
+            "biweight",
+            "blalign",
+            "blpattern",
+            "blwidth",
+            "bmcolor",
+            "bmlalign",
+            "bmlcolor",
+            "bmlpattern",
+            "bmlwidth",
+            "bmsize",
+            "bmsymbol",
+            "boundary",
+            "box",
+            "boxgap",
+            "bsymbol",
+            "by",
+            "capsize",
+            "caption",
+            "catlabeladdmax",
+            "catlabelformat",
+            "catlabellist",
+            "ciplot",
+            "clalign",
+            "clegend",
+            "color",
+            "colorallowmultiple",
+            "colorend",
+            "colorfillonly",
+            "colorformissing",
+            "colorkeysrange",
+            "colorkeysreverse",
+            "colorotherlabel",
+            "colorrule",
+            "colorstart",
+            "commonscheme",
+            "copyscheme",
+            "cosine",
+            "crossing",
+            "cw",
+            "cwhiskers",
+            "dcolor",
+            "descending",
+            "dfcolor",
+            "diagonal",
+            "diagopts",
+            "dlcolor",
+            "dlpattern",
+            "dlstyle",
+            "dlwidth",
+            "dotextend",
+            "draw",
+            "dropbase",
+            "droplines",
+            "dropto",
+            "dsize",
+            "dstyle",
+            "dsymbol",
+            "epan2",
+            "epanechnikov",
+            "estcmd",
+            "estopts",
+            "explode",
+            "extend",
+            "fcolor",
+            "fextend",
+            "fit",
+            "fitplot",
+            "format",
+            "fxsize",
+            "fysize",
+            "gap",
+            "gaussian",
+            "graph",
+            "graphregion",
+            "groupyvars",
+            "half",
+            "headlabel",
+            "heatlabel",
+            "intensity",
+            "iscale",
+            "jitter",
+            "jitterseed",
+            "labcolor",
+            "label",
+            "labels",
+            "labgap",
+            "labsize",
+            "labstyle",
+            "lalign",
+            "lcolor",
+            "legend",
+            "legloc",
+            "line",
+            "lines",
+            "lintensity",
+            "logging",
+            "lpattern",
+            "lwidth",
+            "mangle",
+            "margin",
+            "marker",
+            "maxaxes",
+            "maxes",
+            "mcolor",
+            "medline",
+            "medmarker",
+            "medtype",
+            "missing",
+            "mlabalignment",
+            "mlabel",
+            "mlabels",
+            "mlabfontface",
+            "mlabjustification",
+            "mlabprefix",
+            "mlabstyle",
+            "mlabsuffix",
+            "mlalign",
+            "msize",
+            "msymangle",
+            "msymbol",
+            "mwidth",
+            "name",
+            "ndots",
+            "noback",
+            "noclockwise",
+            "nodraw",
+            "nodropbase",
+            "noextend",
+            "nofill",
+            "nofit",
+            "nolabel",
+            "nolabels",
+            "noline",
+            "nologging",
+            "nomaybedraw",
+            "nooutsides",
+            "norefscheme",
+            "norescaling",
+            "note",
+            "notitling",
+            "numkeys",
+            "omitallmiss",
+            "omitanymiss",
+            "omitdupmiss",
+            "omitnothing",
+            "onepanel",
+            "outergap",
+            "outside",
+            "over",
+            "p1",
+            "p20",
+            "parzen",
+            "pcycle",
+            "percent",
+            "pie",
+            "plabel",
+            "placement",
+            "play",
+            "plegend",
+            "plotregion",
+            "predopts",
+            "ptext",
+            "pwidth",
+            "readlog",
+            "rectangle",
+            "refscheme",
+            "relabel",
+            "rescaling",
+            "reverse",
+            "saving",
+            "scale",
+            "scheme",
+            "serset",
+            "showyvars",
+            "size",
+            "sort",
+            "spacers",
+            "subchar",
+            "subtitle",
+            "symbol",
+            "text",
+            "title",
+            "titling",
+            "tlabel",
+            "tlcolor",
+            "tline",
+            "tlstyle",
+            "tlwidth",
+            "tmlabel",
+            "tmtick",
+            "total",
+            "triangle",
+            "tscale",
+            "ttext",
+            "ttick",
+            "ttitle",
+            "useplotregion",
+            "usescheme",
+            "var",
+            "weight",
+            "xalternate",
+            "xaxis",
+            "xcommon",
+            "xlog",
+            "xoverhangs",
+            "xsize",
+            "xtransform",
+            "xvarlabel",
+            "yalternate",
+            "yaxis",
+            "yline",
+            "yoverhangs",
+            "yreverse",
+            "ysize",
+            "ytitle",
+            "yvarlabel",
+            "yvaroptions",
+            "zlabel",
+            "zmlabel",
+            "zmtick",
+            "zscale",
+            "ztick",
+            "ztitle",
+            "zvarformat",
+            "zvarlabel"
+          ],
+          "rc": 198,
+          "value_form_not_found": [
+            {
+              "line_bare": "option xscale not allowed",
+              "name": "xscale",
+              "rc_bare": 198,
+              "sources": [
+                "graph_box.sthlp (cmd)",
+                "graph_matrix.sthlp (cmd)"
+              ],
+              "tried": [
+                [
+                  "1",
+                  198,
+                  "option 1 not allowed"
+                ],
+                [
+                  "\"t\"",
+                  198,
+                  "option \"t not allowed"
+                ],
+                [
+                  "red",
+                  198,
+                  "option red not allowed"
+                ],
+                [
+                  "small",
+                  198,
+                  "option small not allowed"
+                ],
+                [
+                  "%9.1f",
+                  198,
+                  "option % not allowed"
+                ],
+                [
+                  "inside",
+                  198,
+                  "option inside not allowed"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "value_form_not_found": [
+        {
+          "line_bare": "option mlabfontface not allowed",
+          "name": "mlabfontface",
+          "rc_bare": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "tried": [
+            [
+              "Courier",
+              198,
+              "option(s) fontface(Courier) not allowed"
+            ],
+            [
+              "1",
+              198,
+              "option(s) fontface(1) not allowed"
+            ],
+            [
+              "\"t\"",
+              198,
+              "option(s) fontface(`t\"') not allowed\" invalid name"
+            ],
+            [
+              "red",
+              198,
+              "option(s) fontface(red) not allowed"
+            ],
+            [
+              "foreign",
+              198,
+              "option(s) fontface(foreign) not allowed"
+            ],
+            [
+              "0 5000",
+              198,
+              "option(s) fontface(0) not allowed"
+            ],
+            [
+              "small",
+              198,
+              "option(s) fontface(small) not allowed"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option serset not allowed",
+          "name": "serset",
+          "rc_bare": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "tried": [
+            [
+              "x",
+              198,
+              "[ invalid name"
+            ],
+            [
+              "1",
+              198,
+              "[ invalid name"
+            ],
+            [
+              "\"t\"",
+              198,
+              "[ invalid name"
+            ],
+            [
+              "red",
+              198,
+              "[ invalid name"
+            ],
+            [
+              "foreign",
+              198,
+              "[ invalid name"
+            ],
+            [
+              "0 5000",
+              198,
+              "[ invalid name"
+            ],
+            [
+              "small",
+              198,
+              "[ invalid name"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option xline not allowed",
+          "name": "xline",
+          "rc_bare": 198,
+          "sources": [
+            "graph_box.sthlp (cmd)"
+          ],
+          "tried": [
+            [
+              "1",
+              198,
+              "xline() not allowed"
+            ],
+            [
+              "\"t\"",
+              198,
+              "xline() not allowed"
+            ],
+            [
+              "red",
+              198,
+              "xline() not allowed"
+            ],
+            [
+              "foreign",
+              198,
+              "xline() not allowed"
+            ],
+            [
+              "0 5000",
+              198,
+              "xline() not allowed"
+            ],
+            [
+              "small",
+              198,
+              "xline() not allowed"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option xscale not allowed",
+          "name": "xscale",
+          "rc_bare": 198,
+          "sources": [
+            "graph_box.sthlp (cmd)",
+            "graph_matrix.sthlp (cmd)"
+          ],
+          "tried": [
+            [
+              "1",
+              198,
+              "option 1 not allowed"
+            ],
+            [
+              "\"t\"",
+              198,
+              "option \"t not allowed"
+            ],
+            [
+              "red",
+              198,
+              "option red not allowed"
+            ],
+            [
+              "foreign",
+              198,
+              "option foreign not allowed"
+            ],
+            [
+              "0 5000",
+              198,
+              "option 0 not allowed"
+            ],
+            [
+              "small",
+              198,
+              "option small not allowed"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option xtitle not allowed",
+          "name": "xtitle",
+          "rc_bare": 198,
+          "sources": [
+            "graph_box.sthlp (cmd)"
+          ],
+          "tried": [
+            [
+              "1",
+              198,
+              "xtitle() not allowed"
+            ],
+            [
+              "\"t\"",
+              198,
+              "xtitle() not allowed"
+            ],
+            [
+              "red",
+              198,
+              "xtitle() not allowed"
+            ],
+            [
+              "foreign",
+              198,
+              "xtitle() not allowed"
+            ],
+            [
+              "0 5000",
+              198,
+              "xtitle() not allowed"
+            ],
+            [
+              "small",
+              198,
+              "xtitle() not allowed"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option yline not allowed",
+          "name": "yline",
+          "rc_bare": 198,
+          "sources": [
+            "syntax diagram",
+            "graph_box.sthlp (cmd)"
+          ],
+          "tried": [
+            [
+              "3000",
+              198,
+              "yline() not allowed"
+            ],
+            [
+              "1",
+              198,
+              "yline() not allowed"
+            ],
+            [
+              "\"t\"",
+              198,
+              "yline() not allowed"
+            ],
+            [
+              "red",
+              198,
+              "yline() not allowed"
+            ],
+            [
+              "foreign",
+              198,
+              "yline() not allowed"
+            ],
+            [
+              "0 5000",
+              198,
+              "yline() not allowed"
+            ],
+            [
+              "small",
+              198,
+              "yline() not allowed"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option ytitle not allowed",
+          "name": "ytitle",
+          "rc_bare": 198,
+          "sources": [
+            "syntax diagram",
+            "graph_box.sthlp (cmd)"
+          ],
+          "tried": [
+            [
+              "\"t\"",
+              198,
+              "ytitle() not allowed"
+            ],
+            [
+              "1",
+              198,
+              "ytitle() not allowed"
+            ],
+            [
+              "red",
+              198,
+              "ytitle() not allowed"
+            ],
+            [
+              "foreign",
+              198,
+              "ytitle() not allowed"
+            ],
+            [
+              "0 5000",
+              198,
+              "ytitle() not allowed"
+            ],
+            [
+              "small",
+              198,
+              "ytitle() not allowed"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option zlabel not allowed",
+          "name": "zlabel",
+          "rc_bare": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "tried": [
+            [
+              "1",
+              198,
+              "zlabels(1) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "\"t\"",
+              198,
+              "zlabels(t\") not allowed, \" invalid name"
+            ],
+            [
+              "red",
+              198,
+              "zlabels(red) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "foreign",
+              198,
+              "zlabels(foreign) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "0 5000",
+              198,
+              "zlabels(0 5000) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "small",
+              198,
+              "zlabels(small) not allowed, zaxis1 does not exist"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option zmlabel not allowed",
+          "name": "zmlabel",
+          "rc_bare": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "tried": [
+            [
+              "1",
+              198,
+              "zmlabels(1) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "\"t\"",
+              198,
+              "zmlabels(t\") not allowed, \" invalid name"
+            ],
+            [
+              "red",
+              198,
+              "zmlabels(red) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "foreign",
+              198,
+              "zmlabels(foreign) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "0 5000",
+              198,
+              "zmlabels(0 5000) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "small",
+              198,
+              "zmlabels(small) not allowed, zaxis1 does not exist"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option zmtick not allowed",
+          "name": "zmtick",
+          "rc_bare": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "tried": [
+            [
+              "1",
+              198,
+              "zmticks(1) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "\"t\"",
+              198,
+              "zmticks(t\") not allowed, \" invalid name"
+            ],
+            [
+              "red",
+              198,
+              "zmticks(red) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "foreign",
+              198,
+              "zmticks(foreign) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "0 5000",
+              198,
+              "zmticks(0 5000) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "small",
+              198,
+              "zmticks(small) not allowed, zaxis1 does not exist"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option zscale not allowed",
+          "name": "zscale",
+          "rc_bare": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "tried": [
+            [
+              "off",
+              198,
+              "zscale(off) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "1",
+              198,
+              "zscale(1) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "\"t\"",
+              198,
+              "zscale(t\") not allowed, \" invalid name"
+            ],
+            [
+              "red",
+              198,
+              "zscale(red) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "foreign",
+              198,
+              "zscale(foreign) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "0 5000",
+              198,
+              "zscale(0 5000) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "small",
+              198,
+              "zscale(small) not allowed, zaxis1 does not exist"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option ztick not allowed",
+          "name": "ztick",
+          "rc_bare": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "tried": [
+            [
+              "1",
+              198,
+              "zticks(1) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "\"t\"",
+              198,
+              "zticks(t\") not allowed, \" invalid name"
+            ],
+            [
+              "red",
+              198,
+              "zticks(red) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "foreign",
+              198,
+              "zticks(foreign) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "0 5000",
+              198,
+              "zticks(0 5000) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "small",
+              198,
+              "zticks(small) not allowed, zaxis1 does not exist"
+            ]
+          ]
+        },
+        {
+          "line_bare": "option ztitle not allowed",
+          "name": "ztitle",
+          "rc_bare": 198,
+          "sources": [
+            "twoway option"
+          ],
+          "tried": [
+            [
+              "a",
+              198,
+              "ztitle(a) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "1",
+              198,
+              "ztitle(1) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "\"t\"",
+              198,
+              "ztitle(t\") not allowed, \" invalid name"
+            ],
+            [
+              "red",
+              198,
+              "ztitle(red) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "foreign",
+              198,
+              "ztitle(foreign) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "0 5000",
+              198,
+              "ztitle(0 5000) not allowed, zaxis1 does not exist"
+            ],
+            [
+              "small",
+              198,
+              "ztitle(small) not allowed, zaxis1 does not exist"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}
