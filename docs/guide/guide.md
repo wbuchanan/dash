@@ -213,9 +213,17 @@ The served dashboard opens only through a link that holds a key made for each la
 - The tabs of `tabs()` work from the keyboard.
 - Every scheme `dash` ships meets the WCAG AA contrast ratio of 4.5:1 for its text; colours you give in options are not checked.
 
+## Bar and dot charts
+
+`dash` also draws Stata's `graph bar`, `graph hbar` and `graph dot`: type the command as you type it for Stata, with `dash` in front. The page below shows the mean mileage of each repair record as bars and as dots, beside a scatter of the same cars. Click a bar or a dot and its cars are highlighted in the scatter; a click on empty space clears it.
+
+`dash graph bar` and `dash graph dot` are Stata's `graph bar` and `graph dot`, and `dash hbar` is `graph hbar`; `dash bar` and `dash dot` stay `twoway`'s plot types.
+
+@example graph-bar 1050
+
 ## Jupyter notebooks
 
-In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
+In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar` and `graph dot` lines are drawn by `dash` too. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
 
 - [The example notebook, run and saved as a page](docs/guide/examples/jupyter-notebook.html)
 - [Download the notebook](docs/guide/examples/jupyter-notebook.ipynb)

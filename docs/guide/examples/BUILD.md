@@ -11,6 +11,7 @@ from its row: run make guide to rebuild its page.
 | filters | f409058c23faee75202e81f3d44437a60c740164aa9f69a572d98413db1e214d | ddd97071 |
 | first-dashboard | fd237d08ac941b4f84ec2a8d13506fbd63120f2c753fa79eaad7e12b4814db8b | ddd97071 |
 | frames | 8eaf839948c91d1576e36c2af95b68a5e04d4d327ffda56dfdcad8f25d530dda | ddd97071 |
+| graph-bar | cd863d8ccd7418dd0663230aaa979b69a96d1163c59d41871e45f30d10bb13cb | b81b00ab |
 | hover | 927c22961adb9ddf32abcccbce4e351745849303683c836e70fcb7f5786466c8 | ddd97071 |
 | image-panel | 5605cfdc92497c52cb0777f4e0154fd8afc0047e2074ebeab2aef4f4075dcf65 | ddd97071 |
 | kpi | e5fcbab303b33edef312e3baa6c804df517c3a3cd435281f8bfb1d90c9e564a7 | ddd97071 |
