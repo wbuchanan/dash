@@ -3,13 +3,15 @@ d 'DASH': Interactive HTML dashboards from twoway syntax
 d
 d dash converts Stata twoway plot syntax into interactive dashboards
 d powered by the Bokeh visualization library: forty-four twoway plot types,
-d multi-graph layouts, linked brushing, filter widgets
+d Stata's graph bar, graph hbar and graph dot (typed dash graph bar,
+d dash hbar and dash graph dot), multi-graph layouts, linked brushing,
+d filter widgets
 d (dropdown/multi/slider/range) and KPI cards.  Options are written as
 d for twoway: what twoway refuses is refused, the options dash draws are
 d drawn, and the few it does not draw are named in a note -- see
 d -help dash-, Differences from twoway and Unsupported Stata twoway
-d options; dash adds two options of its own, hover() and table (see
-d -help dash-, dash's own options).
+d options, and Stata's other graph commands; dash adds two options of
+d its own, hover() and table (see -help dash-, dash's own options).
 d
 d A saved dashboard is one self-contained HTML file, with BokehJS
 d embedded, that opens offline, without a server or an internet
@@ -28,11 +30,12 @@ d dependencies and installs the missing Python packages; where the
 d Python refuses pip installs (PEP 668), -dash_setup, venv(path)-
 d sets up a private environment instead.
 d
-d Version: 0.1.0  19nov2026
-d Distribution-Date: 20261119
+d Version: 0.2.0  08dec2026
+d Distribution-Date: 20261208
 d Author: Billy Buchanan
 d Support: william@williambuchanan.net
 d KW: twoway
+d KW: graph bar
 d KW: dashboard
 d KW: bokeh
 d KW: interactive graphics

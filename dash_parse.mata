@@ -1,4 +1,4 @@
-*! dash_parse.mata  v0.1.0
+*! dash_parse.mata  v0.2.0
 *! Mata utilities for the dash command.
 *!
 *! Options are parsed by Stata's -syntax-, where dash.ado declares twoway's
@@ -1004,7 +1004,7 @@
 *!       rows (__cgx __cgy __cgz __cgl) in frame, null for missing, with
 *!       "lines" read the same way from lframe when it is not "".
 *!
-*! Version: 0.1.0  19nov2026
+*! Version: 0.2.0  08dec2026
 
 // ============================================================
 // Compile into memory

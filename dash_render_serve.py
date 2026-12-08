@@ -9,7 +9,7 @@ from __future__ import annotations
 #: dash's version, as dash.ado's ``*! Version:`` line states it; the served
 #: app's /health reports it (WP-31 H4, D-55c).  test_served_env.py pins the
 #: two equal.
-_DASH_VERSION = "0.1.0"
+_DASH_VERSION = "0.2.0"
 
 # Stata's own date range, measured 24sep2026 with the console binary
 # (arch -arm64 stata-mp -b).  Every date format runs from 01jan0100 to

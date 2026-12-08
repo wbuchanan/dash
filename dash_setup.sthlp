@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.0  19nov2026}{...}
+{* *! version 0.2.0  08dec2026}{...}
 {viewerjumpto "Syntax"      "dash_setup##syntax"}{...}
 {viewerjumpto "Description" "dash_setup##description"}{...}
 {viewerjumpto "Options" "dash_setup##options"}{...}

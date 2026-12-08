@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0, unreleased
+## 0.2.0, 08dec2026
 
 ### New in WP-52
 
@@ -40,6 +40,7 @@ Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and no
 - blabel()'s box of a given height() or width() is Stata's size at every page size; it kept one size in pixels. (WP-52, GB-3)
 - The help has a section for Stata's other graph commands, their differences and the options not drawn. (WP-52, DC-2)
 - Gallery pages for graph bar, hbar and graph dot. (WP-52, DC-3)
+- The version is 0.2.0, and the package description names graph bar, graph hbar and graph dot. (WP-52, DC-5)
 
 ## 0.1.0, 19nov2026
 
