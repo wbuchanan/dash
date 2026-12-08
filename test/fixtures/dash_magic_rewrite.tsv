@@ -86,5 +86,20 @@ skip-save-1	skip-save	auto	0	twoway scatter mpg weight\ngraph save zz51.gph, rep
 skip-display-1	skip-display	auto	0	scatter mpg weight, name(g1)\ngraph display g1	dash scatter mpg weight, name(g1)\n_dash_skip 2 graph display g1	1:rewritten:scatter;2:skipped-display:graph display
 blocks-5	blocks	auto	0	capture program drop zz51q\nprogram zz51q\n    scatter mpg weight\n    graph export zz51.png, replace\nend\nzz51q	capture program drop zz51q\nprogram zz51q\n    dash scatter mpg weight\n    _dash_skip 0 graph export zz51.png, replace\nend\nzz51q	2:program:zz51q skips
 untouched-1	untouched	auto	0	graph dir	=	-
-untouched-2	untouched	auto	0	graph bar mpg, over(foreign)	=	-
+untouched-2	untouched	auto	0	graph bar mpg, over(foreign)	dash graph bar mpg, over(foreign)	1:rewritten:graph
 untouched-3	untouched	auto	0	graph drop _all	=	-
+family-1	family	auto	-	gr bar (mean) mpg, over(rep78)	dash gr bar (mean) mpg, over(rep78)	1:rewritten:gr
+family-2	family	auto	-	graph hbar mpg, over(foreign)	dash hbar mpg, over(foreign)	1:rewritten:graph
+family-3	family	auto	-	gr  hbar mpg, over(foreign)	dash  hbar mpg, over(foreign)	1:rewritten:gr
+family-4	family	auto	-	graph dot mpg, over(rep78)	dash graph dot mpg, over(rep78)	1:rewritten:graph
+family-5	family	auto	-	quietly graph bar mpg, over(foreign) name(g1)	quietly dash graph bar mpg, over(foreign) name(g1)	1:rewritten:graph
+family-6	family	auto	-	graph bar mpg, ///\n    over(foreign)	dash graph bar mpg, ///\n    over(foreign)	1:rewritten:graph
+family-7	family	auto	-	graph bar	=	-
+family-8	family	auto	-	graph box mpg, over(foreign)	=	-
+family-9	family	auto	-	graph pie, over(rep78)	=	-
+family-10	family	auto	-	graph matrix mpg weight price	=	-
+family-11	family	auto	-	twoway graph bar mpg	=	-
+family-12	family	auto	-	twoway hbar mpg	=	-
+family-13	family	auto	-	gra bar mpg, over(foreign)	=	-
+family-14	family	auto	-	hbar mpg, over(foreign)	=	-
+family-15	family	auto	-	graph bar mpg, over(foreign)\ngraph export zz52.png, replace	dash graph bar mpg, over(foreign)\n_dash_skip 2 graph export zz52.png, replace	1:rewritten:graph;2:skipped-export:graph export

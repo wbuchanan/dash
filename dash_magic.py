@@ -119,6 +119,23 @@ _FIRST_WORDS = (
     (("gr", "graph"), ("dot",), "gdot", True),
     # END table first_words
 )
+
+#: The second words Stata takes as graph bar and graph dot, and the one
+#: word dash takes for graph hbar (which Stata types `graph hbar'): the
+#: spellings of the rows dash routes.
+_GRAPH_BAR_WORDS = frozenset(w for _f, two, k, on in _FIRST_WORDS
+                             if on and k == "gbar" for w in two)
+_GRAPH_DOT_WORDS = frozenset(w for _f, two, k, on in _FIRST_WORDS
+                             if on and k == "gdot" for w in two)
+_GRAPH_HBAR_WORDS = frozenset(w for first, two, k, on in _FIRST_WORDS
+                              if on and k == "ghbar" and not two
+                              for w in first)
+#: The first words that are a graph family of their own under dash.
+_FAMILY_FIRST_WORDS = frozenset(w for first, two, _k, on in _FIRST_WORDS
+                                if on and not two for w in first)
+#: graph's family words dash draws (WP-52 DC-1): insert `dash ' (bar, dot)
+#: or replace the graph word with `dash' (hbar).
+_FAMILY_INSERT = _GRAPH_BAR_WORDS | _GRAPH_DOT_WORDS
 #: graph's subcommands a cell dash draws skips (NB-2), and their events.
 _SKIP_KINDS = ((_EXPORT_WORDS, "skipped-export"),
                (_COMBINE_WORDS, "skipped-combine"),
@@ -356,7 +373,16 @@ def _match(masked, pos):
     """The edit for the statement *masked* whose command is at *pos*:
     (start, end, new_text, kind), offsets relative to the statement and
     start == end for an insertion; None when nothing applies (D-51-03.c).
-    A skip's new_text holds the literal `{n}', which rewrite_cell fills."""
+    A skip's new_text holds the literal `{n}', which rewrite_cell fills.
+
+    The rules, in order: a twoway word, or a graph word and a twoway
+    word, is replaced by `dash' (never before a dash subcommand word, a
+    graph family's own first word, or another twoway or graph word);
+    `graph bar' and `graph dot' with something after them gain `dash '
+    in front, and the graph word of `graph hbar' becomes `dash' (WP-52
+    DC-1); graph export, combine, save and display are skipped; a
+    shortcut plot type with something after it gains `dash '; a do-file
+    line is reported."""
     w1, e1 = _word(masked, pos)
     if not w1 or not _bounded(masked, e1):
         return None
@@ -369,6 +395,12 @@ def _match(masked, pos):
                 and _bounded(masked, e2):
             if w2 in _GRAPH_TWOWAY_WORDS:
                 end = e2
+            if w2 in _FAMILY_INSERT or w2 in _GRAPH_HBAR_WORDS:
+                if not masked[e2:].strip(" \t\r\n"):
+                    return None
+                if w2 in _FAMILY_INSERT:
+                    return pos, pos, "dash ", "rewritten"
+                return pos, e1, "dash", "rewritten"
             for words, kind in _SKIP_KINDS:
                 if w2 in words:
                     return pos, pos, "_dash_skip {n} ", kind
@@ -377,7 +409,7 @@ def _match(masked, pos):
         if nxt >= len(masked):
             return None
         after, _ = _word(masked, nxt)
-        if after in _DASH_SUBCOMMANDS:
+        if after in _DASH_SUBCOMMANDS or after in _FAMILY_FIRST_WORDS:
             return None
         low = after.lower()
         if low in _ALL_TWOWAY_PREFIXES or low in _ALL_GRAPH_PREFIXES:

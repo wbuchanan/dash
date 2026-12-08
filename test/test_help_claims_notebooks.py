@@ -256,11 +256,10 @@ class TestRewriteTable:
                     assert new == "dash " + t + " mpg weight", t
 
     def test_mixed_cells_and_subcommand_words(self):
-        """Only twoway commands go to dash (P4-23); a twoway word alone or
-        before one of dash's subcommand words is left (P4-14)."""
-        typed = {w for words, _ in _table() for w in words}
-        for cmd in ("graph bar mpg", "graph box mpg", "histogram mpg"):
-            assert cmd.split()[1] not in typed or cmd.startswith("hist")
+        """Twoway commands and graph bar, hbar and dot go to dash
+        (P4-23, WP-52 DC-1); a twoway word alone or before one of dash's
+        subcommand words is left (P4-14)."""
+        for cmd in ("graph box mpg", "graph pie mpg", "histogram mpg"):
             assert dm.rewrite_line(cmd).text == cmd
         part = _part("What is rewritten.")
         listed = set(re.findall(

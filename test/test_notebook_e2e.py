@@ -297,6 +297,13 @@ class TestTheDisplayRule:
         assert _plain_of(nb, "bs") == _plain(
             "BS build", os.path.join(_work(runs), "bs_build.html"))
 
+    def test_graph_bar_over_is_one_dash_frame(self, runs):
+        """graph bar with over() in a dash cell is dash's graph, not
+        Stata's picture (WP-52 DC-1)."""
+        nb = _nb(runs)
+        assert _titles(nb, "gbar") == ["Mean mileage"]
+        assert _svgs(nb, "gbar") == []
+
     def test_the_notebook_s_frames(self, runs):
         nb = _nb(runs)
         got = [t for c in nb.cells for t in _titles(nb, c.metadata.dash_e2e)]

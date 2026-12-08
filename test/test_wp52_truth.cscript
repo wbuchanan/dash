@@ -713,6 +713,81 @@ if inlist("`only'", "", "S07") & `: list posof "S07" in w52_run' {
 }
 * ==== end S07 ====
 
+* ==== S08 DC-1: the rewriter's family lines ====
+local only : env WP52_ONLY
+if inlist("`only'", "", "S08") & `: list posof "S08" in w52_run' {
+    display as text "S08 start " c(current_date) " " c(current_time)
+    local s08_repo = substr("`c(pwd)'", 1, strlen("`c(pwd)'") - strlen("/test"))
+    capture python: pass
+    capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s08_repo"), sfi.Macro.getLocal("s08_repo") + "/test"]
+    if _rc != 0 capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s08_repo"), sfi.Macro.getLocal("s08_repo") + "/test"]
+    // ------------------------------------------------------------
+    // Q5208-1: every line of a notebook cell the rewriter sends to
+    // dash (test/fixtures/dash_magic_rewrite.tsv, the family rows and
+    // untouched-2; the helper writes each rewritten text to a do-file,
+    // none is typed here) runs under dash and leaves the family's
+    // graph: a page of one figure and one layer of shapes (with graph
+    // dot's guide), or a registered graph for name().
+    // Q5208-2: every line the rewriter leaves returns under Stata the
+    // code measured for it (08dec2026).
+    // ------------------------------------------------------------
+    local s08_left "family-7 198 family-8 0 family-9 0 family-10 0 family-11 198 family-12 198 family-13 199 family-14 199"
+    capture noisily python: import magic_rewrite_helpers as _mh; _mh.family_cases(sfi.Macro.getLocal("w52_work"))
+    _w52_expect Q5208-1 "(_rc == 0)" "the family rows could not be written (rc `=_rc')"
+    tempname s08_fh
+    local s08_n 0
+    local s08_nd 0
+    local s08_ns 0
+    capture file open `s08_fh' using "`w52_work'/q5208_cases.txt", read text
+    if _rc == 0 {
+        file read `s08_fh' s08_id
+        while r(eof) == 0 {
+            file read `s08_fh' s08_kind
+            local ++s08_n
+            sysuse auto, clear
+            capture graph drop _all
+            capture dash clear
+            capture noisily do "`w52_work'/q5208_`s08_n'.do"
+            local s08_rc = _rc
+            local s08_page `"`r(filename)'"'
+            if "`s08_kind'" == "stata" {
+                local ++s08_ns
+                local s08_at : list posof "`s08_id'" in s08_left
+                local s08_want : word `=`s08_at' + 1' of `s08_left'
+                _w52_expect Q5208-2 "(`s08_at' > 0)" "`s08_id' has no measured code"
+                _w52_expect Q5208-2 `"("`s08_rc'" == "`s08_want'")"' "`s08_id': rc `s08_rc' under Stata, `s08_want' measured"
+            }
+            else {
+                local ++s08_nd
+                _w52_expect Q5208-1 "(`s08_rc' == 0)" "`s08_id': rc `s08_rc' under dash"
+                if "`s08_kind'" == "named" {
+                    local s08_page "`w52_work'/q5208_named.html"
+                    capture noisily dash build, saving("`s08_page'") replace
+                    _w52_expect Q5208-1 "(_rc == 0)" "`s08_id': the named graph was not registered (dash build rc `=_rc')"
+                    local s08_kind "bar"
+                }
+                local s08_said "not run"
+                capture noisily python: import graph_shapes_helpers as _gh; _gh.page_layers("s08_page", "s08_said")
+                local s08_want = cond("`s08_kind'" == "dot", "1 1 1", "1 1 0")
+                _w52_expect Q5208-1 `"("`s08_said'" == "`s08_want'")"' "`s08_id': figures, layers and guides `s08_said', expected `s08_want'"
+                capture erase `"`s08_page'"'
+            }
+            capture erase "`w52_work'/q5208_`s08_n'.do"
+            file read `s08_fh' s08_id
+        }
+        file close `s08_fh'
+    }
+    capture erase "`w52_work'/q5208_cases.txt"
+    _w52_expect Q5208-1 "(`s08_nd' >= 8)" "`s08_nd' rewritten lines were run, 8 or more expected"
+    _w52_done Q5208-1 "every family line the rewriter sends to dash draws the family's graph"
+    _w52_expect Q5208-2 "(`s08_ns' == `: word count `s08_left'' / 2)" "`s08_ns' left lines were run, `=`: word count `s08_left'' / 2' measured"
+    _w52_done Q5208-2 "every family line the rewriter leaves returns Stata's measured code"
+    capture graph drop _all
+    capture dash clear
+    display as text "S08 end " c(current_date) " " c(current_time)
+}
+* ==== end S08 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

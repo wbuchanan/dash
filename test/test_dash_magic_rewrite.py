@@ -34,63 +34,12 @@ ROOT = os.path.dirname(_HERE)
 sys.path.insert(0, ROOT)
 
 import dash_magic as dm  # noqa: E402
-from dash_magic import Event, Statement  # noqa: E402
+from dash_magic import Event, Statement  # noqa: E402,F401
 from common_helpers import json_reader  # noqa: E402,F401
+from magic_rewrite_helpers import _decode, _rows  # noqa: E402
 
-_TSV = os.path.join(_HERE, "fixtures", "dash_magic_rewrite.tsv")
 _TRUTH = os.path.join(_HERE, "fixtures", "wp51_command_words_truth.json")
-_ESCAPES = {"n": "\n", "r": "\r", "t": "\t", "\\": "\\"}
-_HEADER = ["id", "family", "data", "parity", "input", "expected", "events"]
-
-
-def _decode(s, where):
-    """The TSV's escapes: \\n, \\r, \\t and \\\\ only (TR-51-03.6)."""
-    out = []
-    i = 0
-    while i < len(s):
-        c = s[i]
-        if c == "\\":
-            nxt = s[i + 1:i + 2]
-            if nxt not in _ESCAPES:
-                raise ValueError("%s: unknown escape \\%s" % (where, nxt))
-            out.append(_ESCAPES[nxt])
-            i += 2
-            continue
-        out.append(c)
-        i += 1
-    return "".join(out)
-
-
-def _events(s):
-    if s == "-":
-        return ()
-    out = []
-    for part in s.split(";"):
-        line, kind, detail = part.split(":", 2)
-        out.append(Event(int(line), kind, detail))
-    return tuple(out)
-
-
-def _rows():
-    """Every row of the TSV, decoded: dicts with the header's keys, input
-    and expected as text (expected "=" is the input), events as Events."""
-    with open(_TSV, encoding="utf-8", newline="") as fh:
-        lines = fh.read().split("\n")
-    assert lines[0].split("\t") == _HEADER, lines[0]
-    rows = []
-    for n, raw in enumerate(lines[1:], 2):
-        if not raw:
-            continue
-        cols = raw.split("\t")
-        assert len(cols) == len(_HEADER), (n, raw)
-        r = dict(zip(_HEADER, cols))
-        where = "%s line %d" % (os.path.basename(_TSV), n)
-        r["input"] = _decode(r["input"], where)
-        r["expected"] = (r["input"] if r["expected"] == "="
-                         else _decode(r["expected"], where))
-        r["events"] = _events(r["events"])
-        rows.append(r)
-    return rows
+_TRUTH52 = os.path.join(_HERE, "fixtures", "wp52_command_words_truth.json")
 
 
 _ROWS = _rows()
@@ -98,6 +47,7 @@ _FAMILIES = sorted({r["family"] for r in _ROWS})
 
 
 _truth = json_reader(_TRUTH)
+_truth52 = json_reader(_TRUTH52)
 
 
 _LINE_END = re.compile(r"\r\n|\r|\n")
@@ -151,6 +101,7 @@ def _program_body_lines(text, events):
 
 
 _TWOWAY_SPAN = None
+_WORDCH = re.compile(r"\w")
 
 
 def _spelling(middle):
@@ -188,6 +139,11 @@ class TestInvariants:
                 q = 0
                 while q < min(len(x), len(y)) and x[-1 - q] == y[-1 - q]:
                     q += 1
+                # `graph' and `dash' end in the same letter: the common
+                # end is given back up to a word boundary of the typed text.
+                while q and len(x) > q and _WORDCH.match(x[len(x) - q]) \
+                        and _WORDCH.match(x[len(x) - q - 1]):
+                    q -= 1
                 mx, my = x[:len(x) - q], y[:len(y) - q]
                 if mx == my == "":
                     continue
@@ -195,15 +151,24 @@ class TestInvariants:
                     assert mx == "", (r["id"], mx, my)
                     continue
                 assert my in ("dash", "dash "), (r["id"], mx, my)
-                assert mx == "" or _spelling(mx), (r["id"], mx, my)
+                nxt = re.match(r"[ \t]*(\w*)", x[len(mx):]).group(1)
+                assert mx == "" or _spelling(mx) or (
+                    mx in dm._GRAPH_WORDS
+                    and nxt in dm._GRAPH_HBAR_WORDS), (r["id"], mx, my)
 
     def test_no_dash_twoway(self):
         pat = re.compile(r"(?i)(?<![\w.])dash\s+(?:(?:gr|graph)\s+)?"
                          r"(?:tw|two|twow|twowa|twoway)(?!\w)")
+        # `dash graph' is written only before graph bar's and graph
+        # dot's words (D-52-08.c).
+        fam = re.compile(r"(?<![\w.])dash\s+(?:gr|graph)\s+(\w+)")
         for r in _ROWS:
             out = dm.rewrite_cell(r["input"]).text
             for s in dm.split_statements(out):
                 assert not pat.search(s.masked), (r["id"], s.text)
+                for w in fam.findall(s.masked):
+                    assert w in dm._GRAPH_BAR_WORDS | dm._GRAPH_DOT_WORDS, (
+                        r["id"], s.text)
 
     def test_rewriting_twice_changes_nothing(self):
         for r in _ROWS:
@@ -268,6 +233,8 @@ _DRAWING = ("twoway", "graph_twoway", "shortcut", "shortcut_ts",
 _GROUPS = ("twoway", "graph_twoway", "shortcut", "capture", "quietly",
            "noisily", "frame", "version", "do", "program", "program_define",
            "case", "by", "bare", "export", "combine", "save", "display")
+#: The graph families' groups, measured in wp52_command_words_truth.json.
+_FAMILY_GROUPS = ("graph_bar", "graph_hbar", "graph_dot")
 #: NB-2's groups: graph + the subcommand words, and the module set of each.
 _SKIP_GROUPS = {"export": "_EXPORT_WORDS", "combine": "_COMBINE_WORDS",
                 "save": "_SAVE_WORDS", "display": "_DISPLAY_WORDS"}
@@ -305,8 +272,22 @@ class TestTheTableFollowsStata:
             if v["group"].startswith("program"):
                 assert v["cmd"].count("\n") == 3, k
 
-    @pytest.mark.parametrize("group", _GROUPS)
+    @pytest.mark.parametrize("group", _GROUPS + _FAMILY_GROUPS)
     def test_group(self, group):
+        if group in _FAMILY_GROUPS:
+            # The families (wp52_command_words_truth.json): a line is
+            # rewritten if and only if Stata drew the family's graph
+            # with it.
+            t, fam = _truth52(), group[len("graph_"):]
+            lines = [("%s %s mpg, over(foreign)" % (g["word"], fam),
+                      g["rc"][fam] == 0 and g["same_graph_as_graph"][fam])
+                     for g in t["graph_words"]]
+            lines += [(v["cmd"], v["rc"] == 0 and v["same_graph_as_full"])
+                      for v in t["type_words"][fam]["rows"]]
+            assert len(lines) >= 8 and any(d for _, d in lines), lines
+            for cmd, drew in lines:
+                assert (dm.rewrite_line(cmd).text != cmd) is drew, cmd
+            return
         t = _truth()
         acc = _accepted(t, group)
         if group == "twoway":
@@ -628,6 +609,9 @@ class TestHelpers:
                                         "skipped-display")
         assert m("graph display", 0) == (0, 0, "_dash_skip {n} ",
                                           "skipped-display")
+        assert m("graph bar mpg", 0) == (0, 0, "dash ", "rewritten")
+        assert m("gr dot mpg", 0) == (0, 0, "dash ", "rewritten")
+        assert m("graph hbar mpg", 0) == (0, 5, "dash", "rewritten")
         for masked in ("graph expo x.png", "graph comb g1", "graph sav g1",
                        "graph d g1", "graph dir", "gra export x",
                        "graph exportx x", "Graph export x"):
@@ -637,7 +621,9 @@ class TestHelpers:
                        "tw serve", "tw kpi x", "gr tw image a",
                        "twoway twoway scatter", "twoway Twoway s", "tw G x",
                        "tw graph x", "tw t x", "scatter[aw=price] mpg",
-                       "twowayx a", "do", "display 1", "graph bar mpg",
+                       "twowayx a", "do", "display 1", "graph bar",
+                       "graph box mpg", "twoway hbar mpg",
+                       "twoway graph bar mpg", "gra bar mpg",
                        "dash scatter a b", "gra twoway x", "twow x",
                        "TWOWAY x", "Scatter a b", "line\n"):
             assert m(masked, 0) is None, masked
