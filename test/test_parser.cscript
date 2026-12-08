@@ -4135,10 +4135,13 @@ def _q9_vs(key, rc, path):
 
 
 def _q9_no_advice(path):
-    """Nothing follows the Supported: list's last line."""
+    """Nothing follows the Supported: list's last line but the line of
+    the graph types that are no twoway plot type (WP-52 EN-2)."""
     got = _q9_lines(path)
     at = [i for i, ln in enumerate(got) if ln.startswith("rscatter function")]
-    _q9M.setLocal("q9bad", "" if at and at[-1] == len(got) - 1
+    rest = got[at[-1] + 1:] if at else None
+    _q9M.setLocal("q9bad", "" if rest in (
+        [], ["Also: hbar, graph bar, graph dot"])
                   else "a line follows the Supported list: %r" % got[-1:])
 end
 

@@ -3908,8 +3908,9 @@ class SchemeParser:
         self.dot_line_color: str = self._color("color dot_line", "#808080")
         self.dot_line_width: float = self._lwidth(
             "linewidth dot_line", T.translate_lwidth("medthick"))
-        self.dot_mark_line_width: float = self._lwidth(
-            "linewidth p", T.translate_lwidth("medium"))
+        # `linewidth p', read once (default_line_width): a second read
+        # warned twice of one bad value.
+        self.dot_mark_line_width: float = self.default_line_width
 
     def _band_color(self, key: str, default: str
                     ) -> "tuple[str | None, float | None]":

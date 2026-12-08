@@ -41,6 +41,7 @@ Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and no
 - The help has a section for Stata's other graph commands, their differences and the options not drawn. (WP-52, DC-2)
 - Gallery pages for graph bar, hbar and graph dot. (WP-52, DC-3)
 - The version is 0.2.0, and the package description names graph bar, graph hbar and graph dot. (WP-52, DC-5)
+- A scheme's negative linewidth p is warned of once; since graph dot it was warned of twice. (WP-52, GD-2)
 
 ## 0.1.0, 19nov2026
 

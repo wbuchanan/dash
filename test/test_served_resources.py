@@ -232,6 +232,10 @@ class TestTheSavedPageIsUnchanged:
         # WP-31 C16: the filter code's recast writer (code only); and
         # after WP-31 C11: lpoly's weight threshold in its JS twin; and
         # after WP-31 G7: the writer's %d (code only).
+        # Re-derived at WP-52's close (08dec2026): graph bar's and graph
+        # dot's shape recount grew the filter callback's code string after
+        # cdf2c55e (diffed with every code string masked: nothing else
+        # differs).
         assert _digest(r._last_layout_root) == _SAVED_DIGEST
 
 
@@ -668,7 +672,7 @@ _SAVED_DIGEST = (
     # graph families' shape functions and recount branch, the brush script
     # its shapes' rows rule, the status line names "(groups unfiltered)" and
     # the suffix table holds its fourth kind; the same under both Pythons.
-    "2190bbd3e544f427696e4d21778ff2671cae50b5a041a1a97fb3833deb557266")
+    "bc82b9e29d4f612ce6836a4cd6c31ebbf751056cda4deed740d0ae0055152b55")
 
 
 # ===========================================================================

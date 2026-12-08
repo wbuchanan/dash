@@ -216,7 +216,8 @@ void _hc_supported(string scalar fn)
             continue
         }
         if (on) {
-            if (substr(line, 1, 1) == "." | strtrim(line) == "") break
+            if (substr(line, 1, 1) == "." | strtrim(line) == "" |
+                substr(line, 1, 5) == "Also:") break
             words = words + " " + line
         }
     }

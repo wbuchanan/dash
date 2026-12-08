@@ -609,7 +609,7 @@ program define _dash_require_mata
         _dash_taxis_unit _dash_taxis_fmt _dash_tdate_ticks _dash_tdate_lines ///
         _dash_tdate_range _dash_xdate_find ///
         _dash_subreq_check _dash_subreq_accept _dash_so_unsafe ///
-        _dash_prefix_word _dash_first_words _dash_fw_spelled _dash_first_word_in _dash_first_word _dash_first_words_say _dash_seg_saving _dash_play_find _dash_grec_ok _dash_saving_parse _dash_launch_quote _dash_launch_warn ///
+        _dash_prefix_word _dash_first_word _dash_first_words_say _dash_seg_saving _dash_play_find _dash_grec_ok _dash_saving_parse _dash_launch_quote _dash_launch_warn ///
         _dash_p_take _dash_p_seg _dash_p_unknown ///
         _dash_omit_pair _dash_maxaxes_val ///
         _dash_tw_value_msg ///
