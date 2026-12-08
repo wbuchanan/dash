@@ -177,6 +177,13 @@ program define _mlg_write_stub
     file open `fh' using `"`path'"', write text replace
     file write `fh' "mata:" _n
     file write `fh' "void _mlg_stub_marker() {}" _n
+    // The guard also asks for the first-word table's functions, which
+    // dash.ado reaches only through Mata (WP-52 EN-2: a table a test
+    // stands in is loaded again, test_graph_family.cscript); a whole
+    // library has them.
+    foreach f in _dash_first_words _dash_fw_spelled _dash_first_word_in {
+        file write `fh' "void `f'() {}" _n
+    }
     foreach f of global MLG_CALLED {
         if "`f'" != "`omit'" {
             file write `fh' "void `f'() {}" _n
