@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0, unreleased
+
+### New in WP-53
+
+Stata's graph box, graph hbox, graph pie and graph matrix, drawn by dash in saved pages and notebooks: dash box, dash hbox, dash pie, dash matrix.
+
 ## 0.2.0, 08dec2026
 
 ### New in WP-52
