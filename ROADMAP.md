@@ -5555,6 +5555,40 @@ Summarised from .ultraplan/sections/index.md, which holds them in full:
 - **Left open:** none.  G3 closed 20nov2026 on the automated front-end check (TL-3; notebook tier 169 passed, none skipped), at the maintainer's word.  Its checks by hand found frames shown twice, missing toolbars and a covered title, all fixed (TL-3, NB-3, NB-4, Q-12).  VS Code is not checked (Q-2).  WE.7 removed the trial folder.
 - **Gate (19nov2026):** `make test-all` on 11ba578a with the closeout's edits: pytest 46,742 passed and 1 failed in 652 s.  The failure was the home-path guard reading 51-08's own scanner patterns; they are now built in pieces and the rerun is green.  The notebook tier passed 148 tests (42 s), and cert passed 83 of 83 (8 sessions, 251 s), for 945 s in all.  `make cert-release`: 3 of 3 (the WP-29/30/31 truth scripts, 562 s).  Batch 51.2's gate, 2,408 s on 9fd4e3cd, ran its tests 4-5x slower than WP-50's; at this closeout the same suite took 945 s, so that slowdown did not recur.
 
+## WP-52 · Groundwork; graph bar, hbar and graph dot — DONE
+
+**GAPS4 closed:** none (a feature; no audit item)
+
+As a Stata user with existing code, I want `graph bar`, `graph hbar` and `graph dot` drawn by dash with dash in front, so that a do-file that mixes them with twoway graphs becomes one interactive dashboard, in saved pages and notebooks.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/index.md, which holds them in full:
+- the rulings M1-M26 and PD-52.1..18;
+- the trial-run amendments and A-25 to A-36;
+- the rulings from D93 (D93-D100, D103);
+- the sections 52-01 and 52-03 to 52-08 (52-02 was retired, A-27).
+
+- **Trial run (52-01).**  Eight trials (T-1..T-8) measured Stata's grammar, statistics and pictures for the three commands before any code was written; the record is `.archplan/wp52-trial-run.md` (D100).
+- **Files and loader (52-03).**  The renderer gained a part for the graph families, `dash_render_graph.py`, and the package two Stata files, `_dash_graph.ado` and `dash_graph.mata`.
+- **Entry words (52-04).**  The first words that are graph types of their own are rows of `tables/first_words.tsv`; `dash graph bar`, `dash hbar` and `dash graph dot` are routed to one entry program, and `dash graph hbar`, `dash twoway ...` and the other graph commands are refused.
+- **Shape engine (52-05).**  One set of page functions computes the shapes at the build and again after a filter move: Stata's statistics, weights included, its categories and their order.  A shape has a tooltip and a table row, selects its rows in linked graphs, and keeps its place under a filter.
+- **graph bar and hbar (52-06).**  Every option of `graph bar` and `graph hbar` that Bokeh can draw is drawn (D103), each held to Stata's measured answers and to an image pair; at most `$dash_max_bar_shapes` shapes (10,000) are drawn.
+- **graph dot (52-07).**  `graph dot` with its options, on the same engine.
+- **Help, notebooks, gallery and guide (52-08).**  In a dash cell the three commands are rewritten to dash; the help has a section for Stata's other graph commands; the gallery has a page for each command and the guide an example; the version is 0.2.0.
+
+### Page-open time
+
+One page per new type beside a twoway page of the same rows (`sysuse nlsw88`, the mean of `wage` over `occupation`, 13 shapes; the twoway page drawn from the collapsed rows).  Median of five opens from disk in headless Chrome, to the second drawn frame; measured 08dec2026 on pages built by Stata's Python (Bokeh 3.8).  Bokeh 3.9 was not measured: Stata builds a saved page with its configured Python alone.  No test holds these numbers.
+
+| Type | Family page | twoway page | Difference |
+| --- | --- | --- | --- |
+| graph bar | 0.150 s | 0.150 s (`dash bar`) | 0.000 s |
+| hbar | 0.148 s | 0.149 s (`dash bar, horizontal`) | -0.001 s |
+| graph dot | 0.133 s | 0.133 s (`dash dot`) | 0.000 s |
+
+- **Gate (08dec2026):** the whole-suite run on a1a7ce5c with the close's tier move passed in 270 s: pytest 19,731 passed (157 s), the notebook tier 150 passed (57 s), certification 64 of 64 (8 sessions, 109 s).  The first run, on afec631c, had found 2 pytest and 3 certification failures left by earlier WP-52 commits (a scheme warning printed twice, three checks of the refusal's list before its `Also:` line, a page digest behind the page script); they were fixed in 541855c2 and a1a7ce5c.  The release tier then passed 22 of 22 after two of its scripts were brought to the refusal's current wording, and the default tier passed 64 of 64 again on that tree.
+
 ## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
 
 Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.

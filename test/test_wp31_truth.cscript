@@ -1737,6 +1737,10 @@ def _u08_hasline(path, text):
     from sfi import Macro
     with open(path, encoding="utf-8", errors="replace") as fh:
         got = [ln.strip() for ln in fh]
+    # twoway's "is not a twoway plot type" is dash's "is not a
+    # recognized plot type" (D98).
+    text = text.replace("is not a twoway plot type",
+                        "is not a recognized plot type")
     Macro.setGlobal("u08_found", "1" if text in got else "0")
 end
 

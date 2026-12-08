@@ -56,7 +56,8 @@
     "histogram kdensity rarea rbar rspike rcap rline rconnected",
     "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow",
     "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband",
-    "rscatter function rpcap rpspike contour contourline"
+    "rscatter function rpcap rpspike contour contourline",
+    "Also: hbar, graph bar, graph dot"
    ],
    "dash_rc": 198,
    "twoway_lines": [
@@ -399,7 +400,8 @@
     "histogram kdensity rarea rbar rspike rcap rline rconnected",
     "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow",
     "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband",
-    "rscatter function rpcap rpspike contour contourline"
+    "rscatter function rpcap rpspike contour contourline",
+    "Also: hbar, graph bar, graph dot"
    ],
    "dash_rc": 198,
    "twoway_lines": [
@@ -416,7 +418,8 @@
     "histogram kdensity rarea rbar rspike rcap rline rconnected",
     "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow",
     "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband",
-    "rscatter function rpcap rpspike contour contourline"
+    "rscatter function rpcap rpspike contour contourline",
+    "Also: hbar, graph bar, graph dot"
    ],
    "dash_rc": 198,
    "twoway_lines": [
@@ -433,7 +436,8 @@
     "histogram kdensity rarea rbar rspike rcap rline rconnected",
     "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow",
     "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband",
-    "rscatter function rpcap rpspike contour contourline"
+    "rscatter function rpcap rpspike contour contourline",
+    "Also: hbar, graph bar, graph dot"
    ],
    "dash_rc": 198,
    "twoway_lines": [
