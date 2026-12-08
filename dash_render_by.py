@@ -4510,9 +4510,12 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
     opts = _dash_by_axes_options(go.get("by"), scheme)
     opts["rescaled"] = _dash_by_rescale(str(go.get("by", "") or ""))
     if any("dash_gdot" in (getattr(r, "tags", None) or ())
+           or (getattr(r, "_dash_shape_axes", None) or [None])[0] in fig.left
            for fig in figs for r in fig.renderers):
-        # WP-52 GD-3: every panel of a dot graph has its category axis
-        # (pair gdot-by: Stata labels the lines of each panel).
+        # WP-52 GD-3: every panel of a dot graph, and of a graph whose
+        # categories lie on the y side (hbar), has its category axis
+        # (pairs gdot-by and hbar-by: Stata labels the lines and the
+        # bars of each panel).
         opts["flags"] = dict(opts.get("flags") or {}, indiv_yaxes=True)
     own_words, _c = _dash_legend_parts(go.get("legend", ""))
     opts["own_legend_on"] = bool(own_words & {"on"}) and \

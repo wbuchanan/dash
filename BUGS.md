@@ -1,3 +1,9 @@
+- [x] Title: graph hbar with by() labelled the bars of no panel but the first
+  - File Names and Line Numbers: dash_render_by.py _dash_by_side
+  - Description: Found 08dec2026 in WP-52 section 52-08 (DC-2) by the image pair hbar-by (docs/bugs/pairs/hbar-by/hbar-by.png), taken because the help was to say by() works as for a twoway graph: `graph hbar price, over(rep78) by(foreign)` labels the categories 1 to 5 beside the bars of each panel; dash drew them beside the first panel alone, as it shares twoway's y axis across a row.  The bars were inside D89 and the picture as a whole was not.  graph dot had the same fault and was fixed on 07dec2026 by its layer's tag alone.
+  - Suggested fix: Give every panel its own y axis when the shapes' category axis lies on the y side.
+  - Resolution: Fixed 08dec2026 (WP-52 GB-3).  The pair now cannot be told apart.  Pinned by test/test_graph_bar.py::TestOptions::test_by_panels (the by() sample drawn as hbar: each panel's y axis is visible and is the category axis), which failed on the first panel before the fix.
+
 - [x] Title: graph bar, hbar and graph dot refused table, dash's own option for a graph's data table
   - File Names and Line Numbers: tables/family_options.tsv (gbar, gdot); dash_graph.mata _dash_family_opts (generated)
   - Description: Found 08dec2026 in WP-52 section 52-08 (DC-2) while the help's example was run: `dash hbar (median) price, over(rep78) table` stopped with "option table not allowed", r(198).  The renderer has listed a graph family's shapes for table since SE-3 (dash_render_graph.py _dash_shape_table: a row a shape, with its groups, the statistic's name, its value and the rows behind it), but the families' option tables held Stata's options alone, so no command could ask for it.

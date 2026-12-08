@@ -34,6 +34,7 @@ Stata's graph bar, graph hbar and graph dot, drawn by dash in saved pages and no
 - dash graph dot draws stack as Stata does: each variable's marker stands at the sum of its value and those before it on the line, in the build and after a filter move (WP-52, GD-2)
 - In a notebook's dash cells, `graph bar`, `graph hbar` and `graph dot` lines are drawn by dash. (WP-52, DC-1)
 - dash graph bar, dash hbar and dash graph dot take `table`, dash's own option: the data table lists a row for each bar, segment or dot. It was refused. (WP-52, GB-1)
+- dash hbar with by() labels the bars of every panel, as Stata does. (WP-52, GB-3)
 
 ## 0.1.0, 19nov2026
 

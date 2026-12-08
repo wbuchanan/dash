@@ -14,6 +14,7 @@ Each pair is Stata's drawing, dash's and their overlay, drawn by `scripts/corpus
 | [gbar-asyvars](gbar-asyvars/gbar-asyvars.png) | `graph bar price, over(rep78) over(foreign) asyvars` | cannot be seen (D89) | No difference to close. |
 | [gbar-pct](gbar-pct/gbar-pct.png) | `graph bar (sum) price weight, over(rep78) stack percentages` | cannot be seen (D89) | No difference to close. |
 | [gbar-by](gbar-by/gbar-by.png) | `graph bar price, over(rep78) by(foreign)` | cannot be seen (D89) | Fixed: every panel keeps the whole graph's categories; the value scale is ticked at the scheme's count (BUGS.md). |
+| [hbar-by](hbar-by/hbar-by.png) | `graph hbar price, over(rep78) by(foreign)` | cannot be seen (D89) | Fixed 08dec2026: every panel has its category axis, as Stata labels the bars of each panel (BUGS.md). |
 | [gbar-blabel](gbar-blabel/gbar-blabel.png) | `graph bar price, over(rep78) blabel(bar, format(%9.0f))` | cannot be seen (D89) | No difference to close. |
 | [gbar-sort](gbar-sort/gbar-sort.png) | `graph bar price, over(rep78, sort(1) descending)` | cannot be seen (D89) | No difference to close. |
 | [gbar-missing](gbar-missing/gbar-missing.png) | `graph bar price, over(rep78) missing` | cannot be seen (D89) | No difference to close. |

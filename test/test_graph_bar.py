@@ -8,6 +8,8 @@ module, and held to what Stata drew for the command of the same id
 (``test/fixtures/graph_family_geometry_truth.json``,
 ``scripts/extract_graph_family_truth.do``, under stcolor).
 """
+import copy
+
 import pandas as pd
 import pytest
 
@@ -710,6 +712,14 @@ class TestOptions:
                 assert len(d[P + "value"]) == len(cats), (cid, k)
                 assert list(fig.yaxis[0].ticker.ticks) == [
                     0, 2000, 4000, 6000, 8000], (cid, k)
+        # hbar: Stata labels the categories of every panel (pair hbar-by).
+        hb = copy.deepcopy(S)
+        hb["samples"]["by2"]["graph"]["plots"][0]["type"] = "ghbar"
+        figs = gh.family_page(["by2"], scheme=SCHEME, samples=hb).figures
+        for k in range(2):
+            fig = figs["by2__by__%d" % k]
+            assert all(a.visible for a in fig.yaxis), k
+            assert _layer(fig)._dash_shape_axes[0] in fig.left, k
 
 
 class TestScheme:
