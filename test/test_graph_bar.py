@@ -578,6 +578,31 @@ class TestOptions:
                         cid, m[0])
                 assert m[3] == pytest.approx(t[3], rel=0.10), (cid, m[0])
                 assert m[4] == t[4], (cid, m[0])
+            # A label Stata writes in the graph's margin beyond the
+            # bars' ends has that margin inside the figure, where it
+            # can be drawn (BUGS.md, 08dec2026: a boxed label over the
+            # tallest bar was cut off at the canvas's edge).
+            side, i = ("right", 1) if horiz else ("top", 3)
+            held = list(fig.right if horiz else fig.above)
+            if not horiz and fig.title is not None:
+                held.append(fig.title)
+            free = not any(
+                getattr(h, "visible", True) and (
+                    not hasattr(h, "text") or str(h.text or "").strip())
+                for h in held)
+            if mine and "by(" not in g["cmd"]:
+                moved = [s for s in fig._dash_gm_item["sides"]
+                         if s[0] == "min_border_" + side] \
+                    if getattr(fig, "_dash_gm_item", None) else []
+                assert bool(moved) == free, cid
+                assert (fig._dash_gmargin[i] == 0) == free, cid
+                if free:
+                    # Stata's margin there, in px of the smaller side.
+                    assert moved[0][2] == pytest.approx(
+                        scheme.graph_margin_sides[i] / 100.0
+                        * min(fig._dash_gsize) * 96.0, abs=1), cid
+            scaled = {(id(e[0]), e[1])
+                      for e in dr._dash_width_scale_entries([fig])}
             boxes = g["boxes"]
             frames = getattr(layer, "_dash_shape_label_boxes", [])
             for m in mine:
@@ -603,15 +628,21 @@ class TestOptions:
                     b["y1"] - b["y0"] > 1.5 * m[3]), cid
                 if pad["top"] + pad["bottom"] > 0:
                     # margin(), or height(): the box is as high as
-                    # Stata's.
-                    assert m[3] + pad["top"] + pad["bottom"] == \
-                        pytest.approx(b["y1"] - b["y0"], rel=0.15), cid
+                    # Stata's -- height()'s to the line BokehJS draws,
+                    # _DASH_GBAR_TEXT_BOX of the size -- and grows with
+                    # the page as the text does (BUGS.md, 08dec2026).
+                    line, rel = ((dr._DASH_GBAR_TEXT_BOX, 0.06)
+                                 if "height(" in g["cmd"] else (1.0, 0.15))
+                    assert line * m[3] + pad["top"] + pad["bottom"] == \
+                        pytest.approx(b["y1"] - b["y0"], rel=rel), cid
+                    assert (id(gl), "padding") in scaled, cid
             # A box drawn at a size of its own (width()): its sides
             # stand where Stata's do.
             got = []
             for fr in frames:
                 gl = fr.glyph
                 wide, high = (_px_units(v) for v in fr._dash_box_size)
+                assert (id(gl), "padding") in scaled, cid
                 assert gl.background_fill_color == boxes[0]["fill"], cid
                 assert gl.border_line_color == boxes[0]["stroke"], cid
                 for i, v in enumerate(d[fr._dash_label_col]):

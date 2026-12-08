@@ -1097,8 +1097,76 @@ _DASH_GBAR_COMPASS = {
     "w": (-1, 0), "west": (-1, 0), "left": (-1, 0),
     "nw": (-1, 1), "nwest": (-1, 1),
     "c": (0, 0), "center": (0, 0)}
+#: The tag of every bar label's glyph, whose box grows with the page.
+_DASH_BLABEL_TAG = "dash_blabel"
+
 #: The tag of a bar label's box drawn at a size of its own.
 _DASH_MLABEL_BOX_TAG = "dash_mlabel_box"
+
+
+#: The height BokehJS gives a bar label's one line of digits, over its
+#: font's size (measured 08dec2026 in Chrome: an 11.99 px label with 11 px
+#: of padding above and below drew a 31 px box).
+_DASH_GBAR_TEXT_BOX = 0.75
+
+
+def _dash_label_room(fig, scheme, graph_opts):
+    """Draw the graph's margin on the side *fig*'s bar labels grow
+    towards inside the figure, so a label Stata writes in that margin is
+    drawn (BUGS.md, 08dec2026: ``blabel(bar, box height(8))`` wrote
+    "6429.23" over the tallest bar 84 of 3,240 units from the graph's
+    top; the margin was page space outside the canvas, which cut it).
+
+    The side (``fig._dash_label_side``, set by ``_dash_gbar_labels``:
+    top, right for lying bars) loses its share of ``fig._dash_gmargin``
+    and the figure's border there gains the scheme's margin in px of the
+    graph's smaller side, followed at every drawn size as
+    graphregion(margin())'s is.  Only when nothing else is drawn on that
+    side (a title or a legend there already gives the room and a border
+    is a minimum, not an addition), and not under by().  Returns True
+    when the margin moved."""
+    side = getattr(fig, "_dash_label_side", None)
+    gm = getattr(fig, "_dash_gmargin", None)
+    go = graph_opts or {}
+    if side not in ("top", "right") or not gm \
+            or str(go.get("by") or "").strip():
+        return False
+    held = list(getattr(fig, "above" if side == "top" else "right", None)
+                or [])
+    title = getattr(fig, "title", None)
+    if side == "top" and title is not None and getattr(
+            fig, "title_location", "above") == "above":
+        held.append(title)
+    for m in held:
+        if getattr(m, "visible", True) and (
+                not hasattr(m, "text") or str(m.text or "").strip()):
+            return False
+    sch = scheme if scheme is not None else SchemeParser.fallback()
+    i = {"right": 1, "top": 3}[side]
+    try:
+        rel = float(sch.graph_margin_sides[i])
+    except (TypeError, ValueError, IndexError):
+        return False
+    gx = getattr(sch, "graphsize_x", None) or 5.5
+    gy = getattr(sch, "graphsize_y", None) or 4.0
+    box = _dash_graph_box_in(go, gx, gy) or (float(gx), float(gy))
+    add = rel / 100.0 * min(box) * 96.0
+    if not (float(gm[i]) > 0 and math.isfinite(add) and add >= 1):
+        return False
+    name = "min_border_" + side
+    cur = getattr(fig, name)
+    if cur is None:
+        cur = fig.min_border or 0
+    new = int(round(cur + add))
+    setattr(fig, name, new)
+    gm = [float(v) for v in gm]
+    gm[i] = 0.0
+    fig._dash_gmargin = gm
+    sides = list((getattr(fig, "_dash_gm_item", None) or {}).get("sides")
+                 or [])
+    sides.append([name, rel, int(new - cur)])
+    _dash_graph_follow(fig, "sides", sides)
+    return True
 
 
 def _dash_gbar_labels(mapper, fig, r, options, look):
@@ -1145,6 +1213,10 @@ def _dash_gbar_labels(mapper, fig, r, options, look):
     r._dash_shape_label_sets = []
     if not bl or bl[0] not in _DASH_GBAR_LABEL_WHAT:
         return None
+    # The side the labels grow towards: _dash_label_room gives them the
+    # graph's margin there to be drawn in.
+    fig._dash_label_side = ("right" if r._dash_shape_axis["orient"] == "h"
+                            else "top")
     what, subs = bl[0], _dash_gbar_subs(bl[1], box=True)
     sub = dict(subs)
     P = r._dash_shape_spec["prefix"] + "_"
@@ -1260,9 +1332,13 @@ def _dash_gbar_labels(mapper, fig, r, options, look):
             # width(): the box is drawn at its size, under the text.
             fg = dict(frame, text=dict(value=" "), text_font_size="1px",
                       text_alpha=0,
-                      tags=[_DASH_MLABEL_TAG, _DASH_MLABEL_BOX_TAG],
-                      **dict(box, padding=dict(x=int(round(wide / 2.0)),
-                                                y=int(round(high / 2.0)))))
+                      tags=[_DASH_MLABEL_TAG, _DASH_MLABEL_BOX_TAG,
+                            _DASH_BLABEL_TAG],
+                      **dict(box, padding=dict(
+                          left=int(round(wide / 2.0)),
+                          right=int(round(wide / 2.0)),
+                          top=int(round(high / 2.0)),
+                          bottom=int(round(high / 2.0)))))
             fr = GlyphRenderer(
                 data_source=r.data_source, glyph=Text(**fg),
                 selection_glyph=Text(**fg), nonselection_glyph=Text(**fg),
@@ -1276,13 +1352,14 @@ def _dash_gbar_labels(mapper, fig, r, options, look):
         elif box and high:
             # height() alone: the text's own box, as high as asked,
             # the text placed in it by alignment().
-            spare = max(0.0, high - size_px)
+            spare = max(0.0, high - _DASH_GBAR_TEXT_BOX * size_px)
             top = {"top": 0.0, "middle": spare / 2.0}.get(align, spare)
             own = dict(box, padding=dict(
                 left=pad, right=pad, top=int(round(top)) + pad,
                 bottom=int(round(spare - top)) + pad))
         glyph = dict(where, text=text_of(col, number), text_font_size=size,
-                     text_color=colour, tags=[_DASH_MLABEL_TAG], **own)
+                     text_color=colour,
+                     tags=[_DASH_MLABEL_TAG, _DASH_BLABEL_TAG], **own)
         if str(sub.get("orientation") or "").strip() in ("vertical",
                                                          "rvertical"):
             glyph["angle"] = math.radians(

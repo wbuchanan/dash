@@ -615,6 +615,7 @@ FUNCTIONS = {
  '_dash_gbar_colour': 'test/test_graph_bar.py::TestOptions::test_drawn_options',
  '_dash_gbar_css_px': 'test/test_graph_bar.py::TestOptions::test_drawn_options',
  '_dash_gbar_engine_spec': 'test/test_graph_bar.py::TestDraw::test_bars_equal_stata',
+ '_dash_label_room': 'test/test_graph_bar.py::TestOptions::test_drawn_options',
  '_dash_gbar_labels': 'test/test_graph_bar.py::TestDraw::test_labels_titles_and_legend',
  '_dash_gbar_labels.<locals>.add': 'test/test_graph_bar.py::TestOptions::test_drawn_options',
  '_dash_gbar_labels.<locals>.place': 'test/test_graph_bar.py::TestOptions::test_drawn_options',

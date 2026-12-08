@@ -1823,6 +1823,10 @@ _DASH_WIDTH_SCALE_PROPS = {
     # A marker label's offsets from its point, as a LabelSet's scaled
     # (WP-47 MS-15: the labels are a tagged Text glyph).
     "MarkerLabel": (("num", "x_offset", "y_offset"),),
+    # A bar label's box (blabel(, box height() width() margin())) is the
+    # glyph's padding: Stata's is a share of the graph, so it grows whole
+    # (BUGS.md, 08dec2026).  A twoway marker label's box is left as it is.
+    "BarLabel": (("num", "border_line_width"), ("int", "padding")),
     # The plot region's outline (WP-41 41-05: twoway's scales with the
     # picture as its axis lines do, P1: both 1.73 px at 1400).
     "Plot": (("num", "outline_line_width"),),
@@ -1896,9 +1900,11 @@ def _dash_width_scale_entries(models):
         elif isinstance(m, Arrow):
             tables = ("Arrow",)
         elif type(m).__module__.startswith("bokeh.models.glyphs"):
+            _tags = getattr(m, "tags", None) or ()
             tables = (("Glyph", "MarkerLabel")
-                      if _DASH_MLABEL_TAG in (getattr(m, "tags", None) or ())
-                      else ("Glyph",))
+                      if _DASH_MLABEL_TAG in _tags else ("Glyph",))
+            if _DASH_BLABEL_TAG in _tags:
+                tables += ("BarLabel",)
         elif isinstance(m, Plot):
             tables = ("Plot",)
         else:
