@@ -6335,7 +6335,8 @@ def _dash_spec_value(v):
 def _dash_table_vars(graph):
     """The variables a graph's data table lists, in order (WP-31 H2t): the
     by() variables, then every layer's plotted variables in tooltip order
-    (:func:`_dash_hover_layer_vars`), then the hover() variables, each
+    (:func:`_dash_hover_layer_vars`; a scatterplot matrix's are all of its
+    variables, its plot's ``vars``), then the hover() variables, each
     once; a name that is no Stata name (a hand-built spec's other text) is
     dropped."""
     g = graph if isinstance(graph, dict) else {}
@@ -6347,6 +6348,8 @@ def _dash_table_vars(graph):
     for p in g.get("plots") or []:
         if isinstance(p, dict):
             out += _dash_hover_layer_vars(p)
+            if p.get("type") == "gmatrix":
+                out += str(p.get("vars", "") or "").split()
     out += str(go.get("hover", "") or "").split()
     return [v for v in dict.fromkeys(out) if _dash_is_stata_name(v)]
 

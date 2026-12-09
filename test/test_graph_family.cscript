@@ -1132,7 +1132,9 @@ if inlist("`only'", "", "S07M") {
     mata: st_local("ok", strofreal(!_gf_stored("q53074a", "lcolor") & !_gf_stored("q53074a", "large") & !_gf_stored("q53074a", "recast")))
     _gf_expect Q5307-4 "(`ok' == 1)" "an option that changes nothing in Stata's matrix was stored"
     // WP-53 MO-1: the matrix's own options are drawn, none noted.
-    foreach o in "jitter(3)" "diagonal(a b)" "maxes(ylabel(#2))" "iscale(*.5)" "scale(1.2)" "by(foreign)" "bmsymbol(X)" "ylabel(#5)" "tline(20)" {
+    // table bare was refused before 09dec2026 (BUGS.md, "dash matrix
+    // refused table and listed two variables").
+    foreach o in "jitter(3)" "diagonal(a b)" "maxes(ylabel(#2))" "iscale(*.5)" "scale(1.2)" "by(foreign)" "bmsymbol(X)" "ylabel(#5)" "tline(20)" "table" "table(rows(5))" "hover(make)" {
         _gf_log_on
         capture noisily dash matrix price mpg weight, `o' name(q53074b, replace)
         local got = _rc

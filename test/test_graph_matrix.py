@@ -305,13 +305,28 @@ class TestLook:
         assert len(set(fill)) == 2
         assert [fill[i] for i in (0, 4, 8)] == [fill[0]] * 3
 
-    def test_tooltip_names_every_variable(self, page):
+    def test_tooltip_and_table_name_every_variable(self, page, samples):
+        """The tooltip and the data table of ``table`` name every
+        variable of the matrix, not the first two alone (BUGS.md, "dash
+        matrix refused table and listed two variables")."""
+        import copy
         from bokeh.models import HoverTool
         fig = page[0].figures["m3"]
         tips = [t for t in fig.tools if isinstance(t, HoverTool)]
         text = str([t.tooltips for t in tips])
         assert all("@{%s}" % v in text or "@%s" % v in text
                    for v in ("price", "mpg", "weight"))
+        mine = copy.deepcopy(samples)
+        mine["samples"]["m3"]["graph"]["graph_options"]["table"] = "on"
+        out = gh.page_path()
+        gh.family_page(["m3"], page=out, samples=mine)
+        from embedded_rows_helpers import _page_docs
+        with open(out, encoding="utf-8") as fh:
+            tables = [t["attributes"] for doc in _page_docs(fh.read())
+                      for t in gh._models(doc, "DataTable", [])]
+        assert [[c["attributes"]["title"] for c in t["columns"]]
+                for t in tables] == [
+            ["Mileage (mpg)", "Price", "Weight (lbs.)"]]
 
     def test_no_legend_and_no_notes(self, page):
         r, notes = page

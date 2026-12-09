@@ -228,7 +228,7 @@ string matrix _dash_gmatrix_opts()
              "r1title", "r1title", "required", "1", "graph" \
              "r2title", "r2title", "required", "1", "graph" \
              "hover", "hov", "required", "1", "graph")
-    t = t \ ("table", "table", "required", "1", "graph" \
+    t = t \ ("table", "table", "optional", "1", "graph" \
              "table2", "table2", "required", "1", "graph" \
              "link", "link", "required", "1", "graph" \
              "filter", "filt", "required", "1", "graph" \

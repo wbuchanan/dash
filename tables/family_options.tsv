@@ -692,7 +692,7 @@ gmatrix	l2title	l2title	required	1	graph
 gmatrix	r1title	r1title	required	1	graph
 gmatrix	r2title	r2title	required	1	graph
 gmatrix	hover	hov	required	1	graph
-gmatrix	table	table	required	1	graph
+gmatrix	table	table	optional	1	graph
 gmatrix	table2	table2	required	1	graph
 gmatrix	link	link	required	1	graph
 gmatrix	filter	filt	required	1	graph
