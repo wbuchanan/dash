@@ -574,7 +574,7 @@ program define _dash_require_mata
     // was missing, so a library without it passed and the first saving()
     // ended in r(3499) naming it (test_program_coverage.cscript PC-30);
     // test_program_coverage_map.py now fails a call this list does not name.
-    local _needed _dash_check_utf8 _dash_route_axis2 _dash_comma_pos _dash_expand_plottype ///
+    local _needed _dash_check_utf8 _dash_route_axis2 _dash_comma_pos _dash_expand_plottype _dash_gm_tag ///
         _dash_extract_filters _dash_extract_links _dash_extract_qual_vars _dash_extract_vars ///
         _dash_dashonly_typed _dash_dashonly_say ///
         _dash_rightmost_keep ///
@@ -6439,7 +6439,7 @@ program define _dash_limit_table
     // reader of the rows above takes them for refusing limits.  bar_shapes
     // is 10,000: graph bar's pages measured in a browser (WP-52 GB-5), the
     // largest count that draws in under 2 seconds.
-    local warn bar_shapes:10000:1000000
+    local warn bar_shapes:10000:1000000 matrix_panels:132:100000
     c_local _dash_warn_rows "`warn'"
 end
 
@@ -12097,6 +12097,11 @@ program define _dash_plot_graph_json
     }
     // D80 batch 18: the one-line form's held notes go to the renderer with
     // the graph's JSON, just before it is written (_dash_render_immediate).
+    // WP-53 MG-1: a matrix's one plot, typed and tagged as its grammar
+    // left it (dash_parse.mata _dash_gm_tag).
+    if `: length global dash__gm' {
+        mata: st_local("plots_json", _dash_gm_tag(st_local("plots_json"), st_global("dash__gm")))
+    }
     local graph_json `"{"plots":[`plots_json'],"graph_options":`gopts_json',"if_expr":"`_jif_top'","in_expr":"`_jin_top'"`_pn_json'}"'
     mata: _dash_stg_put("graph_json")
 end
@@ -12131,6 +12136,11 @@ program define _dash_plot_route
     // dollar sign; the command was handed to it as well, read by nothing,
     // and on its command line an =exp in it was evaluated (JSE-67).
     local graph_name : copy local _g_name_text
+    // WP-53 MG-1: a matrix's command is stored as typed, not as the
+    // scatter it was read as.
+    if `: length global dash__gm_cmd' {
+        mata: st_local("0", st_global("dash__gm_cmd"))
+    }
 
     if `: length local graph_name' {
         tempname _rg_name _rg_json _rg_spec
@@ -12658,6 +12668,18 @@ program define _dash_family, rclass
             global dash__fw_none 1
             exit
         }
+        // WP-53 MG-1: a matrix is read as the scatter of its first two
+        // variables by twoway's own stages (_dash_plot), which is how its
+        // marker options, weight and graph options are a scatter's; its
+        // own facts ride in dash__gm (_dash_plot_graph_json) and the
+        // command as typed in dash__gm_cmd (_dash_plot_route).
+        if "`_gf_key'" == "gmatrix" {
+            mata: st_global("dash__gm_cmd", (st_global("dash__fw_words") != "" ? st_global("dash__fw_words") : st_local("_gf_key")) + st_local("_gf_rest"))
+            mata: st_local("_gm_run", st_local("_gf_plot") + " " + st_local("_gf_if") + " " + st_local("_gf_in") + " " + st_global("dash__gm_w") + (strtrim(st_local("_gf_opts")) != "" ? ", " + st_local("_gf_opts") : ""))
+            global dash__uv = string(_caller())
+            _dash_plot `macval(_gm_run)'
+            exit
+        }
         local _gq_if ""
         local _gq_in ""
         if `: length local _gf_if' | `: length local _gf_in' {
@@ -12776,6 +12798,9 @@ program define _dash_family, rclass
     }
     local _fm_rc = _rc
     capture macro drop dash__g_by
+    capture macro drop dash__gm
+    capture macro drop dash__gm_w
+    capture macro drop dash__gm_cmd
     capture scalar drop `_fp_sc'
     if `_fm_rc' {
         capture _return drop `_fm_hold'

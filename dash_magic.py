@@ -120,6 +120,7 @@ _FIRST_WORDS = (
     (("pie",), (), "gpie", True),
     (("box",), (), "gbox", True),
     (("hbox",), (), "ghbox", True),
+    (("mat", "matr", "matri", "matrix"), (), "gmatrix", True),
     # END table first_words
 )
 

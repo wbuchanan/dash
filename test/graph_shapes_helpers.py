@@ -416,7 +416,8 @@ def family_spec(case_ids, scheme="stcolor", filters="", samples=None,
     S = samples or family_samples()
     df = pd.DataFrame({k: [np.nan if v is None else v for v in vs]
                        for k, vs in S["data"].items()})
-    gs, formats, vlabels = [], {}, {}
+    gs, formats, vlabels = [], dict(S.get("formats") or {}), dict(
+        S.get("varlabels") or {})
     for cid in case_ids:
         g = S["samples"][cid]["graph"]
         go = dict(g["graph_options"], name=cid)

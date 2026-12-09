@@ -2250,6 +2250,38 @@ Under {cmd:by()} a slice has one color in every panel, and
 {p 12 12 2}{cmd:. dash pie, over(rep78) by(foreign) plabel(_all name)}{p_end}
 
 {pstd}
+{ul:Scatterplot matrices.}  {cmd:dash matrix} draws Stata's
+{helpb graph matrix}:
+
+{p 8 16 2}{cmd:dash matrix} {it:varlist} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+
+{pstd}
+Every pair of the variables is one cell of a square grid, with each
+variable's label on the diagonal, Stata's ticks on alternating sides
+and Stata's sizes, which shrink as variables are added.  {cmd:half}
+draws the cells below the diagonal.  The marker options
+({cmd:msymbol()}, {cmd:mcolor()}, {cmd:msize()}, {cmd:mlabel()} and
+the others, with Stata's short spellings), the weights and the title
+options are a scatter's; an observation is left out of a cell when
+either of its two variables is missing.  {cmd:mat} is the shortest
+spelling, as in Stata.
+
+{pstd}
+The matrix is one graph: its cells share the page's data, so marking
+points in one cell marks those observations in every cell and in the
+graphs linked to it, and zooming or panning moves the whole matrix.
+After a filter move the kept observations stay where they were; the
+cells keep the scales they were built with.  Past
+{cmd:$dash_max_matrix_panels} (132, twelve variables) the matrix is
+drawn and a note says it may be slow in the browser.
+{cmd:jitter()}, {cmd:diagonal()}, {cmd:maxes()}, {cmd:iscale()},
+{cmd:scale()}, {cmd:by()} and {cmd:bmsymbol()} are taken and noted as
+not drawn yet.  {cmd:dash graph matrix} is refused.
+
+{p 12 12 2}{cmd:. dash matrix price mpg weight}{p_end}
+{p 12 12 2}{cmd:. dash matrix price mpg weight length, half msymbol(Oh)}{p_end}
+
+{pstd}
 Every other {cmd:dash graph} {it:...}, {cmd:dash graph hbar} among
 them, and every {cmd:dash twoway} {it:...} is refused with
 {cmd:r(198)}.  These graphs cannot be overlaid with other plots:
@@ -4675,6 +4707,9 @@ of the session:
     guide dots of {cmd:dash graph dot}, in one graph; default 10,000, at
     most 1,000,000.  Past it the graph is drawn and a note says they may
     be slow in the browser; nothing is refused.{p_end}
+{synopt:{cmd:$dash_max_matrix_panels}}scatters in one {cmd:dash matrix};
+    default 132 (twelve variables), at most 100,000.  Past it the matrix
+    is drawn with the same note.{p_end}
 {synoptline}
 
 {pstd}
@@ -8755,13 +8790,13 @@ line patterns, the marker symbols and the marker sizes are not written
 out: each file carries only the keys
 Stata's own chain declares, and {cmd:dash} follows the
 {cmd:p}{it:#}{it:stub} fallback itself, as Stata does.  Most of the
-directives {cmd:dash} does not carry govern what it does not draw: the styling of
-{cmd:matrix} charts, and margins (the line styles of those
+directives {cmd:dash} does not carry govern what it does not draw:
+margins (the line styles of those
 names, such as {cmd:tick} and {cmd:pie}, are carried for {cmd:lstyle()}).
-The {cmd:graph bar}, {cmd:graph dot}, {cmd:graph box} and {cmd:graph pie}
-entries of the scheme in use are
+The {cmd:graph bar}, {cmd:graph dot}, {cmd:graph box}, {cmd:graph pie}
+and {cmd:graph matrix} entries of the scheme in use are
 read for {cmd:dash graph bar}, {cmd:dash hbar}, {cmd:dash graph dot},
-{cmd:dash box}, {cmd:dash hbox} and {cmd:dash pie};
+{cmd:dash box}, {cmd:dash hbox}, {cmd:dash pie} and {cmd:dash matrix};
 a scheme file that has none is drawn with {cmd:s2color}'s.
 Some govern
 what it draws in its own way, so those can look different from Stata's.

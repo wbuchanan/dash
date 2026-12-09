@@ -5564,11 +5564,15 @@ class DashRenderer:
         # HoverTools.
         _hover_extra_str = graph_opts.get("hover", "").strip()
         _p0 = plots[0] if plots else {}
+        # WP-53 MG-2: a matrix's tooltip names every one of its
+        # variables, whichever cell the marker is in.
+        _gm_vars = (getattr(fig, "_dash_gm", None) or {}).get("vars") or []
         _dash_build_hover(
             fig, xvar,
             yvar or _p0.get("yvar1", ""),
             _p0.get("yvar2", ""),
-            _hover_extra_str.split() if _hover_extra_str else [],
+            [v for v in _gm_vars if v not in (xvar, yvar)]
+            + (_hover_extra_str.split() if _hover_extra_str else []),
             var_labels=getattr(self, "variable_labels", {}),
             date_vars=getattr(self, "date_vars", {}),
             numeric_formats=getattr(self, "numeric_formats", {}),
@@ -5596,6 +5600,8 @@ class DashRenderer:
         # borders and the figure's box and plot region (WP-45 VF-4), last.
         _dash_title_standoffs(fig)
         _dash_outline_border(fig)
+        # WP-53 MG-2: a matrix's own size factor first (its titles kept).
+        _dash_gmatrix_scale(fig)
         _dash_apply_scale(fig, _dash_scale_factor(graph_opts))
         fig._dash_gsize = (getattr(self.scheme, "graphsize_x", None) or 5.5,
                            getattr(self.scheme, "graphsize_y", None) or 4.0)

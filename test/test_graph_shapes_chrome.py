@@ -345,3 +345,51 @@ class TestPie:
                            - 2 * math.pi) < 1e-9
                 assert page.read("GS.cue('%s').muted" % P) is marked
             assert page.errors() == []
+
+
+class TestMatrix:
+    """WP-53 MG-2 in a browser: ``dash matrix price mpg weight`` as dash
+    stored it (gmatrix_spec_samples.json, m3), linked to a scatter."""
+
+    _X, _Y = P + "mx_x1", P + "mx_y0"
+
+    def test_a_brush_in_one_cell_marks_the_rows_everywhere(self):
+        """A box drawn in the price-by-mpg cell selects the rows inside
+        it, on the one source every cell and the linked scatter draw;
+        under a filter the kept rows stay at their places in the cells."""
+        samples = gh.family_samples("gmatrix_spec_samples.json")
+        scatter = {"type": "scatter", "yvar": "price", "xvar": "mpg",
+                   "options": {}}
+        spec, df, labels = gh.family_spec(
+            ["m3"], samples=samples, more=(("g2", [scatter]),),
+            link="m3 g2", filters="foreign, type(dropdown)")
+        out = gh.page_path()
+        gh.render(spec, df, out, **labels)
+        src = ("GS.fig('%s').renderers.find(r => r.glyph && r.glyph.x "
+               "&& r.glyph.x.field === '%s').data_source" % (self._X, self._X))
+        other = ("GS.all().filter(m => m.constructor.__name__ === "
+                 "'Figure').find(f => f.renderers.some(r => r.glyph && "
+                 "r.glyph.x && r.glyph.x.field === 'mpg')).renderers.find("
+                 "r => r.glyph.x.field === 'mpg').data_source")
+        with gh.ShapePage(out) as page:
+            # Every cell, and the linked scatter, on the one source.
+            assert page.read(
+                "GS.fig('%s').renderers.filter(r => r.glyph && r.glyph.x && String("
+                "r.glyph.x.field).startsWith('%smx_x')).every(r => "
+                "r.data_source === %s)" % (self._X, P, src))
+            assert page.read("%s === %s" % (other, src))
+            xs = page.read("GS.num(%s.data['%s'])" % (src, self._X))
+            ys = page.read("GS.num(%s.data['%s'])" % (src, self._Y))
+            page.drag(self._X, "BoxSelectTool",
+                      [(1.02, 2.98), (1.3, 2.5), (1.5, 2.02)])
+            got = sorted(page.settle("%s.selected.indices" % src, []))
+            assert got and got == [
+                i for i, (x, y) in enumerate(zip(xs, ys))
+                if 1.02 <= x <= 1.5 and 2.02 <= y <= 2.98]
+            was = page.read("%s.data['%s'].length" % (src, self._X))
+            page.read("GS.pick('1')")
+            assert page.settle("%s.data['%s'].length" % (
+                src, self._X), was) == 22
+            kept = page.read("GS.num(%s.data['%s'])" % (src, self._X))
+            assert all(1 <= v <= 2 for v in kept)
+            assert page.errors() == []

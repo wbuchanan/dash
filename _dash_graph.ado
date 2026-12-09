@@ -42,7 +42,7 @@ program _dash_graph, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another key's grammar is a
     // program in memory.
-    local _gf_own gbar ghbar gdot gpie gbox ghbox
+    local _gf_own gbar ghbar gdot gpie gbox ghbox gmatrix
     if !`: list _gf_key in _gf_own' capture program list _dash_graph_k_`_gf_key'
     else capture
     if _rc {
@@ -520,6 +520,71 @@ program _dash_gbar_main, rclass
 end
 
 // ================================================================
+// _dash_graph_k_gmatrix -- graph matrix's grammar (WP-53 MG-1)
+// ================================================================
+// A matrix is drawn as scatters of its variables in pairs, so it is read
+// as one: this grammar takes the matrix's own options and Stata's
+// refusals, and hands back the command twoway's stages read,
+// <plot_sc> "scatter <first> <second>" (no JSON: _dash_family runs it
+// through _dash_plot), <vars_sc> every variable, <opts_sc> the options a
+// scatter and its graph take.  The matrix's own facts go in the global
+// dash__gm, a JSON member ("gm":{"vars":[...],"half":0|1}), and a typed
+// weight in dash__gm_w; _dash_family drops both.
+// Measured on StataNow 19.5 (wp53_command_words_truth.json er-matrix-*;
+// the options' shortest spellings and Stata's refusal of every option of
+// twoway's it does not take, 09dec2026).
+// ================================================================
+program _dash_graph_k_gmatrix, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse
+    global dash__gm ""
+    global dash__gm_w ""
+    mata: _dash_gbar_options(st_strscalar(st_local("opts_sc")), "gmatrix")
+    if `_gb_rc' {
+        mata: _dash_say("err", "", st_local("_gb_msg"), "")
+        exit `_gb_rc'
+    }
+    mata: st_local("_gm_list", _dash_gbar_weight(st_strscalar(st_local("text_sc"))))
+    if `: length local _gm_list' == 0 {
+        display as error "graph specification required"
+        exit 198
+    }
+    local 0 : copy local _gm_list
+    syntax varlist(min=2 numeric)
+    local _gm_vars `varlist'
+    // half and nohalf together, and half with diagonal(): Stata's words.
+    if `: list posof "half" in _gb_flags' & `: list posof "nohalf" in _gb_flags' {
+        display as error "option nohalf not allowed"
+        exit 198
+    }
+    local _gm_half = `: list posof "half" in _gb_flags' > 0
+    local _gm_pass : copy local _gb_pass
+    forvalues k = 1/`_gb_nval' {
+        local _gm_nm `_gb_vname`k''
+        if "`_gm_nm'" == "diagonal" & `_gm_half' {
+            display as error "option half not allowed"
+            exit 198
+        }
+        // Other names of a scatter's options, and the first plot's.
+        if "`_gm_nm'" == "symbol" mata: st_local("_gm_pass", st_local("_gm_pass") + " msymbol(" + st_local("_gb_vtext`k'") + ")")
+        else if "`_gm_nm'" == "msymangle" mata: st_local("_gm_pass", st_local("_gm_pass") + " msangle(" + st_local("_gb_vtext`k'") + ")")
+        else if "`_gm_nm'" == "mlabels" mata: st_local("_gm_pass", st_local("_gm_pass") + " mlabel(" + st_local("_gb_vtext`k'") + ")")
+        else if "`_gm_nm'" == "p1" mata: st_local("_gm_pass", st_local("_gm_pass") + " " + st_local("_gb_vtext`k'"))
+    }
+    if "`_gb_notes'" != "" {
+        _dash_family_noted gmatrix `_gb_notes'
+    }
+    if "`_gb_wtype'" != "" {
+        mata: st_global("dash__gm_w", "[" + st_local("_gb_wtype") + "=" + st_local("_gb_wexp") + "]")
+    }
+    mata: st_local("_gm_json", invtokens(char(34) :+ tokens(st_local("_gm_vars")) :+ char(34), ","))
+    mata: st_global("dash__gm", char(34) + "gm" + char(34) + ":{" + char(34) + "vars" + char(34) + ":[" + st_local("_gm_json") + "]," + char(34) + "half" + char(34) + ":" + st_local("_gm_half") + "}")
+    mata: st_strscalar(st_local("plot_sc"), "scatter " + tokens(st_local("_gm_vars"))[1] + " " + tokens(st_local("_gm_vars"))[2])
+    mata: st_strscalar(st_local("vars_sc"), st_local("_gm_vars"))
+    mata: st_strscalar(st_local("opts_sc"), strtrim(st_local("_gm_pass")))
+end
+
+// ================================================================
 // _dash_family_noted <key> <names>  -- the note for each option a graph
 // family takes and does not draw (WP-52 GB-2, M5), once per option
 // ================================================================
@@ -535,6 +600,7 @@ program _dash_family_noted
     if "`key'" == "gpie" local cmd "dash pie"
     if "`key'" == "gbox" local cmd "dash box"
     if "`key'" == "ghbox" local cmd "dash hbox"
+    if "`key'" == "gmatrix" local cmd "dash matrix"
     local said ""
     foreach nm of local names {
         if `: list posof "`nm'" in said' continue
@@ -562,7 +628,7 @@ program _dash_require_graph_mata
     local _needed _dash_family_opts _dash_family_overlay _dash_graph_overlay ///
         _dash_graph_parens _dash_gbar_yvars _dash_gbar_options _dash_gbar_over _dash_gbar_plot ///
         _dash_gbar_subs _dash_gbar_amount _dash_gbar_levelopts _dash_gbar_values ///
-        _dash_gbar_weight _dash_gpie_vars _dash_gpie_sums _dash_gpie_values _dash_gpie_words
+        _dash_gbar_weight _dash_gpie_vars _dash_gpie_sums _dash_gpie_values _dash_gpie_words _dash_gmatrix_opts
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

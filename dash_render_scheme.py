@@ -4100,6 +4100,19 @@ class SchemeParser:
         self.matrix_plotreg_margin_sides: list = self.margin_sides(
             self._family_name("margin matrix_plotreg", "small")) \
             or self.margin_sides("small")
+        _w = self._plot_lwidth_of("linewidth matrix_plotregion")
+        self.matrix_plotregion_line_width: float = (
+            _w if _w is not None else self._lwidth("linewidth thin", 0.8))
+        self.matrix_plotregion_line_color: str = self._color(
+            "color matrix_plotregion_line", "#000000")
+        self.matrix_markline_width: str = self._family_name(
+            "linewidth matrixmark", "medium")
+        self.matrix_marklbl_size: str = self._family_name(
+            "gsize matrix_marklbl", "small")
+        self.matrix_marklbl_color: str = self._color(
+            "color matrix_marklbl", "#000000")
+        self.matrix_label_size: str = self._gsize(
+            "gsize matrix_label", self._GSIZE_PT.get("medlarge", "12pt"))
         self.matrix_mlabel_gap_rs: float = self._gsize_units(
             "gsize matrix_mlblgap", "half_tiny")
         self.matrix_slope1: float = self._family_number(

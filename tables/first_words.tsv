@@ -5,3 +5,4 @@ graph	dot	gr graph	dot	gdot	_dash_graph		1
 pie		pie		gpie	_dash_graph		1	
 box		box		gbox	_dash_graph		1	
 hbox		hbox		ghbox	_dash_graph		1	
+matrix		mat		gmatrix	_dash_graph		1	

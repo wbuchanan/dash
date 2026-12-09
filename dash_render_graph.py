@@ -2727,6 +2727,267 @@ def _shapes_gpie(self, row, fig, source, yvar, xvar, options, view, color_idx):
     return spec, look
 
 
+#: The tag of a matrix's own models (cells, texts, axes) and the head of
+#: its place columns: ``<prefix>_mx_x<j>`` is variable j's place across
+#: column j, ``<prefix>_mx_y<j>`` its place down row j.
+_DASH_GMATRIX_TAG = "dash_gmatrix"
+
+
+#: The least share of the scheme's cell outline a matrix draws.
+_DASH_GMATRIX_MIN_EDGE = 0.463
+
+
+def _gmatrix_factor(scheme, k):
+    """The size factor of a matrix of *k* variables a row (WP-53 MG-2):
+    1 - slope1 * (1 - 1/k) up to the scheme's knot, falling as
+    (knot/k) ** slope2 beyond (measured for 2 to 12 variables,
+    matrix_layout_truth.json: .85, .8, .775, then 3.1/k under stcolor;
+    ``half`` draws k - 1)."""
+    s1 = float(scheme.matrix_slope1)
+    knot = float(scheme.matrix_knot1)
+    k = max(float(k), 1.0)
+    f = 1.0 - s1 * (1.0 - 1.0 / min(k, knot))
+    return f * (knot / k) ** float(scheme.matrix_slope2) if k > knot else f
+
+
+def _gmatrix_ticks(lo, hi):
+    """A matrix axis's ticks over data running *lo* to *hi* (WP-53 MG-2):
+    Stata's nice step for three ticks, and of its multiples those
+    inside the data or less than .63 of a step outside (measured on
+    twelve variables, matrix_layout_truth.json m12: price 5,000 to
+    15,000, mpg 10 to 40, headroom 0 and 5; a tick .6 of a step out is
+    drawn and one .66 out is not).  An empty list for no range."""
+    t = _dash_natscale_ticks(lo, hi, 3)
+    if not t or len(t) < 2 or not t[1] > t[0]:
+        return []
+    d = t[1] - t[0]
+    a, b = math.ceil(lo / d - 0.63), math.floor(hi / d + 0.63)
+    return [j * d for j in range(int(a), int(b) + 1)]
+
+
+def _gmatrix_lines(text):
+    """A diagonal cell's text in Stata's lines (WP-53 MG-2): a word a
+    line, the words in one pair of parentheses together (measured:
+    "Trunk space (cu. ft.)" is three lines)."""
+    return re.findall(r"\([^)]*\)|\S+", str(text or "")) or [""]
+
+
+def _dash_gmatrix_scale(fig):
+    """Shrink a matrix's texts, markers, ticks and lines by its size
+    factor (``fig._dash_gm["factor"]``), through ``_dash_apply_scale``;
+    the graph's titles keep their size, as Stata's do (measured,
+    m3_title), and the cells' outlines are never thinner than Stata's
+    thinnest.  Any other figure is left as it is."""
+    gm = getattr(fig, "_dash_gm", None)
+    if not gm:
+        return
+    from bokeh.models import Title
+    _dash_apply_scale(fig, gm["factor"], keep={
+        id(m) for m in fig.references() if isinstance(m, Title)})
+    # Stata draws no cell outline thinner than .463 of the scheme's
+    # (measured: 8 and 12 variables' are 3.0 where the scheme's is 6.48).
+    gm["edges"].glyph.line_width = gm["edge_width"] * max(
+        gm["factor"], _DASH_GMATRIX_MIN_EDGE)
+
+
+def _map_gmatrix(self, fig, source, yvar, xvar, options, view=None,
+                 color_idx=0):
+    """Stata's graph matrix (WP-53 MG-2): every pair of the variables
+    ``options["gm"]["vars"]`` as a scatter in one cell of a square grid,
+    on the graph's one source, so a selection in one cell marks its rows
+    in every cell.
+
+    The frame is the grid of n rows: cell (r, c) is the unit square
+    whose top left corner is (c, n - r).  Variable j has one place
+    column across (column j) and one down (row j), its range the data's widened to its ticks
+    (``_gmatrix_ticks``) inside the scheme's ``margin matrix_plotreg``;
+    a cell's markers are a scatter of two place columns, drawn by
+    ``map_scatter`` with the plot's options, so marker options, labels
+    and weights are a scatter's.  A diagonal cell holds its variable's
+    label (``_gmatrix_lines``).  The axes are drawn alternately: column
+    1, 3, ... below and 2, 4, ... above, row 1, 3, ... at the right and
+    2, 4, ... at the left; under ``half`` (the cells on and below the
+    diagonal) every column but the last below and every row but the
+    first at the left (measured, matrix_layout_truth.json).  Sizes
+    shrink with the number of variables (``_gmatrix_factor``,
+    ``_dash_gmatrix_scale``).  Above the soft cap ``matrix_panels`` the
+    note says so and the matrix is drawn.  ``fig._dash_gm`` describes
+    what was drawn; returns the first cell's renderer."""
+    from bokeh.models import (AllIndices, CDSView, ColumnDataSource,
+                              FixedTicker, LinearAxis, Range1d)
+    scheme = self.scheme
+    gm = options.get("gm") if isinstance(options.get("gm"), dict) else {}
+    names = [str(v) for v in gm.get("vars") or [] if str(v) in source.data]
+    n = len(names)
+    half = bool(gm.get("half"))
+    factor = _gmatrix_factor(scheme, n - 1 if half else n)
+    pairs = [(r, c) for r in range(n) for c in range(n)
+             if r != c and not (half and c > r)]
+    _dash_soft_cap("matrix_panels", len(pairs),
+                   getattr(self, "build_options", None))
+    rows = len(source.data[names[0]]) if names else 0
+    mask = self._view_mask(view, rows)
+    if view is None:
+        # A view keeps map_scatter on this source, rows with a missing
+        # value and all: a pair is not drawn where either is missing.
+        view = CDSView(filter=AllIndices())
+    # The cell's margin, a share of the cell at the graph's own size.
+    gx = float(getattr(scheme, "graphsize_x", None) or 5.5)
+    gy = float(getattr(scheme, "graphsize_y", None) or 4.0)
+    rs = float((scheme.matrix_plotreg_margin_sides or [1.2])[0]) * factor
+    mx = min(0.4, rs / 100.0 * min(gx, gy) / (0.84 * gx / max(n, 1)))
+    my = min(0.4, rs / 100.0 * min(gx, gy) / (0.81 * gy / max(n, 1)))
+    P = _DASH_RP + "_mx_"
+    labels = getattr(self, "variable_labels", None) or {}
+    formats = getattr(self, "formats", None) or {}
+    storage = getattr(self, "storage_types", None) or {}
+    ticks = []
+    for j, v in enumerate(names):
+        vals = np.asarray(pd.to_numeric(pd.Series(source.data[v]),
+                                        errors="coerce"), dtype=float)
+        seen = vals[mask] if mask is not None else vals
+        seen = seen[np.isfinite(seen)]
+        if len(seen):
+            lo, hi = float(seen.min()), float(seen.max())
+            at = _gmatrix_ticks(lo, hi)
+            a, b = min([lo] + at), max([hi] + at)
+            if not b > a:
+                a, b = a - 0.5, b + 0.5
+            unit = (vals - a) / (b - a)
+            texts = _dash_fmt_texts(at, formats.get(v) or "%9.0g",
+                                    storage.get(v)) if at else []
+        else:
+            unit, at, texts, a, b = np.full(rows, np.nan), [], [], 0.0, 1.0
+        source.add(j + mx + unit * (1.0 - 2.0 * mx), P + "x%d" % j)
+        source.add(n - 1.0 - j + my + unit * (1.0 - 2.0 * my), P + "y%d" % j)
+        ticks.append({
+            "var": v, "range": (a, b), "at": list(at),
+            "text": [str(t).strip() for t in texts],
+            "x": [j + mx + (t - a) / (b - a) * (1.0 - 2.0 * mx) for t in at],
+            "y": [n - 1.0 - j + my + (t - a) / (b - a) * (1.0 - 2.0 * my)
+                  for t in at]})
+    for ax in list(fig.xaxis) + list(fig.yaxis):
+        ax.visible = False
+    for g in list(fig.xgrid) + list(fig.ygrid):
+        g.visible = False
+    fig.x_range = Range1d(0, max(n, 1))
+    fig.y_range = Range1d(0, max(n, 1))
+    # The frame is the grid, with no plot-region margin round it but a
+    # sliver (.3% of the frame), so the outer cells' edges are inside
+    # the frame and not cut in half by it.
+    fig._dash_margin = {"x": (0.003, 0.003), "y": (0.003, 0.003)}
+    # The cells: one outlined box each, under the markers.
+    cells = [(r, c) for r in range(n) for c in range(n)
+             if not (half and c > r)]
+    boxes = ColumnDataSource({
+        "left": [float(c) for _r, c in cells],
+        "right": [c + 1.0 for _r, c in cells],
+        "top": [float(n - r) for r, _c in cells],
+        "bottom": [n - r - 1.0 for r, _c in cells],
+        # A diagonal cell is the scheme's label box (s2color's is tinted).
+        "fill": [scheme.matrix_label_box_color
+                 if r == c and scheme.matrix_label_boxed
+                 else scheme.matrix_plotregion_color for r, c in cells]})
+    edge = scheme.matrix_plotregion_line_width
+    # Only the cells are filled: under half the graph shows above them.
+    fig.background_fill_color = None
+    fig.outline_line_color = None
+    box = fig.quad(left="left", right="right", top="top", bottom="bottom",
+                   source=boxes, fill_color="fill", line_color=None)
+    box.selection_glyph = box.nonselection_glyph = None
+    box.tags = [_DASH_GMATRIX_TAG, "cells"]
+    # The cells' outlines, each edge once: an edge two cells share drawn
+    # twice is darker than the grid's outer edges.
+    sides = sorted({e for r, c in cells for e in (
+        (c, n - r, c + 1, n - r), (c, n - r - 1, c + 1, n - r - 1),
+        (c, n - r - 1, c, n - r), (c + 1, n - r - 1, c + 1, n - r))})
+    lines = fig.segment(
+        x0="x0", y0="y0", x1="x1", y1="y1",
+        source=ColumnDataSource({k: [float(e[i]) for e in sides]
+                                 for i, k in enumerate(("x0", "y0", "x1",
+                                                        "y1"))}),
+        line_color=scheme.matrix_plotregion_line_color, line_width=edge,
+        line_cap="square")
+    lines.selection_glyph = lines.nonselection_glyph = None
+    lines.tags = [_DASH_GMATRIX_TAG, "edges"]
+    # The diagonal: each variable's label, in Stata's lines.
+    diag = ColumnDataSource({
+        "x": [j + 0.5 for j in range(n)],
+        "y": [n - j - 0.5 for j in range(n)],
+        "text": ["\n".join(_gmatrix_lines(labels.get(v) or v))
+                 for v in names]})
+    text = fig.text(x="x", y="y", text="text", source=diag,
+                    text_align="center", text_baseline="middle",
+                    text_font_size=scheme.matrix_label_size,
+                    text_color=scheme.tick_label_color,
+                    text_line_height=1.0)
+    text.selection_glyph = text.nonselection_glyph = None
+    text.tags = [_DASH_GMATRIX_TAG, "diagonal"]
+    # The scheme's matrix marker where the command names no style: its
+    # size (medium where a scatter's is small under stcolor), symbol,
+    # outline width and colour.
+    look = dict(options)
+    if not (look.get("mstyle") or look.get("pstyle")):
+        look.setdefault("msize", scheme.matrix_symbolsize)
+        look.setdefault("msymbol", scheme.matrix_symbol)
+        look.setdefault("mlwidth", scheme.matrix_markline_width)
+        if not look.get("color"):
+            look.setdefault("mcolor", scheme.matrix_color)
+    if look.get("mlabel"):
+        # A matrix's marker labels: the scheme's matrix_marklbl text over
+        # the marker (measured, m3_mlab; mlabposition() and mlabsize()
+        # change nothing in Stata's picture and are not handed here).
+        look.setdefault("mlabposition", "12")
+        look.setdefault("mlabsize", scheme.matrix_marklbl_size)
+        look.setdefault("mlabcolor", scheme.matrix_marklbl_color)
+    drawn = {}
+    for r, c in pairs:
+        drawn[(r, c)] = self.map_scatter(
+            fig, source, P + "y%d" % r, P + "x%d" % c, look, view=view,
+            color_idx=color_idx)
+        drawn[(r, c)].tags = list(drawn[(r, c)].tags or []) + [
+            _DASH_GMATRIX_TAG, "cell", names[r], names[c]]
+    for lg in list(fig.legend):
+        lg.items = []
+    # The axes, drawn alternately round the grid.
+    sides = {"below": {}, "above": {}, "left": {}, "right": {}}
+    for j, t in enumerate(ticks):
+        if half:
+            xs = "below" if j < n - 1 else None
+            ys = "left" if j > 0 else None
+        else:
+            xs = "below" if j % 2 == 0 else "above"
+            ys = "right" if j % 2 == 0 else "left"
+        t["sides"] = (xs, ys)
+        if xs:
+            sides[xs].update(zip(t["x"], t["text"]))
+        if ys:
+            sides[ys].update(zip(t["y"], t["text"]))
+    axes = {}
+    for side, marks in sides.items():
+        if not marks:
+            continue
+        ax = LinearAxis(ticker=FixedTicker(ticks=sorted(marks)),
+                        major_label_overrides=dict(marks))
+        scheme.apply_to_axis(ax)
+        ax.axis_line_color = None
+        ax.minor_tick_line_color = None
+        ax.major_tick_in = 0
+        ax.major_tick_out = int(round(scheme.tick_length_px))
+        ax.major_label_orientation = "horizontal"
+        ax.tags = [_DASH_GMATRIX_TAG, side]
+        # Next to the grid, inside the graph's titles and note.
+        fig.add_layout(ax, side)
+        getattr(fig, side).remove(ax)
+        getattr(fig, side).insert(0, ax)
+        axes[side] = ax
+    fig._dash_gm = {"vars": names, "half": half, "factor": factor,
+                    "ticks": ticks, "cells": drawn, "axes": axes,
+                    "boxes": box, "edges": lines, "edge_width": edge,
+                    "diagonal": text, "margin": (mx, my)}
+    return drawn[pairs[0]] if pairs else box
+
+
 def _map_shapes(self, ptype, compute, fig, source, yvar, xvar, options,
                 view=None, color_idx=0):
     """Draw a graph family's layer of type *ptype* (WP-52 GB-3, A-29):
@@ -2802,6 +3063,10 @@ GlyphMapper._SHAPE_ROWS = {
               "finish": (_gbox_value_axis, _dash_gbar_legend)},
 }
 GlyphMapper._map_shapes = _map_shapes
+GlyphMapper._SHAPE_ROWS["gmatrix"] = {
+    "kind": "matrix", "orient": "v", "title": lambda options: "",
+    "finish": ()}
+GlyphMapper.map_gmatrix = _map_gmatrix
 GlyphMapper.map_gbar = _shape_mapper("gbar", _shapes_gbar, "graph bar.")
 GlyphMapper.map_ghbar = _shape_mapper("ghbar", _shapes_gbar, "graph hbar.")
 GlyphMapper.map_gdot = _shape_mapper(

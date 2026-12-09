@@ -320,7 +320,7 @@ if inlist("`only'", "", "S04") {
     _gf_expect Q5204-6 "(`rc' == 198)" "dash zzz rc `rc', expected 198"
     _gf_says, needle("Supported: scatter line connected area bar spike")
     _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Supported: lines"
-    _gf_says, needle("Also: hbar, graph bar, graph dot, pie, box, hbox, zzfam")
+    _gf_says, needle("Also: hbar, graph bar, graph dot, pie, box, hbox, matrix, zzfam")
     _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Also: line"
     mata: st_local("ok", strofreal(st_global("dash__fw_words") == ""))
     _gf_expect Q5204-6 "(`ok' == 1)" "the global dash__fw_words was left set"
@@ -1054,6 +1054,91 @@ if inlist("`only'", "", "S06P") {
     capture dash clear
 }
 * ==== end S06P ====
+
+* ==== S07M MG-1: dash matrix grammar and errors ====
+if inlist("`only'", "", "S07M") {
+    display as text "S07M start " c(current_date) " " c(current_time)
+    set linesize 255
+    sysuse auto, clear
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q5307-1: Stata's errors, its code and its line (measured
+    // 09dec2026 against graph matrix's own answers).
+    // ------------------------------------------------------------
+    _gf_bar Q5307-1 198 graph specification required @ gmatrix
+    _gf_bar Q5307-1 102 too few variables specified @ gmatrix price
+    _gf_bar Q5307-1 109 string variables not allowed in varlist; @ gmatrix price make
+    _gf_bar Q5307-1 101 iweights not allowed @ gmatrix price mpg [iw=weight]
+    _gf_bar Q5307-1 198 option junk not allowed @ gmatrix price mpg, junk
+    _gf_bar Q5307-1 198 option over() not allowed @ gmatrix price mpg, over(rep78)
+    _gf_bar Q5307-1 198 option aspect() not allowed @ gmatrix price mpg, aspect(1)
+    _gf_bar Q5307-1 198 xtitle() not allowed @ gmatrix price mpg, xtitle(a)
+    _gf_bar Q5307-1 198 connect() not allowed @ gmatrix price mpg, connect(l)
+    _gf_bar Q5307-1 198 option half not allowed @ gmatrix price mpg, half diagonal(a b)
+    _gf_bar Q5307-1 198 option nohalf not allowed @ gmatrix price mpg, half nohalf
+    _gf_bar Q5307-1 198 1price invalid name @ gmatrix 1price mpg
+    _gf_bar Q5307-1 198 @ gmatrix price mpg, p21(msize(small))
+    _gf_done Q5307-1 "dash matrix's errors carry Stata's codes and lines"
+
+    // ------------------------------------------------------------
+    // Q5307-2: the command's words, and what is not a matrix: mat is
+    // Stata's shortest; a graph prefix and a second plot are refused.
+    // ------------------------------------------------------------
+    foreach w in mat matr matri matrix {
+        capture dash `w' price mpg, name(q53072`w', replace)
+        _gf_expect Q5307-2 "(_rc == 0)" "dash `w' ended `=_rc'"
+        mata: st_local("ok", strofreal(_gf_stored("q53072`w'", `""type":"gmatrix""')))
+        _gf_expect Q5307-2 "(`ok' == 1)" "dash `w' stored no matrix"
+    }
+    capture dash ma price mpg
+    _gf_expect Q5307-2 "(_rc == 198)" "dash ma ended `=_rc'"
+    capture dash graph matrix price mpg
+    _gf_expect Q5307-2 "(_rc == 198)" "dash graph matrix ended `=_rc'"
+    capture dash matrix price mpg || scatter mpg weight
+    _gf_expect Q5307-2 "(_rc == 198)" "a second plot after a matrix ended `=_rc'"
+    _gf_done Q5307-2 "dash matrix is typed as Stata's graph matrix is"
+
+    // ------------------------------------------------------------
+    // Q5307-3: what is stored: the variables, half, the weight, the
+    // qualifiers, the marker options under their own names (Stata's
+    // short spellings and its other names for them), the titles.
+    // ------------------------------------------------------------
+    _gf_log_on
+    capture noisily dash mat price mpg weight if foreign == 0 [aw=trunk], half ms(X) mc(red) ti("T") name(q53073a, replace)
+    local got = _rc
+    _gf_log_off
+    _gf_expect Q5307-3 "(`got' == 0)" "the half matrix ended `got'"
+    _gf_says, needle("not drawn")
+    _gf_expect Q5307-3 "(`says' == 0)" "an option of the matrix was noted as not drawn"
+    mata: st_local("ok", strofreal(_gf_stored("q53073a", `""gm":{"vars":["price","mpg","weight"],"half":1}"') & _gf_stored("q53073a", `""mcolor":"red""') & _gf_stored("q53073a", `""msymbol":"X""') & _gf_stored("q53073a", `""weight":"aweight","wexp":"trunk""') & _gf_stored("q53073a", `""if_expr":"foreign == 0""') & _gf_stored("q53073a", `""vars":"price mpg weight""') & _gf_stored("q53073a", `""title":"') ))
+    _gf_expect Q5307-3 "(`ok' == 1)" "the stored half matrix lacks a value"
+    _gf_bar Q5307-3 0 @ gmatrix price mpg weight length, name(q53073b, replace) mlab(make) symbol(T) p1(msize(small)) msymangle(45) nohalf
+    mata: st_local("ok", strofreal(_gf_stored("q53073b", `""half":0"') & _gf_stored("q53073b", `""msymbol":"T""') & _gf_stored("q53073b", `""msize":"small""') & _gf_stored("q53073b", `""mlabel":"make""') & _gf_stored("q53073b", `""msangle":"45""')))
+    _gf_expect Q5307-3 "(`ok' == 1)" "Stata's other names of a marker option were not stored as it"
+    _gf_done Q5307-3 "dash matrix stores the matrix for the renderer"
+
+    // ------------------------------------------------------------
+    // Q5307-4: options Stata takes that change nothing in its picture
+    // are taken in silence; those section 53-08 draws are noted.
+    // ------------------------------------------------------------
+    _gf_log_on
+    capture noisily dash matrix price mpg weight, lcolor(red) mlabposition(3) recast(line) legend(off) p2(msize(large)) xlabel(#3) name(q53074a, replace)
+    local got = _rc
+    _gf_log_off
+    _gf_expect Q5307-4 "(`got' == 0)" "the matrix with Stata's idle options ended `got'"
+    _gf_says, needle("not drawn")
+    _gf_expect Q5307-4 "(`says' == 0)" "an option that changes nothing in Stata's matrix was noted"
+    mata: st_local("ok", strofreal(!_gf_stored("q53074a", "lcolor") & !_gf_stored("q53074a", "large") & !_gf_stored("q53074a", "recast")))
+    _gf_expect Q5307-4 "(`ok' == 1)" "an option that changes nothing in Stata's matrix was stored"
+    foreach o in "jitter(3)" "diagonal(a b)" "maxes(ylabel(#2))" "iscale(*.5)" "scale(1.2)" "by(foreign)" "bmsymbol(X)" {
+        gettoken nm : o, parse("(")
+        _gf_bar Q5307-4 0 dash: option `nm'() is not drawn by dash matrix @ gmatrix price mpg weight, `o' name(q53074b, replace)
+    }
+    _gf_done Q5307-4 "dash matrix takes Stata's options and names those not yet drawn"
+    capture dash clear
+}
+* ==== end S07M ====
 
 * ==== S04B BH-1: dash box and dash hbox grammar and errors ====
 if inlist("`only'", "", "S04B") {

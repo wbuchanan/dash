@@ -728,6 +728,9 @@ _DASH_LIMITS = {
 #: largest count that draws in under 2 seconds.
 _DASH_WARN_LIMITS = {
     "bar_shapes": (10_000, 1_000_000, "dash_max_bar_shapes", "shapes"),
+    # WP-53 MG-2 (D104): a matrix's scatter cells; more than twelve
+    # variables is over it.
+    "matrix_panels": (132, 100_000, "dash_max_matrix_panels", "panels"),
 }
 #: WP-29 P0.17 (M3): what a marked layer's legend key gains, by kind.
 _DASH_STALE_SUFFIX = {"fit": " (unfiltered)", "bins": " (bins unfiltered)",

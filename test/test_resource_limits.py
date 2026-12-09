@@ -574,14 +574,16 @@ class TestSoftCaps:
     and draws."""
 
     def test_warn_caps_default_and_set(self):
-        assert dr._dash_limits({}, kind="warn") == {"bar_shapes": 10_000}
+        assert dr._dash_limits({}, kind="warn") == {
+            "bar_shapes": 10_000, "matrix_panels": 132}
         assert dr._dash_limits(
-            {"limits": {"bar_shapes": "10"}}, kind="warn") == {"bar_shapes": 10}
+            {"limits": {"bar_shapes": "10"}}, kind="warn") == {
+                "bar_shapes": 10, "matrix_panels": 132}
         assert "bar_shapes" not in dr._dash_limits({"limits": {"bar_shapes": 10}})
         dr._dash_reset_notes()
         got, msgs = _warns(lambda: dr._dash_limits(
             {"limits": {"bar_shapes": 1_000_001}}, kind="warn"))
-        assert got == {"bar_shapes": 10_000}
+        assert got == {"bar_shapes": 10_000, "matrix_panels": 132}
         assert [m for m in msgs if "dash_max_bar_shapes" in m
                 and "1,000,000" in m], msgs
 

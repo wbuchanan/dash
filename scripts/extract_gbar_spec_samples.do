@@ -70,7 +70,7 @@ sysuse auto, clear
 generate byte headroom5 = headroom > 3
 generate byte trunk5 = trunk > 15
 generate double neg = -weight
-if "$GS_SET" == "pie" {
+if "$GS_SET" == "pie" | "$GS_SET" == "matrix" {
     generate double pm = price
     replace pm = . in 1/5
     generate double mm = mpg
@@ -92,14 +92,14 @@ program define gs_one
     gettoken id 0 : 0
     gettoken fam 0 : 0, parse(" ,")
     local key = cond("`fam'" == "hbar", "ghbar", cond("`fam'" == "dot", "gdot", cond("`fam'" == "pie", "gpie", "gbar")))
-    if inlist("`fam'", "box", "hbox") local key g`fam'
+    if inlist("`fam'", "box", "hbox", "matrix") local key g`fam'
     mata: st_local("rest", strtrim(st_local("0")))
     mata: st_local("has", strofreal(strpos(st_local("rest"), ",") > 0))
     local sep = cond(`has', " ", ", ")
     _dash_family _dash_graph `key' `macval(rest)'`sep'name(`id', replace)
     global GS_IDS "$GS_IDS `id'"
     mata: st_global("GS_stata_`id'", "graph " + st_local("fam") + " " + st_local("rest"))
-    mata: st_global("GS_dash_`id'", (st_local("fam") == "hbar" ? "dash hbar " : (st_local("fam") == "pie" | st_local("fam") == "box" | st_local("fam") == "hbox" ? "dash " + st_local("fam") + " " : "dash graph " + st_local("fam") + " ")) + st_local("rest"))
+    mata: st_global("GS_dash_`id'", (st_local("fam") == "hbar" ? "dash hbar " : (st_local("fam") == "pie" | st_local("fam") == "box" | st_local("fam") == "hbox" | st_local("fam") == "matrix" ? "dash " + st_local("fam") + " " : "dash graph " + st_local("fam") + " ")) + st_local("rest"))
 end
 
 * graph pie's samples: the probes Stata drew, each run as it was typed.  A
@@ -208,7 +208,17 @@ with open(os.path.join(Macro.getGlobal("GS_WORK"), "gs_dot.do"), "w",
 end
 do "$GS_WORK/gs_dot.do"
 }
-if "$GS_SET" != "dot" & "$GS_SET" != "pie" & "$GS_SET" != "box" {
+* graph matrix's samples (WP-53, section 53-07): the probes Stata drew
+* (matrix_layout_truth.json, under stcolor), each run as it was typed.
+if "$GS_SET" == "matrix" {
+foreach id in m2 m3 m4 m6 m8 m12 m2_half m3_half m6_half m3_aw m3_mis m3_msym m3_mlab m3_noobs m3_title {
+    mata: st_local("cmd", "")
+    python: from sfi import Macro; import json, os; Macro.setLocal("cmd", json.load(open(os.path.join(Macro.getGlobal("GS_REPO"), "test", "fixtures", "matrix_layout_truth.json"), encoding="utf-8"))["probes"][Macro.getLocal("id") + "-stcolor"]["cmd"][6:])
+    capture noisily gs_one `id' `macval(cmd)'
+    if _rc display "GS REFUSED `id' " _rc
+}
+}
+if "$GS_SET" != "dot" & "$GS_SET" != "pie" & "$GS_SET" != "box" & "$GS_SET" != "matrix" {
 gs_one b1  bar price
 gs_one b2  bar price, over(rep78)
 gs_one b3  bar price, over(foreign) over(rep78)
@@ -405,6 +415,10 @@ if DOT:
 PIE = Macro.getGlobal("GS_SET") == "pie"
 if PIE:
     cols += ["trunk", "make", "pm", "mm", "fwv", "ord", "zz", "np"]
+MATRIX = Macro.getGlobal("GS_SET") == "matrix"
+if MATRIX:
+    cols += ["trunk", "turn", "headroom", "gear_ratio", "length",
+             "displacement", "make", "pm", "mm"]
 data = {}
 for c in cols:
     vals = Data.get(c)
@@ -437,9 +451,15 @@ out = {
     },
     "data": data, "labels": labels, "samples": samples,
 }
+if MATRIX:
+    # A matrix names no format or label in its plot: the variables' own.
+    out["formats"] = {c: Data.getVarFormat(c) for c in cols}
+    out["varlabels"] = {c: Data.getVarLabel(c) for c in cols
+                        if Data.getVarLabel(c)}
 path = os.path.join(REPO, "test", "fixtures",
                     "gdot_spec_samples.json" if DOT else
                     "gpie_spec_samples.json" if PIE else
+                    "gmatrix_spec_samples.json" if MATRIX else
                     "gbox_spec_samples.json"
                     if Macro.getGlobal("GS_SET") == "box" else
                     "gbar_spec_samples.json")

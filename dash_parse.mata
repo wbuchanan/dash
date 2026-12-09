@@ -2239,6 +2239,32 @@ void _dash_prefix_word()
     st_local("_pf_word", w)
 }
 
+// _dash_gm_tag(plots, gm) -- a matrix's plot from the scatter twoway's
+// stages wrote for its first two variables (WP-53 MG-1): the type
+// gmatrix, the matrix's own member gm ("gm":{"vars":[...],"half":#}) at
+// the head of the plot's options, and every variable under "vars" for
+// the data export (N-5).  A text that is not one scatter comes back
+// unchanged.
+string scalar _dash_gm_tag(string scalar plots, string scalar gm)
+{
+    string scalar q, t, key, vars
+    real scalar   p
+
+    q = char(34)
+    t = plots
+    key = q + "type" + q + ":" + q + "scatter" + q
+    p = strpos(t, key)
+    if (!p | substr(t, -1, 1) != "}") return(plots)
+    t = substr(t, 1, p - 1) + q + "type" + q + ":" + q + "gmatrix" + q + substr(t, p + strlen(key), .)
+    key = q + "options" + q + ":{"
+    p = strpos(t, key)
+    if (!p) return(plots)
+    p = p + strlen(key)
+    t = substr(t, 1, p - 1) + gm + (substr(t, p, 1) == "}" ? "" : ",") + substr(t, p, .)
+    vars = ustrregexm(gm, "\[([^\]]*)\]") ? subinstr(subinstr(ustrregexs(1), q, ""), ",", " ") : ""
+    return(substr(t, 1, strlen(t) - 1) + "," + q + "vars" + q + ":" + q + vars + q + "}")
+}
+
 // _dash_first_words() -- the first words after dash that are graph types
 // of their own (WP-52 EN-1): the rows of tables/first_words.tsv, nine
 // string columns: word, word2, min, min2, key, program, chooser, active,
@@ -2257,7 +2283,8 @@ string matrix _dash_first_words()
          "graph", "dot", "gr graph", "dot", "gdot", "_dash_graph", "", "1", "" \
          "pie", "", "pie", "", "gpie", "_dash_graph", "", "1", "" \
          "box", "", "box", "", "gbox", "_dash_graph", "", "1", "" \
-         "hbox", "", "hbox", "", "ghbox", "_dash_graph", "", "1", "")
+         "hbox", "", "hbox", "", "ghbox", "_dash_graph", "", "1", "" \
+         "matrix", "", "mat", "", "gmatrix", "_dash_graph", "", "1", "")
     // END table first_words
     return(t)
 }
