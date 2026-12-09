@@ -3,7 +3,8 @@
 `dash` converts Stata `twoway` plot syntax into interactive dashboards
 powered by the Bokeh visualization library: forty-four twoway plot types,
 Stata's graph bar, graph hbar and graph dot (typed dash graph bar, dash hbar
-and dash graph dot), multi-graph layouts, linked brushing, filter widgets
+and dash graph dot), its graph box, graph hbox, graph pie and graph matrix
+(typed dash box, dash hbox, dash pie and dash matrix), multi-graph layouts, linked brushing, filter widgets
 (dropdown/multi/slider/range) and KPI cards. Options are written as for
 twoway: what twoway refuses is refused, the options dash draws are drawn,
 and the few it does not draw are named in a note -- see `help dash`,

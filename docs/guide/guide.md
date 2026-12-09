@@ -221,9 +221,17 @@ The served dashboard opens only through a link that holds a key made for each la
 
 @example graph-bar 1050
 
+## Box plots, pies and scatterplot matrices
+
+`dash box`, `dash hbox`, `dash pie` and `dash matrix` draw Stata's `graph box`, `graph hbox`, `graph pie` and `graph matrix`: type the command without the word `graph`, with `dash` in front. The page below shows the price of the cars of each repair record as boxes, the share of each record as a pie, and price, mileage and weight as a scatterplot matrix. Click a box or a slice and its cars are highlighted in the matrix; draw a box in one cell of the matrix and the same cars are marked in every cell.
+
+Point at a box to read its median, quartiles and adjacent values, and at a slice to read its count and percent. Under a filter the boxes and the slices are counted again from the cars left.
+
+@example graph-box 1050
+
 ## Jupyter notebooks
 
-In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar` and `graph dot` lines are drawn by `dash` too. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
+In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar`, `graph dot`, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines are drawn by `dash` too. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
 
 - [The example notebook, run and saved as a page](docs/guide/examples/jupyter-notebook.html)
 - [Download the notebook](docs/guide/examples/jupyter-notebook.ipynb)
