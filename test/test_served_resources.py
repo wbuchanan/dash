@@ -244,6 +244,9 @@ class TestTheSavedPageIsUnchanged:
         # Re-derived at WP-53 BH-2 (09dec2026): an over()'s total
         # category and the whiskers' own columns, the same way (191
         # entries, identical).
+        # Re-derived at WP-53 PO-2 (09dec2026): a pie's pulled-out
+        # slices and its labels' places and texts, the same way (191
+        # entries, identical).
         assert _digest(r._last_layout_root) == _SAVED_DIGEST
 
 
@@ -680,7 +683,7 @@ _SAVED_DIGEST = (
     # graph families' shape functions and recount branch, the brush script
     # its shapes' rows rule, the status line names "(groups unfiltered)" and
     # the suffix table holds its fourth kind; the same under both Pythons.
-    "8f01607164f6ece7926aecc7546b669979030b86ba66c13515a7b4c02d2125c0")
+    "efacba56c757aba88308dfda519ee4b0ca5b51e47035f962625e29793892dd87")
 
 
 # ===========================================================================

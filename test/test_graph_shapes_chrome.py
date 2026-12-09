@@ -282,13 +282,15 @@ class TestBox:
 
 
 class TestPie:
-    """WP-53 PE-2 in a browser: ``dash pie, over(rep78)`` as dash stored
-    it (gpie_spec_samples.json, p2), linked to a scatter."""
+    """WP-53 PE-2 and PO-2 in a browser: ``dash pie, over(rep78)
+    plabel(_all percent)`` as dash stored it (gpie_spec_samples.json,
+    p_plabel), linked to a scatter."""
 
     _READ = ("GS.srcs('%s').map(s => ({key: s.data['%skey'], "
              "value: GS.num(s.data['%svalue']), a0: GS.num(s.data['%sa0']),"
              " a1: GS.num(s.data['%sa1']), amid: GS.num(s.data['%samid']), "
-             "selected: s.selected.indices}))[0]" % (M, P, P, P, P, P))
+             "label: s.data['%slt0'], "
+             "selected: s.selected.indices}))[0]" % (M, P, P, P, P, P, P))
     _FRAME = ("(f => ({iw: f.inner_width, ih: f.inner_height, "
               "ow: f.outer_width, oh: f.outer_height, "
               "x: [f.x_range.start, f.x_range.end], "
@@ -298,14 +300,15 @@ class TestPie:
         """The pie is round at Stata's radius (half the frame's smaller
         side less 2.2% of the graph's); a click on a slice selects its
         rows; under a filter the slices and their order are the build's,
-        a slice with no row left kept at nothing (D107), and the pie is
-        marked only when a fresh one would show other slices."""
+        a slice with no row left kept at nothing (D107) and without its
+        label, the labels counted afresh, and the pie is marked only
+        when a fresh one would show other slices."""
         samples = gh.family_samples("gpie_spec_samples.json")
         scatter = {"type": "scatter", "yvar": "price", "xvar": "mpg",
                    "options": {}}
         spec, df, labels = gh.family_spec(
-            ["p2"], samples=samples, more=(("g2", [scatter]),),
-            link="p2 g2", filters="foreign, type(dropdown)")
+            ["p_plabel"], samples=samples, more=(("g2", [scatter]),),
+            link="p_plabel g2", filters="foreign, type(dropdown)")
         out = gh.page_path()
         gh.render(spec, df, out, **labels)
         with gh.ShapePage(out) as page:
@@ -316,6 +319,8 @@ class TestPie:
             assert abs(f["ih"] / (f["y"][1] - f["y"][0]) - rad) < 0.5
             pie = page.read(self._READ)
             assert pie["value"] == [2, 8, 30, 18, 11]
+            assert pie["label"] == ["2.899%", "11.59%", "43.48%", "26.09%",
+                                    "15.94%"]
             rep = page.read("Array.from(GS.src('mpg').data.rep78)")
             import math
             mid = pie["amid"][2]
@@ -324,13 +329,18 @@ class TestPie:
                 "GS.src('mpg').selected.indices.length", 0) == 30
             assert sorted(page.read("GS.src('mpg').selected.indices")) == [
                 i for i, v in enumerate(rep) if v == 3.0]
-            for value, counts, marked in (("0", [2, 8, 27, 9, 2], False),
-                                          ("1", [0, 0, 3, 9, 9], True)):
+            for value, counts, texts, marked in (
+                    ("0", [2, 8, 27, 9, 2],
+                     ["4.167%", "16.67%", "56.25%", "18.75%", "4.167%"],
+                     False),
+                    ("1", [0, 0, 3, 9, 9],
+                     ["", "", "14.29%", "42.86%", "42.86%"], True)):
                 was = page.read(self._READ)
                 page.read("GS.pick(%r)" % value)
                 now = page.settle(self._READ, was)
                 assert now["key"] == pie["key"]
                 assert now["value"] == counts
+                assert now["label"] == texts
                 assert abs(sum(b - a for a, b in zip(now["a0"], now["a1"]))
                            - 2 * math.pi) < 1e-9
                 assert page.read("GS.cue('%s').muted" % P) is marked

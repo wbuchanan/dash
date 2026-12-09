@@ -72,7 +72,7 @@ def _shape_calls():
     """The shape engine's calls: one over() with a mean; two over()s and
     two measures stacked; a percent of rows; a weighted median; dots; a
     recount whose kept rows empty a group; one whose order changed;
-    three box layers and a total category; three pies; and the rows-to-shapes lookup."""
+    three box layers and a total category; four pies; and the rows-to-shapes lookup."""
     def spec(stats, over, **more):
         return dict({"kind": "bar", "stats": stats, "over": over,
                      "flags": {}, "prefix": "__dash", "row_id": "_rid"},
@@ -123,7 +123,8 @@ def _shape_calls():
                         yvar={"total": True}))]))
     out.append(("dash_shapes_total_value", []))
     # Pies (WP-53 PE-1): a frequency by category; sums of two
-    # variables sorted; a weighted frequency over two variables.
+    # variables sorted; a weighted frequency over two variables; a pie
+    # with slices pulled out and labels.
     pie = {"angle0": 90, "counter": False}
     for s in (spec([["count", "", ""]], [_G], kind="pie", pie=pie,
                    flags={"asyvars": True}),
@@ -134,7 +135,20 @@ def _shape_calls():
                    [["g", {"title": "g, h", "vars": [["g", _G[1].get(
                        "labels")], ["h", None]]}]],
                    kind="pie", pie=pie, flags={"asyvars": True},
-                   weights={"var": "w", "kind": "fweight"})):
+                   weights={"var": "w", "kind": "fweight"}),
+              # WP-53 PO-2: slices pulled out and two labels.
+              spec([["count", "", ""]], [_G], kind="pie",
+                   pie={"angle0": 90, "counter": False,
+                        "explode": {"all": 2, "by": {"2": 10}},
+                        "labels": [
+                            {"which": 0, "type": "percent", "texts": [],
+                             "gap": 5, "turn": 1.5},
+                            {"which": 2, "type": "text", "texts": ["a", "b"],
+                             "outside": True},
+                            {"which": 0, "type": "sum", "texts": [],
+                             "fmt": "%9.2f"},
+                            {"which": 1, "type": "name", "texts": []}]},
+                   flags={"asyvars": True})):
         out.append(("dash_agg_shapes", [tagged(_SHAPE_ROWS), tagged(s)]))
     members = [[0, 1, 2], [3, 4, 5, 11], [6, 7, 8, 9]]
     rid = list(range(100, 112))

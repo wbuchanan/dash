@@ -121,6 +121,24 @@ rules = json.load(open(os.path.join(fx, "pie_rules_truth.json"),
 for pid, row in rules.items():
     if row["rc"] == 0:
         rows["r_" + pid] = row["cmd"]
+# The option looks measured beside them (WP-53, section 53-06).
+rows.update([
+    ("o_explode2", "graph pie, over(rep78) pie(1, explode) pie(3, explode(10))"),
+    ("o_all", "graph pie, over(rep78) pie(_all, explode(5))"),
+    ("o_opacity", "graph pie, over(rep78) pie(3, color(red%50))"),
+    ("o_mul", "graph pie, over(rep78) intensity(*.5)"),
+    ("o_pcycle", "graph pie, over(rep78) pcycle(2)"),
+    ("o_line0", "graph pie, over(rep78) line(lwidth(thick))"),
+    ("o_center", "graph pie, over(rep78) line(lcolor(red) lwidth(thick) lalign(center))"),
+    ("o_outside", "graph pie, over(rep78) plabel(_all name, position(outside))"),
+    ("o_fmt", "graph pie price, over(rep78) plabel(_all sum, format(%9.0fc))"),
+    ("o_two", "graph pie, over(rep78) plabel(_all percent) plabel(3 \"a\" \"b\", gap(15))"),
+    ("o_vert", "graph pie, over(rep78) plabel(_all name, orientation(vertical) color(red))"),
+    ("o_box", "graph pie, over(rep78) plabel(3 \"ab\", box fcolor(red))"),
+    ("o_ptext3", "graph pie, over(rep78) ptext(0 20 \"aa\" 90 40 \"bb\" \"cc\", color(red) size(huge) tstyle(heading))"),
+    ("o_exlab", "graph pie, over(rep78) pie(2, explode) plabel(_all name)"),
+    ("o_bylab", "graph pie, over(rep78) by(foreign) plabel(_all percent)"),
+])
 with open(os.path.join(Macro.getGlobal("GS_WORK"), "gs_pie.do"), "w",
           encoding="utf-8") as fh:
     for pid, cmd in rows.items():
@@ -160,8 +178,7 @@ rows.update({
     "x_neg": "graph box neg",
     "x_mpg": "graph hbox mpg",
     "x_yvtotal": "graph box price mpg, over(foreign) yvaroptions(total)",
-    "x_yvtotal_cw": "graph box price mpg rep78, yvaroptions(total) cw",
-})
+    "x_yvtotal_cw": "graph box price mpg rep78, yvaroptions(total) cw"})
 with open(os.path.join(Macro.getGlobal("GS_WORK"), "gs_box.do"), "w",
           encoding="utf-8") as fh:
     for pid, cmd in rows.items():

@@ -1162,3 +1162,15 @@ A re-take on the maintainer's word (07dec2026), not a change of what dash draws.
 ### Records that changed
 
 `jsvec.json` (two functions added); the full digests of the entries carrying the filter script are stale.
+
+## 30. 09dec2026: a pie's slices are pulled out and labelled on the page (WP-53 PO-2)
+
+`dash_shapes_pie_fill` gives every slice its own centre and radius (`pie.explode`: the radius shrinks by the largest distance, a pulled slice's centre moves along its middle angle) and, for each `pie.labels` entry, the columns `lx<k>`, `ly<k>`, `lt<k>` (and `la<k>` for a turned label): the label's place and text, counted afresh with the slices.  A slice's percent is now `%6.4g` of the value as a float, as Stata writes it.  The pie's options are in no frozen input, so no entry draws differently.
+
+- **Model records:** not re-taken.  The fast set under Bokeh 3.9, with the script's text left out (`record.py check --set fast --allow code`): 191 entries, identical.  The full digests of the entries that carry the filter script are stale until the records are re-taken on the maintainer's word.
+- **Page functions:** the recorded inputs of `dash_shapes_pie`, `dash_shapes_pie_fill` and `dash_shapes_pie_over` were taken again by hand (4 each, a pie with pulled slices and four labels added to `scripts/arch/jsdrive.py`; their outputs gained the centre columns), every other held entry left as it was; `jsvec check`: identical.
+- **Stata surface and pictures:** not touched.
+
+### Records that changed
+
+`jsvec.json` (three functions re-taken, 1935 vectors); the saved page's digest in `test/test_served_resources.py`; the full digests of the entries carrying the filter script are stale.

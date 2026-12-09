@@ -1388,6 +1388,158 @@ def _dash_label_room(fig, scheme, graph_opts):
     return True
 
 
+def _dash_shape_textbox(mapper, fig, r, subs, size, colour):
+    """A text option's box for the shapes of *r* (blabel(), a pie's
+    plabel() and ptext()): Stata's textbox suboptions *subs* (pairs, as
+    ``_dash_gbar_subs(..., box=True)`` answers) over the scheme's *size*
+    (css) and *colour*.
+
+    ``tstyle()``, ``size()`` and ``color()`` are the text's;
+    ``width()`` and ``height()`` size its box, ``justification()`` and
+    ``alignment()`` place the text in it, ``box`` draws it (``fcolor()``,
+    ``lcolor()``, ``lwidth()``, ``lpattern()``, ``lstyle()``,
+    ``margin()``; ``bcolor()`` is both colours) and ``orientation()``
+    turns the text.  Returns a namespace: ``sub`` (the suboptions),
+    ``size``, ``size_px``, ``colour``, ``typed`` (``placement()``'s
+    word), ``where(at, hx, vy, ax, ay)`` -- the glyph's place for the
+    compass point (hx, vy) of the text from *at* (``{"x", "y"}``) moved
+    (ax, ay) px, with the frame of a box drawn at a size of its own --
+    and ``add(text, placed, col, **more)``, which draws *text* there on
+    the shapes' source (the renderer joins ``r._dash_shape_label_sets``,
+    a sized box ``r._dash_shape_label_boxes``; *more* are glyph
+    properties)."""
+    import types
+    from bokeh.models import GlyphRenderer, Text
+    T = OptionTranslator
+    scheme = mapper.scheme
+    sub = dict(subs)
+    size_px = _dash_gbar_css_px(size)
+    if sub.get("tstyle"):
+        css, col = _dash_gbar_textstyle(scheme, sub["tstyle"])
+        size, colour = css or size, col or colour
+        size_px = _dash_gbar_css_px(size)
+    if sub.get("size"):
+        size_px = _dash_gbar_px(sub["size"], "text", size_px)
+        size = "%gpx" % round(size_px, 2)
+    if sub.get("color"):
+        colour = _dash_gbar_colour(sub["color"], scheme, colour) or colour
+    # The text's box: its size when width() or height() gives one
+    # (relative units, as a text size is), else the text's own.
+    wide = (_dash_gbar_px(sub["width"], "text", 0) if sub.get("width")
+            else None) or None
+    high = (_dash_gbar_px(sub["height"], "text", 0) if sub.get("height")
+            else None) or None
+    boxed = bool(sub.get("box")) and not sub.get("nobox")
+    if boxed and wide and not high:
+        high = size_px
+    typed = str(sub.get("placement") or "").strip().lower()
+    just = str(sub.get("justification") or "center").strip().lower()
+    align = str(sub.get("alignment") or "middle").strip().lower()
+
+
+    def where(at, hx, vy, ax, ay):
+        where = dict(at, x_offset=ax, y_offset=ay,
+                     text_align={1: "left", 0: "center", -1: "right"}[hx],
+                     text_baseline={1: "bottom", 0: "middle", -1: "top"}[vy])
+        frame = None
+        if wide:
+            x0 = ax + {1: 0.0, 0: -wide / 2.0, -1: -wide}[hx]
+            where["text_align"] = just if just in ("left", "right") \
+                else "center"
+            where["x_offset"] = x0 + {"left": 0.0, "right": wide}.get(
+                where["text_align"], wide / 2.0)
+        if high and (wide or not boxed):
+            y0 = ay + {1: -high, 0: -high / 2.0, -1: 0.0}[vy]
+            where["text_baseline"] = {"top": "top", "middle": "middle"}.get(
+                align, "bottom")
+            where["y_offset"] = y0 + {"top": 0.0, "middle": high / 2.0}.get(
+                align, high)
+        if boxed and wide:
+            # The box at its size: a text of no size whose padding is
+            # the box, centred on the box's centre.
+            frame = dict(at, x_offset=x0 + wide / 2.0,
+                         y_offset=y0 + high / 2.0, text_align="center",
+                         text_baseline="middle")
+        return where, frame
+    box = {}
+    if sub.get("box") and not sub.get("nobox"):
+        # bcolor() is the box's fill and its line; the b spellings and
+        # the plain ones are read in the order typed.
+        edge = {"color": "#000000", "width": T.translate_lwidth("thin"),
+                "dash": []}
+        fillc = "#ffffff"
+        for name, val in subs:
+            if name in ("bcolor", "fcolor"):
+                fillc = _dash_gbar_colour(val, scheme, fillc) or fillc
+            if name == "bcolor":
+                name = "lcolor"
+            edge = _dash_gbar_stroke([(name, val)], scheme, edge)
+        pad = 0
+        if sub.get("margin"):
+            sides = scheme.margin_sides(str(sub["margin"]).strip()) or []
+            nums = [float(v) for v in sides if not isinstance(v, tuple)]
+            pad = int(round(max(nums or [0]) * T.PT_PER_RS * T.PX_PER_PT))
+        box = dict(background_fill_color=fillc,
+                   border_line_color=edge["color"],
+                   border_line_width=edge["width"],
+                   border_line_dash=edge["dash"], padding=pad)
+    for name in ("_dash_shape_label_sets", "_dash_shape_label_boxes"):
+        if getattr(r, name, None) is None:
+            setattr(r, name, [])
+
+    def add(text, placed, col, **more):
+        where, frame = placed
+        own = dict(box)
+        if frame is not None:
+            # width(): the box is drawn at its size, under the text.
+            fg = dict(frame, text=dict(value=" "), text_font_size="1px",
+                      text_alpha=0,
+                      tags=[_DASH_MLABEL_TAG, _DASH_MLABEL_BOX_TAG,
+                            _DASH_BLABEL_TAG],
+                      **dict(box, padding=dict(
+                          left=int(round(wide / 2.0)),
+                          right=int(round(wide / 2.0)),
+                          top=int(round(high / 2.0)),
+                          bottom=int(round(high / 2.0)))))
+            fr = GlyphRenderer(
+                data_source=r.data_source, glyph=Text(**fg),
+                selection_glyph=Text(**fg), nonselection_glyph=Text(**fg),
+                level="annotation",
+                tags=[_DASH_MLABEL_TAG, _DASH_MLABEL_BOX_TAG])
+            fr._dash_label_col = col
+            fr._dash_box_size = (wide, high)
+            fig.renderers.append(fr)
+            r._dash_shape_label_boxes.append(fr)
+            own = {}
+        elif box and high:
+            # height() alone: the text's own box, as high as asked,
+            # the text placed in it by alignment().
+            spare = max(0.0, high - _DASH_GBAR_TEXT_BOX * size_px)
+            top = {"top": 0.0, "middle": spare / 2.0}.get(align, spare)
+            own = dict(box, padding=dict(
+                left=pad, right=pad, top=int(round(top)) + pad,
+                bottom=int(round(spare - top)) + pad))
+        glyph = dict(where, text=text, text_font_size=size,
+                     text_color=colour,
+                     tags=[_DASH_MLABEL_TAG, _DASH_BLABEL_TAG], **own)
+        glyph.update(more)
+        if str(sub.get("orientation") or "").strip() in ("vertical",
+                                                         "rvertical"):
+            glyph["angle"] = math.radians(
+                90 if sub["orientation"].strip() == "vertical" else -90)
+        lab = GlyphRenderer(
+            data_source=r.data_source, glyph=Text(**glyph),
+            selection_glyph=Text(**glyph), nonselection_glyph=Text(**glyph),
+            level="annotation", tags=[_DASH_MLABEL_TAG])
+        lab._dash_label_col = col
+        fig.renderers.append(lab)
+        r._dash_shape_label_sets.append(lab)
+        return lab
+    return types.SimpleNamespace(
+        sub=sub, size=size, size_px=size_px, colour=colour, typed=typed,
+        where=where, add=add)
+
+
 def _dash_gbar_labels(mapper, fig, r, options, look):
     """Draw ``blabel()`` (WP-52 GB-3, GB-2, D-52-06.f): ``Text`` glyphs
     tagged ``_DASH_MLABEL_TAG`` on the shapes' own source, so a recount
@@ -1440,18 +1592,10 @@ def _dash_gbar_labels(mapper, fig, r, options, look):
     sub = dict(subs)
     P = r._dash_shape_spec["prefix"] + "_"
     horiz = r._dash_shape_axis["orient"] == "h"
-    size_px = _dash_gbar_css_px(scheme.bar_label_size)
-    size = scheme.bar_label_size
-    colour = getattr(scheme, "bar_label_color", None) or "#000000"
-    if sub.get("tstyle"):
-        css, col = _dash_gbar_textstyle(scheme, sub["tstyle"])
-        size, colour = css or size, col or colour
-        size_px = _dash_gbar_css_px(size)
-    if sub.get("size"):
-        size_px = _dash_gbar_px(sub["size"], "text", size_px)
-        size = "%gpx" % round(size_px, 2)
-    if sub.get("color"):
-        colour = _dash_gbar_colour(sub["color"], scheme, colour) or colour
+    tb = _dash_shape_textbox(
+        mapper, fig, r, subs, scheme.bar_label_size,
+        getattr(scheme, "bar_label_color", None) or "#000000")
+    size_px, typed = tb.size_px, tb.typed
     gap = scheme.bar_label_gap_px
     if sub.get("gap"):
         gap = _dash_gbar_px(sub["gap"], "text", gap)
@@ -1471,19 +1615,6 @@ def _dash_gbar_labels(mapper, fig, r, options, look):
             func=_DASH_FMT_JS + _DASH_GBAR_LABEL_JS[0],
             v_func=_DASH_FMT_JS + _DASH_GBAR_LABEL_JS[1]))
 
-    # The text's box: its size when width() or height() gives one
-    # (relative units, as a text size is), else the text's own.
-    wide = (_dash_gbar_px(sub["width"], "text", 0) if sub.get("width")
-            else None) or None
-    high = (_dash_gbar_px(sub["height"], "text", 0) if sub.get("height")
-            else None) or None
-    boxed = bool(sub.get("box")) and not sub.get("nobox")
-    if boxed and wide and not high:
-        high = size_px
-    typed = str(sub.get("placement") or "").strip().lower()
-    just = str(sub.get("justification") or "center").strip().lower()
-    align = str(sub.get("alignment") or "middle").strip().lower()
-
     def place(col, out, mid=False):
         # *out*: +1 beyond the value (up, or right), -1 before it.
         # (hx, vy): the compass point, east and north positive.
@@ -1497,100 +1628,11 @@ def _dash_gbar_labels(mapper, fig, r, options, look):
         ay = 0 if (horiz or mid) else -out * gap
         at = (dict(x=P + col, y=P + "pos") if horiz
               else dict(x=P + "pos", y=P + col))
-        where = dict(at, x_offset=ax, y_offset=ay,
-                     text_align={1: "left", 0: "center", -1: "right"}[hx],
-                     text_baseline={1: "bottom", 0: "middle", -1: "top"}[vy])
-        frame = None
-        if wide:
-            x0 = ax + {1: 0.0, 0: -wide / 2.0, -1: -wide}[hx]
-            where["text_align"] = just if just in ("left", "right") \
-                else "center"
-            where["x_offset"] = x0 + {"left": 0.0, "right": wide}.get(
-                where["text_align"], wide / 2.0)
-        if high and (wide or not boxed):
-            y0 = ay + {1: -high, 0: -high / 2.0, -1: 0.0}[vy]
-            where["text_baseline"] = {"top": "top", "middle": "middle"}.get(
-                align, "bottom")
-            where["y_offset"] = y0 + {"top": 0.0, "middle": high / 2.0}.get(
-                align, high)
-        if boxed and wide:
-            # The box at its size: a text of no size whose padding is
-            # the box, centred on the box's centre.
-            frame = dict(at, x_offset=x0 + wide / 2.0,
-                         y_offset=y0 + high / 2.0, text_align="center",
-                         text_baseline="middle")
-        return where, frame
-    box = {}
-    if sub.get("box") and not sub.get("nobox"):
-        # bcolor() is the box's fill and its line; the b spellings and
-        # the plain ones are read in the order typed.
-        edge = {"color": "#000000", "width": T.translate_lwidth("thin"),
-                "dash": []}
-        fillc = "#ffffff"
-        for name, val in subs:
-            if name in ("bcolor", "fcolor"):
-                fillc = _dash_gbar_colour(val, scheme, fillc) or fillc
-            if name == "bcolor":
-                name = "lcolor"
-            edge = _dash_gbar_stroke([(name, val)], scheme, edge)
-        pad = 0
-        if sub.get("margin"):
-            sides = scheme.margin_sides(str(sub["margin"]).strip()) or []
-            nums = [float(v) for v in sides if not isinstance(v, tuple)]
-            pad = int(round(max(nums or [0]) * T.PT_PER_RS * T.PX_PER_PT))
-        box = dict(background_fill_color=fillc,
-                   border_line_color=edge["color"],
-                   border_line_width=edge["width"],
-                   border_line_dash=edge["dash"], padding=pad)
+        return tb.where(at, hx, vy, ax, ay)
     r._dash_shape_label_boxes = []
 
     def add(col, number, placed):
-        where, frame = placed
-        own = dict(box)
-        if frame is not None:
-            # width(): the box is drawn at its size, under the text.
-            fg = dict(frame, text=dict(value=" "), text_font_size="1px",
-                      text_alpha=0,
-                      tags=[_DASH_MLABEL_TAG, _DASH_MLABEL_BOX_TAG,
-                            _DASH_BLABEL_TAG],
-                      **dict(box, padding=dict(
-                          left=int(round(wide / 2.0)),
-                          right=int(round(wide / 2.0)),
-                          top=int(round(high / 2.0)),
-                          bottom=int(round(high / 2.0)))))
-            fr = GlyphRenderer(
-                data_source=r.data_source, glyph=Text(**fg),
-                selection_glyph=Text(**fg), nonselection_glyph=Text(**fg),
-                level="annotation",
-                tags=[_DASH_MLABEL_TAG, _DASH_MLABEL_BOX_TAG])
-            fr._dash_label_col = P + col
-            fr._dash_box_size = (wide, high)
-            fig.renderers.append(fr)
-            r._dash_shape_label_boxes.append(fr)
-            own = {}
-        elif box and high:
-            # height() alone: the text's own box, as high as asked,
-            # the text placed in it by alignment().
-            spare = max(0.0, high - _DASH_GBAR_TEXT_BOX * size_px)
-            top = {"top": 0.0, "middle": spare / 2.0}.get(align, spare)
-            own = dict(box, padding=dict(
-                left=pad, right=pad, top=int(round(top)) + pad,
-                bottom=int(round(spare - top)) + pad))
-        glyph = dict(where, text=text_of(col, number), text_font_size=size,
-                     text_color=colour,
-                     tags=[_DASH_MLABEL_TAG, _DASH_BLABEL_TAG], **own)
-        if str(sub.get("orientation") or "").strip() in ("vertical",
-                                                         "rvertical"):
-            glyph["angle"] = math.radians(
-                90 if sub["orientation"].strip() == "vertical" else -90)
-        lab = GlyphRenderer(
-            data_source=r.data_source, glyph=Text(**glyph),
-            selection_glyph=Text(**glyph), nonselection_glyph=Text(**glyph),
-            level="annotation", tags=[_DASH_MLABEL_TAG])
-        lab._dash_label_col = P + col
-        fig.renderers.append(lab)
-        r._dash_shape_label_sets.append(lab)
-        return lab
+        return tb.add(text_of(col, number), placed, P + col)
     col, number = _DASH_GBAR_LABEL_WHAT[what]
     placed = (place("end", 1) if pos == "outside" else
               place("end", -1) if pos == "inside" else
@@ -2307,7 +2349,16 @@ def _gpie_engine_spec(options, scheme=None):
     words.  A variable's slice is named by its label, as Stata's legend
     names it.  The first slice's angle and the direction are the
     scheme's (``numstyle pie_angle``, ``yesno pie_clockwise``) unless
-    the options say."""
+    the options say.
+
+    ``pie(#, explode)`` and ``plabel()`` are the page function's too
+    (``spec["pie"]["explode"]``: ``{"all": e, "by": {"<place>": e}}``;
+    ``spec["pie"]["labels"]``: one ``{"which", "type", "texts", "fmt",
+    "gap", "outside", "turn"}`` a ``plabel()``), their sizes in percent of the
+    unexploded pie's diameter, as Stata reads them (measured 09dec2026:
+    ``explode`` alone is ``gsize pie_explode``, a name its relative
+    size; a label stands 2/3 of the radius out plus ``gap()``, at the
+    radius under ``position(outside)``)."""
     flags = dict(options.get("gb_flags") or {})
     opts = options.get("gb_opts") or {}
     labels = options.get("gb_labels") or {}
@@ -2348,6 +2399,39 @@ def _gpie_engine_spec(options, scheme=None):
             "counter": bool(flags.get("noclockwise"))
             or not getattr(scheme, "pie_clockwise", True)},
     }
+    explode = {"by": {}}
+    for num, pairs in opts.get("pie") or []:
+        for name, val in _dash_gbar_subs(pairs):
+            if name != "explode":
+                continue
+            far = (float(getattr(scheme, "pie_explode_rs", 0.0))
+                   if val is True else _gpie_size(val, scheme, "pie_explode_rs"))
+            if int(num) == 0:
+                explode = {"all": far, "by": {}}
+            else:
+                explode["by"][str(int(num))] = far
+    if "all" in explode or explode["by"]:
+        spec["pie"]["explode"] = explode
+    marks = []
+    for num, what, texts, pairs in opts.get("plabel") or []:
+        sub = dict(_dash_gbar_subs(pairs, box=True))
+        mark = {"which": int(num), "type": str(what),
+                "texts": [str(t) for t in texts or []]}
+        if sub.get("format"):
+            mark["fmt"] = str(sub["format"]).strip()
+        gap = (_gpie_size(sub["gap"], scheme, "pie_label_gap_rs")
+               if sub.get("gap")
+               else float(getattr(scheme, "pie_label_gap_rs", 0.0)))
+        if gap:
+            mark["gap"] = gap
+        if str(sub.get("position") or "").strip() == "outside":
+            mark["outside"] = True
+        turn = str(sub.get("orientation") or "").strip()
+        if turn in ("vertical", "rvertical") and not int(num):
+            mark["turn"] = math.radians(90 if turn == "vertical" else -90)
+        marks.append(mark)
+    if marks:
+        spec["pie"]["labels"] = marks
     if not over and order:
         # Slices that are variables are sorted by size alone: sort(v)
         # is sort there (measured, pie_rules_truth.json srt_vars_v).
@@ -2364,14 +2448,120 @@ def _gpie_engine_spec(options, scheme=None):
 _DASH_GPIE_LINE_RS = 6.0 / 32.4
 
 
-def _gpie_look(options, scheme, mapper=None):
-    """A pie's look (WP-53 PE-2): each slice filled with the scheme's p#
-    colour at ``intensity pie`` (``SchemeParser.pie_fill``) and outlined
-    in the p# colour itself, by its drawn place, the outline
-    ``_DASH_GPIE_LINE_RS`` wide (measured under the 26 schemes)."""
+def _gpie_size(value, scheme, key):
+    """A size a pie option names (``10``, ``large``, ``*2``) in Stata's
+    relative units, which a pie reads as percent of its diameter; the
+    scheme's *key* (``pie_explode_rs``, ``pie_label_gap_rs``) is what
+    ``*#`` multiplies and what stands for a word that is no size."""
     T = OptionTranslator
-    return {"fill": list(scheme.pie_fill), "line": list(scheme.p_colors),
-            "line_width": _DASH_GPIE_LINE_RS * T.PT_PER_RS * T.PX_PER_PT,
+    base = float(getattr(scheme, key, 0.0) or 0.0)
+    try:
+        return T.resolve_size(str(value), "text",
+                              base * T.PT_PER_RS) / T.PT_PER_RS
+    except ValueError:
+        return base
+
+
+def _gpie_colour(value, scheme, base=None):
+    """A colour a pie option names as css, its opacity kept
+    (``red%50`` is ``rgba(255,0,0,0.5)``); None when it names none."""
+    T = OptionTranslator
+    hx, alpha = T.parse_color_alpha(
+        str(value), base=base if isinstance(base, str)
+        and base.startswith("#") else None,
+        **T.scheme_colour_context(scheme))
+    if not hx or str(value).strip() == "none":
+        return None
+    if alpha is None or float(alpha) >= 1 or not re.fullmatch(
+            r"#[0-9a-fA-F]{6}", hx):
+        return hx
+    return "rgba(%d,%d,%d,%g)" % (int(hx[1:3], 16), int(hx[3:5], 16),
+                                  int(hx[5:7], 16), float(alpha))
+
+
+#: What ``intensity(*#)`` multiplies on a pie: 0.8 under stcolor,
+#: s2color and economist, whose ``intensity pie`` is 0.9 (measured
+#: 09dec2026: ``intensity(*.5)`` fills at 0.4, ``intensity(*2)`` at 1.6).
+_DASH_GPIE_MUL_BASE = 0.8
+
+#: The least number of colours a pie's list holds once ``pie(#,
+#: color())`` names a slice: a slice's place indexes the list, which
+#: repeats past its end.
+_DASH_GPIE_PLACES = 360
+
+
+def _gpie_look(options, scheme, mapper=None):
+    """A pie's look (WP-53 PE-2, PO-1): each slice filled with the
+    scheme's p# colour at ``intensity pie`` (``SchemeParser.pie_fill``)
+    and outlined in the p# colour itself, by its drawn place, the outline
+    ``_DASH_GPIE_LINE_RS`` wide (measured under the 26 schemes).
+
+    The plot's options then apply (``gb_opts``; measured 09dec2026):
+    ``pcycle(#)`` repeats the colours after # slices; ``intensity(#)``
+    fills at #/100 and ``intensity(*#)`` at ``_DASH_GPIE_MUL_BASE`` x #,
+    the outlines unchanged; ``pie(#, color())`` paints the slice drawn
+    #th (0: every slice), fill at the pie's intensity and outline, the
+    last typed standing; ``line()`` changes nothing without a colour
+    (``lcolor()`` or ``lstyle()``) and with one outlines every slice in
+    it, ``lwidth()`` or the scheme's ``linewidth pie`` wide.  Stata
+    strokes twice that width clipped to the slice, once under
+    ``lalign(center)``: the width drawn here is Stata's stroke, on the
+    slice's edge."""
+    T = OptionTranslator
+    opts = options.get("gb_opts") or {}
+    blend = GlyphMapper._blend_intensity
+    white = bool(getattr(scheme, "naturally_white", True))
+    full = list(scheme.p_colors)
+    n = len(full)
+    if opts.get("pcycle"):
+        n = max(1, min(n, int(opts["pcycle"])))
+    shade = float(scheme.pie_fill_intensity)
+    if opts.get("intensity"):
+        how, v = opts["intensity"]
+        shade = (_DASH_GPIE_MUL_BASE * float(v) if how == "mul"
+                 else float(v) / 100.0)
+        fill = [blend(c, shade, white) for c in full[:n]]
+    else:
+        fill = list(scheme.pie_fill)[:n]
+    line = full[:n]
+    width = _DASH_GPIE_LINE_RS * T.PT_PER_RS * T.PX_PER_PT
+    typed = [(int(num), val) for num, pairs in opts.get("pie") or []
+             for name, val in _dash_gbar_subs(pairs) if name == "color"]
+    if typed:
+        size = n * -(-max([_DASH_GPIE_PLACES] + [k for k, _v in typed]) // n)
+        fill = [fill[i % n] for i in range(size)]
+        line = [line[i % n] for i in range(size)]
+        for num, val in typed:
+            css = _gpie_colour(val, scheme)
+            if not css:
+                continue
+            hx, alpha = T.parse_color_alpha(
+                str(val), **T.scheme_colour_context(scheme))
+            shaded = blend(hx, shade, white)
+            if css.startswith("rgba("):
+                shaded = "rgba(%d,%d,%d,%g)" % (
+                    int(shaded[1:3], 16), int(shaded[3:5], 16),
+                    int(shaded[5:7], 16), float(alpha))
+            for i in (range(size) if num == 0 else [num - 1]):
+                fill[i], line[i] = shaded, css
+    subs = _dash_gbar_subs(opts.get("line"))
+    colour = None
+    stroke = {"color": None, "dash": [], "width": scheme._bounded_lwidth(
+        "linewidth pie", T.translate_lwidth("medium"))}
+    for name, val in subs:
+        if name == "lcolor":
+            colour = _gpie_colour(val, scheme) or colour
+        elif name == "lstyle":
+            st = _dash_gbar_stroke([(name, val)], scheme, stroke)
+            if st["color"] and st["color"] != stroke["color"]:
+                colour = st["color"]
+        elif name == "lwidth":
+            stroke = _dash_gbar_stroke([(name, val)], scheme, stroke)
+    if colour:
+        line = [colour for _c in line]
+        centred = str(dict(subs).get("lalign") or "").strip() == "center"
+        width = float(stroke["width"]) * (1.0 if centred else 2.0)
+    return {"fill": fill, "line": line, "line_width": width,
             "noun": "slices"}
 
 
@@ -2416,7 +2606,8 @@ def _gpie_frame(mapper, fig, r, options, look):
         g.visible = False
     rs = float((mapper.scheme.pie_region_margin_sides or [2.2])[0])
     # The graph's own margin is the pie's key, not twoway's.
-    fig._dash_gmargin_rs = list(mapper.scheme.pie_margin_sides)
+    if look.get("whole") is None:
+        fig._dash_gmargin_rs = list(mapper.scheme.pie_margin_sides)
     cb = CustomJS(args={"fig": fig, "rs": rs}, code=_DASH_GPIE_FRAME_JS)
     cb.tags = ["dash_gpie_frame"]
     for prop in ("inner_width", "inner_height", "outer_width",
@@ -2424,6 +2615,95 @@ def _gpie_frame(mapper, fig, r, options, look):
         fig.js_on_change(prop, cb)
     fig._dash_gpie_frame = cb
     return cb
+
+
+#: The tag of a pie's free text (ptext()).
+_DASH_GPIE_TEXT_TAG = "dash_gpie_text"
+
+
+def _gpie_texts(mapper, fig, r, options, look):
+    """Draw a pie's ``plabel()`` and ``ptext()`` (WP-53 PO-2), each
+    through ``_dash_shape_textbox``, so the text suboptions are a bar
+    label's.
+
+    A ``plabel()`` is one text a slice on the slices' own source, at
+    the page function's place and with its text (columns ``lx<k>``,
+    ``ly<k>``, ``lt<k>`` of the kth ``plabel()``), so a recount moves
+    and rewrites it; its text is the scheme's ``small_label``.  A
+    ``ptext()`` is a text a point on a source of its own: the point is
+    #a degrees counter-clockwise from three o'clock and #r percent of
+    the unexploded pie's diameter from the pie's centre, and the text
+    the scheme's ``text_option``.  Several texts are lines, a line the
+    text's size apart plus ``linegap()``.  ``placement()`` is the
+    compass point of the text from its place (centred when none is
+    typed).  Returns the renderers (``r._dash_pie_texts``)."""
+    import types
+    from bokeh.models import ColumnDataSource
+    T = OptionTranslator
+    opts = options.get("gb_opts") or {}
+    scheme = mapper.scheme
+    P = r._dash_shape_spec["prefix"] + "_"
+
+    def box_of(holder, pairs, style):
+        subs = _dash_gbar_subs(pairs, box=True)
+        size, colour = _dash_gbar_textstyle(scheme, style)
+        tb = _dash_shape_textbox(mapper, fig, holder, subs,
+                                 size or scheme.bar_label_size,
+                                 colour or "#000000")
+        hx, vy = (_DASH_GBAR_COMPASS.get(tb.typed, (1, 0)) if tb.typed
+                  else (0, 0))
+        apart = 1.0
+        if tb.sub.get("linegap") and tb.size_px > 0:
+            apart += _dash_gbar_px(tb.sub["linegap"], "text", 0) / tb.size_px
+        return tb, hx, vy, apart
+
+    def apart_of(pairs):
+        return box_of(types.SimpleNamespace(
+            data_source=None, _dash_shape_label_sets=[],
+            _dash_shape_label_boxes=[]), pairs, "small_label")[3]
+    made = []
+    for k, (_num, _what, _texts, pairs) in enumerate(opts.get("plabel") or []):
+        cols = [P + c + str(k) for c in ("lx", "ly", "lt", "la")]
+        if cols[2] not in r.data_source.data:
+            continue
+        more = dict(text_line_height=apart_of(pairs))
+        if cols[3] in r.data_source.data:
+            # orientation() turns the first label alone (measured
+            # 09dec2026): the page function's column holds the angle.
+            pairs = [p for p in pairs if p[0] != "orientation"]
+            more["angle"] = cols[3]
+        tb, hx, vy, _apart = box_of(r, pairs, "small_label")
+        made.append(tb.add(
+            cols[2], tb.where(dict(x=cols[0], y=cols[1]), hx, vy, 0, 0),
+            cols[2], **more))
+    # Of several points, the first alone takes the suboptions; the
+    # others take tstyle() (measured 09dec2026: color(), size(),
+    # orientation(), placement() and box change the first text only).
+    sets = []
+    for points, pairs in opts.get("ptext") or []:
+        sets.append((points[:1], pairs))
+        if points[1:]:
+            sets.append((points[1:], [p for p in pairs if p[0] == "tstyle"]))
+    for points, pairs in sets:
+        xs, ys, ts = [], [], []
+        for deg, far, texts in points:
+            a = math.radians(float(deg))
+            xs.append(float(far) / 50.0 * math.cos(a))
+            ys.append(float(far) / 50.0 * math.sin(a))
+            ts.append("\n".join(str(t) for t in texts))
+        if not ts:
+            continue
+        holder = types.SimpleNamespace(
+            data_source=ColumnDataSource({"x": xs, "y": ys, "t": ts}),
+            _dash_shape_label_sets=[], _dash_shape_label_boxes=[])
+        tb, hx, vy, apart = box_of(holder, pairs, "text_option")
+        lab = tb.add("t", tb.where(dict(x="x", y="y"), hx, vy, 0, 0), "t",
+                     text_line_height=apart)
+        for g in holder._dash_shape_label_sets + holder._dash_shape_label_boxes:
+            g.tags = list(g.tags or []) + [_DASH_GPIE_TEXT_TAG]
+        made.append(lab)
+    r._dash_pie_texts = made
+    return made
 
 
 def _gpie_legend(mapper, fig, r, options, look):
@@ -2468,7 +2748,7 @@ def _map_shapes(self, ptype, compute, fig, source, yvar, xvar, options,
     gdot    dot   h       _dash_gbar_value_title  value axis, guide, bar
                                                   labels, ci spikes,
                                                   marker legend
-    gpie    pie   v       none                    frame, legend
+    gpie    pie   v       none                    frame, texts, legend
     gbox    box   v       _gbox_value_title       value axis, legend
     ghbox   box   h       _gbox_value_title       the same
     ======  ====  ======  ======================  =======================
@@ -2515,7 +2795,7 @@ GlyphMapper._SHAPE_ROWS = {
              "finish": (_gdot_value_axis, _gdot_guide, _dash_gbar_labels,
                         _dash_gbar_ci, _gdot_legend)},
     "gpie": {"kind": "pie", "orient": "v", "title": lambda options: "",
-             "finish": (_gpie_frame, _gpie_legend)},
+             "finish": (_gpie_frame, _gpie_texts, _gpie_legend)},
     "gbox": {"kind": "box", "orient": "v", "title": _gbox_value_title,
              "finish": (_gbox_value_axis, _dash_gbar_legend)},
     "ghbox": {"kind": "box", "orient": "h", "title": _gbox_value_title,

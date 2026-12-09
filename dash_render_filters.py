@@ -2854,6 +2854,18 @@ function dash_shapes_place_bar(table, groups, spec) {
 // (measured: test/fixtures/pie_geometry_truth.json).  Stata draws each
 // edge at a whole degree; these are the exact shares (D110).  wsum is
 // what a weighted frequency sums to (dash_shapes_pie).
+// pie.explode ({all: e, by: {"<place>": e}}, e in percent of the
+// unexploded pie's diameter) pulls slices out: the radius shrinks by the
+// largest distance and an exploded slice's centre moves its distance
+// along its middle angle.  pie.labels ([{which, type, texts, fmt, gap,
+// outside}], which 0 for every slice or a drawn place from 1) writes for
+// label k the columns lx<k>, ly<k> and lt<k>: the text's centre, 2/3 of
+// the radius (outside: the radius) plus gap from the slice's own centre
+// along its middle angle, and the text -- the slice's sum or percent in
+// fmt (%6.4g of the value as a float, as Stata writes it), its name, or
+// the texts as lines; '' and no place for a slice the label is not for
+// and for a slice of nothing.  A label's `turn' (radians) is the angle
+// of its first text, column la<k>, 0 for the others.
 function dash_shapes_pie_fill(slots, table, spec, wsum) {
     const SEP = String.fromCharCode(31);
     const P = spec.prefix + '_';
@@ -2890,7 +2902,7 @@ function dash_shapes_pie_fill(slots, table, spec, wsum) {
         const from = from0 + dir * 2 * Math.PI * cum;
         const to = from0 + dir * 2 * Math.PI * (cum + sh);
         share.push(sh);
-        pct.push(dash_fmt_text(100 * sh, '%9.4g').trim() + '%');
+        pct.push(dash_fmt_text(Math.fround(100 * sh), '%6.4g').trim() + '%');
         a0.push(Math.min(from, to));
         a1.push(Math.max(from, to));
         amid.push((from + to) / 2);
@@ -2907,9 +2919,42 @@ function dash_shapes_pie_fill(slots, table, spec, wsum) {
     out[P + 'a0'] = a0;
     out[P + 'a1'] = a1;
     out[P + 'amid'] = amid;
-    out[P + 'cx'] = value.map(() => 0);
-    out[P + 'cy'] = value.map(() => 0);
-    out[P + 'rad'] = value.map(() => 1);
+    const ex = pie.explode || {};
+    const exOf = function (r) {
+        const own = ex.by ? ex.by[String(r + 1)] : undefined;
+        const v = Number(own === undefined || own === null ? ex.all : own);
+        return v > 0 ? v / 50 : 0;
+    };
+    let far = 0;
+    for (let r = 0; r < n; r++) far = Math.max(far, exOf(r));
+    const R = Math.max(0, 1 - far);
+    const cx = amid.map((a, r) => exOf(r) * Math.cos(a));
+    const cy = amid.map((a, r) => exOf(r) * Math.sin(a));
+    out[P + 'cx'] = cx;
+    out[P + 'cy'] = cy;
+    out[P + 'rad'] = value.map(() => R);
+    (pie.labels || []).forEach(function (L, k) {
+        const d = (L.outside ? R : R * 2 / 3) + (Number(L.gap) || 0) / 50;
+        const fmt = L.fmt || '%6.4g';
+        const lt = [];
+        for (let r = 0; r < n; r++) {
+            const on = (!L.which || L.which === r + 1) && value[r] > 0;
+            lt.push(!on ? ''
+                : L.type === 'sum' ? dash_fmt_text(Math.fround(value[r]), fmt).trim()
+                : L.type === 'percent' ? dash_fmt_text(Math.fround(100 * share[r]), fmt).trim() + '%'
+                : L.type === 'name' ? String(slots[P + 'yvar'][r])
+                : (L.texts || []).join(String.fromCharCode(10)));
+        }
+        // orientation() turns the first label alone (measured).
+        if (L.turn) {
+            const first = lt.findIndex(t => t !== '');
+            out[P + 'la' + k] = lt.map((t, r) => r === first ? Number(L.turn) : 0);
+        }
+        // No text, no place: a box round nothing is not drawn.
+        out[P + 'lx' + k] = amid.map((a, r) => lt[r] === '' ? NaN : cx[r] + d * Math.cos(a));
+        out[P + 'ly' + k] = amid.map((a, r) => lt[r] === '' ? NaN : cy[r] + d * Math.sin(a));
+        out[P + 'lt' + k] = lt;
+    });
     out[P + 'members'] = members;
     return out;
 }

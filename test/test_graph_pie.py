@@ -23,8 +23,8 @@ _FX = os.path.join(os.path.dirname(__file__), "fixtures")
 #: Stata draws each edge at a whole degree (D110): a slice is held to
 #: one degree of Stata's, an edge to one more for the edges before it.
 DEG = 1.0
-#: Not this section's: by() draws several pies (53-06).
-NOT_COMPARED = {"p_by", "p_by_total", "p_allcat", "p_by_noallcat"}
+#: Drawn a panel a pie (TestOptions): a sample's slices are one pie's.
+NOT_COMPARED = {"p_by", "p_by_total", "p_by_noallcat", "o_bylab"}
 #: Stata orders sort(v) by a row of each slice that no rule names when v
 #: varies inside a slice (two runs of sort(make) gave two orders); dash
 #: orders by v's mean.  mpg's means happen to give Stata's order.
@@ -53,6 +53,7 @@ def stata():
            if k.endswith("-stcolor") and v["cmd"].startswith("graph pie")}
     out.update({"r_" + k: v for k, v in
                 _json("pie_rules_truth.json")["probes"].items()})
+    out.update(_json("pie_options_drawn_truth.json")["probes"])
     return out
 
 
@@ -266,3 +267,144 @@ class TestDraw:
             sch = dr.SchemeParser(scheme)
             assert list(r.glyph.fill_color.transform.args["colors"])[:5] \
                 == list(sch.pie_fill)[:5], scheme
+
+
+#: Stata's pie with nothing pulled out, under stcolor (p2): its radius
+#: and centre in the SVG's units; a text's middle is 0.35 of its size
+#: above the baseline Stata writes.
+R0, CX, CY, MID = 1509.81, 2417.34, 1620.0, 0.35
+
+
+def _pie_texts(t):
+    """The texts Stata wrote on the pie (centred), not its keys."""
+    return [x for x in t["texts"] if x["anchor"] == "middle"]
+
+
+class TestOptions:
+    """pie(), plabel(), ptext(), line(), intensity(), pcycle() and by()
+    (PO-1..PO-3), against what Stata draws."""
+
+    def test_explode_and_labels_stand_where_statas_do(self, samples, stata):
+        """An exploded slice's centre, the shrunk radius, and every
+        label's text and place are Stata's: by number and for all, with
+        a gap, outside, in a format, two labels at once and on pulled
+        slices."""
+        ids = ["p_explode", "p_explode10", "o_explode2", "o_all",
+               "p_plabel", "p_plabel_1", "p_plabel_gap", "p_plabel_name",
+               "p_plabel_sum", "o_exlab", "o_outside", "o_fmt", "o_two"]
+        for pid in ids:
+            t = stata[pid]
+            shapes, _axis = _slices(samples, pid,
+                                    scheme=dr.SchemeParser("stcolor"))
+            for w, x, y, r in zip(t["wedges"], shapes[P + "cx"],
+                                  shapes[P + "cy"], shapes[P + "rad"]):
+                assert abs(CX + x * R0 - w["cx"]) <= 2, pid
+                assert abs(CY - y * R0 - w["cy"]) <= 2, pid
+                assert abs(r * R0 - w["r"]) <= 2, pid
+            ours, k = [], 0
+            while P + "lt%d" % k in shapes:
+                for text, x, y in zip(shapes[P + "lt%d" % k],
+                                      shapes[P + "lx%d" % k],
+                                      shapes[P + "ly%d" % k]):
+                    if text != "":
+                        ours.append((text.split("\n"), x, y))
+                k += 1
+            theirs = _pie_texts(t)
+            assert [ln for o in ours for ln in o[0]] \
+                == [x["text"] for x in theirs], pid
+            at = 0
+            for lines, x, y in ours:
+                first = theirs[at]
+                at += len(lines)
+                assert abs(CX + x * R0 - first["x"]) <= 3, pid
+                if len(lines) == 1:
+                    assert abs(CY - y * R0 + MID * first["size"]
+                               - first["y"]) <= 3, pid
+
+    def test_looks_are_statas(self, samples, stata):
+        """The fills and outlines under pie(, color()), intensity(),
+        pcycle() and line() are the colours and widths of Stata's
+        slices; line() without a colour changes nothing; a colour's
+        opacity is kept."""
+        ids = ["p_color", "p_intens", "p_line", "o_mul", "o_pcycle",
+               "o_line0", "o_center", "o_opacity"]
+        page = gh.family_page(ids, scheme="stcolor", samples=samples)
+        for pid in ids:
+            r = gh.shape_renderer(page.figures[pid])
+            t = stata[pid]["wedges"]
+            fills = r.glyph.fill_color.transform.args["colors"]
+            lines = r.glyph.line_color.transform.args["colors"]
+            n = len(t)
+            ours = [fills[i % len(fills)] for i in range(n)]
+            edge = [lines[i % len(lines)] for i in range(n)]
+            if pid == "o_opacity":
+                assert ours[2] == "rgba(255,26,26,0.5)"
+                assert edge[2] == "rgba(255,0,0,0.5)"
+                ours[2], edge[2] = "#ff1a1a", "#ff0000"
+            assert _same(ours, [w["fill"] for w in t]), pid
+            assert edge == [w["stroke"] for w in t], pid
+            assert abs(gh.px_units(r.glyph.line_width)
+                       - t[0]["stroke_width"]) <= 0.5, pid
+
+    def test_texts_take_statas_suboptions(self, samples, stata):
+        """A label's and a free text's size, colour and turn are
+        Stata's: orientation() turns the first label alone; of several
+        points the first alone takes color() and size(), all take
+        tstyle(); a box is drawn round a text only; a free text stands
+        at its angle and distance."""
+        ids = ["o_vert", "o_ptext3", "o_box", "p_ptext90"]
+        page = gh.family_page(ids, scheme="stcolor", samples=samples)
+
+        def texts(pid):
+            return gh.shape_renderer(page.figures[pid])._dash_pie_texts
+        (lab,) = texts("o_vert")
+        t = _pie_texts(stata["o_vert"])
+        d = lab.data_source.data
+        assert lab.glyph.text_color == t[0]["fill"]
+        assert abs(gh.units(lab.glyph.text_font_size) - t[0]["size"]) <= 0.5
+        assert [round(math.degrees(a)) for a in d[lab.glyph.angle]] \
+            == [-int(x["rotate"] or 0) for x in t]
+        first, rest = texts("o_ptext3")
+        t = _pie_texts(stata["o_ptext3"])
+        assert list(first.data_source.data["t"]) == ["aa"]
+        assert list(rest.data_source.data["t"]) == ["bb\ncc"]
+        for lab, row in ((first, t[0]), (rest, t[1])):
+            assert lab.glyph.text_color == row["fill"]
+            assert abs(gh.units(lab.glyph.text_font_size)
+                       - row["size"]) <= 0.5
+        (lab,) = texts("o_box")
+        d = lab.data_source.data
+        assert lab.glyph.background_fill_color == "#ff0000"
+        # A slice the label is not for has no place: no box there.
+        assert [x == x for x in d[lab.glyph.x]] \
+            == [False, False, True, False, False]
+        (lab,) = texts("p_ptext90")
+        (row,) = _pie_texts(stata["p_ptext90"])
+        d = lab.data_source.data
+        assert abs(CX + d["x"][0] * R0 - row["x"]) <= 2
+        assert abs(CY - d["y"][0] * R0 + MID * row["size"] - row["y"]) <= 3
+        assert abs(gh.units(lab.glyph.text_font_size) - row["size"]) <= 0.5
+
+    def test_by_draws_a_pie_a_panel(self, samples, stata):
+        """Under by() every panel keeps the whole graph's slices, so a
+        slice has one colour in every panel; a slice of nothing gets no
+        label; the labels are Stata's, panel by panel, at the size
+        Stata shrinks them to."""
+        page = gh.family_page(["o_bylab"], scheme="stcolor", samples=samples)
+        t = stata["o_bylab"]
+        theirs = [x for x in _pie_texts(t)
+                  if x["text"].endswith("%")]
+        seen, fills = [], []
+        for name in sorted(page.figures):
+            r = gh.shape_renderer(page.figures[name])
+            d = r.data_source.data
+            assert list(d[P + "yvar"]) == ["1", "2", "3", "4", "5"]
+            colors = r.glyph.fill_color.transform.args["colors"]
+            fills += [colors[int(s)] for s, v in
+                      zip(d[P + "series"], d[P + "value"]) if v > 0]
+            (lab,) = r._dash_pie_texts
+            seen += [x for x in d[P + "lt0"] if x != ""]
+            assert abs(gh.units(lab.glyph.text_font_size)
+                       - theirs[0]["size"]) <= 0.5
+        assert seen == [x["text"] for x in theirs]
+        assert _same(fills, [w["fill"] for w in t["wedges"]])

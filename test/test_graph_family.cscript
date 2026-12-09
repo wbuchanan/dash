@@ -987,6 +987,74 @@ if inlist("`only'", "", "S05") {
 }
 * ==== end S05 ====
 
+* ==== S06P PO-1: dash pie's options ====
+if inlist("`only'", "", "S06P") {
+    display as text "S06P start " c(current_date) " " c(current_time)
+    set linesize 255
+    sysuse auto, clear
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q5306-1: Stata's short spellings of a pie's options and
+    // suboptions (measured 09dec2026 over every prefix: BUGS.md, "dash
+    // pie refused Stata's short spellings").
+    // ------------------------------------------------------------
+    _gf_bar Q5306-1 0 @ gpie, over(rep78) i(50) ang(45) nocl des miss name(q53061a, replace)
+    mata: st_local("ok", strofreal(_gf_stored("q53061a", "noclockwise") & _gf_stored("q53061a", "descending") & _gf_stored("q53061a", `""angle0":45"') & _gf_stored("q53061a", `""intensity":["abs",50]"')))
+    _gf_expect Q5306-1 "(`ok' == 1)" "the short spellings were not read as their options"
+    _gf_bar Q5306-1 0 @ gpie, over(rep78) p(1, c(red)) pl(_all per, c(red) s(large) for(%9.1f) place(e) orient(vertical) tsty(heading) m(small) j(left) a(top) pos(outside)) pt(0 20 "t", c(red) s(large)) li(lc(red) lw(thick) la(center)) pcyc(3) ti("t") sub("s") cap("c") leg(off) name(q53061b, replace)
+    _gf_bar Q5306-1 198 option pc not allowed @ gpie, over(rep78) pc(2)
+    _gf_bar Q5306-1 198 option ex not allowed @ gpie, over(rep78) pie(1, ex)
+    _gf_bar Q5306-1 198 option o not allowed @ gpie, over(rep78) plabel(_all name, o(vertical))
+    _gf_bar Q5306-1 198 option position not allowed @ gpie, over(rep78) ptext(0 20 "t", position(outside))
+    _gf_done Q5306-1 "dash pie takes Stata's short spellings and refuses what Stata refuses"
+
+    // ------------------------------------------------------------
+    // Q5306-2: Stata's refusals and notes for pie(), plabel(), ptext()
+    // and intensity() (measured 09dec2026).
+    // ------------------------------------------------------------
+    _gf_bar Q5306-2 198 invalid wedge numbers in pie(), zz_bad @ gpie, over(rep78) pie(zz_bad)
+    _gf_bar Q5306-2 198 invalid wedge numbers in pie(), 0 @ gpie, over(rep78) pie(0, explode)
+    _gf_bar Q5306-2 198 invalid wedge numbers in pie(), 1.5 @ gpie, over(rep78) pie(1.5, explode)
+    _gf_bar Q5306-2 121 invalid numlist @ gpie, over(rep78) pie(1, explode(-5))
+    _gf_bar Q5306-2 0 (9 exceeds number of pie wedges, ignored) @ gpie, over(rep78) pie(1 9, explode) name(q53062a, replace)
+    _gf_bar Q5306-2 0 (note:  named style zz not found in class gsize, default attributes used) @ gpie, over(rep78) pie(1, explode(zz)) name(q53062a, replace)
+    _gf_bar Q5306-2 198 invalid syntax @ gpie, over(rep78) plabel(0 name)
+    _gf_bar Q5306-2 198 invalid pie # in plabel(), zz_bad @ gpie, over(rep78) plabel(zz_bad)
+    _gf_bar Q5306-2 198 invalid pie # in plabel(), 1.5 @ gpie, over(rep78) plabel(1.5 name)
+    _gf_bar Q5306-2 198 not a plabel() type , zz @ gpie, over(rep78) plabel(1 zz)
+    _gf_bar Q5306-2 198 not a plabel() type , s @ gpie, over(rep78) plabel(_all s)
+    _gf_bar Q5306-2 198 not a plabel() type , @ gpie, over(rep78) plabel(1)
+    _gf_bar Q5306-2 0 9 larger than number of pie wedges, ignored @ gpie, over(rep78) plabel(9 name) name(q53062a, replace)
+    _gf_bar Q5306-2 198 invalid point, 0 t @ gpie, over(rep78) ptext(0 "t")
+    _gf_bar Q5306-2 0 @ gpie, over(rep78) ptext(zz_bad) name(q53062a, replace)
+    _gf_bar Q5306-2 0 (note:  named style zz not found in class intensity, default attributes used) @ gpie, over(rep78) intensity(zz) name(q53062a, replace)
+    _gf_bar Q5306-2 198 option zz_bad not allowed @ gpie, over(rep78) line(zz_bad)
+    _gf_bar Q5306-2 198 option lcolor incorrectly specified @ gpie, over(rep78) line(lcolor)
+    _gf_bar Q5306-2 198 option allcategories not allowed @ gpie, over(rep78) by(foreign) allcategories
+    _gf_bar Q5306-2 0 @ gpie, over(rep78) by(foreign) noallcategories name(q53062a, replace)
+    _gf_bar Q5306-2 0 @ gpie, over(rep78) allcategories name(q53062a, replace)
+    _gf_done Q5306-2 "dash pie's option errors and notes are Stata's"
+
+    // ------------------------------------------------------------
+    // Q5306-3: what is stored for the renderer, and nothing is noted
+    // as not drawn.
+    // ------------------------------------------------------------
+    _gf_log_on
+    capture noisily _dash_family _dash_graph gpie, over(rep78) pie(1/2, explode) pie(_all, color(red)) plabel(_all percent, gap(5)) plabel(3 "a" "b") ptext(0 20 "t" 90 30 "u" "v") line(lcolor(red)) intensity(*.5) pcycle(2) by(foreign) name(q53063, replace)
+    local got = _rc
+    _gf_log_off
+    _gf_expect Q5306-3 "(`got' == 0)" "the pie with every option ended `got'"
+    _gf_says, needle("not drawn")
+    _gf_expect Q5306-3 "(`says' == 0)" "an option of the pie was noted as not drawn"
+    local q = char(34)
+    mata: st_local("ok", strofreal(_gf_stored("q53063", `""pie":[[1,[["explode",true]]],[2,[["explode",true]]],[0,[["color","red"]]]]"') & _gf_stored("q53063", `""plabel":[[0,"percent",[],[["gap","5"]]],[3,"text",["a","b"],[]]]"') & _gf_stored("q53063", `""ptext":[[[[0,20,["t"]],[90,30,["u","v"]]],[]]]"') & _gf_stored("q53063", `""line":[["lcolor","red"]]"') & _gf_stored("q53063", `""intensity":["mul",0.5]"') & _gf_stored("q53063", `""pcycle":2"')))
+    _gf_expect Q5306-3 "(`ok' == 1)" "the stored pie lacks an option's value"
+    _gf_done Q5306-3 "dash pie stores every option for the renderer"
+    capture dash clear
+}
+* ==== end S06P ====
+
 * ==== S04B BH-1: dash box and dash hbox grammar and errors ====
 if inlist("`only'", "", "S04B") {
     display as text "S04B start " c(current_date) " " c(current_time)

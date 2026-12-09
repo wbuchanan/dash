@@ -1,9 +1,9 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "387f3f1989dda7d7e3867414518c2a64ac8deab9",
+  "dash_commit": "632d93db7de21f5070aacfebe9a1a7fba5e1510b",
   "dataset": "sysuse auto, clear; headroom5 = headroom > 3; trunk5 = trunk > 15; neg = -weight",
-  "extracted": " 9 Dec 2026 08:19:21",
+  "extracted": " 9 Dec 2026 12:10:12",
   "source": "scripts/extract_gbar_spec_samples.do",
   "stata_version": "19.5"
  },
@@ -1232,6 +1232,930 @@
   }
  },
  "samples": {
+  "o_all": {
+   "dash": "dash pie , over(rep78) pie(_all, explode(5))",
+   "graph": {
+    "graph_options": {
+     "name": "o_all"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "pie": [
+         [
+          0,
+          [
+           [
+            "explode",
+            "5"
+           ]
+          ]
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) pie(_all, explode(5))"
+  },
+  "o_box": {
+   "dash": "dash pie , over(rep78) plabel(3 \"ab\", box fcolor(red))",
+   "graph": {
+    "graph_options": {
+     "name": "o_box"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          3,
+          "text",
+          [
+           "ab"
+          ],
+          [
+           [
+            "box",
+            true
+           ],
+           [
+            "fcolor",
+            "red"
+           ]
+          ]
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) plabel(3 \"ab\", box fcolor(red))"
+  },
+  "o_bylab": {
+   "dash": "dash pie , over(rep78) by(foreign) plabel(_all percent)",
+   "graph": {
+    "graph_options": {
+     "by": "foreign",
+     "name": "o_bylab"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "percent",
+          [],
+          []
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) by(foreign) plabel(_all percent)"
+  },
+  "o_center": {
+   "dash": "dash pie , over(rep78) line(lcolor(red) lwidth(thick) lalign(center))",
+   "graph": {
+    "graph_options": {
+     "name": "o_center"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "line": [
+         [
+          "lcolor",
+          "red"
+         ],
+         [
+          "lwidth",
+          "thick"
+         ],
+         [
+          "lalign",
+          "center"
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) line(lcolor(red) lwidth(thick) lalign(center))"
+  },
+  "o_exlab": {
+   "dash": "dash pie , over(rep78) pie(2, explode) plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "o_exlab"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "pie": [
+         [
+          2,
+          [
+           [
+            "explode",
+            true
+           ]
+          ]
+         ]
+        ],
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) pie(2, explode) plabel(_all name)"
+  },
+  "o_explode2": {
+   "dash": "dash pie , over(rep78) pie(1, explode) pie(3, explode(10))",
+   "graph": {
+    "graph_options": {
+     "name": "o_explode2"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "pie": [
+         [
+          1,
+          [
+           [
+            "explode",
+            true
+           ]
+          ]
+         ],
+         [
+          3,
+          [
+           [
+            "explode",
+            "10"
+           ]
+          ]
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) pie(1, explode) pie(3, explode(10))"
+  },
+  "o_fmt": {
+   "dash": "dash pie price, over(rep78) plabel(_all sum, format(%9.0fc))",
+   "graph": {
+    "graph_options": {
+     "name": "o_fmt"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          [
+           [
+            "format",
+            "%9.0fc"
+           ]
+          ]
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price, over(rep78) plabel(_all sum, format(%9.0fc))"
+  },
+  "o_line0": {
+   "dash": "dash pie , over(rep78) line(lwidth(thick))",
+   "graph": {
+    "graph_options": {
+     "name": "o_line0"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "line": [
+         [
+          "lwidth",
+          "thick"
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) line(lwidth(thick))"
+  },
+  "o_mul": {
+   "dash": "dash pie , over(rep78) intensity(*.5)",
+   "graph": {
+    "graph_options": {
+     "name": "o_mul"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "intensity": [
+         "mul",
+         0.5
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) intensity(*.5)"
+  },
+  "o_opacity": {
+   "dash": "dash pie , over(rep78) pie(3, color(red%50))",
+   "graph": {
+    "graph_options": {
+     "name": "o_opacity"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "pie": [
+         [
+          3,
+          [
+           [
+            "color",
+            "red%50"
+           ]
+          ]
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) pie(3, color(red%50))"
+  },
+  "o_outside": {
+   "dash": "dash pie , over(rep78) plabel(_all name, position(outside))",
+   "graph": {
+    "graph_options": {
+     "name": "o_outside"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          [
+           [
+            "position",
+            "outside"
+           ]
+          ]
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) plabel(_all name, position(outside))"
+  },
+  "o_pcycle": {
+   "dash": "dash pie , over(rep78) pcycle(2)",
+   "graph": {
+    "graph_options": {
+     "name": "o_pcycle",
+     "pcycle": "2"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "pcycle": 2
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) pcycle(2)"
+  },
+  "o_ptext3": {
+   "dash": "dash pie , over(rep78) ptext(0 20 \"aa\" 90 40 \"bb\" \"cc\", color(red) size(huge) tstyle(heading))",
+   "graph": {
+    "graph_options": {
+     "name": "o_ptext3"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "ptext": [
+         [
+          [
+           [
+            0,
+            20,
+            [
+             "aa"
+            ]
+           ],
+           [
+            90,
+            40,
+            [
+             "bb",
+             "cc"
+            ]
+           ]
+          ],
+          [
+           [
+            "color",
+            "red"
+           ],
+           [
+            "size",
+            "huge"
+           ],
+           [
+            "tstyle",
+            "heading"
+           ]
+          ]
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) ptext(0 20 \"aa\" 90 40 \"bb\" \"cc\", color(red) size(huge) tstyle(heading))"
+  },
+  "o_two": {
+   "dash": "dash pie , over(rep78) plabel(_all percent) plabel(3 \"a\" \"b\", gap(15))",
+   "graph": {
+    "graph_options": {
+     "name": "o_two"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "percent",
+          [],
+          []
+         ],
+         [
+          3,
+          "text",
+          [
+           "a",
+           "b"
+          ],
+          [
+           [
+            "gap",
+            "15"
+           ]
+          ]
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) plabel(_all percent) plabel(3 \"a\" \"b\", gap(15))"
+  },
+  "o_vert": {
+   "dash": "dash pie , over(rep78) plabel(_all name, orientation(vertical) color(red))",
+   "graph": {
+    "graph_options": {
+     "name": "o_vert"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          [
+           [
+            "orientation",
+            "vertical"
+           ],
+           [
+            "color",
+            "red"
+           ]
+          ]
+         ]
+        ]
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) plabel(_all name, orientation(vertical) color(red))"
+  },
   "p1": {
    "dash": "dash pie price mpg weight",
    "graph": {
@@ -1384,54 +2308,6 @@
     ]
    },
    "stata": "graph pie price, over(rep78)"
-  },
-  "p_allcat": {
-   "dash": "dash pie if rep78 > 2, over(rep78) by(foreign) allcategories",
-   "graph": {
-    "graph_options": {
-     "name": "p_allcat"
-    },
-    "if_expr": "rep78 > 2",
-    "in_expr": "",
-    "plots": [
-     {
-      "options": {
-       "gb_flags": {
-        "allcategories": true
-       },
-       "gb_formats": {
-        "rep78": "%8.0g"
-       },
-       "gb_labels": {},
-       "gb_look": {},
-       "gb_opts": {},
-       "gb_over": [
-        [
-         "rep78",
-         {
-          "ttl": "Repair record 1978"
-         }
-        ]
-       ],
-       "gb_stats": [
-        [
-         "count",
-         "",
-         ""
-        ]
-       ],
-       "gb_types": {
-        "rep78": "int"
-       }
-      },
-      "type": "gpie",
-      "vars": "rep78",
-      "xvar": "",
-      "yvar": ""
-     }
-    ]
-   },
-   "stata": "graph pie if rep78 > 2, over(rep78) by(foreign) allcategories"
   },
   "p_angle0": {
    "dash": "dash pie , over(rep78) angle0(0)",
@@ -1640,6 +2516,7 @@
    "dash": "dash pie , over(rep78) by(foreign)",
    "graph": {
     "graph_options": {
+     "by": "foreign",
      "name": "p_by"
     },
     "if_expr": "",
@@ -1686,6 +2563,7 @@
    "dash": "dash pie if rep78 > 2, over(rep78) by(foreign)",
    "graph": {
     "graph_options": {
+     "by": "foreign",
      "name": "p_by_noallcat"
     },
     "if_expr": "rep78 > 2",
@@ -1732,6 +2610,7 @@
    "dash": "dash pie , over(rep78) by(foreign, total)",
    "graph": {
     "graph_options": {
+     "by": "foreign, total",
      "name": "p_by_total"
     },
     "if_expr": "",
@@ -1791,7 +2670,19 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "pie": [
+         [
+          3,
+          [
+           [
+            "color",
+            "red"
+           ]
+          ]
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -1837,7 +2728,19 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "pie": [
+         [
+          1,
+          [
+           [
+            "explode",
+            true
+           ]
+          ]
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -1883,7 +2786,19 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "pie": [
+         [
+          2,
+          [
+           [
+            "explode",
+            "10"
+           ]
+          ]
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -1977,7 +2892,12 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "intensity": [
+         "abs",
+         50
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -2070,7 +2990,18 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "line": [
+         [
+          "lcolor",
+          "black"
+         ],
+         [
+          "lwidth",
+          "thick"
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -2414,7 +3345,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "percent",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -2460,7 +3400,18 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          1,
+          "text",
+          [
+           "one"
+          ],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -2506,7 +3457,21 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          [
+           [
+            "gap",
+            "10"
+           ]
+          ]
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -2552,7 +3517,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -2598,7 +3572,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -2644,7 +3627,22 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "ptext": [
+         [
+          [
+           [
+            0,
+            20,
+            [
+             "t"
+            ]
+           ]
+          ],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -2690,7 +3688,22 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "ptext": [
+         [
+          [
+           [
+            90,
+            40,
+            [
+             "t"
+            ]
+           ]
+          ],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -2978,7 +3991,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -3030,7 +4052,16 @@
         "price": "Price"
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -3081,7 +4112,16 @@
         "pm": ""
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -3132,7 +4172,16 @@
         "pm": ""
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -3179,7 +4228,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -3225,7 +4283,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -3277,7 +4344,16 @@
         "price": "Price"
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -3324,7 +4400,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "foreign",
@@ -3380,7 +4465,16 @@
         "pm": ""
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -3428,7 +4522,16 @@
         "np": ""
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "foreign",
@@ -3483,7 +4586,16 @@
         "pm": ""
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -3532,7 +4644,16 @@
         "pm": ""
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -3581,7 +4702,16 @@
         "pm": ""
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -3628,7 +4758,16 @@
         "price": "Price"
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -3671,7 +4810,16 @@
         "pm": ""
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -3716,7 +4864,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "make",
@@ -3763,7 +4920,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -3821,7 +4987,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -3878,7 +5053,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "percent",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -3924,7 +5108,16 @@
        },
        "gb_labels": {},
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -3976,7 +5169,16 @@
         "price": "Price"
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -4025,7 +5227,16 @@
         "price": "Price"
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -4074,7 +5285,16 @@
         "price": "Price"
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "rep78",
@@ -4123,6 +5343,14 @@
        "gb_labels": {},
        "gb_look": {},
        "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ],
         "sort": "mpg"
        },
        "gb_over": [
@@ -4173,6 +5401,14 @@
        "gb_labels": {},
        "gb_look": {},
        "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ],
         "sort": "ord"
        },
        "gb_over": [
@@ -4275,7 +5511,16 @@
         "weight": "Weight (lbs.)"
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -4335,7 +5580,16 @@
         "weight": "Weight (lbs.)"
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [
@@ -4393,6 +5647,14 @@
        },
        "gb_look": {},
        "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ],
         "sort": "mpg"
        },
        "gb_over": [],
@@ -4448,7 +5710,16 @@
         "price": "Price"
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "sum",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [
         [
          "foreign",
@@ -4503,7 +5774,16 @@
         "zz": ""
        },
        "gb_look": {},
-       "gb_opts": {},
+       "gb_opts": {
+        "plabel": [
+         [
+          0,
+          "name",
+          [],
+          []
+         ]
+        ]
+       },
        "gb_over": [],
        "gb_stats": [
         [

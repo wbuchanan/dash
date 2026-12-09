@@ -144,8 +144,9 @@ end
 // over() names one variable, or several: a slice is then a combination
 // of their values.  The options are sorted by the family's table
 // (_dash_gbar_options under the key gpie): missing, cw, sort, sort(v),
-// descending, angle0(), noclockwise and allcategories are read here; an
-// option the table marks not drawn is noted.  Stata's refusals in its
+// descending, angle0(), noclockwise and allcategories are read here;
+// pie(), plabel(), ptext(), line(), intensity() and pcycle() by
+// _dash_gpie_values (WP-53 PO-1); by() is the graph's.  Stata's refusals in its
 // words and codes; a negative slice is r(459); with no positive slice
 // Stata says so and draws nothing with return code 0, and so does dash
 // (the plot is left empty).  graph pie leaves nothing in r().
@@ -235,7 +236,7 @@ program _dash_graph_k_gpie, rclass
                 else local _gp_sortv `_gp_sv'
             }
         }
-        else {
+        else if inlist("`_gb_vname`k''", "angle0", "angle") {
             // angle0() (and angle()): a number, or Stata's note.
             local _gp_at : copy local _gb_vtext`k'
             capture confirm number `_gp_at'
@@ -267,6 +268,18 @@ program _dash_graph_k_gpie, rclass
         local _gp_wv `_gp_w'
     }
     mata: _dash_gpie_sums(st_local("_gp_vars"), st_local("_gp_overs"), st_local("touse"), st_local("_gp_wv"))
+    // pie(), plabel(), ptext(), line(), intensity() and pcycle().
+    mata: _dash_gpie_values()
+    if `_gb_rc' {
+        mata: _dash_say("err", "", st_local("_gb_msg"), "")
+        exit `_gb_rc'
+    }
+    // by() with allcategories: Stata's refusal (measured 09dec2026).
+    mata: st_local("_gp_by", strofreal(ustrregexm(st_local("_gb_pass"), "(^| )by[(]") > 0))
+    if `_gp_by' & `: list posof "allcategories" in _gb_flags' {
+        display as error "option allcategories not allowed"
+        exit 198
+    }
     if `_gp_min' < 0 {
         display as error "sum for a pie wedge is negative"
         exit 459
@@ -295,7 +308,7 @@ program _dash_graph_k_gpie, rclass
     }
     local _gb_nval 0
     local _gb_osort0 `_gp_sortv'
-    mata: st_local("_gb_vjson", "{" + (st_local("_gp_sortv") != "" ? char(34) + "sort" + char(34) + ":" + char(34) + st_local("_gp_sortv") + char(34) : "") + (st_local("_gp_sortv") != "" & st_local("_gp_angle") != "" ? "," : "") + (st_local("_gp_angle") != "" ? char(34) + "angle0" + char(34) + ":" + strofreal(strtoreal(st_local("_gp_angle")), "%18.0g") : "") + "}")
+    mata: st_local("_gb_vjson", "{" + substr((st_local("_gp_sortv") != "" ? "," + char(34) + "sort" + char(34) + ":" + char(34) + st_local("_gp_sortv") + char(34) : "") + (st_local("_gp_angle") != "" ? "," + char(34) + "angle0" + char(34) + ":" + strofreal(strtoreal(st_local("_gp_angle")), "%18.0g") : "") + st_local("_gp_xjson"), 2, .) + "}")
     mata: _dash_gbar_plot("gpie")
     mata: st_strscalar(st_local("plot_sc"), st_local("_gb_plot"))
     mata: st_strscalar(st_local("vars_sc"), st_local("_gb_vars"))
@@ -549,7 +562,7 @@ program _dash_require_graph_mata
     local _needed _dash_family_opts _dash_family_overlay _dash_graph_overlay ///
         _dash_graph_parens _dash_gbar_yvars _dash_gbar_options _dash_gbar_over _dash_gbar_plot ///
         _dash_gbar_subs _dash_gbar_amount _dash_gbar_levelopts _dash_gbar_values ///
-        _dash_gbar_weight _dash_gpie_vars _dash_gpie_sums
+        _dash_gbar_weight _dash_gpie_vars _dash_gpie_sums _dash_gpie_values _dash_gpie_words
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

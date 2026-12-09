@@ -2233,12 +2233,21 @@ degree.  A click on a slice selects its observations.  After a filter
 move the pie keeps the slices, colors and keys it was built with, a
 slice with no observation left at nothing.  {cmd:sort(}{it:varname}{cmd:)}
 orders the slices by the variable's mean in each slice; a string
-variable there is noted and the order kept.  {cmd:plabel()},
-{cmd:ptext()}, {cmd:pie()}, {cmd:line()}, {cmd:intensity()} and
-{cmd:by()} are noted and not yet drawn.
+variable there is noted and the order kept.
+
+{pstd}
+{cmd:pie()} ({cmd:explode}, {cmd:explode()}, {cmd:color()}),
+{cmd:plabel()}, {cmd:ptext()}, {cmd:line()}, {cmd:intensity()},
+{cmd:pcycle()} and {cmd:by()} are drawn as Stata draws them, with the
+suboptions and the short spellings Stata takes.  A label is counted
+again after a filter move; a slice with no observation left has none.
+Under {cmd:by()} a slice has one color in every panel, and
+{cmd:allcategories} is refused, as in Stata.
 
 {p 12 12 2}{cmd:. dash pie, over(rep78)}{p_end}
 {p 12 12 2}{cmd:. dash pie price, over(rep78) sort descending}{p_end}
+{p 12 12 2}{cmd:. dash pie, over(rep78) pie(3, explode) plabel(_all percent)}{p_end}
+{p 12 12 2}{cmd:. dash pie, over(rep78) by(foreign) plabel(_all name)}{p_end}
 
 {pstd}
 Every other {cmd:dash graph} {it:...}, {cmd:dash graph hbar} among
