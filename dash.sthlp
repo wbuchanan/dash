@@ -39,7 +39,7 @@
 {viewerjumpto "Marker and Transparency Options" "dash##markers"}{...}
 {viewerjumpto "Stata scheme support" "dash##scheme"}{...}
 {viewerjumpto "Unsupported Stata twoway options" "dash##unsupported"}{...}
-{viewerjumpto "Unsupported options of graph bar and graph dot" "dash##unsupported_graph"}{...}
+{viewerjumpto "Unsupported options of Stata's other graph commands" "dash##unsupported_graph"}{...}
 {viewerjumpto "Dependencies"      "dash##dependencies"}{...}
 {viewerjumpto "Author"            "dash##author"}{...}
 {viewerjumpto "Also see"          "dash##alsosee"}{...}
@@ -216,7 +216,8 @@ does after {cmd:dash}.
 
 {pstd}
 {cmd:dash} also draws Stata's {cmd:graph bar}, {cmd:graph hbar},
-{cmd:graph dot} and {cmd:graph pie}; see
+{cmd:graph dot}, {cmd:graph box}, {cmd:graph hbox}, {cmd:graph pie} and
+{cmd:graph matrix}; see
 {help dash##graphfamilies:Stata's other graph commands}.
 
 {pstd}
@@ -2157,17 +2158,24 @@ there, is an invalid point.  The literal is read as data and never run.
 
 {pstd}
 {cmd:dash} also draws Stata's {helpb graph bar},
-{helpb graph_bar:graph hbar}, {helpb graph dot} and {helpb graph pie}, in saved pages and
-in notebooks.  Type the command as you type it for Stata, with
-{cmd:dash} in front:
+{helpb graph_bar:graph hbar}, {helpb graph dot}, {helpb graph box},
+{helpb graph_box:graph hbox}, {helpb graph pie} and
+{helpb graph matrix}, in saved pages and in notebooks.  Type the
+command as you type it for Stata, with {cmd:dash} in front; only
+{cmd:bar} and {cmd:dot} keep the word {cmd:graph}:
 
 {p 8 16 2}{cmd:dash graph bar} {it:yvars} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
 {p 8 16 2}{cmd:dash hbar} {it:yvars} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
 {p 8 16 2}{cmd:dash graph dot} {it:yvars} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash box} {it:yvars} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash hbox} {it:yvars} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash pie} [{it:varlist}] {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash matrix} {it:varlist} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
 
 {pstd}
 {it:yvars}, the statistics, the weights, {cmd:over()} and the options
-are Stata's: see {helpb graph bar} and {helpb graph dot}.  Where Stata
+are Stata's: see {helpb graph bar}, {helpb graph dot},
+{helpb graph box}, {helpb graph pie} and {helpb graph matrix}.  Where Stata
 stops with an error, {cmd:dash} stops with the same message and return
 code.  Stata's commands leave nothing in {cmd:r()}; {cmd:dash} leaves
 {cmd:r(filename)} (see {help dash##results:Stored results}).
@@ -2185,6 +2193,10 @@ the word {cmd:graph} is kept for these two alone:
 {p2col:{cmd:dash graph bar}, {cmd:dash graph dot}}Stata's {cmd:graph bar} and {cmd:graph dot}{p_end}
 {p2col:{cmd:dash gr bar}, {cmd:dash gr dot}}the same: {cmd:gr} is the shortening of {cmd:graph} that Stata takes{p_end}
 {p2col:{cmd:dash hbar}}Stata's {cmd:graph hbar}{p_end}
+{p2col:{cmd:dash box}, {cmd:dash hbox}}Stata's {cmd:graph box} and {cmd:graph hbox}{p_end}
+{p2col:{cmd:dash pie}}Stata's {cmd:graph pie}{p_end}
+{p2col:{cmd:dash matrix}, {cmd:dash mat}}Stata's {cmd:graph matrix}{p_end}
+{p2col:{cmd:dash graph box}, {cmd:dash graph pie}, {cmd:dash graph matrix}}refused, {cmd:r(198)}{p_end}
 {p2colreset}{...}
 
 {p 12 12 2}{cmd:. sysuse auto, clear}{p_end}
@@ -2311,61 +2323,120 @@ them, and every {cmd:dash twoway} {it:...} is refused with
 {ul:Hover.}  Pointing at a bar, a segment of a stacked bar or a dot
 shows its group, the statistic with its name (for example
 {cmd:mean of mpg}) and the number of observations behind it.
-{cmd:hover()}, which names variables of the observations, is not
-taken here ({cmd:option hover not allowed}, {cmd:r(198)}).
+Pointing at a box shows its group, the median, the two quartiles, the
+two adjacent values, the number of outside values and the number of
+observations; at an outside value, its group and the value.  Pointing
+at a slice of a pie shows its name, its value, its percent of the pie
+and the number of observations.  Pointing at a point of a matrix shows
+every variable of the matrix for that observation.
+{cmd:hover()}, which names variables of the observations, is taken by
+{cmd:dash matrix}, as by a scatter, and by no other of these commands
+({cmd:option hover not allowed}, {cmd:r(198)}).
 
 {pstd}
 {ul:Click and selection.}  A click on a bar, a segment or a dot
 highlights its observations in the dashboard's linked graphs and
 filters nothing; a click on empty space clears the highlight.  The
 box-select tool selects every bar or dot the box touches.  The
-lasso selects dots; it does not select bars.  See
+lasso selects dots; it does not select bars.  A click on a box selects
+its observations, on an outside value that observation, and on a slice
+of a pie the slice's observations.  A matrix's points are selected as
+a scatter's are, and a selection made in one cell is shown in every
+cell.  See
 {help dash##linking:Linking and Brushing}.
 
 {pstd}
 {ul:The data table.}  {opt table} lists what is drawn, one row for
 each bar, segment or dot: its groups, the variable when several are
 drawn, the statistic's name, its value and the number of observations
-behind it; see {help dash##table:Data tables}.
+behind it; see {help dash##table:Data tables}.  On {cmd:dash box} and
+{cmd:dash hbox} it lists one row for each box: its groups, the
+variable when several are drawn, the median, the quartiles, the
+adjacent values, the number of outside values and the number of
+observations.  On {cmd:dash matrix} it lists the observations, with
+every variable of the matrix, as a scatter's table does.
+{cmd:dash pie} does not take {opt table}
+({cmd:option table not allowed}, {cmd:r(198)}).
 
 {pstd}
 {ul:Filters.}  A dashboard's filters recompute the statistics from
 the observations that remain.  The categories and their order stay
 as first drawn; while the observations that remain would give other
 categories or another order, the graph is marked
-{cmd:(groups unfiltered)}.
+{cmd:(groups unfiltered)}.  Boxes and the slices of a pie are counted
+again in the same way, each keeping its place, color and key.  A
+matrix hides the observations filtered out, as a scatter does, and
+keeps its cells' scales.
 
 
 {marker differences_graph}{...}
 {title:Differences from Stata's other graph commands}
 
 {pstd}
-For {cmd:dash graph bar}, {cmd:dash hbar} and {cmd:dash graph dot}.
+For {cmd:dash graph bar}, {cmd:dash hbar}, {cmd:dash graph dot},
+{cmd:dash box}, {cmd:dash hbox}, {cmd:dash pie} and {cmd:dash matrix}.
 What {help dash##differences:Differences from twoway} says about the
 page, {cmd:name()}, fonts and the browser holds here too.
 
 {phang2}1.  {ul:The command names.}  {cmd:graph bar} and
-    {cmd:graph dot} keep the word {cmd:graph}; {cmd:graph hbar} is
-    typed {cmd:dash hbar}; see
+    {cmd:graph dot} keep the word {cmd:graph}; {cmd:graph hbar},
+    {cmd:graph box}, {cmd:graph hbox}, {cmd:graph pie} and
+    {cmd:graph matrix} are typed without it ({cmd:dash hbar},
+    {cmd:dash box}, {cmd:dash hbox}, {cmd:dash pie},
+    {cmd:dash matrix}); see
     {help dash##graphfamilies:Stata's other graph commands}.
 
 {phang2}2.  {ul:Filters keep the categories.}  Stata has no filters;
-    under a dashboard filter a category with no observations left
-    keeps its place, drawn empty.
+    under a dashboard filter a category, a box or a slice with no
+    observations left keeps its place, drawn empty.
 
 {phang2}3.  {ul:A dot graph's guides stop at the plot's edge.}
     {cmd:lowextension()} and {cmd:highextension()} are drawn to the
     edge of the plot, with a note; see
-    {help dash##unsupported_graph:Unsupported options of graph bar and graph dot}.
+    {help dash##unsupported_graph:Unsupported options of Stata's other graph commands}.
 
-{phang2}4.  {ul:dash's own options.}  {opt table} is taken and
-    {opt hover()} is not; see
+{phang2}4.  {ul:dash's own options.}  {opt table} is taken by all but
+    {cmd:dash pie}, and {opt hover()} by {cmd:dash matrix} alone; see
     {help dash##graphfamilies:Stata's other graph commands}.
 
 {phang2}5.  {ul:Size.}  Stata draws any number of bars and dots, and
     so does {cmd:dash}; past {cmd:$dash_max_bar_shapes} (10,000) it
     prints a note that they may be slow in the browser and draws the
-    graph; see {help dash##limits:Resource limits}.
+    graph.  A matrix of more than {cmd:$dash_max_matrix_panels} (132)
+    scatters is drawn with the same note; see
+    {help dash##limits:Resource limits}.
+
+{phang2}6.  {ul:A slice is its exact share.}  Stata rounds each slice
+    of a pie to a whole degree; {cmd:dash pie} draws the share itself,
+    so a slice's edges are not exactly Stata's, by less than can be
+    seen.
+
+{phang2}7.  {ul:A matrix is one graph.}  Stata draws a scatterplot
+    matrix as a grid of plots.  {cmd:dash matrix} draws it as one
+    graph with one toolbar: zooming or panning moves the whole
+    matrix, not one cell.  After a filter move the cells keep the
+    scales they were built with.
+
+{phang2}8.  {ul:jitter() is not Stata's draw.}  Stata's random
+    numbers for {cmd:jitter()} cannot be repeated outside Stata, so a
+    jittered matrix's points are near, not at, Stata's places; with
+    {cmd:jitterseed()} they are the same in every page built.  A
+    jittered point stays inside its cell.
+
+{phang2}9.  {ul:A matrix's ticks in one known case.}  A variable that
+    runs from 5 to 23 (as {cmd:trunk} in the auto data) has ticks at 0,
+    10 and 20 in a matrix of twelve variables, where Stata draws 0 and
+    20.  Every other axis measured has Stata's ticks.
+
+{phang2}10.  {ul:Legend keys of bars and pies.}  The colored key of a
+    bar graph's or a pie's legend is drawn about a fifth smaller than
+    Stata's; the key's text and the legend's box are in Stata's
+    place.
+
+{phang2}11.  {ul:by() with diagonal().}  Stata stops on
+    {cmd:graph matrix} with {cmd:by()} and {cmd:diagonal()} together
+    ({cmd:option plegend() not allowed}); {cmd:dash matrix} draws the
+    graph.
 
 
 {marker subcommands}
@@ -9140,7 +9211,7 @@ abbreviates {cmd:title()} and works, {cmd:titel(x)} is
 
 
 {marker unsupported_graph}{...}
-{title:Unsupported options of graph bar and graph dot}
+{title:Unsupported options of Stata's other graph commands}
 
 {pstd}
 Every option {cmd:graph bar}, {cmd:graph hbar} and {cmd:graph dot}
@@ -9164,7 +9235,34 @@ silence too:
 {p2col:{opt marker()} and {opt dots()} of {cmd:graph dot}}{opt mlabel()}, {opt mlabstyle()}, {opt mlabposition()}, {opt mlabgap()}, {opt mlabangle()}, {opt mlabtextstyle()}, {opt mlabsize()}, {opt mlabcolor()}, {opt msangle()}, {opt msymangle()}, {opt mlalign()}, {opt mlpattern()}{p_end}
 {p2col:{opt dots()} alone}{opt mlabalignment()}, {opt mlabjustification()}, {opt mlabfontface()}{p_end}
 {p2col:{opt lines()} and {opt rectangles()}}{opt lalign()}{p_end}
+{p2col:{opt box()} of {cmd:graph box}}{opt blalign()}, {opt lalign()}{p_end}
+{p2col:{opt lines()} and {opt medline()} of {cmd:graph box}}{opt lalign()}{p_end}
+{p2col:{opt marker()} and {opt medmarker()} of {cmd:graph box}}{opt msangle()}, {opt msymangle()}, {opt mlalign()}, {opt mlabel()}, {opt mlabstyle()}{p_end}
+{p2col:{opt medmarker()} alone}{opt mlabalignment()}, {opt mlabjustification()}, {opt mlabfontface()}{p_end}
 {p2colreset}{...}
+
+{pstd}
+{ul:graph box and graph hbox.}  Every option is accepted and drawn but
+{opt capsize()}: Stata's end ticks on the whiskers are under a
+thousandth of the graph's height, and {cmd:dash} draws none.
+
+{pstd}
+{ul:graph pie.}  Every option is accepted and drawn.
+
+{pstd}
+{ul:graph matrix.}  Every option is accepted.  These are taken, named
+in a note ({cmd:dash matrix: ... taken and not drawn}) and not drawn:
+{opt ttitle()}, which Stata writes under the first column; the label
+suboptions that only move or restyle ticks ({opt labgap()},
+{opt alternate}, {opt tlength()}, {opt tposition()}, {opt tstyle()},
+{opt noticks}); and the words of {opt yscale()} and {opt xscale()}
+other than {opt off} ({opt noline}, {opt lcolor()},
+{opt titlegap()}).  A minor label ({opt ymlabel()}, {opt xmlabel()},
+{opt tmlabel()}) is drawn at a label's size, where Stata's is
+smaller.  {opt tline()} at a value outside the first variable's range
+is not drawn.  An unknown suboption with a value is refused as
+{cmd:option ytitle not allowed} where Stata's line is
+{cmd:option ytitle() not allowed}.
 
 
 {marker dependencies}

@@ -7252,7 +7252,7 @@
   - File Names and Line Numbers: dash_render_graph.py _dash_gbar_legend (the swatch quads of graph bar, graph hbar and dash pie); dash_render_legend.py _dash_legend_keys
   - Description: Found 09dec2026 by the image pairs pie-over and pie-s2color (scripts/corpus/family_pairs.jsonl, WP-53 PE-4; docs/bugs/pairs/pie-over.png, pie-s2color.png). Under stcolor Stata's key swatch of `graph pie, over(rep78)` is 34 by 14 px (720 x 432 px graph) and dash's 28 by 11 px, each edge 2 to 4 px inside Stata's; under s2color 43 by 12 px against 39 by 10 px (528 x 384 px). The size differs by 18% to 21% of the swatch: can be seen (D89's bound is 10%). The key texts and the legend's box are in place. The swatch is a quad, and Bokeh draws an area's legend key with a tenth of the key's box left clear on every side. graph bar's and graph hbar's keys are drawn by the same code (WP-52), so they share it; a dot graph's keys are markers and do not.
   - Suggested fix: Draw the swatch over the whole of its key box (a key painter as the marker keys have, or a key box a quarter larger with the text's place held), and hold the swatch's size to Stata's in a pair.
-  - Resolution:
+  - Resolution: Open; documented 09dec2026 (dash.sthlp, Differences from Stata's other graph commands, 10).
 
 - [x] Title: graph box's capsize() end ticks are not drawn
   - File Names and Line Numbers: dash_graph.mata _dash_gbar_values (capsize is read and checked); dash_render_graph.py _gbox_parts
@@ -7276,7 +7276,7 @@
   - File Names and Line Numbers: dash_render_axes.py _dash_natscale_ticks; dash_render_graph.py _gmatrix_ticks; test/test_graph_matrix.py (UNRULED)
   - Description: Found 09dec2026 (WP-53 MG-2) against test/fixtures/matrix_layout_truth.json, m12. Stata draws trunk's ticks at 0 and 20 where dash draws 0, 10 and 20: Stata's own `_natscale 5 23 3` answers a step of 20, the model 10 (one of the ranges the model is known to miss; see "ylabel(#N) and xlabel(#N) ticks fall where Bokeh puts them"). The entry first named foreign's ticks too (0 and 1 against 0, .5, 1); that was the matrix's own rule of drawing a tick up to .63 of a step outside the data, which section 53-08 replaced by natscale's ticks as they are (measured 09dec2026: `graph matrix ..., by(foreign)` draws Domestic's mpg at 10, 20, 30 where the old rule drew 40 too), and foreign's ticks are Stata's since.
   - Suggested fix: Correct the natscale model for the range 5 to 23 at three ticks.
-  - Resolution: Open. foreign's ticks fixed 09dec2026 (WP-53 MO-2); pinned by test/test_graph_matrix.py::TestGrid::test_cells_and_axes_are_statas[m12] and TestTexts::test_tick_rules_are_statas.
+  - Resolution: Open; documented 09dec2026 (dash.sthlp, Differences from Stata's other graph commands, 9). foreign's ticks fixed 09dec2026 (WP-53 MO-2); pinned by test/test_graph_matrix.py::TestGrid::test_cells_and_axes_are_statas[m12] and TestTexts::test_tick_rules_are_statas.
 
 - [x] Title: dash matrix does not draw bmsymbol(), jitter(), diagonal(), maxes(), iscale(), scale() or by()
   - File Names and Line Numbers: tables/family_options.tsv (the gmatrix rows; tables gmatrix.diag and gmatrix.maxes); dash_graph.mata _dash_gm_options; _dash_graph.ado _dash_graph_k_gmatrix; dash_render_graph.py _gmatrix_axes, _gmatrix_diagonal, _gmatrix_jitter, _gmatrix_ticks, _gmatrix_factor, _dash_gmatrix_scale, _map_gmatrix
@@ -7290,11 +7290,17 @@
   - Suggested fix: None.
   - Resolution: Will not be fixed 09dec2026 (D89). Bounded by test/test_graph_matrix.py.
 
+- [x] Title: dash matrix refused table and listed two variables
+  - File Names and Line Numbers: tables/family_options.tsv (gmatrix, table); dash_render_core.py _dash_table_vars
+  - Description: Found 09dec2026 while reading the build for the help (WP-53 DC-2). `dash matrix price mpg weight, table` stopped with "option table not allowed", r(198), where `dash scatter mpg weight, table` and `dash box price, table` draw their tables: the matrix's row of the option table said table needs a value, so only `table(rows(5))` was taken. And the table it then drew listed Mileage and Price alone: the variables of the scatter the matrix runs as, not the matrix's three (its tooltip names all three).
+  - Suggested fix: Mark the option's value optional; list a matrix plot's `vars` in _dash_table_vars.
+  - Resolution: Fixed 09dec2026 (WP-53 DC-2). Pinned by test/test_graph_matrix.py::TestLook::test_tooltip_and_table_name_every_variable (failed before the fix: two columns) and test/test_graph_family.cscript Q5307-4 (table, table(rows(5)) and hover(make) build).
+
 - [ ] Title: dash matrix: the small remainder of its axis options
   - File Names and Line Numbers: dash_render_graph.py _gmatrix_axes (the plan's "left"), _map_gmatrix; dash_graph.mata _dash_gm_options
   - Description: Found 09dec2026 (WP-53 MO-2), measured on Stata's pictures. (1) ymlabel(), xmlabel() and tmlabel() draw their labels at a label's size where Stata's are the scheme's minor label size (54 units against 89.9): one Bokeh axis has one label size. (2) ttitle() draws a title under the first column in Stata; dash names it in a note and draws nothing. (3) The label suboptions that only move or restyle ticks (labgap(), alternate, tlength(), tposition(), tstyle(), noticks) and yscale()'s words other than off (noline, lcolor(), titlegap()) are named in a note and not drawn. (4) Stata refuses `maxes(ytitle("a"))` with "option ytitle() not allowed" where dash's line is "option ytitle not allowed", and `diagopts(fintensity(50))` likewise. (5) Stata stops on `by()` with `diagonal()` ("option plegend() not allowed", a fault of its own); dash draws the graph. (6) tline() outside the first variable's range is drawn by Stata outside the cell; dash draws none.
   - Suggested fix: A second axis for the minor labels; a label under the first column for ttitle(); read the remaining suboptions.
-  - Resolution: Open.
+  - Resolution: Open; documented 09dec2026 (dash.sthlp, Unsupported options of Stata's other graph commands, graph matrix; Differences, 11).
 
 - [x] Title: dash matrix against Stata's graph matrix: twelve image pairs
   - File Names and Line Numbers: docs/bugs/pairs/mx-m3.png, mx-m2.png, mx-m4.png, mx-m6.png, mx-half.png, mx-mark.png, mx-aw.png, mx-title.png, mx-mlab.png, mx-s2.png, mx-econ.png, mx-half-s2.png; scripts/corpus/family_pairs.jsonl
