@@ -4303,7 +4303,7 @@ after {cmd:else} and a one-line {cmd:if}'s condition:
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:twoway}, {cmd:twowa}, {cmd:twow}, {cmd:two}, {cmd:tw}}{cmd:dash}{p_end}
 {p2col:{cmd:scatter}, {cmd:sc}, {cmd:line}, {cmd:tsline}, {cmd:tsrline}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:bar} or {cmd:dot}}the same, with {cmd:dash} in front{p_end}
-{p2col:{cmd:graph} or {cmd:gr}, then {cmd:hbar}}{cmd:dash hbar}{p_end}
+{p2col:{cmd:graph} or {cmd:gr}, then {cmd:hbar}, {cmd:box}, {cmd:hbox}, {cmd:pie}, {cmd:matrix}, {cmd:matri}, {cmd:matr}, {cmd:mat}}{cmd:dash} and that word: {cmd:dash hbar}, {cmd:dash box}{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}
@@ -4332,9 +4332,10 @@ Programs and ado-files defined outside a {cmd:dash} cell draw with Stata.
 rest of the command: {cmd:name()} registers the graph for
 {cmd:dash build}, which draws it, and {cmd:dash} prints its one-line note.
 The cell keeps its lines, so Stata's line numbers still match.  Twoway
-commands and {cmd:graph bar}, {cmd:graph hbar} and {cmd:graph dot} go to
-{cmd:dash}, so a cell may show {cmd:dash}'s graphs beside
-Stata's own pictures -- {cmd:graph box}, {cmd:graph pie}, {cmd:histogram}
+commands and {cmd:graph bar}, {cmd:graph hbar}, {cmd:graph dot},
+{cmd:graph box}, {cmd:graph hbox}, {cmd:graph pie} and
+{cmd:graph matrix} go to {cmd:dash}, so a cell may show {cmd:dash}'s
+graphs beside Stata's own pictures -- {cmd:histogram}, {cmd:kdensity}
 and the other Stata graph commands -- and nothing is printed about it.
 
 {pstd}

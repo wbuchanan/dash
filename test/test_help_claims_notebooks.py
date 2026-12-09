@@ -240,17 +240,18 @@ class TestRewriteTable:
                     assert new == "dash mpg weight", t
                 elif how == "skipped":
                     assert new.startswith("_dash_skip "), t
-                elif how.startswith("dash "):
-                    # graph hbar: the graph word becomes dash
-                    assert new == how + " mpg weight", t
+                elif how.startswith("dash and"):
+                    # graph hbar, box, hbox, pie, matrix: the graph
+                    # word becomes dash
+                    assert new == "dash " + t.split()[1] + " mpg weight", t
                 else:
                     assert new == "dash " + t + " mpg weight", t
 
     def test_mixed_cells_and_subcommand_words(self):
-        """Twoway commands and graph bar, hbar and dot go to dash
-        (P4-23, WP-52 DC-1); a twoway word alone or before one of dash's
-        subcommand words is left (P4-14)."""
-        for cmd in ("graph box mpg", "graph pie mpg", "histogram mpg"):
+        """Twoway commands and graph bar, hbar, dot, box, hbox, pie and
+        matrix go to dash (P4-23, WP-52 DC-1, WP-53 DC-1); a twoway word
+        alone or before one of dash's subcommand words is left (P4-14)."""
+        for cmd in ("graph dir", "matrix dir", "histogram mpg"):
             assert dm.rewrite_line(cmd).text == cmd
         part = _part("What is rewritten.")
         listed = set(re.findall(

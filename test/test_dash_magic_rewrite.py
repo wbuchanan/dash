@@ -40,6 +40,7 @@ from magic_rewrite_helpers import _decode, _rows  # noqa: E402
 
 _TRUTH = os.path.join(_HERE, "fixtures", "wp51_command_words_truth.json")
 _TRUTH52 = os.path.join(_HERE, "fixtures", "wp52_command_words_truth.json")
+_TRUTH53 = os.path.join(_HERE, "fixtures", "wp53_command_words_truth.json")
 
 
 _ROWS = _rows()
@@ -48,6 +49,7 @@ _FAMILIES = sorted({r["family"] for r in _ROWS})
 
 _truth = json_reader(_TRUTH)
 _truth52 = json_reader(_TRUTH52)
+_truth53 = json_reader(_TRUTH53)
 
 
 _LINE_END = re.compile(r"\r\n|\r|\n")
@@ -154,7 +156,7 @@ class TestInvariants:
                 nxt = re.match(r"[ \t]*(\w*)", x[len(mx):]).group(1)
                 assert mx == "" or _spelling(mx) or (
                     mx in dm._GRAPH_WORDS
-                    and nxt in dm._GRAPH_HBAR_WORDS), (r["id"], mx, my)
+                    and nxt in dm._FAMILY_FIRST_WORDS), (r["id"], mx, my)
 
     def test_no_dash_twoway(self):
         pat = re.compile(r"(?i)(?<![\w.])dash\s+(?:(?:gr|graph)\s+)?"
@@ -233,8 +235,13 @@ _DRAWING = ("twoway", "graph_twoway", "shortcut", "shortcut_ts",
 _GROUPS = ("twoway", "graph_twoway", "shortcut", "capture", "quietly",
            "noisily", "frame", "version", "do", "program", "program_define",
            "case", "by", "bare", "export", "combine", "save", "display")
-#: The graph families' groups, measured in wp52_command_words_truth.json.
-_FAMILY_GROUPS = ("graph_bar", "graph_hbar", "graph_dot")
+#: The graph families' groups, measured in wp52_command_words_truth.json
+#: (bar, hbar, dot) and wp53_command_words_truth.json (the others).
+_FAMILY_GROUPS = ("graph_bar", "graph_hbar", "graph_dot", "graph_box",
+                  "graph_hbox", "graph_pie", "graph_matrix")
+#: `gr pie' is `graph pie': the fixture's comparison says the two SVG files
+#: differ, and they do in their clipPath ids alone (measured 09dec2026).
+_SAME_AS_GRAPH = {("gr", "pie")}
 #: NB-2's groups: graph + the subcommand words, and the module set of each.
 _SKIP_GROUPS = {"export": "_EXPORT_WORDS", "combine": "_COMBINE_WORDS",
                 "save": "_SAVE_WORDS", "display": "_DISPLAY_WORDS"}
@@ -275,12 +282,14 @@ class TestTheTableFollowsStata:
     @pytest.mark.parametrize("group", _GROUPS + _FAMILY_GROUPS)
     def test_group(self, group):
         if group in _FAMILY_GROUPS:
-            # The families (wp52_command_words_truth.json): a line is
-            # rewritten if and only if Stata drew the family's graph
-            # with it.
-            t, fam = _truth52(), group[len("graph_"):]
+            # The families: a line is rewritten if and only if Stata
+            # drew the family's graph with it.
+            fam = group[len("graph_"):]
+            t = _truth52() if fam in ("bar", "hbar", "dot") else _truth53()
             lines = [("%s %s mpg, over(foreign)" % (g["word"], fam),
-                      g["rc"][fam] == 0 and g["same_graph_as_graph"][fam])
+                      g["rc"][fam] == 0 and (
+                          g["same_graph_as_graph"][fam]
+                          or (g["word"], fam) in _SAME_AS_GRAPH))
                      for g in t["graph_words"]]
             lines += [(v["cmd"], v["rc"] == 0 and v["same_graph_as_full"])
                       for v in t["type_words"][fam]["rows"]]
@@ -612,6 +621,9 @@ class TestHelpers:
         assert m("graph bar mpg", 0) == (0, 0, "dash ", "rewritten")
         assert m("gr dot mpg", 0) == (0, 0, "dash ", "rewritten")
         assert m("graph hbar mpg", 0) == (0, 5, "dash", "rewritten")
+        assert m("graph box mpg", 0) == (0, 5, "dash", "rewritten")
+        assert m("gr pie, over(a)", 0) == (0, 2, "dash", "rewritten")
+        assert m("graph mat a b", 0) == (0, 5, "dash", "rewritten")
         for masked in ("graph expo x.png", "graph comb g1", "graph sav g1",
                        "graph d g1", "graph dir", "gra export x",
                        "graph exportx x", "Graph export x"):
@@ -622,7 +634,8 @@ class TestHelpers:
                        "twoway twoway scatter", "twoway Twoway s", "tw G x",
                        "tw graph x", "tw t x", "scatter[aw=price] mpg",
                        "twowayx a", "do", "display 1", "graph bar",
-                       "graph box mpg", "twoway hbar mpg",
+                       "graph box", "graph ma a b", "matrix dir",
+                       "pie a b", "twoway box mpg", "twoway hbar mpg",
                        "twoway graph bar mpg", "gra bar mpg",
                        "dash scatter a b", "gra twoway x", "twow x",
                        "TWOWAY x", "Scatter a b", "line\n"):

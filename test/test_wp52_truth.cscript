@@ -751,9 +751,10 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w52_run' {
     // graph: a page of one figure and one layer of shapes (with graph
     // dot's guide), or a registered graph for name().
     // Q5208-2: every line the rewriter leaves returns under Stata the
-    // code measured for it (08dec2026).
+    // code measured for it (08dec2026).  graph box, pie and
+    // matrix lines are dash's since WP-53 (test_wp53_truth S09).
     // ------------------------------------------------------------
-    local s08_left "family-7 198 family-8 0 family-9 0 family-10 0 family-11 198 family-12 198 family-13 199 family-14 199"
+    local s08_left "family-7 198 family-11 198 family-12 198 family-13 199 family-14 199"
     capture noisily python: import magic_rewrite_helpers as _mh; _mh.family_cases(sfi.Macro.getLocal("w52_work"))
     _w52_expect Q5208-1 "(_rc == 0)" "the family rows could not be written (rc `=_rc')"
     tempname s08_fh

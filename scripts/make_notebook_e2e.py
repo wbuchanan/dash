@@ -143,6 +143,9 @@ E2E = [S1, S2,
        ("code", "gbar", [
            "%%stata",
            'graph bar mpg, over(foreign) title("Mean mileage")']),
+       ("code", "gpie", [
+           "%%stata",
+           'graph pie, over(rep78) title("Repair shares")']),
        ("code", "off", ["%dash off"]),
        ("code", "after-off", [
            "%%stata",

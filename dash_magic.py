@@ -137,8 +137,10 @@ _GRAPH_HBAR_WORDS = frozenset(w for first, two, k, on in _FIRST_WORDS
 #: The first words that are a graph family of their own under dash.
 _FAMILY_FIRST_WORDS = frozenset(w for first, two, _k, on in _FIRST_WORDS
                                 if on and not two for w in first)
-#: graph's family words dash draws (WP-52 DC-1): insert `dash ' (bar, dot)
-#: or replace the graph word with `dash' (hbar).
+#: graph's family words dash draws: insert `dash ' (bar, dot; WP-52 DC-1)
+#: or replace the graph word with `dash' (hbar, and box, hbox, pie and
+#: matrix with its short spellings: every word of _FAMILY_FIRST_WORDS;
+#: WP-53 DC-1).
 _FAMILY_INSERT = _GRAPH_BAR_WORDS | _GRAPH_DOT_WORDS
 #: graph's subcommands a cell dash draws skips (NB-2), and their events.
 _SKIP_KINDS = ((_EXPORT_WORDS, "skipped-export"),
@@ -383,8 +385,9 @@ def _match(masked, pos):
     word, is replaced by `dash' (never before a dash subcommand word, a
     graph family's own first word, or another twoway or graph word);
     `graph bar' and `graph dot' with something after them gain `dash '
-    in front, and the graph word of `graph hbar' becomes `dash' (WP-52
-    DC-1); graph export, combine, save and display are skipped; a
+    in front, and the graph word of `graph hbar', `graph box', `graph
+    hbox', `graph pie' and `graph matrix' becomes `dash' (WP-52 DC-1,
+    WP-53 DC-1); graph export, combine, save and display are skipped; a
     shortcut plot type with something after it gains `dash '; a do-file
     line is reported."""
     w1, e1 = _word(masked, pos)
@@ -399,7 +402,7 @@ def _match(masked, pos):
                 and _bounded(masked, e2):
             if w2 in _GRAPH_TWOWAY_WORDS:
                 end = e2
-            if w2 in _FAMILY_INSERT or w2 in _GRAPH_HBAR_WORDS:
+            if w2 in _FAMILY_INSERT or w2 in _FAMILY_FIRST_WORDS:
                 if not masked[e2:].strip(" \t\r\n"):
                     return None
                 if w2 in _FAMILY_INSERT:

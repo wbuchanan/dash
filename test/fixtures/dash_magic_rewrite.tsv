@@ -95,11 +95,23 @@ family-4	family	auto	-	graph dot mpg, over(rep78)	dash graph dot mpg, over(rep78
 family-5	family	auto	-	quietly graph bar mpg, over(foreign) name(g1)	quietly dash graph bar mpg, over(foreign) name(g1)	1:rewritten:graph
 family-6	family	auto	-	graph bar mpg, ///\n    over(foreign)	dash graph bar mpg, ///\n    over(foreign)	1:rewritten:graph
 family-7	family	auto	-	graph bar	=	-
-family-8	family	auto	-	graph box mpg, over(foreign)	=	-
-family-9	family	auto	-	graph pie, over(rep78)	=	-
-family-10	family	auto	-	graph matrix mpg weight price	=	-
 family-11	family	auto	-	twoway graph bar mpg	=	-
 family-12	family	auto	-	twoway hbar mpg	=	-
 family-13	family	auto	-	gra bar mpg, over(foreign)	=	-
 family-14	family	auto	-	hbar mpg, over(foreign)	=	-
 family-15	family	auto	-	graph bar mpg, over(foreign)\ngraph export zz52.png, replace	dash graph bar mpg, over(foreign)\n_dash_skip 2 graph export zz52.png, replace	1:rewritten:graph;2:skipped-export:graph export
+family53-1	family53	auto	-	graph box mpg, over(foreign)	dash box mpg, over(foreign)	1:rewritten:graph
+family53-2	family53	auto	-	graph hbox price mpg, over(foreign)	dash hbox price mpg, over(foreign)	1:rewritten:graph
+family53-3	family53	auto	-	graph pie, over(rep78)	dash pie, over(rep78)	1:rewritten:graph
+family53-4	family53	auto	-	gr pie price, over(rep78)	dash pie price, over(rep78)	1:rewritten:gr
+family53-5	family53	auto	-	graph matrix mpg weight price	dash matrix mpg weight price	1:rewritten:graph
+family53-6	family53	auto	-	gr  mat mpg weight, half	dash  mat mpg weight, half	1:rewritten:gr
+family53-7	family53	auto	-	quietly graph box mpg, ///\n    over(rep78)	quietly dash box mpg, ///\n    over(rep78)	1:rewritten:graph
+family53-8	family53	auto	-	graph pie, over(rep78)\ngraph export zz53.png, replace	dash pie, over(rep78)\n_dash_skip 2 graph export zz53.png, replace	1:rewritten:graph;2:skipped-export:graph export
+family53-9	family53	auto	-	graph pie	=	-
+family53-10	family53	auto	-	graph matrix	=	-
+family53-11	family53	auto	-	matrix dir	=	-
+family53-12	family53	auto	-	box mpg, over(foreign)	=	-
+family53-13	family53	auto	-	pie mpg weight	=	-
+family53-14	family53	auto	-	gra box mpg	=	-
+family53-15	family53	auto	-	twoway box mpg	=	-

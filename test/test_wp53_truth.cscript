@@ -275,6 +275,72 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w53_run' {
 }
 * ==== end S00 ====
 
+* ==== S09 DC-1: the rewriter's box, pie and matrix lines ====
+local only : env WP53_ONLY
+if inlist("`only'", "", "S09") & `: list posof "S09" in w53_run' {
+    display as text "S09 start " c(current_date) " " c(current_time)
+    local s09_repo = substr("`c(pwd)'", 1, strlen("`c(pwd)'") - strlen("/test"))
+    capture python: pass
+    capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s09_repo"), sfi.Macro.getLocal("s09_repo") + "/test"]
+    if _rc != 0 capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s09_repo"), sfi.Macro.getLocal("s09_repo") + "/test"]
+    // ------------------------------------------------------------
+    // Q5309-1: every graph box, hbox, pie and matrix line of a notebook
+    // cell the rewriter sends to dash (test/fixtures/
+    // dash_magic_rewrite.tsv, family53; the helper writes each
+    // rewritten text to a do-file, none is typed here) runs under dash
+    // and leaves a page.
+    // Q5309-2: every line the rewriter leaves returns under Stata the
+    // code measured for it (09dec2026).
+    // ------------------------------------------------------------
+    local s09_left "family53-9 198 family53-10 198 family53-11 0 family53-12 199 family53-13 199 family53-14 199 family53-15 198"
+    capture noisily python: import magic_rewrite_helpers as _mh; _mh.family_cases(sfi.Macro.getLocal("w53_work"), "family53", "q5309", ())
+    _w53_expect Q5309-1 "(_rc == 0)" "the family rows could not be written (rc `=_rc')"
+    tempname s09_fh
+    local s09_n 0
+    local s09_nd 0
+    local s09_ns 0
+    capture file open `s09_fh' using "`w53_work'/q5309_cases.txt", read text
+    if _rc == 0 {
+        file read `s09_fh' s09_id
+        while r(eof) == 0 {
+            file read `s09_fh' s09_kind
+            local ++s09_n
+            sysuse auto, clear
+            capture graph drop _all
+            capture dash clear
+            capture noisily do "`w53_work'/q5309_`s09_n'.do"
+            local s09_rc = _rc
+            local s09_page `"`r(filename)'"'
+            if "`s09_kind'" == "stata" {
+                local ++s09_ns
+                local s09_at : list posof "`s09_id'" in s09_left
+                local s09_want : word `=`s09_at' + 1' of `s09_left'
+                _w53_expect Q5309-2 "(`s09_at' > 0)" "`s09_id' has no measured code"
+                _w53_expect Q5309-2 `"("`s09_rc'" == "`s09_want'")"' "`s09_id': rc `s09_rc' under Stata, `s09_want' measured"
+            }
+            else {
+                local ++s09_nd
+                _w53_expect Q5309-1 "(`s09_rc' == 0)" "`s09_id': rc `s09_rc' under dash"
+                capture confirm file `"`s09_page'"'
+                _w53_expect Q5309-1 "(_rc == 0)" "`s09_id': dash left no page"
+                capture erase `"`s09_page'"'
+            }
+            capture erase "`w53_work'/q5309_`s09_n'.do"
+            file read `s09_fh' s09_id
+        }
+        file close `s09_fh'
+    }
+    capture erase "`w53_work'/q5309_cases.txt"
+    _w53_expect Q5309-1 "(`s09_nd' >= 8)" "`s09_nd' rewritten lines were run, 8 or more expected"
+    _w53_done Q5309-1 "every box, pie and matrix line the rewriter sends to dash leaves a page"
+    _w53_expect Q5309-2 "(`s09_ns' == `: word count `s09_left'' / 2)" "`s09_ns' left lines were run, `=`: word count `s09_left'' / 2' measured"
+    _w53_done Q5309-2 "every box, pie and matrix line the rewriter leaves returns Stata's measured code"
+    capture graph drop _all
+    capture dash clear
+    display as text "S09 end " c(current_date) " " c(current_time)
+}
+* ==== end S09 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

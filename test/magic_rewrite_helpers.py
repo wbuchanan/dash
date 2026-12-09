@@ -61,23 +61,24 @@ def _rows():
     return rows
 
 
-def family_cases(work):
-    """Write the family rows' lines for the truth cscript: a do-file
-    ``q5208_<k>.do`` in *work* for each row of the family ``family`` and
-    for ``untouched-2`` -- the rewritten text of a row dash draws, the
-    line as typed of a row left to Stata -- and ``q5208_cases.txt``, two
-    lines a case: the row's id, and ``bar``, ``dot`` or ``named`` (what
-    dash is to leave) or ``stata``.  Returns the number of cases."""
+def family_cases(work, family="family", stem="q5208",
+                 more=("untouched-2",)):
+    """Write the family rows' lines for a truth cscript: a do-file
+    ``<stem>_<k>.do`` in *work* for each row of the family *family* and
+    for the rows *more* names -- the rewritten text of a row dash draws,
+    the line as typed of a row left to Stata -- and ``<stem>_cases.txt``,
+    two lines a case: the row's id, and ``bar``, ``dot`` or ``named``
+    (what dash is to leave) or ``stata``.  Returns the number of cases."""
     rows = [r for r in _rows()
-            if r["family"] == "family" or r["id"] == "untouched-2"]
-    with open(os.path.join(work, "q5208_cases.txt"), "w",
+            if r["family"] == family or r["id"] in more]
+    with open(os.path.join(work, stem + "_cases.txt"), "w",
               encoding="utf-8") as lst:
         for k, r in enumerate(rows, 1):
             text = r["expected"]
             kind = ("stata" if text == r["input"] else
                     "named" if "name(" in text else
                     "dot" if " dot " in text else "bar")
-            with open(os.path.join(work, "q5208_%d.do" % k), "w",
+            with open(os.path.join(work, "%s_%d.do" % (stem, k)), "w",
                       encoding="utf-8") as fh:
                 fh.write(text + "\n")
             lst.write("%s\n%s\n" % (r["id"], kind))
