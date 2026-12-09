@@ -684,3 +684,113 @@ def svg_axis_extent(path, axis, tick_values=None):
 
 
 svg_axis_extent.last_reason = None
+
+
+# ---------------------------------------------------------------------------
+# graph box (WP-53 BX-3)
+# ---------------------------------------------------------------------------
+
+_BOX_TOL = 1.0          # px of the SVG's own grid
+_BOX_WHITE = (None, "", "none", "#ffffff")
+_CIRCLE_RE = re.compile(r"<circle\b([^>]*)>")
+_CIRCLE_ATTR_RE = re.compile(r'([\w:-]+)="([^"]*)"')
+
+
+def _box_round(v, nd=2):
+    return None if v is None else round(float(v), nd)
+
+
+def svg_circles(path):
+    """Every <circle> of an SVG in document order: ``cx``, ``cy``, ``r``,
+    ``fill`` and ``stroke`` (lower case; None for none)."""
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+    out = []
+    for m in _CIRCLE_RE.finditer(text):
+        a = dict(_CIRCLE_ATTR_RE.findall(m.group(1)))
+        st = dict(p.split(":", 1) for p in a.get("style", "").split(";")
+                  if ":" in p)
+        fill = st.get("fill", "").lower()
+        stroke = st.get("stroke", "").lower()
+        out.append({"cx": float(a["cx"]), "cy": float(a["cy"]),
+                    "r": float(a["r"]),
+                    "fill": None if fill in ("", "none") else fill,
+                    "stroke": None if stroke in ("", "none") else stroke})
+    return out
+
+
+def svg_boxes(path, horizontal):
+    """The boxes of a graph box (*horizontal*: graph hbox) SVG, along the
+    category axis (WP-53 BX-3): ``(boxes, units_per_px)``, or ``(None,
+    None)`` when the value axis cannot be read.  A box is its place and
+    width in px (``at_px``, ``width_px``), and in the value axis's units
+    its two ends (``p25``, ``p75``), its median line (``p50``,
+    ``median_lines``), the whiskers' far ends (``adj_lo``, ``adj_hi``,
+    ``whisker_segments``), its caps' widths in px (``cap_px``) and the
+    values outside (``outside``).  A box of no height is its median line
+    alone (``line_only``)."""
+    reading = svg_axis_reading(path, "x" if horizontal else "y")
+    fit, pairs = reading.get("fit"), reading.get("pairs")
+    if not fit or fit["space"] != "linear":
+        return None, None
+    p0, v0 = pairs[0]
+    upp = fit["units_per_px"]
+
+    def val(px):
+        return v0 + upp * (px - p0)
+
+    pr = svg_plotregion(path)
+    lines = svg_lines(path)
+    across = lines["v"] if horizontal else lines["h"]   # medians, caps
+    along = lines["h"] if horizontal else lines["v"]    # whiskers
+    c_a, c_1, c_2 = ("y1", "x1", "x2") if horizontal else ("x1", "y1", "y2")
+    a_1, a_2, a_v = ("y1", "y2", "x1") if horizontal else ("x1", "x2", "y1")
+    boxes = []
+    for r in svg_rects(path):
+        if r["fill"] in _BOX_WHITE:
+            continue
+        x0, y0, x1, y1 = r["x"], r["y"], r["x"] + r["w"], r["y"] + r["h"]
+        if (x0 < pr["left"] - _BOX_TOL or x1 > pr["right"] + _BOX_TOL
+                or y0 < pr["top"] - _BOX_TOL or y1 > pr["bottom"] + _BOX_TOL):
+            continue
+        lo_c, hi_c = (y0, y1) if horizontal else (x0, x1)       # category span
+        lo_v, hi_v = (x0, x1) if horizontal else (y0, y1)       # value span, px
+        mid = (lo_c + hi_c) / 2.0
+        med = [l[a_v] for l in across
+               if abs(min(l[a_1], l[a_2]) - lo_c) <= _BOX_TOL
+               and abs(max(l[a_1], l[a_2]) - hi_c) <= _BOX_TOL
+               and lo_v - _BOX_TOL <= l[a_v] <= hi_v + _BOX_TOL]
+        ends = [e for l in along if abs(l[c_a] - mid) <= _BOX_TOL
+                for e in (l[c_1], l[c_2])]
+        caps = [abs(l[a_2] - l[a_1]) for l in across
+                if abs((l[a_1] + l[a_2]) / 2.0 - mid) <= _BOX_TOL
+                and abs(l[a_2] - l[a_1]) < (hi_c - lo_c) - _BOX_TOL
+                and any(abs(l[a_v] - e) <= _BOX_TOL for e in ends)]
+        outs = [c["cx"] if horizontal else c["cy"] for c in svg_circles(path)
+                if c["fill"] and abs((c["cy"] if horizontal else c["cx"]) - mid) <= _BOX_TOL]
+        vals = sorted(val(v) for v in (lo_v, hi_v))
+        far = sorted(val(v) for v in ends + [lo_v, hi_v])
+        boxes.append({
+            "at_px": _box_round(mid), "width_px": _box_round(hi_c - lo_c),
+            "p25": vals[0], "p75": vals[1],
+            "p50": val(med[0]) if med else None, "median_lines": len(med),
+            "adj_lo": far[0], "adj_hi": far[-1],
+            "whisker_segments": len(ends) // 2,
+            "cap_px": sorted(set(_box_round(c) for c in caps)),
+            "outside": sorted(val(v) for v in outs)})
+    # A box with no height (one row, or every row equal) is drawn as its
+    # median line alone: a line across the category axis, in a series
+    # colour (not the axis's black nor stcolor's grid), at no drawn box.
+    for l in across:
+        mid = (l[a_1] + l[a_2]) / 2.0
+        if (l["stroke"] in ("#000000", "#f0f0f0")
+                or any(abs(b["at_px"] - mid) <= _BOX_TOL for b in boxes)):
+            continue
+        v = val(l[a_v])
+        boxes.append({
+            "at_px": _box_round(mid), "width_px": _box_round(abs(l[a_2] - l[a_1])),
+            "p25": v, "p75": v, "p50": v, "median_lines": 1,
+            "adj_lo": v, "adj_hi": v, "whisker_segments": 0, "cap_px": [],
+            "outside": [], "line_only": True})
+    boxes.sort(key=lambda b: b["at_px"])
+    return boxes, abs(upp)

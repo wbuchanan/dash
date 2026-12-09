@@ -207,3 +207,75 @@ class TestRecount:
             _move(page, 0)
             assert page.settle("GS.cue('%s')" % P, marked) == cue
             assert page.errors() == []
+
+
+class TestBox:
+    """WP-53 BX-2 in a browser: a box layer's two sources (D105)."""
+
+    _READ = ("GS.srcs('%s').map(s => ({box: s.data['%smed'] !== undefined, "
+             "pos: GS.num(s.data['%spos']), value: GS.num(s.data['%svalue']),"
+             " key: s.data['%skey'], selected: s.selected.indices, "
+             "five: ['q1', 'med', 'q3', 'adj_lo', 'adj_hi'].map(c => "
+             "s.data['%s' + c] ? GS.num(s.data['%s' + c]) : null)}))"
+             % (M, P, P, P, P, P, P))
+
+    def _two(self, page):
+        got = page.read(self._READ)
+        return (next(s for s in got if s["box"]),
+                next(s for s in got if not s["box"]))
+
+    def test_click_and_recount(self, t, shape_probe):
+        """A click on a box selects its rows and one on a value outside
+        selects that one row; after a filter move the boxes and the
+        outside values are those of the kept rows, in the build's
+        places."""
+        import dash_render as dr
+        sp = gh.spec([("median", "price")], [gh.over("rep78", t)],
+                     kind="box")
+        scatter = {"type": "scatter", "yvar": "price", "xvar": "mpg",
+                   "options": {}}
+        df = gh.auto_df(t)
+        out = gh.page_path()
+        gh.render(gh.page_spec([("g1", [gh.shape_plot(sp)], {}),
+                                ("g2", [scatter], {})], link="g1 g2",
+                               filters="foreign, type(dropdown)"),
+                  df, page=out)
+        with gh.ShapePage(out) as page:
+            box, far = self._two(page)
+            price = page.read("Array.from(GS.src('mpg').data.price)")
+            rep = page.read("Array.from(GS.src('mpg').data.rep78)")
+            q1, med, q3 = (box["five"][k][2] for k in range(3))
+            page.click(M, box["pos"][2], (q1 + q3) / 2 + (med - q1) / 3)
+            assert page.settle(
+                "GS.src('mpg').selected.indices.length", 0) == 30
+            assert sorted(page.read("GS.src('mpg').selected.indices")) == [
+                i for i, v in enumerate(rep) if v == 3.0]
+            # The one value outside the second box.
+            (top,) = [k for k, key in enumerate(far["key"])
+                      if key == box["key"][1]]
+            page.click(M, far["pos"][top], far["value"][top])
+            time.sleep(1.0)
+            # The marker's row alone, and its box drawn as selected.
+            assert self._two(page)[0]["selected"] == [1]
+            (row,) = page.read("GS.src('mpg').selected.indices")
+            assert price[row] == far["value"][top] and rep[row] == 2.0
+            # Domestic cars only: the page's numbers are the engine's
+            # over those rows, which test_graph_shapes.py holds to Stata.
+            frame = gh.frame("auto", t)
+            shapes, axis, _o = dr._dash_agg_shapes(frame, sp, outside=True)
+            keep = dr._dash_shapes_keep(shapes, axis, dr._DASH_RP)
+            rows = [i for i, f in zip(frame[gh.ROW_ID], frame["foreign"])
+                    if f == 0]
+            want, _a, wfar = dr._dash_agg_shapes(
+                frame, dict(sp, keep=keep, rows=rows), outside=True)
+            was = page.read(self._READ)
+            page.read("GS.pick('0')")
+            page.settle(self._READ, was)
+            box2, far2 = self._two(page)
+            assert box2["pos"] == box["pos"] and box2["key"] == box["key"]
+            for k, c in enumerate(("q1", "med", "q3", "adj_lo", "adj_hi")):
+                assert all(gh.close(a, b) for a, b in zip(
+                    box2["five"][k], want[P + c])), c
+            assert sorted(far2["value"]) == sorted(wfar[P + "value"])
+            assert far2["value"] != far["value"]
+            assert page.errors() == []

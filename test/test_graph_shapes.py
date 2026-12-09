@@ -408,3 +408,147 @@ class TestSizeNote:
         assert sum(v == v for v in layer.data_source.data[P + "value"]) == 5
         assert layer._dash_shape_axis["notes"] == [
             "dash: 5 shapes may be slow in the browser (over 3)"]
+
+
+class TestBox:
+    """WP-53 BX-1: kind box.  Stata's numbers are
+    test/fixtures/box_stats_truth.json (the rule that explains each
+    drawn box, measured under no weight, aweight, fweight and pweight)."""
+
+    @staticmethod
+    def _case(case, **more):
+        """One measured graph's rows as a frame, and its spec."""
+        ys, ws, gs = [], [], []
+        for b in case["boxes"]:
+            for v, w in b["rows"]:
+                ys.append(v)
+                ws.append(1.0 if w is None else w)
+                gs.append(float(b["group"]))
+        frame = {"y": ys, "w": ws, "g": gs,
+                 gh.ROW_ID: list(range(1000, 1000 + len(ys)))}
+        kind = {"aw": "aweight", "fw": "fweight", "pw": "pweight"}.get(
+            case["weight"].strip("[")[:2])
+        return frame, gh.spec(
+            [("median", "y")], [["g", {}]], kind="box",
+            weights={"var": "w", "kind": kind} if kind else None, **more)
+
+    def test_every_measured_box(self):
+        """Quartiles, median and adjacent values of the 80 measured
+        boxes, the values outside them one row each with the row behind
+        it, and the reach of the value axis, which does not force 0."""
+        cases = gh.truth("box_stats_truth.json")["cases"]
+        bad, seen = [], 0
+        for name, case in sorted(cases.items()):
+            frame, sp = self._case(case)
+            shapes, axis, out = dr._dash_agg_shapes(frame, sp, outside=True)
+            at = gh.by_key(shapes)
+            lo, hi = math.inf, -math.inf
+            for b in case["boxes"]:
+                seen += 1
+                i = at[gh.key_of([float(b["group"])])]
+                want = b["candidates"][b["quartile_rule"]]
+                got = [shapes[P + c][i] for c in (
+                    "q1", "med", "q3", "adj_lo", "adj_hi", "n_out")]
+                if not all(gh.close(g, w, 1e-6)
+                           for g, w in zip(got, want)):
+                    bad.append((name, b["group"], got, want))
+                if (shapes[P + "base"][i], shapes[P + "end"][i],
+                        shapes[P + "value"][i]) != (got[0], got[2], got[1]):
+                    bad.append((name, b["group"], "box ends"))
+                vals = [v for v, _w in b["rows"]]
+                far = sorted(v for v in vals
+                             if v < want[3] or v > want[4])
+                mine = [k for k, key in enumerate(out[P + "key"])
+                        if key == shapes[P + "key"][i]]
+                if sorted(out[P + "value"][k] for k in mine) != far:
+                    bad.append((name, b["group"], "outside", far))
+                for k in mine:
+                    (rid,) = out[P + "members"][k]
+                    if frame["y"][rid - 1000] != out[P + "value"][k] or \
+                            out[P + "pos"][k] != shapes[P + "pos"][i]:
+                        bad.append((name, b["group"], "outside row", k))
+                lo, hi = min([lo] + vals), max([hi] + vals)
+            if not (gh.close(axis["value_min"], lo)
+                    and gh.close(axis["value_max"], hi)):
+                bad.append((name, "reach", axis["value_min"],
+                            axis["value_max"], lo, hi))
+        assert seen == 80 and bad == [], (seen, len(bad), bad[:8])
+
+    def test_recount_and_nooutsides(self):
+        """A recount over kept rows keeps every box's place and counts
+        its numbers and outside rows again; nooutsides lists no outside
+        value and the reach ends at the adjacent values."""
+        case = gh.truth("box_stats_truth.json")["cases"]["box-u_price_rep"]
+        frame, sp = self._case(case)
+        shapes, axis, out = dr._dash_agg_shapes(frame, sp, outside=True)
+        assert len(out[P + "value"]) == sum(shapes[P + "n_out"]) > 0
+        keep = dr._dash_shapes_keep(shapes, axis, sp.get("prefix", dr._DASH_RP))
+        rows = [r for r, g in zip(frame[gh.ROW_ID], frame["g"]) if g != 3]
+        again, _ax, out2 = dr._dash_agg_shapes(
+            frame, dict(sp, keep=keep, rows=rows), outside=True)
+        assert again[P + "pos"] == shapes[P + "pos"]
+        gone = gh.by_key(shapes)[gh.key_of([3.0])]
+        assert math.isnan(again[P + "med"][gone]) and again[P + "n"][gone] == 0
+        for i, key in enumerate(shapes[P + "key"]):
+            if i != gone:
+                assert again[P + "med"][i] == shapes[P + "med"][i]
+        assert shapes[P + "key"][gone] not in out2[P + "key"]
+        assert len(out2[P + "value"]) == sum(again[P + "n_out"])
+        bare, ax, none = dr._dash_agg_shapes(
+            frame, dict(sp, flags={"nooutsides": True}), outside=True)
+        assert none[P + "value"] == [] and sum(bare[P + "n_out"]) > 0
+        assert ax["value_max"] == max(bare[P + "adj_hi"])
+
+    def test_layer(self, t, shape_probe):
+        """A box layer draws the box from quartile to quartile, the two
+        whiskers, the two caps and the median on the boxes' source, and
+        one marker a value outside on a second source; each answers a
+        tooltip, the table lists the boxes' numbers, and both sources
+        are counted again after a filter move."""
+        from bokeh.models import HoverTool, Quad, Scatter, Segment
+        sp = gh.spec([("median", "price")], [gh.over("rep78", t)],
+                     kind="box")
+        r = gh.render(gh.page_spec([("g1", [gh.shape_plot(sp)],
+                                     {"table": "rows(5)"})]), gh.auto_df(t))
+        fig = r.figures["g1"]
+        box = gh.shape_renderer(fig)
+        g, d = box.glyph, box.data_source.data
+        assert isinstance(g, Quad)
+        assert (g.bottom, g.top, g.left, g.right) == (
+            P + "base", P + "end", P + "lo", P + "hi")
+        assert list(d[P + "base"]) == list(d[P + "q1"])
+        assert list(d[P + "end"]) == list(d[P + "q3"])
+        ends = [(s.glyph.x0, s.glyph.y0, s.glyph.x1, s.glyph.y1)
+                for s in box._dash_box_lines]
+        assert all(isinstance(s.glyph, Segment)
+                   and s.data_source is box.data_source
+                   for s in box._dash_box_lines)
+        assert ends == [tuple(P + c for c in row) for row in (
+            ("pos", "base", "pos", "adj_lo"), ("pos", "end", "pos", "adj_hi"),
+            ("cap_lo", "adj_lo", "cap_hi", "adj_lo"),
+            ("cap_lo", "adj_hi", "cap_hi", "adj_hi"),
+            ("lo", "med", "hi", "med"))]
+        # The caps: 67 percent of the box's width, centred.
+        for lo, hi, a, b in zip(d[P + "lo"], d[P + "hi"], d[P + "cap_lo"],
+                                d[P + "cap_hi"]):
+            assert b - a == pytest.approx(0.67 * (hi - lo))
+            assert a + b == pytest.approx(lo + hi)
+        out = box._dash_box_outside
+        od = out.data_source.data
+        assert isinstance(out.glyph, Scatter)
+        assert (out.glyph.x, out.glyph.y) == (P + "pos", P + "value")
+        assert len(od[P + "value"]) == sum(d[P + "n_out"]) == 10
+        tips = {id(x.renderers[0]): x.tooltips for x in fig.tools
+                if isinstance(x, HoverTool)}
+        assert tips[id(box)] == [("rep78", "@{%sg1}" % P)] + [
+            (title, "@{%s%s}" % (P, c)) for title, c in dr._DASH_BOX_ROWS]
+        assert tips[id(out)] == [("rep78", "@{%sg1}" % P),
+                                 ("outside value", "@{%stext}" % P)]
+        _toggle, table, _note = fig._dash_table
+        assert table.source is box.data_source
+        assert [c.title for c in table.columns] == ["rep78"] + [
+            title for title, _c in dr._DASH_BOX_ROWS]
+        assert box._dash_agg_config["type"] == "shapes"
+        assert out._dash_agg_config == dict(box._dash_agg_config,
+                                            table="outside")
+        assert out._dash_bin_raw is box._dash_bin_raw

@@ -1124,3 +1124,16 @@ A re-take on the maintainer's word (07dec2026), not a change of what dash draws.
 ### Records that changed
 
 `model-bokeh3.9.json` and `model-bokeh3.8.json` (full digests only).
+
+
+## 27. 09dec2026: the page's shape function counts boxes (WP-53 BX-1)
+
+`dash_agg_shapes` takes kind `box` (it threw for it before): two new page functions, `dash_box_stat` and `dash_shapes_outside`, and box-only branches in `dash_shapes_table`, `dash_shapes_fill`, `dash_shapes_reach` and `dash_shapes_place_bar`.  No shipped command draws a box yet, so no entry draws differently.
+
+- **Model records:** not re-taken.  The fast set under Bokeh 3.9, with the script's text left out (`record.py check --set fast --allow code`): 191 entries, identical.  The full digests of the entries that carry the filter script are stale until the records are re-taken on the maintainer's word.
+- **Page functions:** the two new functions' recorded inputs (4 and 3, from three box layers added to `scripts/arch/jsdrive.py`) were added to `jsvec.json` by hand, every held entry left as it was (`jsvec add` would also have re-kinded four held functions); `jsvec check`: identical.
+- **Stata surface and pictures:** not touched.
+
+### Records that changed
+
+`jsvec.json` (two functions added); the full digests of the entries carrying the filter script are stale.

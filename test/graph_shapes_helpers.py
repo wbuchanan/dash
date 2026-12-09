@@ -23,9 +23,10 @@ SEP = "\x1f"
 ROW_ID = dr._ROW_ID_COLUMN
 
 
-def truth():
-    """Stata's statistics, orders and filtered answers."""
-    with open(os.path.join(_HERE, "fixtures", "gbar_stats_truth.json"),
+def truth(name="gbar_stats_truth.json"):
+    """Stata's statistics, orders and filtered answers (or the fixture
+    *name*)."""
+    with open(os.path.join(_HERE, "fixtures", name),
               encoding="utf-8") as fh:
         return json.load(fh)
 

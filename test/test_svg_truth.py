@@ -393,3 +393,28 @@ class TestScriptHygiene:
         positions = [text.index(s) for s in order]
         assert positions == sorted(positions), (order, positions)
         assert "capture python:" not in text
+
+
+class TestBoxes:
+
+    def test_boxes_of_stata_s_pictures(self):
+        """svg_boxes reads Stata's graph box and graph hbox of price over
+        rep78 (the two SVGs box_stats_truth.json was measured from): each
+        box's ends, median, adjacent values, caps and outside values."""
+        import json
+        with open(os.path.join(_FIXTURES, "box_stats_truth.json"),
+                  encoding="utf-8") as fh:
+            cases = json.load(fh)["cases"]
+        for name, lying in (("box", False), ("hbox", True)):
+            case = cases[name + "-u_price_rep"]
+            path = os.path.join(_FIXTURES, "svg_truth_%s.svg" % name)
+            boxes, per_px = svg_truth.svg_boxes(path, lying)
+            want = [b["drawn"] for b in case["boxes"]]
+            assert [{k: b[k] for k in w} for b, w in zip(boxes, want)] == want
+            assert len(boxes) == 5
+            assert per_px == pytest.approx(case["value_per_px"])
+            # Ten values outside, each a filled circle in stcolor's blue
+            # under its outline.
+            filled = [c for c in svg_truth.svg_circles(path) if c["fill"]]
+            assert {c["fill"] for c in filled} == {"#1a85ff"}
+            assert len(filled) == sum(len(b["outside"]) for b in boxes) == 10

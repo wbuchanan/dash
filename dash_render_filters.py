@@ -2177,6 +2177,37 @@ function dash_shape_stat(vals, ws, stat, wkind, level) {
     }
     return out;
 }
+// One box of graph box (WP-53 BX-1) over a group's kept values, weights
+// and row ids: {q1, med, q3, lo, hi, out_v, out_id}.  The quartiles and
+// the median are the one statistics rule's p25, p50 and p75
+// (dash_stat_value: summarize's rule, the weighted rule under a weight;
+// measured for no weight, aweight, fweight and pweight,
+// test/fixtures/box_stats_truth.json).  lo and hi are the adjacent
+// values: the smallest and largest value within 1.5 times the box's
+// height of its ends; out_v and out_id the values beyond them, one per
+// row, in row order, with the rows' ids.  No row: every number NaN.
+function dash_box_stat(vals, ws, wkind, ids) {
+    const kind = wkind || '';
+    const q = (s) => dash_stat_value(vals, ws, kind, s, !!kind);
+    const out = {q1: q('p25'), med: q('median'), q3: q('p75'),
+                 lo: NaN, hi: NaN, out_v: [], out_id: []};
+    if (!vals.length || isNaN(out.q1) || isNaN(out.q3)) return out;
+    const step = 1.5 * (out.q3 - out.q1);
+    const lf = out.q1 - step, uf = out.q3 + step;
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < vals.length; i++) {
+        const v = vals[i];
+        if (v < lf || v > uf) {
+            out.out_v.push(v); out.out_id.push(ids[i]);
+        } else {
+            if (v < lo) lo = v;
+            if (v > hi) hi = v;
+        }
+    }
+    out.lo = lo === Infinity ? NaN : lo;
+    out.hi = hi === -Infinity ? NaN : hi;
+    return out;
+}
 // The positions of the rows a layer counts: inside spec.rows (null for
 // all); a missing or zero weight dropped; a missing over value dropped
 // unless flags.missing; under flags.cw a row missing any y variable.
@@ -2342,6 +2373,10 @@ function dash_shapes_table(frame, spec, groups, rows) {
                 s: ssrc === 'none' ? 0 : (ssrc === 'over' ? sat.get(b.over[0]) : j),
                 value: r.value, n: r.n, ci_lo: r.ci_lo, ci_hi: r.ci_hi,
                 members: mem});
+            // A box's own numbers, on a box layer's records alone.
+            if (spec.kind === 'box') {
+                recs[recs.length - 1].box = dash_box_stat(vals, ws, wk, mem);
+            }
         });
     });
     for (const r of recs) {
@@ -2455,6 +2490,19 @@ function dash_shapes_fill(slots, table, spec) {
     const base = [], end = [], value = [], text = [], cnt = [], lo = [],
         hi = [], cil = [], cih = [], members = [];
     const up = new Map(), down = new Map();
+    // A box (WP-53 BX-1): its quartiles, adjacent values, the ends of
+    // its caps along the category axis (geometry.cap percent of the
+    // box's width, centred), how many values lie outside and their
+    // reach, and each number as the tooltip writes it.
+    const isbox = spec.kind === 'box';
+    const BOXN = ['q1', 'med', 'q3', 'adj_lo', 'adj_hi'];
+    const bx = {};
+    if (isbox) {
+        for (const c of BOXN) { bx[c] = []; bx[c + '_text'] = []; }
+        for (const c of ['cap_lo', 'cap_hi', 'n_out', 'out_lo', 'out_hi']) bx[c] = [];
+    }
+    const capw = ((spec.geometry || {}).cap === undefined
+        ? 67 : (spec.geometry || {}).cap) / 200;
     for (let r = 0; r < n; r++) {
         const rec = byKey.get(keys[r]);
         const s = stats[Number(keys[r].split(SEP).pop())] || ['', ''];
@@ -2467,11 +2515,28 @@ function dash_shapes_fill(slots, table, spec) {
         cih.push(rec ? rec.ci_hi : NaN);
         const plain = (s[0] === 'count' || s[0] === 'percent' ||
             flags.percentages || !s[1]);
-        text.push(isNaN(v) ? '' : dash_kpi_text(v,
+        const say = (x) => (typeof x !== 'number' || isNaN(x)) ? '' : dash_kpi_text(x,
             plain ? '%9.0g' : (formats[s[1]] || '%9.0g'), null,
-            plain ? undefined : storage[s[1]]));
+            plain ? undefined : storage[s[1]]);
+        text.push(say(v));
+        if (isbox) {
+            const b = (rec && rec.box) || {q1: NaN, med: NaN, q3: NaN,
+                lo: NaN, hi: NaN, out_v: []};
+            const five = [b.q1, b.med, b.q3, b.lo, b.hi];
+            BOXN.forEach(function (c, k) {
+                bx[c].push(five[k]); bx[c + '_text'].push(say(five[k]));
+            });
+            const shown = flags.nooutsides ? [] : b.out_v;
+            bx.n_out.push(b.out_v.length);
+            bx.out_lo.push(shown.length ? Math.min.apply(null, shown) : NaN);
+            bx.out_hi.push(shown.length ? Math.max.apply(null, shown) : NaN);
+            bx.cap_lo.push(slots[P + 'pos'][r] - capw);
+            bx.cap_hi.push(slots[P + 'pos'][r] + capw);
+        }
         if (isNaN(v)) {
             base.push(NaN); end.push(NaN);
+        } else if (isbox) {
+            base.push(rec.box.q1); end.push(rec.box.q3);
         } else if (flags.stack) {
             const slot = slots[P + 'slot'][r];
             const acc = v >= 0 ? up : down;
@@ -2501,7 +2566,40 @@ function dash_shapes_fill(slots, table, spec) {
         out[P + g] = slots[P + g].slice();
     }
     if (hasci) { out[P + 'ci_lo'] = cil; out[P + 'ci_hi'] = cih; }
+    if (isbox) { for (const c in bx) out[P + c] = bx[c]; }
     out[P + 'members'] = members;
+    return out;
+}
+// A box layer's second table (WP-53 BX-1, D105): one row per value
+// outside the adjacent values, in the shapes' row order -- where it is
+// drawn (pos on the category axis, value), its text, its box's series,
+// key, group labels and series label, and the one data row behind it
+// (members, so a click on the marker selects that row).  No row under
+// flags.nooutsides.
+function dash_shapes_outside(shapes, table, spec) {
+    const P = spec.prefix + '_';
+    const flags = spec.flags || {}, stats = spec.stats || [];
+    const formats = spec.formats || {}, storage = spec.storage || {};
+    const SEP = String.fromCharCode(31);
+    const byKey = new Map(table.map(r => [r.key, r]));
+    const carried = ['pos', 'series', 'key', 'slot', 'g1', 'g2', 'g3', 'yvar', 'stat'];
+    const out = {};
+    for (const c of carried.concat(['value', 'text', 'n', 'members'])) out[P + c] = [];
+    if (flags.nooutsides) return out;
+    const keys = shapes[P + 'key'];
+    for (let r = 0; r < keys.length; r++) {
+        const rec = byKey.get(keys[r]);
+        if (!rec || !rec.box) continue;
+        const s = stats[Number(keys[r].split(SEP).pop())] || ['', ''];
+        for (let k = 0; k < rec.box.out_v.length; k++) {
+            for (const c of carried) out[P + c].push(shapes[P + c][r]);
+            out[P + 'value'].push(rec.box.out_v[k]);
+            out[P + 'text'].push(dash_kpi_text(rec.box.out_v[k],
+                formats[s[1]] || '%9.0g', null, storage[s[1]]));
+            out[P + 'n'].push(1);
+            out[P + 'members'].push([rec.box.out_id[k]]);
+        }
+    }
     return out;
 }
 // The value axis's reach over the shapes: their bases and ends, and 0
@@ -2509,7 +2607,8 @@ function dash_shapes_fill(slots, table, spec) {
 function dash_shapes_reach(shapes, spec) {
     const P = spec.prefix + '_';
     let lo = Infinity, hi = -Infinity;
-    for (const c of [P + 'base', P + 'end', P + 'ci_lo', P + 'ci_hi']) {
+    for (const c of [P + 'base', P + 'end', P + 'ci_lo', P + 'ci_hi',
+                     P + 'adj_lo', P + 'adj_hi', P + 'out_lo', P + 'out_hi']) {
         for (const v of (shapes[c] || [])) {
             if (typeof v === 'number' && isFinite(v)) {
                 if (v < lo) lo = v;
@@ -2517,7 +2616,7 @@ function dash_shapes_reach(shapes, spec) {
             }
         }
     }
-    if (!spec.exclude0 || lo === Infinity) {
+    if ((!spec.exclude0 && spec.kind !== 'box') || lo === Infinity) {
         if (0 < lo) lo = 0;
         if (0 > hi) hi = 0;
     }
@@ -2536,8 +2635,10 @@ function dash_shapes_place_bar(table, groups, spec) {
     const SEP = String.fromCharCode(31);
     const P = spec.prefix + '_';
     const flags = spec.flags || {}, stats = spec.stats || [];
-    const geo = Object.assign({bar_gap: 0, group_gap: 67, supgroup_gap: 200,
-                               outer_gap: 20}, spec.geometry || {});
+    const geo = Object.assign(spec.kind === 'box'
+        ? {bar_gap: 33, group_gap: 100, supgroup_gap: 200, outer_gap: 20}
+        : {bar_gap: 0, group_gap: 67, supgroup_gap: 200, outer_gap: 20},
+        spec.geometry || {});
     const C = groups.cats, S = groups.series, L = C.length;
     const yp = (groups.ypos === undefined || groups.ypos === null) ? -1 : groups.ypos;
     const ytext = groups.ytext || [];
@@ -2663,13 +2764,14 @@ function dash_shapes_place_bar(table, groups, spec) {
 // build's {axis, slots}) the places, labels and order are the build's
 // and only the values are counted afresh; axis.stale then says whether a
 // fresh graph of these rows would show other categories or another
-// order.  Throws for a kind that is not bar or dot.
+// order.  A box layer also answers `outside', its second table
+// (dash_shapes_outside).  Throws for a kind that is not bar, dot or box.
 function dash_agg_shapes(frame, spec) {
     const kind = spec.kind;
-    if (kind === 'box' || kind === 'pie') {
+    if (kind === 'pie') {
         throw new Error('kind ' + kind + ' is drawn from WP-53');
     }
-    if (kind !== 'bar' && kind !== 'dot') {
+    if (kind !== 'bar' && kind !== 'dot' && kind !== 'box') {
         throw new Error('kind ' + kind + ' unknown');
     }
     const rows = dash_shapes_rows(frame, spec);
@@ -2677,15 +2779,20 @@ function dash_agg_shapes(frame, spec) {
     const table = dash_shapes_table(frame, spec, found, rows);
     const groups = dash_shapes_sort(frame, spec, found, rows, table);
     const fresh = dash_shapes_place_bar(table, groups, spec);
-    if (!spec.keep) return fresh;
+    if (!spec.keep) {
+        if (kind === 'box') fresh.outside = dash_shapes_outside(fresh.shapes, table, spec);
+        return fresh;
+    }
     const K = spec.prefix + '_key';
     const shapes = dash_shapes_fill(spec.keep.slots, table, spec);
     const a = fresh.shapes[K], b = shapes[K];
     let stale = a.length !== b.length;
     for (let i = 0; !stale && i < a.length; i++) stale = a[i] !== b[i];
     const reach = dash_shapes_reach(shapes, spec);
-    return {shapes: shapes, axis: Object.assign({}, spec.keep.axis, {
+    const kept = {shapes: shapes, axis: Object.assign({}, spec.keep.axis, {
         value_min: reach[0], value_max: reach[1], stale: stale})};
+    if (kind === 'box') kept.outside = dash_shapes_outside(shapes, table, spec);
+    return kept;
 }
 // A histogram's bin -> rows after a move: the kept rows' values (and ids)
 // as the histogram branch keeps them -- a missing value, a missing or
@@ -6305,8 +6412,9 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
         for (const c of ac.cols) _sfr[c] = _pick(_ac_data[c]) || [];
         const _sh = dash_agg_shapes(_sfr, Object.assign({}, ac.spec,
             {keep: ac.keep, rows: null}));
-        src.data = _sh.shapes;
-        if (ac.mark !== undefined && ac.mark !== null) _dash_unrefit[ac.mark] = _sh.axis.stale;
+        // A box layer's second source holds its outside values (D105).
+        src.data = ac.table === 'outside' ? _sh.outside : _sh.shapes;
+        if (ac.table !== 'outside' && ac.mark !== undefined && ac.mark !== null) _dash_unrefit[ac.mark] = _sh.axis.stale;
         continue;
     }
     // Two shapes (WP-31 F1, D-10.b): a histogram or a density reads one

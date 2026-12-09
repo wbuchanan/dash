@@ -236,6 +236,9 @@ class TestTheSavedPageIsUnchanged:
         # dot's shape recount grew the filter callback's code string after
         # cdf2c55e (diffed with every code string masked: nothing else
         # differs).
+        # Re-derived at WP-53 BX-1 (09dec2026): the shape recount's box
+        # kind grew the filter callback's code string (the output record
+        # with the script's text left out: 191 entries, identical).
         assert _digest(r._last_layout_root) == _SAVED_DIGEST
 
 
@@ -672,7 +675,7 @@ _SAVED_DIGEST = (
     # graph families' shape functions and recount branch, the brush script
     # its shapes' rows rule, the status line names "(groups unfiltered)" and
     # the suffix table holds its fourth kind; the same under both Pythons.
-    "bc82b9e29d4f612ce6836a4cd6c31ebbf751056cda4deed740d0ae0055152b55")
+    "a57ec73eede85049279d995516a85e2da83f022b41b314d624bc483c39d8dc2b")
 
 
 # ===========================================================================

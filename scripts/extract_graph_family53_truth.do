@@ -1452,75 +1452,8 @@ def s_cand(lines):
     return out
 
 
-def s_boxes(path, horizontal):
-    """The boxes Stata drew, along the category axis: the box's two ends,
-    the median line, the whiskers' far ends and the outside values, in the
-    value axis's units."""
-    reading = svg_truth.svg_axis_reading(path, "x" if horizontal else "y")
-    fit, pairs = reading.get("fit"), reading.get("pairs")
-    if not fit or fit["space"] != "linear":
-        return None, None
-    p0, v0 = pairs[0]
-    upp = fit["units_per_px"]
-
-    def val(px):
-        return v0 + upp * (px - p0)
-
-    pr = svg_truth.svg_plotregion(path)
-    lines = svg_truth.svg_lines(path)
-    across = lines["v"] if horizontal else lines["h"]   # medians, caps
-    along = lines["h"] if horizontal else lines["v"]    # whiskers
-    c_a, c_1, c_2 = ("y1", "x1", "x2") if horizontal else ("x1", "y1", "y2")
-    a_1, a_2, a_v = ("y1", "y2", "x1") if horizontal else ("x1", "x2", "y1")
-    boxes = []
-    for r in svg_truth.svg_rects(path):
-        if r["fill"] in G_WHITE:
-            continue
-        x0, y0, x1, y1 = r["x"], r["y"], r["x"] + r["w"], r["y"] + r["h"]
-        if (x0 < pr["left"] - G_TOL or x1 > pr["right"] + G_TOL
-                or y0 < pr["top"] - G_TOL or y1 > pr["bottom"] + G_TOL):
-            continue
-        lo_c, hi_c = (y0, y1) if horizontal else (x0, x1)       # category span
-        lo_v, hi_v = (x0, x1) if horizontal else (y0, y1)       # value span, px
-        mid = (lo_c + hi_c) / 2.0
-        med = [l[a_v] for l in across
-               if abs(min(l[a_1], l[a_2]) - lo_c) <= G_TOL
-               and abs(max(l[a_1], l[a_2]) - hi_c) <= G_TOL
-               and lo_v - G_TOL <= l[a_v] <= hi_v + G_TOL]
-        ends = [e for l in along if abs(l[c_a] - mid) <= G_TOL
-                for e in (l[c_1], l[c_2])]
-        caps = [abs(l[a_2] - l[a_1]) for l in across
-                if abs((l[a_1] + l[a_2]) / 2.0 - mid) <= G_TOL
-                and abs(l[a_2] - l[a_1]) < (hi_c - lo_c) - G_TOL
-                and any(abs(l[a_v] - e) <= G_TOL for e in ends)]
-        outs = [c["cx"] if horizontal else c["cy"] for c in g_circles(path)
-                if c["fill"] and abs((c["cy"] if horizontal else c["cx"]) - mid) <= G_TOL]
-        vals = sorted(val(v) for v in (lo_v, hi_v))
-        far = sorted(val(v) for v in ends + [lo_v, hi_v])
-        boxes.append({
-            "at_px": g_r(mid), "width_px": g_r(hi_c - lo_c),
-            "p25": vals[0], "p75": vals[1],
-            "p50": val(med[0]) if med else None, "median_lines": len(med),
-            "adj_lo": far[0], "adj_hi": far[-1],
-            "whisker_segments": len(ends) // 2,
-            "cap_px": sorted(set(g_r(c) for c in caps)),
-            "outside": sorted(val(v) for v in outs)})
-    # A box with no height (one row, or every row equal) is drawn as its
-    # median line alone: a line across the category axis, in a series
-    # colour (not the axis's black nor stcolor's grid), at no drawn box.
-    for l in across:
-        mid = (l[a_1] + l[a_2]) / 2.0
-        if (l["stroke"] in ("#000000", "#f0f0f0")
-                or any(abs(b["at_px"] - mid) <= G_TOL for b in boxes)):
-            continue
-        v = val(l[a_v])
-        boxes.append({
-            "at_px": g_r(mid), "width_px": g_r(abs(l[a_2] - l[a_1])),
-            "p25": v, "p75": v, "p50": v, "median_lines": 1,
-            "adj_lo": v, "adj_hi": v, "whisker_segments": 0, "cap_px": [],
-            "outside": [], "line_only": True})
-    boxes.sort(key=lambda b: b["at_px"])
-    return boxes, abs(upp)
+#: The boxes Stata drew (scripts/svg_truth.py, WP-53 BX-3).
+s_boxes = svg_truth.svg_boxes
 
 
 def s_match(box, rule, tol):

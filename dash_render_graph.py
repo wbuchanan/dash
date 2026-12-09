@@ -23,7 +23,7 @@ def _dash_family_dispatch(mapper):
     return {k: getattr(mapper, "map_" + k) for k in GlyphMapper._SHAPE_ROWS}
 
 
-def _dash_agg_shapes(frame, spec):
+def _dash_agg_shapes(frame, spec, outside=False):
     """The shapes of one aggregated layer and its category axis (WP-52
     SE-1): the page's ``dash_agg_shapes`` over *frame* (a mapping of
     column name to values: every variable *spec* names, and the row-id
@@ -37,6 +37,11 @@ def _dash_agg_shapes(frame, spec):
     filter move.  Python reads the columns (numbers as floats, texts with
     "" for a missing one), sends the row ids as positions and puts the
     ids, and the whole numbers the engine returns as floats, back.
+
+    With *outside* the answer is ``(shapes, axis, outside)``: a box
+    layer's second table (WP-53 BX-1, D105), one row per value outside
+    the adjacent values with the one data row behind it; empty columns
+    for a kind that has none.
     """
     spec = dict(spec)
     P = spec.setdefault("prefix", _DASH_RP) + "_"
@@ -57,13 +62,21 @@ def _dash_agg_shapes(frame, spec):
         spec["rows"] = [at[v] for v in spec["rows"] if v in at]
     out = _dash_js("dash_agg_shapes", cols, spec)
     shapes, axis = out["shapes"], out["axis"]
-    for c in ("n", "slot", "series"):
-        shapes[P + c] = [int(v) for v in shapes[P + c]]
-    shapes[P + "members"] = [
-        [int(i) if ids is None else ids[int(i)] for i in m]
-        for m in shapes[P + "members"]]
+    tables = [shapes]
+    if outside:
+        tables.append(out.get("outside") or {
+            P + c: [] for c in ("pos", "series", "key", "slot", "g1", "g2",
+                                "g3", "yvar", "stat", "value", "text", "n",
+                                "members")})
+    for tab in tables:
+        for c in ("n", "slot", "series", "n_out"):
+            if P + c in tab:
+                tab[P + c] = [int(v) for v in tab[P + c]]
+        tab[P + "members"] = [
+            [int(i) if ids is None else ids[int(i)] for i in m]
+            for m in tab[P + "members"]]
     axis["slots"] = int(axis["slots"])
-    return shapes, axis
+    return (shapes, axis, tables[1]) if outside else (shapes, axis)
 
 
 def _dash_by_whole_rows(panels):
@@ -283,7 +296,16 @@ def _dash_cat_axis(fig, axis, look=None):
     return out
 
 
-def _dash_shape_hover(axis, spec):
+#: A box's tooltip and table rows after its groups (WP-53 BX-2):
+#: (title, column).
+_DASH_BOX_ROWS = (("median", "med_text"), ("upper quartile", "q3_text"),
+                  ("lower quartile", "q1_text"),
+                  ("upper adjacent value", "adj_hi_text"),
+                  ("lower adjacent value", "adj_lo_text"),
+                  ("outside values", "n_out"), ("rows", "n"))
+
+
+def _dash_shape_hover(axis, spec, outside=False):
     """A shape layer's default tooltip rows (WP-52 SE-3, M11), as
     ``[(label, field)]``: one row per over level, outermost first, titled
     with the level's title; the series when several are drawn; the
@@ -291,7 +313,10 @@ def _dash_shape_hover(axis, spec):
     (``P_text``, so the tooltip after a filter move reads as at the
     build); and the rows behind it.  One statistic names its row; several
     get a ``statistic`` row and a ``value`` row, since a tooltip's label
-    is fixed text."""
+    is fixed text.  A box (kind ``box``, WP-53 BX-2) answers with its
+    median, quartiles, adjacent values, the number of values outside
+    them and its rows (``_DASH_BOX_ROWS``); a value outside (*outside*)
+    with its groups and its value."""
     P = spec.get("prefix", _DASH_RP) + "_"
     rows = [(str(lv.get("title") or lv.get("var") or ""),
              "@{%sg%d}" % (P, k + 1))
@@ -300,6 +325,10 @@ def _dash_shape_hover(axis, spec):
     if len(series.get("labels") or []) > 1:
         rows.append((str(series.get("title") or "variable"),
                      "@{%syvar}" % P))
+    if outside:
+        return rows + [("outside value", "@{%stext}" % P)]
+    if spec.get("kind") == "box":
+        return rows + [(t, "@{%s%s}" % (P, c)) for t, c in _DASH_BOX_ROWS]
     if axis.get("value_title"):
         rows.append((str(axis["value_title"]), "@{%stext}" % P))
     else:
@@ -315,15 +344,19 @@ def _dash_shape_table(shapes, axis, spec):
     shape source's own columns -- one per over level, outermost first,
     the series when several are drawn, ``statistic``, ``value`` and
     ``rows`` -- and *rows* the positions of the drawn shapes (a finite
-    value), in slot order then series order."""
+    value), in slot order then series order.  A box lists its numbers
+    (``_DASH_BOX_ROWS``) in place of ``statistic`` and ``value``."""
     P = spec.get("prefix", _DASH_RP) + "_"
     cols = [(P + "g%d" % (k + 1), str(lv.get("title") or lv.get("var") or ""))
             for k, lv in reversed(list(enumerate(axis.get("levels") or [])))]
     series = axis.get("series") or {}
     if len(series.get("labels") or []) > 1:
         cols.append((P + "yvar", str(series.get("title") or "variable")))
-    cols += [(P + "stat", "statistic"), (P + "text", "value"),
-             (P + "n", "rows")]
+    if spec.get("kind") == "box":
+        cols += [(P + c, t) for t, c in _DASH_BOX_ROWS]
+    else:
+        cols += [(P + "stat", "statistic"), (P + "text", "value"),
+                 (P + "n", "rows")]
     rows = [i for i, v in enumerate(shapes[P + "value"]) if v == v]
     rows.sort(key=lambda i: (shapes[P + "slot"][i], shapes[P + "series"][i]))
     return cols, rows
@@ -419,7 +452,9 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
             {c: whole[c] for c in cols}, dict(spec, rows=None))
         spec["keep"] = _dash_shapes_keep(all_shapes, all_axis,
                                          spec["prefix"])
-    shapes, axis = _dash_agg_shapes(frame, dict(spec, rows=members))
+    isbox = spec.get("kind") == "box"
+    shapes, axis, outside = _dash_agg_shapes(
+        frame, dict(spec, rows=members), outside=True)
     n = sum(1 for v in shapes[P + "value"] if v == v)
     if look.get("count") is not None:
         n = int(look["count"](shapes, n))
@@ -482,13 +517,80 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
     # A click or a box selects the shapes' rows (the brush wiring reads
     # _dash_bin_raw); rows selected elsewhere select their shapes.
     r._dash_bin_raw = source
-    fig.add_tools(TapTool(renderers=[r]))
+    tap = TapTool(renderers=[r])
+    fig.add_tools(tap)
     source.selected.js_on_change(
         "indices", _dash_shape_select_callback(src, source))
     r._dash_agg_source = src
     r._dash_agg_config = _dash_shape_config(spec, shapes, axis)
     r._dash_agg_rows = GlyphMapper._agg_member_ids(source, view)
+    if isbox:
+        # The whiskers, caps and median on the boxes' source, and the
+        # values outside on a source of their own (D105): a marker is
+        # one data row, clicked and selected as a box is, and a filter
+        # move counts both sources again.
+        o = _gbox_parts(fig, r, ColumnDataSource(outside), P, look, paint,
+                        lines, axis["orient"] == "h")
+        o._dash_shape_hover = _dash_shape_hover(axis, spec, outside=True)
+        o._dash_bin_raw = source
+        # One tap tool for both: a figure has one active tap.
+        tap.renderers = [r, o]
+        source.selected.js_on_change(
+            "indices", _dash_shape_select_callback(o.data_source, source))
+        o._dash_agg_source = o.data_source
+        o._dash_agg_config = dict(r._dash_agg_config, table="outside")
+        o._dash_agg_rows = r._dash_agg_rows
     return r
+
+
+def _gbox_parts(fig, r, out_src, P, look, paint, lines, horiz):
+    """What a box layer draws beside its boxes (WP-53 BX-2), over the
+    quad renderer *r*: on the boxes' source a whisker from each end of
+    the box to the adjacent value, a cap across each adjacent value and
+    the median across the box (``look["median"]``: ``color`` and
+    ``width``, the box's outline by default), the lines by series from
+    *lines*; and on *out_src* (the second table, ``dash_shapes_outside``)
+    one marker a value outside, by series from ``look["markers"]``
+    (``marker``, ``size``, ``fill_color``, ``line_color``; a circle in
+    the series' line colour by default).  The lines are
+    ``r._dash_box_lines`` (whiskers, caps, median) and the markers'
+    renderer ``r._dash_box_outside``, which is returned."""
+    src = r.data_source
+    width = look.get("line_width", 1)
+
+    def seg(c0, v0, c1, v1, color=None, w=None):
+        ends = (dict(x0=P + v0, y0=P + c0, x1=P + v1, y1=P + c1) if horiz
+                else dict(x0=P + c0, y0=P + v0, x1=P + c1, y1=P + v1))
+        g = fig.segment(source=src, line_color=color or paint(lines),
+                        line_width=width if w is None else w,
+                        nonselection_line_alpha=_NONSELECTION_ALPHA, **ends)
+        g._dash_key_glyph = True
+        return g
+    med = look.get("median") or {}
+    r._dash_box_lines = [
+        seg("pos", "base", "pos", "adj_lo"),
+        seg("pos", "end", "pos", "adj_hi"),
+        seg("cap_lo", "adj_lo", "cap_hi", "adj_lo"),
+        seg("cap_lo", "adj_hi", "cap_hi", "adj_hi"),
+        seg("lo", "med", "hi", "med", med.get("color"), med.get("width"))]
+    marks = look.get("markers") or [
+        {"marker": "circle", "size": 6.0, "fill_color": c, "line_color": c}
+        for c in lines]
+
+    def by_series(key):
+        vals = [m[key] for m in marks]
+        return vals[0] if all(v == vals[0] for v in vals) else paint(vals)
+    at = (dict(x=P + "value", y=P + "pos") if horiz
+          else dict(x=P + "pos", y=P + "value"))
+    o = fig.scatter(source=out_src, marker=by_series("marker"),
+                    size=by_series("size"),
+                    fill_color=by_series("fill_color"),
+                    line_color=by_series("line_color"),
+                    nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                    nonselection_line_alpha=_NONSELECTION_ALPHA, **at)
+    o.tags = ["dash_gbox_outside"]
+    r._dash_box_outside = o
+    return o
 
 
 # ---------------------------------------------------------------------------
