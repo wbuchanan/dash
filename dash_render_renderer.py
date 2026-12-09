@@ -6664,7 +6664,7 @@ class DashRenderer:
                     # are the others' again).
                     self.mapper._dash_by_whole = None
                     if any(str((_p or {}).get("type", "")).lower()
-                           in ("gbar", "ghbar", "gdot")
+                           in ("gbar", "ghbar", "gdot", "gbox", "ghbox")
                            for _p in g.get("plots") or ()
                            if isinstance(_p, dict)):
                         _shared = (shared_src_render is not None

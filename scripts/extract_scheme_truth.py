@@ -888,13 +888,21 @@ FAMILY_DOT_KEYS = [
 #: The scheme directives `graph box' and `graph hbox' read beside the
 #: p# colours, `linewidth p' and the keys the files already carry (WP-53
 #: SC-1): the gaps (percent of a box's width), the fill intensity, the
-#: median's look and the plot region's margins.
+#: median's look, the plot region's margins, and the styles of custom
+#: whiskers, a custom median line and a median marker.
 FAMILY_BOX_KEYS = [
     ("relsize", "box_gap"), ("relsize", "box_groupgap"),
     ("relsize", "box_supgroupgap"), ("relsize", "box_outergap"),
     ("intensity", "box"), ("medtypestyle", "boxplot"),
     ("margin", "boxgraph"), ("margin", "hboxgraph"),
     ("yesno", "swap_box_scaleaxis"),
+    # cwhiskers, medtype(cline) and medtype(marker) (WP-53 BH-2): the
+    # two line styles' names and the marker's (refmarker under every
+    # shipped scheme) with the keys that marker reads.
+    ("linestyle", "box_whiskers"), ("linestyle", "box_median"),
+    ("markerstyle", "box_marker"), ("symbol", "refmarker"),
+    ("symbolsize", "refmarker"), ("color", "refmarker"),
+    ("color", "refmarkline"),
 ]
 
 #: `graph pie's (WP-53 SC-1): the first slice's angle and direction, the

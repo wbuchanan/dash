@@ -2193,6 +2193,32 @@ the word {cmd:graph} is kept for these two alone:
 {p 12 12 2}{cmd:. dash graph dot (mean) mpg trunk, over(foreign)}{p_end}
 
 {pstd}
+{ul:Box plots.}  {cmd:dash box} and {cmd:dash hbox} draw Stata's
+{helpb graph box} and {cmd:graph hbox}:
+
+{p 8 16 2}{cmd:dash box} {it:yvars} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash hbox} {it:yvars} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+
+{pstd}
+The boxes, whiskers, medians and outside values are Stata's, with its
+{cmd:over()} groups and their suboptions ({cmd:total} among them), the
+legend, the gaps and the errors.  The options are Stata's:
+{cmd:nooutsides}, {cmd:box(}{it:#}{cmd:,} {it:...}{cmd:)},
+{cmd:intensity()}, {cmd:lintensity()}, {cmd:pcycle()},
+{cmd:medtype()}, {cmd:medline()}, {cmd:medmarker()}, {cmd:cwhiskers},
+{cmd:lines()}, {cmd:alsize()}, {cmd:marker(}{it:#}{cmd:,} {it:...}{cmd:)},
+{cmd:boxgap()}, {cmd:outergap()}, {cmd:yvaroptions()} and the ones
+{cmd:dash graph bar} takes for its groups, axes and titles.
+{cmd:capsize()} is taken and draws nothing: Stata's end ticks are
+under a thousandth of the graph's height.  A click on a box selects its
+observations, a click on an outside value that observation.  After a
+filter move the boxes keep their places, colors and keys and are
+counted again from the observations left.
+
+{p 12 12 2}{cmd:. dash box price, over(rep78)}{p_end}
+{p 12 12 2}{cmd:. dash hbox price mpg, over(foreign) medtype(marker)}{p_end}
+
+{pstd}
 {ul:Pie charts.}  {cmd:dash pie} draws Stata's {helpb graph pie}:
 
 {p 8 16 2}{cmd:dash pie} {it:varlist} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
@@ -8720,11 +8746,13 @@ line patterns, the marker symbols and the marker sizes are not written
 out: each file carries only the keys
 Stata's own chain declares, and {cmd:dash} follows the
 {cmd:p}{it:#}{it:stub} fallback itself, as Stata does.  Most of the
-directives {cmd:dash} does not carry govern what it does not draw: the styling of {cmd:graph box}, {cmd:pie}
-and {cmd:matrix} charts, and margins (the line styles of those
+directives {cmd:dash} does not carry govern what it does not draw: the styling of
+{cmd:matrix} charts, and margins (the line styles of those
 names, such as {cmd:tick} and {cmd:pie}, are carried for {cmd:lstyle()}).
-The {cmd:graph bar} and {cmd:graph dot} entries of the scheme in use are
-read for {cmd:dash graph bar}, {cmd:dash hbar} and {cmd:dash graph dot};
+The {cmd:graph bar}, {cmd:graph dot}, {cmd:graph box} and {cmd:graph pie}
+entries of the scheme in use are
+read for {cmd:dash graph bar}, {cmd:dash hbar}, {cmd:dash graph dot},
+{cmd:dash box}, {cmd:dash hbox} and {cmd:dash pie};
 a scheme file that has none is drawn with {cmd:s2color}'s.
 Some govern
 what it draws in its own way, so those can look different from Stata's.

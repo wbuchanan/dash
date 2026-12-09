@@ -1585,11 +1585,19 @@ def test_the_style_name_hops_are_identity():
         # Flipped (WP-53 SC-1): `linestyle axis_withgrid' is carried -- a
         # graph family's value axis draws no line where it is none
         # (economist), which SchemeParser.scale_axis reads as a word.
+        # Flipped (WP-53 BH-2): a box graph's `linestyle box_whiskers',
+        # `linestyle box_median' and `markerstyle box_marker' are carried
+        # -- each names another style (ci, refline, refmarker; s1mono's
+        # median wide_background), which SchemeParser._init_box_family
+        # reads as a word for cwhiskers and medtype().
         if [k for k in sp._props if k.split(" ", 1)[0] in (
                 "markerstyle", "linestyle", "areastyle", "shadestyle",
                 "seriesstyle") and k not in ("shadestyle plotregion",
                                              "linestyle legend",
-                                             "linestyle axis_withgrid")]:
+                                             "linestyle axis_withgrid",
+                                             "linestyle box_whiskers",
+                                             "linestyle box_median",
+                                             "markerstyle box_marker")]:
             bad.append((name, "carries a hop key"))
         for k, v in TRUTH["_meta"]["style_hops"][name].items():
             cls, key = k.split(" ", 1)

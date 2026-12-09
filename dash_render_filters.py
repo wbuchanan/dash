@@ -2208,6 +2208,77 @@ function dash_box_stat(vals, ws, wkind, ids) {
     out.hi = hi === -Infinity ? NaN : hi;
     return out;
 }
+// The value of an over level's extra category under its `total' (graph
+// box's over(v, total)): a text no data holds.
+function dash_shapes_total_value() {
+    return String.fromCharCode(30) + '(total)';
+}
+// frame with every row a second time, its value of the over level that
+// asks for `total' the extra category's, so that the level gains a last
+// category of every row, "(total)" (measured: graph box price, over(rep78,
+// total) over(foreign) draws it inside each outer group).  A row keeps
+// its id, so a click on the total box selects every row of its group.
+// Under spec.yvar.total (a box graph's yvaroptions(total): a last box of
+// every y variable's values together, measured 09dec2026) the frame also
+// gains the column <prefix>_ytotal, which the spec's last statistic names.
+// frame itself when no level asks; a frame with no row-id column gains
+// one (spec.row_id is set to its name).
+function dash_shapes_total(frame, spec) {
+    const over = spec.over || [];
+    const at = over.findIndex(o => o[1] && o[1].total);
+    const yt = (spec.yvar && spec.yvar.total) ? spec.prefix + '_ytotal' : null;
+    if (at < 0 && !yt) return frame;
+    let out = {};
+    const names = Object.keys(frame);
+    const n = names.length ? frame[names[0]].length : 0;
+    for (const c of names) out[c] = Array.from(frame[c]);
+    if (!spec.row_id || !frame[spec.row_id]) {
+        spec.row_id = spec.prefix + '_total_rid';
+        out[spec.row_id] = [];
+        for (let i = 0; i < n; i++) out[spec.row_id].push(i);
+    }
+    if (at >= 0) {
+        // A row with no value of the level is in no category of it, the
+        // total's included, unless missing values are a category.
+        const T = dash_shapes_total_value();
+        const lev = out[over[at][0]] || [];
+        const keep = (spec.flags || {}).missing;
+        const next = {};
+        for (const c of Object.keys(out)) {
+            next[c] = out[c].concat(c === over[at][0]
+                ? out[c].map((v, i) => (keep || !dash_shapes_missing(lev[i])) ? T : v)
+                : out[c]);
+        }
+        out = next;
+    }
+    if (yt) {
+        // yvaroptions(total): the column yt holds every y variable's
+        // values, one copy of the rows a variable, on which the
+        // variables themselves are missing; the rows as they were hold
+        // none of it.  Under cw a row missing a variable is in no copy.
+        const ys = (spec.stats || []).map(s => s[1]).filter(v => v && v !== yt && out[v]);
+        const cw = (spec.flags || {}).cw;
+        const cols = Object.keys(out);
+        const m = cols.length ? out[cols[0]].length : 0;
+        const rows = [];
+        for (let i = 0; i < m; i++) {
+            if (!cw || ys.every(v => !dash_shapes_missing(out[v][i]))) rows.push(i);
+        }
+        const next = {};
+        for (const c of cols) {
+            const own = rows.map(i => out[c][i]);
+            const copy = ys.indexOf(c) >= 0 ? own.map(() => NaN) : own;
+            let all = own;
+            for (let k = 0; k < ys.length; k++) all = all.concat(copy);
+            next[c] = all;
+        }
+        let pooled = rows.map(() => NaN);
+        for (const v of ys) pooled = pooled.concat(rows.map(i => out[v][i]));
+        next[yt] = pooled;
+        out = next;
+    }
+    return out;
+}
 // The positions of the rows a layer counts: inside spec.rows (null for
 // all); a missing or zero weight dropped; a missing over value dropped
 // unless flags.missing; under flags.cw a row missing any y variable.
@@ -2219,7 +2290,9 @@ function dash_shapes_rows(frame, spec) {
     const only = spec.rows ? new Set(spec.rows) : null;
     const wv = spec.weights ? frame[spec.weights.var] : null;
     const overs = (spec.over || []).map(o => frame[o[0]]);
-    const ys = flags.cw
+    // (Under yvaroptions(total) dash_shapes_total has left the rows cw
+    // drops out already.)
+    const ys = (flags.cw && !(spec.yvar && spec.yvar.total))
         ? (spec.stats || []).filter(s => s[1]).map(s => frame[s[1]]) : [];
     const out = [];
     for (let i = 0; i < n; i++) {
@@ -2259,14 +2332,18 @@ function dash_shapes_groups(frame, spec, rows) {
             if (!seen.has(key)) seen.set(key, col[i]);
         }
         const cats = Array.from(seen, e => ({key: e[0], value: e[1]}));
+        const T = dash_shapes_total_value();
         cats.sort(function (a, b) {
+            // The extra category of `total' is the last, after a missing.
+            if (a.value === T || b.value === T) return (a.value === T ? 1 : 0) - (b.value === T ? 1 : 0);
             const ma = dash_shapes_missing(a.value), mb = dash_shapes_missing(b.value);
             if (ma || mb) return (ma ? 1 : 0) - (mb ? 1 : 0);
             return a.value < b.value ? -1 : (a.value > b.value ? 1 : 0);
         });
         cats.forEach(function (c, at) {
             const named = opt.labels && opt.labels[c.key];
-            c.text = (named !== undefined && named !== null && opt.labels) ? String(named)
+            c.text = c.value === T ? '(total)'
+                : (named !== undefined && named !== null && opt.labels) ? String(named)
                 : dash_shapes_missing(c.value) ? c.key
                 : (typeof c.value === 'number' && (opt.format || formats[o[0]]))
                     ? dash_fmt_text(c.value, opt.format || formats[o[0]]).trim()
@@ -2499,7 +2576,7 @@ function dash_shapes_fill(slots, table, spec) {
     const bx = {};
     if (isbox) {
         for (const c of BOXN) { bx[c] = []; bx[c + '_text'] = []; }
-        for (const c of ['cap_lo', 'cap_hi', 'n_out', 'out_lo', 'out_hi']) bx[c] = [];
+        for (const c of ['cap_lo', 'cap_hi', 'wh_lo', 'wh_hi', 'n_out', 'out_lo', 'out_hi']) bx[c] = [];
     }
     const capw = ((spec.geometry || {}).cap === undefined
         ? 67 : (spec.geometry || {}).cap) / 200;
@@ -2532,6 +2609,11 @@ function dash_shapes_fill(slots, table, spec) {
             bx.out_hi.push(shown.length ? Math.max.apply(null, shown) : NaN);
             bx.cap_lo.push(slots[P + 'pos'][r] - capw);
             bx.cap_hi.push(slots[P + 'pos'][r] + capw);
+            // A whisker and its cap are drawn only beyond the box
+            // (measured: graph box price, over(rep78) cwhiskers
+            // lines(lcolor(red)) draws no cap on a box's own end).
+            bx.wh_lo.push(b.lo < b.q1 ? b.lo : NaN);
+            bx.wh_hi.push(b.hi > b.q3 ? b.hi : NaN);
         }
         if (isNaN(v)) {
             base.push(NaN); end.push(NaN);
@@ -2963,14 +3045,16 @@ function dash_shapes_pie(frame0, spec0) {
 // and only the values are counted afresh; axis.stale then says whether a
 // fresh graph of these rows would show other categories or another
 // order.  A box layer also answers `outside', its second table
-// (dash_shapes_outside).  A pie's slices are dash_shapes_pie's.  Throws
+// (dash_shapes_outside).  A pie's slices are dash_shapes_pie's.  An over
+// level's `total' adds its extra category (dash_shapes_total).  Throws
 // for a kind that is not bar, dot, box or pie.
-function dash_agg_shapes(frame, spec) {
+function dash_agg_shapes(frame0, spec) {
     const kind = spec.kind;
-    if (kind === 'pie') return dash_shapes_pie(frame, spec);
+    if (kind === 'pie') return dash_shapes_pie(frame0, spec);
     if (kind !== 'bar' && kind !== 'dot' && kind !== 'box') {
         throw new Error('kind ' + kind + ' unknown');
     }
+    const frame = dash_shapes_total(frame0, spec);
     const rows = dash_shapes_rows(frame, spec);
     const found = dash_shapes_groups(frame, spec, rows);
     const table = dash_shapes_table(frame, spec, found, rows);

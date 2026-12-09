@@ -7253,3 +7253,15 @@
   - Description: Found 09dec2026 by the image pairs pie-over and pie-s2color (scripts/corpus/family_pairs.jsonl, WP-53 PE-4; docs/bugs/pairs/pie-over.png, pie-s2color.png). Under stcolor Stata's key swatch of `graph pie, over(rep78)` is 34 by 14 px (720 x 432 px graph) and dash's 28 by 11 px, each edge 2 to 4 px inside Stata's; under s2color 43 by 12 px against 39 by 10 px (528 x 384 px). The size differs by 18% to 21% of the swatch: can be seen (D89's bound is 10%). The key texts and the legend's box are in place. The swatch is a quad, and Bokeh draws an area's legend key with a tenth of the key's box left clear on every side. graph bar's and graph hbar's keys are drawn by the same code (WP-52), so they share it; a dot graph's keys are markers and do not.
   - Suggested fix: Draw the swatch over the whole of its key box (a key painter as the marker keys have, or a key box a quarter larger with the text's place held), and hold the swatch's size to Stata's in a pair.
   - Resolution:
+
+- [x] Title: graph box's capsize() end ticks are not drawn
+  - File Names and Line Numbers: dash_graph.mata _dash_gbar_values (capsize is read and checked); dash_render_graph.py _gbox_parts
+  - Description: Found 09dec2026 while building dash box (WP-53 BH-2). Measured: `graph box price, over(rep78) capsize(50)` under stcolor draws, at each end of each cap, a tick 0.8 to 1.0 of the picture's 3240 units long (0.03% of the graph's height), inside the cap's own 9.72-unit line; `capsize(5)` the same. dash takes the option, checks its value as Stata does and draws no tick. Image pair box-b-capsize (docs/bugs/pairs/box-b-capsize.png): cannot be seen.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 09dec2026 (D89): the ticks are under 2 px and inside the cap's line.
+
+- [x] Title: a graph family's boxes and bars stand up to 0.6% of the graph from Stata's beside a legend
+  - File Names and Line Numbers: dash_render_core.py (the plot region's margin of a graph family, read as a share of the plot's width before the legend's width is known)
+  - Description: Found 09dec2026 by holding dash box's rectangles to Stata's (test/test_graph_box.py, box_geometry_truth.json). With one series, and no legend, every box is within 12 of Stata's 5400 by 3240 units on all four sides. With a legend to the right of the plot (b4, b5, b6, b7, h4, h5: `graph box price weight, over(rep78)` and the like) the boxes are 2% wider and stand up to 32 units (0.6% of the graph's width) from Stata's, the outermost the most: the region's margin is 87 units where Stata's is 113.4. Image pairs box-b4, box-b7, box-h4: cannot be seen.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 09dec2026 (D89): the place differs by 0.6% of the graph and the size by 2% of the box. Bounded by test/test_graph_box.py::TestPlaces::test_boxes_stand_where_statas_do (NEAR_KEYED).

@@ -320,7 +320,7 @@ if inlist("`only'", "", "S04") {
     _gf_expect Q5204-6 "(`rc' == 198)" "dash zzz rc `rc', expected 198"
     _gf_says, needle("Supported: scatter line connected area bar spike")
     _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Supported: lines"
-    _gf_says, needle("Also: hbar, graph bar, graph dot, pie, zzfam")
+    _gf_says, needle("Also: hbar, graph bar, graph dot, pie, box, hbox, zzfam")
     _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Also: line"
     mata: st_local("ok", strofreal(st_global("dash__fw_words") == ""))
     _gf_expect Q5204-6 "(`ok' == 1)" "the global dash__fw_words was left set"
@@ -986,6 +986,54 @@ if inlist("`only'", "", "S05") {
     capture dash clear
 }
 * ==== end S05 ====
+
+* ==== S04B BH-1: dash box and dash hbox grammar and errors ====
+if inlist("`only'", "", "S04B") {
+    display as text "S04B start " c(current_date) " " c(current_time)
+    // (Stata's notes are read whole: none is folded.)
+    local s04b_ls = c(linesize)
+    set linesize 255
+    sysuse auto, clear
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q5304-1: Stata's errors, its code and its line (measured:
+    // test/fixtures/box_options_truth.json and graph box's own
+    // answers).
+    // ------------------------------------------------------------
+    _gf_bar Q5304-1 198 graph specification required @ gbox
+    _gf_bar Q5304-1 109 string variables not allowed in varlist; @ gbox make
+    _gf_bar Q5304-1 111 variable mean not found @ gbox (mean) price
+    _gf_bar Q5304-1 198 variables must be unique, the following are repeated: @ ghbox price price
+    _gf_bar Q5304-1 198 @ gbox price, over(rep78) over(foreign) over(headroom) over(trunk)
+    _gf_bar Q5304-1 198 @ gbox price mpg, over(rep78) over(foreign) over(headroom)
+    _gf_bar Q5304-1 5 using data not sorted @ gbox price, over(rep78) over(rep78)
+    _gf_bar Q5304-1 103 too many variables specified @ gbox price, over(rep78 foreign)
+    _gf_bar Q5304-1 198 option stack not allowed @ gbox price, over(rep78) stack
+    _gf_bar Q5304-1 101 iweights not allowed @ gbox price [iw=weight]
+    _gf_bar Q5304-1 198 invalid bar number, x @ gbox price, box(x, color(red))
+    _gf_bar Q5304-1 198 option total may be specified in only one over() options @ gbox price, over(rep78, total) over(foreign, total)
+    _gf_done Q5304-1 "dash box's errors carry Stata's codes and lines"
+
+    // ------------------------------------------------------------
+    // Q5304-2: what is taken.  No row to draw ends 0 with Stata's
+    // line and stores nothing; a value Stata does not read is noted
+    // in its words; a box graph is stored under gbox or ghbox with its
+    // variables, its over() and total, its flags and its looks.
+    // ------------------------------------------------------------
+    _gf_bar Q5304-2 0 No observations to graph @ gbox price if price < 0, name(q53042a, replace)
+    mata: st_local("ok", strofreal(st_global("dash_json_q53042a") == ""))
+    _gf_expect Q5304-2 "(`ok' == 1)" "a box graph with nothing to draw was stored"
+    _gf_bar Q5304-2 0 (note:  named style zz not found in class relsize, default attributes used) @ gbox price, alsize(zz) name(q53042b, replace)
+    _gf_bar Q5304-2 0 (note:  named style zz not found in class medtypestyle, default attributes used) @ gbox price, medtype(zz) name(q53042b, replace)
+    _gf_bar Q5304-2 0 @ ghbox price mpg [aw=weight], over(rep78, total) over(foreign) nooutsides cwhiskers lines(lcolor(red)) medtype(cline) medline(lwidth(thick)) box(1, color(green)) marker(2, msymbol(X)) alsize(30) boxgap(10) name(q53042c, replace)
+    mata: st_local("ok", strofreal(_gf_stored("q53042c", "ghbox") & _gf_stored("q53042c", "rep78") & _gf_stored("q53042c", "total") & _gf_stored("q53042c", "nooutsides") & _gf_stored("q53042c", "cwhiskers") & _gf_stored("q53042c", "cline") & _gf_stored("q53042c", "alsize") & _gf_stored("q53042c", "weight")))
+    _gf_expect Q5304-2 "(`ok' == 1)" "the stored box graph lacks its type, over(), total, flag, look or weight"
+    _gf_done Q5304-2 "dash box and dash hbox take Stata's grammar and store the graph"
+    set linesize `s04b_ls'
+    capture dash clear
+}
+* ==== end S04B ====
 
 * ---- append new blocks above this line ----
 

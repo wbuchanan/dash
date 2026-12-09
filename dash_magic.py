@@ -118,6 +118,8 @@ _FIRST_WORDS = (
     (("gr", "graph"), ("bar",), "gbar", True),
     (("gr", "graph"), ("dot",), "gdot", True),
     (("pie",), (), "gpie", True),
+    (("box",), (), "gbox", True),
+    (("hbox",), (), "ghbox", True),
     # END table first_words
 )
 

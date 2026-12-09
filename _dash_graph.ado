@@ -42,7 +42,7 @@ program _dash_graph, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another key's grammar is a
     // program in memory.
-    local _gf_own gbar ghbar gdot gpie
+    local _gf_own gbar ghbar gdot gpie gbox ghbox
     if !`: list _gf_key in _gf_own' capture program list _dash_graph_k_`_gf_key'
     else capture
     if _rc {
@@ -111,6 +111,24 @@ end
 program _dash_graph_k_gdot, rclass
     version 19
     _dash_gbar_main gdot `0'
+    return add
+end
+
+// ================================================================
+// _dash_graph_k_gbox, _dash_graph_k_ghbox -- graph box's and graph
+// hbox's grammar (WP-53 BH-1): graph bar's, read by the box table of
+// options, the y variables a plain varlist (no statistic: a box is its
+// variable's quartiles)
+// ================================================================
+program _dash_graph_k_gbox, rclass
+    version 19
+    _dash_gbar_main gbox `0'
+    return add
+end
+
+program _dash_graph_k_ghbox, rclass
+    version 19
+    _dash_gbar_main ghbox `0'
     return add
 end
 
@@ -307,10 +325,50 @@ program _dash_gbar_main, rclass
         mata: _dash_say("err", "", st_local("_gb_msg"), "")
         exit `_gb_rc'
     }
-    mata: _dash_gbar_yvars(st_strscalar(st_local("text_sc")), strtoreal(st_local("_gb_nover")))
-    if `_gb_rc' {
-        mata: _dash_say("err", "", st_local("_gb_msg"), "")
-        exit `_gb_rc'
+    local _gb_box = inlist("`key'", "gbox", "ghbox")
+    if `_gb_box' {
+        // A box graph's varlist: no statistic and no name= target
+        // (measured, wp53_command_words_truth.json: er-box-stat,
+        // er-box-string, er-box-same_twice, er-box-nothing).
+        mata: _dash_gpie_vars(st_strscalar(st_local("text_sc")))
+        if `_gb_rc' {
+            mata: _dash_say("err", "", st_local("_gb_msg"), "")
+            exit `_gb_rc'
+        }
+        if !`: length local _gp_list' {
+            display as error "graph specification required"
+            exit 198
+        }
+        unab _gb_bvars : `_gp_list'
+        foreach v of local _gb_bvars {
+            capture confirm string variable `v'
+            if !_rc {
+                display as error "string variables not allowed in varlist;"
+                display as error "`v' is a string variable"
+                exit 109
+            }
+        }
+        local _gb_bdup : list dups _gb_bvars
+        if "`_gb_bdup'" != "" {
+            local _gb_bdup : list uniq _gb_bdup
+            display as error "variables must be unique, the following are repeated:"
+            display as error "`_gb_bdup'"
+            exit 198
+        }
+        local _gb_n 0
+        foreach v of local _gb_bvars {
+            local ++_gb_n
+            local _gb_stat`_gb_n' median
+            local _gb_pat`_gb_n' `v'
+            local _gb_name`_gb_n' ""
+        }
+    }
+    else {
+        mata: _dash_gbar_yvars(st_strscalar(st_local("text_sc")), strtoreal(st_local("_gb_nover")))
+        if `_gb_rc' {
+            mata: _dash_say("err", "", st_local("_gb_msg"), "")
+            exit `_gb_rc'
+        }
     }
     // The y variables written out: a pattern may name several.
     local _gb_ny 0
@@ -388,6 +446,18 @@ program _dash_gbar_main, rclass
         display as error "using data not sorted"
         exit 5
     }
+    if `_gb_box' {
+        // Stata's own refusal of a second over()'s total.
+        local _gb_ntot 0
+        forvalues k = 1/`_gb_nlev' {
+            mata: st_local("_gb_ist", strofreal(strpos(st_local("_gb_ojson`k'"), char(34) + "total" + char(34) + ":true") > 0))
+            local _gb_ntot = `_gb_ntot' + `_gb_ist'
+        }
+        if `_gb_ntot' > 1 {
+            display as error "option total may be specified in only one over() options"
+            exit 198
+        }
+    }
     // The rows: if, in and the weight (the caller's marker), less a
     // missing over() value unless -missing-.
     if "`touse'" != "" {
@@ -396,6 +466,13 @@ program _dash_gbar_main, rclass
         }
         quietly count if `touse'
         if r(N) == 0 {
+            if `_gb_box' {
+                // Stata draws nothing and ends 0 (er-box-no_obs,
+                // er-box-all_missing): the plot is left empty.
+                display as text "No observations to graph"
+                mata: st_strscalar(st_local("plot_sc"), "")
+                exit
+            }
             display as error "no observations"
             exit 2000
         }
@@ -443,6 +520,8 @@ program _dash_family_noted
     if "`key'" == "ghbar" local cmd "dash hbar"
     if "`key'" == "gdot" local cmd "dash graph dot"
     if "`key'" == "gpie" local cmd "dash pie"
+    if "`key'" == "gbox" local cmd "dash box"
+    if "`key'" == "ghbox" local cmd "dash hbox"
     local said ""
     foreach nm of local names {
         if `: list posof "`nm'" in said' continue

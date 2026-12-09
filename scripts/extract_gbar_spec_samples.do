@@ -7,6 +7,10 @@
 *! section 52-07): every probe of test/fixtures/gdot_truth.json that Stata
 *! drew, under the probe's id
 *!   -> test/fixtures/gdot_spec_samples.json
+*! With GS_SET=box, the same for graph box and graph hbox (WP-53, section
+*! 53-04): the probes of test/fixtures/box_geometry_truth.json (under
+*! stcolor) and the option looks measured beside them
+*!   -> test/fixtures/gbox_spec_samples.json
 *! With GS_SET=pie, the same for graph pie (WP-53, section 53-05): the
 *! probes of test/fixtures/pie_geometry_truth.json (under stcolor) and of
 *! pie_rules_truth.json that Stata drew, under the probe's id, with the
@@ -88,13 +92,14 @@ program define gs_one
     gettoken id 0 : 0
     gettoken fam 0 : 0, parse(" ,")
     local key = cond("`fam'" == "hbar", "ghbar", cond("`fam'" == "dot", "gdot", cond("`fam'" == "pie", "gpie", "gbar")))
+    if inlist("`fam'", "box", "hbox") local key g`fam'
     mata: st_local("rest", strtrim(st_local("0")))
     mata: st_local("has", strofreal(strpos(st_local("rest"), ",") > 0))
     local sep = cond(`has', " ", ", ")
     _dash_family _dash_graph `key' `macval(rest)'`sep'name(`id', replace)
     global GS_IDS "$GS_IDS `id'"
     mata: st_global("GS_stata_`id'", "graph " + st_local("fam") + " " + st_local("rest"))
-    mata: st_global("GS_dash_`id'", (st_local("fam") == "hbar" ? "dash hbar " : (st_local("fam") == "pie" ? "dash pie " : "dash graph " + st_local("fam") + " ")) + st_local("rest"))
+    mata: st_global("GS_dash_`id'", (st_local("fam") == "hbar" ? "dash hbar " : (st_local("fam") == "pie" | st_local("fam") == "box" | st_local("fam") == "hbox" ? "dash " + st_local("fam") + " " : "dash graph " + st_local("fam") + " ")) + st_local("rest"))
 end
 
 * graph pie's samples: the probes Stata drew, each run as it was typed.  A
@@ -126,6 +131,47 @@ end
 do "$GS_WORK/gs_pie.do"
 }
 
+* graph box's and graph hbox's samples (WP-53, section 53-04): the probes
+* Stata drew (box_geometry_truth.json, under stcolor), each run as it was
+* typed, and the option looks measured beside them.
+if "$GS_SET" == "box" {
+python:
+import json, os
+from sfi import Macro
+fx = os.path.join(Macro.getGlobal("GS_REPO"), "test", "fixtures")
+geo = json.load(open(os.path.join(fx, "box_geometry_truth.json"),
+                     encoding="utf-8"))["probes"]
+rows = {pid[:-len("-stcolor")]: row["cmd"] for pid, row in geo.items()
+        if pid.endswith("-stcolor")}
+rows.update({
+    "x_total2": "graph box price, over(rep78, total) over(foreign)",
+    "x_cwlines": "graph box price, over(rep78) cwhiskers "
+                 "lines(lcolor(red) lwidth(thick))",
+    "x_lines": "graph box price, over(rep78) lines(lcolor(red))",
+    "x_cline": "graph hbox price, over(rep78) medtype(cline) "
+               "medline(lcolor(red))",
+    "x_medline": "graph box price, over(rep78) medline(lcolor(red))",
+    "x_medmarker": "graph box price, over(rep78) medtype(marker) "
+                   "medmarker(msymbol(D) mcolor(green))",
+    "x_box": "graph box price mpg, over(foreign) box(1, color(green)) "
+             "box(2, lpattern(dash))",
+    "x_aw": "graph box price [aw=weight], over(rep78)",
+    "x_asc": "graph box price mpg, ascategory",
+    "x_neg": "graph box neg",
+    "x_mpg": "graph hbox mpg",
+    "x_yvtotal": "graph box price mpg, over(foreign) yvaroptions(total)",
+    "x_yvtotal_cw": "graph box price mpg rep78, yvaroptions(total) cw",
+})
+with open(os.path.join(Macro.getGlobal("GS_WORK"), "gs_box.do"), "w",
+          encoding="utf-8") as fh:
+    for pid, cmd in rows.items():
+        fh.write("global dash_json_%s\n" % pid)
+        fh.write("capture noisily gs_one %s %s\n" % (pid, cmd[6:]))
+        fh.write('if _rc display "GS REFUSED %s " _rc\n' % pid)
+end
+do "$GS_WORK/gs_box.do"
+}
+
 * graph dot's samples: the probes Stata drew, each run as it was typed.  A
 * command dash refuses is named in the log and left out.
 if "$GS_SET" == "dot" {
@@ -145,7 +191,7 @@ with open(os.path.join(Macro.getGlobal("GS_WORK"), "gs_dot.do"), "w",
 end
 do "$GS_WORK/gs_dot.do"
 }
-if "$GS_SET" != "dot" & "$GS_SET" != "pie" {
+if "$GS_SET" != "dot" & "$GS_SET" != "pie" & "$GS_SET" != "box" {
 gs_one b1  bar price
 gs_one b2  bar price, over(rep78)
 gs_one b3  bar price, over(foreign) over(rep78)
@@ -377,6 +423,8 @@ out = {
 path = os.path.join(REPO, "test", "fixtures",
                     "gdot_spec_samples.json" if DOT else
                     "gpie_spec_samples.json" if PIE else
+                    "gbox_spec_samples.json"
+                    if Macro.getGlobal("GS_SET") == "box" else
                     "gbar_spec_samples.json")
 with open(path, "w", encoding="utf-8") as fh:
     json.dump(out, fh, indent=1, sort_keys=True)

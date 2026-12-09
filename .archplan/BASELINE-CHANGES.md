@@ -1150,3 +1150,15 @@ A re-take on the maintainer's word (07dec2026), not a change of what dash draws.
 ### Records that changed
 
 `jsvec.json` (three functions added); the full digests of the entries carrying the filter script are stale.
+
+## 29. 09dec2026: the page's shape function counts a total category (WP-53 BH-2)
+
+`dash_agg_shapes` first passes its rows through the new `dash_shapes_total` (an over()'s `total`: every row a second time under the category `dash_shapes_total_value` names, which `dash_shapes_groups` puts last as "(total)"; `yvaroptions(total)`: a column of every y variable's values together), and a box layer gains the columns `wh_lo` and `wh_hi` (a whisker's end, none on a box's own end).  The two new commands, `dash box` and `dash hbox`, are in no frozen input, so no entry draws differently.
+
+- **Model records:** not re-taken.  The fast set under Bokeh 3.9, with the script's text left out (`record.py check --set fast --allow code`): 191 entries, identical.  The full digests of the entries that carry the filter script are stale until the records are re-taken on the maintainer's word.
+- **Page functions:** the two new functions' recorded inputs (8 and 1, from calls added to `scripts/arch/jsdrive.py`) were added to `jsvec.json` by hand, every held entry left as it was; `jsvec check`: identical.
+- **Stata surface and pictures:** not touched.
+
+### Records that changed
+
+`jsvec.json` (two functions added); the full digests of the entries carrying the filter script are stale.

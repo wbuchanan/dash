@@ -991,6 +991,26 @@ ticksetstyle major_horiz_withgrid  major_horiz_default
 ticksetstyle major_vert_withgrid   major_vert_default
 
 * ---------------------------------------------------------------------------
+* Added 09dec2026 by scripts/extract_scheme_truth.py (WP-16): directives
+* Stata consumes that the translation above did not carry.  Values are
+* resolved from the same Stata #include chain and style files as the
+* rest of this file (chain: s2color -> s1color -> s1mono -> s1manual); colours are
+* pre-resolved #rrggbb.  Re-running the script re-checks every directive
+* in this file and appends only what is missing.
+* ---------------------------------------------------------------------------
+
+* graph box and graph hbox (WP-53 SC-1): the gaps between boxes,
+* groups and super-groups and at the ends (percent of a box's
+* width), the fill intensity, the median's look and the plot
+* region's margins.  twoway reads none of them.
+linestyle box_whiskers  ci
+linestyle box_median    wide_background
+markerstyle box_marker    refmarker
+symbol refmarker     circle
+symbolsize refmarker     medlarge
+color refmarker     #b0b0b0
+
+* ---------------------------------------------------------------------------
 * BEGIN provenance (WP-17)
 * Where every directive above comes from, written by
 * scripts/extract_scheme_truth.py from the fixture's per-scheme `provenance'
@@ -1429,6 +1449,12 @@ ticksetstyle major_vert_withgrid   major_vert_default
 * provenance: margin boxgraph -- transcribed from scheme-s2color.scheme:745 `margin boxgraph bargraph'
 * provenance: margin hboxgraph -- transcribed from scheme-s2color.scheme:748 `margin hboxgraph bargraph'
 * provenance: yesno swap_box_scaleaxis -- transcribed from scheme-s2color.scheme:2179 `yesno swap_box_scaleaxis no'
+* provenance: linestyle box_whiskers -- transcribed from scheme-s2color.scheme:932 `linestyle box_whiskers ci'
+* provenance: linestyle box_median -- transcribed from scheme-s1mono.scheme:179 `linestyle box_median wide_background'
+* provenance: markerstyle box_marker -- transcribed from scheme-s2color.scheme:634 `markerstyle box_marker refmarker'
+* provenance: symbol refmarker -- transcribed from scheme-s2color.scheme:517 `symbol refmarker circle'
+* provenance: symbolsize refmarker -- transcribed from scheme-s2color.scheme:259 `symbolsize refmarker medlarge'
+* provenance: color refmarker -- transcribed from scheme-s1mono.scheme:39 `color refmarker gs11'
 * provenance: numstyle pie_angle -- transcribed from scheme-s2color.scheme:54 `numstyle pie_angle 90'
 * provenance: yesno pie_clockwise -- transcribed from scheme-s2color.scheme:2189 `yesno pie_clockwise yes'
 * provenance: gsize pie_explode -- transcribed from scheme-s2color.scheme:188 `gsize pie_explode medium'

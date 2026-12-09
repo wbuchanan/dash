@@ -524,9 +524,9 @@ class TestBox:
                    and s.data_source is box.data_source
                    for s in box._dash_box_lines)
         assert ends == [tuple(P + c for c in row) for row in (
-            ("pos", "base", "pos", "adj_lo"), ("pos", "end", "pos", "adj_hi"),
-            ("cap_lo", "adj_lo", "cap_hi", "adj_lo"),
-            ("cap_lo", "adj_hi", "cap_hi", "adj_hi"),
+            ("pos", "base", "pos", "wh_lo"), ("pos", "end", "pos", "wh_hi"),
+            ("cap_lo", "wh_lo", "cap_hi", "wh_lo"),
+            ("cap_lo", "wh_hi", "cap_hi", "wh_hi"),
             ("lo", "med", "hi", "med"))]
         # The caps: 67 percent of the box's width, centred.
         for lo, hi, a, b in zip(d[P + "lo"], d[P + "hi"], d[P + "cap_lo"],

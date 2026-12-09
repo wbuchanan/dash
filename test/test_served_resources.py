@@ -241,6 +241,9 @@ class TestTheSavedPageIsUnchanged:
         # with the script's text left out: 191 entries, identical).
         # Re-derived at WP-53 PE-1 (09dec2026): the shape recount's pie
         # kind, the same way (191 entries, identical).
+        # Re-derived at WP-53 BH-2 (09dec2026): an over()'s total
+        # category and the whiskers' own columns, the same way (191
+        # entries, identical).
         assert _digest(r._last_layout_root) == _SAVED_DIGEST
 
 
@@ -677,7 +680,7 @@ _SAVED_DIGEST = (
     # graph families' shape functions and recount branch, the brush script
     # its shapes' rows rule, the status line names "(groups unfiltered)" and
     # the suffix table holds its fourth kind; the same under both Pythons.
-    "19469b9830edcc82975caa4fe89c3b76d1f159ebae3606a91fd5077eaa0f74e0")
+    "8f01607164f6ece7926aecc7546b669979030b86ba66c13515a7b4c02d2125c0")
 
 
 # ===========================================================================

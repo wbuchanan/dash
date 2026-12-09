@@ -72,7 +72,7 @@ def _shape_calls():
     """The shape engine's calls: one over() with a mean; two over()s and
     two measures stacked; a percent of rows; a weighted median; dots; a
     recount whose kept rows empty a group; one whose order changed;
-    three box layers; three pies; and the rows-to-shapes lookup."""
+    three box layers and a total category; three pies; and the rows-to-shapes lookup."""
     def spec(stats, over, **more):
         return dict({"kind": "bar", "stats": stats, "over": over,
                      "flags": {}, "prefix": "__dash", "row_id": "_rid"},
@@ -105,6 +105,23 @@ def _shape_calls():
                    weights={"var": "w", "kind": "fweight"}),
               spec(med, [_G], kind="box", flags={"nooutsides": True})):
         out.append(("dash_agg_shapes", [tagged(box_rows), tagged(s)]))
+    # over(g, total) (WP-53 BH-2): the extra category of every row, in
+    # a layer and as the frame it is counted from, and its value.
+    total = spec(med, [["g", dict(_G[1], total=True)]], kind="box")
+    out.append(("dash_agg_shapes", [tagged(box_rows), tagged(total)]))
+    out.append(("dash_shapes_total", [tagged(box_rows), tagged(total)]))
+    out.append(("dash_shapes_total", [tagged(box_rows),
+                                      tagged(spec(med, [_G], kind="box"))]))
+    # yvaroptions(total): the pooled column, and under cw.
+    pooled = [["median", "y", ""], ["median", "w", ""],
+              ["median", "__dash_ytotal", "(total)"]]
+    for flags in ({}, {"cw": True}):
+        out.append(("dash_shapes_total", [
+            tagged(dict(box_rows, y=[1, 2, None, 4, 5, 6, 40, 10, 11, 12,
+                                     13, -30])),
+            tagged(spec(pooled, [], kind="box", flags=flags,
+                        yvar={"total": True}))]))
+    out.append(("dash_shapes_total_value", []))
     # Pies (WP-53 PE-1): a frequency by category; sums of two
     # variables sorted; a weighted frequency over two variables.
     pie = {"angle0": 90, "counter": False}

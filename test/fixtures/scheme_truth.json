@@ -2,10 +2,10 @@
   "_meta": {
     "generated_by": "scripts/extract_scheme_truth.py",
     "do_not_hand_edit": "This file is GENERATED ground truth extracted from Stata's own scheme and style files. Regenerate it by re-running scripts/extract_scheme_truth.py; do not hand-edit.",
-    "generated_utc": "2026-12-09T10:49:40Z",
+    "generated_utc": "2026-12-09T13:44:54Z",
     "stata_version": "StataNow 19.5 (MP), born 12 Aug 2026",
     "born_date": "12 Aug 2026",
-    "dash_commit": "c0e3904bc25e11bc321aa1c52321c54bc0c25b99",
+    "dash_commit": "76882ee60d5fde18ce5da9decbb39f4fc41a4d82",
     "extracted": "9 Dec 2026",
     "source": "scripts/extract_scheme_truth.py",
     "scheme_dir": "/Applications/StataNow/ado/base/s",
@@ -12080,7 +12080,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -12977,6 +12984,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -16753,6 +16767,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -19503,7 +19566,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -20400,6 +20470,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -24176,6 +24253,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -26926,7 +27052,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -27823,6 +27956,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -31599,6 +31739,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -34427,7 +34616,14 @@
         "medtypestyle boxplot": "cline",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "wide_background",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#b0b0b0",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -35338,6 +35534,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -39101,6 +39304,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "wide_background",
+        "file": "scheme-s1mono.scheme",
+        "line": 179
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "gs11",
+        "file": "scheme-s1mono.scheme",
+        "line": 39
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s1mono.scheme",
+        "line": 40
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -42026,7 +42278,14 @@
         "medtypestyle boxplot": "cline",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "wide_background",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#b0b0b0",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -42953,6 +43212,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -46729,6 +46995,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "wide_background",
+        "file": "scheme-s2mono.scheme",
+        "line": 176
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "gs11",
+        "file": "scheme-s2mono.scheme",
+        "line": 54
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2mono.scheme",
+        "line": 55
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -49763,7 +50078,14 @@
         "medtypestyle boxplot": "cline",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "wide_background",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#b0b0b0",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -50690,6 +51012,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -54466,6 +54795,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "wide_background",
+        "file": "scheme-s2mono.scheme",
+        "line": 176
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "gs11",
+        "file": "scheme-s2mono.scheme",
+        "line": 54
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2mono.scheme",
+        "line": 55
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -57421,7 +57799,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -58318,6 +58703,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -62094,6 +62486,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -64917,7 +65358,14 @@
         "medtypestyle boxplot": "cline",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "wide_background",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#b0b0b0",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -65844,6 +66292,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -69620,6 +70075,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "wide_background",
+        "file": "scheme-s2mono.scheme",
+        "line": 176
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "gs11",
+        "file": "scheme-s2mono.scheme",
+        "line": 54
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2mono.scheme",
+        "line": 55
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -72576,7 +73080,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -73473,6 +73984,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -77249,6 +77767,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -79995,7 +80562,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#ff0000",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -80892,6 +81466,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -84671,6 +85252,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "red",
+        "file": "scheme-s1color.scheme",
+        "line": 60
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s1color.scheme",
+        "line": 61
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -87495,7 +88125,14 @@
         "medtypestyle boxplot": "cline",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "wide_background",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#b0b0b0",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -88406,6 +89043,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -92169,6 +92813,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "wide_background",
+        "file": "scheme-s1mono.scheme",
+        "line": 179
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "gs11",
+        "file": "scheme-s1mono.scheme",
+        "line": 39
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s1mono.scheme",
+        "line": 40
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -95014,7 +95707,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#ff0000",
+        "color refmarkline": "#ffffff"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -95911,6 +96611,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -99690,6 +100397,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "red",
+        "file": "scheme-s1rcolor.scheme",
+        "line": 75
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "white",
+        "file": "scheme-s1rcolor.scheme",
+        "line": 76
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -102440,7 +103196,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "ebargraph",
         "margin hboxgraph": "ebargraph",
-        "yesno swap_box_scaleaxis": "yes"
+        "yesno swap_box_scaleaxis": "yes",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "huge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -103354,6 +104117,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -107170,6 +107940,55 @@
         "file": "scheme-economist.scheme",
         "line": 398
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "huge",
+        "file": "scheme-economist.scheme",
+        "line": 90
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-economist.scheme",
+        "line": 147
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-economist.scheme",
+        "line": 148
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -110113,7 +110932,14 @@
         "medtypestyle boxplot": "cline",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "wide_background",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#b0b0b0",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -111040,6 +111866,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -114816,6 +115649,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "wide_background",
+        "file": "scheme-s2mono.scheme",
+        "line": 176
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "gs11",
+        "file": "scheme-s2mono.scheme",
+        "line": 54
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2mono.scheme",
+        "line": 55
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -117850,7 +118732,14 @@
         "medtypestyle boxplot": "cline",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "wide_background",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#b0b0b0",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -118777,6 +119666,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -122553,6 +123449,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "wide_background",
+        "file": "scheme-s2mono.scheme",
+        "line": 176
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "gs11",
+        "file": "scheme-s2mono.scheme",
+        "line": 54
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2mono.scheme",
+        "line": 55
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -125588,7 +126533,14 @@
         "medtypestyle boxplot": "cline",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "wide_background",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#b0b0b0",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -126508,6 +127460,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -130271,6 +131230,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "wide_background",
+        "file": "scheme-s1mono.scheme",
+        "line": 179
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "gs11",
+        "file": "scheme-s1mono.scheme",
+        "line": 39
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s1mono.scheme",
+        "line": 40
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -133179,7 +134187,14 @@
         "medtypestyle boxplot": "cline",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "wide_background",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#b0b0b0",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -134120,6 +135135,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -137880,6 +138902,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "wide_background",
+        "file": "scheme-s2mono.scheme",
+        "line": 176
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "gs11",
+        "file": "scheme-s2mono.scheme",
+        "line": 54
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2mono.scheme",
+        "line": 55
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -140934,7 +142005,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -141831,6 +142909,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -145607,6 +146692,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -148356,7 +149490,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -149253,6 +150394,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -153029,6 +154177,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -155780,7 +156977,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -156677,6 +157881,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -160453,6 +161664,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -163199,7 +164459,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -164097,6 +165364,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -167881,6 +169155,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -170631,7 +171954,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -171528,6 +172858,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -175304,6 +176641,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -178055,7 +179441,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -178952,6 +180345,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -182728,6 +184128,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -185478,7 +186927,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -186375,6 +187831,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -190151,6 +191614,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -192902,7 +194414,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -193799,6 +195318,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -197575,6 +199101,55 @@
         "file": "scheme-s2color.scheme",
         "line": 2179
       },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
+      },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",
         "directive": "numstyle pie_angle",
@@ -200327,7 +201902,14 @@
         "medtypestyle boxplot": "line",
         "margin boxgraph": "bargraph",
         "margin hboxgraph": "bargraph",
-        "yesno swap_box_scaleaxis": "no"
+        "yesno swap_box_scaleaxis": "no",
+        "linestyle box_whiskers": "ci",
+        "linestyle box_median": "refline",
+        "markerstyle box_marker": "refmarker",
+        "symbol refmarker": "circle",
+        "symbolsize refmarker": "medlarge",
+        "color refmarker": "#c10534",
+        "color refmarkline": "#000000"
       },
       "box_gap": 33.0,
       "box_groupgap": 100.0,
@@ -201224,6 +202806,13 @@
       "box.margin boxgraph": "margin boxgraph",
       "box.margin hboxgraph": "margin hboxgraph",
       "box.yesno swap_box_scaleaxis": "yesno swap_box_scaleaxis",
+      "box.linestyle box_whiskers": "linestyle box_whiskers",
+      "box.linestyle box_median": "linestyle box_median",
+      "box.markerstyle box_marker": "markerstyle box_marker",
+      "box.symbol refmarker": "symbol refmarker",
+      "box.symbolsize refmarker": "symbolsize refmarker",
+      "box.color refmarker": "color refmarker",
+      "box.color refmarkline": "color refmarkline",
       "pie.numstyle pie_angle": "numstyle pie_angle",
       "pie.yesno pie_clockwise": "yesno pie_clockwise",
       "pie.gsize pie_explode": "gsize pie_explode",
@@ -204999,6 +206588,55 @@
         "value": "no",
         "file": "scheme-s2color.scheme",
         "line": 2179
+      },
+      "box.linestyle box_whiskers": {
+        "kind": "transcribed",
+        "directive": "linestyle box_whiskers",
+        "value": "ci",
+        "file": "scheme-s2color.scheme",
+        "line": 932
+      },
+      "box.linestyle box_median": {
+        "kind": "transcribed",
+        "directive": "linestyle box_median",
+        "value": "refline",
+        "file": "scheme-s2color.scheme",
+        "line": 933
+      },
+      "box.markerstyle box_marker": {
+        "kind": "transcribed",
+        "directive": "markerstyle box_marker",
+        "value": "refmarker",
+        "file": "scheme-s2color.scheme",
+        "line": 634
+      },
+      "box.symbol refmarker": {
+        "kind": "transcribed",
+        "directive": "symbol refmarker",
+        "value": "circle",
+        "file": "scheme-s2color.scheme",
+        "line": 517
+      },
+      "box.symbolsize refmarker": {
+        "kind": "transcribed",
+        "directive": "symbolsize refmarker",
+        "value": "medlarge",
+        "file": "scheme-s2color.scheme",
+        "line": 259
+      },
+      "box.color refmarker": {
+        "kind": "transcribed",
+        "directive": "color refmarker",
+        "value": "cranberry",
+        "file": "scheme-s2color.scheme",
+        "line": 391
+      },
+      "box.color refmarkline": {
+        "kind": "transcribed",
+        "directive": "color refmarkline",
+        "value": "black",
+        "file": "scheme-s2color.scheme",
+        "line": 392
       },
       "pie.numstyle pie_angle": {
         "kind": "transcribed",

@@ -414,7 +414,11 @@ def _dash_shape_config(spec, shapes, axis):
     callback (WP-52 SE-5): the build's spec, what a recount keeps of the
     build (``_dash_shapes_keep``) and the row source's columns the page
     function reads."""
-    names = [s[1] for s in spec.get("stats") or [] if s[1]]
+    # (The pooled column of yvaroptions(total) is the page's own:
+    # dash_shapes_total writes it.)
+    pooled = spec.get("prefix", _DASH_RP) + "_ytotal"
+    names = [s[1] for s in spec.get("stats") or []
+             if s[1] and s[1] != pooled]
     for o in spec.get("over") or []:
         names.append(o[0])
         # A pie's over() of several variables (WP-53 PE-1).
@@ -579,50 +583,85 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
 
 
 def _gbox_parts(fig, r, out_src, P, look, paint, lines, horiz):
-    """What a box layer draws beside its boxes (WP-53 BX-2), over the
-    quad renderer *r*: on the boxes' source a whisker from each end of
-    the box to the adjacent value, a cap across each adjacent value and
-    the median across the box (``look["median"]``: ``color`` and
-    ``width``, the box's outline by default), the lines by series from
-    *lines*; and on *out_src* (the second table, ``dash_shapes_outside``)
-    one marker a value outside, by series from ``look["markers"]``
-    (``marker``, ``size``, ``fill_color``, ``line_color``; a circle in
-    the series' line colour by default).  The lines are
-    ``r._dash_box_lines`` (whiskers, caps, median) and the markers'
-    renderer ``r._dash_box_outside``, which is returned."""
+    """What a box layer draws beside its boxes (WP-53 BX-2, BH-2), over
+    the quad renderer *r*: on the boxes' source a whisker from each end
+    of the box to the adjacent value and a cap across each adjacent
+    value (columns ``wh_lo`` and ``wh_hi``: none where the adjacent
+    value is the box's own end, as in Stata) -- by series from *lines*, or all in ``look["whisker"]``
+    (``color``, ``width``, ``dash``: ``cwhiskers``) -- and the median:
+    a line across the box in the series' colour, or in
+    ``look["median"]``'s ``color``, ``width`` and ``dash``
+    (``medtype(cline)``), or one marker a box, ``look["median"]
+    ["marker"]`` (``medtype(marker)``); and on *out_src* (the second
+    table, ``dash_shapes_outside``) one marker a value outside, by
+    series from ``look["markers"]`` (``marker``, ``size``,
+    ``fill_color``, ``line_color``, ``line_width``; a circle in the
+    series' line colour by default).  The lines are
+    ``r._dash_box_lines`` (whiskers, caps, median), a median marker's
+    renderer ``r._dash_box_median``, and the markers' renderer
+    ``r._dash_box_outside``, which is returned."""
     src = r.data_source
     width = look.get("line_width", 1)
 
-    def seg(c0, v0, c1, v1, color=None, w=None):
+    def seg(c0, v0, c1, v1, st=None):
+        st = st or {}
         ends = (dict(x0=P + v0, y0=P + c0, x1=P + v1, y1=P + c1) if horiz
                 else dict(x0=P + c0, y0=P + v0, x1=P + c1, y1=P + v1))
-        g = fig.segment(source=src, line_color=color or paint(lines),
-                        line_width=width if w is None else w,
+        g = fig.segment(source=src, line_color=st.get("color") or paint(lines),
+                        line_width=(width if st.get("width") is None
+                                    else st["width"]),
                         nonselection_line_alpha=_NONSELECTION_ALPHA, **ends)
+        if st.get("dash"):
+            g.glyph.line_dash = list(st["dash"])
         g._dash_key_glyph = True
         return g
     med = look.get("median") or {}
+    wh = look.get("whisker")
     r._dash_box_lines = [
-        seg("pos", "base", "pos", "adj_lo"),
-        seg("pos", "end", "pos", "adj_hi"),
-        seg("cap_lo", "adj_lo", "cap_hi", "adj_lo"),
-        seg("cap_lo", "adj_hi", "cap_hi", "adj_hi"),
-        seg("lo", "med", "hi", "med", med.get("color"), med.get("width"))]
+        seg("pos", "base", "pos", "wh_lo", wh),
+        seg("pos", "end", "pos", "wh_hi", wh),
+        seg("cap_lo", "wh_lo", "cap_hi", "wh_lo", wh),
+        seg("cap_lo", "wh_hi", "cap_hi", "wh_hi", wh)]
+    r._dash_box_median = None
+    if med.get("marker"):
+        m = dict(med["marker"])
+        defs = m.pop("defs", None)
+        at = (dict(x=P + "med", y=P + "pos") if horiz
+              else dict(x=P + "pos", y=P + "med"))
+        g = fig.scatter(source=src,
+                        nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                        nonselection_line_alpha=_NONSELECTION_ALPHA,
+                        **at, **m)
+        if defs:
+            g.glyph.defs = defs
+        g._dash_key_glyph = True
+        r._dash_box_median = g
+    else:
+        r._dash_box_lines.append(seg("lo", "med", "hi", "med", med))
     marks = look.get("markers") or [
         {"marker": "circle", "size": 6.0, "fill_color": c, "line_color": c}
         for c in lines]
 
     def by_series(key):
-        vals = [m[key] for m in marks]
+        vals = [m.get(key) for m in marks]
         return vals[0] if all(v == vals[0] for v in vals) else paint(vals)
     at = (dict(x=P + "value", y=P + "pos") if horiz
           else dict(x=P + "pos", y=P + "value"))
+    more = {k: by_series(k) for k in ("line_width", "fill_alpha",
+                                      "line_alpha", "angle")
+            if any(m.get(k) is not None for m in marks)}
     o = fig.scatter(source=out_src, marker=by_series("marker"),
                     size=by_series("size"),
                     fill_color=by_series("fill_color"),
                     line_color=by_series("line_color"),
                     nonselection_fill_alpha=_NONSELECTION_ALPHA,
-                    nonselection_line_alpha=_NONSELECTION_ALPHA, **at)
+                    nonselection_line_alpha=_NONSELECTION_ALPHA,
+                    **more, **at)
+    defs = {}
+    for m in marks:
+        defs.update(m.get("defs") or {})
+    if defs:
+        o.glyph.defs = defs
     o.tags = ["dash_gbox_outside"]
     r._dash_box_outside = o
     return o
@@ -798,7 +837,7 @@ def _dash_gbar_stroke(subs, scheme, base):
     return out
 
 
-def _dash_gbar_look(options, scheme, n_series, mapper=None):
+def _dash_gbar_look(options, scheme, n_series, mapper=None, fam=None):
     """A bar plot's look (WP-52 GB-3, GB-4, GB-2): per series the fill
     and the outline the scheme gives graph bar (``SchemeParser.bar_fill``
     and ``bar_line``, the bar colour cycle at ``intensity bar`` and
@@ -816,30 +855,43 @@ def _dash_gbar_look(options, scheme, n_series, mapper=None):
     (one a series); a dashed outline is ``line_dashes`` ``{series:
     dash}`` with ``dash_colors`` and ``dash_widths``, the series' own
     outline then clear.  ``lalign()`` is not drawn: Bokeh strokes a
-    shape on its edge only."""
+    shape on its edge only.
+
+    *fam* gives another family's shapes the same reading (a box graph,
+    ``_gbox_look``): ``fill``, ``line`` and ``full`` (the colours per
+    series, the last at no intensity), ``fill_intensity``,
+    ``line_intensity``, ``line_width``, ``option`` (the name of its
+    ``bar(#, ...)``) and ``shade_typed`` (a typed colour is filled at
+    ``fill_intensity`` too)."""
     opts = options.get("gb_opts") or {}
-    n = len(scheme.bar_fill)
+    fam = fam or {
+        "fill": scheme.bar_fill, "line": scheme.bar_line,
+        "full": scheme.p_bar_colors,
+        "fill_intensity": scheme.bar_fill_intensity,
+        "line_intensity": scheme.bar_line_intensity,
+        "line_width": scheme.bar_line_width, "option": "bar"}
+    n = len(fam["fill"])
     if opts.get("pcycle"):
         n = max(1, min(n, int(opts["pcycle"])))
     idx = [i % n for i in range(max(1, n_series))]
-    full = list(scheme.p_bar_colors)
+    full = list(fam["full"])
     blend = GlyphMapper._blend_intensity
     white = bool(getattr(scheme, "naturally_white", True))
 
     def shade(amount, default):
         how, v = amount
         return default * float(v) if how == "mul" else float(v) / 100.0
-    fi = shade(opts["intensity"], scheme.bar_fill_intensity) \
+    fi = shade(opts["intensity"], fam["fill_intensity"]) \
         if opts.get("intensity") else None
-    li = shade(opts["lintensity"], scheme.bar_line_intensity) \
+    li = shade(opts["lintensity"], fam["line_intensity"]) \
         if opts.get("lintensity") else None
-    fill = [scheme.bar_fill[i] if fi is None else blend(full[i], fi, white)
+    fill = [fam["fill"][i] if fi is None else blend(full[i], fi, white)
             for i in idx]
-    line = [scheme.bar_line[i] if li is None else blend(full[i], li, white)
+    line = [fam["line"][i] if li is None else blend(full[i], li, white)
             for i in idx]
-    width = [float(scheme.bar_line_width) for _i in idx]
+    width = [float(fam["line_width"]) for _i in idx]
     dash = {}
-    for num, pairs in opts.get("bar") or []:
+    for num, pairs in opts.get(fam["option"]) or []:
         si = int(num) - 1
         if not 0 <= si < len(idx):
             continue
@@ -847,13 +899,17 @@ def _dash_gbar_look(options, scheme, n_series, mapper=None):
         for name, val in subs:
             if name == "bstyle":
                 m = re.fullmatch(r"p([1-9][0-9]?)", str(val).strip())
-                if m and int(m.group(1)) <= len(scheme.bar_fill):
+                if m and int(m.group(1)) <= len(fam["fill"]):
                     j = int(m.group(1)) - 1
-                    fill[si], line[si] = scheme.bar_fill[j], scheme.bar_line[j]
+                    fill[si], line[si] = fam["fill"][j], fam["line"][j]
             elif name in ("color", "fcolor"):
                 c = _dash_gbar_colour(val, scheme, fill[si])
                 if c:
-                    fill[si] = c
+                    # A box's typed colour is filled at the family's
+                    # intensity, as its p# colour is (measured: box(1,
+                    # color(green)) under stcolor fills #80c080).
+                    fill[si] = (blend(c, fam["fill_intensity"], white)
+                                if fam.get("shade_typed") else c)
                     if name == "color":
                         line[si] = c
             elif name == "fintensity":
@@ -867,7 +923,7 @@ def _dash_gbar_look(options, scheme, n_series, mapper=None):
         if st["dash"]:
             dash[si] = st["dash"]
     look = {"fill": fill, "line": line,
-            "line_width": scheme.bar_line_width,
+            "line_width": fam["line_width"],
             "ticks": scheme.bar_axis["bar_group"][1]}
     if any(w != width[0] for w in width):
         look["line_widths"] = width
@@ -1154,8 +1210,9 @@ def _dash_gbar_value_axis(mapper, fig, r, options, look):
         ends = [float(v) for c in ("base", "end") for v in d[P + c]
                 if v == v]
         lo = min(ends) if ends else lo
-    if pair is not None and (spec.get("exclude0")
-                             or (lo is not None and lo >= 0)):
+    # (A box stands on no base: both ends keep the margin.)
+    if pair is not None and spec.get("kind") != "box" and (
+            spec.get("exclude0") or (lo is not None and lo >= 0)):
         # yreverse turns the scale round, and the margin's sides with it.
         margins[val] = ((pair[1], 0.0)
                         if (options.get("gb_flags") or {}).get("yreverse")
@@ -2044,6 +2101,175 @@ def _shapes_gdot(self, row, fig, source, yvar, xvar, options, view, color_idx):
 
 
 # ---------------------------------------------------------------------------
+# graph box and graph hbox (WP-53 BH-2)
+# ---------------------------------------------------------------------------
+
+def _gbox_look(options, scheme, mapper):
+    """A box graph's look (WP-53 BH-2; box_geometry_truth.json and the
+    probes of 09dec2026): per series the fill (the p# colour at
+    ``intensity box``) and the outline (the p# colour, ``linewidth p``),
+    after ``intensity()``, ``lintensity()``, ``pcycle()`` and each
+    ``box(#, ...)`` as graph bar reads ``bar(#, ...)``
+    (``_dash_gbar_look``); ``markers``, the values outside, one look a
+    series: the scheme's plot symbol and size in the series' colour,
+    then every ``marker(#, ...)`` of that series; ``whisker``, set under
+    ``cwhiskers``: the scheme's ``linestyle box_whiskers`` after
+    ``lines()`` (without ``cwhiskers`` the whiskers are the box's
+    outline and ``lines()`` changes nothing, as in Stata); and
+    ``median``: under ``medtype(cline)`` the scheme's ``linestyle
+    box_median`` after ``medline()``; under ``medtype(marker)`` a
+    ``marker``, the scheme's ``markerstyle box_marker`` after
+    ``medmarker()``; else the box's outline."""
+    opts = options.get("gb_opts") or {}
+    flags = options.get("gb_flags") or {}
+    look = _dash_gbar_look(options, scheme, 15, mapper, fam={
+        "fill": scheme.box_fill, "line": scheme.box_line,
+        "full": scheme.p_colors,
+        "fill_intensity": scheme.box_fill_intensity,
+        "line_intensity": 1.0,
+        "line_width": scheme.box_line_width, "option": "box",
+        "shade_typed": True})
+    typed = {}
+    for num, pairs in opts.get("marker") or []:
+        typed.setdefault(int(num) - 1, []).extend(pairs or [])
+    n = 15
+    if opts.get("pcycle"):
+        n = max(1, min(n, int(opts["pcycle"])))
+    look["markers"] = []
+    for i in range(15):
+        j = i % n
+        colour = scheme.box_line[j % len(scheme.box_line)]
+        look["markers"].append(_gdot_marker_of(mapper, dict(
+            marker="circle", size=float(scheme.default_marker_size(j)),
+            fill_color=colour, line_color=colour,
+            line_width=float(scheme.box_line_width)), typed.get(i)))
+
+    def stroke(style, subs):
+        b = scheme.style_bundle("line", style) or {}
+        return _dash_gbar_stroke(_dash_gbar_subs(subs), scheme, {
+            "color": b.get("line") or "#000000",
+            "width": float(b.get("line_width") or scheme.box_line_width),
+            "dash": list(b.get("line_dash") or [])})
+    if flags.get("cwhiskers"):
+        look["whisker"] = stroke(scheme.box_whisker_style, opts.get("lines"))
+    medtype = str(opts.get("medtype") or scheme.box_medtype)
+    if medtype == "cline":
+        look["median"] = stroke(scheme.box_median_style, opts.get("medline"))
+    elif medtype == "marker":
+        ring = scheme.style_bundle("line", "refmarker") or {}
+        base = _gdot_marker_of(mapper, dict(
+            marker="circle", size=float(scheme.default_marker_size(0)),
+            fill_color=scheme.box_marker_fill,
+            line_color=scheme.box_marker_line,
+            line_width=float(ring.get("line_width")
+                             or scheme.box_line_width)),
+            [("msymbol", scheme.box_marker_symbol),
+             ("msize", scheme.box_marker_size)])
+        defs = base.pop("defs", None) or {}
+        mk = _gdot_marker_of(mapper, {
+            k: v for k, v in base.items() if v is not None},
+            opts.get("medmarker"))
+        mk["defs"] = dict(defs, **(mk.get("defs") or {}))
+        look["median"] = {"marker": {k: v for k, v in mk.items()
+                                     if v is not None}}
+    look["ticks"] = scheme.bar_axis["bar_group"][1]
+    return look
+
+
+def _gbox_names(options):
+    """A box graph's y variables as Stata names them (WP-53 BH-2): each
+    variable's label, or its name where it has none or under
+    ``nolabel``, in the order typed."""
+    options = options if isinstance(options, dict) else {}
+    labels = options.get("gb_labels") or {}
+    plain = bool((options.get("gb_flags") or {}).get("nolabel"))
+    return [str(st[1]) if plain else str(labels.get(st[1]) or st[1])
+            for st in options.get("gb_stats") or []]
+
+
+def _gbox_value_title(options):
+    """The value axis's default title of a box plot's options: the one
+    variable's name (``_gbox_names``), and none for several, whose names
+    are the legend's (box_geometry_truth.json b1, b4)."""
+    names = _gbox_names(options)
+    return names[0] if len(names) == 1 else ""
+
+
+def _gbox_value_axis(mapper, fig, r, options, look):
+    """Finish a box layer's two scales (WP-53 BH-2): graph bar's rule
+    for the category scale and the axes' looks
+    (``_dash_gbar_value_axis``; a box keeps the plot region's margin at
+    both ends), the value scale reaching the nice numbers beyond the
+    boxes, as Stata's does (measured 09dec2026: price, 3,291 to 15,906,
+    is labelled 0 to 15,000; mpg, 12 to 41, 10 to 40; -price, -15,000
+    to 0): those numbers are values of the scale, on a source of its
+    own which a filter move leaves."""
+    axis = r._dash_shape_axis
+    lo, hi = axis.get("value_min"), axis.get("value_max")
+    if lo is not None and hi is not None and lo == lo and hi == hi:
+        ticks = _dash_natscale_ticks(lo, hi, 5) or []
+        if ticks:
+            from bokeh.models import ColumnDataSource
+            r._dash_eval_extent = {
+                "letter": "x" if axis["orient"] == "h" else "y",
+                "source": ColumnDataSource(
+                    {"v": [float(ticks[0]), float(ticks[-1])]})}
+    _dash_gbar_value_axis(mapper, fig, r, options, look)
+
+
+def _shapes_gbox(self, row, fig, source, yvar, xvar, options, view, color_idx):
+    """Stata's graph box and graph hbox (WP-53 BH-2): graph bar's spec
+    (``_shapes_gbar``) for kind box -- each y variable's median, the
+    boxes laid out in the scheme's box gaps unless ``boxgap()`` (or
+    ``bargap()``) and ``outergap()`` say otherwise, the caps
+    ``alsize()`` percent of a box's width (67), an over()'s ``total``
+    its extra category, ``yvaroptions(total)`` a last box of every
+    variable's values together, ``nooutsides`` no value outside -- and
+    the look (``_gbox_look``)."""
+    scheme = self.scheme
+    spec, bars = _shapes_gbar(self, row, fig, source, yvar, xvar, options,
+                              view, color_idx)
+    opts = options.get("gb_opts") or {}
+    flags = options.get("gb_flags") or {}
+    spec["kind"] = "box"
+    geo = {"bar_gap": scheme.box_gap, "group_gap": scheme.box_group_gap,
+           "supgroup_gap": scheme.box_supgroup_gap,
+           "outer_gap": scheme.box_outer_gap}
+    if opts.get("bargap") is not None:
+        geo["bar_gap"] = float(opts["bargap"])
+    if opts.get("outergap"):
+        how, n = opts["outergap"]
+        geo["outer_gap"] = (scheme.box_outer_gap * float(n) if how == "mul"
+                            else float(n))
+    if opts.get("alsize") is not None:
+        geo["cap"] = float(opts["alsize"])
+    spec["geometry"] = geo
+    spec.pop("exclude0", None)
+    spec["stats"] = [[st[0], st[1], name] for st, name in zip(
+        spec["stats"], _gbox_names(options))]
+    if ((opts.get("yvar") or {}).get("total")) and spec["stats"]:
+        # yvaroptions(total): a last box of every variable's values
+        # together, written as the first variable's are.
+        pooled, first = _DASH_RP + "_ytotal", spec["stats"][0][1]
+        spec["stats"].append([spec["stats"][0][0], pooled, "(total)"])
+        spec.setdefault("yvar", {})["total"] = True
+        for k in ("formats", "storage"):
+            if isinstance(spec.get(k), dict) and first in spec[k]:
+                spec[k][pooled] = spec[k][first]
+    if flags.get("nooutsides"):
+        spec["flags"]["nooutsides"] = True
+    for (_var, e), (_v, o) in zip(spec["over"],
+                                  options.get("gb_over") or []):
+        if o.get("total"):
+            e["total"] = True
+    look = _gbox_look(options, scheme, self)
+    for k in ("build_options", "whole", "rows", "alternate"):
+        look[k] = bars[k]
+    look["noun"] = "boxes"
+    return spec, look
+
+
+# ---------------------------------------------------------------------------
 # graph pie (WP-53 PE-2)
 # ---------------------------------------------------------------------------
 
@@ -2243,6 +2469,8 @@ def _map_shapes(self, ptype, compute, fig, source, yvar, xvar, options,
                                                   labels, ci spikes,
                                                   marker legend
     gpie    pie   v       none                    frame, legend
+    gbox    box   v       _gbox_value_title       value axis, legend
+    ghbox   box   h       _gbox_value_title       the same
     ======  ====  ======  ======================  =======================
 
     A dot row draws markers, not quads, with its guide under them
@@ -2288,6 +2516,10 @@ GlyphMapper._SHAPE_ROWS = {
                         _dash_gbar_ci, _gdot_legend)},
     "gpie": {"kind": "pie", "orient": "v", "title": lambda options: "",
              "finish": (_gpie_frame, _gpie_legend)},
+    "gbox": {"kind": "box", "orient": "v", "title": _gbox_value_title,
+             "finish": (_gbox_value_axis, _dash_gbar_legend)},
+    "ghbox": {"kind": "box", "orient": "h", "title": _gbox_value_title,
+              "finish": (_gbox_value_axis, _dash_gbar_legend)},
 }
 GlyphMapper._map_shapes = _map_shapes
 GlyphMapper.map_gbar = _shape_mapper("gbar", _shapes_gbar, "graph bar.")
@@ -2295,5 +2527,9 @@ GlyphMapper.map_ghbar = _shape_mapper("ghbar", _shapes_gbar, "graph hbar.")
 GlyphMapper.map_gdot = _shape_mapper(
     "gdot", _shapes_gdot, "Stata's graph dot: the guide of every line, "
     "then one marker per statistic.")
+GlyphMapper.map_gbox = _shape_mapper(
+    "gbox", _shapes_gbox, "Stata's graph box: one box per group.")
+GlyphMapper.map_ghbox = _shape_mapper(
+    "ghbox", _shapes_gbox, "Stata's graph hbox: one lying box per group.")
 GlyphMapper.map_gpie = _shape_mapper(
     "gpie", _shapes_gpie, "Stata's graph pie: one wedge per slice.")

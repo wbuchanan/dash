@@ -346,6 +346,12 @@ class SchemeParser:
         "relsize box_outergap":       "20pct",
         "intensity box":              "inten50",
         "medtypestyle boxplot":       "line",
+        "linestyle box_whiskers":     "ci",
+        "linestyle box_median":       "refline",
+        "markerstyle box_marker":     "refmarker",
+        "symbol refmarker":           "circle",
+        "symbolsize refmarker":       "medlarge",
+        "color refmarker":            "#c10534",
         "margin boxgraph":            "bargraph",
         "margin hboxgraph":           "bargraph",
         "numstyle pie_angle":         "90",
@@ -4008,8 +4014,9 @@ class SchemeParser:
         does not read: the gaps in percent of a box's width, the fill
         (the p# colour at ``intensity box``), the outline and whiskers
         (the p# colour, ``linewidth p`` wide), the median's look
-        (``medtypestyle boxplot``: line, cline or marker) and the plot
-        region's margins.  A scheme file without a key reads s2color's
+        (``medtypestyle boxplot``: line, cline or marker), the styles of
+        custom whiskers, a custom median line and a median marker, and
+        the plot region's margins.  A scheme file without a key reads s2color's
         (``_FALLBACK_PROPS``)."""
         self.box_gap: float = self._relsize("relsize box_gap", 33.0)
         self.box_group_gap: float = self._relsize(
@@ -4026,6 +4033,19 @@ class SchemeParser:
         med = self._family_name("medtypestyle boxplot", "line")
         self.box_medtype: str = med if med in ("line", "cline", "marker") \
             else "line"
+        # cwhiskers, medtype(cline) and medtype(marker) (WP-53 BH-2):
+        # the two line styles' names, and the marker style's keys.
+        self.box_whisker_style: str = self._family_name(
+            "linestyle box_whiskers", "ci")
+        self.box_median_style: str = self._family_name(
+            "linestyle box_median", "refline")
+        self.box_marker_symbol: str = self._family_name(
+            "symbol refmarker", "circle")
+        self.box_marker_size: str = self._family_name(
+            "symbolsize refmarker", "medlarge")
+        self.box_marker_fill: str = self._color("color refmarker", "#c10534")
+        self.box_marker_line: str = self._color(
+            "color refmarkline", "#000000")
         self.box_margin_sides: list = self.margin_sides(
             self._family_name("margin boxgraph", "bargraph")) \
             or self.margin_sides("bargraph")

@@ -2255,7 +2255,9 @@ string matrix _dash_first_words()
     t = ("hbar", "", "hbar", "", "ghbar", "_dash_graph", "", "1", "" \
          "graph", "bar", "gr graph", "bar", "gbar", "_dash_graph", "", "1", "" \
          "graph", "dot", "gr graph", "dot", "gdot", "_dash_graph", "", "1", "" \
-         "pie", "", "pie", "", "gpie", "_dash_graph", "", "1", "")
+         "pie", "", "pie", "", "gpie", "_dash_graph", "", "1", "" \
+         "box", "", "box", "", "gbox", "_dash_graph", "", "1", "" \
+         "hbox", "", "hbox", "", "ghbox", "_dash_graph", "", "1", "")
     // END table first_words
     return(t)
 }
