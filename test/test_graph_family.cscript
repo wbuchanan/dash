@@ -1120,7 +1120,7 @@ if inlist("`only'", "", "S07M") {
 
     // ------------------------------------------------------------
     // Q5307-4: options Stata takes that change nothing in its picture
-    // are taken in silence; those section 53-08 draws are noted.
+    // are taken in silence, and so are those section 53-08 draws.
     // ------------------------------------------------------------
     _gf_log_on
     capture noisily dash matrix price mpg weight, lcolor(red) mlabposition(3) recast(line) legend(off) p2(msize(large)) xlabel(#3) name(q53074a, replace)
@@ -1131,11 +1131,41 @@ if inlist("`only'", "", "S07M") {
     _gf_expect Q5307-4 "(`says' == 0)" "an option that changes nothing in Stata's matrix was noted"
     mata: st_local("ok", strofreal(!_gf_stored("q53074a", "lcolor") & !_gf_stored("q53074a", "large") & !_gf_stored("q53074a", "recast")))
     _gf_expect Q5307-4 "(`ok' == 1)" "an option that changes nothing in Stata's matrix was stored"
-    foreach o in "jitter(3)" "diagonal(a b)" "maxes(ylabel(#2))" "iscale(*.5)" "scale(1.2)" "by(foreign)" "bmsymbol(X)" {
-        gettoken nm : o, parse("(")
-        _gf_bar Q5307-4 0 dash: option `nm'() is not drawn by dash matrix @ gmatrix price mpg weight, `o' name(q53074b, replace)
+    // WP-53 MO-1: the matrix's own options are drawn, none noted.
+    foreach o in "jitter(3)" "diagonal(a b)" "maxes(ylabel(#2))" "iscale(*.5)" "scale(1.2)" "by(foreign)" "bmsymbol(X)" "ylabel(#5)" "tline(20)" {
+        _gf_log_on
+        capture noisily dash matrix price mpg weight, `o' name(q53074b, replace)
+        local got = _rc
+        _gf_log_off
+        _gf_expect Q5307-4 "(`got' == 0)" "the matrix with `o' ended `got'"
+        _gf_says, needle("not drawn")
+        _gf_expect Q5307-4 "(`says' == 0)" "`o' was noted as not drawn"
     }
-    _gf_done Q5307-4 "dash matrix takes Stata's options and names those not yet drawn"
+    _gf_done Q5307-4 "dash matrix takes Stata's options, and draws its own"
+    // ------------------------------------------------------------
+    // Q5308-1 (WP-53 MO-1): the refusals of the matrix's own options,
+    // in Stata's words (measured 09dec2026).
+    // ------------------------------------------------------------
+    _gf_bar Q5308-1 198 option zz not allowed @ gmatrix price mpg, diagonal(a b, zz)
+    _gf_bar Q5308-1 198 option zz not allowed @ gmatrix price mpg, diagopts(zz)
+    _gf_bar Q5308-1 198 option junk not allowed @ gmatrix price mpg, maxes(junk)
+    _gf_bar Q5308-1 198 option iscale() not allowed @ gmatrix price mpg, iscale(1) iscale(2)
+    _gf_bar Q5308-1 198 gm_linewidth must be between 0.000 and  1.0e+04 @ gmatrix price mpg, iscale(-1)
+    _gf_bar Q5308-1 198 option bmlabel() not allowed @ gmatrix price mpg, bmlabel(make)
+    capture dash matrix price mpg, by(nosuch)
+    _gf_expect Q5308-1 "(_rc == 111)" "by(nosuch) ended `=_rc'"
+    _gf_done Q5308-1 "the matrix's options are refused as Stata refuses them"
+
+    // ------------------------------------------------------------
+    // Q5308-2: what is stored of them, under Stata's short spellings.
+    // ------------------------------------------------------------
+    _gf_bar Q5308-2 0 @ gmatrix price mpg weight, name(q53082a, replace) diag("Cost" ., color(red)) diagopt(size(large)) max(yl(#5)) max(xtic(#10)) yl(#2) tli(20) jitter(5) jitterseed(1) iscale(*.5) bms(X) scale(1.2)
+    mata: st_local("ok", strofreal(_gf_stored("q53082a", `""jitter":"5","seed":"1","iscale":"*.5","bms":"X""') & _gf_stored("q53082a", `""diag":["Cost","."]"') & _gf_stored("q53082a", `""dopt":[["color","red"],["size","large"]]"') & _gf_stored("q53082a", `""maxes":[["ylabel","#5"],["xtick","#10"]]"') & _gf_stored("q53082a", `""ax":[["ylabel","#2"],["tline","20"]]"') & _gf_stored("q53082a", `""scale":"1.2""')))
+    _gf_expect Q5308-2 "(`ok' == 1)" "the stored matrix lacks one of its own options"
+    _gf_bar Q5308-2 0 @ gmatrix price mpg weight, name(q53082b, replace) by(foreign, total)
+    mata: st_local("ok", strofreal(_gf_stored("q53082b", `""by":"foreign, total""')))
+    _gf_expect Q5308-2 "(`ok' == 1)" "the stored matrix lacks by()"
+    _gf_done Q5308-2 "dash matrix stores its own options for the renderer"
     capture dash clear
 }
 * ==== end S07M ====

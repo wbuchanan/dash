@@ -528,7 +528,8 @@ end
 // <plot_sc> "scatter <first> <second>" (no JSON: _dash_family runs it
 // through _dash_plot), <vars_sc> every variable, <opts_sc> the options a
 // scatter and its graph take.  The matrix's own facts go in the global
-// dash__gm, a JSON member ("gm":{"vars":[...],"half":0|1}), and a typed
+// dash__gm, a JSON member ("gm":{"vars":[...],"half":0|1} and the
+// members of _dash_gm_options(), its own options: WP-53 MO-1), and a typed
 // weight in dash__gm_w; _dash_family drops both.
 // Measured on StataNow 19.5 (wp53_command_words_truth.json er-matrix-*;
 // the options' shortest spellings and Stata's refusal of every option of
@@ -571,6 +572,11 @@ program _dash_graph_k_gmatrix, rclass
         else if "`_gm_nm'" == "mlabels" mata: st_local("_gm_pass", st_local("_gm_pass") + " mlabel(" + st_local("_gb_vtext`k'") + ")")
         else if "`_gm_nm'" == "p1" mata: st_local("_gm_pass", st_local("_gm_pass") + " " + st_local("_gb_vtext`k'"))
     }
+    mata: _dash_gm_options()
+    if `_gb_rc' {
+        mata: _dash_say("err", "", st_local("_gb_msg"), "")
+        exit `_gb_rc'
+    }
     if "`_gb_notes'" != "" {
         _dash_family_noted gmatrix `_gb_notes'
     }
@@ -578,7 +584,7 @@ program _dash_graph_k_gmatrix, rclass
         mata: st_global("dash__gm_w", "[" + st_local("_gb_wtype") + "=" + st_local("_gb_wexp") + "]")
     }
     mata: st_local("_gm_json", invtokens(char(34) :+ tokens(st_local("_gm_vars")) :+ char(34), ","))
-    mata: st_global("dash__gm", char(34) + "gm" + char(34) + ":{" + char(34) + "vars" + char(34) + ":[" + st_local("_gm_json") + "]," + char(34) + "half" + char(34) + ":" + st_local("_gm_half") + "}")
+    mata: st_global("dash__gm", char(34) + "gm" + char(34) + ":{" + char(34) + "vars" + char(34) + ":[" + st_local("_gm_json") + "]," + char(34) + "half" + char(34) + ":" + st_local("_gm_half") + st_local("_gm_more") + "}")
     mata: st_strscalar(st_local("plot_sc"), "scatter " + tokens(st_local("_gm_vars"))[1] + " " + tokens(st_local("_gm_vars"))[2])
     mata: st_strscalar(st_local("vars_sc"), st_local("_gm_vars"))
     mata: st_strscalar(st_local("opts_sc"), strtrim(st_local("_gm_pass")))
@@ -628,7 +634,7 @@ program _dash_require_graph_mata
     local _needed _dash_family_opts _dash_family_overlay _dash_graph_overlay ///
         _dash_graph_parens _dash_gbar_yvars _dash_gbar_options _dash_gbar_over _dash_gbar_plot ///
         _dash_gbar_subs _dash_gbar_amount _dash_gbar_levelopts _dash_gbar_values ///
-        _dash_gbar_weight _dash_gpie_vars _dash_gpie_sums _dash_gpie_values _dash_gpie_words _dash_gmatrix_opts
+        _dash_gbar_weight _dash_gpie_vars _dash_gpie_sums _dash_gpie_values _dash_gpie_words _dash_gmatrix_opts _dash_gmatrix_subopts _dash_gm_options
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

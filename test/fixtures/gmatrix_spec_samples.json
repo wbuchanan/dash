@@ -1,9 +1,9 @@
 {
  "_meta": {
   "born_date": "04 Nov 2026",
-  "dash_commit": "4f5232a728bd3beac767279c0bee2151e7bf8cc6",
+  "dash_commit": "7d06f9ed1645ead18e91c5757b0aa1ec45557f2f",
   "dataset": "sysuse auto, clear; headroom5 = headroom > 3; trunk5 = trunk > 15; neg = -weight",
-  "extracted": " 9 Dec 2026 12:41:46",
+  "extracted": " 9 Dec 2026 14:23:00",
   "source": "scripts/extract_gbar_spec_samples.do",
   "stata_version": "19.5"
  },
@@ -1491,6 +1491,146 @@
    },
    "stata": "graph matrix price mpg weight [aw=trunk]"
   },
+  "m3_by": {
+   "dash": "dash matrix price mpg weight, by(foreign)",
+   "graph": {
+    "graph_options": {
+     "by": "foreign",
+     "name": "m3_by"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, by(foreign)"
+  },
+  "m3_by_total": {
+   "dash": "dash matrix price mpg, by(foreign, total)",
+   "graph": {
+    "graph_options": {
+     "by": "foreign, total",
+     "name": "m3_by_total"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "vars": [
+         "price",
+         "mpg"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg, by(foreign, total)"
+  },
+  "m3_diag": {
+   "dash": "dash matrix price mpg weight, diagonal(\"a\" \"b\" \"c\")",
+   "graph": {
+    "graph_options": {
+     "name": "m3_diag"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "diag": [
+         "a",
+         "b",
+         "c"
+        ],
+        "half": 0,
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, diagonal(\"a\" \"b\" \"c\")"
+  },
+  "m3_diagopt": {
+   "dash": "dash matrix price mpg weight, diagopts(color(red) size(large))",
+   "graph": {
+    "graph_options": {
+     "name": "m3_diagopt"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "dopt": [
+         [
+          "color",
+          "red"
+         ],
+         [
+          "size",
+          "large"
+         ]
+        ],
+        "half": 0,
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, diagopts(color(red) size(large))"
+  },
   "m3_half": {
    "dash": "dash matrix price mpg weight, half",
    "graph": {
@@ -1521,6 +1661,185 @@
     ]
    },
    "stata": "graph matrix price mpg weight, half"
+  },
+  "m3_iscale": {
+   "dash": "dash matrix price mpg weight, iscale(1.5)",
+   "graph": {
+    "graph_options": {
+     "name": "m3_iscale"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "iscale": "1.5",
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, iscale(1.5)"
+  },
+  "m3_iscalem": {
+   "dash": "dash matrix price mpg weight, iscale(*1.5)",
+   "graph": {
+    "graph_options": {
+     "name": "m3_iscalem"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "iscale": "*1.5",
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, iscale(*1.5)"
+  },
+  "m3_jitter": {
+   "dash": "dash matrix price mpg weight, jitter(5) jitterseed(1)",
+   "graph": {
+    "graph_options": {
+     "name": "m3_jitter"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "jitter": "5",
+        "seed": "1",
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, jitter(5) jitterseed(1)"
+  },
+  "m3_maxes": {
+   "dash": "dash matrix price mpg weight, maxes(ylabel(#3) xlabel(#3))",
+   "graph": {
+    "graph_options": {
+     "name": "m3_maxes"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "maxes": [
+         [
+          "ylabel",
+          "#3"
+         ],
+         [
+          "xlabel",
+          "#3"
+         ]
+        ],
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, maxes(ylabel(#3) xlabel(#3))"
+  },
+  "m3_maxgrid": {
+   "dash": "dash matrix price mpg weight, maxes(ylabel(, grid) xlabel(, grid))",
+   "graph": {
+    "graph_options": {
+     "name": "m3_maxgrid"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "maxes": [
+         [
+          "ylabel",
+          ", grid"
+         ],
+         [
+          "xlabel",
+          ", grid"
+         ]
+        ],
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, maxes(ylabel(, grid) xlabel(, grid))"
   },
   "m3_mis": {
    "dash": "dash matrix pm mm weight",
@@ -1649,6 +1968,38 @@
     ]
    },
    "stata": "graph matrix price mpg weight if price < 0"
+  },
+  "m3_scale": {
+   "dash": "dash matrix price mpg weight, scale(1.5)",
+   "graph": {
+    "graph_options": {
+     "name": "m3_scale",
+     "scale": "1.5"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, scale(1.5)"
   },
   "m3_title": {
    "dash": "dash matrix price mpg weight, title(\"t\") note(\"n\")",
@@ -1818,6 +2169,310 @@
     ]
    },
    "stata": "graph matrix price mpg weight length turn displacement gear_ratio headroom"
+  },
+  "o_axes": {
+   "dash": "dash matrix price mpg weight, maxes(ylabel(#5, angle(45) labcolor(red)) xlabel(, grid glcolor(red) format(%9.1f)) ymtick(##5) xtick(#10))",
+   "graph": {
+    "graph_options": {
+     "name": "o_axes"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "maxes": [
+         [
+          "ylabel",
+          "#5, angle(45) labcolor(red)"
+         ],
+         [
+          "xlabel",
+          ", grid glcolor(red) format(%9.1f)"
+         ],
+         [
+          "ymtick",
+          "##5"
+         ],
+         [
+          "xtick",
+          "#10"
+         ]
+        ],
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, maxes(ylabel(#5, angle(45) labcolor(red)) xlabel(, grid glcolor(red) format(%9.1f)) ymtick(##5) xtick(#10))"
+  },
+  "o_bms": {
+   "dash": "dash matrix price mpg weight, bmsymbol(X)",
+   "graph": {
+    "graph_options": {
+     "name": "o_bms"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "bms": "X",
+        "half": 0,
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, bmsymbol(X)"
+  },
+  "o_diag": {
+   "dash": "dash matrix price mpg weight, diagonal(\"Cost\" . \"Mass\", fcolor(yellow) color(red)) diagopts(lcolor(red) bmargin(large) orientation(vertical))",
+   "graph": {
+    "graph_options": {
+     "name": "o_diag"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "diag": [
+         "Cost",
+         ".",
+         "Mass"
+        ],
+        "dopt": [
+         [
+          "fcolor",
+          "yellow"
+         ],
+         [
+          "color",
+          "red"
+         ],
+         [
+          "lcolor",
+          "red"
+         ],
+         [
+          "bmargin",
+          "large"
+         ],
+         [
+          "orientation",
+          "vertical"
+         ]
+        ],
+        "half": 0,
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, diagonal(\"Cost\" . \"Mass\", fcolor(yellow) color(red)) diagopts(lcolor(red) bmargin(large) orientation(vertical))"
+  },
+  "o_first": {
+   "dash": "dash matrix price mpg weight, ylabel(0 20000 \"top\") xlabel(minmax) ymlabel(##2) yvarlabel(\"a\" \"b\") tline(5000) xscale(off)",
+   "graph": {
+    "graph_options": {
+     "name": "o_first"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "ax": [
+         [
+          "ylabel",
+          "0 20000 \"top\""
+         ],
+         [
+          "xlabel",
+          "minmax"
+         ],
+         [
+          "ymlabel",
+          "##2"
+         ],
+         [
+          "yvarlabel",
+          "\"a\" \"b\""
+         ],
+         [
+          "tline",
+          "5000"
+         ],
+         [
+          "xscale",
+          "off"
+         ]
+        ],
+        "half": 0,
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, ylabel(0 20000 \"top\") xlabel(minmax) ymlabel(##2) yvarlabel(\"a\" \"b\") tline(5000) xscale(off)"
+  },
+  "o_jit": {
+   "dash": "dash matrix price mpg weight, jitter(20) jitterseed(7) half",
+   "graph": {
+    "graph_options": {
+     "name": "o_jit"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 1,
+        "jitter": "20",
+        "seed": "7",
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, jitter(20) jitterseed(7) half"
+  },
+  "o_mix": {
+   "dash": "dash matrix price mpg weight, scale(1.5) iscale(*.5) title(\"t\")",
+   "graph": {
+    "graph_options": {
+     "name": "o_mix",
+     "scale": "1.5",
+     "title": "\"t\""
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "iscale": "*.5",
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, scale(1.5) iscale(*.5) title(\"t\")"
+  },
+  "o_off": {
+   "dash": "dash matrix price mpg weight, maxes(xscale(off) ylabel(none))",
+   "graph": {
+    "graph_options": {
+     "name": "o_off"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "if_expr": "",
+      "in_expr": "",
+      "options": {
+       "gm": {
+        "half": 0,
+        "maxes": [
+         [
+          "xscale",
+          "off"
+         ],
+         [
+          "ylabel",
+          "none"
+         ]
+        ],
+        "vars": [
+         "price",
+         "mpg",
+         "weight"
+        ]
+       }
+      },
+      "type": "gmatrix",
+      "vars": "price mpg weight",
+      "xvar": "mpg",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph matrix price mpg weight, maxes(xscale(off) ylabel(none))"
   }
  },
  "varlabels": {

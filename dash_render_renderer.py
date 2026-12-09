@@ -5601,7 +5601,7 @@ class DashRenderer:
         _dash_title_standoffs(fig)
         _dash_outline_border(fig)
         # WP-53 MG-2: a matrix's own size factor first (its titles kept).
-        _dash_gmatrix_scale(fig)
+        _dash_gmatrix_scale(fig, _dash_scale_factor(graph_opts))
         _dash_apply_scale(fig, _dash_scale_factor(graph_opts))
         fig._dash_gsize = (getattr(self.scheme, "graphsize_x", None) or 5.5,
                            getattr(self.scheme, "graphsize_y", None) or 4.0)

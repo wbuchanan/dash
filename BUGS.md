@@ -7272,17 +7272,29 @@
   - Suggested fix: Measure every prefix of every option against the full name's picture and write the shortest that draws the same into the table.
   - Resolution: Fixed 09dec2026 (WP-53 PO-1). Every prefix of 36 options and 63 suboptions was drawn by Stata and compared with the full name's SVG (678 graphs); the table's rows gained their shortest spellings (`i`, `ang`, `nocl`, `des`, `miss`, `allc`, `p`, `pl`, `pt`, `li`, `pcyc`, `ti`, `sub`, `cap`, `leg`, `pleg`, `cleg`, `bgc`, `graphr`, `plotr`, `xsiz`, `ysiz`, `fxsiz`, `fysiz` and the scheme words). Pinned by test/test_graph_family.cscript Q5306-1 (written with the fix; it was not run against the old table).
 
-- [ ] Title: dash matrix: two axes' ticks differ from Stata's in a twelve-variable matrix
-  - File Names and Line Numbers: dash_render_graph.py _gmatrix_ticks; dash_render_axes.py _dash_natscale_ticks; test/test_graph_matrix.py (UNRULED)
-  - Description: Found 09dec2026 (WP-53 MG-2) against test/fixtures/matrix_layout_truth.json, m12. Stata draws trunk's ticks at 0 and 20 where dash draws 0, 10 and 20, and foreign's at 0 and 1 where dash draws 0, .5 and 1. The first is the model of Stata's natscale: Stata's own `_natscale 5 23 3` answers a step of 20, the model 10 (one of the ranges the model is known to miss; see "ylabel(#N) and xlabel(#N) ticks fall where Bokeh puts them"). The second has no rule yet: `_natscale 0 1 3` answers .5, and Stata draws 0, .5, 1 for foreign in a five-variable matrix (measured 09dec2026) but 0 and 1 among twelve. The other 10 axes of m12 and every axis of the 13 other measured matrices are Stata's.
-  - Suggested fix: Correct the natscale model for the range 5 to 23 at three ticks; measure foreign's ticks in matrices of 6 to 12 variables to find where the middle tick goes.
-  - Resolution: Open.
+- [ ] Title: dash matrix: trunk's ticks differ from Stata's in a twelve-variable matrix
+  - File Names and Line Numbers: dash_render_axes.py _dash_natscale_ticks; dash_render_graph.py _gmatrix_ticks; test/test_graph_matrix.py (UNRULED)
+  - Description: Found 09dec2026 (WP-53 MG-2) against test/fixtures/matrix_layout_truth.json, m12. Stata draws trunk's ticks at 0 and 20 where dash draws 0, 10 and 20: Stata's own `_natscale 5 23 3` answers a step of 20, the model 10 (one of the ranges the model is known to miss; see "ylabel(#N) and xlabel(#N) ticks fall where Bokeh puts them"). The entry first named foreign's ticks too (0 and 1 against 0, .5, 1); that was the matrix's own rule of drawing a tick up to .63 of a step outside the data, which section 53-08 replaced by natscale's ticks as they are (measured 09dec2026: `graph matrix ..., by(foreign)` draws Domestic's mpg at 10, 20, 30 where the old rule drew 40 too), and foreign's ticks are Stata's since.
+  - Suggested fix: Correct the natscale model for the range 5 to 23 at three ticks.
+  - Resolution: Open. foreign's ticks fixed 09dec2026 (WP-53 MO-2); pinned by test/test_graph_matrix.py::TestGrid::test_cells_and_axes_are_statas[m12] and TestTexts::test_tick_rules_are_statas.
 
-- [ ] Title: dash matrix does not draw bmsymbol(), jitter(), diagonal(), maxes(), iscale(), scale() or by()
-  - File Names and Line Numbers: tables/family_options.tsv (the gmatrix rows marked not drawn); _dash_graph.ado _dash_graph_k_gmatrix
-  - Description: WP-53 section 53-07 draws the grid, half, the marker options, weights and titles. The options above are section 53-08's: each is taken and noted, "dash: option <name>() is not drawn by dash matrix". Measured 09dec2026: `bmsymbol(X)` (and `bsymbol(X)`) draws a black X over every marker in Stata's picture.
+- [x] Title: dash matrix does not draw bmsymbol(), jitter(), diagonal(), maxes(), iscale(), scale() or by()
+  - File Names and Line Numbers: tables/family_options.tsv (the gmatrix rows; tables gmatrix.diag and gmatrix.maxes); dash_graph.mata _dash_gm_options; _dash_graph.ado _dash_graph_k_gmatrix; dash_render_graph.py _gmatrix_axes, _gmatrix_diagonal, _gmatrix_jitter, _gmatrix_ticks, _gmatrix_factor, _dash_gmatrix_scale, _map_gmatrix
+  - Description: WP-53 section 53-07 draws the grid, half, the marker options, weights and titles. The options above are section 53-08's: each was taken and noted, "dash: option <name>() is not drawn by dash matrix". Measured 09dec2026: `bmsymbol(X)` (and `bsymbol(X)`) draws a black X over every marker in Stata's picture.
   - Suggested fix: Section 53-08.
-  - Resolution: Open (WP-53 section 53-08).
+  - Resolution: Fixed 09dec2026 (WP-53 MO-1..MO-3). Each option was measured on Stata's own pictures (250 probes) and is drawn: diagonal() and diagopts(), maxes() and the axis options typed bare, scale() and iscale(), jitter() and jitterseed(), bmsymbol() and by(). Two faults found on the way were fixed with them: scale() beside a matrix sized nothing (a figure is sized once, and the matrix's own factor had taken the pass), and jittered points left their cells and shrank the grid. Pinned by test/test_graph_matrix.py::TestOptions (five tests), TestSizes and test/test_graph_family.cscript Q5308-1, Q5308-2.
+
+- [x] Title: dash matrix's options against Stata's: thirteen image pairs
+  - File Names and Line Numbers: docs/bugs/pairs/mx-diagonal.png, mx-diagopts.png, mx-scale.png, mx-iscale.png, mx-iscale-mul.png, mx-jitter.png, mx-maxes.png, mx-maxes-list.png, mx-maxes-minor.png, mx-axis-first.png, mx-bmsymbol.png, mx-by.png, mx-by-total.png; scripts/corpus/family_pairs.jsonl
+  - Description: Measured 09dec2026 (WP-53 MO-3) with scripts/corpus/pairs.py and each whole image read beside Stata's. The markers' place differs by at most 1.5% of the graph (jitter) and their extent by at most 7.9% (scale(1.5): Stata's larger labels take more room). Under jitter() the clouds are alike and the points are not Stata's: its random draws cannot be repeated.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 09dec2026 (D89). Bounded by test/test_graph_matrix.py.
+
+- [ ] Title: dash matrix: the small remainder of its axis options
+  - File Names and Line Numbers: dash_render_graph.py _gmatrix_axes (the plan's "left"), _map_gmatrix; dash_graph.mata _dash_gm_options
+  - Description: Found 09dec2026 (WP-53 MO-2), measured on Stata's pictures. (1) ymlabel(), xmlabel() and tmlabel() draw their labels at a label's size where Stata's are the scheme's minor label size (54 units against 89.9): one Bokeh axis has one label size. (2) ttitle() draws a title under the first column in Stata; dash names it in a note and draws nothing. (3) The label suboptions that only move or restyle ticks (labgap(), alternate, tlength(), tposition(), tstyle(), noticks) and yscale()'s words other than off (noline, lcolor(), titlegap()) are named in a note and not drawn. (4) Stata refuses `maxes(ytitle("a"))` with "option ytitle() not allowed" where dash's line is "option ytitle not allowed", and `diagopts(fintensity(50))` likewise. (5) Stata stops on `by()` with `diagonal()` ("option plegend() not allowed", a fault of its own); dash draws the graph. (6) tline() outside the first variable's range is drawn by Stata outside the cell; dash draws none.
+  - Suggested fix: A second axis for the minor labels; a label under the first column for ttitle(); read the remaining suboptions.
+  - Resolution: Open.
 
 - [x] Title: dash matrix against Stata's graph matrix: twelve image pairs
   - File Names and Line Numbers: docs/bugs/pairs/mx-m3.png, mx-m2.png, mx-m4.png, mx-m6.png, mx-half.png, mx-mark.png, mx-aw.png, mx-title.png, mx-mlab.png, mx-s2.png, mx-econ.png, mx-half-s2.png; scripts/corpus/family_pairs.jsonl

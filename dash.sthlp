@@ -2274,12 +2274,28 @@ After a filter move the kept observations stay where they were; the
 cells keep the scales they were built with.  Past
 {cmd:$dash_max_matrix_panels} (132, twelve variables) the matrix is
 drawn and a note says it may be slow in the browser.
-{cmd:jitter()}, {cmd:diagonal()}, {cmd:maxes()}, {cmd:iscale()},
-{cmd:scale()}, {cmd:by()} and {cmd:bmsymbol()} are taken and noted as
-not drawn yet.  {cmd:dash graph matrix} is refused.
+{cmd:dash graph matrix} is refused.
+
+{pstd}
+The matrix's own options are Stata's.  {cmd:diagonal()} gives the
+diagonal's texts ({cmd:.} keeps a variable's own) and, with
+{cmd:diagopts()}, the look of the text and its box.  {cmd:maxes()}
+sets the labels, ticks, minor ticks and grids of every axis, and the
+same options typed bare ({cmd:ylabel()}, {cmd:xlabel()} and the like)
+set the first variable's.  {cmd:scale()} sizes everything,
+{cmd:iscale()} the matrix and not its titles.  {cmd:jitter()} adds
+noise, the same each time with {cmd:jitterseed()}; Stata's own random
+draws cannot be repeated, so the points are not at Stata's places.
+{cmd:bmsymbol()} draws a second, black marker on every point, and
+{cmd:by()} one matrix a group.  {cmd:ttitle()} and the label
+suboptions that only move or restyle ticks ({cmd:labgap()},
+{cmd:alternate}, {cmd:tlength()} and the like) are taken, named in a
+note and not drawn; a minor label is drawn at a label's size.
 
 {p 12 12 2}{cmd:. dash matrix price mpg weight}{p_end}
 {p 12 12 2}{cmd:. dash matrix price mpg weight length, half msymbol(Oh)}{p_end}
+{p 12 12 2}{cmd:. dash matrix price mpg weight, diagonal("Cost" . "Mass", fcolor(yellow)) maxes(ylabel(#5) xlabel(, grid))}{p_end}
+{p 12 12 2}{cmd:. dash matrix price mpg weight, jitter(5) jitterseed(1) by(foreign)}{p_end}
 
 {pstd}
 Every other {cmd:dash graph} {it:...}, {cmd:dash graph hbar} among

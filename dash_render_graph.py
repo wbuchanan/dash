@@ -2737,32 +2737,282 @@ _DASH_GMATRIX_TAG = "dash_gmatrix"
 _DASH_GMATRIX_MIN_EDGE = 0.463
 
 
-def _gmatrix_factor(scheme, k):
+def _gmatrix_factor(scheme, k, iscale=""):
     """The size factor of a matrix of *k* variables a row (WP-53 MG-2):
     1 - slope1 * (1 - 1/k) up to the scheme's knot, falling as
     (knot/k) ** slope2 beyond (measured for 2 to 12 variables,
     matrix_layout_truth.json: .85, .8, .775, then 3.1/k under stcolor;
-    ``half`` draws k - 1)."""
+    ``half`` draws k - 1).  ``iscale(#)`` *iscale* is the factor itself
+    and ``iscale(*#)`` a multiple of the automatic one (WP-53 MO-2;
+    measured: iscale(1) draws the scheme's sizes, iscale(*1.5) 1.5 times
+    the automatic ones); a word is not read, as Stata reads none."""
     s1 = float(scheme.matrix_slope1)
     knot = float(scheme.matrix_knot1)
     k = max(float(k), 1.0)
     f = 1.0 - s1 * (1.0 - 1.0 / min(k, knot))
-    return f * (knot / k) ** float(scheme.matrix_slope2) if k > knot else f
+    f = f * (knot / k) ** float(scheme.matrix_slope2) if k > knot else f
+    raw = str(iscale or "").strip()
+    try:
+        v = float(raw[1:] if raw.startswith("*") else raw)
+    except ValueError:
+        return f
+    if not (math.isfinite(v) and v > 0):
+        return f
+    return f * v if raw.startswith("*") else v
 
 
-def _gmatrix_ticks(lo, hi):
-    """A matrix axis's ticks over data running *lo* to *hi* (WP-53 MG-2):
-    Stata's nice step for three ticks, and of its multiples those
-    inside the data or less than .63 of a step outside (measured on
-    twelve variables, matrix_layout_truth.json m12: price 5,000 to
-    15,000, mpg 10 to 40, headroom 0 and 5; a tick .6 of a step out is
-    drawn and one .66 out is not).  An empty list for no range."""
-    t = _dash_natscale_ticks(lo, hi, 3)
-    if not t or len(t) < 2 or not t[1] > t[0]:
-        return []
-    d = t[1] - t[0]
-    a, b = math.ceil(lo / d - 0.63), math.floor(hi / d + 0.63)
-    return [j * d for j in range(int(a), int(b) + 1)]
+def _gmatrix_ticks(lo, hi, rule="", majors=()):
+    """A matrix axis's marks over data running *lo* to *hi* (WP-53 MG-2,
+    MO-2), as ``(values, texts)``: *texts* holds the values a rule gives
+    a text of its own.
+
+    No *rule* is Stata's ``#3``: natscale's ticks (measured: price
+    5,000 to 15,000, mpg 10 to 40, headroom 0 and 5, and Domestic's mpg
+    10 to 30).  ``#n`` is natscale's for n, where ``#1`` is the data's
+    two ends, as ``minmax`` is; ``none`` no mark; ``##n`` n - 1 marks
+    between each two of *majors*; anything else a numlist, a quoted
+    text after a value being that value's text."""
+    rule = str(rule or "").strip()
+    m = re.match(r"(##?)\s*(\d+)$", rule)
+    if not rule or (m and m.group(1) == "#"):
+        return list(_dash_natscale_ticks(
+            lo, hi, int(m.group(2)) if m else 3) or []), {}
+    if m:
+        k, out = int(m.group(2)), []
+        for a, b in zip(list(majors), list(majors)[1:]):
+            out += [a + (b - a) * i / k for i in range(1, k)]
+        return out, {}
+    if rule == "none":
+        return [], {}
+    if rule == "minmax":
+        return [lo, hi], {}
+    values, texts = [], {}
+    for tok in re.findall(r'"[^"]*"|\S+', rule):
+        if tok.startswith('"'):
+            if values:
+                texts[values[-1]] = tok.strip('"')
+            continue
+        got, many, _bad = _dash_expand_numlist([tok])
+        if not many:
+            values += [float(v) for v in got]
+    return values, texts
+
+
+#: A matrix's axis options: the direction each acts in and what it sets.
+_DASH_GMATRIX_AXIS = {
+    "ylabel": ("y", "label"), "xlabel": ("x", "label"),
+    "tlabel": ("x", "label"), "ytick": ("y", "tick"),
+    "xtick": ("x", "tick"), "ttick": ("x", "tick"),
+    "ymtick": ("y", "mtick"), "xmtick": ("x", "mtick"),
+    "tmtick": ("x", "mtick"), "ymlabel": ("y", "mlabel"),
+    "xmlabel": ("x", "mlabel"), "tmlabel": ("x", "mlabel"),
+    "yscale": ("y", "scale"), "xscale": ("x", "scale"),
+    "tscale": ("x", "scale")}
+
+#: The label suboptions a matrix draws, under their shortest spellings.
+_DASH_GMATRIX_LABEL_SUBS = (
+    ("angle", "ang"), ("labsize", "labs"), ("labcolor", "labc"),
+    ("nolabels", "nolab"), ("labels", "lab"), ("format", "for"),
+    ("grid", "grid"), ("nogrid", "nogrid"), ("glcolor", "glc"),
+    ("glwidth", "glw"), ("glpattern", "glp"), ("tlcolor", "tlc"))
+
+
+def _gmatrix_axes(gm):
+    """What a matrix's ``maxes()`` (every axis: scope ``all``) and the
+    axis options typed bare (the first variable's axis: scope
+    ``first``) ask for (WP-53 MO-2; measured 09dec2026), as a plan:
+
+    ``rule``     ``{(direction, scope, kind): text}``, kind ``label``,
+                 ``tick``, ``mtick`` or ``mlabel``
+    ``format``   ``{(direction, scope): format}``: ``maxes()`` formats
+                 every label of its direction, a bare ``ylabel(,
+                 format())`` the first variable's, and ``yvarformat()``
+                 or ``xvarformat()`` every label of the matrix
+    ``style``    ``{direction: {...}}``: ``angle``, ``labsize``,
+                 ``labcolor``, ``tlcolor`` and ``nolabels`` of every
+                 label of that direction, typed in ``maxes()`` or bare
+                 (measured: a bare ``ylabel(, angle(vertical))`` turns
+                 every y axis's labels)
+    ``grid``     ``{direction: [(name, value), ...]}`` a grid's line
+                 suboptions, absent for no grid
+    ``off``      ``{(direction, scope)}`` of ``xscale(off)``
+    ``varlabel`` ``yvarlabel()``'s texts, ``tline`` ``[(values,
+                 suboptions)]``, and ``left`` the words not drawn."""
+    plan = {"rule": {}, "format": {}, "style": {"x": {}, "y": {}},
+            "grid": {}, "off": set(),
+            "varlabel": [], "tline": [], "left": []}
+    for scope, pairs in (("all", gm.get("maxes")), ("first", gm.get("ax"))):
+        for name, value in pairs or []:
+            name = str(name)
+            value = "" if value is True else str(value)
+            parts = _dash_by_tokens_commas(value)
+            head = parts[0].strip()
+            subs = _dash_by_tokens(" ".join(parts[1:]).strip())
+            if name == "yvarlabel":
+                plan["varlabel"] = [t.strip('"') for t in re.findall(
+                    r'"[^"]*"|\S+', head)]
+            elif name in ("yvarformat", "xvarformat"):
+                for o in ("x", "y") if head.split() else ():
+                    plan["format"][(o, "all")] = head.split()[0]
+            elif name == "tline":
+                plan["tline"].append((_dash_numlist_floats(head), [
+                    (m.group(1), m.group(2)) for m in (
+                        re.match(r"(\w+)\((.*)\)$", t.strip(), re.S)
+                        for t in subs) if m]))
+            elif name not in _DASH_GMATRIX_AXIS:
+                plan["left"].append(name + "()")
+            elif _DASH_GMATRIX_AXIS[name][1] == "scale":
+                o = _DASH_GMATRIX_AXIS[name][0]
+                for w in _dash_by_tokens(value.replace(",", " ")):
+                    if w == "off":
+                        plan["off"].add((o, scope))
+                    elif w == "on":
+                        plan["off"].discard((o, scope))
+                    else:
+                        plan["left"].append("%s(%s)" % (name, w[:40]))
+            else:
+                o, kind = _DASH_GMATRIX_AXIS[name]
+                if head:
+                    plan["rule"][(o, scope, kind)] = head
+                for tok in subs:
+                    m = re.match(r"(\w+)\s*(?:\((.*)\))?$", tok.strip(), re.S)
+                    word = next((full for full, short in
+                                 _DASH_GMATRIX_LABEL_SUBS
+                                 if m and full.startswith(m.group(1))
+                                 and len(m.group(1)) >= len(short)), None)
+                    arg = (m.group(2) or "").strip() if m else ""
+                    if word is None or kind != "label":
+                        plan["left"].append("%s(, %s)" % (name, tok[:40]))
+                    elif word == "format":
+                        plan["format"][(o, scope)] = arg
+                    elif word in ("grid", "nogrid"):
+                        if word == "grid":
+                            plan["grid"].setdefault(o, [])
+                        else:
+                            plan["grid"].pop(o, None)
+                    elif word.startswith("gl"):
+                        plan.setdefault("gl", {}).setdefault(o, []).append(
+                            ("l" + word[2:], arg))
+                    elif word in ("nolabels", "labels"):
+                        plan["style"][o]["nolabels"] = word == "nolabels"
+                    else:
+                        plan["style"][o][word] = arg
+    for o in list(plan["grid"]):
+        plan["grid"][o] = list(plan.get("gl", {}).get(o, []))
+    plan.pop("gl", None)
+    return plan
+
+
+def _gmatrix_jitter(gm, n, rows, gx, gy):
+    """``jitter(#)``'s noise for a matrix of *n* variables and *rows*
+    observations (WP-53 MO-2), as two (n, rows) arrays in cells -- one
+    draw an observation a variable across, one down, so a point moves
+    alike in every cell of a column -- or None for no jitter.
+
+    Stata's noise is uniform, its half-width # times .30% of the graph's
+    width across and # times .46% of its height down (measured 09dec2026
+    on jitter(1.5), (5), (20) and (150): 16.2 and 15 units a unit on a
+    graph 5400 by 3240), and a cell is .84/n of the width and .81/n of
+    the height.  ``jitterseed()`` makes the draws the same each render;
+    Stata's own draws cannot be repeated."""
+    try:
+        j = float(str(gm.get("jitter") or "").strip())
+    except ValueError:
+        return None
+    if not (math.isfinite(j) and j > 0):
+        return None
+    seed = _jitter_seed({"jitterseed": str(gm.get("seed"))}) \
+        if gm.get("seed") else None
+    rng = np.random.default_rng(seed)
+    hx = j * 0.0030 * n / 0.84
+    hy = j * 0.0046 * n / 0.81
+    return (rng.uniform(-hx, hx, (n, rows)), rng.uniform(-hy, hy, (n, rows)))
+
+
+def _gmatrix_diagonal(mapper, fig, gm, names, texts, cells, factor, room):
+    """Draw a matrix's diagonal (WP-53 MG-2, MO-2): each variable's text
+    in its cell, and the text's box where an option asks for one.
+
+    *texts* are the default texts, a word a line (``_gmatrix_lines``);
+    ``diagonal()``'s strings replace them in order, each on one line,
+    ``.`` keeping the default and ``""`` drawing none.  The text-box
+    suboptions of ``diagonal()`` and ``diagopts()`` (measured
+    09dec2026): ``color()``, ``size()`` and ``tstyle()`` are the
+    text's, ``orientation()`` turns it; ``fcolor()`` fills the box,
+    ``bcolor()`` fills and outlines it, ``lcolor()``, ``lwidth()`` and
+    ``lpattern()`` outline it, ``bmargin()`` draws it that far inside
+    the cell (*room* gives a relative size in cells, across and down)
+    and ``nobox`` takes the scheme's tinted box away.  Returns ``(text
+    renderer, box renderer or None, whether the cells keep the scheme's
+    tint)``."""
+    from bokeh.models import ColumnDataSource
+    scheme = mapper.scheme
+    n = len(names)
+    sub = dict(_dash_gbar_subs(gm.get("dopt") or [], box=True))
+    typed = [str(t) for t in gm.get("diag") or []]
+    shown = [typed[j] if j < len(typed) and typed[j] != "." else texts[j]
+             for j in range(n)]
+    size = scheme.matrix_label_size
+    colour = scheme.tick_label_color
+    if sub.get("tstyle"):
+        css, col = _dash_gbar_textstyle(scheme, sub["tstyle"])
+        size, colour = css or size, col or colour
+    if sub.get("size"):
+        size = "%gpx" % round(_dash_gbar_px(
+            sub["size"], "text", _dash_gbar_css_px(size)), 2)
+    if sub.get("color"):
+        colour = _dash_gbar_colour(sub["color"], scheme, colour) or colour
+    turn = {"vertical": 90.0, "rvertical": -90.0, "rhorizontal": 180.0}.get(
+        str(sub.get("orientation") or ""), 0.0)
+    boxed = bool(scheme.matrix_label_boxed) and "nobox" not in sub
+    fill = scheme.matrix_label_box_color if boxed else None
+    for key in ("bcolor", "fcolor"):
+        if sub.get(key):
+            fill = _dash_gbar_colour(sub[key], scheme, fill) or fill
+    edge = {"color": None, "width": scheme.matrix_plotregion_line_width,
+            "dash": []}
+    if sub.get("bcolor"):
+        edge["color"] = _dash_gbar_colour(sub["bcolor"], scheme) or None
+    if any(sub.get(k) for k in ("lcolor", "lwidth", "lpattern")):
+        edge["color"] = edge["color"] or scheme.matrix_plotregion_line_color
+        edge = _dash_gbar_stroke(
+            [(k, v) for k, v in sub.items()
+             if k in ("lcolor", "lwidth", "lpattern")], scheme, edge)
+    side = scheme.margin_sides(sub.get("bmargin")) if sub.get("bmargin") \
+        else None
+    box = None
+    own = bool(side or edge["color"] or any(
+        sub.get(k) for k in ("bcolor", "fcolor")))
+    if own:
+        pad = [float(v) * factor if not isinstance(v, tuple) else 0.0
+               for v in (side or [0, 0, 0, 0])]
+        on = [(r, c) for r, c in cells if r == c]
+        box = fig.quad(
+            source=ColumnDataSource({
+                "left": [c + min(0.45, pad[0] * room[0]) for _r, c in on],
+                "right": [c + 1 - min(0.45, pad[1] * room[0])
+                          for _r, c in on],
+                "bottom": [n - r - 1 + min(0.45, pad[2] * room[1])
+                           for r, _c in on],
+                "top": [n - r - min(0.45, pad[3] * room[1])
+                        for r, _c in on]}),
+            left="left", right="right", top="top", bottom="bottom",
+            fill_color=fill, line_color=edge["color"],
+            line_width=edge["width"])
+        box.glyph.line_dash = list(edge["dash"] or [])
+        box.selection_glyph = box.nonselection_glyph = None
+        box.tags = [_DASH_GMATRIX_TAG, "labelbox"]
+    diag = ColumnDataSource({
+        "x": [j + 0.5 for j in range(n)],
+        "y": [n - j - 0.5 for j in range(n)],
+        "text": shown})
+    text = fig.text(x="x", y="y", text="text", source=diag,
+                    text_align="center", text_baseline="middle",
+                    text_font_size=size, text_color=colour,
+                    angle=math.radians(turn), text_line_height=1.0)
+    text.selection_glyph = text.nonselection_glyph = None
+    text.tags = [_DASH_GMATRIX_TAG, "diagonal"]
+    return text, box, boxed and not own
 
 
 def _gmatrix_lines(text):
@@ -2772,22 +3022,35 @@ def _gmatrix_lines(text):
     return re.findall(r"\([^)]*\)|\S+", str(text or "")) or [""]
 
 
-def _dash_gmatrix_scale(fig):
-    """Shrink a matrix's texts, markers, ticks and lines by its size
-    factor (``fig._dash_gm["factor"]``), through ``_dash_apply_scale``;
-    the graph's titles keep their size, as Stata's do (measured,
-    m3_title), and the cells' outlines are never thinner than Stata's
-    thinnest.  Any other figure is left as it is."""
+def _dash_gmatrix_scale(fig, scale=None):
+    """Size a matrix's texts, markers, ticks and lines by its size
+    factor (``fig._dash_gm["factor"]``) times the graph's ``scale()``
+    *scale*, and the graph's titles by *scale* alone (measured, m3_title
+    and 09dec2026: scale(1.5) draws the titles 1.5 times and the
+    matrix's texts 1.5 times their factor's size, iscale() leaves the
+    titles).  One pass of ``_dash_apply_scale``, which sizes a figure
+    once; the cells' outlines are never thinner than Stata's thinnest.
+    Any other figure is left as it is."""
     gm = getattr(fig, "_dash_gm", None)
     if not gm:
         return
     from bokeh.models import Title
-    _dash_apply_scale(fig, gm["factor"], keep={
-        id(m) for m in fig.references() if isinstance(m, Title)})
+    T = OptionTranslator
+    scale = float(scale or 1.0)
+    total = gm["factor"] * scale
+    titles = [m for m in fig.references() if isinstance(m, Title)]
+    _dash_apply_scale(fig, total, keep={id(m) for m in titles})
+    # No second pass: the titles are sized here.
+    fig._dash_scaled = total
+    for m in titles if scale != 1.0 else ():
+        pt = T.css_to_pt(m.text_font_size)
+        if pt is not None:
+            m.text_font_size = T.css_pt(pt * scale)
+        m.standoff = int(round((m.standoff or 0) * scale))
     # Stata draws no cell outline thinner than .463 of the scheme's
     # (measured: 8 and 12 variables' are 3.0 where the scheme's is 6.48).
     gm["edges"].glyph.line_width = gm["edge_width"] * max(
-        gm["factor"], _DASH_GMATRIX_MIN_EDGE)
+        total, _DASH_GMATRIX_MIN_EDGE)
 
 
 def _map_gmatrix(self, fig, source, yvar, xvar, options, view=None,
@@ -2820,7 +3083,8 @@ def _map_gmatrix(self, fig, source, yvar, xvar, options, view=None,
     names = [str(v) for v in gm.get("vars") or [] if str(v) in source.data]
     n = len(names)
     half = bool(gm.get("half"))
-    factor = _gmatrix_factor(scheme, n - 1 if half else n)
+    factor = _gmatrix_factor(scheme, n - 1 if half else n, gm.get("iscale"))
+    plan = _gmatrix_axes(gm)
     pairs = [(r, c) for r in range(n) for c in range(n)
              if r != c and not (half and c > r)]
     _dash_soft_cap("matrix_panels", len(pairs),
@@ -2834,38 +3098,74 @@ def _map_gmatrix(self, fig, source, yvar, xvar, options, view=None,
     # The cell's margin, a share of the cell at the graph's own size.
     gx = float(getattr(scheme, "graphsize_x", None) or 5.5)
     gy = float(getattr(scheme, "graphsize_y", None) or 4.0)
+    # A relative size (a hundredth of the graph's smaller side) in cells.
+    room = (min(gx, gy) / 100.0 / (0.84 * gx / max(n, 1)),
+            min(gx, gy) / 100.0 / (0.81 * gy / max(n, 1)))
     rs = float((scheme.matrix_plotreg_margin_sides or [1.2])[0]) * factor
-    mx = min(0.4, rs / 100.0 * min(gx, gy) / (0.84 * gx / max(n, 1)))
-    my = min(0.4, rs / 100.0 * min(gx, gy) / (0.81 * gy / max(n, 1)))
+    mx = min(0.4, rs * room[0])
+    my = min(0.4, rs * room[1])
     P = _DASH_RP + "_mx_"
     labels = getattr(self, "variable_labels", None) or {}
     formats = getattr(self, "formats", None) or {}
     storage = getattr(self, "storage_types", None) or {}
+    noise = _gmatrix_jitter(gm, n, rows, gx, gy)
     ticks = []
     for j, v in enumerate(names):
         vals = np.asarray(pd.to_numeric(pd.Series(source.data[v]),
                                         errors="coerce"), dtype=float)
         seen = vals[mask] if mask is not None else vals
         seen = seen[np.isfinite(seen)]
-        if len(seen):
-            lo, hi = float(seen.min()), float(seen.max())
-            at = _gmatrix_ticks(lo, hi)
-            a, b = min([lo] + at), max([hi] + at)
-            if not b > a:
-                a, b = a - 0.5, b + 0.5
-            unit = (vals - a) / (b - a)
-            texts = _dash_fmt_texts(at, formats.get(v) or "%9.0g",
-                                    storage.get(v)) if at else []
-        else:
-            unit, at, texts, a, b = np.full(rows, np.nan), [], [], 0.0, 1.0
-        source.add(j + mx + unit * (1.0 - 2.0 * mx), P + "x%d" % j)
-        source.add(n - 1.0 - j + my + unit * (1.0 - 2.0 * my), P + "y%d" % j)
-        ticks.append({
-            "var": v, "range": (a, b), "at": list(at),
-            "text": [str(t).strip() for t in texts],
-            "x": [j + mx + (t - a) / (b - a) * (1.0 - 2.0 * mx) for t in at],
-            "y": [n - 1.0 - j + my + (t - a) / (b - a) * (1.0 - 2.0 * my)
-                  for t in at]})
+        ent = {"var": v}
+        for o, at0, pad in (("x", float(j), mx), ("y", n - 1.0 - j, my)):
+            def rule(kind, o=o, j=j):
+                first = plan["rule"].get((o, "first", kind)) if j == 0 \
+                    else None
+                return first or plan["rule"].get((o, "all", kind)) or ""
+            if len(seen):
+                lo, hi = float(seen.min()), float(seen.max())
+                at, own = _gmatrix_ticks(lo, hi, rule("label"))
+                more = _gmatrix_ticks(lo, hi, rule("tick"))[0] \
+                    if rule("tick") else []
+                small = _gmatrix_ticks(lo, hi, rule("mtick"), at)[0] \
+                    if rule("mtick") else []
+                mlab, mown = _gmatrix_ticks(lo, hi, rule("mlabel"), at) \
+                    if rule("mlabel") else ([], {})
+                every = [lo, hi] + at + more + small + mlab
+                a, b = min(every), max(every)
+                if not b > a:
+                    a, b = a - 0.5, b + 0.5
+                unit = (vals - a) / (b - a)
+                fmt = ((plan["format"].get((o, "first")) if j == 0 else None)
+                       or plan["format"].get((o, "all")) or formats.get(v)
+                       or "%9.0g")
+                own.update(mown)
+                marks = at + mlab
+                texts = [own[t] if t in own else str(_dash_fmt_texts(
+                    [t], fmt, storage.get(v))[0]).strip() for t in marks]
+            else:
+                unit, at, marks, texts = np.full(rows, np.nan), [], [], []
+                more = small = []
+                a, b = 0.0, 1.0
+            place = at0 + pad + unit * (1.0 - 2.0 * pad)
+            if noise is not None:
+                # A jittered point stays in its cell (measured: Stata
+                # piles them on the cell's edge).
+                place = np.clip(place + noise[0 if o == "x" else 1][j],
+                                at0, at0 + 1.0)
+            source.add(place, P + o + "%d" % j)
+
+            def where(t, at0=at0, pad=pad, a=a, b=b):
+                return at0 + pad + (t - a) / (b - a) * (1.0 - 2.0 * pad)
+            off = (o, "all") in plan["off"] or (
+                j == 0 and (o, "first") in plan["off"])
+            ent.update({
+                ("range" if o == "x" else "yrange"): (a, b),
+                ("at" if o == "x" else "yat"): list(marks),
+                ("text" if o == "x" else "ytext"): list(texts),
+                o: [where(t) for t in marks],
+                o + "minor": [where(t) for t in more + small],
+                o + "short": bool(small), o + "off": off})
+        ticks.append(ent)
     for ax in list(fig.xaxis) + list(fig.yaxis):
         ax.visible = False
     for g in list(fig.xgrid) + list(fig.ygrid):
@@ -2876,26 +3176,71 @@ def _map_gmatrix(self, fig, source, yvar, xvar, options, view=None,
     # sliver (.3% of the frame), so the outer cells' edges are inside
     # the frame and not cut in half by it.
     fig._dash_margin = {"x": (0.003, 0.003), "y": (0.003, 0.003)}
-    # The cells: one outlined box each, under the markers.
     cells = [(r, c) for r in range(n) for c in range(n)
              if not (half and c > r)]
+    edge = scheme.matrix_plotregion_line_width
+    # Only the cells are filled: under half the graph shows above them.
+    fig.background_fill_color = None
+    fig.outline_line_color = None
+    # The cells: one box each, under the grids and the markers.  A
+    # diagonal cell is the scheme's label box (s2color's is tinted)
+    # unless the diagonal draws a box of its own.
     boxes = ColumnDataSource({
         "left": [float(c) for _r, c in cells],
         "right": [c + 1.0 for _r, c in cells],
         "top": [float(n - r) for r, _c in cells],
         "bottom": [n - r - 1.0 for r, _c in cells],
-        # A diagonal cell is the scheme's label box (s2color's is tinted).
-        "fill": [scheme.matrix_label_box_color
-                 if r == c and scheme.matrix_label_boxed
-                 else scheme.matrix_plotregion_color for r, c in cells]})
-    edge = scheme.matrix_plotregion_line_width
-    # Only the cells are filled: under half the graph shows above them.
-    fig.background_fill_color = None
-    fig.outline_line_color = None
+        "fill": [scheme.matrix_plotregion_color for _cell in cells]})
     box = fig.quad(left="left", right="right", top="top", bottom="bottom",
                    source=boxes, fill_color="fill", line_color=None)
     box.selection_glyph = box.nonselection_glyph = None
     box.tags = [_DASH_GMATRIX_TAG, "cells"]
+    # A grid's lines, across the cells of its direction (measured:
+    # each runs the width of the grid).
+    grids = {}
+    for o, subs in plan["grid"].items():
+        look = _dash_gbar_stroke(subs, scheme, {
+            "color": scheme.grid_color, "width": scheme.grid_line_width,
+            "dash": list(getattr(scheme, "major_grid_dash", None) or [])})
+        ends = []
+        for j, t in enumerate(ticks):
+            far = float(n - j if half and o == "x" else j + 1 if half else n)
+            ends += ([(0.0, y, far, y) for y in t["y"]] if o == "y"
+                     else [(x, 0.0, x, far) for x in t["x"]])
+        grids[o] = fig.segment(
+            x0="x0", y0="y0", x1="x1", y1="y1",
+            source=ColumnDataSource({k: [e[i] for e in ends] for i, k in
+                                     enumerate(("x0", "y0", "x1", "y1"))}),
+            line_color=look["color"], line_width=look["width"])
+        grids[o].glyph.line_dash = list(look["dash"] or [])
+        grids[o].selection_glyph = grids[o].nonselection_glyph = None
+        grids[o].tags = [_DASH_GMATRIX_TAG, "grid", o]
+    # tline(): a line in the first column's bottom cell, where Stata
+    # draws it (measured 09dec2026).
+    for values, subs in plan["tline"] if ticks else []:
+        a, b = ticks[0]["range"]
+        look = _dash_gbar_stroke(subs, scheme, {
+            "color": "#000000", "width": scheme.grid_line_width,
+            "dash": [6, 3]})
+        at = [mx + (v - a) / (b - a) * (1.0 - 2.0 * mx) for v in values
+              if a <= v <= b]
+        ln = fig.segment(x0=at, y0=[0.0] * len(at), x1=at,
+                         y1=[1.0] * len(at), line_color=look["color"],
+                         line_width=look["width"])
+        ln.glyph.line_dash = list(look["dash"] or [])
+        ln.tags = [_DASH_GMATRIX_TAG, "tline"]
+    # The diagonal: each variable's text (yvarlabel()'s in order), and
+    # the box an option gives it.
+    named = plan["varlabel"]
+    text, labelbox, tinted = _gmatrix_diagonal(
+        self, fig, gm, names,
+        ["\n".join(_gmatrix_lines(
+            named[j] if j < len(named) else labels.get(v) or v))
+         for j, v in enumerate(names)], cells, factor, room)
+    if tinted:
+        boxes.data["fill"] = [
+            scheme.matrix_label_box_color if r == c
+            else scheme.matrix_plotregion_color for r, c in cells]
     # The cells' outlines, each edge once: an edge two cells share drawn
     # twice is darker than the grid's outer edges.
     sides = sorted({e for r, c in cells for e in (
@@ -2910,23 +3255,11 @@ def _map_gmatrix(self, fig, source, yvar, xvar, options, view=None,
         line_cap="square")
     lines.selection_glyph = lines.nonselection_glyph = None
     lines.tags = [_DASH_GMATRIX_TAG, "edges"]
-    # The diagonal: each variable's label, in Stata's lines.
-    diag = ColumnDataSource({
-        "x": [j + 0.5 for j in range(n)],
-        "y": [n - j - 0.5 for j in range(n)],
-        "text": ["\n".join(_gmatrix_lines(labels.get(v) or v))
-                 for v in names]})
-    text = fig.text(x="x", y="y", text="text", source=diag,
-                    text_align="center", text_baseline="middle",
-                    text_font_size=scheme.matrix_label_size,
-                    text_color=scheme.tick_label_color,
-                    text_line_height=1.0)
-    text.selection_glyph = text.nonselection_glyph = None
-    text.tags = [_DASH_GMATRIX_TAG, "diagonal"]
     # The scheme's matrix marker where the command names no style: its
     # size (medium where a scatter's is small under stcolor), symbol,
     # outline width and colour.
     look = dict(options)
+    look.pop("jitter", None)
     if not (look.get("mstyle") or look.get("pstyle")):
         look.setdefault("msize", scheme.matrix_symbolsize)
         look.setdefault("msymbol", scheme.matrix_symbol)
@@ -2940,17 +3273,33 @@ def _map_gmatrix(self, fig, source, yvar, xvar, options, view=None,
         look.setdefault("mlabposition", "12")
         look.setdefault("mlabsize", scheme.matrix_marklbl_size)
         look.setdefault("mlabcolor", scheme.matrix_marklbl_color)
-    drawn = {}
+    # bmsymbol(): a second, black marker on every point (measured:
+    # bmsymbol(X) crosses each circle; bmsymbol(i) draws none).
+    second = str(gm.get("bms") or "").strip()
+    over = None
+    if second and second not in ("i", "none"):
+        over = {k: v for k, v in look.items() if k not in (
+            "mlabel", "mfcolor", "mlcolor", "color", "mstyle", "pstyle")}
+        over.update(msymbol=second, mcolor="black")
+    drawn, crossed = {}, {}
     for r, c in pairs:
         drawn[(r, c)] = self.map_scatter(
             fig, source, P + "y%d" % r, P + "x%d" % c, look, view=view,
             color_idx=color_idx)
         drawn[(r, c)].tags = list(drawn[(r, c)].tags or []) + [
             _DASH_GMATRIX_TAG, "cell", names[r], names[c]]
+        if over:
+            crossed[(r, c)] = self.map_scatter(
+                fig, source, P + "y%d" % r, P + "x%d" % c, over, view=view,
+                color_idx=color_idx)
+            crossed[(r, c)].tags = list(crossed[(r, c)].tags or []) + [
+                _DASH_GMATRIX_TAG, "second", names[r], names[c]]
     for lg in list(fig.legend):
         lg.items = []
     # The axes, drawn alternately round the grid.
     sides = {"below": {}, "above": {}, "left": {}, "right": {}}
+    minor = {k: [] for k in sides}
+    short = set()
     for j, t in enumerate(ticks):
         if half:
             xs = "below" if j < n - 1 else None
@@ -2959,32 +3308,66 @@ def _map_gmatrix(self, fig, source, yvar, xvar, options, view=None,
             xs = "below" if j % 2 == 0 else "above"
             ys = "right" if j % 2 == 0 else "left"
         t["sides"] = (xs, ys)
-        if xs:
-            sides[xs].update(zip(t["x"], t["text"]))
-        if ys:
-            sides[ys].update(zip(t["y"], t["text"]))
+        for side, o, txt in ((xs, "x", t["text"]), (ys, "y", t["ytext"])):
+            if not side or t[o + "off"]:
+                continue
+            sides[side].update(zip(t[o], [
+                "" if plan["style"][o].get("nolabels") else s
+                for s in txt]))
+            minor[side] += t[o + "minor"]
+            if t[o + "short"]:
+                short.add(side)
     axes = {}
     for side, marks in sides.items():
-        if not marks:
+        if not marks and not minor[side]:
             continue
-        ax = LinearAxis(ticker=FixedTicker(ticks=sorted(marks)),
+        ax = LinearAxis(ticker=FixedTicker(ticks=sorted(marks),
+                                           minor_ticks=sorted(minor[side])),
                         major_label_overrides=dict(marks))
         scheme.apply_to_axis(ax)
         ax.axis_line_color = None
-        ax.minor_tick_line_color = None
         ax.major_tick_in = 0
         ax.major_tick_out = int(round(scheme.tick_length_px))
+        ax.minor_tick_in = 0
+        # xtick()'s marks are the labels' ticks' length, xmtick()'s the
+        # scheme's minor ticks'.
+        ax.minor_tick_out = int(round(
+            scheme.minortick_length_px if side in short
+            else scheme.tick_length_px))
+        ax.minor_tick_line_color = ax.major_tick_line_color \
+            if minor[side] else None
         ax.major_label_orientation = "horizontal"
+        style = plan["style"]["x" if side in ("below", "above") else "y"]
+        if style.get("angle"):
+            deg = _dash_anglestyle_degrees(style["angle"])
+            if deg is not None:
+                ax.major_label_orientation = math.radians(deg)
+        if style.get("labsize"):
+            ax.major_label_text_font_size = "%gpx" % round(_dash_gbar_px(
+                style["labsize"], "text",
+                _dash_gbar_css_px(ax.major_label_text_font_size)), 2)
+        if style.get("labcolor"):
+            ax.major_label_text_color = _dash_gbar_colour(
+                style["labcolor"], scheme) or ax.major_label_text_color
+        if style.get("tlcolor"):
+            ax.major_tick_line_color = _dash_gbar_colour(
+                style["tlcolor"], scheme) or ax.major_tick_line_color
         ax.tags = [_DASH_GMATRIX_TAG, side]
         # Next to the grid, inside the graph's titles and note.
         fig.add_layout(ax, side)
         getattr(fig, side).remove(ax)
         getattr(fig, side).insert(0, ax)
         axes[side] = ax
+    if plan["left"]:
+        _dash_warn_once(
+            ("gmatrix-left",), "dash matrix: %s taken and not drawn"
+            % ", ".join(dict.fromkeys(plan["left"])), stacklevel=3)
     fig._dash_gm = {"vars": names, "half": half, "factor": factor,
                     "ticks": ticks, "cells": drawn, "axes": axes,
                     "boxes": box, "edges": lines, "edge_width": edge,
-                    "diagonal": text, "margin": (mx, my)}
+                    "diagonal": text, "margin": (mx, my),
+                    "labelbox": labelbox, "grids": grids, "second": crossed,
+                    "jitter": noise, "plan": plan}
     return drawn[pairs[0]] if pairs else box
 
 

@@ -12,6 +12,7 @@ import json
 import math
 import os
 
+import numpy as np
 import pytest
 
 import graph_shapes_helpers as gh
@@ -20,7 +21,13 @@ dr, P = gh.dr, gh.P
 _FX = os.path.join(os.path.dirname(__file__), "fixtures")
 #: The samples Stata's probes of the same id answer for.
 IDS = ["m2", "m3", "m4", "m6", "m8", "m12", "m2_half", "m3_half",
-       "m6_half", "m3_aw", "m3_mis", "m3_msym", "m3_mlab", "m3_title"]
+       "m6_half", "m3_aw", "m3_mis", "m3_msym", "m3_mlab", "m3_title",
+       "m3_diag", "m3_diagopt", "m3_iscale", "m3_iscalem", "m3_scale",
+       "m3_jitter", "m3_maxes", "m3_maxgrid"]
+#: The samples of options typed beside the probes (section 53-08), and
+#: the by() samples, a figure a group.
+MORE = ["o_diag", "o_axes", "o_first", "o_off", "o_bms", "o_jit", "o_mix",
+        "m3_by", "m3_by_total"]
 
 
 @pytest.fixture(scope="module")
@@ -41,7 +48,8 @@ def stata():
 def page(samples):
     """The renderer of one page of every sample, and its notes."""
     notes = []
-    r = gh.family_page(IDS + ["m3_noobs"], samples=samples, notes=notes)
+    r = gh.family_page(IDS + ["m3_noobs"] + MORE, samples=samples,
+                       notes=notes)
     return r, notes
 
 
@@ -90,9 +98,9 @@ def _stata_ticks(probe):
 
 
 #: Twelve variables: Stata's ticks of trunk are 0 and 20 where the model
-#: of its natscale answers 0, 10, 20, and of foreign 0 and 1 where five
-#: variables' are 0, .5, 1 (BUGS.md, "dash matrix: two axes' ticks").
-UNRULED = {("m12", "trunk"), ("m12", "foreign")}
+#: of its natscale answers 0, 10, 20 (BUGS.md, "dash matrix: trunk's
+#: ticks differ from Stata's in a twelve-variable matrix").
+UNRULED = {("m12", "trunk")}
 
 
 class TestGrid:
@@ -129,18 +137,20 @@ class TestGrid:
         for j, t in enumerate(gm["ticks"]):
             if (mid, t["var"]) in UNRULED:
                 continue
-            for side, places in zip(("below", "above", "left", "right"),
-                                    (t["x"], t["x"], t["y"], t["y"])):
+            for side, places, texts in zip(
+                    ("below", "above", "left", "right"),
+                    (t["x"], t["x"], t["y"], t["y"]),
+                    (t["text"], t["text"], t["ytext"], t["ytext"])):
                 labels = want.get((side, j), [])
                 if side not in t["sides"]:
                     assert not labels, (t["var"], side)
                     continue
-                assert t["text"] == [x for _p, x in labels], (t["var"], side)
+                assert texts == [x for _p, x in labels], (t["var"], side)
                 for p, (q, _x) in zip(places, labels):
                     assert abs(p - q) < 0.03, (t["var"], side, p, q)
                 ax = gm["axes"][side]
                 assert [ax.major_label_overrides[p] for p in places] == (
-                    t["text"])
+                    texts)
 
     @pytest.mark.parametrize("mid", ["m3", "m3_mis", "m3_half", "m6"])
     def test_a_pair_is_drawn_where_both_are_seen(self, page, stata, mid):
@@ -167,15 +177,20 @@ class TestGrid:
 class TestSizes:
     def test_sizes_shrink_with_the_variables_as_statas(self, page, stata):
         """The diagonal text and the tick labels of 2 to 12 variables,
-        and of half, against three variables' (``_gmatrix_factor``)."""
+        of half, and under iscale() and scale(), against three
+        variables' (``_gmatrix_factor``, ``_dash_gmatrix_scale``)."""
         def sizes(probe):
             s = sorted({t["size"] for t in probe["texts"]})
             return s[-1], s[0]
+
+        def drawn(mid):
+            return float(str(page[0].figures[mid]._dash_gm[
+                "diagonal"].glyph.text_font_size).rstrip("ptx"))
         d3, t3 = sizes(stata["m3"])
-        f3 = page[0].figures["m3"]._dash_gm["factor"]
+        f3 = drawn("m3")
         for mid in ("m2", "m4", "m6", "m8", "m12", "m2_half", "m3_half",
-                    "m6_half"):
-            f = page[0].figures[mid]._dash_gm["factor"]
+                    "m6_half", "m3_iscale", "m3_iscalem", "m3_scale"):
+            f = drawn(mid)
             d, t = sizes(stata[mid])
             assert f / f3 == pytest.approx(d / d3, rel=0.01), mid
             if mid != "m2_half":
@@ -201,6 +216,14 @@ class TestSizes:
             page[0].scheme.title_font_size)
         assert pt(figs["m3_title"].title.text_font_size) > pt(
             figs["m3_title"]._dash_gm["diagonal"].glyph.text_font_size)
+        # scale(1.5) iscale(*.5): the title 1.5 times, the matrix's
+        # texts 1.5 times half their own (measured 09dec2026).
+        mix = figs["o_mix"]
+        assert pt(mix.title.text_font_size) == pytest.approx(
+            1.5 * pt(figs["m3_title"].title.text_font_size))
+        assert pt(mix._dash_gm["diagonal"].glyph.text_font_size) == (
+            pytest.approx(0.75 * pt(g3["diagonal"].glyph.text_font_size),
+                          rel=0.01))
 
 
 class TestTexts:
@@ -216,11 +239,26 @@ class TestTexts:
                    for ln in cell.split("\n")]
             assert got == want, mid
 
-    def test_ticks_stop_near_the_data(self):
-        """A tick less than .63 of a step outside the data is drawn."""
-        assert dr._gmatrix_ticks(3291, 15906) == [5000, 10000, 15000]
-        assert dr._gmatrix_ticks(12, 41) == [10, 20, 30, 40]
-        assert dr._gmatrix_ticks(1.5, 5) == [0, 5]
+    def test_tick_rules_are_statas(self):
+        """No rule is natscale's three ticks; #n, minmax, none, ##n and
+        a list with texts as Stata draws them (``_gmatrix_ticks``;
+        measured 09dec2026)."""
+        for (lo, hi, rule), want in (
+                ((3291, 15906, ""), [5000, 10000, 15000]),
+                ((12, 41, ""), [10, 20, 30, 40]),
+                ((12, 34, ""), [10, 20, 30]),
+                ((1.5, 5, ""), [0, 5]),
+                ((3291, 15906, "#5"), [0, 5000, 10000, 15000]),
+                ((3291, 15906, "#6"), list(range(4000, 16001, 2000))),
+                ((3291, 15906, "#1"), [3291, 15906]),
+                ((3291, 15906, "minmax"), [3291, 15906]),
+                ((3291, 15906, "none"), []),
+                ((12, 41, "0(20)40"), [0, 20, 40])):
+            assert dr._gmatrix_ticks(lo, hi, rule) == (want, {}), rule
+        assert dr._gmatrix_ticks(0, 1, "##5", [5000, 10000, 15000])[0] == [
+            6000, 7000, 8000, 9000, 11000, 12000, 13000, 14000]
+        assert dr._gmatrix_ticks(0, 1, '5000 "five" 10000') == (
+            [5000, 10000], {5000: "five"})
 
 
 class TestLook:
@@ -279,6 +317,143 @@ class TestLook:
         r, notes = page
         assert notes == []
         assert not any(lg.visible for lg in r.figures["m3"].legend)
+
+
+class TestOptions:
+    def test_axis_options_reach_their_axes(self, page):
+        """maxes() acts on every axis of its direction and a bare axis
+        option's rule on the first variable's (``_gmatrix_axes``;
+        measured 09dec2026)."""
+        figs = page[0].figures
+        g = figs["o_axes"]._dash_gm
+        # maxes(ylabel(#5, angle(45) labcolor(red)) xlabel(, grid
+        # glcolor(red) format(%9.1f)) ymtick(##5) xtick(#10))
+        assert [t["yat"] for t in g["ticks"]] == [
+            [0, 5000, 10000, 15000], [10, 20, 30, 40],
+            [2000, 3000, 4000, 5000]]
+        assert g["ticks"][0]["text"] == ["5000.0", "10000.0", "15000.0"]
+        assert g["ticks"][0]["ytext"] == ["0", "5,000", "10,000", "15,000"]
+        for side, ax in g["axes"].items():
+            turned = side in ("left", "right")
+            assert ax.major_label_orientation == (
+                pytest.approx(math.pi / 4) if turned else "horizontal")
+            assert (ax.major_label_text_color == "#ff0000") == turned
+            assert ax.ticker.minor_ticks and ax.minor_tick_line_color
+        # Four minor ticks between each two labels of a y axis.
+        assert [len(t["yminor"]) for t in g["ticks"]] == [12, 12, 12]
+        assert list(g["grids"]) == ["x"]
+        lines = g["grids"]["x"]
+        assert lines.glyph.line_color == "#ff0000"
+        assert len(lines.data_source.data["x0"]) == 11
+        assert set(lines.data_source.data["y1"]) == {3.0}
+        # ylabel(0 20000 "top") xlabel(minmax) ymlabel(##2)
+        # yvarlabel("a" "b") tline(5000) xscale(off), typed bare.
+        g = figs["o_first"]._dash_gm
+        first, second = g["ticks"][0], g["ticks"][1]
+        assert first["ytext"] == ["0", "top", "10,000"]
+        assert first["text"] == ["3,291", "15,906"] and first["xoff"]
+        assert second["ytext"] == second["text"] == ["10", "20", "30", "40"]
+        assert not set(first["x"]) & set(g["axes"]["below"].ticker.ticks)
+        assert g["diagonal"].data_source.data["text"] == [
+            "a", "b", "Weight\n(lbs.)"]
+        assert [x for x in figs["o_first"].renderers
+                if "tline" in (x.tags or [])]
+        # maxes(xscale(off) ylabel(none)): no axis is left.
+        assert figs["o_off"]._dash_gm["axes"] == {}
+
+    def test_diagonal_texts_and_box(self, page, stata):
+        """diagonal()'s strings in order, ``.`` the default, and the
+        text-box suboptions of diagonal() and diagopts()
+        (``_gmatrix_diagonal``; Stata's texts of m3_diag)."""
+        figs = page[0].figures
+        big = max(t["size"] for t in stata["m3_diag"]["texts"])
+        assert figs["m3_diag"]._dash_gm["diagonal"].data_source.data[
+            "text"] == [t["text"] for t in stata["m3_diag"]["texts"]
+                        if t["size"] == big]
+        assert figs["m3_diag"]._dash_gm["labelbox"] is None
+        opt = figs["m3_diagopt"]._dash_gm["diagonal"].glyph
+        assert opt.text_color == [
+            t["fill"] for t in stata["m3_diagopt"]["texts"]
+            if t["size"] == max(u["size"] for u in
+                                stata["m3_diagopt"]["texts"])][0]
+        g = figs["o_diag"]._dash_gm
+        assert g["diagonal"].data_source.data["text"] == [
+            "Cost", "Mileage\n(mpg)", "Mass"]
+        assert g["diagonal"].glyph.text_color == "#ff0000"
+        assert g["diagonal"].glyph.angle == pytest.approx(math.pi / 2)
+        box = g["labelbox"]
+        assert (box.glyph.fill_color, box.glyph.line_color) == (
+            "#ffff00", "#ff0000")
+        d = box.data_source.data
+        # bmargin(large): 8% of the graph's smaller side times the
+        # factor inside each cell (measured: 207 units of a cell 1506
+        # by 872).
+        assert d["left"][0] == pytest.approx(207 / 1506, rel=0.05)
+        assert 1 - d["top"][2] == pytest.approx(207 / 872, rel=0.05)
+
+    def test_jitter_is_seeded_and_stays_in_its_cell(self, samples, page):
+        """jitter(#) jitterseed(#): the same picture each render, a
+        point moved alike in every cell of a column, by no more than
+        Stata's half-width, and never out of its cell
+        (``_gmatrix_jitter``)."""
+        def columns(r, mid):
+            d = next(iter(r.figures[mid]._dash_gm["cells"].values(
+                ))).data_source.data
+            return {k: np.asarray(d[k], dtype=float) for k in d
+                    if k.startswith(P + "mx_")}
+        again = gh.family_page(["m3_jitter", "o_jit"], samples=samples)
+        plain = columns(page[0], "m3")
+        for mid, amount in (("m3_jitter", 5), ("o_jit", 20)):
+            got = columns(page[0], mid)
+            twice = columns(again, mid)
+            assert all(np.array_equal(got[k], twice[k]) for k in got), mid
+        got = columns(page[0], "m3_jitter")
+        for j in range(3):
+            dx = got[P + "mx_x%d" % j] - plain[P + "mx_x%d" % j]
+            dy = got[P + "mx_y%d" % j] - plain[P + "mx_y%d" % j]
+            assert 0 < np.abs(dx).max() <= 5 * 0.0030 * 3 / 0.84 + 1e-9
+            assert 0 < np.abs(dy).max() <= 5 * 0.0046 * 3 / 0.81 + 1e-9
+            assert len(set(np.round(dx, 9))) > 60
+            assert ((got[P + "mx_x%d" % j] >= j)
+                    & (got[P + "mx_x%d" % j] <= j + 1)).all()
+        assert dr._gmatrix_jitter({"jitter": "0"}, 3, 74, 5.5, 4) is None
+        assert dr._gmatrix_jitter({"seed": "1"}, 3, 74, 5.5, 4) is None
+
+    def test_bmsymbol_draws_a_second_black_marker(self, page):
+        """bmsymbol(X): a black X on every point of every cell, over
+        the cell's own marker (measured 09dec2026)."""
+        g = page[0].figures["o_bms"]._dash_gm
+        assert sorted(g["second"]) == sorted(g["cells"])
+        for key, over in g["second"].items():
+            cell = g["cells"][key]
+            assert (over.glyph.marker, over.glyph.line_color) == (
+                "x", "#000000")
+            assert (over.glyph.x, over.glyph.y) == (cell.glyph.x,
+                                                    cell.glyph.y)
+            assert cell.glyph.marker == "circle"
+        assert page[0].figures["m3"]._dash_gm["second"] == {}
+
+    def test_by_draws_a_matrix_a_group(self, page, stata):
+        """by(): one matrix a group, and by(, total) one more, each
+        with the ticks of its own rows (Stata's Domestic mpg stops at
+        30) and as many markers as Stata drew."""
+        figs = page[0].figures
+        panels = [figs["m3_by__by__%d" % k]._dash_gm for k in (0, 1)]
+        assert [g["ticks"][1]["at"] for g in panels] == [
+            [10, 20, 30], [10, 20, 30, 40]]
+        assert [g["vars"] for g in panels] == [["price", "mpg", "weight"]] * 2
+        total = [k for k in figs if k.startswith("m3_by_total__by__")]
+        assert len(total) == 3
+        for mid, keys in (("m3_by", ["m3_by__by__0", "m3_by__by__1"]),
+                          ("m3_by_total", total)):
+            n = 0
+            for k in keys:
+                for cell in figs[k]._dash_gm["cells"].values():
+                    d = cell.data_source.data
+                    n += sum(1 for x, y in zip(d[cell.glyph.x],
+                                               d[cell.glyph.y])
+                             if not (math.isnan(x) or math.isnan(y)))
+            assert n == stata[mid]["circles"]["filled"], mid
 
 
 class TestSoftCap:

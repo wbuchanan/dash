@@ -211,12 +211,20 @@ do "$GS_WORK/gs_dot.do"
 * graph matrix's samples (WP-53, section 53-07): the probes Stata drew
 * (matrix_layout_truth.json, under stcolor), each run as it was typed.
 if "$GS_SET" == "matrix" {
-foreach id in m2 m3 m4 m6 m8 m12 m2_half m3_half m6_half m3_aw m3_mis m3_msym m3_mlab m3_noobs m3_title {
+foreach id in m2 m3 m4 m6 m8 m12 m2_half m3_half m6_half m3_aw m3_mis m3_msym m3_mlab m3_noobs m3_title m3_by m3_by_total m3_diag m3_diagopt m3_iscale m3_iscalem m3_jitter m3_maxes m3_maxgrid m3_scale {
     mata: st_local("cmd", "")
     python: from sfi import Macro; import json, os; Macro.setLocal("cmd", json.load(open(os.path.join(Macro.getGlobal("GS_REPO"), "test", "fixtures", "matrix_layout_truth.json"), encoding="utf-8"))["probes"][Macro.getLocal("id") + "-stcolor"]["cmd"][6:])
     capture noisily gs_one `id' `macval(cmd)'
     if _rc display "GS REFUSED `id' " _rc
 }
+* The options' looks measured beside the probes (WP-53, section 53-08).
+gs_one o_diag matrix price mpg weight, diagonal("Cost" . "Mass", fcolor(yellow) color(red)) diagopts(lcolor(red) bmargin(large) orientation(vertical))
+gs_one o_axes matrix price mpg weight, maxes(ylabel(#5, angle(45) labcolor(red)) xlabel(, grid glcolor(red) format(%9.1f)) ymtick(##5) xtick(#10))
+gs_one o_first matrix price mpg weight, ylabel(0 20000 "top") xlabel(minmax) ymlabel(##2) yvarlabel("a" "b") tline(5000) xscale(off)
+gs_one o_off matrix price mpg weight, maxes(xscale(off) ylabel(none))
+gs_one o_bms matrix price mpg weight, bmsymbol(X)
+gs_one o_jit matrix price mpg weight, jitter(20) jitterseed(7) half
+gs_one o_mix matrix price mpg weight, scale(1.5) iscale(*.5) title("t")
 }
 if "$GS_SET" != "dot" & "$GS_SET" != "pie" & "$GS_SET" != "box" & "$GS_SET" != "matrix" {
 gs_one b1  bar price
