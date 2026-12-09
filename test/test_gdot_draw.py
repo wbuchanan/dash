@@ -524,15 +524,15 @@ class TestGdotOptions:
         assert len(layer._dash_gdot_guide.data_source.data["x"]) == 505
 
     def test_scheme_entries(self):
-        """The default scheme's file carries graph dot's keys and the
-        parser reads them; a scheme whose file does not reads
-        s2color's."""
-        for name in ("stcolor", "s2color"):
+        """Every shipped scheme's file carries graph dot's keys (WP-53
+        SC-1) and the parser reads them."""
+        for name in ("stcolor", "s2color", "economist"):
             want = SCHEMES[name]["dot"]
-            assert want["written"] == (name == "stcolor")
-            sp = gh.family_page(["d_base"], scheme=name,
-                                samples=gh.family_samples(
-                                    "gdot_spec_samples.json")).scheme
+            assert want["written"]
+            page = gh.family_page(["d_base"], scheme=name,
+                                  samples=gh.family_samples(
+                                      "gdot_spec_samples.json"))
+            sp = page.scheme
             assert sp.dot_gap == want["gap"] == -100
             assert sp.dot_group_gap == want["group_gap"]
             assert sp.dot_supgroup_gap == want["supgroup_gap"]
@@ -541,3 +541,26 @@ class TestGdotOptions:
                 want["keys"]["numstyle dot_num_dots"])
             assert sp.dot_area_color == want["keys"]["color dot_area"]
             assert sp.dot_rectangle_rs == pytest.approx(0.46296, abs=1e-4)
+            # The categories stand on the left under every scheme; the
+            # value axis is above under `yesno swap_dot_scaleaxis yes'
+            # and has a grid under `axisstyle dot_scale_horiz
+            # horizontal_withgrid' (economist: pair sch-economist-dot).
+            fig = page.figures["d_base"]
+            swap = want["keys"]["yesno swap_dot_scaleaxis"] == "yes"
+            grid = want["keys"]["axisstyle dot_scale_horiz"].endswith(
+                "withgrid")
+            assert (name == "economist") == swap == grid
+            kind = want["keys"]["dottypestyle dot"]
+            assert sp.dot_type == kind == (
+                "rectangle" if name == "economist" else "dot")
+            guide = type(gh.shape_renderer(fig)._dash_gdot_guide.glyph)
+            assert (guide.__name__ == "Quad") == (kind == "rectangle")
+            cats = gh.shape_renderer(fig)._dash_shape_axes
+            assert all(a in fig.left for a in cats)
+            assert (fig.xaxis[0] in fig.above) == swap
+            assert (fig.xaxis[0] in fig.below) != swap
+            assert (fig.xgrid[0].grid_line_color is not None) == grid
+            # economist's with-grid value axis has no line and no tick;
+            # the categories' axis has its line under every scheme.
+            assert (fig.xaxis[0].axis_line_color is None) == swap
+            assert cats[0].axis_line_color == sp.axis_line_color

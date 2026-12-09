@@ -6,6 +6,9 @@
 
 Stata's graph box, graph hbox, graph pie and graph matrix, drawn by dash in saved pages and notebooks: dash box, dash hbox, dash pie, dash matrix.
 
+- Every one of the 26 scheme files carries the keys Stata's graph bar, graph dot, graph box, graph pie and graph matrix read, so graph bar, hbar and graph dot are drawn in the named scheme's own gaps, fills and outlines under all 26, not under stcolor, s2color and economist alone (WP-53, SC-1)
+- graph dot and hbar under scheme economist: the categories stand on the left with their line, the value axis above with no line and no tick, and a dot graph has the scheme's value grid and rectangle guide, as Stata draws them (WP-53, SC-1)
+
 ## 0.2.0, 08dec2026
 
 ### New in WP-52

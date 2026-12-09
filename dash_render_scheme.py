@@ -316,6 +316,14 @@ class SchemeParser:
         "axisstyle bar_group":        "horizontal_notick",
         "axisstyle bar_var":          "horizontal_notick",
         "axisstyle bar_scale_horiz":  "horizontal_withgrid",
+        "axisstyle dot_scale_horiz":  "horizontal_nogrid",
+        "dottypestyle dot": "dot",
+        "yesno swap_bar_scaleaxis": "no",
+        "linestyle axis_withgrid": "foreground",
+        "ticksetstyle major_horiz_withgrid": "major_horiz_default",
+        "ticksetstyle major_vert_withgrid": "major_vert_default",
+        "yesno swap_dot_scaleaxis": "no",
+        "yesno swap_box_scaleaxis": "no",
         "axisstyle bar_scale_vert":   "vertical_withgrid",
         "margin bargraph":            "bargraph",
         "plotregionstyle bargraph":   "bargraph",
@@ -330,6 +338,35 @@ class SchemeParser:
         "relsize dot_outergap":       "0pct",
         "gsize dot_rectangle":        "third_tiny",
         "color dot_area":             "#404040",
+        # graph box's, graph pie's and graph matrix's keys (WP-53 SC-1),
+        # at scheme-s2color.scheme's values:
+        "relsize box_gap":            "33pct",
+        "relsize box_groupgap":       "100pct",
+        "relsize box_supgroupgap":    "200pct",
+        "relsize box_outergap":       "20pct",
+        "intensity box":              "inten50",
+        "medtypestyle boxplot":       "line",
+        "margin boxgraph":            "bargraph",
+        "margin hboxgraph":           "bargraph",
+        "numstyle pie_angle":         "90",
+        "yesno pie_clockwise":        "yes",
+        "gsize pie_explode":          "medium",
+        "gsize pielabel_gap":         "zero",
+        "pielabelstyle default":      "none",
+        "intensity pie":              "inten90",
+        "margin piegraph":            "small",
+        "margin piegraph_region":     "medsmall",
+        "symbol matrix":              "circle",
+        "symbolsize matrix":          "medium",
+        "color matrix":               "#1a476f",
+        "color mat_label_box":        "#d9e6eb",
+        "yesno mat_label_box":        "yes",
+        "color matrix_plotregion":    "#ffffff",
+        "margin matrix_plotreg":      "small",
+        "gsize matrix_mlblgap":       "half_tiny",
+        "special matrix_slope1":      ".3",
+        "special matrix_knot1":       "4",
+        "special matrix_slope2":      "1",
         # The chrome (WP-30 P1.2a), at scheme-s2color.scheme's values:
         # anglestyle :1964-1965, linepattern :565-566, color tick :349-350,
         # linewidth tick :1206, gsize tick :153, tickposition :1892,
@@ -3793,6 +3830,9 @@ class SchemeParser:
             for _i in range(1, 16)]
         self._init_bar_family()
         self._init_dot_family()
+        self._init_box_family()
+        self._init_pie_family()
+        self._init_matrix_family()
 
     def _relsize(self, key: str, default: float) -> float:
         """A ``relsize`` directive (``67pct``; ``neg100pct`` is -100) as
@@ -3911,6 +3951,143 @@ class SchemeParser:
         # `linewidth p', read once (default_line_width): a second read
         # warned twice of one bad value.
         self.dot_mark_line_width: float = self.default_line_width
+        # The guide linetype() names when the command names none
+        # (`dottypestyle dot': economist's is rectangle).
+        self.dot_type: str = self._family_name("dottypestyle dot", "dot")
+        if self.dot_type not in ("dot", "line", "rectangle"):
+            self.dot_type = "dot"
+        # The value axis's grid (`axisstyle dot_scale_horiz': economist's
+        # horizontal_withgrid draws it, pair sch-economist-dot).
+        self.dot_scale_grid: bool = self._family_name(
+            "axisstyle dot_scale_horiz", "horizontal_nogrid").endswith(
+                "withgrid")
+        # `yesno swap_<family>_scaleaxis': the value axis on the other
+        # side -- right for upright shapes, above for lying ones
+        # (economist; measured for bar, hbar, dot, box and hbox).
+        # A with-grid value axis's line and ticks (`linestyle
+        # axis_withgrid', `ticksetstyle major_<side>_withgrid':
+        # economist draws neither), as ``{"x": (line, ticks), "y": ...}``.
+        _line = self._family_name("linestyle axis_withgrid",
+                                  "foreground") != "none"
+        self.scale_axis: dict = {
+            letter: (_line, "notick" not in self._family_name(
+                "ticksetstyle major_%s_withgrid" % side, ""))
+            for letter, side in (("x", "horiz"), ("y", "vert"))}
+        self.swap_scaleaxis: dict = {
+            k: self._yesno("yesno swap_%s_scaleaxis" % k, False)
+            for k in ("bar", "dot", "box")}
+
+    def _family_name(self, key: str, default: str) -> str:
+        """A graph family's style name: the file's, else s2color's
+        (``_FALLBACK_PROPS``), else *default*; lower case, 64 characters
+        at most."""
+        return ((self._props.get(key, "") or self._FALLBACK_PROPS.get(key, ""))
+                .strip().strip('"').lower()[:64] or default)
+
+    def _family_number(self, key: str, default: float, lo: float,
+                       hi: float) -> float:
+        """A graph family's number: the file's where it is a number in
+        [*lo*, *hi*], else *default*."""
+        raw = (self._props.get(key, "")
+               or self._FALLBACK_PROPS.get(key, "")).strip().strip('"')
+        v = OptionTranslator.stata_number(raw[:32])
+        return float(v) if v is not None and lo <= v <= hi \
+            else float(default)
+
+    def _family_fill(self, intensity: float) -> list:
+        """The p# colours at *intensity*, as Stata fills a box or a
+        slice (measured under the 26 schemes, wp53_scheme_chain.json)."""
+        if intensity == 1.0:
+            return list(self.p_colors)
+        return [GlyphMapper._blend_intensity(c, intensity,
+                                             self.naturally_white)
+                for c in self.p_colors]
+
+    def _init_box_family(self) -> None:
+        """graph box's and graph hbox's keys (WP-53 SC-1), which twoway
+        does not read: the gaps in percent of a box's width, the fill
+        (the p# colour at ``intensity box``), the outline and whiskers
+        (the p# colour, ``linewidth p`` wide), the median's look
+        (``medtypestyle boxplot``: line, cline or marker) and the plot
+        region's margins.  A scheme file without a key reads s2color's
+        (``_FALLBACK_PROPS``)."""
+        self.box_gap: float = self._relsize("relsize box_gap", 33.0)
+        self.box_group_gap: float = self._relsize(
+            "relsize box_groupgap", 100.0)
+        self.box_supgroup_gap: float = self._relsize(
+            "relsize box_supgroupgap", 200.0)
+        self.box_outer_gap: float = self._relsize(
+            "relsize box_outergap", 20.0)
+        self.box_fill_intensity: float = self._intensity(
+            "intensity box", 0.5, clamp=False)
+        self.box_fill: list = self._family_fill(self.box_fill_intensity)
+        self.box_line: list = list(self.p_colors)
+        self.box_line_width: float = self.default_line_width
+        med = self._family_name("medtypestyle boxplot", "line")
+        self.box_medtype: str = med if med in ("line", "cline", "marker") \
+            else "line"
+        self.box_margin_sides: list = self.margin_sides(
+            self._family_name("margin boxgraph", "bargraph")) \
+            or self.margin_sides("bargraph")
+        self.hbox_margin_sides: list = self.margin_sides(
+            self._family_name("margin hboxgraph", "bargraph")) \
+            or self.margin_sides("bargraph")
+
+    def _init_pie_family(self) -> None:
+        """graph pie's keys (WP-53 SC-1): the first slice's angle in
+        degrees and its direction, the explode distance and the labels'
+        gap (relative units), the labels' style, the fill (the p# colour
+        at ``intensity pie``) and the two margins round the pie."""
+        self.pie_angle: float = self._family_number(
+            "numstyle pie_angle", 90, -36000, 36000)
+        self.pie_clockwise: bool = self._yesno("yesno pie_clockwise", True)
+        self.pie_explode_rs: float = self._gsize_units(
+            "gsize pie_explode", "medium")
+        self.pie_label_gap_rs: float = self._gsize_units(
+            "gsize pielabel_gap", "zero")
+        self.pie_label_style: str = self._family_name(
+            "pielabelstyle default", "none")
+        self.pie_fill_intensity: float = self._intensity(
+            "intensity pie", 0.9, clamp=False)
+        self.pie_fill: list = self._family_fill(self.pie_fill_intensity)
+        self.pie_margin_sides: list = self.margin_sides(
+            self._family_name("margin piegraph", "small")) \
+            or self.margin_sides("small")
+        self.pie_region_margin_sides: list = self.margin_sides(
+            self._family_name("margin piegraph_region", "medsmall")) \
+            or self.margin_sides("medsmall")
+
+    def _init_matrix_family(self) -> None:
+        """graph matrix's keys (WP-53 SC-1): the marker (symbol, size
+        name and colour), the diagonal cells' fill and whether they are
+        boxed, the cells' fill and margin, the marker labels' gap, and
+        the three numbers of the rule that shrinks text and markers with
+        k variables in a row (``half`` draws k - 1): the factor is
+        1 - slope1 * (1 - 1/k) up to knot1 variables and falls as
+        (knot1/k) ** slope2 beyond (measured for 2 to 12 variables,
+        matrix_layout_truth.json: .85, .8, .775, then 3.1/k).  graph
+        matrix's drawing applies it (section 53-07)."""
+        self.matrix_symbol: str = self._family_name("symbol matrix", "circle")
+        self.matrix_symbolsize: str = self._family_name(
+            "symbolsize matrix", "medium")
+        self.matrix_color: str = self._color("color matrix", "#1a476f")
+        self.matrix_label_box_color: str = self._color(
+            "color mat_label_box", "#d9e6eb")
+        self.matrix_label_boxed: bool = self._yesno(
+            "yesno mat_label_box", True)
+        self.matrix_plotregion_color: str = self._color(
+            "color matrix_plotregion", "#ffffff")
+        self.matrix_plotreg_margin_sides: list = self.margin_sides(
+            self._family_name("margin matrix_plotreg", "small")) \
+            or self.margin_sides("small")
+        self.matrix_mlabel_gap_rs: float = self._gsize_units(
+            "gsize matrix_mlblgap", "half_tiny")
+        self.matrix_slope1: float = self._family_number(
+            "special matrix_slope1", 0.3, 0, 1)
+        self.matrix_knot1: float = self._family_number(
+            "special matrix_knot1", 4, 1, 1000)
+        self.matrix_slope2: float = self._family_number(
+            "special matrix_slope2", 1, 0, 10)
 
     def _band_color(self, key: str, default: str
                     ) -> "tuple[str | None, float | None]":

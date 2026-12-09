@@ -818,7 +818,14 @@ def axis_style_flags(r: SchemeResolver, role_key: str) -> dict:
     tok = r.get("axisstyle", role_key, class_default=False)
     name = (tok if tok is not None else role_key).strip().strip('"')
     st = r.style("axisstyle", name.lower()) or {}
-    line = (st.get("linestyle") or "").strip().lower() != "none"
+    ls = (st.get("linestyle") or "").strip().lower().split()
+    if len(ls) == 2 and ls[0] == "scheme":
+        # `set linestyle scheme axis_withgrid': the scheme's own key
+        # (economist: `linestyle axis_withgrid none').
+        named = r.get("linestyle", ls[1], class_default=False)
+        ls = [(named if named is not None else ls[1]).strip().strip('"')
+              .lower()]
+    line = ls != ["none"]
     ticks = True
     major = (st.get("majorstyle") or "").split()
     if len(major) == 2 and major[0] == "scheme":
@@ -855,6 +862,10 @@ FAMILY_BAR_KEYS = [
     ("axisstyle", "bar_var"), ("axisstyle", "bar_scale_horiz"),
     ("axisstyle", "bar_scale_vert"),
     ("margin", "bargraph"), ("plotregionstyle", "bargraph"),
+    ("yesno", "swap_bar_scaleaxis"),
+    ("linestyle", "axis_withgrid"),
+    ("ticksetstyle", "major_horiz_withgrid"),
+    ("ticksetstyle", "major_vert_withgrid"),
 ]
 
 #: The scheme directives `graph dot' reads beside the dots', the dotted
@@ -870,13 +881,47 @@ FAMILY_DOT_KEYS = [
     ("relsize", "dot_gap"), ("relsize", "dot_groupgap"),
     ("relsize", "dot_supgroupgap"), ("relsize", "dot_outergap"),
     ("gsize", "dot_rectangle"), ("color", "dot_area"),
+    ("yesno", "swap_dot_scaleaxis"), ("axisstyle", "dot_scale_horiz"),
+    ("dottypestyle", "dot"),
 ]
 
-#: The schemes whose translated file carries FAMILY_BAR_KEYS (D-52-06.h)
-#: and FAMILY_DOT_KEYS (D-52-07.f):
-#: the default scheme alone until WP-53 writes the other 25, which read
-#: SchemeParser's built-in s2color values meanwhile.
-FAMILY_SCHEMES_WRITTEN = {"stcolor"}
+#: The scheme directives `graph box' and `graph hbox' read beside the
+#: p# colours, `linewidth p' and the keys the files already carry (WP-53
+#: SC-1): the gaps (percent of a box's width), the fill intensity, the
+#: median's look and the plot region's margins.
+FAMILY_BOX_KEYS = [
+    ("relsize", "box_gap"), ("relsize", "box_groupgap"),
+    ("relsize", "box_supgroupgap"), ("relsize", "box_outergap"),
+    ("intensity", "box"), ("medtypestyle", "boxplot"),
+    ("margin", "boxgraph"), ("margin", "hboxgraph"),
+    ("yesno", "swap_box_scaleaxis"),
+]
+
+#: `graph pie's (WP-53 SC-1): the first slice's angle and direction, the
+#: explode distance, the labels' gap and style, the fill intensity and
+#: the two margins.  The slices' line keys are carried already.
+FAMILY_PIE_KEYS = [
+    ("numstyle", "pie_angle"), ("yesno", "pie_clockwise"),
+    ("gsize", "pie_explode"), ("gsize", "pielabel_gap"),
+    ("pielabelstyle", "default"), ("intensity", "pie"),
+    ("margin", "piegraph"), ("margin", "piegraph_region"),
+]
+
+#: `graph matrix's (WP-53 SC-1): the marker, the diagonal cells' fill
+#: and box, the cells' fill and margin, the marker labels' gap, and the
+#: three numbers of the rule that shrinks text and markers as variables
+#: are added (measured, matrix_layout_truth.json: the scale is
+#: 1 - slope1 * (1 - 1/k) up to knot1 variables and falls as knot1/k
+#: beyond).
+FAMILY_MATRIX_KEYS = [
+    ("symbol", "matrix"), ("symbolsize", "matrix"), ("color", "matrix"),
+    ("color", "mat_label_box"), ("yesno", "mat_label_box"),
+    ("color", "matrix_plotregion"), ("margin", "matrix_plotreg"),
+    ("gsize", "matrix_mlblgap"),
+    ("special", "matrix_slope1"), ("special", "matrix_knot1"),
+    ("special", "matrix_slope2"),
+]
+
 
 
 def resolve_relsize(r: SchemeResolver, token: str | None):
@@ -2314,6 +2359,37 @@ def extract(stata_base: str, scheme: str) -> dict:
             "rectangle": resolve_sized(r, "gsize",
                                        keys["gsize dot_rectangle"]),
         }
+    def family_truth(family, family_keys, relsizes=(), sizes=(),
+                     intensities=(), margins=()):
+        """WP-53 SC-1: what graph box, graph pie and graph matrix read.
+        ``keys`` holds each of *family_keys* as the translated file
+        spells it (a colour as its hex); the named ones are resolved
+        beside them: gaps in percent, sizes, intensities, margins."""
+        tok = lambda t: t.strip().strip('"')
+        keys = {}
+        for cls, key in family_keys:
+            name = f"{family}.{cls} {key}"
+            t, s_, prov = getsrc(cls, [key], class_default=False)
+            sources[name] = s_
+            provenance[name] = prov
+            if t is None:
+                unresolvable.append(f"{name}: not set in the #include chain")
+            v = None if t is None else tok(t)
+            if cls == "color" and v is not None:
+                v, _pct = c.resolve_with_opacity(v)
+            keys[f"{cls} {key}"] = v
+        res = {"written": scheme in FAMILY_SCHEMES_WRITTEN, "keys": keys}
+        for k in relsizes:
+            res[k] = resolve_relsize(r, keys[f"relsize {k}"])
+        for cls, k in sizes:
+            res[k] = resolve_sized(r, cls, keys[f"{cls} {k}"])
+        for k in intensities:
+            res[k + "_intensity"] = (resolve_intensity(
+                r, keys[f"intensity {k}"]) or {}).get("alpha")
+        for k in margins:
+            res[k + "_margin_sides"] = resolve_margin_sides(
+                r, keys[f"margin {k}"])
+        return res
     out.update(by_chrome_truth())
     out.update(xyline_truth())
     out.update(plotregion_line_truth())
@@ -2325,6 +2401,19 @@ def extract(stata_base: str, scheme: str) -> dict:
     out.update(textbox_truth())
     out["bar"] = bar_truth()
     out["dot"] = dot_truth()
+    out["box"] = family_truth(
+        "box", FAMILY_BOX_KEYS,
+        relsizes=("box_gap", "box_groupgap", "box_supgroupgap",
+                  "box_outergap"),
+        intensities=("box",), margins=("boxgraph", "hboxgraph"))
+    out["pie"] = family_truth(
+        "pie", FAMILY_PIE_KEYS,
+        sizes=(("gsize", "pie_explode"), ("gsize", "pielabel_gap")),
+        intensities=("pie",), margins=("piegraph", "piegraph_region"))
+    out["matrix"] = family_truth(
+        "matrix", FAMILY_MATRIX_KEYS,
+        sizes=(("symbolsize", "matrix"), ("gsize", "matrix_mlblgap")),
+        margins=("matrix_plotreg",))
     out.update(opacities)
     # WP-30 P1.14b: the keys the named styles read (scheme.class chain).
     _nsd, _hops, _bad = named_style_directives(r, provenance, sources)
@@ -2995,6 +3084,28 @@ def expected_directives(e: dict) -> "list[tuple[list[str], list[tuple], bool]]":
             (cls, key, (_dot.get("keys") or {}).get(f"{cls} {key}"),
              (f"dot.{cls} {key}", None)) for cls, key in FAMILY_DOT_KEYS])
 
+    # WP-53 SC-1: graph box's, graph pie's and graph matrix's keys.
+    for _fam, _keys, _text in (
+            ("box", FAMILY_BOX_KEYS,
+             ["graph box and graph hbox (WP-53 SC-1): the gaps between boxes,",
+              "groups and super-groups and at the ends (percent of a box's",
+              "width), the fill intensity, the median's look and the plot",
+              "region's margins.  twoway reads none of them."]),
+            ("pie", FAMILY_PIE_KEYS,
+             ["graph pie (WP-53 SC-1): the first slice's angle and direction,",
+              "the explode distance, the labels' gap and style, the fill",
+              "intensity and the margins.  twoway reads none of them."]),
+            ("matrix", FAMILY_MATRIX_KEYS,
+             ["graph matrix (WP-53 SC-1): the marker, the diagonal cells'",
+              "fill and box, the cells' fill and margin, the marker labels'",
+              "gap, and the rule that shrinks text and markers as variables",
+              "are added.  twoway reads none of them."])):
+        _f = e.get(_fam) or {}
+        if _f.get("written"):
+            group(_text, [
+                (cls, key, (_f.get("keys") or {}).get(f"{cls} {key}"),
+                 (f"{_fam}.{cls} {key}", None)) for cls, key in _keys])
+
     # A directive an earlier group already carries is not carried twice
     # (note()'s small_body box is `gsize small_body' above).
     # An optional group (checked where a file carries it, never appended)
@@ -3371,6 +3482,10 @@ SCHEMES = [
     "meta", "stcolor_meta", "stcolor_mv", "stcoloralias", "stgcolor_meta",
     "stgcolor_mv",
 ]
+
+#: The schemes whose translated file carries the graph families' keys:
+#: all 26 since WP-53 (the default scheme alone in WP-52, D-52-06.h).
+FAMILY_SCHEMES_WRITTEN = frozenset(SCHEMES)
 
 # A scheme name is a plain token.  --schemes names reach os.path.join as
 # "dash-<name>.scheme", so anything else (a "/" or "..") could write

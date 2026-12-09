@@ -170,7 +170,10 @@ def _dash_cat_axis(fig, axis, look=None):
         main, grid = fig.xaxis[0], fig.xgrid
         side, panel, other = (("above", fig.above, fig.below) if alt
                               else ("below", fig.below, fig.above))
-    if alt and main in other:
+    if main in other:
+        # The categories' own side, whatever side the scheme gives a
+        # twoway axis (economist's alt_yaxes: Stata keeps a lying
+        # family's categories on the left, pair sch-economist-dot).
         other.remove(main)
         fig.add_layout(main, side)
     grid.grid_line_color = None
@@ -978,6 +981,29 @@ def _dash_gbar_value_axis(mapper, fig, r, options, look):
         float(v) for v in (getattr(r, "_dash_shape_range", None)
                            or axis["range"])]
     fig._dash_scale_values = held
+    # The value axis's side is the family's own scheme key (`yesno
+    # swap_<family>_scaleaxis': right or above under economist), not
+    # twoway's alt_yaxes or alt_xaxes; yalternate then turns it round.
+    vaxis = (fig.xaxis if val == "x" else fig.yaxis)[0]
+    far = fig.above if val == "x" else fig.right
+    if (vaxis in far) != (bool(mapper.scheme.swap_scaleaxis.get(
+            r._dash_shape_spec.get("kind")))
+            != bool((options.get("gb_flags") or {}).get("yalternate"))):
+        _dash_axis_alternate(fig, vaxis)
+    # Its line and ticks are the with-grid axis style's (bar and box
+    # scales, and a dot scale under a with-grid scheme), and the
+    # categories' line the group axis style's.
+    scheme = mapper.scheme
+    if r._dash_shape_spec.get("kind") != "dot" or scheme.dot_scale_grid:
+        line, ticks = scheme.scale_axis[val]
+        if not line:
+            vaxis.axis_line_color = None
+        if not ticks:
+            vaxis.major_tick_line_color = None
+            vaxis.minor_tick_line_color = None
+            vaxis.major_tick_out = vaxis.minor_tick_out = 0
+    r._dash_shape_axes[0].axis_line_color = (
+        scheme.axis_line_color if scheme.bar_axis["bar_group"][0] else None)
     margins = dict(getattr(fig, "_dash_margin", None) or {})
     pair = _dash_margin_pair(margins.get(val)) if val in margins else None
     lo = axis.get("value_min")
@@ -1016,7 +1042,6 @@ def _dash_gbar_value_axis(mapper, fig, r, options, look):
     # text at the big tick label's size and colour, no line and no ticks
     # (measured: 123.69 of 3240 units, medium, beside the inner labels'
     # 112.56, medsmall).
-    scheme = mapper.scheme
     main = r._dash_shape_axes[0]
     for model in r._dash_shape_axes:
         k = getattr(model, "_dash_cat_level", 0)
@@ -1580,7 +1605,7 @@ def _gdot_look(scheme, options, mapper):
         "markers": markers,
         "ticks": scheme.bar_axis["bar_group"][1],
         "guide": {
-            "type": str(opts.get("linetype") or "dot"),
+            "type": str(opts.get("linetype") or scheme.dot_type),
             "ndots": int(opts["ndots"]) if opts.get("ndots") is not None
             else int(scheme.dot_num_dots),
             "extend": not flags.get("noextendline"),
@@ -1801,9 +1826,12 @@ def _gdot_value_axis(mapper, fig, r, options, look):
     scale reaching 0 unless exclude0, as Stata's does (gdot_truth.json
     d_base, d_ex0, d_neg).  The value axis has no grid, whatever the
     scheme draws for an axis and with ylabel(, grid) too: Stata draws
-    none on a dot graph (d_base under stcolor, d_ylabgrid)."""
+    none on a dot graph (d_base under stcolor, d_ylabgrid), but under a
+    scheme whose ``axisstyle dot_scale_horiz`` is a with-grid style
+    (economist)."""
+    sch = mapper.scheme
     for g in fig.xgrid:
-        g.grid_line_color = None
+        g.grid_line_color = sch.grid_color if sch.dot_scale_grid else None
         g.minor_grid_line_color = None
     if not r._dash_shape_spec.get("exclude0"):
         # 0 is a value of the scale, which its ticks are counted over

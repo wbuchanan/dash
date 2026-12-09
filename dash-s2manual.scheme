@@ -819,6 +819,161 @@ gsize zyx2legend_key_xsize  vhuge
 gsize zyx2legend_key_ysize  medium
 
 * ---------------------------------------------------------------------------
+* Added 09dec2026 by scripts/extract_scheme_truth.py (WP-16): directives
+* Stata consumes that the translation above did not carry.  Values are
+* resolved from the same Stata #include chain and style files as the
+* rest of this file (chain: s2color -> s2mono -> s2manual); colours are
+* pre-resolved #rrggbb.  Re-running the script re-checks every directive
+* in this file and appends only what is missing.
+* ---------------------------------------------------------------------------
+
+* graph bar and graph hbar (WP-52 GB-4): the gaps between bars,
+* groups and super-groups and at the ends (percent of a bar's
+* width), the fill and outline intensities, the bar labels'
+* style, place, gap and text box, the category and value axis
+* styles, and the plot region's margin and style.  twoway reads
+* none of them.
+relsize bar_gap          0pct
+relsize bar_groupgap     67pct
+relsize bar_supgroupgap  200pct
+relsize bar_outergap     20pct
+intensity bar              full
+intensity bar_line         full
+barlabelstyle bar              none
+barlabelpos bar              outside
+gsize barlabel_gap     tiny
+textboxstyle barlabel         small_label
+axisstyle bar_super        horizontal_nolinetick
+axisstyle bar_group        horizontal_notick
+axisstyle bar_var          horizontal_notick
+axisstyle bar_scale_horiz  horizontal_withgrid
+axisstyle bar_scale_vert   vertical_withgrid
+margin bargraph         bargraph
+plotregionstyle bargraph         bargraph
+
+* graph dot (WP-52 GD-2): the guide's dot count and its reach
+* beyond the plot, the gaps between a category's lines, between
+* groups and super-groups and at the ends (percent of a line's
+* slot), the rectangle guide's height and its fill.  twoway
+* reads none of them.
+numstyle dot_num_dots     100
+numstyle dot_extend_high  0
+numstyle dot_extend_low   0
+relsize dot_gap          neg100pct
+relsize dot_groupgap     0pct
+relsize dot_supgroupgap  67pct
+relsize dot_outergap     0pct
+gsize dot_rectangle    third_tiny
+color dot_area         #404040
+
+* graph box and graph hbox (WP-53 SC-1): the gaps between boxes,
+* groups and super-groups and at the ends (percent of a box's
+* width), the fill intensity, the median's look and the plot
+* region's margins.  twoway reads none of them.
+relsize box_gap          33pct
+relsize box_groupgap     100pct
+relsize box_supgroupgap  200pct
+relsize box_outergap     20pct
+intensity box              full
+medtypestyle boxplot          cline
+margin boxgraph         bargraph
+margin hboxgraph        bargraph
+
+* graph pie (WP-53 SC-1): the first slice's angle and direction,
+* the explode distance, the labels' gap and style, the fill
+* intensity and the margins.  twoway reads none of them.
+numstyle pie_angle        90
+yesno pie_clockwise    yes
+gsize pie_explode      medium
+gsize pielabel_gap     zero
+pielabelstyle default          none
+intensity pie              full
+margin piegraph         small
+margin piegraph_region  medsmall
+
+* graph matrix (WP-53 SC-1): the marker, the diagonal cells'
+* fill and box, the cells' fill and margin, the marker labels'
+* gap, and the rule that shrinks text and markers as variables
+* are added.  twoway reads none of them.
+symbol matrix             circle
+symbolsize matrix             medium
+color matrix             #606060
+color mat_label_box      #d0d0d0
+yesno mat_label_box      yes
+color matrix_plotregion  #ffffff
+margin matrix_plotreg     small
+gsize matrix_mlblgap     half_tiny
+special matrix_slope1      .3
+special matrix_knot1       4
+special matrix_slope2      1
+
+* ---------------------------------------------------------------------------
+* Added 09dec2026 by scripts/extract_scheme_truth.py (WP-16): directives
+* Stata consumes that the translation above did not carry.  Values are
+* resolved from the same Stata #include chain and style files as the
+* rest of this file (chain: s2color -> s2mono -> s2manual); colours are
+* pre-resolved #rrggbb.  Re-running the script re-checks every directive
+* in this file and appends only what is missing.
+* ---------------------------------------------------------------------------
+
+* graph bar and graph hbar (WP-52 GB-4): the gaps between bars,
+* groups and super-groups and at the ends (percent of a bar's
+* width), the fill and outline intensities, the bar labels'
+* style, place, gap and text box, the category and value axis
+* styles, and the plot region's margin and style.  twoway reads
+* none of them.
+yesno swap_bar_scaleaxis  no
+
+* graph dot (WP-52 GD-2): the guide's dot count and its reach
+* beyond the plot, the gaps between a category's lines, between
+* groups and super-groups and at the ends (percent of a line's
+* slot), the rectangle guide's height and its fill.  twoway
+* reads none of them.
+yesno swap_dot_scaleaxis  no
+axisstyle dot_scale_horiz     horizontal_nogrid
+
+* graph box and graph hbox (WP-53 SC-1): the gaps between boxes,
+* groups and super-groups and at the ends (percent of a box's
+* width), the fill intensity, the median's look and the plot
+* region's margins.  twoway reads none of them.
+yesno swap_box_scaleaxis  no
+
+* ---------------------------------------------------------------------------
+* Added 09dec2026 by scripts/extract_scheme_truth.py (WP-16): directives
+* Stata consumes that the translation above did not carry.  Values are
+* resolved from the same Stata #include chain and style files as the
+* rest of this file (chain: s2color -> s2mono -> s2manual); colours are
+* pre-resolved #rrggbb.  Re-running the script re-checks every directive
+* in this file and appends only what is missing.
+* ---------------------------------------------------------------------------
+
+* graph dot (WP-52 GD-2): the guide's dot count and its reach
+* beyond the plot, the gaps between a category's lines, between
+* groups and super-groups and at the ends (percent of a line's
+* slot), the rectangle guide's height and its fill.  twoway
+* reads none of them.
+dottypestyle dot  dot
+
+* ---------------------------------------------------------------------------
+* Added 09dec2026 by scripts/extract_scheme_truth.py (WP-16): directives
+* Stata consumes that the translation above did not carry.  Values are
+* resolved from the same Stata #include chain and style files as the
+* rest of this file (chain: s2color -> s2mono -> s2manual); colours are
+* pre-resolved #rrggbb.  Re-running the script re-checks every directive
+* in this file and appends only what is missing.
+* ---------------------------------------------------------------------------
+
+* graph bar and graph hbar (WP-52 GB-4): the gaps between bars,
+* groups and super-groups and at the ends (percent of a bar's
+* width), the fill and outline intensities, the bar labels'
+* style, place, gap and text box, the category and value axis
+* styles, and the plot region's margin and style.  twoway reads
+* none of them.
+linestyle axis_withgrid         foreground
+ticksetstyle major_horiz_withgrid  major_horiz_default
+ticksetstyle major_vert_withgrid   major_vert_default
+
+* ---------------------------------------------------------------------------
 * BEGIN provenance (WP-17)
 * Where every directive above comes from, written by
 * scripts/extract_scheme_truth.py from the fixture's per-scheme `provenance'
@@ -1207,5 +1362,66 @@ gsize zyx2legend_key_ysize  medium
 * provenance: symbolsize ci2 -- transcribed from scheme-s2color.scheme:257 `symbolsize ci2 medium'
 * provenance: symbolsize histogram -- transcribed from scheme-s2color.scheme:253 `symbolsize histogram medlarge'
 * provenance: symbolsize parrow -- transcribed from scheme-s2color.scheme:276 `symbolsize parrow medium'
+* provenance: relsize bar_gap -- transcribed from scheme-s2color.scheme:230 `relsize bar_gap 0pct'
+* provenance: relsize bar_groupgap -- transcribed from scheme-s2color.scheme:231 `relsize bar_groupgap 67pct'
+* provenance: relsize bar_supgroupgap -- transcribed from scheme-s2color.scheme:232 `relsize bar_supgroupgap 200pct'
+* provenance: relsize bar_outergap -- transcribed from scheme-s2color.scheme:233 `relsize bar_outergap 20pct'
+* provenance: intensity bar -- transcribed from scheme-s2mono.scheme:168 `intensity bar full'
+* provenance: intensity bar_line -- transcribed from scheme-s2mono.scheme:169 `intensity bar_line full'
+* provenance: barlabelstyle bar -- transcribed from scheme-s2color.scheme:2254 `barlabelstyle bar none'
+* provenance: barlabelpos bar -- transcribed from scheme-s2color.scheme:1894 `barlabelpos bar outside'
+* provenance: gsize barlabel_gap -- transcribed from scheme-s2color.scheme:171 `gsize barlabel_gap tiny'
+* provenance: textboxstyle barlabel -- transcribed from scheme-s2color.scheme:1346 `textboxstyle barlabel small_label'
+* provenance: axisstyle bar_super -- transcribed from scheme-s2color.scheme:1825 `axisstyle bar_super horizontal_nolinetick'
+* provenance: axisstyle bar_group -- transcribed from scheme-s2color.scheme:1827 `axisstyle bar_group horizontal_notick'
+* provenance: axisstyle bar_var -- transcribed from scheme-s2color.scheme:1829 `axisstyle bar_var horizontal_notick'
+* provenance: axisstyle bar_scale_horiz -- transcribed from scheme-s2color.scheme:1831 `axisstyle bar_scale_horiz horizontal_withgrid'
+* provenance: axisstyle bar_scale_vert -- transcribed from scheme-s2color.scheme:1832 `axisstyle bar_scale_vert vertical_withgrid'
+* provenance: margin bargraph -- transcribed from scheme-s2color.scheme:744 `margin bargraph bargraph'
+* provenance: plotregionstyle bargraph -- transcribed from scheme-s2color.scheme:1988 `plotregionstyle bargraph bargraph'
+* provenance: yesno swap_bar_scaleaxis -- transcribed from scheme-s2color.scheme:2175 `yesno swap_bar_scaleaxis no'
+* provenance: linestyle axis_withgrid -- transcribed from scheme-s2color.scheme:906 `linestyle axis_withgrid foreground'
+* provenance: ticksetstyle major_horiz_withgrid -- transcribed from scheme-s2color.scheme:1872 `ticksetstyle major_horiz_withgrid major_horiz_default'
+* provenance: ticksetstyle major_vert_withgrid -- transcribed from scheme-s2color.scheme:1873 `ticksetstyle major_vert_withgrid major_vert_default'
+* provenance: numstyle dot_num_dots -- transcribed from scheme-s2color.scheme:50 `numstyle dot_num_dots 100'
+* provenance: numstyle dot_extend_high -- transcribed from scheme-s2color.scheme:51 `numstyle dot_extend_high 0'
+* provenance: numstyle dot_extend_low -- transcribed from scheme-s2color.scheme:52 `numstyle dot_extend_low 0'
+* provenance: relsize dot_gap -- transcribed from scheme-s2color.scheme:235 `relsize dot_gap neg100pct'
+* provenance: relsize dot_groupgap -- transcribed from scheme-s2color.scheme:236 `relsize dot_groupgap 0pct'
+* provenance: relsize dot_supgroupgap -- transcribed from scheme-s2color.scheme:237 `relsize dot_supgroupgap 67pct'
+* provenance: relsize dot_outergap -- transcribed from scheme-s2color.scheme:238 `relsize dot_outergap 0pct'
+* provenance: gsize dot_rectangle -- transcribed from scheme-s2color.scheme:150 `gsize dot_rectangle third_tiny'
+* provenance: color dot_area -- transcribed from scheme-s2color.scheme:398 `color dot_area gs4'
+* provenance: yesno swap_dot_scaleaxis -- transcribed from scheme-s2color.scheme:2177 `yesno swap_dot_scaleaxis no'
+* provenance: axisstyle dot_scale_horiz -- transcribed from scheme-s2color.scheme:1833 `axisstyle dot_scale_horiz horizontal_nogrid'
+* provenance: dottypestyle dot -- transcribed from scheme-s2color.scheme:2256 `dottypestyle dot dot'
+* provenance: relsize box_gap -- transcribed from scheme-s2color.scheme:240 `relsize box_gap 33pct'
+* provenance: relsize box_groupgap -- transcribed from scheme-s2color.scheme:241 `relsize box_groupgap 100pct'
+* provenance: relsize box_supgroupgap -- transcribed from scheme-s2color.scheme:242 `relsize box_supgroupgap 200pct'
+* provenance: relsize box_outergap -- transcribed from scheme-s2color.scheme:243 `relsize box_outergap 20pct'
+* provenance: intensity box -- transcribed from scheme-s2mono.scheme:170 `intensity box full'
+* provenance: medtypestyle boxplot -- transcribed from scheme-s2mono.scheme:174 `medtypestyle boxplot cline'
+* provenance: margin boxgraph -- transcribed from scheme-s2color.scheme:745 `margin boxgraph bargraph'
+* provenance: margin hboxgraph -- transcribed from scheme-s2color.scheme:748 `margin hboxgraph bargraph'
+* provenance: yesno swap_box_scaleaxis -- transcribed from scheme-s2color.scheme:2179 `yesno swap_box_scaleaxis no'
+* provenance: numstyle pie_angle -- transcribed from scheme-s2color.scheme:54 `numstyle pie_angle 90'
+* provenance: yesno pie_clockwise -- transcribed from scheme-s2color.scheme:2189 `yesno pie_clockwise yes'
+* provenance: gsize pie_explode -- transcribed from scheme-s2color.scheme:188 `gsize pie_explode medium'
+* provenance: gsize pielabel_gap -- transcribed from scheme-s2color.scheme:189 `gsize pielabel_gap zero'
+* provenance: pielabelstyle default -- transcribed from scheme-s2color.scheme:2260 `pielabelstyle default none'
+* provenance: intensity pie -- transcribed from scheme-s2mono.scheme:172 `intensity pie full'
+* provenance: margin piegraph -- transcribed from scheme-s2color.scheme:724 `margin piegraph small'
+* provenance: margin piegraph_region -- transcribed from scheme-s2color.scheme:725 `margin piegraph_region medsmall'
+* provenance: symbol matrix -- transcribed from scheme-s2color.scheme:516 `symbol matrix circle'
+* provenance: symbolsize matrix -- transcribed from scheme-s2color.scheme:258 `symbolsize matrix medium'
+* provenance: color matrix -- transcribed from scheme-s2mono.scheme:52 `color matrix gs6'
+* provenance: color mat_label_box -- transcribed from scheme-s2mono.scheme:34 `color mat_label_box gs13'
+* provenance: yesno mat_label_box -- transcribed from scheme-s2color.scheme:2214 `yesno mat_label_box yes'
+* provenance: color matrix_plotregion -- transcribed from scheme-s2mono.scheme:69 `color matrix_plotregion white'
+* provenance: margin matrix_plotreg -- transcribed from scheme-s2color.scheme:726 `margin matrix_plotreg small'
+* provenance: gsize matrix_mlblgap -- transcribed from scheme-s2color.scheme:170 `gsize matrix_mlblgap half_tiny'
+* provenance: special matrix_slope1 -- transcribed from scheme-s2color.scheme:70 `special matrix_slope1 .3'
+* provenance: special matrix_knot1 -- transcribed from scheme-s2color.scheme:71 `special matrix_knot1 4'
+* provenance: special matrix_slope2 -- transcribed from scheme-s2color.scheme:72 `special matrix_slope2 1'
 * END provenance (WP-17)
 * ---------------------------------------------------------------------------

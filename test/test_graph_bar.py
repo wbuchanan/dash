@@ -758,15 +758,29 @@ class TestScheme:
     def test_drawn_look_equals_the_scheme(self):
         """The fill, the outline and its width, the gaps between bars,
         between groups and at the ends, and blabel()'s size, gap and
-        place are the scheme's (``scheme_truth.json``'s ``bar``): under
-        stcolor, whose file carries graph bar's keys, and under s2color,
-        whose file does not, so the built-in values stand in.  The
-        scheme's label style is none: a graph without blabel() has no
-        bar label."""
+        place are the scheme's (``scheme_truth.json``'s ``bar``), under
+        stcolor, s2color and economist (no gap at the ends); every
+        shipped scheme's file carries graph bar's keys (WP-53 SC-1).
+        The scheme's label style is none: a graph without blabel() has
+        no bar label.  Under each of the 26 schemes the two series'
+        fills and outlines are the colours Stata's own picture has
+        (``family_scheme_chain_truth.json``)."""
         px = dr.OptionTranslator.PX_PER_PT
-        for name in ("stcolor", "s2color"):
+        for name, drawn in gh.family_samples(
+                "family_scheme_chain_truth.json").items():
+            g = _layer(gh.family_page(["yv2"], scheme=name)
+                       .figures["yv2"]).glyph
+            for got, want in (
+                    (g.fill_color.transform.args["colors"][:2],
+                     drawn["bar"]["fills"][:2]),
+                    (g.line_color.transform.args["colors"][:2],
+                     [o[0] for o in drawn["bar"]["outline"][:2]])):
+                for a, b in zip(got, want):
+                    assert max(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16))
+                               for i in (1, 3, 5)) <= 1, (name, got, want)
+        for name in ("stcolor", "s2color", "economist"):
             want = SCHEMES[name]["bar"]
-            assert want["written"] == (name == "stcolor")
+            assert want["written"]
             page = gh.family_page(["yv2", "b9"], scheme=name)
             fig = page.figures["yv2"]
             layer = _layer(fig)
@@ -780,8 +794,9 @@ class TestScheme:
                 dr.GlyphMapper._blend_intensity(s["line"],
                                                 s["line_intensity"])
                 for s in two], name
+            # economist's vvthin is under the 0.3 pt floor of a drawn line.
             assert g.line_width == pytest.approx(
-                two[0]["line_width"]["pt_at_4in"] * px), name
+                max(two[0]["line_width"]["pt_at_4in"], 0.3) * px), name
             # Two series in two groups: bars 0 and 1, then 2 and 3.
             lo, hi = d[P + "lo"], d[P + "hi"]
             w = hi[0] - lo[0]

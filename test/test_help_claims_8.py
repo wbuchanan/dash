@@ -1184,6 +1184,14 @@ class TestTheShippedFiles:
                if truth[name]["dot"]["written"]
                for k in truth[name]["dot"]["keys"]}
         bad = [k for k in bad if k not in dot]
+        # Flipped (WP-53 SC-1): graph box's, graph pie's and graph
+        # matrix's keys are carried for the three commands
+        # (SchemeParser._init_box_family, _init_pie_family,
+        # _init_matrix_family; test_family_schemes.py).
+        fam = {k for name in dr.SchemeParser._BUILTIN_NAMES
+               for f in ("box", "pie", "matrix")
+               for k in truth[name][f]["keys"]}
+        bad = [k for k in bad if k not in fam]
         assert not bad, bad  # P1.2a: the scheme's tick keys are carried and drawn
 
 

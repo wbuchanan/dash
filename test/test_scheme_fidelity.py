@@ -1357,9 +1357,9 @@ def test_an_older_translation_loses_its_resolved_stub_lines(tmp_path):
     written out resolved (`color p1mark' .. under s2color, as every shipped
     file did before the S3 batch) removes those lines and the comment
     paragraph that headed them, and adds the key Stata's chain declares
-    (`linepattern p'); graph bar's `intensity bar' and `intensity area',
-    which the files no longer carry (WP-30 P1.4a), go too; a second run
-    changes nothing."""
+    (`linepattern p'); `intensity area', which the files no longer carry
+    (WP-30 P1.4a), goes too (`intensity bar' is graph bar's and every
+    file carries it since WP-53 SC-1); a second run changes nothing."""
     mod = _extractor()
     dst = str(tmp_path / "s2color.scheme")
     shutil.copyfile(scheme_path("s2color"), dst)
@@ -1367,22 +1367,21 @@ def test_an_older_translation_loses_its_resolved_stub_lines(tmp_path):
              *[f"color p{i}mark   #1a476f" for i in range(1, N_PLOTS + 1)],
              "", "* Line patterns, spelled out.",
              *[f"linepattern p{i}line   solid" for i in range(1, N_PLOTS + 1)],
-             "", "* Graph bar's intensities.", "intensity bar   full",
-             "intensity area  full"]
+             "", "* The area's intensity.", "intensity area  full"]
     text = open(dst, encoding="utf-8").read()
     head, sep, tail = text.partition("* ---------------------------------------------------------------------------\n* BEGIN provenance")
     text = head.replace("linepattern p  solid\n", "") + "\n".join(extra) + "\n\n" + sep + tail
     open(dst, "w", encoding="utf-8").write(text)
     r = mod.update_scheme_file(dst, "s2color", truth_for("s2color"),
                                mod.DEFAULT_STATA_BASE, "01jan2000")
-    assert len(r["removed"]) == 2 * N_PLOTS + 2, r
-    assert {"intensity bar", "intensity area"} <= set(r["removed"]), r
+    assert len(r["removed"]) == 2 * N_PLOTS + 1, r
+    assert "intensity area" in r["removed"], r
     assert r["added"] == ["linepattern p"], r
     after = open(dst, encoding="utf-8").read()
     assert "Per-plot marker fill color (resolved" not in after
     assert "Line patterns, spelled out." not in after
     assert "color p1mark" not in after and "linepattern p1line" not in after
-    assert "intensity bar " not in after and "intensity area " not in after
+    assert "intensity area " not in after
     r2 = mod.update_scheme_file(dst, "s2color", truth_for("s2color"),
                                 mod.DEFAULT_STATA_BASE, "01jan2000")
     assert (r2["changed"], r2["added"], r2["removed"], r2["provenance"]) == (
@@ -1583,10 +1582,14 @@ def test_the_style_name_hops_are_identity():
         # (meta) -- no identity hop either: the legend box draws no outline,
         # which no chain step gives, and SchemeParser.legend_outline reads
         # it as a word.
+        # Flipped (WP-53 SC-1): `linestyle axis_withgrid' is carried -- a
+        # graph family's value axis draws no line where it is none
+        # (economist), which SchemeParser.scale_axis reads as a word.
         if [k for k in sp._props if k.split(" ", 1)[0] in (
                 "markerstyle", "linestyle", "areastyle", "shadestyle",
                 "seriesstyle") and k not in ("shadestyle plotregion",
-                                             "linestyle legend")]:
+                                             "linestyle legend",
+                                             "linestyle axis_withgrid")]:
             bad.append((name, "carries a hop key"))
         for k, v in TRUTH["_meta"]["style_hops"][name].items():
             cls, key = k.split(" ", 1)
