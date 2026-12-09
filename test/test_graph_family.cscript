@@ -320,7 +320,7 @@ if inlist("`only'", "", "S04") {
     _gf_expect Q5204-6 "(`rc' == 198)" "dash zzz rc `rc', expected 198"
     _gf_says, needle("Supported: scatter line connected area bar spike")
     _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Supported: lines"
-    _gf_says, needle("Also: hbar, graph bar, graph dot, zzfam")
+    _gf_says, needle("Also: hbar, graph bar, graph dot, pie, zzfam")
     _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Also: line"
     mata: st_local("ok", strofreal(st_global("dash__fw_words") == ""))
     _gf_expect Q5204-6 "(`ok' == 1)" "the global dash__fw_words was left set"
@@ -943,6 +943,49 @@ if inlist("`only'", "", "S07") {
     capture dash clear
 }
 * ==== end S07 ====
+
+* ==== S05 PE-3: dash pie grammar and errors ====
+if inlist("`only'", "", "S05") {
+    display as text "S05 start " c(current_date) " " c(current_time)
+    sysuse auto, clear
+    capture dash clear
+    quietly generate double neg = -weight
+
+    // ------------------------------------------------------------
+    // Q5305-1: Stata's errors, its code and its line (measured:
+    // test/fixtures/pie_rules_truth.json and graph pie's own answers).
+    // ------------------------------------------------------------
+    _gf_bar Q5305-1 198 graph specification required @ gpie
+    _gf_bar Q5305-1 109 string variables not allowed in varlist; @ gpie make
+    _gf_bar Q5305-1 198 option over() invalid with more than one variable @ gpie price mpg, over(rep78)
+    _gf_bar Q5305-1 111 variable nosuch not found @ gpie, over(nosuch)
+    _gf_bar Q5305-1 101 iweights not allowed @ gpie price mpg [iw=weight]
+    _gf_bar Q5305-1 198 option junk not allowed @ gpie price mpg, junk
+    _gf_bar Q5305-1 198 option over() not allowed @ gpie, over(rep78) over(foreign)
+    _gf_bar Q5305-1 198 @ gpie, over(rep78, sort)
+    _gf_bar Q5305-1 198 1price invalid name @ gpie 1price mpg
+    _gf_bar Q5305-1 198 option xtitle() not allowed @ gpie price mpg, xtitle(a)
+    _gf_bar Q5305-1 111 variable mean not found @ gpie (mean) price mpg
+    _gf_bar Q5305-1 459 sum for a pie wedge is negative @ gpie neg mpg
+    _gf_done Q5305-1 "dash pie's errors carry Stata's codes and lines"
+
+    // ------------------------------------------------------------
+    // Q5305-2: what is taken.  A pie with no positive sum draws
+    // nothing and ends 0 with Stata's line; an angle Stata does not
+    // read is noted in its words; a pie is stored under gpie with its
+    // variables, its over() and its flags.
+    // ------------------------------------------------------------
+    _gf_bar Q5305-2 0 sum of pie wedges is not positive @ gpie price mpg if price < 0, name(q53052a, replace)
+    mata: st_local("ok", strofreal(st_global("dash_json_q53052a") == ""))
+    _gf_expect Q5305-2 "(`ok' == 1)" "a pie with nothing to draw was stored"
+    _gf_bar Q5305-2 0 (note:  named style zz not found in class numstyle, default attributes used) @ gpie price mpg, angle0(zz) name(q53052b, replace)
+    _gf_bar Q5305-2 0 @ gpie [aw=trunk], over(rep78 foreign) missing sort descending angle0(45) noclockwise name(q53052c, replace)
+    mata: st_local("ok", strofreal(_gf_stored("q53052c", "gpie") & _gf_stored("q53052c", "rep78") & _gf_stored("q53052c", "foreign") & _gf_stored("q53052c", "noclockwise") & _gf_stored("q53052c", "trunk")))
+    _gf_expect Q5305-2 "(`ok' == 1)" "the stored pie lacks its type, over(), flag or weight"
+    _gf_done Q5305-2 "dash pie takes Stata's grammar and stores the pie"
+    capture dash clear
+}
+* ==== end S05 ====
 
 * ---- append new blocks above this line ----
 

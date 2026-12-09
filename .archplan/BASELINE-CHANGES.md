@@ -1137,3 +1137,16 @@ A re-take on the maintainer's word (07dec2026), not a change of what dash draws.
 ### Records that changed
 
 `jsvec.json` (two functions added); the full digests of the entries carrying the filter script are stale.
+
+
+## 28. 09dec2026: the page's shape function counts pie slices (WP-53 PE-1)
+
+`dash_agg_shapes` takes kind `pie`: three new page functions, `dash_shapes_pie`, `dash_shapes_pie_fill` and `dash_shapes_pie_over`.  The one new command, `dash pie`, is in no frozen input, so no entry draws differently.
+
+- **Model records:** not re-taken.  The fast set under Bokeh 3.9, with the script's text left out (`record.py check --set fast --allow code`): 191 entries, identical.  The full digests of the entries that carry the filter script are stale until the records are re-taken on the maintainer's word.
+- **Page functions:** the three new functions' recorded inputs (3 each, from three pies added to `scripts/arch/jsdrive.py`) were added to `jsvec.json` by hand, every held entry left as it was; `jsvec check`: identical.
+- **Stata surface and pictures:** not touched.
+
+### Records that changed
+
+`jsvec.json` (three functions added); the full digests of the entries carrying the filter script are stale.

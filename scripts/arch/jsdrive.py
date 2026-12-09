@@ -72,7 +72,7 @@ def _shape_calls():
     """The shape engine's calls: one over() with a mean; two over()s and
     two measures stacked; a percent of rows; a weighted median; dots; a
     recount whose kept rows empty a group; one whose order changed;
-    three box layers; and the rows-to-shapes lookup."""
+    three box layers; three pies; and the rows-to-shapes lookup."""
     def spec(stats, over, **more):
         return dict({"kind": "bar", "stats": stats, "over": over,
                      "flags": {}, "prefix": "__dash", "row_id": "_rid"},
@@ -105,6 +105,20 @@ def _shape_calls():
                    weights={"var": "w", "kind": "fweight"}),
               spec(med, [_G], kind="box", flags={"nooutsides": True})):
         out.append(("dash_agg_shapes", [tagged(box_rows), tagged(s)]))
+    # Pies (WP-53 PE-1): a frequency by category; sums of two
+    # variables sorted; a weighted frequency over two variables.
+    pie = {"angle0": 90, "counter": False}
+    for s in (spec([["count", "", ""]], [_G], kind="pie", pie=pie,
+                   flags={"asyvars": True}),
+              spec([["sum", "y", ""], ["sum", "z", ""]], [], kind="pie",
+                   pie={"angle0": 45, "counter": True},
+                   yvar={"sort": {"by": "index", "k": 1}}),
+              spec([["percent", "", ""]],
+                   [["g", {"title": "g, h", "vars": [["g", _G[1].get(
+                       "labels")], ["h", None]]}]],
+                   kind="pie", pie=pie, flags={"asyvars": True},
+                   weights={"var": "w", "kind": "fweight"})):
+        out.append(("dash_agg_shapes", [tagged(_SHAPE_ROWS), tagged(s)]))
     members = [[0, 1, 2], [3, 4, 5, 11], [6, 7, 8, 9]]
     rid = list(range(100, 112))
     for idx in ([], [0], [4, 9], [10]):

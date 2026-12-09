@@ -313,7 +313,9 @@ def _dash_shape_hover(axis, spec, outside=False):
     (``P_text``, so the tooltip after a filter move reads as at the
     build); and the rows behind it.  One statistic names its row; several
     get a ``statistic`` row and a ``value`` row, since a tooltip's label
-    is fixed text.  A box (kind ``box``, WP-53 BX-2) answers with its
+    is fixed text.  A slice (kind ``pie``, WP-53 PE-2) answers with its
+    label, its value, its share and its rows (``_gpie_rows``).  A box
+    (kind ``box``, WP-53 BX-2) answers with its
     median, quartiles, adjacent values, the number of values outside
     them and its rows (``_DASH_BOX_ROWS``); a value outside (*outside*)
     with its groups and its value."""
@@ -327,6 +329,8 @@ def _dash_shape_hover(axis, spec, outside=False):
                      "@{%syvar}" % P))
     if outside:
         return rows + [("outside value", "@{%stext}" % P)]
+    if spec.get("kind") == "pie":
+        return _gpie_rows(axis, P, "@{%s}")
     if spec.get("kind") == "box":
         return rows + [(t, "@{%s%s}" % (P, c)) for t, c in _DASH_BOX_ROWS]
     if axis.get("value_title"):
@@ -345,14 +349,17 @@ def _dash_shape_table(shapes, axis, spec):
     the series when several are drawn, ``statistic``, ``value`` and
     ``rows`` -- and *rows* the positions of the drawn shapes (a finite
     value), in slot order then series order.  A box lists its numbers
-    (``_DASH_BOX_ROWS``) in place of ``statistic`` and ``value``."""
+    (``_DASH_BOX_ROWS``) in place of ``statistic`` and ``value``; a pie
+    its slices (``_gpie_rows``), a slice of no row among them."""
     P = spec.get("prefix", _DASH_RP) + "_"
     cols = [(P + "g%d" % (k + 1), str(lv.get("title") or lv.get("var") or ""))
             for k, lv in reversed(list(enumerate(axis.get("levels") or [])))]
     series = axis.get("series") or {}
     if len(series.get("labels") or []) > 1:
         cols.append((P + "yvar", str(series.get("title") or "variable")))
-    if spec.get("kind") == "box":
+    if spec.get("kind") == "pie":
+        cols = [(f, t) for t, f in _gpie_rows(axis, P, "%s")]
+    elif spec.get("kind") == "box":
         cols += [(P + c, t) for t, c in _DASH_BOX_ROWS]
     else:
         cols += [(P + "stat", "statistic"), (P + "text", "value"),
@@ -360,6 +367,27 @@ def _dash_shape_table(shapes, axis, spec):
     rows = [i for i, v in enumerate(shapes[P + "value"]) if v == v]
     rows.sort(key=lambda i: (shapes[P + "slot"][i], shapes[P + "series"][i]))
     return cols, rows
+
+
+def _gpie_rows(axis, P, form):
+    """A slice's tooltip and table rows (WP-53 PE-2, BR-53.9), as
+    ``[(title, field)]`` with each field written through *form*
+    (``"@{%s}"`` for a tooltip, ``"%s"`` for a table's column): the
+    slice's label under the over() variable's title, or ``slice`` for a
+    pie of variables; its value under the one statistic's name
+    (``frequency``, ``sum of price``), or a ``statistic`` row and a
+    ``value`` row when the slices show several; its share as Stata
+    writes a percent; and the rows behind it."""
+    series = axis.get("series") or {}
+    title = (str(series.get("title") or "")
+             if series.get("src") == "over" else "") or "slice"
+    rows = [(title, form % (P + "yvar"))]
+    if axis.get("value_title"):
+        rows.append((str(axis["value_title"]), form % (P + "text")))
+    else:
+        rows += [("statistic", form % (P + "stat")),
+                 ("value", form % (P + "text"))]
+    return rows + [("percent", form % (P + "pct")), ("rows", form % (P + "n"))]
 
 
 def _dash_shape_select_callback(shapes, raw):
@@ -389,6 +417,8 @@ def _dash_shape_config(spec, shapes, axis):
     names = [s[1] for s in spec.get("stats") or [] if s[1]]
     for o in spec.get("over") or []:
         names.append(o[0])
+        # A pie's over() of several variables (WP-53 PE-1).
+        names += [v[0] for v in (o[1] or {}).get("vars") or []]
         sort = (o[1] or {}).get("sort") or {}
         if sort.get("var"):
             names.append(sort["var"])
@@ -427,7 +457,8 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
     (``look["count"]``, called with the shapes and their number, gives
     another number to compare, and ``look["noun"]`` another word for
     them).  A layer of kind ``dot`` draws one marker a shape in place of
-    the quads (``_gdot_markers``).  Returns the renderer.
+    the quads (``_gdot_markers``), one of kind ``pie`` one wedge a slice
+    and no category axis (``_gpie_wedges``).  Returns the renderer.
     """
     from bokeh.models import (ColumnDataSource, CustomJSTransform, TapTool)
     from bokeh.transform import transform
@@ -478,8 +509,11 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
            dict(left=P + "lo", right=P + "hi", bottom=P + "base",
                 top=P + "end"))
     widths = look.get("line_widths")
+    ispie = spec.get("kind") == "pie"
     if spec.get("kind") == "dot":
         r = _gdot_markers(fig, src, P, look, paint)
+    elif ispie:
+        r = _gpie_wedges(fig, src, P, look, paint(fills), paint(lines))
     else:
         r = fig.quad(source=src, fill_color=paint(fills),
                      line_color=paint(lines),
@@ -506,8 +540,9 @@ def _dash_shape_layer(fig, source, spec, look=None, view=None, color_idx=0):
                 g.line_dash = list(dash)
         o._dash_key_glyph = True
         r._dash_shape_outlines.append(o)
-    r._dash_shape_axes = _dash_cat_axis(fig, axis, look)
-    r._dash_shape_range = fig._dash_cat_range
+    # A pie has no category axis: its slices are named by the legend.
+    r._dash_shape_axes = [] if ispie else _dash_cat_axis(fig, axis, look)
+    r._dash_shape_range = None if ispie else fig._dash_cat_range
     r._dash_shape_spec = spec
     r._dash_shape_axis = axis
     r._dash_shape_hover = _dash_shape_hover(axis, spec)
@@ -2008,6 +2043,184 @@ def _shapes_gdot(self, row, fig, source, yvar, xvar, options, view, color_idx):
     return spec, dots
 
 
+# ---------------------------------------------------------------------------
+# graph pie (WP-53 PE-2)
+# ---------------------------------------------------------------------------
+
+#: The tag of a pie's slices.
+_DASH_GPIE_TAG = "dash_gpie"
+
+def _gpie_wedges(fig, src, P, look, fill, line):
+    """One wedge a slice on the slices' source *src* (WP-53 PE-2): the
+    page function's centre, radius and two edges (``cx``, ``cy``,
+    ``rad``, ``a0``, ``a1``: counter-clockwise from the first to the
+    second), filled and outlined by the slice's drawn place (*fill* and
+    *line*, the layer's colour transforms), the outline
+    ``look["line_width"]`` pixels wide.  A slice takes a click and a
+    tooltip; Bokeh's box and lasso tools do not test a wedge (stated in
+    the help).  Returns the renderer."""
+    r = fig.wedge(source=src, x=P + "cx", y=P + "cy", radius=P + "rad",
+                  start_angle=P + "a0", end_angle=P + "a1",
+                  fill_color=fill, line_color=line,
+                  line_width=look.get("line_width", 1),
+                  nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                  nonselection_line_alpha=_NONSELECTION_ALPHA)
+    r.tags = [_DASH_GPIE_TAG]
+    return r
+
+
+def _gpie_engine_spec(options, scheme=None):
+    """The page function's spec for a pie plot's options (WP-53 PE-2):
+    what dash's grammar stored under ``gb_stats`` (a sum a variable, or
+    the one frequency), ``gb_over`` (the one over(), the slices then its
+    categories; several levels are one over() of several variables, a
+    slice a combination), ``gb_flags`` (``missing``, ``cw``, ``sort``,
+    ``descending``, ``noclockwise``), ``gb_opts`` (``sort``: a variable
+    the slices are ordered by; ``angle0``), ``gb_labels``, ``gb_formats``,
+    ``gb_types`` and twoway's two weight keys, in ``dash_agg_shapes``'s
+    words.  A variable's slice is named by its label, as Stata's legend
+    names it.  The first slice's angle and the direction are the
+    scheme's (``numstyle pie_angle``, ``yesno pie_clockwise``) unless
+    the options say."""
+    flags = dict(options.get("gb_flags") or {})
+    opts = options.get("gb_opts") or {}
+    labels = options.get("gb_labels") or {}
+    order = {}
+    if opts.get("sort"):
+        order["sort"] = {"by": "var", "var": str(opts["sort"])}
+    elif flags.get("sort"):
+        order["sort"] = {"by": "index", "k": 1}
+    # descending reverses a sort; alone it changes nothing (measured).
+    if flags.get("descending") and order:
+        order["descending"] = True
+    over, levels = [], options.get("gb_over") or []
+    if levels:
+        var, o = levels[0]
+        e = dict(order, title=", ".join(
+            str(lv[1].get("ttl") or lv[0]) for lv in levels))
+        if len(levels) > 1:
+            e["vars"] = [[lv[0], lv[1].get("lab") or None] for lv in levels]
+        elif o.get("lab"):
+            e["labels"] = o["lab"]
+        over.append([var, e])
+    wtype, wexp = _dash_weight_spec(options)
+    spec = {
+        "kind": "pie", "orient": "v",
+        # A weighted frequency is the weights' sum: the engine's percent,
+        # which the pie scales back (dash_shapes_pie).
+        "stats": [["percent" if wtype and not s[1] else s[0], s[1],
+                   (labels.get(s[1]) or s[1]) if s[1] else ""]
+                  for s in options.get("gb_stats") or []],
+        "over": over,
+        "flags": dict({k: True for k in ("cw", "missing") if flags.get(k)},
+                      **({"asyvars": True} if over else {})),
+        "formats": dict(options.get("gb_formats") or {}),
+        "storage": dict(options.get("gb_types") or {}),
+        "pie": {
+            "angle0": float(opts["angle0"]) if opts.get("angle0") is not None
+            else float(getattr(scheme, "pie_angle", 90.0)),
+            "counter": bool(flags.get("noclockwise"))
+            or not getattr(scheme, "pie_clockwise", True)},
+    }
+    if not over and order:
+        # Slices that are variables are sorted by size alone: sort(v)
+        # is sort there (measured, pie_rules_truth.json srt_vars_v).
+        spec["yvar"] = dict(order, sort={"by": "index", "k": 1}) \
+            if "sort" in order else dict(order)
+    if wtype:
+        spec["weights"] = {"var": wexp, "kind": _DASH_GBAR_WEIGHTS[wtype]}
+    return spec
+
+
+#: A pie's outline in Stata's picture: 6 of the 3240 units of the
+#: graph's height under every shipped scheme (wp53 trial T-53.10), in
+#: Stata's relative units.
+_DASH_GPIE_LINE_RS = 6.0 / 32.4
+
+
+def _gpie_look(options, scheme, mapper=None):
+    """A pie's look (WP-53 PE-2): each slice filled with the scheme's p#
+    colour at ``intensity pie`` (``SchemeParser.pie_fill``) and outlined
+    in the p# colour itself, by its drawn place, the outline
+    ``_DASH_GPIE_LINE_RS`` wide (measured under the 26 schemes)."""
+    T = OptionTranslator
+    return {"fill": list(scheme.pie_fill), "line": list(scheme.p_colors),
+            "line_width": _DASH_GPIE_LINE_RS * T.PT_PER_RS * T.PX_PER_PT,
+            "noun": "slices"}
+
+
+#: Keep a pie round and at Stata's size (WP-53 PE-2).  args: fig and rs,
+#: the scheme's ``margin
+#: piegraph_region`` in percent of the graph's smaller side.  The slices
+#: have radius 1 round (0, 0); the pie's radius on screen is half the
+#: frame's smaller side less that margin, so each range spans the frame's
+#: side over that radius, and a reset comes back to it.
+_DASH_GPIE_FRAME_JS = """
+const iw = fig.inner_width, ih = fig.inner_height;
+if (!(iw > 0 && ih > 0)) return;
+const ow = fig.outer_width > 0 ? fig.outer_width : iw;
+const oh = fig.outer_height > 0 ? fig.outer_height : ih;
+const rad = Math.max(1, Math.min(iw, ih) / 2 - rs / 100 * Math.min(ow, oh));
+const hx = iw / 2 / rad, hy = ih / 2 / rad;
+const xr = fig.x_range, yr = fig.y_range;
+if (xr.start !== -hx || xr.end !== hx)
+    xr.setv({start: -hx, end: hx, reset_start: -hx, reset_end: hx});
+if (yr.start !== -hy || yr.end !== hy)
+    yr.setv({start: -hy, end: hy, reset_start: -hy, reset_end: hy});
+"""
+
+
+def _gpie_frame(mapper, fig, r, options, look):
+    """Give a pie its plot region (WP-53 PE-2): no axis and no grid, and
+    data units that are square at every drawn size.
+
+    Stata draws the pie in the middle of the plot region with the radius
+    half the region's smaller side less ``margin piegraph_region``
+    (measured: 2.2% of the graph's smaller side, pie_geometry_truth.json:
+    1509.81 of 3240 units under stcolor, 1347.3 below a title).  The
+    slices have radius 1 round (0, 0), so the page sets the two ranges
+    from the frame's drawn size (``_DASH_GPIE_FRAME_JS``, on every change
+    of it): the ranges the build leaves are replaced at the first
+    layout.  The graph's margin is ``margin piegraph`` (1.2%: the plot
+    region starts 38.81 of 3240 units in).  Returns the callback."""
+    from bokeh.models import CustomJS
+    for ax in list(fig.xaxis) + list(fig.yaxis):
+        ax.visible = False
+    for g in list(fig.xgrid) + list(fig.ygrid):
+        g.visible = False
+    rs = float((mapper.scheme.pie_region_margin_sides or [2.2])[0])
+    # The graph's own margin is the pie's key, not twoway's.
+    fig._dash_gmargin_rs = list(mapper.scheme.pie_margin_sides)
+    cb = CustomJS(args={"fig": fig, "rs": rs}, code=_DASH_GPIE_FRAME_JS)
+    cb.tags = ["dash_gpie_frame"]
+    for prop in ("inner_width", "inner_height", "outer_width",
+                 "outer_height"):
+        fig.js_on_change(prop, cb)
+    fig._dash_gpie_frame = cb
+    return cb
+
+
+def _gpie_legend(mapper, fig, r, options, look):
+    """Give a pie its legend keys (WP-53 PE-2), as ``_dash_gbar_legend``
+    gives a bar layer's: one a slice in drawn order, the slice's label
+    with a swatch in its fill and outline.  Stata keys a pie of one
+    slice too: the figure is marked so the legend code draws it
+    (``fig._dash_legend_always``)."""
+    keys = _dash_gbar_legend(mapper, fig, r, options, look)
+    fig._dash_legend_always = True
+    return keys
+
+
+def _shapes_gpie(self, row, fig, source, yvar, xvar, options, view, color_idx):
+    """Stata's graph pie (WP-53 PE-2): the engine's spec for kind pie
+    (``_gpie_engine_spec``) and the slices' look (``_gpie_look``)."""
+    spec = _gpie_engine_spec(options, self.scheme)
+    look = _gpie_look(options, self.scheme, self)
+    look["build_options"] = getattr(self, "build_options", None)
+    look["whole"] = getattr(self, "_dash_by_whole", None)
+    return spec, look
+
+
 def _map_shapes(self, ptype, compute, fig, source, yvar, xvar, options,
                 view=None, color_idx=0):
     """Draw a graph family's layer of type *ptype* (WP-52 GB-3, A-29):
@@ -2029,11 +2242,13 @@ def _map_shapes(self, ptype, compute, fig, source, yvar, xvar, options,
     gdot    dot   h       _dash_gbar_value_title  value axis, guide, bar
                                                   labels, ci spikes,
                                                   marker legend
+    gpie    pie   v       none                    frame, legend
     ======  ====  ======  ======================  =======================
 
     A dot row draws markers, not quads, with its guide under them
     (``r._dash_gdot_guide``; test_gdot_draw.py::TestGdotGuide and
-    TestGdotMarkers).
+    TestGdotMarkers).  A pie row draws wedges and no axis
+    (test_graph_pie.py::TestDraw).
 
     ``title`` gives the value axis's default title from the plot's
     options (``_dash_family_series``).  Held by
@@ -2071,6 +2286,8 @@ GlyphMapper._SHAPE_ROWS = {
     "gdot": {"kind": "dot", "orient": "h", "title": _dash_gbar_value_title,
              "finish": (_gdot_value_axis, _gdot_guide, _dash_gbar_labels,
                         _dash_gbar_ci, _gdot_legend)},
+    "gpie": {"kind": "pie", "orient": "v", "title": lambda options: "",
+             "finish": (_gpie_frame, _gpie_legend)},
 }
 GlyphMapper._map_shapes = _map_shapes
 GlyphMapper.map_gbar = _shape_mapper("gbar", _shapes_gbar, "graph bar.")
@@ -2078,3 +2295,5 @@ GlyphMapper.map_ghbar = _shape_mapper("ghbar", _shapes_gbar, "graph hbar.")
 GlyphMapper.map_gdot = _shape_mapper(
     "gdot", _shapes_gdot, "Stata's graph dot: the guide of every line, "
     "then one marker per statistic.")
+GlyphMapper.map_gpie = _shape_mapper(
+    "gpie", _shapes_gpie, "Stata's graph pie: one wedge per slice.")

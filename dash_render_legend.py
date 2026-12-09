@@ -1922,7 +1922,9 @@ def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
     turned_off = bool({"off", "nodraw"} & _words) and not forced_on
     if n_keys is None:
         n_keys = len(legend.items) if legend is not None else 0
-    show = not (turned_off or (n_keys < 2 and not forced_on))
+    # A pie keys its one slice too (WP-53 PE-2; measured, graph pie price).
+    one_ok = forced_on or bool(getattr(fig, "_dash_legend_always", False))
+    show = not (turned_off or (n_keys < 2 and not one_ok))
     if legend is not None and show:
         _ptypes = {}
         for _pl, _rs in plot_renderers or ():

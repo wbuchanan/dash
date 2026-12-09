@@ -1,0 +1,583 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dataset": "sysuse auto, clear; pm = price, missing in 1/5; mm = mpg, missing in 6/10; fwv = ceil(trunk/5); ord = 6 - rep78; zz = 0; np = -price in 1/3, else price",
+  "extracted": " 9 Dec 2026 08:18:43",
+  "source": "scripts/extract_pie_rules_truth.do",
+  "stata_version": "19.5"
+ },
+ "probes": {
+  "allcat": {
+   "cmd": "graph pie, over(rep78) allcategories",
+   "rc": 0,
+   "spans": [
+    10,
+    42,
+    157,
+    94,
+    57
+   ],
+   "texts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "aw_over": {
+   "cmd": "graph pie [aw=trunk], over(rep78) plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    6,
+    44,
+    172,
+    91,
+    47
+   ],
+   "texts": [
+    "1.221",
+    "8.401",
+    "32.88",
+    "17.45",
+    "9.047",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "aw_vars": {
+   "cmd": "graph pie price mpg [aw=trunk], plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    359,
+    1
+   ],
+   "texts": [
+    "4.8e+05",
+    "1500",
+    "Price",
+    "Mileage (mpg)"
+   ]
+  },
+  "cw0": {
+   "cmd": "graph pie pm mm, plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    359,
+    1
+   ],
+   "texts": [
+    "4.3e+05",
+    "1477",
+    "pm",
+    "mm"
+   ]
+  },
+  "cw1": {
+   "cmd": "graph pie pm mm, cw plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    359,
+    1
+   ],
+   "texts": [
+    "4.0e+05",
+    "1381",
+    "pm",
+    "mm"
+   ]
+  },
+  "desc": {
+   "cmd": "graph pie, over(rep78) descending plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    10,
+    42,
+    157,
+    94,
+    57
+   ],
+   "texts": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "fw_over": {
+   "cmd": "graph pie [fw=fwv], over(rep78) plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    6,
+    47,
+    172,
+    88,
+    47
+   ],
+   "texts": [
+    "4",
+    "29",
+    "107",
+    "55",
+    "29",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "fw_vars": {
+   "cmd": "graph pie price mpg [fw=fwv], plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    359,
+    1
+   ],
+   "texts": [
+    "1.5e+06",
+    "4830",
+    "Price",
+    "Mileage (mpg)"
+   ]
+  },
+  "lab": {
+   "cmd": "graph pie, over(foreign) plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    253,
+    107
+   ],
+   "texts": [
+    "Domestic",
+    "Foreign",
+    "Domestic",
+    "Foreign"
+   ]
+  },
+  "mis_vars": {
+   "cmd": "graph pie pm mm, missing plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    359,
+    1
+   ],
+   "texts": [
+    "4.3e+05",
+    "1477",
+    "pm",
+    "mm"
+   ]
+  },
+  "negpart": {
+   "cmd": "graph pie np, over(foreign) plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    243,
+    117
+   ],
+   "texts": [
+    "2.9e+05",
+    "1.4e+05",
+    "Domestic",
+    "Foreign"
+   ]
+  },
+  "oall": {
+   "cmd": "graph pie pm mm, omitallmiss plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    359,
+    1
+   ],
+   "texts": [
+    "4.3e+05",
+    "1477",
+    "pm",
+    "mm"
+   ]
+  },
+  "oany": {
+   "cmd": "graph pie pm mm, omitanymiss plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    359,
+    1
+   ],
+   "texts": [
+    "4.3e+05",
+    "1477",
+    "pm",
+    "mm"
+   ]
+  },
+  "odup": {
+   "cmd": "graph pie pm mm, omitdupmiss plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    359,
+    1
+   ],
+   "texts": [
+    "4.3e+05",
+    "1477",
+    "pm",
+    "mm"
+   ]
+  },
+  "one": {
+   "cmd": "graph pie price, plabel(_all name)",
+   "rc": 0,
+   "spans": [],
+   "texts": [
+    "Price"
+   ]
+  },
+  "onot": {
+   "cmd": "graph pie pm mm, omitnothing plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    359,
+    1
+   ],
+   "texts": [
+    "4.3e+05",
+    "1477",
+    "pm",
+    "mm"
+   ]
+  },
+  "ostr": {
+   "cmd": "graph pie if _n < 6, over(make) plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    72,
+    72,
+    72,
+    72,
+    72
+   ],
+   "texts": [
+    "AMC Concord",
+    "AMC Pacer",
+    "AMC Spirit",
+    "Buick Century",
+    "Buick Electra",
+    "AMC Concord",
+    "AMC Pacer",
+    "AMC Spirit",
+    "Buick Century",
+    "Buick Electra"
+   ]
+  },
+  "over2": {
+   "cmd": "graph pie, over(rep78 foreign) plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    10,
+    42,
+    141,
+    16,
+    47,
+    47,
+    10,
+    47
+   ],
+   "texts": [
+    "1 Domestic",
+    "2 Domestic",
+    "3 Domestic",
+    "3 Foreign",
+    "4 Domestic",
+    "4 Foreign",
+    "5 Domestic",
+    "5 Foreign",
+    "1 Domestic",
+    "2 Domestic",
+    "3 Domestic",
+    "3 Foreign",
+    "4 Domestic",
+    "4 Foreign",
+    "5 Domestic",
+    "5 Foreign"
+   ]
+  },
+  "over2s": {
+   "cmd": "graph pie, over(rep78 foreign) plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    10,
+    42,
+    141,
+    16,
+    47,
+    47,
+    10,
+    47
+   ],
+   "texts": [
+    "2",
+    "8",
+    "27",
+    "3",
+    "9",
+    "9",
+    "2",
+    "9",
+    "1 Domestic",
+    "2 Domestic",
+    "3 Domestic",
+    "3 Foreign",
+    "4 Domestic",
+    "4 Foreign",
+    "5 Domestic",
+    "5 Foreign"
+   ]
+  },
+  "pct": {
+   "cmd": "graph pie, over(rep78) plabel(_all percent)",
+   "rc": 0,
+   "spans": [
+    10,
+    42,
+    157,
+    94,
+    57
+   ],
+   "texts": [
+    "2.899%",
+    "11.59%",
+    "43.48%",
+    "26.09%",
+    "15.94%",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "pw_over": {
+   "cmd": "graph pie [pw=trunk], over(rep78) plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    6,
+    44,
+    172,
+    91,
+    47
+   ],
+   "texts": [
+    "17",
+    "117",
+    "458",
+    "243",
+    "126",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "pw_vars": {
+   "cmd": "graph pie price mpg [pw=trunk], plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    359,
+    1
+   ],
+   "texts": [
+    "6.6e+06",
+    "2.1e+04",
+    "Price",
+    "Mileage (mpg)"
+   ]
+  },
+  "same": {
+   "cmd": "graph pie price price, plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    180,
+    180
+   ],
+   "texts": [
+    "Price",
+    "Price",
+    "Price",
+    "Price"
+   ]
+  },
+  "sortover": {
+   "cmd": "graph pie price, over(rep78) sort plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    8,
+    40,
+    55,
+    93,
+    164
+   ],
+   "texts": [
+    "1",
+    "2",
+    "5",
+    "4",
+    "3",
+    "1",
+    "2",
+    "5",
+    "4",
+    "3"
+   ]
+  },
+  "srt_mpg": {
+   "cmd": "graph pie, over(rep78) sort(mpg) plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    42,
+    156,
+    11,
+    94,
+    57
+   ],
+   "texts": [
+    "2",
+    "3",
+    "1",
+    "4",
+    "5",
+    "2",
+    "3",
+    "1",
+    "4",
+    "5"
+   ]
+  },
+  "srt_ord": {
+   "cmd": "graph pie, over(rep78) sort(ord) plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    57,
+    94,
+    157,
+    42,
+    10
+   ],
+   "texts": [
+    "5",
+    "4",
+    "3",
+    "2",
+    "1",
+    "5",
+    "4",
+    "3",
+    "2",
+    "1"
+   ]
+  },
+  "srt_str": {
+   "cmd": "graph pie, over(rep78) sort(make)",
+   "rc": 0,
+   "spans": [
+    42,
+    57,
+    11,
+    156,
+    94
+   ],
+   "texts": [
+    "2",
+    "5",
+    "1",
+    "3",
+    "4"
+   ]
+  },
+  "srt_vars": {
+   "cmd": "graph pie price mpg weight, sort plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    1,
+    118,
+    241
+   ],
+   "texts": [
+    "Mileage (mpg)",
+    "Weight (lbs.)",
+    "Price",
+    "Mileage (mpg)",
+    "Weight (lbs.)",
+    "Price"
+   ]
+  },
+  "srt_vars_d": {
+   "cmd": "graph pie price mpg weight, sort descending plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    241,
+    118,
+    1
+   ],
+   "texts": [
+    "Price",
+    "Weight (lbs.)",
+    "Mileage (mpg)",
+    "Price",
+    "Weight (lbs.)",
+    "Mileage (mpg)"
+   ]
+  },
+  "srt_vars_v": {
+   "cmd": "graph pie price mpg weight, sort(mpg) plabel(_all name)",
+   "rc": 0,
+   "spans": [
+    1,
+    118,
+    241
+   ],
+   "texts": [
+    "Mileage (mpg)",
+    "Weight (lbs.)",
+    "Price",
+    "Mileage (mpg)",
+    "Weight (lbs.)",
+    "Price"
+   ]
+  },
+  "var_over_sum": {
+   "cmd": "graph pie price, over(foreign) plabel(_all sum)",
+   "rc": 0,
+   "spans": [
+    249,
+    111
+   ],
+   "texts": [
+    "3.2e+05",
+    "1.4e+05",
+    "Domestic",
+    "Foreign"
+   ]
+  },
+  "zero": {
+   "cmd": "graph pie zz price, plabel(_all name)",
+   "rc": 0,
+   "spans": [],
+   "texts": [
+    "Price",
+    "zz",
+    "Price"
+   ]
+  }
+ }
+}

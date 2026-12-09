@@ -794,3 +794,56 @@ def svg_boxes(path, horizontal):
             "outside": [], "line_only": True})
     boxes.sort(key=lambda b: b["at_px"])
     return boxes, abs(upp)
+
+
+# ---------------------------------------------------------------------------
+# graph pie's slices (WP-53 PE-4, A-55)
+# ---------------------------------------------------------------------------
+
+_WEDGE_PATH = re.compile(r'<path d="([^"]*)" style="([^"]*)"')
+_WEDGE_D = re.compile(
+    r"^M([-0-9.]+) ([-0-9.]+) L([-0-9.]+) ([-0-9.]+) "
+    r"A([-0-9.]+) ([-0-9.]+) ([-0-9.]+) ([01]) ([01]) ([-0-9.]+) ([-0-9.]+) Z$")
+
+
+def svg_wedges(path):
+    """A pie's slices in *path*, one dict a slice in drawing order.
+
+    Stata writes a slice as a path from the centre along a radius, round
+    an arc and back, once filled and once stroked: ``cx``, ``cy``, ``r``,
+    ``from_deg`` (the angle the arc ends at) and ``to_deg`` (the angle of
+    its first radius), counter-clockwise from three o'clock, ``span_deg``
+    between them, ``sweep`` (the arc's flag), ``fill``, ``stroke`` and
+    ``stroke_width``.  A pie of one slice is a circle and gives none."""
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        text = fh.read()
+
+    def deg(cx, cy, x, y):
+        return math.degrees(math.atan2(cy - y, x - cx)) % 360.0
+    rows, at = [], {}
+    for d, style in _WEDGE_PATH.findall(text):
+        m = _WEDGE_D.match(d)
+        if m is None:
+            continue
+        st = dict(p.split(":", 1) for p in style.split(";") if ":" in p)
+        fill = st.get("fill", "").lower()
+        stroke = st.get("stroke", "").lower()
+        if d not in at:
+            cx, cy, lx, ly, rx, _ry, _rot, _large, sweep, ex, ey = [
+                float(v) for v in m.groups()]
+            a_to, a_from = deg(cx, cy, lx, ly), deg(cx, cy, ex, ey)
+            span = (a_to - a_from) % 360.0 if sweep else (a_from - a_to) % 360.0
+            at[d] = len(rows)
+            rows.append({"cx": round(cx, 2), "cy": round(cy, 2),
+                         "r": round(rx, 2), "from_deg": round(a_from, 4),
+                         "to_deg": round(a_to, 4), "span_deg": round(span, 4),
+                         "sweep": int(sweep), "fill": None, "stroke": None,
+                         "stroke_width": None})
+        row = rows[at[d]]
+        if fill not in ("", "none"):
+            row["fill"] = fill
+        if stroke not in ("", "none"):
+            row["stroke"] = stroke
+            row["stroke_width"] = (float(st["stroke-width"])
+                                   if st.get("stroke-width") else None)
+    return rows

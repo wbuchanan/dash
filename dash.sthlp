@@ -215,8 +215,8 @@ the file it wrote in {cmd:r(filename)}; see {help dash##export:Exporting} and
 does after {cmd:dash}.
 
 {pstd}
-{cmd:dash} also draws Stata's {cmd:graph bar}, {cmd:graph hbar} and
-{cmd:graph dot}; see
+{cmd:dash} also draws Stata's {cmd:graph bar}, {cmd:graph hbar},
+{cmd:graph dot} and {cmd:graph pie}; see
 {help dash##graphfamilies:Stata's other graph commands}.
 
 {pstd}
@@ -2157,7 +2157,7 @@ there, is an invalid point.  The literal is read as data and never run.
 
 {pstd}
 {cmd:dash} also draws Stata's {helpb graph bar},
-{helpb graph_bar:graph hbar} and {helpb graph dot}, in saved pages and
+{helpb graph_bar:graph hbar}, {helpb graph dot} and {helpb graph pie}, in saved pages and
 in notebooks.  Type the command as you type it for Stata, with
 {cmd:dash} in front:
 
@@ -2191,6 +2191,28 @@ the word {cmd:graph} is kept for these two alone:
 {p 12 12 2}{cmd:. dash graph bar (mean) mpg, over(foreign) over(rep78)}{p_end}
 {p 12 12 2}{cmd:. dash hbar (median) price, over(rep78) table}{p_end}
 {p 12 12 2}{cmd:. dash graph dot (mean) mpg trunk, over(foreign)}{p_end}
+
+{pstd}
+{ul:Pie charts.}  {cmd:dash pie} draws Stata's {helpb graph pie}:
+
+{p 8 16 2}{cmd:dash pie} {it:varlist} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash pie} [{it:varname}] {ifin} {weight}{cmd:,} {cmd:over(}{it:varlist}{cmd:)} [{it:options}]{p_end}
+
+{pstd}
+The slices, their order ({cmd:sort}, {cmd:sort(}{it:varname}{cmd:)},
+{cmd:descending}), {cmd:missing}, {cmd:cw}, {cmd:angle0()},
+{cmd:noclockwise}, the weights and the legend are Stata's.  A slice's
+size is its exact share, where Stata rounds each slice to a whole
+degree.  A click on a slice selects its observations.  After a filter
+move the pie keeps the slices, colors and keys it was built with, a
+slice with no observation left at nothing.  {cmd:sort(}{it:varname}{cmd:)}
+orders the slices by the variable's mean in each slice; a string
+variable there is noted and the order kept.  {cmd:plabel()},
+{cmd:ptext()}, {cmd:pie()}, {cmd:line()}, {cmd:intensity()} and
+{cmd:by()} are noted and not yet drawn.
+
+{p 12 12 2}{cmd:. dash pie, over(rep78)}{p_end}
+{p 12 12 2}{cmd:. dash pie price, over(rep78) sort descending}{p_end}
 
 {pstd}
 Every other {cmd:dash graph} {it:...}, {cmd:dash graph hbar} among

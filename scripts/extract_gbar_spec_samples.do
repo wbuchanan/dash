@@ -7,6 +7,11 @@
 *! section 52-07): every probe of test/fixtures/gdot_truth.json that Stata
 *! drew, under the probe's id
 *!   -> test/fixtures/gdot_spec_samples.json
+*! With GS_SET=pie, the same for graph pie (WP-53, section 53-05): the
+*! probes of test/fixtures/pie_geometry_truth.json (under stcolor) and of
+*! pie_rules_truth.json that Stata drew, under the probe's id, with the
+*! rules probes' variables (scripts/extract_pie_rules_truth.do)
+*!   -> test/fixtures/gpie_spec_samples.json
 *!
 *! Keys of the fixture:
 *!   data      auto's columns the samples read, in row order (a missing
@@ -61,6 +66,16 @@ sysuse auto, clear
 generate byte headroom5 = headroom > 3
 generate byte trunk5 = trunk > 15
 generate double neg = -weight
+if "$GS_SET" == "pie" {
+    generate double pm = price
+    replace pm = . in 1/5
+    generate double mm = mpg
+    replace mm = . in 6/10
+    generate byte fwv = ceil(trunk / 5)
+    generate double ord = 6 - rep78
+    generate double zz = 0
+    generate double np = cond(_n < 4, -price, price)
+}
 capture dash clear
 
 * gs_one <id> <the command after graph>: stored under the name <id>.  The
@@ -72,15 +87,44 @@ program define gs_one
     version 19
     gettoken id 0 : 0
     gettoken fam 0 : 0, parse(" ,")
-    local key = cond("`fam'" == "hbar", "ghbar", cond("`fam'" == "dot", "gdot", "gbar"))
+    local key = cond("`fam'" == "hbar", "ghbar", cond("`fam'" == "dot", "gdot", cond("`fam'" == "pie", "gpie", "gbar")))
     mata: st_local("rest", strtrim(st_local("0")))
     mata: st_local("has", strofreal(strpos(st_local("rest"), ",") > 0))
     local sep = cond(`has', " ", ", ")
     _dash_family _dash_graph `key' `macval(rest)'`sep'name(`id', replace)
     global GS_IDS "$GS_IDS `id'"
     mata: st_global("GS_stata_`id'", "graph " + st_local("fam") + " " + st_local("rest"))
-    mata: st_global("GS_dash_`id'", (st_local("fam") == "hbar" ? "dash hbar " : "dash graph " + st_local("fam") + " ") + st_local("rest"))
+    mata: st_global("GS_dash_`id'", (st_local("fam") == "hbar" ? "dash hbar " : (st_local("fam") == "pie" ? "dash pie " : "dash graph " + st_local("fam") + " ")) + st_local("rest"))
 end
+
+* graph pie's samples: the probes Stata drew, each run as it was typed.  A
+* command dash refuses, or draws nothing for, is named in the log and
+* left out.
+if "$GS_SET" == "pie" {
+python:
+import json, os
+from sfi import Macro
+fx = os.path.join(Macro.getGlobal("GS_REPO"), "test", "fixtures")
+rows = {}
+geo = json.load(open(os.path.join(fx, "pie_geometry_truth.json"),
+                     encoding="utf-8"))["probes"]
+for pid, row in geo.items():
+    if pid.endswith("-stcolor") and row["cmd"].startswith("graph pie"):
+        rows[pid[:-len("-stcolor")]] = row["cmd"]
+rules = json.load(open(os.path.join(fx, "pie_rules_truth.json"),
+                       encoding="utf-8"))["probes"]
+for pid, row in rules.items():
+    if row["rc"] == 0:
+        rows["r_" + pid] = row["cmd"]
+with open(os.path.join(Macro.getGlobal("GS_WORK"), "gs_pie.do"), "w",
+          encoding="utf-8") as fh:
+    for pid, cmd in rows.items():
+        fh.write("global dash_json_%s\n" % pid)
+        fh.write("capture noisily gs_one %s %s\n" % (pid, cmd[6:]))
+        fh.write('if _rc display "GS REFUSED %s " _rc\n' % pid)
+end
+do "$GS_WORK/gs_pie.do"
+}
 
 * graph dot's samples: the probes Stata drew, each run as it was typed.  A
 * command dash refuses is named in the log and left out.
@@ -101,7 +145,7 @@ with open(os.path.join(Macro.getGlobal("GS_WORK"), "gs_dot.do"), "w",
 end
 do "$GS_WORK/gs_dot.do"
 }
-if "$GS_SET" != "dot" {
+if "$GS_SET" != "dot" & "$GS_SET" != "pie" {
 gs_one b1  bar price
 gs_one b2  bar price, over(rep78)
 gs_one b3  bar price, over(foreign) over(rep78)
@@ -295,6 +339,9 @@ cols = ["price", "mpg", "weight", "rep78", "foreign", "headroom5", "trunk5",
 if DOT:
     cols += ["trunk", "turn", "headroom", "gear_ratio", "length",
              "displacement"]
+PIE = Macro.getGlobal("GS_SET") == "pie"
+if PIE:
+    cols += ["trunk", "make", "pm", "mm", "fwv", "ord", "zz", "np"]
 data = {}
 for c in cols:
     vals = Data.get(c)
@@ -308,6 +355,10 @@ for c in cols:
                      ValueLabel.getValueLabels(name).items()}
 samples = {}
 for i in Macro.getGlobal("GS_IDS").split():
+    if not Macro.getGlobal("dash_json_" + i):
+        # Nothing was drawn (Stata's own answer, return code 0).
+        print("GS NOTHING DRAWN", i)
+        continue
     samples[i] = {"stata": Macro.getGlobal("GS_stata_" + i),
                   "dash": Macro.getGlobal("GS_dash_" + i),
                   "graph": json.loads(Macro.getGlobal("dash_json_" + i))}
@@ -324,7 +375,9 @@ out = {
     "data": data, "labels": labels, "samples": samples,
 }
 path = os.path.join(REPO, "test", "fixtures",
-                    "gdot_spec_samples.json" if DOT else "gbar_spec_samples.json")
+                    "gdot_spec_samples.json" if DOT else
+                    "gpie_spec_samples.json" if PIE else
+                    "gbar_spec_samples.json")
 with open(path, "w", encoding="utf-8") as fh:
     json.dump(out, fh, indent=1, sort_keys=True)
     fh.write("\n")

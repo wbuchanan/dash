@@ -1,5 +1,5 @@
 *! _dash_graph.ado -- WP-52 PD-52.2: the entry program of dash's graph
-*! families (graph bar, graph hbar and graph dot), _dash_graph, and its
+*! families (graph bar, graph hbar, graph dot and graph pie), _dash_graph, and its
 *! helpers.  _dash_graph reads what every family shares and hands its
 *! pieces back; dash.ado's _dash_family runs dash's stages on them, since
 *! a program of this file cannot call a program of dash.ado (WP-52 EN-3,
@@ -19,7 +19,9 @@
 // <opts_sc> the text after that comma.  Out: <opts_sc> with the family's
 // own options taken out, <plot_sc> one plot's JSON object, <vars_sc> the
 // variables it needs.  It refuses in Stata's words and returns the Stata
-// command's r().
+// command's r().  A grammar that leaves <plot_sc> empty has said why
+// nothing is drawn, as Stata does with return code 0 (graph pie of no
+// positive sum): _dash_family then builds nothing.
 //
 // Read here for every family: the text is UTF-8; joining another plot
 // with || is refused (_dash_graph_overlay); if, in and the weight
@@ -40,7 +42,7 @@ program _dash_graph, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another key's grammar is a
     // program in memory.
-    local _gf_own gbar ghbar gdot
+    local _gf_own gbar ghbar gdot gpie
     if !`: list _gf_key in _gf_own' capture program list _dash_graph_k_`_gf_key'
     else capture
     if _rc {
@@ -110,6 +112,176 @@ program _dash_graph_k_gdot, rclass
     version 19
     _dash_gbar_main gdot `0'
     return add
+end
+
+// ================================================================
+// _dash_graph_k_gpie -- graph pie's grammar (WP-53 PE-3)
+// ================================================================
+// Stata's three forms, read as Stata reads them (measured:
+// wp53_command_words_truth.json, pie_options_truth.json,
+// pie_rules_truth.json):
+//     pie varlist            one slice a variable, its sum
+//     pie varname, over(v)   one slice a category of v, the sum of varname
+//     pie, over(v)           one slice a category of v, its frequency
+// over() names one variable, or several: a slice is then a combination
+// of their values.  The options are sorted by the family's table
+// (_dash_gbar_options under the key gpie): missing, cw, sort, sort(v),
+// descending, angle0(), noclockwise and allcategories are read here; an
+// option the table marks not drawn is noted.  Stata's refusals in its
+// words and codes; a negative slice is r(459); with no positive slice
+// Stata says so and draws nothing with return code 0, and so does dash
+// (the plot is left empty).  graph pie leaves nothing in r().
+// ================================================================
+program _dash_graph_k_gpie, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse
+    mata: _dash_gbar_options(st_strscalar(st_local("opts_sc")), "gpie")
+    if `_gb_rc' {
+        mata: _dash_say("err", "", st_local("_gb_msg"), "")
+        exit `_gb_rc'
+    }
+    mata: _dash_gpie_vars(st_strscalar(st_local("text_sc")))
+    if `_gb_rc' {
+        mata: _dash_say("err", "", st_local("_gb_msg"), "")
+        exit `_gb_rc'
+    }
+    if `_gb_nover' > 1 {
+        display as error "option over() not allowed"
+        exit 198
+    }
+    // The variables written out, in Stata's words for a bad one.
+    local _gp_vars ""
+    if `: length local _gp_list' {
+        unab _gp_vars : `_gp_list'
+        foreach v of local _gp_vars {
+            capture confirm string variable `v'
+            if !_rc {
+                display as error "string variables not allowed in varlist;"
+                display as error "`v' is a string variable"
+                exit 109
+            }
+        }
+    }
+    // over(): its variables, each as graph bar's over() reads one.
+    local _gp_overs ""
+    local _gp_no 0
+    if `_gb_nover' == 1 {
+        local _gp_otext : copy local _gb_over1
+        mata: st_local("_gp_comma", strofreal(strpos(st_local("_gp_otext"), ",") > 0))
+        if `_gp_comma' {
+            display as error "over() does not contain a valid varlist"
+            exit 198
+        }
+        mata: st_local("_gp_nw", strofreal(cols(tokens(st_local("_gp_otext")))))
+        forvalues k = 1/`_gp_nw' {
+            mata: _dash_gbar_over(tokens(st_local("_gp_otext"))[`k'], `k')
+            if `_gb_rc' {
+                mata: _dash_say("err", "", st_local("_gb_msg"), "")
+                exit `_gb_rc'
+            }
+            local _gp_overs `_gp_overs' `_gb_ovar`k''
+        }
+        local _gp_no `_gp_nw'
+    }
+    local _gp_nv : word count `_gp_vars'
+    if `_gp_nv' == 0 & `_gb_nover' == 0 {
+        display as error "graph specification required"
+        exit 198
+    }
+    if `_gp_nv' > 1 & `_gp_no' > 0 {
+        display as error "option over() invalid with more than one variable"
+        exit 198
+    }
+    local _gb_nover `_gp_no'
+    // sort, sort(varname), nosort, angle0(): the last typed stands.
+    local _gp_sortv ""
+    local _gp_angle ""
+    forvalues k = 1/`_gb_nval' {
+        if "`_gb_vname`k''" == "nosort" {
+            local _gb_flags : list _gb_flags - sort
+            local _gp_sortv ""
+        }
+        else if "`_gb_vname`k''" == "sort" {
+            local _gb_flags : list _gb_flags - sort
+            local _gp_sortv ""
+            local _gp_st : copy local _gb_vtext`k'
+            if `: length local _gp_st' == 0 {
+                local _gb_flags `_gb_flags' sort
+            }
+            else {
+                unab _gp_sv : `_gp_st', max(1)
+                capture confirm string variable `_gp_sv'
+                if !_rc {
+                    display as text "dash: sort(`_gp_sv') names a string variable, which gives the slices no order; they keep theirs"
+                }
+                else local _gp_sortv `_gp_sv'
+            }
+        }
+        else {
+            // angle0() (and angle()): a number, or Stata's note.
+            local _gp_at : copy local _gb_vtext`k'
+            capture confirm number `_gp_at'
+            if _rc {
+                mata: _dash_say("txt", "(note:  named style ", strtrim(st_local("_gp_at")), " not found in class numstyle, default attributes used)")
+                local _gp_angle ""
+            }
+            else local _gp_angle `_gp_at'
+        }
+    }
+    // The rows: if, in and the weight (the caller's marker), less a
+    // missing over() value unless -missing-, less under cw a row
+    // missing any of the variables.
+    if !`: list posof "missing" in _gb_flags' & "`_gp_overs'" != "" {
+        markout `touse' `_gp_overs', strok
+    }
+    if `: list posof "cw" in _gb_flags' & "`_gp_vars'" != "" {
+        markout `touse' `_gp_vars'
+    }
+    local _gp_wv ""
+    if "`_gb_wtype'" != "" {
+        mata: st_local("_gb_wone", strofreal(ustrregexm(st_local("_gb_wexp"), "^[A-Za-z_][A-Za-z0-9_~]*$")))
+        if `_gb_wone' {
+            capture unab _gb_wv : `_gb_wexp', max(1)
+            if !_rc local _gb_wexp `_gb_wv'
+        }
+        tempvar _gp_w
+        quietly generate double `_gp_w' = `_gb_wexp' if `touse'
+        local _gp_wv `_gp_w'
+    }
+    mata: _dash_gpie_sums(st_local("_gp_vars"), st_local("_gp_overs"), st_local("touse"), st_local("_gp_wv"))
+    if `_gp_min' < 0 {
+        display as error "sum for a pie wedge is negative"
+        exit 459
+    }
+    if "`_gb_notes'" != "" {
+        _dash_family_noted gpie `_gb_notes'
+    }
+    if !(`_gp_max' > 0) | `_gp_max' >= . {
+        display as text "sum of pie wedges is not positive"
+        mata: st_strscalar(st_local("plot_sc"), "")
+        exit
+    }
+    // The plot, as _dash_gbar_plot writes a family's.
+    local _gb_ny 0
+    foreach v of local _gp_vars {
+        local ++_gb_ny
+        local _gb_ystat`_gb_ny' sum
+        local _gb_yvar`_gb_ny' `v'
+        local _gb_yname`_gb_ny' ""
+    }
+    if `_gb_ny' == 0 {
+        local _gb_ny 1
+        local _gb_ystat1 count
+        local _gb_yvar1 ""
+        local _gb_yname1 ""
+    }
+    local _gb_nval 0
+    local _gb_osort0 `_gp_sortv'
+    mata: st_local("_gb_vjson", "{" + (st_local("_gp_sortv") != "" ? char(34) + "sort" + char(34) + ":" + char(34) + st_local("_gp_sortv") + char(34) : "") + (st_local("_gp_sortv") != "" & st_local("_gp_angle") != "" ? "," : "") + (st_local("_gp_angle") != "" ? char(34) + "angle0" + char(34) + ":" + strofreal(strtoreal(st_local("_gp_angle")), "%18.0g") : "") + "}")
+    mata: _dash_gbar_plot("gpie")
+    mata: st_strscalar(st_local("plot_sc"), st_local("_gb_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_gb_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_local("_gb_pass"))
 end
 
 // ================================================================
@@ -270,6 +442,7 @@ program _dash_family_noted
     local cmd "dash graph bar"
     if "`key'" == "ghbar" local cmd "dash hbar"
     if "`key'" == "gdot" local cmd "dash graph dot"
+    if "`key'" == "gpie" local cmd "dash pie"
     local said ""
     foreach nm of local names {
         if `: list posof "`nm'" in said' continue
@@ -296,7 +469,8 @@ program _dash_require_graph_mata
     // Every Mata function this file calls, named once.
     local _needed _dash_family_opts _dash_family_overlay _dash_graph_overlay ///
         _dash_graph_parens _dash_gbar_yvars _dash_gbar_options _dash_gbar_over _dash_gbar_plot ///
-        _dash_gbar_subs _dash_gbar_amount _dash_gbar_levelopts _dash_gbar_values
+        _dash_gbar_subs _dash_gbar_amount _dash_gbar_levelopts _dash_gbar_values ///
+        _dash_gbar_weight _dash_gpie_vars _dash_gpie_sums
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

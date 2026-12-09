@@ -418,3 +418,19 @@ class TestBoxes:
             filled = [c for c in svg_truth.svg_circles(path) if c["fill"]]
             assert {c["fill"] for c in filled} == {"#1a85ff"}
             assert len(filled) == sum(len(b["outside"]) for b in boxes) == 10
+
+
+class TestWedges:
+
+    def test_wedges(self):
+        """svg_wedges reads Stata's graph pie, over(rep78) under stcolor:
+        five slices round one centre, clockwise from twelve o'clock, in
+        whole degrees, each in its colour at the pie's intensity."""
+        w = svg_truth.svg_wedges(os.path.join(_FIXTURES, "svg_truth_pie.svg"))
+        assert [round(x["span_deg"]) for x in w] == [10, 42, 157, 94, 57]
+        assert len({(x["cx"], x["cy"], x["r"]) for x in w}) == 1
+        assert w[0]["from_deg"] == 90.0
+        assert all(a["to_deg"] == b["from_deg"] for a, b in zip(w, w[1:]))
+        assert [x["stroke"] for x in w] == [
+            "#1a85ff", "#d41159", "#00bf7f", "#ffd400", "#4f2c99"]
+        assert w[0]["fill"] == "#3191ff" and w[0]["stroke_width"] == 6.0

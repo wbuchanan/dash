@@ -5599,7 +5599,8 @@ class DashRenderer:
         _dash_apply_scale(fig, _dash_scale_factor(graph_opts))
         fig._dash_gsize = (getattr(self.scheme, "graphsize_x", None) or 5.5,
                            getattr(self.scheme, "graphsize_y", None) or 4.0)
-        fig._dash_gmargin = _dash_graph_margin_pct(graph_opts, self.scheme)
+        fig._dash_gmargin = _dash_graph_margin_pct(
+            graph_opts, self.scheme, getattr(fig, "_dash_gmargin_rs", None))
         _dash_label_room(fig, self.scheme, graph_opts)
         _dash_overhangs(fig, graph_opts)
         # WP-36 DG-14: a dashed line keeps the figure on canvas.

@@ -1,0 +1,4535 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "387f3f1989dda7d7e3867414518c2a64ac8deab9",
+  "dataset": "sysuse auto, clear; headroom5 = headroom > 3; trunk5 = trunk > 15; neg = -weight",
+  "extracted": " 9 Dec 2026 08:19:21",
+  "source": "scripts/extract_gbar_spec_samples.do",
+  "stata_version": "19.5"
+ },
+ "data": {
+  "foreign": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "fwv": [
+   3,
+   3,
+   3,
+   4,
+   4,
+   5,
+   2,
+   4,
+   4,
+   3,
+   4,
+   4,
+   3,
+   2,
+   4,
+   4,
+   4,
+   2,
+   3,
+   2,
+   4,
+   4,
+   5,
+   2,
+   2,
+   5,
+   4,
+   3,
+   2,
+   4,
+   5,
+   3,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   3,
+   2,
+   4,
+   3,
+   3,
+   4,
+   2,
+   4,
+   4,
+   2,
+   4,
+   4,
+   3,
+   2,
+   3,
+   3,
+   3,
+   2,
+   2,
+   2,
+   2,
+   4,
+   2,
+   1,
+   3,
+   3,
+   2,
+   3,
+   3,
+   2,
+   3,
+   3,
+   3,
+   3,
+   4,
+   3
+  ],
+  "headroom5": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   0,
+   1,
+   1,
+   1,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "make": [
+   "AMC Concord",
+   "AMC Pacer",
+   "AMC Spirit",
+   "Buick Century",
+   "Buick Electra",
+   "Buick LeSabre",
+   "Buick Opel",
+   "Buick Regal",
+   "Buick Riviera",
+   "Buick Skylark",
+   "Cad. Deville",
+   "Cad. Eldorado",
+   "Cad. Seville",
+   "Chev. Chevette",
+   "Chev. Impala",
+   "Chev. Malibu",
+   "Chev. Monte Carlo",
+   "Chev. Monza",
+   "Chev. Nova",
+   "Dodge Colt",
+   "Dodge Diplomat",
+   "Dodge Magnum",
+   "Dodge St. Regis",
+   "Ford Fiesta",
+   "Ford Mustang",
+   "Linc. Continental",
+   "Linc. Mark V",
+   "Linc. Versailles",
+   "Merc. Bobcat",
+   "Merc. Cougar",
+   "Merc. Marquis",
+   "Merc. Monarch",
+   "Merc. XR-7",
+   "Merc. Zephyr",
+   "Olds 98",
+   "Olds Cutl Supr",
+   "Olds Cutlass",
+   "Olds Delta 88",
+   "Olds Omega",
+   "Olds Starfire",
+   "Olds Toronado",
+   "Plym. Arrow",
+   "Plym. Champ",
+   "Plym. Horizon",
+   "Plym. Sapporo",
+   "Plym. Volare",
+   "Pont. Catalina",
+   "Pont. Firebird",
+   "Pont. Grand Prix",
+   "Pont. Le Mans",
+   "Pont. Phoenix",
+   "Pont. Sunbird",
+   "Audi 5000",
+   "Audi Fox",
+   "BMW 320i",
+   "Datsun 200",
+   "Datsun 210",
+   "Datsun 510",
+   "Datsun 810",
+   "Fiat Strada",
+   "Honda Accord",
+   "Honda Civic",
+   "Mazda GLC",
+   "Peugeot 604",
+   "Renault Le Car",
+   "Subaru",
+   "Toyota Celica",
+   "Toyota Corolla",
+   "Toyota Corona",
+   "VW Dasher",
+   "VW Diesel",
+   "VW Rabbit",
+   "VW Scirocco",
+   "Volvo 260"
+  ],
+  "mm": [
+   22.0,
+   17.0,
+   22.0,
+   20.0,
+   15.0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   14.0,
+   14.0,
+   21.0,
+   29.0,
+   16.0,
+   22.0,
+   22.0,
+   24.0,
+   19.0,
+   30.0,
+   18.0,
+   16.0,
+   17.0,
+   28.0,
+   21.0,
+   12.0,
+   12.0,
+   14.0,
+   22.0,
+   14.0,
+   15.0,
+   18.0,
+   14.0,
+   20.0,
+   21.0,
+   19.0,
+   19.0,
+   18.0,
+   19.0,
+   24.0,
+   16.0,
+   28.0,
+   34.0,
+   25.0,
+   26.0,
+   18.0,
+   18.0,
+   18.0,
+   19.0,
+   19.0,
+   19.0,
+   24.0,
+   17.0,
+   23.0,
+   25.0,
+   23.0,
+   35.0,
+   24.0,
+   21.0,
+   21.0,
+   25.0,
+   28.0,
+   30.0,
+   14.0,
+   26.0,
+   35.0,
+   18.0,
+   31.0,
+   18.0,
+   23.0,
+   41.0,
+   25.0,
+   25.0,
+   17.0
+  ],
+  "mpg": [
+   22,
+   17,
+   22,
+   20,
+   15,
+   18,
+   26,
+   20,
+   16,
+   19,
+   14,
+   14,
+   21,
+   29,
+   16,
+   22,
+   22,
+   24,
+   19,
+   30,
+   18,
+   16,
+   17,
+   28,
+   21,
+   12,
+   12,
+   14,
+   22,
+   14,
+   15,
+   18,
+   14,
+   20,
+   21,
+   19,
+   19,
+   18,
+   19,
+   24,
+   16,
+   28,
+   34,
+   25,
+   26,
+   18,
+   18,
+   18,
+   19,
+   19,
+   19,
+   24,
+   17,
+   23,
+   25,
+   23,
+   35,
+   24,
+   21,
+   21,
+   25,
+   28,
+   30,
+   14,
+   26,
+   35,
+   18,
+   31,
+   18,
+   23,
+   41,
+   25,
+   25,
+   17
+  ],
+  "neg": [
+   -2930.0,
+   -3350.0,
+   -2640.0,
+   -3250.0,
+   -4080.0,
+   -3670.0,
+   -2230.0,
+   -3280.0,
+   -3880.0,
+   -3400.0,
+   -4330.0,
+   -3900.0,
+   -4290.0,
+   -2110.0,
+   -3690.0,
+   -3180.0,
+   -3220.0,
+   -2750.0,
+   -3430.0,
+   -2120.0,
+   -3600.0,
+   -3600.0,
+   -3740.0,
+   -1800.0,
+   -2650.0,
+   -4840.0,
+   -4720.0,
+   -3830.0,
+   -2580.0,
+   -4060.0,
+   -3720.0,
+   -3370.0,
+   -4130.0,
+   -2830.0,
+   -4060.0,
+   -3310.0,
+   -3300.0,
+   -3690.0,
+   -3370.0,
+   -2730.0,
+   -4030.0,
+   -3260.0,
+   -1800.0,
+   -2200.0,
+   -2520.0,
+   -3330.0,
+   -3700.0,
+   -3470.0,
+   -3210.0,
+   -3200.0,
+   -3420.0,
+   -2690.0,
+   -2830.0,
+   -2070.0,
+   -2650.0,
+   -2370.0,
+   -2020.0,
+   -2280.0,
+   -2750.0,
+   -2130.0,
+   -2240.0,
+   -1760.0,
+   -1980.0,
+   -3420.0,
+   -1830.0,
+   -2050.0,
+   -2410.0,
+   -2200.0,
+   -2670.0,
+   -2160.0,
+   -2040.0,
+   -1930.0,
+   -1990.0,
+   -3170.0
+  ],
+  "np": [
+   -4099.0,
+   -4749.0,
+   -3799.0,
+   4816.0,
+   7827.0,
+   5788.0,
+   4453.0,
+   5189.0,
+   10372.0,
+   4082.0,
+   11385.0,
+   14500.0,
+   15906.0,
+   3299.0,
+   5705.0,
+   4504.0,
+   5104.0,
+   3667.0,
+   3955.0,
+   3984.0,
+   4010.0,
+   5886.0,
+   6342.0,
+   4389.0,
+   4187.0,
+   11497.0,
+   13594.0,
+   13466.0,
+   3829.0,
+   5379.0,
+   6165.0,
+   4516.0,
+   6303.0,
+   3291.0,
+   8814.0,
+   5172.0,
+   4733.0,
+   4890.0,
+   4181.0,
+   4195.0,
+   10371.0,
+   4647.0,
+   4425.0,
+   4482.0,
+   6486.0,
+   4060.0,
+   5798.0,
+   4934.0,
+   5222.0,
+   4723.0,
+   4424.0,
+   4172.0,
+   9690.0,
+   6295.0,
+   9735.0,
+   6229.0,
+   4589.0,
+   5079.0,
+   8129.0,
+   4296.0,
+   5799.0,
+   4499.0,
+   3995.0,
+   12990.0,
+   3895.0,
+   3798.0,
+   5899.0,
+   3748.0,
+   5719.0,
+   7140.0,
+   5397.0,
+   4697.0,
+   6850.0,
+   11995.0
+  ],
+  "ord": [
+   3.0,
+   3.0,
+   null,
+   3.0,
+   2.0,
+   3.0,
+   null,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   4.0,
+   3.0,
+   3.0,
+   2.0,
+   3.0,
+   4.0,
+   4.0,
+   3.0,
+   1.0,
+   4.0,
+   4.0,
+   4.0,
+   2.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   2.0,
+   2.0,
+   3.0,
+   3.0,
+   2.0,
+   3.0,
+   2.0,
+   3.0,
+   3.0,
+   2.0,
+   3.0,
+   5.0,
+   3.0,
+   3.0,
+   1.0,
+   3.0,
+   null,
+   4.0,
+   2.0,
+   5.0,
+   3.0,
+   3.0,
+   null,
+   4.0,
+   1.0,
+   3.0,
+   2.0,
+   2.0,
+   1.0,
+   2.0,
+   2.0,
+   3.0,
+   1.0,
+   2.0,
+   2.0,
+   null,
+   3.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   2.0,
+   1.0,
+   2.0,
+   2.0,
+   1.0
+  ],
+  "pm": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   5788.0,
+   4453.0,
+   5189.0,
+   10372.0,
+   4082.0,
+   11385.0,
+   14500.0,
+   15906.0,
+   3299.0,
+   5705.0,
+   4504.0,
+   5104.0,
+   3667.0,
+   3955.0,
+   3984.0,
+   4010.0,
+   5886.0,
+   6342.0,
+   4389.0,
+   4187.0,
+   11497.0,
+   13594.0,
+   13466.0,
+   3829.0,
+   5379.0,
+   6165.0,
+   4516.0,
+   6303.0,
+   3291.0,
+   8814.0,
+   5172.0,
+   4733.0,
+   4890.0,
+   4181.0,
+   4195.0,
+   10371.0,
+   4647.0,
+   4425.0,
+   4482.0,
+   6486.0,
+   4060.0,
+   5798.0,
+   4934.0,
+   5222.0,
+   4723.0,
+   4424.0,
+   4172.0,
+   9690.0,
+   6295.0,
+   9735.0,
+   6229.0,
+   4589.0,
+   5079.0,
+   8129.0,
+   4296.0,
+   5799.0,
+   4499.0,
+   3995.0,
+   12990.0,
+   3895.0,
+   3798.0,
+   5899.0,
+   3748.0,
+   5719.0,
+   7140.0,
+   5397.0,
+   4697.0,
+   6850.0,
+   11995.0
+  ],
+  "price": [
+   4099,
+   4749,
+   3799,
+   4816,
+   7827,
+   5788,
+   4453,
+   5189,
+   10372,
+   4082,
+   11385,
+   14500,
+   15906,
+   3299,
+   5705,
+   4504,
+   5104,
+   3667,
+   3955,
+   3984,
+   4010,
+   5886,
+   6342,
+   4389,
+   4187,
+   11497,
+   13594,
+   13466,
+   3829,
+   5379,
+   6165,
+   4516,
+   6303,
+   3291,
+   8814,
+   5172,
+   4733,
+   4890,
+   4181,
+   4195,
+   10371,
+   4647,
+   4425,
+   4482,
+   6486,
+   4060,
+   5798,
+   4934,
+   5222,
+   4723,
+   4424,
+   4172,
+   9690,
+   6295,
+   9735,
+   6229,
+   4589,
+   5079,
+   8129,
+   4296,
+   5799,
+   4499,
+   3995,
+   12990,
+   3895,
+   3798,
+   5899,
+   3748,
+   5719,
+   7140,
+   5397,
+   4697,
+   6850,
+   11995
+  ],
+  "rep78": [
+   3,
+   3,
+   null,
+   3,
+   4,
+   3,
+   null,
+   3,
+   3,
+   3,
+   3,
+   2,
+   3,
+   3,
+   4,
+   3,
+   2,
+   2,
+   3,
+   5,
+   2,
+   2,
+   2,
+   4,
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   3,
+   3,
+   4,
+   3,
+   4,
+   3,
+   3,
+   4,
+   3,
+   1,
+   3,
+   3,
+   5,
+   3,
+   null,
+   2,
+   4,
+   1,
+   3,
+   3,
+   null,
+   2,
+   5,
+   3,
+   4,
+   4,
+   5,
+   4,
+   4,
+   3,
+   5,
+   4,
+   4,
+   null,
+   3,
+   5,
+   5,
+   5,
+   5,
+   4,
+   5,
+   4,
+   4,
+   5
+  ],
+  "trunk": [
+   11,
+   11,
+   12,
+   16,
+   20,
+   21,
+   10,
+   16,
+   17,
+   13,
+   20,
+   16,
+   13,
+   9,
+   20,
+   17,
+   16,
+   7,
+   13,
+   8,
+   17,
+   17,
+   21,
+   9,
+   10,
+   22,
+   18,
+   15,
+   9,
+   16,
+   23,
+   15,
+   16,
+   17,
+   20,
+   16,
+   16,
+   20,
+   14,
+   10,
+   17,
+   11,
+   11,
+   17,
+   8,
+   16,
+   20,
+   7,
+   16,
+   17,
+   13,
+   7,
+   15,
+   11,
+   12,
+   6,
+   8,
+   8,
+   8,
+   16,
+   10,
+   5,
+   11,
+   14,
+   10,
+   11,
+   14,
+   9,
+   11,
+   12,
+   15,
+   15,
+   16,
+   14
+  ],
+  "trunk5": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   0,
+   1,
+   1,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   0,
+   0,
+   1,
+   1,
+   0,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   1,
+   0,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "weight": [
+   2930,
+   3350,
+   2640,
+   3250,
+   4080,
+   3670,
+   2230,
+   3280,
+   3880,
+   3400,
+   4330,
+   3900,
+   4290,
+   2110,
+   3690,
+   3180,
+   3220,
+   2750,
+   3430,
+   2120,
+   3600,
+   3600,
+   3740,
+   1800,
+   2650,
+   4840,
+   4720,
+   3830,
+   2580,
+   4060,
+   3720,
+   3370,
+   4130,
+   2830,
+   4060,
+   3310,
+   3300,
+   3690,
+   3370,
+   2730,
+   4030,
+   3260,
+   1800,
+   2200,
+   2520,
+   3330,
+   3700,
+   3470,
+   3210,
+   3200,
+   3420,
+   2690,
+   2830,
+   2070,
+   2650,
+   2370,
+   2020,
+   2280,
+   2750,
+   2130,
+   2240,
+   1760,
+   1980,
+   3420,
+   1830,
+   2050,
+   2410,
+   2200,
+   2670,
+   2160,
+   2040,
+   1930,
+   1990,
+   3170
+  ],
+  "zz": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "labels": {
+  "foreign": {
+   "0": "Domestic",
+   "1": "Foreign"
+  }
+ },
+ "samples": {
+  "p1": {
+   "dash": "dash pie price mpg weight",
+   "graph": {
+    "graph_options": {
+     "name": "p1"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "price": "%8.0gc",
+        "weight": "%8.0gc"
+       },
+       "gb_labels": {
+        "mpg": "Mileage (mpg)",
+        "price": "Price",
+        "weight": "Weight (lbs.)"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "mpg",
+         ""
+        ],
+        [
+         "sum",
+         "weight",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "price": "int",
+        "weight": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price mpg weight",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price mpg weight"
+  },
+  "p2": {
+   "dash": "dash pie , over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "p2"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78)"
+  },
+  "p3": {
+   "dash": "dash pie price, over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "p3"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price, over(rep78)"
+  },
+  "p_allcat": {
+   "dash": "dash pie if rep78 > 2, over(rep78) by(foreign) allcategories",
+   "graph": {
+    "graph_options": {
+     "name": "p_allcat"
+    },
+    "if_expr": "rep78 > 2",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "allcategories": true
+       },
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie if rep78 > 2, over(rep78) by(foreign) allcategories"
+  },
+  "p_angle0": {
+   "dash": "dash pie , over(rep78) angle0(0)",
+   "graph": {
+    "graph_options": {
+     "name": "p_angle0"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "angle0": 0
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) angle0(0)"
+  },
+  "p_angle400": {
+   "dash": "dash pie , over(rep78) angle0(400)",
+   "graph": {
+    "graph_options": {
+     "name": "p_angle400"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "angle0": 400
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) angle0(400)"
+  },
+  "p_angle45": {
+   "dash": "dash pie , over(rep78) angle0(45)",
+   "graph": {
+    "graph_options": {
+     "name": "p_angle45"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "angle0": 45
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) angle0(45)"
+  },
+  "p_aw": {
+   "dash": "dash pie price mpg weight [aw=trunk]",
+   "graph": {
+    "graph_options": {
+     "name": "p_aw"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "price": "%8.0gc",
+        "weight": "%8.0gc"
+       },
+       "gb_labels": {
+        "mpg": "Mileage (mpg)",
+        "price": "Price",
+        "weight": "Weight (lbs.)"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "mpg",
+         ""
+        ],
+        [
+         "sum",
+         "weight",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "price": "int",
+        "weight": "int"
+       },
+       "weight": "aweight",
+       "wexp": "trunk"
+      },
+      "type": "gpie",
+      "vars": "price mpg weight trunk",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price mpg weight [aw=trunk]"
+  },
+  "p_by": {
+   "dash": "dash pie , over(rep78) by(foreign)",
+   "graph": {
+    "graph_options": {
+     "name": "p_by"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) by(foreign)"
+  },
+  "p_by_noallcat": {
+   "dash": "dash pie if rep78 > 2, over(rep78) by(foreign)",
+   "graph": {
+    "graph_options": {
+     "name": "p_by_noallcat"
+    },
+    "if_expr": "rep78 > 2",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie if rep78 > 2, over(rep78) by(foreign)"
+  },
+  "p_by_total": {
+   "dash": "dash pie , over(rep78) by(foreign, total)",
+   "graph": {
+    "graph_options": {
+     "name": "p_by_total"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) by(foreign, total)"
+  },
+  "p_color": {
+   "dash": "dash pie , over(rep78) pie(3, color(red))",
+   "graph": {
+    "graph_options": {
+     "name": "p_color"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) pie(3, color(red))"
+  },
+  "p_explode": {
+   "dash": "dash pie , over(rep78) pie(1, explode)",
+   "graph": {
+    "graph_options": {
+     "name": "p_explode"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) pie(1, explode)"
+  },
+  "p_explode10": {
+   "dash": "dash pie , over(rep78) pie(2, explode(10))",
+   "graph": {
+    "graph_options": {
+     "name": "p_explode10"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) pie(2, explode(10))"
+  },
+  "p_fw": {
+   "dash": "dash pie [fw=fwv], over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "p_fw"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       },
+       "weight": "fweight",
+       "wexp": "fwv"
+      },
+      "type": "gpie",
+      "vars": "rep78 fwv",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie [fw=fwv], over(rep78)"
+  },
+  "p_intens": {
+   "dash": "dash pie , over(rep78) intensity(50)",
+   "graph": {
+    "graph_options": {
+     "name": "p_intens"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) intensity(50)"
+  },
+  "p_legoff": {
+   "dash": "dash pie , over(rep78) legend(off)",
+   "graph": {
+    "graph_options": {
+     "legend": "off",
+     "name": "p_legoff"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) legend(off)"
+  },
+  "p_line": {
+   "dash": "dash pie , over(rep78) line(lcolor(black) lwidth(thick))",
+   "graph": {
+    "graph_options": {
+     "name": "p_line"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) line(lcolor(black) lwidth(thick))"
+  },
+  "p_mis": {
+   "dash": "dash pie pm mm",
+   "graph": {
+    "graph_options": {
+     "name": "p_mis"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mm": "%10.0g",
+        "pm": "%10.0g"
+       },
+       "gb_labels": {
+        "mm": "",
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ],
+        [
+         "sum",
+         "mm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mm": "double",
+        "pm": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm mm",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm mm"
+  },
+  "p_mis_cw": {
+   "dash": "dash pie pm mm, cw",
+   "graph": {
+    "graph_options": {
+     "name": "p_mis_cw"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "cw": true
+       },
+       "gb_formats": {
+        "mm": "%10.0g",
+        "pm": "%10.0g"
+       },
+       "gb_labels": {
+        "mm": "",
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ],
+        [
+         "sum",
+         "mm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mm": "double",
+        "pm": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm mm",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm mm, cw"
+  },
+  "p_mis_over": {
+   "dash": "dash pie pm, over(rep78)",
+   "graph": {
+    "graph_options": {
+     "name": "p_mis_over"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "pm": "%10.0g",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "pm": "double",
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm rep78",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm, over(rep78)"
+  },
+  "p_mis_over_m": {
+   "dash": "dash pie pm, over(rep78) missing",
+   "graph": {
+    "graph_options": {
+     "name": "p_mis_over_m"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "missing": true
+       },
+       "gb_formats": {
+        "pm": "%10.0g",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "pm": "double",
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm rep78",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm, over(rep78) missing"
+  },
+  "p_missing": {
+   "dash": "dash pie , over(rep78) missing",
+   "graph": {
+    "graph_options": {
+     "name": "p_missing"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "missing": true
+       },
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) missing"
+  },
+  "p_noclock": {
+   "dash": "dash pie , over(rep78) noclockwise",
+   "graph": {
+    "graph_options": {
+     "name": "p_noclock"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "noclockwise": true
+       },
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) noclockwise"
+  },
+  "p_plabel": {
+   "dash": "dash pie , over(rep78) plabel(_all percent)",
+   "graph": {
+    "graph_options": {
+     "name": "p_plabel"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) plabel(_all percent)"
+  },
+  "p_plabel_1": {
+   "dash": "dash pie , over(rep78) plabel(1 \"one\")",
+   "graph": {
+    "graph_options": {
+     "name": "p_plabel_1"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) plabel(1 \"one\")"
+  },
+  "p_plabel_gap": {
+   "dash": "dash pie , over(rep78) plabel(_all name, gap(10))",
+   "graph": {
+    "graph_options": {
+     "name": "p_plabel_gap"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) plabel(_all name, gap(10))"
+  },
+  "p_plabel_name": {
+   "dash": "dash pie , over(rep78) plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "p_plabel_name"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) plabel(_all name)"
+  },
+  "p_plabel_sum": {
+   "dash": "dash pie , over(rep78) plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "p_plabel_sum"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) plabel(_all sum)"
+  },
+  "p_ptext": {
+   "dash": "dash pie , over(rep78) ptext(0 20 \"t\")",
+   "graph": {
+    "graph_options": {
+     "name": "p_ptext"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) ptext(0 20 \"t\")"
+  },
+  "p_ptext90": {
+   "dash": "dash pie , over(rep78) ptext(90 40 \"t\")",
+   "graph": {
+    "graph_options": {
+     "name": "p_ptext90"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) ptext(90 40 \"t\")"
+  },
+  "p_sort": {
+   "dash": "dash pie , over(rep78) sort",
+   "graph": {
+    "graph_options": {
+     "name": "p_sort"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "sort": true
+       },
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) sort"
+  },
+  "p_sortd": {
+   "dash": "dash pie , over(rep78) sort descending",
+   "graph": {
+    "graph_options": {
+     "name": "p_sortd"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "descending": true,
+        "sort": true
+       },
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) sort descending"
+  },
+  "p_title": {
+   "dash": "dash pie , over(rep78) title(\"t\") note(\"n\")",
+   "graph": {
+    "graph_options": {
+     "name": "p_title",
+     "note": "\"n\"",
+     "title": "\"t\""
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) title(\"t\") note(\"n\")"
+  },
+  "p_two": {
+   "dash": "dash pie price weight",
+   "graph": {
+    "graph_options": {
+     "name": "p_two"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc",
+        "weight": "%8.0gc"
+       },
+       "gb_labels": {
+        "price": "Price",
+        "weight": "Weight (lbs.)"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "weight",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "weight": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price weight",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price weight"
+  },
+  "r_allcat": {
+   "dash": "dash pie , over(rep78) allcategories",
+   "graph": {
+    "graph_options": {
+     "name": "r_allcat"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "allcategories": true
+       },
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) allcategories"
+  },
+  "r_aw_over": {
+   "dash": "dash pie [aw=trunk], over(rep78) plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_aw_over"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       },
+       "weight": "aweight",
+       "wexp": "trunk"
+      },
+      "type": "gpie",
+      "vars": "rep78 trunk",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie [aw=trunk], over(rep78) plabel(_all sum)"
+  },
+  "r_aw_vars": {
+   "dash": "dash pie price mpg [aw=trunk], plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_aw_vars"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "price": "%8.0gc"
+       },
+       "gb_labels": {
+        "mpg": "Mileage (mpg)",
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "mpg",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "price": "int"
+       },
+       "weight": "aweight",
+       "wexp": "trunk"
+      },
+      "type": "gpie",
+      "vars": "price mpg trunk",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price mpg [aw=trunk], plabel(_all sum)"
+  },
+  "r_cw0": {
+   "dash": "dash pie pm mm, plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_cw0"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mm": "%10.0g",
+        "pm": "%10.0g"
+       },
+       "gb_labels": {
+        "mm": "",
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ],
+        [
+         "sum",
+         "mm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mm": "double",
+        "pm": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm mm",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm mm, plabel(_all sum)"
+  },
+  "r_cw1": {
+   "dash": "dash pie pm mm, cw plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_cw1"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "cw": true
+       },
+       "gb_formats": {
+        "mm": "%10.0g",
+        "pm": "%10.0g"
+       },
+       "gb_labels": {
+        "mm": "",
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ],
+        [
+         "sum",
+         "mm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mm": "double",
+        "pm": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm mm",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm mm, cw plabel(_all sum)"
+  },
+  "r_desc": {
+   "dash": "dash pie , over(rep78) descending plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_desc"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "descending": true
+       },
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) descending plabel(_all name)"
+  },
+  "r_fw_over": {
+   "dash": "dash pie [fw=fwv], over(rep78) plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_fw_over"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       },
+       "weight": "fweight",
+       "wexp": "fwv"
+      },
+      "type": "gpie",
+      "vars": "rep78 fwv",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie [fw=fwv], over(rep78) plabel(_all sum)"
+  },
+  "r_fw_vars": {
+   "dash": "dash pie price mpg [fw=fwv], plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_fw_vars"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "price": "%8.0gc"
+       },
+       "gb_labels": {
+        "mpg": "Mileage (mpg)",
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "mpg",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "price": "int"
+       },
+       "weight": "fweight",
+       "wexp": "fwv"
+      },
+      "type": "gpie",
+      "vars": "price mpg fwv",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price mpg [fw=fwv], plabel(_all sum)"
+  },
+  "r_lab": {
+   "dash": "dash pie , over(foreign) plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_lab"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte"
+       }
+      },
+      "type": "gpie",
+      "vars": "foreign",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(foreign) plabel(_all name)"
+  },
+  "r_mis_vars": {
+   "dash": "dash pie pm mm, missing plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_mis_vars"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "missing": true
+       },
+       "gb_formats": {
+        "mm": "%10.0g",
+        "pm": "%10.0g"
+       },
+       "gb_labels": {
+        "mm": "",
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ],
+        [
+         "sum",
+         "mm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mm": "double",
+        "pm": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm mm",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm mm, missing plabel(_all sum)"
+  },
+  "r_negpart": {
+   "dash": "dash pie np, over(foreign) plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_negpart"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "np": "%10.0g"
+       },
+       "gb_labels": {
+        "np": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "sum",
+         "np",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "np": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "np foreign",
+      "xvar": "",
+      "yvar": "np"
+     }
+    ]
+   },
+   "stata": "graph pie np, over(foreign) plabel(_all sum)"
+  },
+  "r_oall": {
+   "dash": "dash pie pm mm, omitallmiss plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_oall"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mm": "%10.0g",
+        "pm": "%10.0g"
+       },
+       "gb_labels": {
+        "mm": "",
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ],
+        [
+         "sum",
+         "mm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mm": "double",
+        "pm": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm mm",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm mm, omitallmiss plabel(_all sum)"
+  },
+  "r_oany": {
+   "dash": "dash pie pm mm, omitanymiss plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_oany"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mm": "%10.0g",
+        "pm": "%10.0g"
+       },
+       "gb_labels": {
+        "mm": "",
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ],
+        [
+         "sum",
+         "mm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mm": "double",
+        "pm": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm mm",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm mm, omitanymiss plabel(_all sum)"
+  },
+  "r_odup": {
+   "dash": "dash pie pm mm, omitdupmiss plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_odup"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mm": "%10.0g",
+        "pm": "%10.0g"
+       },
+       "gb_labels": {
+        "mm": "",
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ],
+        [
+         "sum",
+         "mm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mm": "double",
+        "pm": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm mm",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm mm, omitdupmiss plabel(_all sum)"
+  },
+  "r_one": {
+   "dash": "dash pie price, plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_one"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price, plabel(_all name)"
+  },
+  "r_onot": {
+   "dash": "dash pie pm mm, omitnothing plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_onot"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mm": "%10.0g",
+        "pm": "%10.0g"
+       },
+       "gb_labels": {
+        "mm": "",
+        "pm": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "pm",
+         ""
+        ],
+        [
+         "sum",
+         "mm",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mm": "double",
+        "pm": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "pm mm",
+      "xvar": "",
+      "yvar": "pm"
+     }
+    ]
+   },
+   "stata": "graph pie pm mm, omitnothing plabel(_all sum)"
+  },
+  "r_ostr": {
+   "dash": "dash pie if _n < 6, over(make) plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_ostr"
+    },
+    "if_expr": "_n < 6",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "make": "%-18s"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "make",
+         {
+          "ttl": "Make and model"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "make": "str18"
+       }
+      },
+      "type": "gpie",
+      "vars": "make",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie if _n < 6, over(make) plabel(_all name)"
+  },
+  "r_over2": {
+   "dash": "dash pie , over(rep78 foreign) plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_over2"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ],
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78 foreign",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78 foreign) plabel(_all name)"
+  },
+  "r_over2s": {
+   "dash": "dash pie , over(rep78 foreign) plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_over2s"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ],
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78 foreign",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78 foreign) plabel(_all sum)"
+  },
+  "r_pct": {
+   "dash": "dash pie , over(rep78) plabel(_all percent)",
+   "graph": {
+    "graph_options": {
+     "name": "r_pct"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) plabel(_all percent)"
+  },
+  "r_pw_over": {
+   "dash": "dash pie [pw=trunk], over(rep78) plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_pw_over"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       },
+       "weight": "pweight",
+       "wexp": "trunk"
+      },
+      "type": "gpie",
+      "vars": "rep78 trunk",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie [pw=trunk], over(rep78) plabel(_all sum)"
+  },
+  "r_pw_vars": {
+   "dash": "dash pie price mpg [pw=trunk], plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_pw_vars"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "price": "%8.0gc"
+       },
+       "gb_labels": {
+        "mpg": "Mileage (mpg)",
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "mpg",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "price": "int"
+       },
+       "weight": "pweight",
+       "wexp": "trunk"
+      },
+      "type": "gpie",
+      "vars": "price mpg trunk",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price mpg [pw=trunk], plabel(_all sum)"
+  },
+  "r_same": {
+   "dash": "dash pie price price, plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_same"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price price, plabel(_all name)"
+  },
+  "r_sortover": {
+   "dash": "dash pie price, over(rep78) sort plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_sortover"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "sort": true
+       },
+       "gb_formats": {
+        "price": "%8.0gc",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price rep78",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price, over(rep78) sort plabel(_all name)"
+  },
+  "r_srt_mpg": {
+   "dash": "dash pie , over(rep78) sort(mpg) plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_srt_mpg"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "sort": "mpg"
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78 mpg",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) sort(mpg) plabel(_all name)"
+  },
+  "r_srt_ord": {
+   "dash": "dash pie , over(rep78) sort(ord) plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_srt_ord"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "ord": "%10.0g",
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {
+        "sort": "ord"
+       },
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "ord": "double",
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78 ord",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) sort(ord) plabel(_all name)"
+  },
+  "r_srt_str": {
+   "dash": "dash pie , over(rep78) sort(make)",
+   "graph": {
+    "graph_options": {
+     "name": "r_srt_str"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "rep78": "%8.0g"
+       },
+       "gb_labels": {},
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "rep78",
+         {
+          "ttl": "Repair record 1978"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "count",
+         "",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "rep78": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "rep78",
+      "xvar": "",
+      "yvar": ""
+     }
+    ]
+   },
+   "stata": "graph pie , over(rep78) sort(make)"
+  },
+  "r_srt_vars": {
+   "dash": "dash pie price mpg weight, sort plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_srt_vars"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "sort": true
+       },
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "price": "%8.0gc",
+        "weight": "%8.0gc"
+       },
+       "gb_labels": {
+        "mpg": "Mileage (mpg)",
+        "price": "Price",
+        "weight": "Weight (lbs.)"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "mpg",
+         ""
+        ],
+        [
+         "sum",
+         "weight",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "price": "int",
+        "weight": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price mpg weight",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price mpg weight, sort plabel(_all name)"
+  },
+  "r_srt_vars_d": {
+   "dash": "dash pie price mpg weight, sort descending plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_srt_vars_d"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {
+        "descending": true,
+        "sort": true
+       },
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "price": "%8.0gc",
+        "weight": "%8.0gc"
+       },
+       "gb_labels": {
+        "mpg": "Mileage (mpg)",
+        "price": "Price",
+        "weight": "Weight (lbs.)"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "mpg",
+         ""
+        ],
+        [
+         "sum",
+         "weight",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "price": "int",
+        "weight": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price mpg weight",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price mpg weight, sort descending plabel(_all name)"
+  },
+  "r_srt_vars_v": {
+   "dash": "dash pie price mpg weight, sort(mpg) plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_srt_vars_v"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "mpg": "%8.0g",
+        "price": "%8.0gc",
+        "weight": "%8.0gc"
+       },
+       "gb_labels": {
+        "mpg": "Mileage (mpg)",
+        "price": "Price",
+        "weight": "Weight (lbs.)"
+       },
+       "gb_look": {},
+       "gb_opts": {
+        "sort": "mpg"
+       },
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ],
+        [
+         "sum",
+         "mpg",
+         ""
+        ],
+        [
+         "sum",
+         "weight",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "mpg": "int",
+        "price": "int",
+        "weight": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price mpg weight",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price mpg weight, sort(mpg) plabel(_all name)"
+  },
+  "r_var_over_sum": {
+   "dash": "dash pie price, over(foreign) plabel(_all sum)",
+   "graph": {
+    "graph_options": {
+     "name": "r_var_over_sum"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "foreign": "%8.0g",
+        "price": "%8.0gc"
+       },
+       "gb_labels": {
+        "price": "Price"
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [
+        [
+         "foreign",
+         {
+          "lab": {
+           "0": "Domestic",
+           "1": "Foreign"
+          },
+          "ttl": "Car origin"
+         }
+        ]
+       ],
+       "gb_stats": [
+        [
+         "sum",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "foreign": "byte",
+        "price": "int"
+       }
+      },
+      "type": "gpie",
+      "vars": "price foreign",
+      "xvar": "",
+      "yvar": "price"
+     }
+    ]
+   },
+   "stata": "graph pie price, over(foreign) plabel(_all sum)"
+  },
+  "r_zero": {
+   "dash": "dash pie zz price, plabel(_all name)",
+   "graph": {
+    "graph_options": {
+     "name": "r_zero"
+    },
+    "if_expr": "",
+    "in_expr": "",
+    "plots": [
+     {
+      "options": {
+       "gb_flags": {},
+       "gb_formats": {
+        "price": "%8.0gc",
+        "zz": "%10.0g"
+       },
+       "gb_labels": {
+        "price": "Price",
+        "zz": ""
+       },
+       "gb_look": {},
+       "gb_opts": {},
+       "gb_over": [],
+       "gb_stats": [
+        [
+         "sum",
+         "zz",
+         ""
+        ],
+        [
+         "sum",
+         "price",
+         ""
+        ]
+       ],
+       "gb_types": {
+        "price": "int",
+        "zz": "double"
+       }
+      },
+      "type": "gpie",
+      "vars": "zz price",
+      "xvar": "",
+      "yvar": "zz"
+     }
+    ]
+   },
+   "stata": "graph pie zz price, plabel(_all name)"
+  }
+ }
+}

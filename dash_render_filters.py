@@ -2757,6 +2757,204 @@ function dash_shapes_place_bar(table, groups, spec) {
         series: {src: S.src, 'var': S['var'], title: S.title,
                  labels: S.src === 'y' ? ytext.slice() : S.cats.map(c => c.text)}}};
 }
+// ---- WP-53 PE-1: a pie's slices (graph pie) ----
+// The slices' columns over a layout: `slots' holds one row per slice
+// (key, slot, series, the label yvar, the statistic's name) and each row
+// takes its record's sum or frequency, text, row count and members; a
+// slice with no record, or with a sum that is no positive number, is 0.
+// A slice's share is its value over the slices' total, `pct' the share as
+// Stata's plabel(, percent) writes it ("2.899%").  The angles are Bokeh's,
+// radians counter-clockwise from three o'clock: the first slice starts at
+// pie.angle0 degrees (90, twelve o'clock; any number, read modulo 360)
+// and the slices run clockwise, or counter-clockwise under pie.counter
+// (noclockwise); a0 < a1 are a slice's two edges and amid its middle.
+// Every slice has the centre (cx, cy) = (0, 0) and the radius rad = 1
+// (measured: test/fixtures/pie_geometry_truth.json).  Stata draws each
+// edge at a whole degree; these are the exact shares (D110).  wsum is
+// what a weighted frequency sums to (dash_shapes_pie).
+function dash_shapes_pie_fill(slots, table, spec, wsum) {
+    const SEP = String.fromCharCode(31);
+    const P = spec.prefix + '_';
+    const pie = spec.pie || {};
+    const stats = spec.stats || [];
+    const formats = spec.formats || {}, storage = spec.storage || {};
+    const byKey = new Map(table.map(r => [r.key, r]));
+    const keys = slots[P + 'key'], n = keys.length;
+    const value = [], text = [], cnt = [], members = [];
+    let total = 0;
+    for (let r = 0; r < n; r++) {
+        const rec = byKey.get(keys[r]);
+        const s = stats[Number(keys[r].split(SEP).pop())] || ['', ''];
+        // A weighted frequency is the record's share of the weights
+        // (the engine's percent) of their sum.
+        const raw = !rec ? NaN : s[0] === 'percent' ? rec.value * wsum / 100
+            : rec.value;
+        const v = (typeof raw === 'number' && isFinite(raw) && raw > 0) ? raw : 0;
+        value.push(v);
+        total += v;
+        cnt.push(rec ? rec.n : 0);
+        members.push(rec ? rec.members : []);
+        text.push(dash_kpi_text(v, s[1] ? (formats[s[1]] || '%9.0g') : '%9.0g',
+            null, s[1] ? storage[s[1]] : undefined));
+    }
+    const deg = Number((pie.angle0 === undefined || pie.angle0 === null)
+        ? 90 : pie.angle0);
+    const from0 = ((((isFinite(deg) ? deg : 90) % 360) + 360) % 360) * Math.PI / 180;
+    const dir = pie.counter ? 1 : -1;
+    const share = [], pct = [], a0 = [], a1 = [], amid = [];
+    let cum = 0;
+    for (let r = 0; r < n; r++) {
+        const sh = total > 0 ? value[r] / total : 0;
+        const from = from0 + dir * 2 * Math.PI * cum;
+        const to = from0 + dir * 2 * Math.PI * (cum + sh);
+        share.push(sh);
+        pct.push(dash_fmt_text(100 * sh, '%9.4g').trim() + '%');
+        a0.push(Math.min(from, to));
+        a1.push(Math.max(from, to));
+        amid.push((from + to) / 2);
+        cum += sh;
+    }
+    const out = {};
+    for (const g of ['pos', 'lo', 'hi', 'g1', 'g2', 'g3', 'yvar', 'stat',
+                     'series', 'slot', 'key']) out[P + g] = slots[P + g].slice();
+    out[P + 'value'] = value;
+    out[P + 'text'] = text;
+    out[P + 'n'] = cnt;
+    out[P + 'share'] = share;
+    out[P + 'pct'] = pct;
+    out[P + 'a0'] = a0;
+    out[P + 'a1'] = a1;
+    out[P + 'amid'] = amid;
+    out[P + 'cx'] = value.map(() => 0);
+    out[P + 'cy'] = value.map(() => 0);
+    out[P + 'rad'] = value.map(() => 1);
+    out[P + 'members'] = members;
+    return out;
+}
+// over() of several variables (graph pie, over(rep78 foreign): one slice
+// a combination that has rows, in the variables' order, named by the
+// values' texts with a space between, as Stata keys them).  The level's
+// `vars' are [[name, labels or null], ...]; the answer is [frame, spec]
+// with one column more, the combination's text key of every row (the
+// values' keys joined, so a slice keeps its identity under a filter),
+// and the level turned into one over() of that column whose `order' and
+// `labels' the pie reads.  A row missing one of the variables has no
+// combination unless flags.missing.  A spec of one variable an over()
+// comes back as it is.
+function dash_shapes_pie_over(frame, spec) {
+    const o = (spec.over || [])[0];
+    const vars = o && o[1] && o[1].vars;
+    if (!vars || vars.length < 2) return [frame, spec];
+    const SEP = String.fromCharCode(30);
+    const formats = spec.formats || {};
+    const cols = vars.map(v => frame[v[0]]);
+    const n = cols[0].length, col = new Array(n), seen = new Map();
+    const keep = !!(spec.flags || {}).missing;
+    for (let i = 0; i < n; i++) {
+        const vals = cols.map(c => c[i]);
+        if (!keep && vals.some(dash_shapes_missing)) { col[i] = null; continue; }
+        const key = vals.map(dash_shapes_key).join(SEP);
+        col[i] = key;
+        if (!seen.has(key)) seen.set(key, vals);
+    }
+    const cmp = function (a, b) {
+        const ma = dash_shapes_missing(a), mb = dash_shapes_missing(b);
+        if (ma || mb) return (ma ? 1 : 0) - (mb ? 1 : 0);
+        return a < b ? -1 : (a > b ? 1 : 0);
+    };
+    const keys = Array.from(seen.keys()).sort(function (a, b) {
+        const va = seen.get(a), vb = seen.get(b);
+        for (let k = 0; k < va.length; k++) {
+            const c = cmp(va[k], vb[k]);
+            if (c) return c;
+        }
+        return 0;
+    });
+    const labels = {};
+    for (const key of keys) {
+        labels[key] = seen.get(key).map(function (v, k) {
+            const lab = vars[k][1], kk = dash_shapes_key(v);
+            if (lab && lab[kk] !== undefined && lab[kk] !== null) return String(lab[kk]);
+            if (dash_shapes_missing(v)) return kk;
+            return (typeof v === 'number' && formats[vars[k][0]])
+                ? dash_fmt_text(v, formats[vars[k][0]]).trim() : String(v);
+        }).join(' ');
+    }
+    const name = spec.prefix + '_over';
+    const f2 = Object.assign({}, frame);
+    f2[name] = col;
+    const opt = Object.assign({}, o[1], {labels: labels, order: keys});
+    delete opt.vars;
+    return [f2, Object.assign({}, spec, {over: [[name, opt]]})];
+}
+// A pie's slices and what names them: {shapes, axis} as dash_agg_shapes
+// answers.  One slice a series of the shape rule -- a y variable's sum
+// (graph pie v1 v2 ...), or a category of the one over() with the sum of
+// the one variable or, with no variable, its frequency -- in the
+// series' drawn order (dash_shapes_sort: sort and descending are the
+// over()'s or the y variables' sort {by: "index"} and descending).  A
+// slice's colour and legend key go by its drawn place (`series').  The
+// axis holds no level: series.labels are the keys' texts, value_title the
+// one statistic's name.  With spec.keep the slices, their order and
+// their labels are the build's, a slice with no row left kept at 0
+// (D107), and axis.stale says whether a fresh pie of these rows would
+// show other slices or another order.
+function dash_shapes_pie(frame0, spec0) {
+    const SEP = String.fromCharCode(31);
+    const both = dash_shapes_pie_over(frame0, spec0);
+    const frame = both[0], spec = both[1];
+    const P = spec.prefix + '_';
+    const stats = spec.stats || [];
+    const rows = dash_shapes_rows(frame, spec);
+    // A weighted frequency: Stata's sum of the weights, an aweight's
+    // scaled to sum to the rows counted (measured, pie_rules_truth.json).
+    let wsum = rows.length;
+    if (spec.weights && spec.weights.kind !== 'aweight') {
+        const wv = frame[spec.weights['var']] || [];
+        wsum = 0;
+        for (const i of rows) wsum += Number(wv[i]) || 0;
+    }
+    const found = dash_shapes_groups(frame, spec, rows);
+    const table = dash_shapes_table(frame, spec, found, rows);
+    const S = dash_shapes_sort(frame, spec, found, rows, table).series;
+    const first = spec.over && spec.over[0] && spec.over[0][1];
+    if (first && first.order && !first.sort) {
+        // Combinations stand in their variables' order, not their keys'.
+        const at = new Map(first.order.map((k, i) => [k, i]));
+        S.cats.sort((a, b) => at.get(a.key) - at.get(b.key));
+        if (first.descending) S.cats.reverse();
+    }
+    const slots = {};
+    for (const c of ['key', 'slot', 'series', 'pos', 'lo', 'hi', 'g1', 'g2',
+                     'g3', 'yvar', 'stat']) slots[P + c] = [];
+    S.cats.forEach(function (c, i) {
+        const y = S.src === 'y' ? Number(c.key) : 0;
+        const st = stats[y] || ['', '', ''];
+        slots[P + 'key'].push(S.src === 'over' ? c.key + SEP + '0' : String(y));
+        slots[P + 'slot'].push(i);
+        slots[P + 'series'].push(i);
+        for (const g of ['pos', 'lo', 'hi']) slots[P + g].push(i);
+        for (const g of ['g1', 'g2', 'g3']) slots[P + g].push('');
+        slots[P + 'yvar'].push(c.text);
+        slots[P + 'stat'].push(st[1] ? dash_shapes_stat_text(st) : 'frequency');
+    });
+    const texts = Array.from(new Set(slots[P + 'stat']));
+    const fresh = {shapes: dash_shapes_pie_fill(slots, table, spec, wsum), axis: {
+        orient: 'v', levels: [], bar_row: null, mirror: false,
+        range: [0, 1], width: 1, slots: S.cats.length,
+        value_title: texts.length === 1 ? texts[0] : '',
+        value_min: 0, value_max: 1, stale: false, notes: [],
+        series: {src: S.src, 'var': S['var'], title: S.title,
+                 labels: S.cats.map(c => c.text)}}};
+    if (!spec.keep) return fresh;
+    const K = P + 'key';
+    const shapes = dash_shapes_pie_fill(spec.keep.slots, table, spec, wsum);
+    const a = fresh.shapes[K], b = shapes[K];
+    let stale = a.length !== b.length;
+    for (let i = 0; !stale && i < a.length; i++) stale = a[i] !== b[i];
+    return {shapes: shapes,
+            axis: Object.assign({}, spec.keep.axis, {stale: stale})};
+}
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,
@@ -2765,12 +2963,11 @@ function dash_shapes_place_bar(table, groups, spec) {
 // and only the values are counted afresh; axis.stale then says whether a
 // fresh graph of these rows would show other categories or another
 // order.  A box layer also answers `outside', its second table
-// (dash_shapes_outside).  Throws for a kind that is not bar, dot or box.
+// (dash_shapes_outside).  A pie's slices are dash_shapes_pie's.  Throws
+// for a kind that is not bar, dot, box or pie.
 function dash_agg_shapes(frame, spec) {
     const kind = spec.kind;
-    if (kind === 'pie') {
-        throw new Error('kind ' + kind + ' is drawn from WP-53');
-    }
+    if (kind === 'pie') return dash_shapes_pie(frame, spec);
     if (kind !== 'bar' && kind !== 'dot' && kind !== 'box') {
         throw new Error('kind ' + kind + ' unknown');
     }

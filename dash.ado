@@ -239,11 +239,18 @@ program define dash, rclass
     if "`_fw_key'" != "" {
         _dash_nbdisplay_check
         mata: st_global("dash__fw_words", st_local("_fw_words"))
+        capture macro drop dash__fw_none
         capture noisily _dash_family `_fw_prog' `_fw_key'`macval(_fw_rest)'
         local _pn_rc = _rc
         capture macro drop dash__fw_words
+        local _fw_none "$dash__fw_none"
+        capture macro drop dash__fw_none
         mata: _dash_pn_flush(1)
         if `_pn_rc' exit `_pn_rc'
+        if "`_fw_none'" != "" {
+            _dash_py_tidy
+            exit
+        }
         return add
         _dash_py_tidy
         _dash_result
@@ -12644,6 +12651,13 @@ program define _dash_family, rclass
     global dash__g_by ""
     capture noisily {
         mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+        // WP-53 PE-3: a family that has said why it draws nothing, as
+        // Stata does with return code 0, hands back no plot: nothing is
+        // built, and the caller is told so.
+        if !`: length local _gf_plot' {
+            global dash__fw_none 1
+            exit
+        }
         local _gq_if ""
         local _gq_in ""
         if `: length local _gf_if' | `: length local _gf_in' {

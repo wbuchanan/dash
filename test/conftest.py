@@ -1825,6 +1825,9 @@ def make_data_json(
             entry[col] = None if (isinstance(val, float) and np.isnan(val)) else val
         values.append(entry)
 
+    # A column of texts is a string variable, as jsonio says of one.
+    is_string = {v: bool(len(df) and all(
+        isinstance(x, str) for x in df[v])) for v in varnames}
     return {"StataJSON": {
         "variableNames": varnames,
         "variableLabels": {v: (variable_labels or {}).get(v, "")
@@ -1837,8 +1840,8 @@ def make_data_json(
         # column detection was never exercised against the key production
         # actually sends -- and the bug that every string and date column was
         # coerced to NaN was invisible to the whole suite.
-        "variableTypeIsString": {v: False for v in varnames},
-        "variableIsString": {v: False for v in varnames},
+        "variableTypeIsString": is_string,
+        "variableIsString": dict(is_string),
         "values": values,
     }}
 

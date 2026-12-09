@@ -117,6 +117,7 @@ _FIRST_WORDS = (
     (("hbar",), (), "ghbar", True),
     (("gr", "graph"), ("bar",), "gbar", True),
     (("gr", "graph"), ("dot",), "gdot", True),
+    (("pie",), (), "gpie", True),
     # END table first_words
 )
 

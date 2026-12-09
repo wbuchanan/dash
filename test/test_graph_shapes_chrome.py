@@ -279,3 +279,59 @@ class TestBox:
             assert sorted(far2["value"]) == sorted(wfar[P + "value"])
             assert far2["value"] != far["value"]
             assert page.errors() == []
+
+
+class TestPie:
+    """WP-53 PE-2 in a browser: ``dash pie, over(rep78)`` as dash stored
+    it (gpie_spec_samples.json, p2), linked to a scatter."""
+
+    _READ = ("GS.srcs('%s').map(s => ({key: s.data['%skey'], "
+             "value: GS.num(s.data['%svalue']), a0: GS.num(s.data['%sa0']),"
+             " a1: GS.num(s.data['%sa1']), amid: GS.num(s.data['%samid']), "
+             "selected: s.selected.indices}))[0]" % (M, P, P, P, P, P))
+    _FRAME = ("(f => ({iw: f.inner_width, ih: f.inner_height, "
+              "ow: f.outer_width, oh: f.outer_height, "
+              "x: [f.x_range.start, f.x_range.end], "
+              "y: [f.y_range.start, f.y_range.end]}))(GS.fig('%s'))" % M)
+
+    def test_round_click_and_recount(self):
+        """The pie is round at Stata's radius (half the frame's smaller
+        side less 2.2% of the graph's); a click on a slice selects its
+        rows; under a filter the slices and their order are the build's,
+        a slice with no row left kept at nothing (D107), and the pie is
+        marked only when a fresh one would show other slices."""
+        samples = gh.family_samples("gpie_spec_samples.json")
+        scatter = {"type": "scatter", "yvar": "price", "xvar": "mpg",
+                   "options": {}}
+        spec, df, labels = gh.family_spec(
+            ["p2"], samples=samples, more=(("g2", [scatter]),),
+            link="p2 g2", filters="foreign, type(dropdown)")
+        out = gh.page_path()
+        gh.render(spec, df, out, **labels)
+        with gh.ShapePage(out) as page:
+            f = page.read(self._FRAME)
+            rad = min(f["iw"], f["ih"]) / 2 - 0.022 * min(f["ow"], f["oh"])
+            # One data unit is the radius, along both axes.
+            assert abs(f["iw"] / (f["x"][1] - f["x"][0]) - rad) < 0.5
+            assert abs(f["ih"] / (f["y"][1] - f["y"][0]) - rad) < 0.5
+            pie = page.read(self._READ)
+            assert pie["value"] == [2, 8, 30, 18, 11]
+            rep = page.read("Array.from(GS.src('mpg').data.rep78)")
+            import math
+            mid = pie["amid"][2]
+            page.click(M, 0.5 * math.cos(mid), 0.5 * math.sin(mid))
+            assert page.settle(
+                "GS.src('mpg').selected.indices.length", 0) == 30
+            assert sorted(page.read("GS.src('mpg').selected.indices")) == [
+                i for i, v in enumerate(rep) if v == 3.0]
+            for value, counts, marked in (("0", [2, 8, 27, 9, 2], False),
+                                          ("1", [0, 0, 3, 9, 9], True)):
+                was = page.read(self._READ)
+                page.read("GS.pick(%r)" % value)
+                now = page.settle(self._READ, was)
+                assert now["key"] == pie["key"]
+                assert now["value"] == counts
+                assert abs(sum(b - a for a, b in zip(now["a0"], now["a1"]))
+                           - 2 * math.pi) < 1e-9
+                assert page.read("GS.cue('%s').muted" % P) is marked
+            assert page.errors() == []

@@ -51,7 +51,10 @@ MEASURES = ("box", "ink")
 COLOURS = {"magenta": (255, 0, 255), "cyan": (0, 255, 255),
            # stcolor's first two plot colours (WP-52): a graph family's
            # bars are measured in the colours the scheme gives them.
-           "stc1": (26, 133, 255), "stc2": (212, 17, 89)}
+           "stc1": (26, 133, 255), "stc2": (212, 17, 89),
+           # stcolor's third and s2color's first (WP-53): a pie's slices,
+           # whose fill is the colour at 90% intensity.
+           "stc3": (0, 191, 127), "s2c1": (26, 71, 111)}
 #: Width in px of the PNG twoway exports; resized to its SVG's size.
 TWOWAY_PNG_W = 2400
 #: D89's bounds: place as a share of the graph, size as a share of the object.

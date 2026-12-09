@@ -6149,12 +6149,14 @@ def _dash_made_order(model):
     return (1, 0, i)
 
 
-def _dash_graph_margin_pct(graph_opts, scheme):
+def _dash_graph_margin_pct(graph_opts, scheme, sides=None):
     """The scheme's graph margin (``margin graph``, WP-45 GW-6) as
     ``[left, right, bottom, top]`` percentages of the graph's width: each
     side's relative units times min(W, H) / W
     (:func:`_dash_short_side_share`), so a CSS padding holds it at every
-    drawn width, as twoway's margin is a share of the smaller side."""
+    drawn width, as twoway's margin is a share of the smaller side.
+    *sides*, when given, are the relative units of a graph whose margin
+    is another key's (a pie's ``margin piegraph``, WP-53 PE-2)."""
     if _dash_by_is_combine((graph_opts or {}).get("by")):
         # by(, style(combine)): graph combine's own inset is the whole
         # margin (_DASH_BY_COMBINE_INSET_RS, measured from the graph's
@@ -6162,7 +6164,7 @@ def _dash_graph_margin_pct(graph_opts, scheme):
         return [0.0, 0.0, 0.0, 0.0]
     sch = scheme if scheme is not None else SchemeParser.fallback()
     try:
-        sides = [float(v) for v in sch.graph_margin_sides]
+        sides = [float(v) for v in (sides or sch.graph_margin_sides)]
     except Exception:  # noqa: BLE001 -- the shipped default, medium
         sides = [3.5] * 4
     k = _dash_short_side_share(graph_opts, sch)
