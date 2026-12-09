@@ -113,7 +113,11 @@
       "mband",
       "graphbar",
       "hbar",
-      "graphdot"
+      "graphdot",
+      "box",
+      "hbox",
+      "pie",
+      "matrix"
     ],
     "stata_version": "19.5"
   },

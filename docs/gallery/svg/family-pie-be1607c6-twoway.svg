@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- This is a Stata 19.5 generated SVG file (http://www.stata.com) -->
+
+<svg version="1.1" width="7.500in" height="4.500in" viewBox="0 0 5400 3240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>Stata Graph - Graph</desc>
+	<rect x="0" y="0" width="5400" height="3240" style="fill:#FFFFFF;stroke:none"/>
+	<rect x="0.00" y="0.00" width="5400.00" height="3240.00" style="fill:#FFFFFF"/>
+	<rect x="3.24" y="3.24" width="5393.52" height="3233.52" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<rect x="38.81" y="38.81" width="4087.13" height="3162.38" style="fill:#FFFFFF"/>
+	<rect x="42.05" y="42.05" width="4080.65" height="3155.90" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<defs>
+		<clipPath id="d1">
+			<path d="M2082.38 1620.00 L761.87 2351.97 A1509.81 1509.81 0 1 0 2082.38 110.19 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2082.38 1620.00 L761.87 2351.97 A1509.81 1509.81 0 1 0 2082.38 110.19 Z" style="stroke:none;fill:#3191FF"/>
+	<path d="M2082.38 1620.00 L761.87 2351.97 A1509.81 1509.81 0 1 0 2082.38 110.19 Z" style="fill:none;stroke:#1A85FF;stroke-width:6.00" clip-path="url(#d1)"/>
+	<defs>
+		<clipPath id="d2">
+			<path d="M2082.38 1620.00 L749.30 2328.81 A1509.81 1509.81 0 0 0 761.87 2351.97 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2082.38 1620.00 L749.30 2328.81 A1509.81 1509.81 0 0 0 761.87 2351.97 Z" style="stroke:none;fill:#D8296A"/>
+	<path d="M2082.38 1620.00 L749.30 2328.81 A1509.81 1509.81 0 0 0 761.87 2351.97 Z" style="fill:none;stroke:#D41159;stroke-width:6.00" clip-path="url(#d2)"/>
+	<defs>
+		<clipPath id="d3">
+			<path d="M2082.38 1620.00 L2082.37 110.19 A1509.81 1509.81 0 0 0 749.30 2328.81 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2082.38 1620.00 L2082.37 110.19 A1509.81 1509.81 0 0 0 749.30 2328.81 Z" style="stroke:none;fill:#19C58C"/>
+	<path d="M2082.38 1620.00 L2082.37 110.19 A1509.81 1509.81 0 0 0 749.30 2328.81 Z" style="fill:none;stroke:#00BF7F;stroke-width:6.00" clip-path="url(#d3)"/>
+	<rect x="4164.75" y="1357.59" width="1157.46" height="524.81" style="fill:#FFFFFF"/>
+	<rect x="4167.99" y="1360.83" width="1150.98" height="518.33" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<rect x="4213.35" y="1406.19" width="259.20" height="112.56" style="fill:#3191FF"/>
+	<rect x="4214.85" y="1407.69" width="256.20" height="109.56" style="fill:none;stroke:#3191FF;stroke-width:3.00"/>
+	<rect x="4213.35" y="1563.81" width="259.20" height="112.39" style="fill:#D8296A"/>
+	<rect x="4214.85" y="1565.31" width="256.20" height="109.39" style="fill:none;stroke:#D8296A;stroke-width:3.00"/>
+	<rect x="4213.35" y="1721.25" width="259.20" height="112.56" style="fill:#19C58C"/>
+	<rect x="4214.85" y="1722.75" width="256.20" height="109.56" style="fill:none;stroke:#19C58C;stroke-width:3.00"/>
+	<text x="4540.05" y="1501.99" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">Price</text>
+	<text x="4540.05" y="1659.44" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">Mileage (mpg)</text>
+	<text x="4540.05" y="1816.88" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">Weight (lbs.)</text>
+</svg>

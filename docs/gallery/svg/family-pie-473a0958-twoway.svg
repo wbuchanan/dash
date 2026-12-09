@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- This is a Stata 19.5 generated SVG file (http://www.stata.com) -->
+
+<svg version="1.1" width="7.500in" height="4.500in" viewBox="0 0 5400 3240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>Stata Graph - Graph</desc>
+	<rect x="0" y="0" width="5400" height="3240" style="fill:#FFFFFF;stroke:none"/>
+	<rect x="0.00" y="0.00" width="5400.00" height="3240.00" style="fill:#FFFFFF"/>
+	<rect x="3.24" y="3.24" width="5393.52" height="3233.52" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<rect x="38.81" y="38.81" width="4240.69" height="3162.38" style="fill:#FFFFFF"/>
+	<rect x="42.05" y="42.05" width="4234.21" height="3155.90" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<defs>
+		<clipPath id="d1">
+			<path d="M2159.16 1620.00 L2421.33 133.13 A1509.81 1509.81 0 0 0 2159.16 110.19 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2159.16 1620.00 L2421.33 133.13 A1509.81 1509.81 0 0 0 2159.16 110.19 Z" style="stroke:none;fill:#3191FF"/>
+	<path d="M2159.16 1620.00 L2421.33 133.13 A1509.81 1509.81 0 0 0 2159.16 110.19 Z" style="fill:none;stroke:#1A85FF;stroke-width:6.00" clip-path="url(#d1)"/>
+	<defs>
+		<clipPath id="d2">
+			<path d="M2159.16 1620.00 L3348.90 690.47 A1509.81 1509.81 0 0 0 2421.33 133.13 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2159.16 1620.00 L3348.90 690.47 A1509.81 1509.81 0 0 0 2421.33 133.13 Z" style="stroke:none;fill:#D8296A"/>
+	<path d="M2159.16 1620.00 L3348.90 690.47 A1509.81 1509.81 0 0 0 2421.33 133.13 Z" style="fill:none;stroke:#D41159;stroke-width:6.00" clip-path="url(#d2)"/>
+	<defs>
+		<clipPath id="d3">
+			<path d="M2159.16 1620.00 L1819.52 3091.11 A1509.81 1509.81 0 0 0 3348.90 690.47 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2159.16 1620.00 L1819.52 3091.11 A1509.81 1509.81 0 0 0 3348.90 690.47 Z" style="stroke:none;fill:#19C58C"/>
+	<path d="M2159.16 1620.00 L1819.52 3091.11 A1509.81 1509.81 0 0 0 3348.90 690.47 Z" style="fill:none;stroke:#00BF7F;stroke-width:6.00" clip-path="url(#d3)"/>
+	<defs>
+		<clipPath id="d4">
+			<path d="M2159.16 1620.00 L1427.19 2940.51 A1509.81 1509.81 0 0 0 1819.52 3091.11 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2159.16 1620.00 L1427.19 2940.51 A1509.81 1509.81 0 0 0 1819.52 3091.11 Z" style="stroke:none;fill:#FFD819"/>
+	<path d="M2159.16 1620.00 L1427.19 2940.51 A1509.81 1509.81 0 0 0 1819.52 3091.11 Z" style="fill:none;stroke:#FFD400;stroke-width:6.00" clip-path="url(#d4)"/>
+	<defs>
+		<clipPath id="d5">
+			<path d="M2159.16 1620.00 L694.20 1985.26 A1509.81 1509.81 0 0 0 1427.19 2940.51 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2159.16 1620.00 L694.20 1985.26 A1509.81 1509.81 0 0 0 1427.19 2940.51 Z" style="stroke:none;fill:#6141A3"/>
+	<path d="M2159.16 1620.00 L694.20 1985.26 A1509.81 1509.81 0 0 0 1427.19 2940.51 Z" style="fill:none;stroke:#4F2C99;stroke-width:6.00" clip-path="url(#d5)"/>
+	<defs>
+		<clipPath id="d6">
+			<path d="M2159.16 1620.00 L892.93 797.70 A1509.81 1509.81 0 0 0 694.20 1985.26 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2159.16 1620.00 L892.93 797.70 A1509.81 1509.81 0 0 0 694.20 1985.26 Z" style="stroke:none;fill:#FF7347"/>
+	<path d="M2159.16 1620.00 L892.93 797.70 A1509.81 1509.81 0 0 0 694.20 1985.26 Z" style="fill:none;stroke:#FF6333;stroke-width:6.00" clip-path="url(#d6)"/>
+	<defs>
+		<clipPath id="d7">
+			<path d="M2159.16 1620.00 L1054.95 590.31 A1509.81 1509.81 0 0 0 892.93 797.70 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2159.16 1620.00 L1054.95 590.31 A1509.81 1509.81 0 0 0 892.93 797.70 Z" style="stroke:none;fill:#5FBEFF"/>
+	<path d="M2159.16 1620.00 L1054.95 590.31 A1509.81 1509.81 0 0 0 892.93 797.70 Z" style="fill:none;stroke:#4DB7FF;stroke-width:6.00" clip-path="url(#d7)"/>
+	<defs>
+		<clipPath id="d8">
+			<path d="M2159.16 1620.00 L2159.16 110.19 A1509.81 1509.81 0 0 0 1054.95 590.31 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2159.16 1620.00 L2159.16 110.19 A1509.81 1509.81 0 0 0 1054.95 590.31 Z" style="stroke:none;fill:#89192C"/>
+	<path d="M2159.16 1620.00 L2159.16 110.19 A1509.81 1509.81 0 0 0 1054.95 590.31 Z" style="fill:none;stroke:#7C0015;stroke-width:6.00" clip-path="url(#d8)"/>
+	<rect x="4318.31" y="963.90" width="1003.89" height="1312.20" style="fill:#FFFFFF"/>
+	<rect x="4321.55" y="967.14" width="997.41" height="1305.72" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<rect x="4366.91" y="1012.50" width="259.20" height="112.56" style="fill:#3191FF"/>
+	<rect x="4368.41" y="1014.00" width="256.20" height="109.56" style="fill:none;stroke:#3191FF;stroke-width:3.00"/>
+	<rect x="4366.91" y="1169.94" width="259.20" height="112.56" style="fill:#D8296A"/>
+	<rect x="4368.41" y="1171.44" width="256.20" height="109.56" style="fill:none;stroke:#D8296A;stroke-width:3.00"/>
+	<rect x="4366.91" y="1327.56" width="259.20" height="112.39" style="fill:#19C58C"/>
+	<rect x="4368.41" y="1329.06" width="256.20" height="109.39" style="fill:none;stroke:#19C58C;stroke-width:3.00"/>
+	<rect x="4366.91" y="1485.00" width="259.20" height="112.56" style="fill:#FFD819"/>
+	<rect x="4368.41" y="1486.50" width="256.20" height="109.56" style="fill:none;stroke:#FFD819;stroke-width:3.00"/>
+	<rect x="4366.91" y="1642.44" width="259.20" height="112.56" style="fill:#6141A3"/>
+	<rect x="4368.41" y="1643.94" width="256.20" height="109.56" style="fill:none;stroke:#6141A3;stroke-width:3.00"/>
+	<rect x="4366.91" y="1800.06" width="259.20" height="112.39" style="fill:#FF7347"/>
+	<rect x="4368.41" y="1801.56" width="256.20" height="109.39" style="fill:none;stroke:#FF7347;stroke-width:3.00"/>
+	<rect x="4366.91" y="1957.50" width="259.20" height="112.56" style="fill:#5FBEFF"/>
+	<rect x="4368.41" y="1959.00" width="256.20" height="109.56" style="fill:none;stroke:#5FBEFF;stroke-width:3.00"/>
+	<rect x="4366.91" y="2114.94" width="259.20" height="112.56" style="fill:#89192C"/>
+	<rect x="4368.41" y="2116.44" width="256.20" height="109.56" style="fill:none;stroke:#89192C;stroke-width:3.00"/>
+	<text x="4693.61" y="1108.13" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">1 Domestic</text>
+	<text x="4693.61" y="1265.74" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">2 Domestic</text>
+	<text x="4693.61" y="1423.19" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">3 Domestic</text>
+	<text x="4693.61" y="1580.63" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">3 Foreign</text>
+	<text x="4693.61" y="1738.24" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">4 Domestic</text>
+	<text x="4693.61" y="1895.69" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">4 Foreign</text>
+	<text x="4693.61" y="2053.13" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">5 Domestic</text>
+	<text x="4693.61" y="2210.74" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">5 Foreign</text>
+</svg>

@@ -258,7 +258,12 @@ class TestFamilies:
                           ("gr bar, over(rep78)", "graphbar"),
                           ("graph hbar (mean) price", "hbar"), ("gr hbar price", "hbar"),
                           ("graph dot mpg", "graphdot"), ("  graph  dot mpg", "graphdot"),
-                          ("graph box mpg", None), ("graph twoway bar y x", None),
+                          ("graph box mpg", "box"), ("gr hbox mpg", "hbox"),
+                          ("graph pie, over(rep78)", "pie"),
+                          ("graph mat price mpg", "matrix"),
+                          ("graph matrix price mpg", "matrix"),
+                          ("graph export x.png", None), ("matrix dir", None),
+                          ("graph twoway bar y x", None),
                           ("twoway bar y x", None), ("bar y x", None), ("hbar price", None),
                           ("graph", None), ("", None)):
             assert gallery.family_page(cmd) == page, cmd
@@ -267,7 +272,10 @@ class TestFamilies:
         import dash_magic
         for cmd, dash in (("graph bar mpg, over(foreign)", "dash graph bar mpg, over(foreign)"),
                           ("gr bar mpg", "dash gr bar mpg"), ("graph hbar x", "dash hbar x"),
-                          ("graph dot mpg, over(rep78)", "dash graph dot mpg, over(rep78)")):
+                          ("graph dot mpg, over(rep78)", "dash graph dot mpg, over(rep78)"),
+                          ("graph box mpg, over(rep78)", "dash box mpg, over(rep78)"),
+                          ("graph pie, over(rep78)", "dash pie, over(rep78)"),
+                          ("graph matrix price mpg", "dash matrix price mpg")):
             assert gallery.family_dash(cmd) == dash == dash_magic.rewrite_line(cmd).text
 
     def test_family_rows_reads_the_list(self, tmp_path):
@@ -294,7 +302,10 @@ class TestPanelTexts:
     def test_the_label_is_the_rows(self):
         for cmd, label in (("graph bar mpg", "Stata on graph bar"),
                            ("graph hbar mpg", "Stata on graph hbar"),
-                           ("graph dot mpg", "Stata on graph dot")):
+                           ("graph dot mpg", "Stata on graph dot"),
+                           ("graph hbox mpg", "Stata on graph hbox"),
+                           ("graph pie, over(rep78)", "Stata on graph pie"),
+                           ("gr mat price mpg", "Stata on graph matrix")):
             r = family_row(cmd)
             assert gallery.panel_label(r, "twoway") == label
             assert gallery.panel_label(r, "dash") == "Stata on dash"
@@ -1146,7 +1157,7 @@ class TestMain:
         monkeypatch.setattr(gallery, "measure_load",
                             lambda paths: {os.path.basename(p): 0.25 for p in paths})
         want = gallery.pages(gallery.family_rows(gallery.FAMILY_PATH))
-        assert set(want) == {"graphbar", "hbar", "graphdot"}
+        assert set(want) == set(gallery.FAMILY_LABELS)
 
         def check(pages):
             got = _tree(str(g))
@@ -1175,7 +1186,7 @@ class TestMain:
             assert "capture noisily %s\n" % r["example"]["cmd"] in do
             assert '/%s.svg", as(svg) replace' % r["id"] in do
         assert gallery.main(args) == 0
-        check(["hbar", "graphbar", "graphdot"])
+        check(["hbar"] + [p for p in gallery.FAMILY_LABELS if p != "hbar"])
         with pytest.raises(SystemExit):
             gallery.main(args + ["--only", "scatter"])
         capsys.readouterr()

@@ -30,8 +30,9 @@ twoway refuses is dropped from the comparison, DECISIONS D52) and, with
 The gallery is built only at WP-50's closeout (DECISIONS P4-8).
 
 --families (WP-52 DC-3) builds the pages of Stata's other graph commands
-apart from the corpus: graphbar.html (graph bar), hbar.html (graph hbar) and
-graphdot.html (graph dot), or those --only names.  --run then names a scratch
+apart from the corpus: graphbar.html (graph bar), hbar.html (graph hbar),
+graphdot.html (graph dot), box.html, hbox.html, pie.html and matrix.html
+(graph box, hbox, pie and matrix), or those --only names.  --run then names a scratch
 folder to work in, not a corpus run.  The examples are the Stata commands of
 scripts/corpus/family_examples.txt; each one's dash command is the notebook's
 rewrite of it (dash_magic.rewrite_line).  Stata draws every example in one
@@ -190,19 +191,24 @@ def pages(rows):
 
 # ---- the graph families (WP-52 DC-3) ---------------------------------------------
 
+#: The page of each graph family, by its key in tables/first_words.tsv.
+FAMILY_PAGES = {"gbar": "graphbar", "ghbar": "hbar", "gdot": "graphdot",
+                "gbox": "box", "ghbox": "hbox", "gpie": "pie",
+                "gmatrix": "matrix"}
+
+
 def family_page(cmd):
     """The page of the Stata command *cmd*: "graphbar" for graph bar, "hbar"
-    for graph hbar, "graphdot" for graph dot, by its first two words as the
-    notebook's rewriter reads them (dash_magic's word sets); None for any
-    other command."""
+    for graph hbar, "graphdot" for graph dot, "box", "hbox", "pie" and
+    "matrix" for graph box, hbox, pie and matrix, by its first two words as
+    the notebook's rewriter reads them (dash_magic's table of first
+    words); None for any other command."""
     m = _TWO_WORDS_RE.match(cmd)
     if not m or m.group(1) not in dash_magic._GRAPH_WORDS:
         return None
-    for page, words in (("graphbar", dash_magic._GRAPH_BAR_WORDS),
-                        ("hbar", dash_magic._GRAPH_HBAR_WORDS),
-                        ("graphdot", dash_magic._GRAPH_DOT_WORDS)):
-        if m.group(2) in words:
-            return page
+    for first, two, key, on in dash_magic._FIRST_WORDS:
+        if on and m.group(2) in (two or first):
+            return FAMILY_PAGES.get(key)
     return None
 
 

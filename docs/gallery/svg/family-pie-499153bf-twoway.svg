@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- This is a Stata 19.5 generated SVG file (http://www.stata.com) -->
+
+<svg version="1.1" width="7.500in" height="4.500in" viewBox="0 0 5400 3240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>Stata Graph - Graph</desc>
+	<rect x="0" y="0" width="5400" height="3240" style="fill:#FFFFFF;stroke:none"/>
+	<rect x="0.00" y="0.00" width="5400.00" height="3240.00" style="fill:#FFFFFF"/>
+	<rect x="3.24" y="3.24" width="5393.52" height="3233.52" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<rect x="38.81" y="38.81" width="4756.89" height="3162.38" style="fill:#FFFFFF"/>
+	<rect x="42.05" y="42.05" width="4750.41" height="3155.90" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<defs>
+		<clipPath id="d1">
+			<path d="M2417.34 1620.00 L2679.52 133.13 A1509.81 1509.81 0 0 0 2417.34 110.19 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2417.34 1620.00 L2679.52 133.13 A1509.81 1509.81 0 0 0 2417.34 110.19 Z" style="stroke:none;fill:#3191FF"/>
+	<path d="M2417.34 1620.00 L2679.52 133.13 A1509.81 1509.81 0 0 0 2417.34 110.19 Z" style="fill:none;stroke:#1A85FF;stroke-width:6.00" clip-path="url(#d1)"/>
+	<defs>
+		<clipPath id="d2">
+			<path d="M2417.34 1620.00 L3607.09 690.47 A1509.81 1509.81 0 0 0 2679.52 133.13 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2417.34 1620.00 L3607.09 690.47 A1509.81 1509.81 0 0 0 2679.52 133.13 Z" style="stroke:none;fill:#D8296A"/>
+	<path d="M2417.34 1620.00 L3607.09 690.47 A1509.81 1509.81 0 0 0 2679.52 133.13 Z" style="fill:none;stroke:#D41159;stroke-width:6.00" clip-path="url(#d2)"/>
+	<defs>
+		<clipPath id="d3">
+			<path d="M2417.34 1620.00 L1685.38 2940.51 A1509.81 1509.81 0 0 0 3607.09 690.47 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2417.34 1620.00 L1685.38 2940.51 A1509.81 1509.81 0 0 0 3607.09 690.47 Z" style="stroke:none;fill:#3191FF"/>
+	<path d="M2417.34 1620.00 L1685.38 2940.51 A1509.81 1509.81 0 0 0 3607.09 690.47 Z" style="fill:none;stroke:#1A85FF;stroke-width:6.00" clip-path="url(#d3)"/>
+	<defs>
+		<clipPath id="d4">
+			<path d="M2417.34 1620.00 L1151.11 797.70 A1509.81 1509.81 0 0 0 1685.38 2940.51 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2417.34 1620.00 L1151.11 797.70 A1509.81 1509.81 0 0 0 1685.38 2940.51 Z" style="stroke:none;fill:#D8296A"/>
+	<path d="M2417.34 1620.00 L1151.11 797.70 A1509.81 1509.81 0 0 0 1685.38 2940.51 Z" style="fill:none;stroke:#D41159;stroke-width:6.00" clip-path="url(#d4)"/>
+	<defs>
+		<clipPath id="d5">
+			<path d="M2417.34 1620.00 L2417.34 110.19 A1509.81 1509.81 0 0 0 1151.11 797.70 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2417.34 1620.00 L2417.34 110.19 A1509.81 1509.81 0 0 0 1151.11 797.70 Z" style="stroke:none;fill:#3191FF"/>
+	<path d="M2417.34 1620.00 L2417.34 110.19 A1509.81 1509.81 0 0 0 1151.11 797.70 Z" style="fill:none;stroke:#1A85FF;stroke-width:6.00" clip-path="url(#d5)"/>
+	<rect x="4834.52" y="1200.15" width="487.69" height="839.70" style="fill:#FFFFFF"/>
+	<rect x="4837.76" y="1203.39" width="481.21" height="833.22" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<rect x="4883.12" y="1248.75" width="259.20" height="112.56" style="fill:#3191FF"/>
+	<rect x="4884.62" y="1250.25" width="256.20" height="109.56" style="fill:none;stroke:#3191FF;stroke-width:3.00"/>
+	<rect x="4883.12" y="1406.19" width="259.20" height="112.56" style="fill:#D8296A"/>
+	<rect x="4884.62" y="1407.69" width="256.20" height="109.56" style="fill:none;stroke:#D8296A;stroke-width:3.00"/>
+	<rect x="4883.12" y="1563.81" width="259.20" height="112.39" style="fill:#3191FF"/>
+	<rect x="4884.62" y="1565.31" width="256.20" height="109.39" style="fill:none;stroke:#3191FF;stroke-width:3.00"/>
+	<rect x="4883.12" y="1721.25" width="259.20" height="112.56" style="fill:#D8296A"/>
+	<rect x="4884.62" y="1722.75" width="256.20" height="109.56" style="fill:none;stroke:#D8296A;stroke-width:3.00"/>
+	<rect x="4883.12" y="1878.69" width="259.20" height="112.56" style="fill:#3191FF"/>
+	<rect x="4884.62" y="1880.19" width="256.20" height="109.56" style="fill:none;stroke:#3191FF;stroke-width:3.00"/>
+	<text x="5209.82" y="1344.38" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">1</text>
+	<text x="5209.82" y="1501.99" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">2</text>
+	<text x="5209.82" y="1659.44" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">3</text>
+	<text x="5209.82" y="1816.88" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">4</text>
+	<text x="5209.82" y="1974.49" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">5</text>
+</svg>

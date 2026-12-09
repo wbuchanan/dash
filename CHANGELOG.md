@@ -17,6 +17,7 @@ Stata's graph box, graph hbox, graph pie and graph matrix, drawn by dash in save
 - In a notebook's dash cells, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines (with `gr`, and `mat` to `matrix`) are drawn by dash: the graph word becomes `dash`; a family word with nothing after it, a bare `matrix`, `box` or `pie` line and every line Stata refuses are left to Stata (WP-53, DC-1)
 - dash matrix takes `table` bare, as a scatter does (it was refused; only `table(rows(#))` was taken), and its table lists every variable of the matrix, not the first two (WP-53, DC-2)
 - The help's section on Stata's other graph commands covers box, hbox, pie and matrix beside bar and dot: how each is typed, what hover, click, `table` and a filter do, eleven differences from Stata, and the options not drawn (WP-53, DC-2)
+- Gallery pages for graph box, graph hbox, graph pie and graph matrix: Stata's picture beside the live dash graph for 97 commands, each the command of a judged image pair (WP-53, DC-3)
 
 ## 0.2.0, 08dec2026
 

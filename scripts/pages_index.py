@@ -64,7 +64,9 @@ GALLERY_NOTE = ("Each page is a dash build of examples of Stata's graph commands
                 "draws from it.")
 #: The pages of Stata's other graph commands, in the menu's order: page
 #: name -> the Stata command it shows (bar.html and dot.html are twoway's).
-FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "graph dot"}
+FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "graph dot",
+                 "box": "graph box", "hbox": "graph hbox", "pie": "graph pie",
+                 "matrix": "graph matrix"}
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"

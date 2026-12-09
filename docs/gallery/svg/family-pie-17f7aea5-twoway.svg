@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- This is a Stata 19.5 generated SVG file (http://www.stata.com) -->
+
+<svg version="1.1" width="7.500in" height="4.500in" viewBox="0 0 5400 3240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>Stata Graph - Graph</desc>
+	<rect x="0" y="0" width="5400" height="3240" style="fill:#FFFFFF;stroke:none"/>
+	<rect x="0.00" y="0.00" width="5400.00" height="3240.00" style="fill:#FFFFFF"/>
+	<rect x="3.24" y="3.24" width="5393.52" height="3233.52" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<rect x="226.80" y="290.59" width="1742.18" height="2668.28" style="fill:#FFFFFF"/>
+	<rect x="229.55" y="293.34" width="1736.67" height="2662.77" style="fill:none;stroke:#FFFFFF;stroke-width:5.51"/>
+	<rect x="2195.78" y="290.59" width="1742.17" height="2668.28" style="fill:#FFFFFF"/>
+	<rect x="2198.53" y="293.34" width="1736.67" height="2662.77" style="fill:none;stroke:#FFFFFF;stroke-width:5.51"/>
+	<defs>
+		<clipPath id="d1">
+			<path d="M1097.89 1624.73 L1083.74 814.34 A810.51 810.51 0 1 0 1097.89 814.22 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M1097.89 1624.73 L1083.74 814.34 A810.51 810.51 0 1 0 1097.89 814.22 Z" style="stroke:none;fill:#3191FF"/>
+	<path d="M1097.89 1624.73 L1083.74 814.34 A810.51 810.51 0 1 0 1097.89 814.22 Z" style="fill:none;stroke:#1A85FF;stroke-width:6.00" clip-path="url(#d1)"/>
+	<defs>
+		<clipPath id="d2">
+			<path d="M1097.89 1624.73 L1097.89 814.22 A810.51 810.51 0 0 0 1083.74 814.34 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M1097.89 1624.73 L1097.89 814.22 A810.51 810.51 0 0 0 1083.74 814.34 Z" style="stroke:none;fill:#D8296A"/>
+	<path d="M1097.89 1624.73 L1097.89 814.22 A810.51 810.51 0 0 0 1083.74 814.34 Z" style="fill:none;stroke:#D41159;stroke-width:6.00" clip-path="url(#d2)"/>
+	<defs>
+		<clipPath id="d3">
+			<path d="M3066.86 1624.73 L3052.72 814.34 A810.51 810.51 0 1 0 3066.86 814.22 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M3066.86 1624.73 L3052.72 814.34 A810.51 810.51 0 1 0 3066.86 814.22 Z" style="stroke:none;fill:#3191FF"/>
+	<path d="M3066.86 1624.73 L3052.72 814.34 A810.51 810.51 0 1 0 3066.86 814.22 Z" style="fill:none;stroke:#1A85FF;stroke-width:6.00" clip-path="url(#d3)"/>
+	<defs>
+		<clipPath id="d4">
+			<path d="M3066.86 1624.73 L3066.86 814.22 A810.51 810.51 0 0 0 3052.72 814.34 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M3066.86 1624.73 L3066.86 814.22 A810.51 810.51 0 0 0 3052.72 814.34 Z" style="stroke:none;fill:#D8296A"/>
+	<path d="M3066.86 1624.73 L3066.86 814.22 A810.51 810.51 0 0 0 3052.72 814.34 Z" style="fill:none;stroke:#D41159;stroke-width:6.00" clip-path="url(#d4)"/>
+	<rect x="226.80" y="152.21" width="1742.18" height="138.38" style="fill:#F0F0F0;stroke:#F0F0F0;stroke-width:5.51"/>
+	<text x="1097.89" y="258.24" style="font-family:'Helvetica';font-size:105.13px;fill:#000000" text-anchor="middle">Domestic</text>
+	<rect x="2195.78" y="152.21" width="1742.17" height="138.38" style="fill:#F0F0F0;stroke:#F0F0F0;stroke-width:5.51"/>
+	<text x="3066.86" y="258.24" style="font-family:'Helvetica';font-size:105.13px;fill:#000000" text-anchor="middle">Foreign</text>
+	<rect x="4090.33" y="1371.94" width="1157.46" height="367.20" style="fill:#FFFFFF"/>
+	<rect x="4093.57" y="1375.18" width="1150.98" height="360.72" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<rect x="4138.93" y="1420.54" width="259.20" height="112.56" style="fill:#3191FF"/>
+	<rect x="4140.43" y="1422.04" width="256.20" height="109.56" style="fill:none;stroke:#3191FF;stroke-width:3.00"/>
+	<rect x="4138.93" y="1578.15" width="259.20" height="112.39" style="fill:#D8296A"/>
+	<rect x="4140.43" y="1579.65" width="256.20" height="109.39" style="fill:none;stroke:#D8296A;stroke-width:3.00"/>
+	<text x="4465.63" y="1516.34" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">Price</text>
+	<text x="4465.63" y="1673.78" style="font-family:'Helvetica';font-size:112.56px;fill:#000000">Mileage (mpg)</text>
+	<text x="132.81" y="3080.13" style="font-family:'Helvetica';font-size:89.94px;fill:#000000">Graphs by Car origin</text>
+</svg>

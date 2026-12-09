@@ -1,7 +1,8 @@
 # The gallery's examples of Stata's other graph commands (WP-52 DC-3):
 # scripts/corpus/gallery.py --families draws each beside the dash graph of
-# its rewrite (dash_magic.rewrite_line) on graphbar.html, hbar.html and
-# graphdot.html.  One Stata command a line; a `data: <name>' line names the
+# its rewrite (dash_magic.rewrite_line) on graphbar.html, hbar.html,
+# graphdot.html and (WP-53 DC-3) box.html, hbox.html, pie.html and
+# matrix.html.  One Stata command a line; a `data: <name>' line names the
 # dataset (sysuse <name>, clear) of the commands after it.  Every command
 # is the Stata command of a judged image pair of
 # scripts/corpus/family_pairs.jsonl; scheme(stcolor) stays, as neither side
@@ -66,3 +67,112 @@ graph dot mpg, over(rep78) exclude0 ytitle("Miles per gallon") ylabel(15(5)30) s
 graph dot (mean) mpg trunk, over(rep78) stack scheme(stcolor)
 data: nlsw88
 graph dot (mean) wage, over(occupation) noextendline scheme(stcolor)
+
+# graph box
+data: auto
+graph box price, scheme(stcolor)
+graph box price, over(rep78) scheme(stcolor)
+graph box price, over(foreign) over(rep78) scheme(stcolor)
+graph box price weight, over(rep78) scheme(stcolor)
+graph box price, over(foreign) over(rep78) asyvars scheme(stcolor)
+graph box price weight, scheme(stcolor)
+graph box price, over(rep78) alsize(30) scheme(stcolor)
+graph box price, over(rep78) alsize(0) scheme(stcolor)
+graph box price weight, over(rep78) boxgap(50) scheme(stcolor)
+graph box price, by(foreign) scheme(stcolor)
+graph box price, by(rep78, missing) scheme(stcolor)
+graph box price, over(rep78) by(foreign, total) scheme(stcolor)
+graph box price, over(rep78) capsize(5) scheme(stcolor)
+graph box price, over(rep78) medtype(cline) scheme(stcolor)
+graph box price, over(rep78) cwhiskers scheme(stcolor)
+graph box price, over(foreign, gap(200)) over(rep78) scheme(stcolor)
+graph box price, over(rep78) intensity(100) scheme(stcolor)
+graph box price, over(rep78) medtype(line) scheme(stcolor)
+graph box price, over(rep78) marker(1, msymbol(X) msize(large)) scheme(stcolor)
+graph box price, over(rep78) medtype(marker) scheme(stcolor)
+graph box price, over(rep78) nooutsides scheme(stcolor)
+graph box price, over(rep78) outergap(50) scheme(stcolor)
+graph box price, over(rep78) title("t") ytitle("y") note("n") scheme(stcolor)
+graph box price, over(rep78, total) scheme(stcolor)
+graph box price, over(rep78, total) over(foreign) scheme(stcolor)
+graph box price, over(rep78) cwhiskers lines(lcolor(red) lwidth(thick)) scheme(stcolor)
+graph box price mpg, over(foreign) box(1, color(green)) box(2, lpattern(dash)) legend(pos(6)) scheme(stcolor)
+graph box price [aw=weight], over(rep78) scheme(stcolor)
+graph box mpg, over(foreign) yreverse ytitle(m) scheme(stcolor)
+graph box price mpg, ascategory scheme(stcolor)
+graph box price mpg, yvaroptions(total) scheme(stcolor)
+graph box price mpg, over(foreign) yvaroptions(total sort(1) descending) scheme(stcolor)
+graph box price mpg rep78, yvaroptions(total) cw scheme(stcolor)
+
+# graph hbox
+data: auto
+graph hbox price, scheme(stcolor)
+graph hbox price, over(rep78) scheme(stcolor)
+graph hbox price, over(foreign) over(rep78) scheme(stcolor)
+graph hbox price weight, over(rep78) scheme(stcolor)
+graph hbox price, over(foreign) over(rep78) asyvars scheme(stcolor)
+graph hbox price, by(foreign) scheme(stcolor)
+graph hbox price, over(rep78, total) scheme(stcolor)
+graph hbox price, over(rep78) medtype(cline) medline(lcolor(red)) scheme(stcolor)
+graph hbox price mpg, ascategory yvaroptions(total) scheme(stcolor)
+
+# graph pie
+data: auto
+graph pie, over(rep78) scheme(stcolor)
+graph pie price mpg weight, scheme(stcolor)
+graph pie price, over(rep78) scheme(stcolor)
+graph pie, over(rep78) sort descending scheme(stcolor)
+graph pie, over(rep78) missing scheme(stcolor)
+graph pie, over(rep78) title("t") note("n") scheme(stcolor)
+graph pie, over(rep78) legend(off) scheme(stcolor)
+graph pie, over(rep78 foreign) scheme(stcolor)
+graph pie, over(rep78) angle0(45) noclockwise scheme(stcolor)
+graph pie [aw=trunk], over(rep78) scheme(stcolor)
+graph pie, over(rep78) pie(1, explode) pie(3, explode(10)) scheme(stcolor)
+graph pie, over(rep78) plabel(_all percent, color(magenta)) scheme(stcolor)
+graph pie, over(rep78) plabel(_all name, gap(10) color(magenta) size(large)) scheme(stcolor)
+graph pie price, over(rep78) plabel(_all sum, color(magenta) format(%9.0fc)) scheme(stcolor)
+graph pie, over(rep78) pie(1, explode) pie(3, explode(10)) plabel(_all name, color(magenta)) scheme(stcolor)
+graph pie, over(rep78) plabel(_all name, position(outside) color(magenta)) scheme(stcolor)
+graph pie, over(rep78) plabel(3 "ab" "c", box fcolor(magenta) margin(small)) scheme(stcolor)
+graph pie, over(rep78) plabel(_all percent, orientation(vertical) color(magenta)) scheme(stcolor)
+graph pie, over(rep78) plabel(_all percent, color(magenta)) plabel(3 "three", gap(15)) scheme(stcolor)
+graph pie, over(rep78) ptext(0 20 "east" 90 40 "north" "two", color(magenta)) scheme(stcolor)
+graph pie, over(rep78) ptext(30 30 "ab" "c", placement(e) color(magenta) size(large)) scheme(stcolor)
+graph pie, over(rep78) intensity(50) plabel(_all name, color(magenta)) scheme(stcolor)
+graph pie, over(rep78) intensity(*.5) plabel(_all name, color(magenta)) scheme(stcolor)
+graph pie, over(rep78) pie(3, color(magenta)) pie(1, color(cyan)) intensity(100) scheme(stcolor)
+graph pie, over(rep78) pie(3, color(magenta%50)) plabel(_all name, color(magenta)) scheme(stcolor)
+graph pie, over(rep78) line(lcolor(magenta) lwidth(thick)) scheme(stcolor)
+graph pie, over(rep78) line(lcolor(magenta) lwidth(vthick) lalign(center)) scheme(stcolor)
+graph pie, over(rep78) pcycle(2) scheme(stcolor)
+graph pie, over(rep78) by(foreign) scheme(stcolor)
+graph pie, over(rep78) by(foreign, total) plabel(_all percent, color(magenta)) scheme(stcolor)
+graph pie, over(rep78) by(foreign, rows(2) legend(off)) scheme(stcolor)
+graph pie price mpg, by(foreign) scheme(stcolor)
+graph pie, over(rep78) noclockwise angle0(45) pie(2, explode) plabel(_all percent, color(magenta)) scheme(stcolor)
+
+# graph matrix
+data: auto
+graph matrix price mpg weight, scheme(stcolor)
+graph matrix price mpg, scheme(stcolor)
+graph matrix price mpg weight length, scheme(stcolor)
+graph matrix price mpg weight length turn displacement, scheme(stcolor)
+graph matrix price mpg weight, half scheme(stcolor)
+graph matrix price mpg weight, msymbol(Th) mcolor(magenta) msize(large) scheme(stcolor)
+graph matrix price mpg weight [aw=trunk], scheme(stcolor)
+graph matrix price mpg weight, title("t") note("n") scheme(stcolor)
+graph matrix price mpg weight in 1/5, mlabel(make) scheme(stcolor)
+graph matrix price mpg weight, diagonal("Cost" . "Mass", fcolor(yellow) color(red) size(large)) scheme(stcolor)
+graph matrix price mpg weight, diagopts(lcolor(red) lwidth(thick) bmargin(large)) scheme(stcolor)
+graph matrix price mpg weight, scale(1.5) title("t") note("n") scheme(stcolor)
+graph matrix price mpg weight, iscale(1) scheme(stcolor)
+graph matrix price mpg weight, iscale(*.5) scheme(stcolor)
+graph matrix price mpg weight, jitter(20) jitterseed(1) scheme(stcolor)
+graph matrix price mpg weight, maxes(ylabel(#5) xlabel(, grid)) scheme(stcolor)
+graph matrix price mpg weight, maxes(ylabel(#6, angle(45) labcolor(red)) xlabel(, format(%9.1f))) scheme(stcolor)
+graph matrix price mpg weight, maxes(ymtick(##5) xtick(#10) xscale(off)) scheme(stcolor)
+graph matrix price mpg weight, ylabel(#5) xlabel(minmax) ymlabel(##2) yvarlabel("a" "b") tline(5000) scheme(stcolor)
+graph matrix price mpg weight, bmsymbol(X) msymbol(Oh) scheme(stcolor)
+graph matrix price mpg weight, by(foreign) scheme(stcolor)
+graph matrix price mpg weight, by(foreign, total) scheme(stcolor)

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- This is a Stata 19.5 generated SVG file (http://www.stata.com) -->
+
+<svg version="1.1" width="7.500in" height="4.500in" viewBox="0 0 5400 3240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>Stata Graph - Graph</desc>
+	<rect x="0" y="0" width="5400" height="3240" style="fill:#FFFFFF;stroke:none"/>
+	<rect x="0.00" y="0.00" width="5400.00" height="3240.00" style="fill:#FFFFFF"/>
+	<rect x="3.24" y="3.24" width="5393.52" height="3233.52" style="fill:none;stroke:#FFFFFF;stroke-width:6.48"/>
+	<rect x="226.80" y="290.59" width="4946.40" height="1226.14" style="fill:#FFFFFF"/>
+	<rect x="229.55" y="293.34" width="4940.89" height="1220.63" style="fill:none;stroke:#FFFFFF;stroke-width:5.51"/>
+	<rect x="226.80" y="1732.73" width="4946.40" height="1226.14" style="fill:#FFFFFF"/>
+	<rect x="229.55" y="1735.48" width="4940.89" height="1220.63" style="fill:none;stroke:#FFFFFF;stroke-width:5.51"/>
+	<defs>
+		<clipPath id="d1">
+			<path d="M2700.00 903.66 L2842.99 369.99 A552.49 552.49 0 0 0 2700.00 351.17 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2700.00 903.66 L2842.99 369.99 A552.49 552.49 0 0 0 2700.00 351.17 Z" style="stroke:none;fill:#3191FF"/>
+	<path d="M2700.00 903.66 L2842.99 369.99 A552.49 552.49 0 0 0 2700.00 351.17 Z" style="fill:none;stroke:#1A85FF;stroke-width:6.00" clip-path="url(#d1)"/>
+	<defs>
+		<clipPath id="d2">
+			<path d="M2700.00 903.66 L3233.66 760.66 A552.49 552.49 0 0 0 2842.99 369.99 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2700.00 903.66 L3233.66 760.66 A552.49 552.49 0 0 0 2842.99 369.99 Z" style="stroke:none;fill:#D8296A"/>
+	<path d="M2700.00 903.66 L3233.66 760.66 A552.49 552.49 0 0 0 2842.99 369.99 Z" style="fill:none;stroke:#D41159;stroke-width:6.00" clip-path="url(#d2)"/>
+	<defs>
+		<clipPath id="d3">
+			<path d="M2700.00 903.66 L2151.63 836.32 A552.49 552.49 0 1 0 3233.66 760.66 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2700.00 903.66 L2151.63 836.32 A552.49 552.49 0 1 0 3233.66 760.66 Z" style="stroke:none;fill:#19C58C"/>
+	<path d="M2700.00 903.66 L2151.63 836.32 A552.49 552.49 0 1 0 3233.66 760.66 Z" style="fill:none;stroke:#00BF7F;stroke-width:6.00" clip-path="url(#d3)"/>
+	<defs>
+		<clipPath id="d4">
+			<path d="M2700.00 903.66 L2557.01 369.99 A552.49 552.49 0 0 0 2151.63 836.32 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2700.00 903.66 L2557.01 369.99 A552.49 552.49 0 0 0 2151.63 836.32 Z" style="stroke:none;fill:#FFD819"/>
+	<path d="M2700.00 903.66 L2557.01 369.99 A552.49 552.49 0 0 0 2151.63 836.32 Z" style="fill:none;stroke:#FFD400;stroke-width:6.00" clip-path="url(#d4)"/>
+	<defs>
+		<clipPath id="d5">
+			<path d="M2700.00 903.66 L2700.00 351.17 A552.49 552.49 0 0 0 2557.01 369.99 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2700.00 903.66 L2700.00 351.17 A552.49 552.49 0 0 0 2557.01 369.99 Z" style="stroke:none;fill:#6141A3"/>
+	<path d="M2700.00 903.66 L2700.00 351.17 A552.49 552.49 0 0 0 2557.01 369.99 Z" style="fill:none;stroke:#4F2C99;stroke-width:6.00" clip-path="url(#d5)"/>
+	<defs>
+		<clipPath id="d6">
+			<path d="M2700.00 2345.79 L3129.36 1998.10 A552.49 552.49 0 0 0 2700.00 1793.31 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2700.00 2345.79 L3129.36 1998.10 A552.49 552.49 0 0 0 2700.00 1793.31 Z" style="stroke:none;fill:#19C58C"/>
+	<path d="M2700.00 2345.79 L3129.36 1998.10 A552.49 552.49 0 0 0 2700.00 1793.31 Z" style="fill:none;stroke:#00BF7F;stroke-width:6.00" clip-path="url(#d6)"/>
+	<defs>
+		<clipPath id="d7">
+			<path d="M2700.00 2345.79 L2457.81 2842.37 A552.49 552.49 0 0 0 3129.36 1998.10 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2700.00 2345.79 L2457.81 2842.37 A552.49 552.49 0 0 0 3129.36 1998.10 Z" style="stroke:none;fill:#FFD819"/>
+	<path d="M2700.00 2345.79 L2457.81 2842.37 A552.49 552.49 0 0 0 3129.36 1998.10 Z" style="fill:none;stroke:#FFD400;stroke-width:6.00" clip-path="url(#d7)"/>
+	<defs>
+		<clipPath id="d8">
+			<path d="M2700.00 2345.79 L2700.00 1793.31 A552.49 552.49 0 0 0 2457.81 2842.37 Z"/>
+		</clipPath>
+	</defs>
+	<path d="M2700.00 2345.79 L2700.00 1793.31 A552.49 552.49 0 0 0 2457.81 2842.37 Z" style="stroke:none;fill:#6141A3"/>
+	<path d="M2700.00 2345.79 L2700.00 1793.31 A552.49 552.49 0 0 0 2457.81 2842.37 Z" style="fill:none;stroke:#4F2C99;stroke-width:6.00" clip-path="url(#d8)"/>
+	<rect x="226.80" y="152.21" width="4946.40" height="138.38" style="fill:#F0F0F0;stroke:#F0F0F0;stroke-width:5.51"/>
+	<text x="2700.00" y="258.24" style="font-family:'Helvetica';font-size:105.13px;fill:#000000" text-anchor="middle">Domestic</text>
+	<rect x="226.80" y="1594.52" width="4946.40" height="138.21" style="fill:#F0F0F0;stroke:#F0F0F0;stroke-width:5.51"/>
+	<text x="2700.00" y="1700.38" style="font-family:'Helvetica';font-size:105.13px;fill:#000000" text-anchor="middle">Foreign</text>
+	<text x="132.81" y="3080.13" style="font-family:'Helvetica';font-size:89.94px;fill:#000000">Graphs by Car origin</text>
+</svg>
