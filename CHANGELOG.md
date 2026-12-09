@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0, unreleased
+## 0.3.0, 09dec2026
 
 ### New in WP-53
 
@@ -19,6 +19,7 @@ Stata's graph box, graph hbox, graph pie and graph matrix, drawn by dash in save
 - The help's section on Stata's other graph commands covers box, hbox, pie and matrix beside bar and dot: how each is typed, what hover, click, `table` and a filter do, eleven differences from Stata, and the options not drawn (WP-53, DC-2)
 - Gallery pages for graph box, graph hbox, graph pie and graph matrix: Stata's picture beside the live dash graph for 97 commands, each the command of a judged image pair (WP-53, DC-3)
 - A guide example of box plots, pies and scatterplot matrices on one linked page; README names the four commands (WP-53, DC-4)
+- Version 0.3.0; the package description names graph box, hbox, pie and matrix (WP-53, DC-5)
 
 ## 0.2.0, 08dec2026
 
