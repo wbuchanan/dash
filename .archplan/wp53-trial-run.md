@@ -172,3 +172,16 @@ Shapes, median seconds to open (3.9 / 3.8): wedges 10: 0.05; 500: 0.06; 2,000: 0
 - `scripts/extract_graph_family53_truth.do` (parts W, O, S, G; `GF_ONLY` picks parts)
 - `test/fixtures/wp53_command_words_truth.json`, `box_stats_truth.json`, `box_geometry_truth.json`, `pie_geometry_truth.json`, `matrix_layout_truth.json`, `box_options_truth.json`, `pie_options_truth.json`, `matrix_options_truth.json`
 - `<T>/gf`, `<T>/gfo` (logs and SVGs), `<T>/t1`, `<T>/t8`, `<T>/t9`, `<T>/t10`, `<T>/t12`, `<T>/t15`
+
+## Rulings given (09dec2026)
+
+| # | Ruling |
+|---|---|
+| D104 | Q-53.2: warn but draw; `matrix_panels` at 132 panels. |
+| D105 | Q-53.3: a second table of outside values from `dash_agg_shapes` for kind `box` (option A of three: second table; separate function; show or hide data rows). |
+| D106 | Q-53.4: matrix scheme entries read under all 26 schemes. |
+| D107 | Q-53.5: no dash-only extras.  Q-53.6: a filtered pie keeps the unfiltered categories' colours and keys. |
+| D108 | A-51: `dash mat` to `dash matrix` accepted. |
+| D109 | A-53: `half` refused only with `diagonal()`. |
+| D110 | A-57: exact shares, not whole degrees. |
+
