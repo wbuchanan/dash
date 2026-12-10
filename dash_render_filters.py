@@ -3405,6 +3405,174 @@ function dash_c_grmeanby(frame, spec) {
     out[spec.var] = lab;
     return out;
 }
+// A number as a Stata macro holds it ("local x = <number>"): sixteen
+// significant digits.
+function dash_macro_num(x) {
+    return Number.isFinite(x) ? Number(x.toPrecision(16)) : x;
+}
+// Stata's autocode(x, n, x0, x1): the upper end of the one of n equal
+// parts of x0 to x1 that holds x; the first part's below x0, x1 above it.
+function dash_autocode(x, n, x0, x1) {
+    const step = (x1 - x0) / n;
+    for (let i = 1; i < n; i++) {
+        const b = x0 + i * step;
+        if (x <= b) return b;
+    }
+    return x1;
+}
+// Stata's dotplot (dotplot.ado): a dot a value, stacked sideways where
+// values share a place.  The columns are spec.list's variables (number k
+// at x = k), or the one variable spec.var at the values of spec.over
+// (a text variable's by the build's codes, spec.o<code> its texts) or at
+// 1.  A value is held as a float and grouped (Group_y): to the unit
+// (max - min)/ny rounded to the smallest gap between two values, the
+// values as they are when that unit is below the gap or with spec.exact;
+// spec.bounded takes autocode()'s ny parts instead; spec.ylog groups the
+// logs.  Dot k of the N at one place stands k - 1 steps to the right of
+// its column, or about it with spec.centre (k - (N + 1)/2), a step being
+// the x range over nx; nx is spec.nx or int(columns x (largest step +
+// columns^.3)).  One column that is not centred is drawn at k, the
+// count.  spec.stat "mean" or "median": that of each column's values at
+// every dot of it (P_m); spec.bar: the mean less and plus the standard
+// deviation, or the quartiles (P_b1, P_b2).  Columns P_y, P_x, P_m,
+// P_b1, P_b2, P_members (the row behind each dot) and, under spec.var's
+// name, the bars' text "-".
+function dash_c_dotplot(frame, spec) {
+    const P = spec.prefix + "_";
+    const rid = frame[spec.row_id] || [];
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const list = String(spec.list || spec.var).split(" ").filter(s => s !== "");
+    const many = list.length > 1;
+    const ov = (!many && spec.over) ? (frame[spec.over] || []) : null;
+    const num = (v) => !(v === null || v === undefined || !Number.isFinite(v));
+    let code = null;
+    if (ov && spec.otext === "1") {
+        code = new Map();
+        for (const k in spec) {
+            const m = /^o([0-9]+)$/.exec(k);
+            if (m) code.set(String(spec[k]), Number(m[1]));
+        }
+    }
+    const ys = [], xs = [], ids = [];
+    for (let k = 0; k < list.length; k++) {
+        const col = frame[list[k]] || [];
+        for (let i = 0; i < col.length; i++) {
+            if (!num(col[i])) continue;
+            if (keep && !keep.has(rid[i])) continue;
+            let x = many ? k + 1 : 1;
+            if (ov) {
+                const g = ov[i];
+                if (code) {
+                    x = (g === null || g === undefined) ? undefined : code.get(String(g));
+                    if (x === undefined) continue;
+                }
+                else {
+                    if (!num(g)) continue;
+                    x = Math.fround(g);
+                }
+            }
+            ys.push(Math.fround(col[i])); xs.push(x); ids.push(rid[i]);
+        }
+    }
+    const n = ys.length;
+    const centre = spec.centre === "1";
+    const ylog = spec.ylog === "1", xlog = spec.xlog === "1";
+    const cols = many ? list.length : new Set(xs).size;
+    let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+    for (let i = 0; i < n; i++) {
+        if (xs[i] < xmin) xmin = xs[i];
+        if (xs[i] > xmax) xmax = xs[i];
+        if (ys[i] < ymin) ymin = ys[i];
+        if (ys[i] > ymax) ymax = ys[i];
+    }
+    let xrange = xlog ? Math.log(xmax) - Math.log(xmin) : xmax - xmin;
+    if (!(Math.abs(xrange) >= 1e-6)) xrange = 1;
+    xrange = dash_macro_num(xrange);
+    // The grouped values.
+    let yc = ys.slice();
+    if (spec.exact !== "1" && n) {
+        const t = ylog ? Math.log : (v => v);
+        const o = ys.slice().sort((a, b) => a - b);
+        let gap = Infinity;
+        for (let i = 1; i < n; i++) {
+            const d = Math.fround(t(o[i]) - t(o[i - 1]));
+            if (d > 0 && d < gap) gap = d;
+        }
+        const ny = Number(spec.ny);
+        const lo = dash_macro_num(ymin), hi = dash_macro_num(ymax);
+        const unit = ylog ? dash_macro_num((Math.log(hi) - Math.log(lo)) / ny) : (hi - lo) / ny;
+        let prec = gap < Infinity ? dash_macro_num(gap) : 0;
+        if (unit < prec) prec = 0;
+        else prec = dash_macro_num(dash_round_to(unit, prec));
+        const cut = spec.bounded === "1" && prec > 0;
+        yc = ys.map(function (v) {
+            let g;
+            if (ylog) g = Math.exp(cut ? dash_autocode(Math.log(v), ny, Math.log(lo), Math.log(hi)) - unit / 2
+                : dash_round_to(Math.log(v), prec));
+            else g = cut ? dash_autocode(v, ny, lo, hi) - (hi - lo) / (2 * ny) : dash_round_to(v, prec);
+            return Math.fround(g);
+        });
+    }
+    // Each dot's number at its place.
+    const count = new Map(), pos = new Array(n);
+    for (let i = 0; i < n; i++) {
+        const k = xs[i] + "|" + yc[i];
+        const c = (count.get(k) || 0) + 1;
+        count.set(k, c); pos[i] = c;
+    }
+    const step = new Array(n);
+    let far = -Infinity;
+    for (let i = 0; i < n; i++) {
+        const N = count.get(xs[i] + "|" + yc[i]);
+        step[i] = centre ? pos[i] - (N + 1) / 2 : pos[i] - 1;
+        if (Number.isFinite(yc[i]) && step[i] > far) far = step[i];
+    }
+    let nx = Number(spec.nx) || 0;
+    if (!nx) nx = Math.trunc(cols * ((centre ? 2 : 1) * far + Math.pow(cols, 0.3)));
+    const per = dash_macro_num(nx / xrange);
+    const one = !centre && cols === 1;
+    const x = new Array(n);
+    for (let i = 0; i < n; i++) {
+        const v = one ? pos[i] : Math.fround(xlog ? Math.exp(Math.log(xs[i]) + step[i] / per) : xs[i] + step[i] / per);
+        x[i] = Number.isFinite(v) ? v : null;
+    }
+    // The mean or median of a column, and its bars.
+    const m = new Array(n).fill(null), b1 = new Array(n).fill(null), b2 = new Array(n).fill(null);
+    if (spec.stat || spec.bar === "1") {
+        const by = new Map();
+        for (let i = 0; i < n; i++) {
+            if (!by.has(xs[i])) by.set(xs[i], []);
+            by.get(xs[i]).push(i);
+        }
+        const put = (a, i, v) => { a[i] = Number.isFinite(v) ? v : null; };
+        for (const rows of by.values()) {
+            const vals = rows.map(i => ys[i]).sort((a, b) => a - b);
+            let sum = 0;
+            for (const v of vals) sum += v;
+            const mean = sum / vals.length;
+            let mid = NaN, lo = NaN, hi = NaN;
+            if (spec.stat === "mean") mid = Math.fround(mean);
+            else if (spec.stat === "median") mid = Math.fround(dash_r_pctl(vals, 50));
+            if (spec.bar === "1" && spec.stat === "mean") {
+                let ss = 0;
+                for (const v of vals) ss += (v - mean) * (v - mean);
+                const sd = Math.fround(vals.length > 1 ? Math.sqrt(ss / (vals.length - 1)) : NaN);
+                lo = Math.fround(mid - sd); hi = Math.fround(mid + sd);
+            }
+            else if (spec.bar === "1") {
+                lo = Math.fround(dash_r_pctl(vals, 25)); hi = Math.fround(dash_r_pctl(vals, 75));
+            }
+            for (const i of rows) { put(m, i, mid); put(b1, i, lo); put(b2, i, hi); }
+        }
+    }
+    const out = {};
+    out[P + "y"] = yc.map(v => Number.isFinite(v) ? v : null);
+    out[P + "x"] = x; out[P + "m"] = m; out[P + "b1"] = b1; out[P + "b2"] = b2;
+    out[P + "members"] = ids.map(i => [i]);
+    out[P + "nx"] = new Array(n).fill(nx);
+    out[spec.var] = new Array(n).fill("-");
+    return out;
+}
 // The rows a command form's curve is fitted to: spec.var's values that
 // are numbers, among spec.rows when given, with spec.wvar's weights
 // (a row whose weight is missing or not above 0 is left out); {x, w}
@@ -3661,7 +3829,7 @@ function dash_c_lpoly(frame, spec) {
     out[P + "hi"] = S.map(() => null);
     return out;
 }
-const DASH_CMD = {c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby};
+const DASH_CMD = {c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

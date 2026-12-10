@@ -260,6 +260,13 @@ def _cmd_calls():
                               "f1l1": "one", "f1l2": "two"}),
               ("c_grmeanby", {"part": "line", "factors": "w a",
                               "stat": "median", "wvar": "w"})]
+    # WP-54 54-10: dotplot (w's values as over()'s, v and a as a list).
+    parts += [("c_dotplot", {"ny": "35"}),
+              ("c_dotplot", {"over": "w", "ny": "3", "stat": "mean",
+                             "bar": "1"}),
+              ("c_dotplot", {"list": "v a", "ny": "35", "centre": "1",
+                             "stat": "median", "bar": "1"}),
+              ("c_dotplot", {"over": "w", "bounded": "1", "ny": "4"})]
     for key, part in parts:
         for keep in (None, [0, 2, 3, 5, 8], []):
             spec = dict(base, rows=keep, **part)

@@ -62,6 +62,9 @@ _PL = ["Scatter", "Line"]
     # the labelled points: the labels are counted again with them
     ("c_grmeanby", cf.grmeanby_plots(factors="foreign price")[1:],
      ("x", "y"), ["Scatter", "Text"]),
+    # the dots and the mean's row are stacked again from the kept rows
+    ("c_dotplot", cf.dotplot_plots(over="foreign", stat="mean"), ("x", "y"),
+     ["Scatter", "Scatter"]),
 ])
 def test_a_filter_move_counts_every_layer_again(tmp_path, key, plots, cols,
                                                 glyphs):

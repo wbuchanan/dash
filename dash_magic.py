@@ -129,7 +129,7 @@ _FIRST_WORDS = (
     (("quantile",), (), "c_quantile", True),
     (("symplot",), (), "c_symplot", True),
     (("spikeplot",), (), "c_spikeplot", True),
-    (("dotplot",), (), "c_dotplot", False),
+    (("dotplot",), (), "c_dotplot", True),
     (("grmeanby",), (), "c_grmeanby", True),
     (("gladder",), (), "c_gladder", False),
     (("qladder",), (), "c_qladder", False),

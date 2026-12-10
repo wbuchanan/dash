@@ -47,7 +47,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -494,6 +494,199 @@ program define _dash_cmd_k_c_grmeanby
     mata: _dash_cmd_layer(2, "scatter", (_dash_cmd_p, "part", "points", "y", "y", "x", "x", "yname", st_local("summarize"), "xname", "variable"))
     capture mata: mata drop _dash_cmd_p
     global dash__cm_n 2
+end
+
+// ================================================================
+// _dash_cmd_k_c_dotplot <rest>  -- Stata's dotplot (WP-54 54-10;
+// dotplot.ado read line by line, traced d_*): varname [if] [in] [,
+// over(varname) ...] or varlist [if] [in] [, ...], with nx() ny() incr()
+// mean median bar bounded center nogroup, the unlisted exact_y ylog xlog
+// average(mean|median), and twoway's options.  Stata's own command runs
+// first without drawing (its unlisted showgr): its refusals and r(nx),
+// r(ny) are Stata's.  The picture is dotplot.ado's one scatter of
+// several y variables, a layer each here, all of the page function
+// dash_c_dotplot:
+//   the dots; with bar two rows of "-" at each dot's x (marker labels at
+//   the centre, no marker); with mean or median a row of plus signs
+// in the pstyles p1, p2 ... of their order.  The x axis: over()'s values
+// by their labels, every incr()-th (at most 25), under over()'s label;
+// the variables' labels for a list; "Frequency" for one column, which
+// counts.  Its range and labels are the build's.  The user's options are
+// the first layer's, as a single style is the first variable's in Stata;
+// msymbol() is a list, a symbol a layer, and typed it replaces the whole
+// of dotplot's own (measured: with bar, msymbol(Oh) draws the rows as
+// circles).  Refusals as measured: by() r(198), over() with a list
+// r(198), incr(0) r(198), mean with median r(198), plot() and addplot()
+// r(198), a marker label option with a list r(198), no observations
+// r(2000).
+// ================================================================
+program define _dash_cmd_k_c_dotplot, rclass
+    version 19
+    syntax varlist(numeric) [if] [in] [, *]
+    mata: _dash_cmd_take(st_local("options"), "over:over nx:nx ny:ny bounded:bo! incr:i centre:ce! center:ce! bar:b! mean:mean! median:med! nogroup:nogr! group:gr! exact_y:ex! average:av ylog:ylo! xlog:xlo! showgr:showgr! msymbol:ms plot:plot addplot:addplot")
+    quietly dotplot `varlist' `if' `in', `macval(options)' showgr
+    local _cd_nx = r(nx)
+    local _cd_ny = r(ny)
+    foreach _cd_o in plot addplot {
+        if `_ct_n_`_cd_o'' {
+            display as error "option `_cd_o'() not allowed"
+            exit 198
+        }
+    }
+    local _cd_n : word count `varlist'
+    gettoken _cd_v : varlist
+    local _cd_centre = `_ct_n_centre' | `_ct_n_center'
+    local _cd_stat = cond(`_ct_n_mean', "mean", cond(`_ct_n_median', "median", strtrim(`"`_ct_average'"')))
+    if !inlist("`_cd_stat'", "", "mean", "median") {
+        display as error "dash: dotplot's average() takes mean or median."
+        exit 198
+    }
+    local _cd_incr = cond(`_ct_n_incr', real("`_ct_incr'"), 1)
+    tempvar _cd_use _cd_x
+    mark `_cd_use' `if' `in'
+    local _cd_ov ""
+    local _cd_xl ""
+    local _cd_xt ""
+    mata: _dash_cmd_p = J(1, 0, "")
+    if `_ct_n_over' {
+        unab _cd_ov : `_ct_over'
+        // The x axis as dotplot.ado writes it: a text variable by its
+        // codes in order, a number by its value label.
+        tempname _cd_lab
+        local _cd_mine 1
+        capture confirm string variable `_cd_ov'
+        if !_rc {
+            quietly encode `_cd_ov', generate(`_cd_x') label(`_cd_lab')
+            mata: _dash_cmd_p = _dash_cmd_p, ("otext", "1")
+            quietly levelsof `_cd_x' if `_cd_use' & `_cd_v' < ., local(_cd_lv)
+            foreach _cd_c of local _cd_lv {
+                local _cd_t : label `_cd_lab' `_cd_c'
+                mata: _dash_cmd_p = _dash_cmd_p, ("o" + st_local("_cd_c"), st_local("_cd_t"))
+            }
+        }
+        else {
+            quietly generate `_cd_x' = `_cd_ov'
+            local _cd_vl : value label `_cd_ov'
+            if "`_cd_vl'" == "" label define `_cd_lab' 0 "0"
+            else {
+                local _cd_lab `_cd_vl'
+                local _cd_mine 0
+            }
+        }
+        markout `_cd_use' `_cd_v' `_cd_x'
+        quietly replace `_cd_x' = . if !`_cd_use'
+        local _cd_xt : variable label `_cd_ov'
+        if `"`macval(_cd_xt)'"' == "" local _cd_xt `_cd_ov'
+        quietly levelsof `_cd_x', local(_cd_lv)
+        local _cd_cols : word count `_cd_lv'
+        if `_cd_cols' / `_cd_incr' > 25 local _cd_incr = int(`_cd_cols' / 25) + 1
+        local _cd_last .
+        forvalues _cd_j = 1(`_cd_incr')`_cd_cols' {
+            local _cd_x0 = float(`: word `_cd_j' of `_cd_lv'')
+            local _cd_x1 = round(`_cd_x0', .01)
+            if `_cd_x1' != `_cd_last' {
+                local _cd_last = `_cd_x1'
+                local _cd_t : label `_cd_lab' `_cd_x0'
+                local _cd_xl `"`macval(_cd_xl)' `_cd_last' `"`macval(_cd_t)'"'"'
+            }
+        }
+        if `_cd_mine' capture label drop `_cd_lab'
+        quietly summarize `_cd_x', meanonly
+        local _cd_min = r(min)
+        local _cd_max = r(max)
+    }
+    else {
+        markout `_cd_use' `=cond(`_cd_n' == 1, "`_cd_v'", "")'
+        local _cd_cols `_cd_n'
+        local _cd_min .
+        local _cd_max .
+        local _cd_i 0
+        foreach _cd_f of local varlist {
+            local ++_cd_i
+            if `_cd_n' > 1 {
+                local _cd_t : variable label `_cd_f'
+                if `"`macval(_cd_t)'"' == "" local _cd_t `_cd_f'
+                local _cd_xl `"`macval(_cd_xl)' `_cd_i' `"`macval(_cd_t)'"'"'
+            }
+            quietly count if `_cd_use' & `_cd_f' < .
+            if r(N) {
+                if `_cd_min' >= . local _cd_min `_cd_i'
+                local _cd_max `_cd_i'
+            }
+        }
+    }
+    // The x axis's range (dotplot.ado Xoffset).
+    if `_ct_n_xlog' local _cd_xr = log(`_cd_max') - log(`_cd_min')
+    else local _cd_xr = `_cd_max' - `_cd_min'
+    if abs(`_cd_xr') < 1e-6 local _cd_xr 1
+    local _cd_off = 0.5 * (`_cd_xr' / `_cd_cols')
+    if `_ct_n_xlog' {
+        local _cd_lo = exp(log(`_cd_min') - `_cd_off' * (1 + `_cd_centre'))
+        local _cd_hi = exp(log(`_cd_max') + `_cd_off' * 2)
+    }
+    else {
+        local _cd_lo = `_cd_min' - `_cd_off' * (1 + `_cd_centre')
+        local _cd_hi = `_cd_max' + `_cd_off' * 2
+    }
+    if !`_cd_centre' & `_cd_cols' == 1 {
+        local _cd_xl ""
+        local _cd_xt "Frequency"
+        local _cd_lo 0
+        local _cd_hi = `_cd_nx' / `_cd_xr'
+    }
+    // The y axis: the variable's label, none for a list; the variables'
+    // format when they share one.
+    local _cd_yt ""
+    if `_cd_n' == 1 {
+        local _cd_yt : variable label `_cd_v'
+        if `"`macval(_cd_yt)'"' == "" local _cd_yt `_cd_v'
+    }
+    local _cd_fmt : format `_cd_v'
+    foreach _cd_f of local varlist {
+        if "`: format `_cd_f''" != "`_cd_fmt'" local _cd_fmt %9.0g
+    }
+    mata: st_local("_cd_def", "ylabel(, nogrid format(" + st_local("_cd_fmt") + ")) xlabel(" + st_local("_cd_xl") + ", nogrid" + (strtrim(st_local("_cd_xl")) == "" ? " format(%9.0g)" : "") + ") ytitle(" + _dash_cmd_cq(st_local("_cd_yt")) + ") xtitle(" + _dash_cmd_cq(st_local("_cd_xt")) + ") xscale(range(" + st_local("_cd_lo") + " " + st_local("_cd_hi") + ")" + (st_local("_ct_n_xlog") != "0" ? " log" : "") + ") legend(off)" + (st_local("_ct_n_ylog") != "0" ? " yscale(log)" : ""))
+    // The layers: the dots, the bars' two rows, the mean's or median's.
+    local _cd_bar = `_ct_n_bar'
+    local _cd_k = 1 + 2 * `_cd_bar' + ("`_cd_stat'" != "")
+    local _cd_own - msymbol(none) msymbol(none) msymbol(plus)
+    if !`_cd_bar' local _cd_own - msymbol(plus)
+    local _cd_also : list varlist - _cd_v
+    local _cd_also `_cd_also' `_cd_ov'
+    mata: _dash_cmd_p = ("var", st_local("_cd_v"), "list", st_local("varlist"), "over", st_local("_cd_ov"), "also", st_local("_cd_also"), "ny", st_local("_cd_ny"), "nx", (st_local("_ct_n_nx") != "0" ? st_local("_cd_nx") : "0"), "bounded", st_local("_ct_n_bounded"), "exact", strofreal(st_local("_ct_n_exact_y") != "0" | st_local("_ct_n_nogroup") != "0"), "centre", st_local("_cd_centre"), "stat", st_local("_cd_stat"), "bar", st_local("_cd_bar"), "ylog", st_local("_ct_n_ylog"), "xlog", st_local("_ct_n_xlog"), "x", "x", "xname", (st_local("_cd_xt") != "" ? st_local("_cd_xt") : "x")), _dash_cmd_p
+    mata: _dash_cmd_lay = J(0, 3, "")
+    local _cd_low = cond("`_cd_stat'" == "mean", "Mean less SD", "Lower quartile")
+    local _cd_upp = cond("`_cd_stat'" == "mean", "Mean plus SD", "Upper quartile")
+    forvalues _cd_i = 1/`_cd_k' {
+        local _cd_o : word `_cd_i' of `_cd_own'
+        if "`_cd_o'" == "-" local _cd_o ""
+        // A symbol typed for the layer stands; one typed for any layer
+        // takes dotplot's own from every layer.
+        if `_ct_n_msymbol' {
+            local _cd_o : word `_cd_i' of `_ct_msymbol'
+            if !inlist("`_cd_o'", "", ".") local _cd_o "msymbol(`_cd_o')"
+            else local _cd_o ""
+        }
+        if `_cd_i' == 1 {
+            mata: _dash_cmd_lay = _dash_cmd_lay \ ("scatter " + st_local("_cd_v") + " " + st_local("_cd_v"), st_local("_cd_o"), "")
+            mata: _dash_cmd_layer(1, "scatter", (_dash_cmd_p, "y", "y", "yname", (st_local("_cd_yt") != "" ? st_local("_cd_yt") : "y")))
+        }
+        else if `_cd_bar' & `_cd_i' <= 3 {
+            mata: _dash_cmd_lay = _dash_cmd_lay \ ("scatter " + st_local("_cd_v") + " " + st_local("_cd_v"), st_local("_cd_o") + " mlabel(" + st_local("_cd_v") + ") mlabposition(0)", "")
+            mata: _dash_cmd_layer(`_cd_i', "scatter", (_dash_cmd_p, "y", "b" + strofreal(`_cd_i' - 1), "yname", st_local(`_cd_i' == 2 ? "_cd_low" : "_cd_upp"), "pick", "0"))
+        }
+        else {
+            mata: _dash_cmd_lay = _dash_cmd_lay \ ("scatter " + st_local("_cd_v") + " " + st_local("_cd_v"), st_local("_cd_o"), "")
+            mata: _dash_cmd_layer(`_cd_i', "scatter", (_dash_cmd_p, "y", "m", "yname", strproper(st_local("_cd_stat")), "pick", "0"))
+        }
+    }
+    mata: st_local("_cd_ifin", st_local("if") + " " + st_local("in"))
+    mata: _dash_cmd_ride_of(_dash_cmd_lay, st_local("_cd_ifin"), "", st_local("_cd_def") + " " + st_local("_ct_rest"), "", "")
+    capture mata: mata drop _dash_cmd_lay
+    capture mata: mata drop _dash_cmd_p
+    global dash__cm_n `_cd_k'
+    return scalar nx = `_cd_nx'
+    return scalar ny = `_cd_ny'
 end
 
 // ================================================================

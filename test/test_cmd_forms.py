@@ -18,13 +18,15 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import cmd_forms_helpers as cf  # noqa: E402
+from common_helpers import json_once  # noqa: E402
 import server_layer_defects_helpers as sld  # noqa: E402
 from server_layer_defects_helpers import _DF, make_spec, standalone  # noqa: E402
 
 _AUTO = pd.read_csv(os.path.join(_HERE, "fixtures", "data", "auto.csv"))
-#: auto's mpg, rep78, headroom, trunk, weight and foreign (0/1), in the
-#: data's order: the variables Stata's truth for qqplot, spikeplot and
-#: grmeanby was drawn from (fwv = ceil(trunk/5), as the extract makes it).
+#: auto's mpg, rep78, headroom, trunk, weight, foreign (0/1), price, turn
+#: and gear_ratio, in the data's order: the variables Stata's truth for
+#: qqplot, spikeplot, grmeanby and dotplot was drawn from (fwv =
+#: ceil(trunk/5), as the extract makes it).
 _FACT = pd.read_csv(os.path.join(_HERE, "fixtures", "data",
                                  "auto_factors.csv"))
 _FACT["fwv"] = np.ceil(_FACT["trunk"] / 5)
@@ -96,12 +98,13 @@ def _fact(*cols):
     return frame
 
 
-def _pairs(xs, ys):
-    """The drawn points, in an order of their own: Stata's serset rows a
-    point has no value in are left out."""
-    xs, ys = np.asarray(xs, float), np.asarray(ys, float)
-    ok = np.isfinite(xs) & np.isfinite(ys)
-    return sorted(zip(xs[ok].tolist(), ys[ok].tolist()))
+def _pairs(*cols):
+    """The drawn points (x, y, ...), in an order of their own: Stata's
+    serset rows a point has no value in are left out."""
+    cols = [np.asarray([np.nan if v is None else v for v in c], float)
+            for c in cols]
+    ok = np.all([np.isfinite(c) for c in cols], axis=0)
+    return sorted(zip(*[c[ok].tolist() for c in cols]))
 
 
 class TestQuantileSpikeMeans:
@@ -309,6 +312,93 @@ class TestProbabilityPlots:
                 assert r.glyph.y == _P + col and r.glyph.x == _P + "x"
                 assert list(r.data_source.data[_P + col]) == \
                     pytest.approx(want[_P + col])
+
+class TestDotplot:
+    """dotplot (54-10): the page function's columns are the numbers
+    Stata plotted (cmd_plotted_truth.json), float for float, and its
+    r(nx) (cmd_results_truth.json)."""
+
+    _O = {"over": "foreign"}
+
+    @pytest.mark.parametrize("case,spec", [
+        ("d_over", _O), ("d_bounded", dict(_O, bounded="1")),
+        ("d_center", dict(_O, centre="1")), ("d_exact", dict(_O, exact="1")),
+        ("d_nx", dict(_O, nx="10")), ("d_ny", dict(_O, ny="10")),
+        ("d_over5", {"over": "rep78"}), ("d_plain", {}),
+        ("d_price", dict(_O, var="price")),
+        ("d_price_ny", {"var": "price", "over": "rep78", "ny": "20",
+                        "centre": "1"}),
+        ("d_varlist", {"list": "mpg trunk"}),
+        ("d_varlist3", {"list": "mpg trunk turn"}),
+        ("d_mean", dict(_O, stat="mean")),
+        ("d_median", dict(_O, stat="median")),
+        # bar alone: the quartiles
+        ("d_bar", dict(_O, bar="1")),
+        ("d_mean_bar", dict(_O, stat="mean", bar="1")),
+        ("d_median_bar", dict(_O, stat="median", bar="1")),
+        ("d_varlist_mean_bar", {"list": "mpg trunk", "stat": "mean",
+                                "bar": "1"}),
+    ])
+    def test_the_columns_are_statas_plotted_values(self, case, spec):
+        spec = dict({"var": "mpg", "ny": "35", "rows": None}, **spec)
+        cols = spec.get("list", spec["var"]).split() + \
+            spec.get("over", "").split()
+        got = dr._dash_cmd_data("c_dotplot", _fact(*cols), spec)
+        drawn = cf.plotted(case)[0]
+        # Stata's serset: the dots' y, the bars, the mean, x (and the
+        # bars' text, which is no number)
+        want = [drawn[k] for k in sorted(drawn)
+                if np.isfinite(drawn[k]).any()]
+        have = [got[_P + "y"]] + (
+            [got[_P + "b1"], got[_P + "b2"]] if spec.get("bar") else []) + (
+            [got[_P + "m"]] if spec.get("stat") else []) + [got[_P + "x"]]
+        assert _pairs(*have) == _pairs(*want)
+        truth = json_once(os.path.join(
+            _HERE, "fixtures", "cmd_results_truth.json"))()
+        assert got[_P + "nx"][0] == truth[case]["r_scalars"]["nx"]["value"]
+
+    def test_a_text_over_variable_and_a_subset(self):
+        """A text variable's columns stand at the build's codes; the rows
+        asked for are stacked afresh, a missing value is no dot, each dot
+        names its one row."""
+        frame = {"v": [3.0, 3.0, float("nan"), 3.0, 5.0, 3.0],
+                 "g": ["b", "b", "a", "a", "a", None],
+                 _RID: [10, 11, 12, 13, 14, 15]}
+        spec = {"var": "v", "over": "g", "otext": "1", "o1": "a", "o2": "b",
+                "ny": "35", "rows": None}
+        got = dr._dash_cmd_data("c_dotplot", frame, spec)
+        assert got[_P + "members"] == [[10], [11], [13], [14]]
+        assert got[_P + "y"] == [3.0, 3.0, 3.0, 5.0]
+        # two columns, the largest stack two: nx = int(2 (1 + 2^.3)) = 4
+        assert got[_P + "x"] == [2.0, 2.25, 1.0, 1.0]
+        one = dr._dash_cmd_data("c_dotplot", frame, dict(spec, rows=[10, 11]))
+        # one column that is not centred counts
+        assert one[_P + "x"] == [1.0, 2.0]
+        assert dr._dash_cmd_data("c_dotplot", frame,
+                                 dict(spec, rows=[]))[_P + "x"] == []
+
+    def test_the_layers(self, tmp_path):
+        """The dots, the bars' two rows of text and the mean's row are
+        drawn from the function's columns."""
+        plots = cf.dotplot_plots(over="foreign", stat="mean", bar="1")
+        figs, _html, _said = standalone(tmp_path, make_spec(
+            plots, graph_options={"legend": "off"}))
+        (fig,) = figs
+        rs = [r for r in fig.renderers if _P + "x" in r.data_source.data]
+        assert [type(r.glyph).__name__ for r in rs] == [
+            "Scatter", "Scatter", "Text", "Scatter", "Text", "Scatter"]
+        want = dr._dash_cmd_data(
+            "c_dotplot", {c: _DF[c] for c in ("mpg", "foreign")}
+            | {_RID: range(len(_DF))},
+            dict(plots[0]["options"]["cm"], rows=None))
+        marks = [r for r in rs if type(r.glyph).__name__ == "Scatter"]
+        for r, col in zip(marks, ("y", "b1", "b2", "m")):
+            assert r.glyph.y == _P + col and r.glyph.x == _P + "x"
+            assert list(r.data_source.data[_P + col]) == \
+                pytest.approx(want[_P + col])
+        texts = [r for r in rs if type(r.glyph).__name__ == "Text"]
+        assert all(set(r.data_source.data["mpg"]) == {"-"} for r in texts)
+
 
 class TestHistogramAndKdensity:
     """The layers twoway's own types do not draw, against the values

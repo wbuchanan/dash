@@ -690,6 +690,8 @@ COVERAGE = {
             "test_wp54_truth.cscript:Q5409-2"),
         "_dash_cmd_k_c_grmeanby": ("test_wp54_truth.cscript:Q5409-1",
             "test_wp54_truth.cscript:Q5409-3"),
+        "_dash_cmd_k_c_dotplot": ("test_wp54_truth.cscript:Q5410-1",
+            "test_wp54_truth.cscript:Q5410-2"),
         "_dash_cmd_k_c_lowess": ("test_wp54_truth.cscript:Q5406-1",
                                  "test_wp54_truth.cscript:Q5406-2",
                                  "test_wp54_truth.cscript:Q5406-3"),

@@ -192,7 +192,7 @@ void _dash_cmd_take(string scalar opts, string scalar decl)
     toks = _dash_opt_tokens(opts)
     for (i = 1; i <= cols(toks); i++) {
         hit = 0
-        bare = ustrregexm(toks[i], "^[a-z0-9]+$")
+        bare = ustrregexm(toks[i], "^[a-z0-9_]+$")
         if (bare | (ustrregexm(toks[i], "^([a-z0-9]+)[ ]*\(") & substr(toks[i], -1, 1) == ")")) {
             nm = bare ? toks[i] : ustrregexs(1)
             for (j = 1; j <= rows(names) & !hit; j++) {

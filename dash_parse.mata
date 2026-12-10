@@ -2335,7 +2335,7 @@ string matrix _dash_first_words()
          "quantile", "", "quantile", "", "c_quantile", "_dash_cmd", "", "1", "" \
          "symplot", "", "symplot", "", "c_symplot", "_dash_cmd", "", "1", "" \
          "spikeplot", "", "spikeplot", "", "c_spikeplot", "_dash_cmd", "", "1", "" \
-         "dotplot", "", "dotplot", "", "c_dotplot", "_dash_cmd", "", "0", "" \
+         "dotplot", "", "dotplot", "", "c_dotplot", "_dash_cmd", "", "1", "" \
          "grmeanby", "", "grmeanby", "", "c_grmeanby", "_dash_cmd", "", "1", "" \
          "gladder", "", "gladder", "", "c_gladder", "_dash_cmd", "", "0", "" \
          "qladder", "", "qladder", "", "c_qladder", "_dash_cmd", "", "0", "")

@@ -7391,3 +7391,14 @@
   - Description: Measured 10dec2026 (WP-54 54-09, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
   - Suggested fix: None.
   - Resolution: Will not be fixed 10dec2026 (D89): pairs.py's verdict for all fifteen is "cannot be seen"; the largest is gm-median-aw's line (edges 13 px, centre 1.3% of the graph, size 3.2%). Whole images read: qq-missing, qq-addplot, sy-plain, sp-round-root, sp-fraction-aw, sp-by, sp-addplot, gm-plain, gm-three, gm-median-aw. One difference seen on the way and fixed before this run: the en dash of qqplot's title was written garbled.
+
+- [ ] Title: dash dotplot against Stata's command: eight pairs
+  - File Names and Line Numbers: docs/bugs/pairs/dp-over.png, dp-plain.png, dp-varlist.png, dp-mean-bar.png, dp-median.png, dp-center.png, dp-incr-bounded.png, dp-msymbol.png; scripts/corpus/cmd_pairs.jsonl
+  - Description: Measured 10dec2026 (WP-54 54-10, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 10dec2026 (D89): pairs.py's verdict for all eight is "cannot be seen"; the largest is dp-mean-bar's dots (edges 7 px, centre 0.6% of the graph, size 2.8%). Whole images read: dp-plain, dp-varlist, dp-mean-bar, dp-median, dp-center, dp-incr-bounded, dp-msymbol, and dp-over's x axis enlarged. Seen in the whole images and within D89's 2%: with no axis titles (a list of variables) the x labels stand 6 px lower (1.5% of the height) and the y axis 8 px to the left (1.1% of the width); with bar the x axis line stands 8 px higher (1.9%).
+
+- [ ] Title: dash dotplot, average(): only mean and median are taken
+  - File Names and Line Numbers: _dash_cmd.ado (_dash_cmd_k_c_dotplot)
+  - Description: Stata's dotplot has an option its help does not list, average(), that takes the name of any egen function of one variable (average(max) draws a row at each column's maximum). dash takes average(mean) and average(median), which are the options mean and median, and refuses any other with "dash: dotplot's average() takes mean or median." r(198). The other unlisted options, exact_y, ylog and xlog, are drawn (ylog and xlog measured equal to Stata's numbers on four cases, 10dec2026).
+  - Suggested fix: None planned: the option is not in Stata's help.

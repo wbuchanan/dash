@@ -98,6 +98,32 @@ def grmeanby_plots(var="mpg", factors="foreign", **cm):
             "cm": dict(own, layer=2, base="scatter", part="points")}}]
 
 
+def dotplot_plots(var="mpg", **cm):
+    """``dash dotplot var [, over() mean|median bar]``'s plots as
+    _dash_cmd.ado writes them: the dots, with ``bar`` the two rows of
+    "-", with ``stat`` the row of plus signs."""
+    own = dict({"var": var, "list": var, "over": "", "also": "", "ny": "35",
+                "nx": "0", "bounded": "0", "exact": "0", "centre": "0",
+                "stat": "", "bar": "0", "ylog": "0", "xlog": "0", "x": "x",
+                "xname": "x"}, **cm)
+    own["also"] = own["vars"] = " ".join(
+        own["list"].split()[1:] + own["over"].split())
+    plots = [{"type": "c_dotplot", "yvar": var, "xvar": var, "options": {
+        "cm": dict(own, layer=1, base="scatter", y="y", yname=var)}}]
+    if own["bar"] == "1":
+        plots += [{"type": "c_dotplot", "yvar": var, "xvar": var, "options": {
+            "msymbol": "none", "mlabel": var, "mlabposition": "0",
+            "cm": dict(own, layer=k, base="scatter", y="b%d" % (k - 1),
+                       yname="bar %d" % (k - 1), pick="0")}}
+                  for k in (2, 3)]
+    if own["stat"]:
+        plots.append({"type": "c_dotplot", "yvar": var, "xvar": var,
+                      "options": {"msymbol": "plus", "cm": dict(
+                          own, layer=len(plots) + 1, base="scatter", y="m",
+                          yname=own["stat"], pick="0")}})
+    return plots
+
+
 def histogram_plots(var="mpg", kind="frequency", start="12", width="3.625",
                     bins="8", lo="12", hi="41", area="268.25"):
     """``dash histogram var, <kind> normal kdensity addlabels``'s four

@@ -500,12 +500,12 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w54_run' {
     // ------------------------------------------------------------
     capture log close w54s03
     quietly log using `"`s03_log'"', text replace name(w54s03)
-    capture noisily _dash_cmd c_dotplot mpg
+    capture noisily _dash_cmd c_gladder mpg
     local s03_got = _rc
     quietly log close w54s03
-    _w54_expect Q5403-4 "(`s03_got' == 198)" "_dash_cmd c_dotplot rc `s03_got', expected 198"
-    cert_file_has "`s03_log'", needle("dash: internal error: c_dotplot has no drawing code yet.")
-    _w54_expect Q5403-4 "(r(found) == 1)" "_dash_cmd did not say that dotplot has no drawing code"
+    _w54_expect Q5403-4 "(`s03_got' == 198)" "_dash_cmd c_gladder rc `s03_got', expected 198"
+    cert_file_has "`s03_log'", needle("dash: internal error: c_gladder has no drawing code yet.")
+    _w54_expect Q5403-4 "(r(found) == 1)" "_dash_cmd did not say that gladder has no drawing code"
     mata: _dash_cmd_take(`"msymbol(D) rlop(lcolor(red)) title("a, b") rlopts(lwidth(thick)) plot(line a b, sort) by(z)"', "rlopts:rlop plot:plot addplot:addplot by:by")
     _w54_expect Q5403-4 `"(`"`_ct_rlopts'"' == "lcolor(red) lwidth(thick)" & `_ct_n_rlopts' == 2 & `"`_ct_plot'"' == "line a b, sort" & `_ct_n_addplot' == 0 & `_ct_n_by' == 1)"' "the command's own options were not parted: `_ct_rlopts' | `_ct_plot'"
     _w54_expect Q5403-4 `"(`"`_ct_rest'"' == `"msymbol(D) title("a, b")"')"' `"twoway's options were not left as typed: `_ct_rest'"'
@@ -1086,6 +1086,102 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w54_run' {
     display as text "S09 end " c(current_date) " " c(current_time)
 }
 * ==== end S09 ====
+
+* ==== S10 dotplot ====
+// WP-54 TR-54.7 (section 54-10).  Stata's refusals as measured
+// (10dec2026), r(nx) and r(ny), what is stored under the command's key
+// and the x axis dotplot.ado writes.  The plotted numbers are checked
+// against Stata's in test/test_cmd_forms.py (cmd_plotted_truth.json).
+if inlist("`only'", "", "S10") & `: list posof "S10" in w54_run' {
+    display as text "S10 start " c(current_date) " " c(current_time)
+    local s10_repo "`c(pwd)'/.."
+    adopath ++ "`s10_repo'"
+    local s10_log "`w54_work'/w54s10.log"
+    global dash_nobrowser 1
+    sysuse auto, clear
+    generate str8 org = cond(foreign, "Zed", "Alpha")
+
+    // ------------------------------------------------------------
+    // Q5410-1: Stata's refusals, its code and its line.
+    // ------------------------------------------------------------
+    local s10_cases `""198@option by() not allowed@dotplot mpg, by(foreign)" "198@only 1 variable may be plotted with by()@dotplot mpg trunk, over(foreign)" "198@incr() must be greater than 0@dotplot mpg, over(foreign) incr(0)" "198@invalid syntax@dotplot mpg, over(foreign) mean median" "109@make is a string variable@dotplot make" "101@weights not allowed@dotplot mpg [fw=rep78]" "2000@no observations@dotplot mpg if 0" "198@option plot() not allowed@dotplot mpg, over(foreign) plot(line mpg weight)" "198@option addplot() not allowed@dotplot mpg, over(foreign) addplot(line mpg weight)" "198@option mlabel() not allowed@dotplot mpg trunk, mlabel(make)" "198@option mea not allowed@dotplot mpg, over(foreign) mea" "198@option bogus not allowed@dotplot mpg, over(foreign) bogus""'
+    foreach c of local s10_cases {
+        mata: st_local("s10_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s10_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s10_cmd", ustrsplit(st_local("c"), "@")[3])
+        capture log close w54s10
+        quietly log using `"`s10_log'"', text replace name(w54s10)
+        capture noisily dash `s10_cmd'
+        local s10_got = _rc
+        quietly log close w54s10
+        _w54_expect Q5410-1 "(`s10_got' == `s10_rc')" "dash `s10_cmd' rc `s10_got', expected `s10_rc'"
+        cert_file_has "`s10_log'", needle(`"`s10_line'"')
+        _w54_expect Q5410-1 "(r(found) == 1)" "dash `s10_cmd' did not say: `s10_line'"
+    }
+    // Drawn by Stata, so by dash: one observation, a marker label over
+    // over(), the short spellings.
+    foreach c in "dotplot mpg in 1/1" "dotplot mpg, over(foreign) mlabel(make)" "dotplot mpg, over(foreign) bo b ce med nogr i(2) ex" {
+        capture noisily dash `c'
+        _w54_expect Q5410-1 "(_rc == 0)" "dash `c' rc `=_rc', Stata draws it"
+    }
+    _w54_done Q5410-1 "dotplot's refusals are Stata's"
+
+    // ------------------------------------------------------------
+    // Q5410-2: r(nx) and r(ny) are Stata's; the layers under the
+    // command's key; the x axis as dotplot.ado writes it.
+    // ------------------------------------------------------------
+    foreach c in "mpg, over(foreign)" "mpg trunk price in 1/40, bounded" "price, over(rep78) ny(20) center" "mpg, nx(40)" {
+        quietly dotplot `c' showgr
+        local s10_nx = r(nx)
+        local s10_ny = r(ny)
+        capture noisily dash dotplot `c'
+        _w54_expect Q5410-2 "(_rc == 0 & r(nx) == `s10_nx' & r(ny) == `s10_ny')" "dash dotplot `c': rc `=_rc', r(nx) `=r(nx)' r(ny) `=r(ny)', Stata's `s10_nx' `s10_ny'"
+    }
+    capture noisily dash dotplot mpg, over(foreign) mean bar name(q54102a)
+    _w54_expect Q5410-2 "(_rc == 0)" "dash dotplot, mean bar rc `=_rc'"
+    mata: st_local("s10_j", st_global("dash_json_q54102a"))
+    foreach needle in `""type":"c_dotplot","yvar":"mpg","xvar":"mpg","options":{"cm":{"layer":1,"base":"scatter","var":"mpg","list":"mpg","over":"foreign","also":"foreign","vars":"foreign","ny":"35","nx":"0","bounded":"0","exact":"0","centre":"0","stat":"mean","bar":"1""' `""y":"b1","yname":"Mean less SD","pick":"0"},"msymbol":"none","mlabel":"mpg","mlabposition":"0""' `""y":"b2","yname":"Mean plus SD","pick":"0"}"' `""y":"m","yname":"Mean","pick":"0"},"msymbol":"plus""' `"Car origin"' `", nogrid","ylabel":", nogrid format(%8.0g)","legend":"off","xscale":"range(-.25 1.5)""' {
+        mata: st_local("s10_ok", strofreal(strpos(st_local("s10_j"), st_local("needle")) > 0))
+        _w54_expect Q5410-2 "(`s10_ok' == 1)" `"the stored dotplot lacks `needle'"'
+    }
+    mata: st_local("s10_ok", strofreal(length(ustrsplit(st_local("s10_j"), "c_dotplot")) == 5))
+    _w54_expect Q5410-2 "(`s10_ok' == 1)" "dotplot, mean bar is not four layers"
+    // A text over() variable: its codes; msymbol() typed takes dotplot's
+    // own symbols from every layer; nx() typed is kept.
+    capture noisily dash dotplot mpg, over(org) med ce nx(30) ny(10) msymbol(Oh) mcolor(red) name(q54102b)
+    _w54_expect Q5410-2 "(_rc == 0)" "dash dotplot, over(text) rc `=_rc'"
+    mata: st_local("s10_j", st_global("dash_json_q54102b"))
+    foreach needle in `""over":"org","also":"org","vars":"org","ny":"10","nx":"30","bounded":"0","exact":"0","centre":"1","stat":"median""' `""otext":"1","o1":"Alpha","o2":"Zed""' `""mcolor":"red","msymbol":"Oh""' `""y":"m","yname":"Median","pick":"0"}}"' `""xscale":"range(.5 2.5)""' {
+        mata: st_local("s10_ok", strofreal(strpos(st_local("s10_j"), st_local("needle")) > 0))
+        _w54_expect Q5410-2 "(`s10_ok' == 1)" `"the stored dotplot, over(text) lacks `needle'"'
+    }
+    // A list: the variables' labels along x, no axis title, %9.0g when
+    // the formats differ; one column counts under "Frequency".
+    capture noisily dash dotplot mpg trunk price, name(q54102c)
+    mata: st_local("s10_j", st_global("dash_json_q54102c"))
+    foreach needle in `""list":"mpg trunk price","over":"","also":"trunk price""' `"Trunk space (cu. ft.)"' `", nogrid format(%9.0g)","legend":"off","xscale":"range(.6666666666666667 3.666666666666667)""' {
+        mata: st_local("s10_ok", strofreal(strpos(st_local("s10_j"), st_local("needle")) > 0))
+        _w54_expect Q5410-2 "(`s10_ok' == 1)" `"the stored dotplot of a list lacks `needle'"'
+    }
+    capture noisily dash dotplot mpg, name(q54102d)
+    mata: st_local("s10_ok", strofreal(strpos(st_global("dash_json_q54102d"), "Frequency") > 0 & strpos(st_global("dash_json_q54102d"), `""xlabel":", nogrid format(%9.0g)""') > 0 & strpos(st_global("dash_json_q54102d"), `""xscale":"range(0 9)""') > 0))
+    _w54_expect Q5410-2 "(_rc == 0 & `s10_ok' == 1)" "one column is not counted under Frequency from 0 to nx"
+    // over() every second value, and no label of dotplot's left behind.
+    capture noisily dash dotplot mpg, over(rep78) incr(2) name(q54102e)
+    mata: st_local("s10_ok", strofreal(ustrregexm(st_global("dash_json_q54102e"), `""xlabel":"1 [^ ]+ 3 [^ ]+ 5 [^ ]+, nogrid""')))
+    _w54_expect Q5410-2 "(_rc == 0 & `s10_ok' == 1)" "incr(2) does not label every second value"
+    quietly label dir
+    _w54_expect Q5410-2 `"("`r(names)'" == "origin")"' "dotplot left a value label behind: `r(names)'"
+    local s10_left : all globals "dash__cm_*"
+    _w54_expect Q5410-2 `"("`s10_left'" == "")"' "a command left globals behind: `s10_left'"
+    _w54_done Q5410-2 "dotplot returns Stata's r(nx) and r(ny) and is stored as its layers with Stata's x axis"
+
+    capture erase `"`s10_log'"'
+    capture dash clear
+    capture adopath - "`s10_repo'"
+    display as text "S10 end " c(current_date) " " c(current_time)
+}
+* ==== end S10 ====
 
 * ==== append new blocks above this line ====
 
