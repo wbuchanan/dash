@@ -8,6 +8,7 @@ from its row: run make guide to rebuild its page.
 | Example | Do-file SHA-256 | dash commit |
 |---|---|---|
 | brush-filter | 4939ca0bcef7f3a9062d7ba55cb40e8ab2396da9dc61ca79db8118bac157a9fc | ddd97071 |
+| distribution | e47b225dc574866103bc76587468075a0420bf4e35b9155b27c60baa4e904dbc | 5e06e85d |
 | filters | f409058c23faee75202e81f3d44437a60c740164aa9f69a572d98413db1e214d | ddd97071 |
 | first-dashboard | fd237d08ac941b4f84ec2a8d13506fbd63120f2c753fa79eaad7e12b4814db8b | ddd97071 |
 | frames | 8eaf839948c91d1576e36c2af95b68a5e04d4d327ffda56dfdcad8f25d530dda | ddd97071 |

@@ -7350,7 +7350,7 @@
   - Suggested fix: The graph's top margin inside the canvas for a graph with marker labels, as a graph bar's labels have it (_dash_label_room, 08dec2026).
   - Resolution: Fixed 10dec2026. A graph with marker labels and nothing drawn above its plot region (a title already gives the room), not under by(), draws its top margin as the figure's own top border, followed at every drawn size. Pinned by test/test_mlabel_unclipped.py TestTheTopMarginIsInsideTheCanvas (failed before the fix); hi-freq-all's "25" is whole. One entry of the output record changes for it (corpus/scheme clockdir p 9), its baseline not re-taken.
 
-- [ ] Title: dash lowess and dash lpoly commands against Stata's lowess and lpoly: seventeen pairs
+- [x] Title: dash lowess and dash lpoly commands against Stata's lowess and lpoly: seventeen pairs
   - File Names and Line Numbers: docs/bugs/pairs/lo-default.png, lo-lineopts.png, lo-by.png, lo-logit.png, lo-mean-addplot.png, lp-ci.png, lp-ci-default.png, lp-noscatter.png, lp-ci-band.png, lp-at.png, lp-aw.png, lp-var.png, lp-xlabel.png, lp-plain.png, kd-at-aw.png, by-title.png, by-title-sub.png; scripts/corpus/cmd_pairs.jsonl
   - Description: Measured 10dec2026 (WP-54 54-06, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
   - Suggested fix: None.
@@ -7374,25 +7374,25 @@
   - Suggested fix: Name the function's other variables in the stored layer.
   - Resolution: Fixed 10dec2026: the stored layer names them ("vars", from "also") and the renderer keeps those columns. Pinned by test/test_cmd_forms.py TestTheLayers.test_an_lpoly_commands_layers and test_wp54_truth.cscript Q5406-3; both pairs "cannot be seen".
 
-- [ ] Title: The label axis (yaxis(1 2), xaxis(1 2) with labels, ticks and grid lines on axis 2) against twoway: one pair
+- [x] Title: The label axis (yaxis(1 2), xaxis(1 2) with labels, ticks and grid lines on axis 2) against twoway: one pair
   - File Names and Line Numbers: docs/bugs/pairs/la-both.png; scripts/corpus/cmd_pairs.jsonl
   - Description: Measured 10dec2026 (WP-54 54-07, D90): the layout piece `qnorm, grid' and later commands use, drawn by dash as typed.
   - Suggested fix: None.
   - Resolution: Will not be fixed 10dec2026 (D89): pairs.py's verdict is "cannot be seen" (the points' edges within 6 px, centre 0.8% of the graph, size 1.0%); the whole image was read: the labels, ticks and grid lines of both second axes stand at Stata's values.
 
-- [ ] Title: dash qnorm, pnorm, qchi and pchi against Stata's commands: twelve pairs
+- [x] Title: dash qnorm, pnorm, qchi and pchi against Stata's commands: twelve pairs
   - File Names and Line Numbers: docs/bugs/pairs/qn-plain.png, qn-grid.png, qn-grid-price.png, qn-addplot.png, qn-if.png, pn-plain.png, pn-grid.png, qc-plain.png, qc-df3-grid.png, qc-grid-price.png, pc-plain.png, pc-df3-grid.png; scripts/corpus/cmd_pairs.jsonl
   - Description: Measured 10dec2026 (WP-54 54-08, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
   - Suggested fix: None.
   - Resolution: Will not be fixed 10dec2026 (D89): pairs.py's verdict for all twelve is "cannot be seen"; without grid the points and line stand within 3 px, with the label axes within 10 px (qc-grid-price: centre 1.2% of the graph, size 3.1%). Whole images read: qn-grid, qn-grid-price, qn-addplot, pn-grid, qc-df3-grid, qc-grid-price, pc-plain, pc-df3-grid. Two differences seen on the way and fixed before this run: the probability axes' labels (0.25, not .25) and qchi's expected-value labels (seven digits).
 
-- [ ] Title: dash qqplot, symplot, spikeplot and grmeanby against Stata's commands: fifteen pairs
+- [x] Title: dash qqplot, symplot, spikeplot and grmeanby against Stata's commands: fifteen pairs
   - File Names and Line Numbers: docs/bugs/pairs/qq-plain.png, qq-missing.png, qq-if.png, qq-addplot.png, sy-plain.png, sy-price.png, sp-plain.png, sp-round-root.png, sp-fraction-aw.png, sp-by.png, sp-addplot.png, gm-plain.png, gm-three.png, gm-median-aw.png, gm-if.png; scripts/corpus/cmd_pairs.jsonl
   - Description: Measured 10dec2026 (WP-54 54-09, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
   - Suggested fix: None.
   - Resolution: Will not be fixed 10dec2026 (D89): pairs.py's verdict for all fifteen is "cannot be seen"; the largest is gm-median-aw's line (edges 13 px, centre 1.3% of the graph, size 3.2%). Whole images read: qq-missing, qq-addplot, sy-plain, sp-round-root, sp-fraction-aw, sp-by, sp-addplot, gm-plain, gm-three, gm-median-aw. One difference seen on the way and fixed before this run: the en dash of qqplot's title was written garbled.
 
-- [ ] Title: dash dotplot against Stata's command: eight pairs
+- [x] Title: dash dotplot against Stata's command: eight pairs
   - File Names and Line Numbers: docs/bugs/pairs/dp-over.png, dp-plain.png, dp-varlist.png, dp-mean-bar.png, dp-median.png, dp-center.png, dp-incr-bounded.png, dp-msymbol.png; scripts/corpus/cmd_pairs.jsonl
   - Description: Measured 10dec2026 (WP-54 54-10, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
   - Suggested fix: None.
@@ -7403,7 +7403,7 @@
   - Description: Stata's dotplot has an option its help does not list, average(), that takes the name of any egen function of one variable (average(max) draws a row at each column's maximum). dash takes average(mean) and average(median), which are the options mean and median, and refuses any other with "dash: dotplot's average() takes mean or median." r(198). The other unlisted options, exact_y, ylog and xlog, are drawn (ylog and xlog measured equal to Stata's numbers on four cases, 10dec2026).
   - Suggested fix: None planned: the option is not in Stata's help.
 
-- [ ] Title: dash gladder and qladder against Stata's commands: eight pairs
+- [x] Title: dash gladder and qladder against Stata's commands: eight pairs
   - File Names and Line Numbers: docs/bugs/pairs/gl-plain.png, gl-neg.png, gl-fraction.png, gl-zero-cols.png, gl-kdensity.png, ql-plain.png, ql-grid.png, ql-neg-rlopts.png; scripts/corpus/cmd_pairs.jsonl
   - Description: Measured 10dec2026 (WP-54 54-11, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
   - Suggested fix: None.
@@ -7452,3 +7452,8 @@
   - File Names and Line Numbers: dash_render_layout.py (_dash_reflow)
   - Description: Seen 10dec2026 (WP-54 54-11): `dash qladder mpg, cols(5)` and `rows(2)` on a 1200 px page draw nine panels one under another (cols(5)) or three to a row (rows(2)), where Stata draws two rows of five. The models hold two rows of five; the page's reflow stacks a grid whose columns are under about 220 px. cols(4) draws four columns. A by() graph of five columns meets the same rule.
   - Suggested fix: Decide whether a panel grid (and by()) keeps its columns under the reflow width; if so, exempt it in _dash_reflow with a browser test.
+
+- [ ] Title: An option of the command's own with empty parentheses is refused (dash lowess mpg weight, lineopts())
+  - File Names and Line Numbers: _dash_cmd.ado (_dash_cmd_split)
+  - Description: Measured 10dec2026 (WP-54 54-12): Stata's `lowess mpg weight, lineopts()` draws (rc 0); `dash lowess mpg weight, lineopts()` stops with twoway's "option lineopts() not allowed", r(198). The split reads each option with `syntax`, which does not take a required argument that is empty, so the token is handed to twoway. The same holds for the other options with a required argument (rlopts(), normopts(), kdenopts(), addlabopts(), ciopts()). Named in help dash, Differences from Stata's distribution commands, 1.
+  - Suggested fix: In _dash_cmd_split take a token that is a declared name and an empty pair of parentheses as the command's own; a case in test_wp54_truth.cscript for each command.

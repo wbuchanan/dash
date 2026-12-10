@@ -244,6 +244,10 @@ class TestRewriteTable:
                     # graph hbar, box, hbox, pie, matrix: the graph
                     # word becomes dash
                     assert new == "dash " + t.split()[1] + " mpg weight", t
+                elif how.startswith("Stata's command"):
+                    # histogram, kdensity, lowess, lpoly: the command's
+                    # picture, by the marker (WP-54 54-12)
+                    assert new == "dash __command " + t + " mpg weight", t
                 else:
                     assert new == "dash " + t + " mpg weight", t
 

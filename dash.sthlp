@@ -7,6 +7,8 @@
 {viewerjumpto "Differences from twoway" "dash##differences"}{...}
 {viewerjumpto "Stata's other graph commands" "dash##graphfamilies"}{...}
 {viewerjumpto "Differences from Stata's other graph commands" "dash##differences_graph"}{...}
+{viewerjumpto "Stata's distribution commands" "dash##cmdforms"}{...}
+{viewerjumpto "Differences from Stata's distribution commands" "dash##differences_cmd"}{...}
 {viewerjumpto "Subcommands"       "dash##subcommands"}{...}
 {viewerjumpto "The registry"      "dash##registry"}{...}
 {viewerjumpto "Dashboard Options" "dash##dashboard_options"}{...}
@@ -219,6 +221,14 @@ does after {cmd:dash}.
 {cmd:graph dot}, {cmd:graph box}, {cmd:graph hbox}, {cmd:graph pie} and
 {cmd:graph matrix}; see
 {help dash##graphfamilies:Stata's other graph commands}.
+
+{pstd}
+{cmd:dash} draws Stata's {cmd:histogram}, {cmd:kdensity}, {cmd:lowess}
+and {cmd:lpoly} commands and its distribution commands, {cmd:qnorm},
+{cmd:pnorm}, {cmd:qchi}, {cmd:pchi}, {cmd:qqplot}, {cmd:quantile},
+{cmd:symplot}, {cmd:spikeplot}, {cmd:dotplot}, {cmd:grmeanby},
+{cmd:gladder} and {cmd:qladder}; see
+{help dash##cmdforms:Stata's distribution commands}.
 
 {pstd}
 In a Jupyter notebook, {cmd:dash} draws {cmd:twoway}'s graphs in the cell; see
@@ -2439,6 +2449,152 @@ page, {cmd:name()}, fonts and the browser holds here too.
     graph.
 
 
+{marker cmdforms}{...}
+{title:Stata's distribution commands}
+
+{pstd}
+{cmd:dash} draws sixteen more of Stata's graph commands, in saved pages
+and in notebooks.  Type the command as you type it for Stata, with
+{cmd:dash} in front:
+
+{p 8 16 2}{cmd:dash histogram} {varname} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash kdensity} {varname} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash lowess} {it:yvar} {it:xvar} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash lpoly} {it:yvar} {it:xvar} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash qnorm} | {cmd:pnorm} | {cmd:qchi} | {cmd:pchi} | {cmd:quantile} | {cmd:symplot} {varname} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash qqplot} {it:yvar} {it:xvar} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash spikeplot} {varname} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash dotplot} {varlist} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash grmeanby} {varlist} {ifin} {weight}{cmd:,} {cmdab:su:mmarize(}{varname}{cmd:)} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash gladder} | {cmd:qladder} {varname} {ifin} [{cmd:,} {it:options}]{p_end}
+
+{pstd}
+The variables, weights and options are Stata's: see {helpb histogram},
+{helpb kdensity}, {helpb lowess}, {helpb lpoly}, {helpb qnorm} (with
+{cmd:pnorm}, {cmd:qchi}, {cmd:pchi}, {cmd:qqplot}, {cmd:quantile} and
+{cmd:symplot}), {helpb spikeplot}, {helpb dotplot}, {helpb grmeanby} and
+{helpb ladder} (for {cmd:gladder} and {cmd:qladder}).  Where Stata stops
+with an error, {cmd:dash} stops with the same message and return code.
+The numbers drawn are Stata's own: the points, lines, bars, curves and
+dots are checked against the values Stata plots.  Each picture carries
+the command's titles, notes, axis titles and legend, and {cmd:plot()}
+and {cmd:addplot()} add plots where Stata's command takes them.
+{cmd:dash}'s own {cmd:table} and {cmd:hover()} are taken on every one.
+This section and the list after it say only what is different.
+
+{pstd}
+{ul:Names that mean two things.}  {cmd:histogram}, {cmd:kdensity},
+{cmd:lowess} and {cmd:lpoly} are also {cmd:twoway} plot types, which
+{cmd:dash} draws under those names.  The command is drawn when an option
+that only Stata's command takes is typed:
+
+{p2colset 9 26 28 2}{...}
+{p2col:Command}Options that ask for the command's picture{p_end}
+{p2line}
+{p2col:{cmd:histogram}}{cmd:normal}, {cmd:kdensity}, {cmd:normopts()}, {cmd:kdenopts()}, {cmd:addlabels}, {cmd:addlabopts()}, {cmd:binrescale}, {cmd:plot()}, {cmd:addplot()}{p_end}
+{p2col:{cmd:kdensity}}{cmd:normal}, {cmd:student()}, {cmd:normopts()}, {cmd:at()}, {cmd:generate()}, {cmd:nograph}, {cmd:plot()}, {cmd:addplot()}{p_end}
+{p2col:{cmd:lowess}}{cmd:generate()}, {cmd:nograph}, {cmd:lineopts()}, {cmd:rlopts()}, {cmd:plot()}, {cmd:addplot()}{p_end}
+{p2col:{cmd:lpoly}}{cmd:ci}, {cmd:noscatter}, {cmd:at()}, {cmd:generate()}, {cmd:se()}, {cmd:nograph}, {cmd:level()}, {cmd:ciopts()}, {cmd:lineopts()}, {cmd:pwidth()}, {cmd:var()}, {cmd:addplot()}{p_end}
+{p2colreset}{...}
+
+{pstd}
+Without one of them {cmd:dash histogram mpg} is {cmd:twoway histogram mpg},
+as before, and so with the other three: {cmd:twoway}'s picture has no
+title or note of the command's, and {cmd:twoway lowess} and
+{cmd:twoway lpoly} draw the smooth without the points.  In a notebook
+cell that {cmd:dash} draws, a line {cmd:histogram mpg} is Stata's command
+and is drawn as the command (see
+{help dash##notebooks:Jupyter notebooks}).
+
+{pstd}
+{ul:Results and new variables.}  {cmd:dash kdensity}, {cmd:dash lowess}
+and {cmd:dash lpoly} leave in {cmd:r()} what Stata's commands leave, and
+{cmd:generate()}, {cmd:se()} and {cmd:at()} create and read variables as
+Stata's do: these come from Stata's own command, run without its graph.
+{cmd:dash dotplot} leaves {cmd:r(nx)} and {cmd:r(ny)}.  Each also leaves
+{cmd:r(filename)} (see {help dash##results:Stored results}).  With
+{cmd:nograph} nothing is drawn, no graph is registered and no file is
+written; {cmd:r()} and the new variables are left.
+
+{pstd}
+{ul:Filters.}  When a filter of the page moves, each of these graphs is
+computed again in the page from the rows left: a histogram's bars, its
+normal curve and its bar labels; the density curves; lpoly's smooth and
+confidence band; the quantile, probability and symmetry plots' points;
+spikeplot's counts; grmeanby's means or medians; dotplot's stacks; and
+every panel of a ladder.  A smooth or a density that is one of
+{cmd:twoway}'s own plot types (lowess's smooth, a histogram's
+{cmd:kdensity}) is computed again by the rule of that type (see
+{help dash##filters:Filters}).
+
+{pstd}
+{ul:Ladders.}  {cmd:dash gladder} and {cmd:dash qladder} draw the
+transformations the values allow as one graph of panels, under Stata's
+left title, bottom title and note.  graph combine's options are drawn:
+the titles, {cmd:rows()}, {cmd:cols()}, {cmd:holes()}, {cmd:colfirst},
+{cmd:iscale()}, {cmd:altshrink}, {cmd:imargin()}, {cmd:ycommon},
+{cmd:xcommon} and {cmd:plotregion()}.  {cmd:copies} and
+{cmd:commonscheme} are taken and change nothing, as in Stata;
+{cmd:spacers()} is refused, as Stata's two commands refuse it.
+
+
+{marker differences_cmd}{...}
+{title:Differences from Stata's distribution commands}
+
+{phang2}1.  {ul:The bare word is twoway's.}  {cmd:dash histogram},
+    {cmd:dash kdensity}, {cmd:dash lowess} and {cmd:dash lpoly} without
+    an option of the command's own are {cmd:twoway}'s plot types, not
+    Stata's commands; see
+    {help dash##cmdforms:Stata's distribution commands}.  One of those
+    options typed with nothing between its parentheses, as
+    {cmd:lineopts()}, is refused, r(198), where Stata takes it.
+
+{phang2}2.  {ul:What a filter does not write again.}  These are
+    computed when the page is built and stay as built after a filter
+    moves: the bandwidth in the note of kdensity, lowess and lpoly, and
+    lpoly's kernel and degree line; the percentile values and their
+    labels that {cmd:grid} draws on {cmd:qnorm} and {cmd:qchi}, with
+    their note; grmeanby's line across at the overall mean or median;
+    and the labels of dotplot's x axis.  A weight follows a filter when
+    it is one variable; a weight written as an expression is used when
+    the page is built and the curve that needs it is not computed
+    again.
+
+{phang2}3.  {ul:dotplot's average().}  Stata's {cmd:dotplot} takes an
+    option its help does not list, {cmd:average()}, with the name of any
+    {cmd:egen} function.  {cmd:dash dotplot} takes {cmd:average(mean)}
+    and {cmd:average(median)}, which are {cmd:mean} and {cmd:median},
+    and stops on any other, r(198).
+
+{phang2}4.  {ul:kdensity's stopts() alone.}  {cmd:stopts()} without
+    {cmd:student()} does not ask for the command's picture; it is then
+    {cmd:twoway kdensity}'s refusal, r(198), the return code Stata's
+    command gives.
+
+{phang2}5.  {ul:A ladder's wide panel margin.}  With
+    {cmd:imargin(large)} the panels end higher above the bottom title
+    than Stata's (31 pixels on a graph 432 high).  {cmd:imargin(zero)}
+    and margins typed as numbers are drawn at Stata's places.
+
+{phang2}6.  {ul:A ladder's plotregion(color()).}  The color fills the
+    whole graph outside the panels' plot regions; Stata fills the band
+    round the panels and leaves each panel's own background.  The
+    margin of {cmd:plotregion()} is drawn as Stata draws it.
+
+{phang2}7.  {ul:A ladder on a narrow page.}  The page stacks the panels
+    of a row under one another when a column would be narrower than
+    about 220 pixels, so {cmd:cols(5)} on a page 1200 pixels wide is not
+    five columns; {cmd:cols(4)} is four.
+
+{phang2}8.  {ul:The title of a by() graph.}  {cmd:title()} inside
+    {cmd:by()} stands lower than Stata's by about 2% of the graph's
+    height, on these commands and on {cmd:twoway} plots alike.
+
+{phang2}9.  {ul:Places within a few pixels.}  Each command was laid
+    beside Stata's own picture: apart from the entries above, what is
+    drawn stands within 2% of the graph's size of Stata's place.
+
+
 {marker subcommands}
 {title:Subcommands}
 
@@ -4375,6 +4531,8 @@ after {cmd:else} and a one-line {cmd:if}'s condition:
 {p2col:{cmd:scatter}, {cmd:sc}, {cmd:line}, {cmd:tsline}, {cmd:tsrline}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:bar} or {cmd:dot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:hbar}, {cmd:box}, {cmd:hbox}, {cmd:pie}, {cmd:matrix}, {cmd:matri}, {cmd:matr}, {cmd:mat}}{cmd:dash} and that word: {cmd:dash hbar}, {cmd:dash box}{p_end}
+{p2col:{cmd:qnorm}, {cmd:pnorm}, {cmd:qchi}, {cmd:pchi}, {cmd:qqplot}, {cmd:quantile}, {cmd:symplot}, {cmd:spikeplot}, {cmd:dotplot}, {cmd:grmeanby}, {cmd:gladder}, {cmd:qladder}}the same, with {cmd:dash} in front{p_end}
+{p2col:{cmd:histogram}, {cmd:hist}, {cmd:kdensity}, {cmd:lowess}, {cmd:lpoly}}Stata's command of that name, drawn by {cmd:dash} (echoed as {cmd:dash __command} and the line){p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}

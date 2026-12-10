@@ -229,9 +229,17 @@ Point at a box to read its median, quartiles and adjacent values, and at a slice
 
 @example graph-box 1050
 
+## Distribution plots
+
+Stata's distribution commands are typed as for Stata with `dash` in front: `dash qnorm`, `dash pnorm`, `dash qchi`, `dash pchi`, `dash qqplot`, `dash quantile`, `dash symplot`, `dash spikeplot`, `dash dotplot`, `dash grmeanby`, `dash gladder` and `dash qladder`. `dash histogram`, `dash kdensity`, `dash lowess` and `dash lpoly` are Stata's commands of those names when an option only the command takes is typed, such as `normal`; without one they are the `twoway` plot types, as before. The page below shows the mileage of the cars as a histogram with its normal curve, as a normal quantile plot, as a dot plot by origin, and as the nine histograms of `gladder`.
+
+Choose an origin in the filter and every graph is counted again from the cars left: the bars and the normal curve, the quantiles and their line, the dots, and each panel of the ladder.
+
+@example distribution 1200
+
 ## Jupyter notebooks
 
-In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar`, `graph dot`, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines are drawn by `dash` too. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
+In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar`, `graph dot`, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines are drawn by `dash` too, and so are the distribution commands (`qnorm`, `gladder` and the others); a cell's `histogram`, `kdensity`, `lowess` or `lpoly` line gives the Stata command's picture. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
 
 - [The example notebook, run and saved as a page](docs/guide/examples/jupyter-notebook.html)
 - [Download the notebook](docs/guide/examples/jupyter-notebook.ipynb)
