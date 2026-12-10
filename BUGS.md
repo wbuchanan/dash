@@ -7402,3 +7402,30 @@
   - File Names and Line Numbers: _dash_cmd.ado (_dash_cmd_k_c_dotplot)
   - Description: Stata's dotplot has an option its help does not list, average(), that takes the name of any egen function of one variable (average(max) draws a row at each column's maximum). dash takes average(mean) and average(median), which are the options mean and median, and refuses any other with "dash: dotplot's average() takes mean or median." r(198). The other unlisted options, exact_y, ylog and xlog, are drawn (ylog and xlog measured equal to Stata's numbers on four cases, 10dec2026).
   - Suggested fix: None planned: the option is not in Stata's help.
+
+- [ ] Title: dash gladder and qladder against Stata's commands: eight pairs
+  - File Names and Line Numbers: docs/bugs/pairs/gl-plain.png, gl-neg.png, gl-fraction.png, gl-zero-cols.png, gl-kdensity.png, ql-plain.png, ql-grid.png, ql-neg-rlopts.png; scripts/corpus/cmd_pairs.jsonl
+  - Description: Measured 10dec2026 (WP-54 54-11, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 10dec2026 (D89) for seven: pairs.py's verdict is "cannot be seen"; the largest is ql-grid's points (edges 20 px, centre 0.6% of the graph, size 5.4%). The eighth, gl-fraction, "can be seen" in its title alone: the entry below. Whole images read: all eight. Measured on the way and changed before this run: a panel's margin in a panel grid is the graph's own 3.5 units at the grid's scale (it was by(, style(combine))'s 1.76: ql-plain's points stood 2.3% of the graph off, now 1.3%); qladder's note's en dash was written garbled.
+
+- [ ] Title: A panel grid's title() stands lower than graph combine's
+  - File Names and Line Numbers: dash_render_by.py (_dash_panel_grid_route; the by() head cell); docs/bugs/pairs/gl-fraction.png
+  - Description: Measured 10dec2026 (WP-54 54-11) with scripts/corpus/pairs.py: `dash gladder price, fraction bin(6) nonormal title(Ladder, color(cyan))` draws the title 12 px lower than Stata's on a 432 px graph, its centre 2.8% of the graph off ("can be seen"); the panels under it start 11 px lower (the bars' centre 1.9%, within D89) and end where Stata's end, so each row is that much shorter. Without title() the grid stands within D89 (gl-plain: the bars' centre 0.8% of the graph).
+  - Suggested fix: Place the grid's head row as graph combine places its title (measure the row's height and the array's top against cmd_layout_truth.json gl_title), with a test on the head cell's height in test/test_panel_grid.py.
+
+- [ ] Title: A histogram panel's x axis ends at its bars where Stata's runs to its ticks
+  - File Names and Line Numbers: docs/bugs/pairs/gl-fraction.png (the 1/Square and 1/Cubic panels)
+  - Description: Seen 10dec2026 (WP-54 54-11) in the whole image of gl-fraction: Stata's 1/Cubic panel of price is ticked -3.00e-11 (1.00e-11) 0 and its axis runs from the first tick, left of the first bar (data from -2.8e-11); dash's axis starts at the first bar and is ticked -2.50e-11 (5.00e-12) 0. The 1/Square panel: Stata -1.00e-07 (2.00e-08) 0, dash the same step from -8.00e-08. Stata's _natscale answers -3e-11 by 1e-11 for #3 to #5 over that range and by 5e-12 from #6 (measured); a page built in Python alone holds Stata's ticks, so the difference comes in a build through Stata, in what is asked of _natscale. Not measured further. Panels whose outer tick is near the data (mpg's nine, price's other seven) agree with Stata's.
+  - Suggested fix: Print what _dash_stata_oracle_kept is asked for that panel (range and count) and compare with the axis Stata draws; a regression test on the asked range in test/test_stata_ticks.py.
+
+- [x] Title: A tick stepped onto zero is labelled with the sum's residue (-3.23e-27, 5.55e-17)
+  - File Names and Line Numbers: dash_render_axes.py (_dash_stata_ticks_of)
+  - Description: Found 10dec2026 (WP-54 54-11) in gladder price's 1/Square and 1/Cubic panels, whose last x label read 4.38e-23 and -2.31e-27 where Stata's reads 0: the ticks of Stata's _natscale answer were written as r(min) + k * r(delta), which is not 0 at the step that reaches it (-2.5e-11 + 5 * 5e-12 = -3.23e-27; -0.3 + 3 * 0.1 = 5.55e-17). Any axis ticked from Stata's answer through zero from a non-integer start could hold it.
+  - Suggested fix: Write a step within 1e-9 of the delta of zero as 0.
+  - Resolution: Fixed 10dec2026: _dash_stata_ticks_of writes such a step as 0. Regression test, written first and seen to fail: test/test_stata_ticks.py TestTheRoutineRule::test_a_step_onto_zero_is_zero (two cases).
+
+- [ ] Title: dash gladder, dash qladder: graph combine's altshrink, copies, commonscheme, spacers() and plotregion() are not drawn; imargin() changes nothing
+  - File Names and Line Numbers: _dash_cmd.ado (_dash_cmd_ladder); dash_render_by.py (_dash_by_combine_margin)
+  - Description: 10dec2026 (WP-54 54-11). Stata's gladder and qladder pass graph combine's options on. dash draws the titles, note() and caption() as typed, rows(), cols(), holes(), colfirst, iscale(), ycommon, xcommon, and hands scale(), scheme(), name(), saving(), nodraw, xsize(), ysize() and graphregion() to the graph. altshrink, copies, commonscheme, spacers() and plotregion() are taken and a line says each is not drawn; none was measured against Stata's picture. imargin() is carried to the grid and changes nothing drawn (a panel's margin is fixed at the graph's own, 54-07's open item).
+  - Suggested fix: Measure each against Stata's picture (D103: draw what Bokeh can); imargin() as an addition to the panel's margin in _dash_by_combine_margin.

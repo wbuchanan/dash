@@ -1048,6 +1048,8 @@ def _dash_by_grid_options(by_raw):
         return out
     # WP-41 BY-18: style(combine)'s regions (_dash_by_spacing).
     out["combine"] = _dash_by_is_combine(text)
+    # WP-54 54-11: a panel grid (graph combine's own picture).
+    out["grid"] = text.partition(",")[0].strip() == _DASH_RP + "_panel"
     seen = set()
     for tok in _dash_by_tokens(subs.strip()):
         row, _typed, _paren, arg = _dash_by_word(tok)
@@ -1322,6 +1324,24 @@ def _dash_by_scale_arg(arg):
     return v if math.isfinite(v) and v > 0 else None
 
 
+def _dash_by_combine_margin(opts):
+    """A panel's margin, in units, under graph combine's regions: by(,
+    style(combine))'s measured ``_DASH_BY_COMBINE_PANEL_MARGIN_RS``; in
+    a panel grid (``opts["grid"]``, graph combine's own picture) each
+    graph's own region margin, the scheme's 3.5 units drawn at the
+    grid's scale (``iscale()``; gladder and qladder against Stata's,
+    WP-54 54-11)."""
+    if not (opts or {}).get("grid"):
+        return _DASH_BY_COMBINE_PANEL_MARGIN_RS
+    try:
+        k = float(str(opts.get("iscale") or "").strip())
+    except (TypeError, ValueError):
+        k = 1.0
+    if not math.isfinite(k) or k <= 0:
+        k = 1.0
+    return 3.5 * k
+
+
 def _dash_by_spacing(fig0, opts, exact=False):
     """``(row_px, col_px)`` between by() panels (WP-30 P1.15b, TR-48.11):
     each panel's adjacent margins in Stata units (1% of min(W, H)), as
@@ -1347,7 +1367,7 @@ def _dash_by_spacing(fig0, opts, exact=False):
     if opts.get("combine"):
         # WP-41 BY-18: graph combine's panels touch, each with its own
         # graph-region margin (by_layout_truth.json Y10).
-        sides = [_DASH_BY_COMBINE_PANEL_MARGIN_RS] * 4
+        sides = [_dash_by_combine_margin(opts)] * 4
     unit = OptionTranslator.PT_PER_RS * OptionTranslator.PX_PER_PT
     out = []
     for a, b in ((sides[2], sides[3]), (sides[0], sides[1])):
@@ -5564,6 +5584,159 @@ def _dash_panel_text(text):
                     for t in lines if t is not None)
 
 
+#: The ladder of powers (Stata's gladder and qladder): each
+#: transformation by its code, as the commands write it.
+_DASH_LADDER = {
+    "cubic": lambda v: v ** 3,
+    "square": lambda v: v ** 2,
+    "identity": lambda v: v,
+    "sqrt": lambda v: np.sqrt(v),
+    "log": lambda v: np.log(v),
+    "isqrt": lambda v: -1 / np.sqrt(v),
+    "inverse": lambda v: -1 / v,
+    "isquare": lambda v: -1 / (v ** 2),
+    "icubic": lambda v: -1 / (v ** 3),
+}
+
+#: The titles of graph combine a ladder passes on to the grid as typed.
+_DASH_PANEL_RAW = ("title", "subtitle", "caption", "note", "l1title",
+                   "l2title", "b1title", "b2title", "t1title", "t2title",
+                   "r1title", "r2title")
+
+
+def _dash_ladder_name(var, code):
+    """The page column of *var* under the ladder's transformation
+    *code*: on the reserved prefix, so no variable carries it."""
+    return "%s_lad_%s_%s" % (_DASH_RP, code, var)
+
+
+def _dash_ladder_values(values, code):
+    """*values* under the ladder's transformation *code*, each as the
+    float Stata's command stores it (generate's default type); missing
+    where the transformation has no value.  None for an unknown code."""
+    fn = _DASH_LADDER.get(str(code))
+    if fn is None:
+        return None
+    v = pd.to_numeric(pd.Series(values), errors="coerce").to_numpy(
+        dtype="float64")
+    with np.errstate(all="ignore"):
+        out = np.asarray(fn(v), dtype="float64")
+        out = out.astype("float32").astype("float64")
+    out[~np.isfinite(out)] = np.nan
+    return out
+
+
+def _dash_ladder_panels(spec):
+    """The spec with each ladder (dash gladder, dash qladder: plots whose
+    command member names a panel, ``cm.panel``) written as the panel grid
+    it is (WP-54 54-11): ``graph_options["panels"]`` holds each
+    transformation's plots, read on that transformation's page column
+    (:func:`_dash_ladder_name`, listed under ``panel_grid["derive"]`` for
+    :func:`_dash_ladder_columns`), its subtitle and the graph options its
+    first layer names (``g_<key>``); the options typed for the first
+    panel's layers stand on every panel's.  ``panel_grid`` is read from
+    the first layer's ``pg_<key>`` members: the left and bottom titles,
+    the note's lines, graph combine's titles as typed (``raw``) and
+    by()'s own words (``words``).  Any other graph, and a spec that is
+    not one, unchanged; never raises."""
+    import copy
+    try:
+        graphs = spec.get("graphs") if isinstance(spec, dict) else None
+        if not isinstance(graphs, list):
+            return spec
+        for g in graphs:
+            go = g.get("graph_options") if isinstance(g, dict) else None
+            plots = g.get("plots") if isinstance(g, dict) else None
+            if not isinstance(go, dict) or not isinstance(plots, list):
+                continue
+            if _dash_panel_grid(go) is not None:
+                continue
+            cms = [((p.get("options") or {}).get("cm") or {})
+                   if isinstance(p, dict) else {} for p in plots]
+            if not plots or not all(isinstance(c, dict) and c.get("panel")
+                                    for c in cms):
+                continue
+            pans, order, derive = {}, [], []
+            for p, cm in zip(plots, cms):
+                k = str(cm["panel"])
+                if k not in pans:
+                    pans[k] = {"plots": [], "graph_options": {},
+                               "subtitle": str(cm.get("sub", "") or "")}
+                    order.append(k)
+                q = copy.deepcopy(p)
+                qo = q["options"]
+                var, code = str(cm.get("ladvar", "")), str(cm.get("lad", ""))
+                if var and code in _DASH_LADDER:
+                    name = _dash_ladder_name(var, code)
+                    if [name, var, code, pans[k]["subtitle"]] not in derive:
+                        derive.append([name, var, code, pans[k]["subtitle"]])
+                    for key in ("var", "yvar", "xvar"):
+                        if q.get(key) == var:
+                            q[key] = name
+                    if qo["cm"].get("var") == var:
+                        qo["cm"]["var"] = name
+                if cm.get("key") and not cm.get("own"):
+                    # Drawn by the panel's own command's page function.
+                    q["type"] = str(cm["key"])
+                if cm.get("hstart") not in (None, ""):
+                    qo["start"] = str(cm["hstart"])
+                for key, val in cm.items():
+                    if str(key).startswith("g_"):
+                        pans[k]["graph_options"][str(key)[2:]] = val
+                pans[k]["plots"].append(q)
+            head = pans[order[0]]["plots"]
+            for k in order[1:]:
+                for mine, first in zip(pans[k]["plots"], head):
+                    for key, val in first["options"].items():
+                        if key != "cm" and key not in mine["options"]:
+                            mine["options"][key] = copy.deepcopy(val)
+            c0 = cms[0]
+            pg = {"derive": derive, "raw": {}}
+            for key in ("l1title", "b1title"):
+                if c0.get("pg_" + key) not in (None, ""):
+                    pg[key] = c0["pg_" + key]
+            pg["note"] = [c0[key] for key in ("pg_note", "pg_note2")
+                          if c0.get(key) not in (None, "")]
+            for key in _DASH_PANEL_RAW:
+                if c0.get("pg_raw_" + key) not in (None, ""):
+                    pg["raw"][key] = str(c0["pg_raw_" + key])
+            for key in ("ycommon", "xcommon"):
+                pg[key] = _dash_panel_flag(c0.get("pg_" + key))
+            pg["words"] = str(c0.get("pg_words", "") or "")
+            go["panels"] = [pans[k] for k in order]
+            go["panel_grid"] = pg
+        return spec
+    except Exception:   # noqa: BLE001 -- the spec is drawn either way
+        return spec
+
+
+def _dash_ladder_columns(df, spec):
+    """``{column: (variable, subtitle)}`` after writing into *df* each
+    ladder column the spec's panel grids list
+    (``panel_grid["derive"]``, :func:`_dash_ladder_panels`): the
+    variable's values under the transformation, as Stata's command
+    generates them.  A column whose variable is not in *df* is left
+    out; never raises."""
+    made = {}
+    try:
+        for g in (spec.get("graphs") or []):
+            go = g.get("graph_options") if isinstance(g, dict) else None
+            pg = go.get("panel_grid") if isinstance(go, dict) else None
+            for row in (pg.get("derive") or []) if isinstance(pg, dict) \
+                    else []:
+                name, var, code, sub = (list(row) + ["", "", "", ""])[:4]
+                if name in made or var not in df.columns:
+                    continue
+                vals = _dash_ladder_values(df[var], code)
+                if vals is None:
+                    continue
+                df[name] = vals
+                made[name] = (var, sub)
+    except Exception:   # noqa: BLE001 -- the graph says what it lacks
+        pass
+    return made
+
+
 def _dash_panel_grid_route(spec):
     """The spec with each panel grid (``graph_options["panels"]``, WP-54
     TR-54.9a) written as the by() graph it is drawn as: Stata's graph
@@ -5610,14 +5783,30 @@ def _dash_panel_grid_route(spec):
             im = str(pg.get("imargin") or "").strip()
             if im and not re.search(r"[()\"`']", im):
                 words.append("imargin(%s)" % im)
-            words.append("iscale(%.6g)" % _dash_panel_grid_mult(len(pans)))
-            for key in ("title", "l1title", "b1title"):
-                if pg.get(key) not in (None, "", [], ()):
+            # A ladder's own by() words (rows(), holes(), colfirst,
+            # iscale(), ...) and graph combine's titles as typed.
+            own = str(pg.get("words", "") or "").strip()
+            raw = pg.get("raw") if isinstance(pg.get("raw"), dict) else {}
+            if "iscale(" not in own:
+                words.append("iscale(%.6g)"
+                             % _dash_panel_grid_mult(len(pans)))
+            if own:
+                words.append(own)
+            for key in _DASH_PANEL_RAW:
+                if key == "note":
+                    continue
+                if str(raw.get(key, "") or "").strip():
+                    words.append("%s(%s)" % (key, raw[key]))
+                elif key in ("title", "l1title", "b1title") \
+                        and pg.get(key) not in (None, "", [], ()):
                     words.append("%s(%s)" % (key, _dash_panel_text(pg[key])))
             note = pg.get("note")
-            words.append("note(%s)" % (
-                _dash_panel_text(note) if note not in (None, "", [], ())
-                else '""'))
+            if str(raw.get("note", "") or "").strip():
+                words.append("note(%s)" % raw["note"])
+            else:
+                words.append("note(%s)" % (
+                    _dash_panel_text(note)
+                    if note not in (None, "", [], ()) else '""'))
             asked = any(str((t or {}).get("legend", "") or "").strip()
                         for t in [go] + [p.get("graph_options")
                                          for p in pans]

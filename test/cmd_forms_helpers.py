@@ -124,6 +124,64 @@ def dotplot_plots(var="mpg", **cm):
     return plots
 
 
+#: The ladder of powers: (code, subtitle, the transformation), in
+#: Stata's order.
+LADDER = [
+    ("cubic", "Cubic", lambda v: v ** 3),
+    ("square", "Square", lambda v: v ** 2),
+    ("identity", "Identity", lambda v: v),
+    ("sqrt", "Square root", np.sqrt),
+    ("log", "Log", np.log),
+    ("isqrt", "1/Square root", lambda v: -1 / np.sqrt(v)),
+    ("inverse", "Inverse", lambda v: -1 / v),
+    ("isquare", "1/Square", lambda v: -1 / v ** 2),
+    ("icubic", "1/Cubic", lambda v: -1 / v ** 3),
+]
+
+
+def ladder_plots(command, var, values, kind="density", bins=9, codes=None,
+                 grid=None):
+    """``dash gladder var`` / ``dash qladder var``'s plots as _dash_cmd.ado
+    writes them (*command* "gladder" or "qladder"): each transformation's
+    layers on the variable itself, its member naming the panel, the
+    transformation and the command that draws it; a histogram's start,
+    width and range are those of the float copy of *values*, as Stata's
+    histogram counts them.  *grid*: the first layer's ``pg_`` members."""
+    v = np.asarray(values, dtype="float64")
+    plots = []
+    for p, (code, sub, fn) in enumerate(
+            [r for r in LADDER if codes is None or r[0] in codes], 1):
+        tag = {"panel": str(p), "lad": code, "ladvar": var, "sub": sub}
+        if command == "qladder":
+            for k, (base, y) in enumerate((("scatter", "y"),
+                                           ("line", "ref")), 1):
+                plots.append({"type": "c_qladder", "yvar": var, "xvar": var,
+                              "options": {"cm": dict(
+                                  {"layer": k, "base": base, "var": var,
+                                   "y": y, "x": "x", "yname": var,
+                                   "xname": "Inverse normal", "df": "",
+                                   "key": "c_qnorm"}, **tag)}})
+            plots[-1]["options"]["lstyle"] = "refline"
+            continue
+        f = fn(v).astype("float32").astype("float64")
+        lo, hi = float(f.min()), float(f.max())
+        plots.append({"type": "histogram", "var": var, "options": {
+            "cm": dict({"layer": 1, "base": "histogram", "own": "1",
+                        "key": "c_histogram", "hstart": repr(lo)}, **tag),
+            "bin": str(bins), kind: kind}})
+        plots.append({"type": "c_gladder", "yvar": var, "xvar": var,
+                      "options": {"cm": dict(
+                          {"layer": 2, "base": "line", "var": var,
+                           "part": "normal", "kind": kind,
+                           "width": repr((hi - lo) / bins), "lo": repr(lo),
+                           "hi": repr(hi), "y": "normal", "x": "gx",
+                           "yname": "normal " + var, "xname": var,
+                           "key": "c_histogram"}, **tag),
+                          "lstyle": "refline"}})
+    plots[0]["options"]["cm"].update(grid or {})
+    return plots
+
+
 def histogram_plots(var="mpg", kind="frequency", start="12", width="3.625",
                     bins="8", lo="12", hi="41", area="268.25"):
     """``dash histogram var, <kind> normal kdensity addlabels``'s four

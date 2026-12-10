@@ -3604,7 +3604,8 @@ class DashRenderer:
         # user set, and the spec held to the graph and plot limits before
         # anything is built from it.
         # WP-54 TR-54.9a: a panel grid as the by() graph it is drawn as.
-        self.master_spec = _dash_panel_grid_route(self.master_spec)
+        self.master_spec = _dash_panel_grid_route(
+            _dash_ladder_panels(self.master_spec))
         # Each function layer's stored points onto its plot (WP-29 P0.6),
         # before anything is capped or drawn.
         self.master_spec = _dash_attach_function_points(self.master_spec)
@@ -3965,6 +3966,14 @@ class DashRenderer:
             self.formats.pop(_qc, None)
             self.numeric_formats.pop(_qc, None)
             self.storage_types.pop(_qc, None)
+        # WP-54 54-11: a ladder's transformations, as columns of the page.
+        for _lc, (_lv, _ls) in _dash_ladder_columns(
+                self.df, self.master_spec).items():
+            self.variable_labels[_lc] = "%s: %s" % (
+                _ls, self.variable_labels.get(_lv, _lv))
+            self.formats[_lc] = "%9.0g"
+            self.numeric_formats[_lc] = "%9.0g"
+            self.storage_types[_lc] = "float"
 
     # ------------------------------------------------------------------
     # The resource limits.  A `_df' property stood here too, an alias of

@@ -131,8 +131,8 @@ _FIRST_WORDS = (
     (("spikeplot",), (), "c_spikeplot", True),
     (("dotplot",), (), "c_dotplot", True),
     (("grmeanby",), (), "c_grmeanby", True),
-    (("gladder",), (), "c_gladder", False),
-    (("qladder",), (), "c_qladder", False),
+    (("gladder",), (), "c_gladder", True),
+    (("qladder",), (), "c_qladder", True),
     # END table first_words
 )
 

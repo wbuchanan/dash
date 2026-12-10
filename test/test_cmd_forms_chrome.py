@@ -204,3 +204,61 @@ def test_an_lpoly_commands_band_and_smooth_follow_the_kept_rows(tmp_path):
             if c in r:
                 assert r[c] == pytest.approx(want[0 if band else 2][_P + c]), \
                     (r["kind"], c)
+
+
+#: Every panel's page-counted columns: the points' values and the normal
+#: curve's heights, in the figures' order.
+_READ_LADDER = r"""
+(() => { const all = [...Bokeh.documents[0]._all_models.values()];
+ const fs = all.filter(m => m.type === 'Plot' || m.type === 'Figure');
+ const col = (f, k) => { const r = f.renderers.find(r => r.data_source.data[k] !== undefined);
+   return r ? Array.from(r.data_source.data[k]) : null; };
+ return JSON.stringify(fs.map(f => [col(f, '%(P)sy'), col(f, '%(P)snormal')])
+   .filter(p => p[0] !== null || p[1] !== null)); })()
+""" % {"P": _P}
+
+
+@pytest.mark.parametrize("command,col", [("qladder", "y"),
+                                         ("gladder", "normal")])
+def test_a_ladders_panels_are_counted_again(tmp_path, command, col):
+    """dash gladder, dash qladder (WP-54 54-11): after a filter move each
+    transformation's panel is counted again from the kept rows of its own
+    column -- the points' values, the normal curve's heights."""
+    codes = ("cubic", "log", "inverse")
+    plots = cf.ladder_plots(command, "mpg", _DF["mpg"], bins=3, codes=codes)
+    spec = make_spec(plots, build_options={"filter": "foreign"},
+                     graph_options={"xtitle": '""', "ytitle": '""'})
+    _figs, html, _said = standalone(tmp_path, spec)
+    page = tmp_path / "l.html"
+    page.write_text(html, encoding="utf-8")
+
+    def want(frame):
+        out = []
+        for code in codes:
+            name = dr._dash_ladder_name("mpg", code)
+            cm = [p for p in plots
+                  if p["options"]["cm"]["lad"] == code][-2 if col == "y"
+                                                       else -1]
+            got = dr._dash_cmd_data(
+                "c_qnorm" if col == "y" else "c_histogram",
+                {name: dr._dash_ladder_values(frame["mpg"], code),
+                 dr._ROW_ID_COLUMN: range(len(frame))},
+                dict(cm["options"]["cm"], var=name, rows=None))
+            out.append(got[_P + col])
+        return out
+
+    with RangeProbe(str(page)) as p:
+        p.wait_settled(3)
+        before = json.loads(p._eval(_READ_LADDER))
+        p._eval(cf.MOVE_FILTER)
+        p.wait_settled(3)
+        after = json.loads(p._eval(_READ_LADDER))
+        errors = p.js_errors()
+    assert not errors, errors
+    at = 0 if col == "y" else 1
+    kept = _DF[_DF["foreign"] == 1]
+    assert 0 < len(kept) < len(_DF)
+    for read, frame in ((before, _DF), (after, kept)):
+        assert len(read) == len(codes)
+        for got, exp in zip(read, want(frame)):
+            assert got[at] == pytest.approx(list(exp), rel=1e-12)

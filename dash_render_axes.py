@@ -3536,7 +3536,11 @@ def _dash_stata_ticks_of(unit, lo, hi, mn, mx, delta, count, listed):
                 return None
             k = 0
             while mn + k * d <= mx + 1e-9 * d and k <= _MAX_AXIS_TICKS:
-                vals.append(float("%.15g" % (mn + k * d)))
+                v = mn + k * d
+                # A step onto zero is 0, not the sum's residue
+                # (-0.3 + 3 * 0.1 is 5.6e-17).
+                vals.append(0.0 if abs(v) < 1e-9 * d
+                            else float("%.15g" % v))
                 k += 1
         else:
             words = (listed or "").split()

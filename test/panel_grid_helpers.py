@@ -1,6 +1,7 @@
 """Shared by the panel grid's tests (WP-54 TR-54.9a): a grid's spec as
 the renderer receives it, its built models, and Stata's measured picture
 of a gladder (test/fixtures/cmd_layout_truth.json)."""
+import json
 import os
 import sys
 
@@ -41,9 +42,13 @@ def grid_spec(n, grid=None, graph_options=None, build_options=None,
         {"scheme": "stcolor"}, **(build_options or {})))
 
 
-def built(tmp_path, spec):
-    """*spec*'s renderer with every model built as for the page."""
+def built(tmp_path, spec, df=None):
+    """*spec*'s renderer with every model built as for the page, on the
+    helpers' ten rows or on the frame *df*."""
     _tag, sp, dp = sld._write(tmp_path, spec)
+    if df is not None:
+        with open(dp, "w", encoding="utf-8") as fh:
+            json.dump(sld.make_data_json(df.astype(object)), fh)
     return render_models(dr.DashRenderer(sp, dp))
 
 

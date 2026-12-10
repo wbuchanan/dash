@@ -167,6 +167,17 @@ class TestTheRoutineRule:
                 bad.append((pid, got, p["drawn_ticks"]))
         assert not bad, bad
 
+    @pytest.mark.parametrize("mn,delta,want", [
+        (-0.3, 0.1, [-0.3, -0.2, -0.1, 0.0]),
+        (-2.5e-11, 5e-12, [-2.5e-11, -2e-11, -1.5e-11, -1e-11, -5e-12, 0.0]),
+    ])
+    def test_a_step_onto_zero_is_zero(self, mn, delta, want):
+        """r(min) + k * r(delta) reaching zero is 0, not the sum's
+        residue (BUGS.md: a tick labelled -3.23e-27; gladder price's
+        1/cubic panel, 10dec2026)."""
+        assert dr._dash_stata_ticks_of("", mn, 0.0, mn, 0.0, delta,
+                                       len(want), "") == want
+
     def test_overflow_is_left_to_the_model(self):
         """natscale's 32-bit step count: twoway draws the ends less and
         plus one, not natscale's answer (the model's rule)."""

@@ -47,7 +47,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -87,6 +87,8 @@ program define _dash_cmd_run, rclass
         capture mata: mata drop _dash_cmd_ride
         capture mata: mata drop _dash_cmd_lay
         capture mata: mata drop _dash_cmd_p
+        capture mata: mata drop _dash_cmd_acc
+        capture mata: mata drop _dash_cmd_pg
         if "$dash__cm_gen" != "" capture drop $dash__cm_gen
         capture macro drop dash__cm_*
         exit `_dr_rc'
@@ -272,6 +274,156 @@ program define _dash_cmd_prob
     mata: _dash_cmd_layer(1, "scatter", ("var", st_local("varlist"), "y", "y", "x", "x", "yname", st_local("_cp_y"), "xname", st_local("_cp_x"), "df", st_local("_cp_dft")))
     mata: _dash_cmd_layer(2, "line", ("var", st_local("varlist"), "y", "ref", "x", "x", "yname", "Reference", "xname", st_local("_cp_x"), "df", st_local("_cp_dft")))
     global dash__cm_n 2
+end
+
+// ================================================================
+// _dash_cmd_k_c_gladder, _dash_cmd_k_c_qladder <rest>  -- Stata's ladder
+// of powers (WP-54 54-11; gladder.ado, qladder.ado, traced in
+// test/fixtures/cmd_traced_calls_truth.json gl_*, ql_*)
+// ================================================================
+// varname [if] [in] [, bin() density|fraction|frequency|percent nonormal
+// histogram's options | grid qnorm's options, and graph combine's]: a
+// histogram with the normal density over it (gladder), or a
+// quantile-normal plot (qladder), of each transformation the values
+// allow -- cubic, square, identity; the square root when none is
+// negative; the log and 1/square root when all are positive; the
+// inverse, 1/square and 1/cubic when none is zero -- each of a float
+// copy, as Stata's commands generate it, in one grid under one left
+// title (gladder's type), one bottom title (the variable's label) and
+// Stata's note.  Each panel is read by the command's own grammar
+// (_dash_cmd_k_c_histogram, _dash_cmd_prob) on a temporary variable, so
+// its bins, grid values and refusals are that command's; the panels are
+// kept (dash__cm_hold, _dash_cmd_held) and written as one twoway command
+// on the variable itself (_dash_cmd_lad_ride), which the renderer parts
+// into the panel grid, each panel on its transformation's own column.
+// graph combine's options (_get_gropts' list) go to the grid: its titles
+// and note as typed, rows(), cols(), holes(), colfirst, imargin(),
+// iscale(), ycommon, xcommon to the panels' layout, the rest to the
+// graph.  Refusals, measured (10dec2026): width() r(198), two types
+// r(198), by() r(191), plot() and addplot() r(198), under three
+// observations r(2001), a string variable r(109), a second variable
+// r(103), a weight r(101).
+// ================================================================
+program define _dash_cmd_k_c_gladder
+    version 19
+    _dash_cmd_ladder gladder `macval(0)'
+end
+
+program define _dash_cmd_k_c_qladder
+    version 19
+    _dash_cmd_ladder qladder `macval(0)'
+end
+
+program define _dash_cmd_ladder
+    version 19
+    gettoken _cl_k 0 : 0
+    local _cl_g = "`_cl_k'" == "gladder"
+    if `_cl_g' syntax varname(numeric) [if] [in] [, Bin(integer -1) Width(passthru) noNORMAL *]
+    else syntax varname(numeric) [if] [in] [, Grid *]
+    local _cl_type ""
+    if `_cl_g' {
+        if `"`width'"' != "" {
+            display as error "option width() not allowed"
+            exit 198
+        }
+        mata: _dash_cmd_take(st_local("options"), "density:den!? fraction:frac!? frequency:freq!? percent:percent!?")
+        foreach _cl_t in density fraction frequency percent {
+            if `_ct_n_`_cl_t'' local _cl_type `_cl_type' `_cl_t'
+        }
+        if `: word count `_cl_type'' > 1 {
+            display as error "options `_cl_type' may not be combined"
+            exit 198
+        }
+        if "`_cl_type'" == "" local _cl_type density
+    }
+    mata: _dash_cmd_take(st_local("options"), "rows:r cols:c holes:hol imargins:im scale:scale iscale:iscale scheme:sch name:name saving:sav spacers:space colfirst:colf! altshrink:altshrink! ycommon:ycom! xcommon:xcom! copies:cop! commonscheme:com! nodraw:nodraw! r1title:r1 r2title:r2 l1title:l1 l2title:l2 t1title:t1 t2title:t2 b1title:b1 b2title:b2 note:note caption:cap subtitle:sub title:t ysize:ysiz xsize:xsiz graphregion:graphr plotregion:plotr by:by plot:plot addplot:addplot")
+    if `_ct_n_by' {
+        display as error "option by() not allowed"
+        exit 191
+    }
+    foreach _cl_o in plot addplot {
+        if `: length local _ct_`_cl_o'' {
+            display as error "option `_cl_o'() not allowed"
+            exit 198
+        }
+    }
+    local _cl_rest : copy local _ct_rest
+    marksample _cl_use
+    quietly count if `_cl_use'
+    if r(N) < 3 error 2001
+    quietly count if `_cl_use' & (`varlist') < 0
+    local _cl_neg = r(N) > 0
+    quietly count if `_cl_use' & (`varlist') == 0
+    local _cl_zero = r(N) > 0
+    local _cl_codes cubic square identity
+    if !`_cl_neg' local _cl_codes `_cl_codes' sqrt
+    if !`_cl_neg' & !`_cl_zero' local _cl_codes `_cl_codes' log isqrt
+    if !`_cl_zero' local _cl_codes `_cl_codes' inverse isquare icubic
+    if `_cl_g' {
+        if `bin' <= 0 local bin = max(int(min(sqrt(_N), 10*log(_N)/log(10)) + .5), 2)
+        if "`normal'" == "" local _cl_rest `"`macval(_cl_rest)' normal"'
+    }
+    // The grid: by()'s own words, graph combine's titles as typed, and
+    // what goes to the whole graph.
+    local _cl_words ""
+    foreach _cl_o in rows cols holes iscale {
+        if `_ct_n_`_cl_o'' local _cl_words `"`_cl_words' `_cl_o'(`_ct_`_cl_o'')"'
+    }
+    if `_ct_n_imargins' local _cl_words `"`_cl_words' imargin(`_ct_imargins')"'
+    if `_ct_n_colfirst' local _cl_words `"`_cl_words' colfirst"'
+    local _cl_top ""
+    foreach _cl_o in scale scheme name saving ysize xsize graphregion {
+        if `_ct_n_`_cl_o'' local _cl_top `"`macval(_cl_top)' `_cl_o'(`macval(_ct_`_cl_o')')"'
+    }
+    if `_ct_n_nodraw' local _cl_top `"`macval(_cl_top)' nodraw"'
+    foreach _cl_o in altshrink copies commonscheme spacers plotregion {
+        if `_ct_n_`_cl_o'' display as text "dash: `_cl_k''s `_cl_o' is graph combine's own and is not drawn."
+    }
+    local _cl_b1 : variable label `varlist'
+    if `"`macval(_cl_b1)'"' == "" local _cl_b1 `varlist'
+    mata: _dash_cmd_pg = ("pg_b1title", st_local("_cl_b1"), "pg_words", strtrim(st_local("_cl_words")), "pg_ycommon", st_local("_ct_n_ycommon"), "pg_xcommon", st_local("_ct_n_xcommon"))
+    if `_cl_g' {
+        mata: _dash_cmd_pg = _dash_cmd_pg, ("pg_l1title", strupper(substr(st_local("_cl_type"), 1, 1)) + substr(st_local("_cl_type"), 2, .), "pg_note", "Histograms by transformation")
+    }
+    else {
+        mata: _dash_cmd_pg = _dash_cmd_pg, ("pg_note", "Quantile" + char((226, 128, 147)) + "normal plots by transformation")
+        if "`grid'" != "" mata: _dash_cmd_pg = _dash_cmd_pg, ("pg_note2", "Grid lines are 5,10,25,50,75,90, and 95 percentiles.")
+    }
+    foreach _cl_o in title subtitle caption note l1title l2title b1title b2title t1title t2title r1title r2title {
+        if `_ct_n_`_cl_o'' mata: _dash_cmd_pg = _dash_cmd_pg, ("pg_raw_" + st_local("_cl_o"), st_local("_ct_" + st_local("_cl_o")))
+    }
+    // The panels, each by its command's own grammar.
+    capture mata: mata drop _dash_cmd_acc
+    local _cl_off 0
+    local _cl_p 0
+    local _cl_tv ""
+    foreach _cl_c of local _cl_codes {
+        local ++_cl_p
+        tempvar _cl_f
+        if "`_cl_c'" == "cubic" local _cl_e (`varlist')^3
+        else if "`_cl_c'" == "square" local _cl_e (`varlist')^2
+        else if "`_cl_c'" == "identity" local _cl_e `varlist'
+        else if "`_cl_c'" == "sqrt" local _cl_e sqrt(`varlist')
+        else if "`_cl_c'" == "log" local _cl_e log(`varlist')
+        else if "`_cl_c'" == "isqrt" local _cl_e -1/sqrt(`varlist')
+        else if "`_cl_c'" == "inverse" local _cl_e -1/(`varlist')
+        else if "`_cl_c'" == "isquare" local _cl_e -1/(`varlist'^2)
+        else local _cl_e -1/(`varlist'^3)
+        quietly generate float `_cl_f' = `_cl_e' if `_cl_use'
+        local _cl_tv `_cl_tv' `_cl_f'
+        global dash__cm_hold `_cl_p'
+        global dash__cm_off `_cl_off'
+        if `_cl_g' quietly _dash_cmd_k_c_histogram `_cl_f' if `_cl_use', ytitle("") xtitle("") bin(`bin') `macval(_cl_rest)'
+        else _dash_cmd_prob qnorm `_cl_f' if `_cl_use', ytitle("") xtitle("") note("") `macval(_cl_rest)' `grid'
+        local _cl_off = `_cl_off' + $dash__cm_n
+    }
+    global dash__cm_hold ""
+    global dash__cm_off ""
+    mata: st_local("_cl_ifin", st_local("if") + " " + st_local("in"))
+    mata: _dash_cmd_lad_ride(st_local("varlist"), st_local("_cl_ifin"), tokens(st_local("_cl_tv")), tokens(st_local("_cl_codes")), _dash_cmd_pg, st_local("_cl_top"), "`=cond(`_cl_g', "c_histogram", "c_qnorm")'")
+    capture mata: mata drop _dash_cmd_acc
+    capture mata: mata drop _dash_cmd_pg
+    global dash__cm_n `_cl_off'
 end
 
 // ================================================================

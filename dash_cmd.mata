@@ -230,7 +230,7 @@ void _dash_cmd_take(string scalar opts, string scalar decl)
 void _dash_cmd_layer(real scalar k, string scalar base, string rowvector pairs)
 {
     string scalar q, m
-    real scalar   i, own
+    real scalar   i, own, off
 
     q = char(34)
     own = 0
@@ -243,9 +243,96 @@ void _dash_cmd_layer(real scalar k, string scalar base, string rowvector pairs)
         // _dash_extract_vars reads whole.
         if (pairs[i] == "also" & strtrim(pairs[i + 1]) != "") m = m + "," + q + "vars" + q + ":" + q + _dash_json_escape(strtrim(pairs[i + 1])) + q
     }
-    st_global("dash__cm_b" + strofreal(k), base)
-    st_global("dash__cm_m" + strofreal(k), m + "}")
-    st_global("dash__cm_o" + strofreal(k), own ? strofreal(own) : "")
+    // A ladder's panels (dash__cm_off): this grammar's layers stand
+    // after those of the panels before it.
+    off = strtoreal(st_global("dash__cm_off"))
+    if (off >= .) off = 0
+    st_global("dash__cm_b" + strofreal(k + off), base)
+    st_global("dash__cm_m" + strofreal(k + off), m + "}")
+    st_global("dash__cm_o" + strofreal(k + off), own ? strofreal(own) : "")
+}
+
+// _dash_cmd_held(text, opts, gopts) -- a ladder's panel kept
+// (WP-54 54-11): while the global dash__cm_hold names a panel, a
+// grammar's ride is not written; its layers (each one's text and
+// options, the graph's options beside the first) are added to the
+// matrix _dash_cmd_acc with the panel's number, for
+// _dash_cmd_lad_ride.  Returns 1 when it kept them.
+real scalar _dash_cmd_held(string colvector text, string colvector opts, string scalar gopts)
+{
+    external string matrix _dash_cmd_acc
+    string matrix add
+
+    if (st_global("dash__cm_hold") == "") return(0)
+    add = text, opts, J(rows(text), 1, ""), J(rows(text), 1, st_global("dash__cm_hold"))
+    add[1, 3] = gopts == "" ? " " : gopts
+    _dash_cmd_acc = rows(_dash_cmd_acc) ? _dash_cmd_acc \ add : add
+    return(1)
+}
+
+// _dash_cmd_lad_sub(code) -- a transformation's subtitle, as Stata's
+// gladder and qladder write it.
+string scalar _dash_cmd_lad_sub(string scalar code)
+{
+    string rowvector c, s
+    real scalar      i
+
+    c = ("cubic", "square", "identity", "sqrt", "log", "isqrt", "inverse", "isquare", "icubic")
+    s = ("Cubic", "Square", "Identity", "Square root", "Log", "1/Square root", "Inverse", "1/Square", "1/Cubic")
+    for (i = 1; i <= cols(c); i++) if (c[i] == code) return(s[i])
+    return("")
+}
+
+// _dash_cmd_lad_ride(v, ifin, tv, code, pg, top, key) -- a ladder's one
+// twoway command from its kept panels (WP-54 54-11): every panel's
+// layers in turn, written on the variable v itself (the panel's own
+// temporary variable tv[p] gives way to it) under the user's if and in,
+// the first panel's graph options and the whole graph's (top) beside
+// the first layer.  Each layer's member gains its panel, the
+// transformation's code and subtitle, and the variable; a histogram's
+// start() rides there (hstart: twoway refuses a start above the
+// variable's own minimum), as do a panel's own second-axis labels and
+// ticks (g_ylabel2, g_ytick2, g_xlabel2, g_xtick2: qnorm's grid) and,
+// on the first layer, the grid's pairs pg.  The renderer builds the
+// panels from the members (_dash_ladder_panels).
+void _dash_cmd_lad_ride(string scalar v, string scalar ifin, string rowvector tv, string rowvector code, string rowvector pg, string scalar top, string scalar key)
+{
+    external string matrix _dash_cmd_acc
+    external string scalar _dash_cmd_ride
+    string scalar    t, q, text, opts, gopts, m, qq, add
+    string rowvector extra, ax
+    real scalar      r, p, i
+
+    qq = char(34)
+    q = strtrim(ifin)
+    ax = ("ylabel", "ytick", "xlabel", "xtick")
+    t = ""
+    for (r = 1; r <= rows(_dash_cmd_acc); r++) {
+        p = strtoreal(_dash_cmd_acc[r, 4])
+        text = subinstr(_dash_cmd_acc[r, 1], tv[p], v)
+        opts = subinstr(_dash_cmd_acc[r, 2], tv[p], v)
+        gopts = subinstr(_dash_cmd_acc[r, 3], tv[p], v)
+        extra = ("panel", strofreal(p), "lad", code[p], "ladvar", v, "sub", _dash_cmd_lad_sub(code[p]), "key", key)
+        if (substr(text, 1, 10) == "histogram ") {
+            if (ustrregexm(opts, "start\(([^)]*)\)")) {
+                extra = extra, ("hstart", ustrregexs(1))
+                opts = ustrregexrf(opts, "start\([^)]*\)", "")
+            }
+        }
+        if (gopts != "") {
+            for (i = 1; i <= cols(ax); i++) {
+                if (ustrregexm(gopts, ax[i] + "\(([^()]*) axis\(2\)\)")) extra = extra, ("g_" + ax[i] + "2", strtrim(ustrregexs(1)))
+            }
+            if (r == 1) extra = extra, pg
+        }
+        m = subinstr(st_global("dash__cm_m" + strofreal(r)), tv[p], v)
+        add = ""
+        for (i = 1; i + 1 <= cols(extra); i = i + 2) add = add + "," + qq + extra[i] + qq + ":" + qq + _dash_json_escape(extra[i + 1]) + qq
+        st_global("dash__cm_m" + strofreal(r), substr(m, 1, strlen(m) - 1) + add + "}")
+        if (st_global("dash__cm_o" + strofreal(r)) == "2") st_global("dash__cm_o" + strofreal(r), "1")
+        t = t + (r > 1 ? " " : "") + "(" + text + (q == "" ? "" : " " + q) + ", " + opts + (r == 1 ? " " + gopts + " " + top : "") + ")"
+    }
+    _dash_cmd_ride = t
 }
 
 // _dash_cmd_ride_of(layers, ifin, wt, gopts, plot, addplot) -- the twoway
@@ -265,6 +352,7 @@ void _dash_cmd_ride_of(string matrix layers, string scalar ifin, string scalar w
     string scalar t, q, whole
     real scalar   i
 
+    if (_dash_cmd_held(layers[, 1], layers[, 2], gopts)) return
     q = strtrim(ifin)
     whole = ""
     if (q != "" & strtrim(plot) == "" & strtrim(addplot) == "") {
@@ -316,6 +404,8 @@ void _dash_cmd_ride_two(string scalar v, string scalar ifin, string scalar defau
     string scalar t, q, whole, vv
     real scalar   none
 
+    vv = strpos(strtrim(v), " ") ? strtrim(v) : v + " " + v
+    if (_dash_cmd_held(("scatter " + vv) \ ("line " + vv), ("" \ ref), defaults + " legend(off)" + (st_global("c(scheme)") == "stcolor" ? " scheme(stcolor_alt)" : "") + " " + options)) return
     q = strtrim(ifin)
     whole = ""
     none = strtrim(plot) == "" & strtrim(addplot) == ""

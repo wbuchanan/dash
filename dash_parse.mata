@@ -2337,8 +2337,8 @@ string matrix _dash_first_words()
          "spikeplot", "", "spikeplot", "", "c_spikeplot", "_dash_cmd", "", "1", "" \
          "dotplot", "", "dotplot", "", "c_dotplot", "_dash_cmd", "", "1", "" \
          "grmeanby", "", "grmeanby", "", "c_grmeanby", "_dash_cmd", "", "1", "" \
-         "gladder", "", "gladder", "", "c_gladder", "_dash_cmd", "", "0", "" \
-         "qladder", "", "qladder", "", "c_qladder", "_dash_cmd", "", "0", "")
+         "gladder", "", "gladder", "", "c_gladder", "_dash_cmd", "", "1", "" \
+         "qladder", "", "qladder", "", "c_qladder", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

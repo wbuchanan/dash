@@ -494,18 +494,18 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w54_run' {
 
     // ------------------------------------------------------------
     // Q5403-4: _dash_cmd's own programs, called as dash.ado calls them:
-    // a key with no drawing code is refused, the options a command
+    // a key that is no command's is refused, the options a command
     // takes for itself are parted from twoway's, and the layers are
     // found among the plots or nothing is drawn.
     // ------------------------------------------------------------
     capture log close w54s03
     quietly log using `"`s03_log'"', text replace name(w54s03)
-    capture noisily _dash_cmd c_gladder mpg
+    capture noisily _dash_cmd c_nosuch mpg
     local s03_got = _rc
     quietly log close w54s03
-    _w54_expect Q5403-4 "(`s03_got' == 198)" "_dash_cmd c_gladder rc `s03_got', expected 198"
-    cert_file_has "`s03_log'", needle("dash: internal error: c_gladder has no drawing code yet.")
-    _w54_expect Q5403-4 "(r(found) == 1)" "_dash_cmd did not say that gladder has no drawing code"
+    _w54_expect Q5403-4 "(`s03_got' == 198)" "_dash_cmd c_nosuch rc `s03_got', expected 198"
+    cert_file_has "`s03_log'", needle("dash: internal error: _dash_cmd was asked for a command that does not exist.")
+    _w54_expect Q5403-4 "(r(found) == 1)" "_dash_cmd did not refuse a key that is no command's"
     mata: _dash_cmd_take(`"msymbol(D) rlop(lcolor(red)) title("a, b") rlopts(lwidth(thick)) plot(line a b, sort) by(z)"', "rlopts:rlop plot:plot addplot:addplot by:by")
     _w54_expect Q5403-4 `"(`"`_ct_rlopts'"' == "lcolor(red) lwidth(thick)" & `_ct_n_rlopts' == 2 & `"`_ct_plot'"' == "line a b, sort" & `_ct_n_addplot' == 0 & `_ct_n_by' == 1)"' "the command's own options were not parted: `_ct_rlopts' | `_ct_plot'"
     _w54_expect Q5403-4 `"(`"`_ct_rest'"' == `"msymbol(D) title("a, b")"')"' `"twoway's options were not left as typed: `_ct_rest'"'
@@ -1182,6 +1182,99 @@ if inlist("`only'", "", "S10") & `: list posof "S10" in w54_run' {
     display as text "S10 end " c(current_date) " " c(current_time)
 }
 * ==== end S10 ====
+
+* ==== S11 gladder, qladder ====
+// WP-54 TR-54.8 (section 54-11).  Stata's refusals as measured
+// (10dec2026), the options Stata takes, and what is stored: every
+// transformation's layers with its panel, the grid's titles and note.
+// The plotted numbers are checked against Stata's in
+// test/test_panel_grid.py (cmd_plotted_truth.json gl_*, ql_*).
+if inlist("`only'", "", "S11") & `: list posof "S11" in w54_run' {
+    display as text "S11 start " c(current_date) " " c(current_time)
+    local s11_repo "`c(pwd)'/.."
+    adopath ++ "`s11_repo'"
+    local s11_log "`w54_work'/w54s11.log"
+    global dash_nobrowser 1
+    sysuse auto, clear
+    generate zneg = mpg - 21
+    local s11_k = c(k)
+
+    // ------------------------------------------------------------
+    // Q5411-1: Stata's refusals, its code and its line.
+    // ------------------------------------------------------------
+    local s11_cases `""191@option by() not allowed@gladder mpg, by(foreign)" "109@make is a string variable@gladder make" "2001@insufficient observations@gladder mpg in 1/2" "2001@insufficient observations@gladder mpg if 0" "198@option width() not allowed@gladder mpg, width(2)" "198@options density fraction may not be combined@gladder mpg, density fraction" "198@option plot() not allowed@gladder mpg, plot(line mpg weight)" "198@option addplot() not allowed@gladder mpg, addplot(line mpg weight)" "101@weights not allowed@gladder mpg [fw=rep78]" "103@too many variables specified@gladder mpg weight" "198@option bogus not allowed@gladder mpg, bogus" "198@option nonorm not allowed@gladder mpg, nonorm" "198@option perc not allowed@gladder mpg, perc" "198@options discrete and bins() may not be combined@gladder mpg, discrete" "198@option start() may not be larger than minimum of@gladder mpg, start(0)" "191@option by() not allowed@qladder mpg, by(foreign)" "109@make is a string variable@qladder make" "2001@insufficient observations@qladder mpg in 1/2" "198@option plot() not allowed@qladder mpg, plot(line mpg weight)" "198@option addplot() not allowed@qladder mpg, addplot(line mpg weight)" "101@weights not allowed@qladder mpg [fw=rep78]" "198@option bogus not allowed@qladder mpg, bogus""'
+    foreach c of local s11_cases {
+        mata: st_local("s11_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s11_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s11_cmd", ustrsplit(st_local("c"), "@")[3])
+        capture log close w54s11
+        quietly log using `"`s11_log'"', text replace name(w54s11)
+        capture noisily dash `s11_cmd'
+        local s11_got = _rc
+        quietly log close w54s11
+        _w54_expect Q5411-1 "(`s11_got' == `s11_rc')" "dash `s11_cmd' rc `s11_got', expected `s11_rc'"
+        cert_file_has "`s11_log'", needle(`"`s11_line'"')
+        _w54_expect Q5411-1 "(r(found) == 1)" "dash `s11_cmd' did not say: `s11_line'"
+    }
+    // Drawn by Stata, so by dash.
+    foreach c in "gladder mpg, bin(0)" "gladder mpg, nonormal den" "gladder mpg, frac b(5)" "gladder mpg, freq kdensity addlabels" "gladder mpg, cols(2) title(T) subtitle(S) caption(C) ycommon" "gladder mpg, rows(2) holes(2) colfirst iscale(1) imargin(zero)" "gladder mpg, xlabel(, angle(45)) fcolor(red) normopts(lcolor(green))" "gladder mpg, horizontal" "qladder mpg, gr" "qladder mpg, g" "qladder mpg, rlopts(lcolor(red)) msymbol(Oh)" {
+        capture noisily dash `c'
+        _w54_expect Q5411-1 "(_rc == 0)" "dash `c' rc `=_rc', Stata draws it"
+    }
+    _w54_expect Q5411-1 "(c(k) == `s11_k')" "a ladder left a variable behind: `=c(k)' variables, `s11_k' before"
+    local s11_left : all globals "dash__cm_*"
+    _w54_expect Q5411-1 `"("`s11_left'" == "")"' "a ladder left globals behind: `s11_left'"
+    _w54_done Q5411-1 "the ladders' refusals are Stata's"
+
+    // ------------------------------------------------------------
+    // Q5411-2: what is stored.  Nine transformations of a positive
+    // variable, three of one with negative values and zeros; each
+    // panel's layers on the variable itself with the transformation,
+    // its subtitle and the command that draws it; a histogram's start
+    // beside its bins; the grid's titles, note and by() words.
+    // ------------------------------------------------------------
+    capture noisily dash gladder mpg, name(q54112a)
+    _w54_expect Q5411-2 "(_rc == 0)" "dash gladder rc `=_rc'"
+    mata: st_local("s11_j", st_global("dash_json_q54112a"))
+    foreach needle in `""type":"histogram","var":"mpg","options":{"cm":{"layer":1,"base":"histogram","own":"1","panel":"1","lad":"cubic","ladvar":"mpg","sub":"Cubic","key":"c_histogram","hstart":"1728","pg_b1title":"Mileage (mpg)","pg_words":"","pg_ycommon":"0","pg_xcommon":"0","pg_l1title":"Density","pg_note":"Histograms by transformation"},"bin":"9","density":"density"}"' `""type":"c_gladder","yvar":"mpg","xvar":"mpg","options":{"cm":{"layer":2,"base":"line","var":"mpg","part":"normal","kind":"density","width":"3.222222222222222","lo":"12","hi":"41","y":"normal","x":"gx""' `""panel":"4","lad":"sqrt","ladvar":"mpg","sub":"Square root""' `""panel":"6","lad":"isqrt","ladvar":"mpg","sub":"1/Square root""' `""panel":"9","lad":"icubic","ladvar":"mpg","sub":"1/Cubic","key":"c_histogram"},"lstyle":"refline"}"' {
+        mata: st_local("s11_ok", strofreal(strpos(st_local("s11_j"), st_local("needle")) > 0))
+        _w54_expect Q5411-2 "(`s11_ok' == 1)" `"the stored gladder lacks `needle'"'
+    }
+    mata: st_local("s11_ok", strofreal(length(ustrsplit(st_local("s11_j"), "ladvar")) == 19 & strpos(st_local("s11_j"), "__0") == 0))
+    _w54_expect Q5411-2 "(`s11_ok' == 1)" "gladder mpg is not nine panels of two layers on the variable itself"
+    // Negative values and zeros: cubic, square, identity alone; the
+    // type and the bins typed; graph combine's options to the grid.
+    capture noisily dash gladder zneg if foreign == 0, fraction bin(5) nonormal cols(1) colfirst ycommon title("T", size(large)) note(N) name(q54112b)
+    _w54_expect Q5411-2 "(_rc == 0)" "dash gladder of negative values rc `=_rc'"
+    mata: st_local("s11_j", st_global("dash_json_q54112b"))
+    foreach needle in `""pg_b1title":"zneg","pg_words":"cols(1) colfirst","pg_ycommon":"1","pg_xcommon":"0","pg_l1title":"Fraction","pg_note":"Histograms by transformation","pg_raw_title":"\"T\", size(large)","pg_raw_note":"N"},"bin":"5","fraction":"fraction"}"' `""panel":"3","lad":"identity","ladvar":"zneg","sub":"Identity""' `""if_expr":"foreign == 0""' {
+        mata: st_local("s11_ok", strofreal(strpos(st_local("s11_j"), st_local("needle")) > 0))
+        _w54_expect Q5411-2 "(`s11_ok' == 1)" `"the stored gladder of negative values lacks `needle'"'
+    }
+    mata: st_local("s11_ok", strofreal(length(ustrsplit(st_local("s11_j"), "ladvar")) == 4 & strpos(st_local("s11_j"), "c_gladder") == 0))
+    _w54_expect Q5411-2 "(`s11_ok' == 1)" "gladder zneg, nonormal is not three panels of one layer"
+    // qladder: the points and the line of each transformation; grid's
+    // second axes are each panel's own, and its note a second line.
+    capture noisily dash qladder mpg, grid rlopts(lcolor(red)) name(q54112c)
+    _w54_expect Q5411-2 "(_rc == 0)" "dash qladder, grid rc `=_rc'"
+    mata: st_local("s11_j", st_global("dash_json_q54112c"))
+    foreach needle in `""type":"c_qladder","yvar":"mpg","xvar":"mpg","options":{"cm":{"layer":1,"base":"scatter","var":"mpg","y":"y","x":"x""' `""panel":"2","lad":"square","ladvar":"mpg","sub":"Square","key":"c_qnorm","g_ylabel2":"196 400 1156, nogrid","g_ytick2":"196 400 1156 196 324 625 841, grid gmin gmax""' `""panel":"3","lad":"identity","ladvar":"mpg","sub":"Identity","key":"c_qnorm","g_ylabel2":"14 20 34, nogrid""' `""pg_note2":"Grid lines are 5,10,25,50,75,90, and 95 percentiles.""' `""yaxis":"1 2","xaxis":"1 2""' {
+        mata: st_local("s11_ok", strofreal(strpos(st_local("s11_j"), st_local("needle")) > 0))
+        _w54_expect Q5411-2 "(`s11_ok' == 1)" `"the stored qladder lacks `needle'"'
+    }
+    // rlopts() on every panel's line.
+    mata: st_local("s11_ok", strofreal(length(ustrsplit(st_local("s11_j"), "lcolor")) == 10 & length(ustrsplit(st_local("s11_j"), "refline")) == 10))
+    _w54_expect Q5411-2 "(`s11_ok' == 1)" "rlopts() is not on each of the nine lines"
+    mata: st_local("s11_ok", strofreal(strpos(st_local("s11_j"), "Quantile" + char((226, 128, 147)) + "normal plots by transformation") > 0 & strpos(st_local("s11_j"), "pg_l1title") == 0))
+    _w54_expect Q5411-2 "(`s11_ok' == 1)" "qladder's note is not Stata's, or it has a left title"
+    _w54_done Q5411-2 "a ladder is stored as its transformations' layers and the grid's titles"
+
+    capture erase `"`s11_log'"'
+    capture dash clear
+    capture adopath - "`s11_repo'"
+    display as text "S11 end " c(current_date) " " c(current_time)
+}
+* ==== end S11 ====
 
 * ==== append new blocks above this line ====
 
