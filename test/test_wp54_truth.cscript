@@ -319,8 +319,8 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w54_run' {
     // Q5402-2: _dash_cmd split parts the command's own options from
     // twoway's, as typed, and leaves the user's r() alone.  Each case:
     // command | option text | own | rest | own count, switch count,
-    // and 1 when the command's drawing code takes the text (histogram
-    // and kdensity so far).
+    // and 1 when the command's drawing code takes the text (every
+    // command's has landed since 54-06: 1 wherever an option switches).
     // ------------------------------------------------------------
     local s02_k 0
     foreach s02_c in `"histogram@ normal bin(5)@normal@bin(5)@1 1 1"' ///
@@ -332,8 +332,8 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w54_run' {
                      `"kdensity@ stopts(lcolor(red)) lcolor(blue)@stopts(lcolor(red))@lcolor(blue)@1 0 0"' ///
                      `"kdensity@ student(5) stopts(lcolor(red))@student(5) stopts(lcolor(red))@@2 1 1"' ///
                      `"lowess@ bwidth(.4) mean msymbol(oh)@@bwidth(.4) mean msymbol(oh)@0 0 0"' ///
-                     `"lowess@ nog gen(sm) rlop(lcolor(red)) note("x, y")@nog gen(sm) rlop(lcolor(red))@note("x, y")@3 3 0"' ///
-                     `"lpoly@ ci l(90) nosc degree(1)@ci l(90) nosc@degree(1)@3 3 0"' ///
+                     `"lowess@ nog gen(sm) rlop(lcolor(red)) note("x, y")@nog gen(sm) rlop(lcolor(red))@note("x, y")@3 3 1"' ///
+                     `"lpoly@ ci l(90) nosc degree(1)@ci l(90) nosc@degree(1)@3 3 1"' ///
                      `"lpoly@ se(s) kernel(gaussian)@se(s)@kernel(gaussian)@1 0 0"' ///
                      `"lpoly@ plot(scatter mpg weight)@@plot(scatter mpg weight)@0 0 0"' ///
                      `"histogram@@@@0 0 0"' {
@@ -353,18 +353,18 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w54_run' {
     _w54_done Q5402-2 "the commands' own options are parted from twoway's as typed (`s02_k' cases)"
 
     // ------------------------------------------------------------
-    // Q5402-3: a command whose drawing code has not landed stays
-    // twoway's: its command-only option is twoway's refusal, as before,
-    // and the bare forms draw.
+    // Q5402-3: an option of the command's that does not ask for its
+    // picture (kdensity's stopts() alone, D-54-05.a) is twoway's
+    // refusal, as before, and the bare forms draw.
     // ------------------------------------------------------------
     capture log close w54s02
     quietly log using `"`s02_log'"', text replace name(w54s02)
-    capture noisily dash lowess mpg weight, nograph name(q54023a)
+    capture noisily dash kdensity mpg, stopts(lcolor(red)) name(q54023a)
     local s02_rc = _rc
     quietly log close w54s02
-    _w54_expect Q5402-3 "(`s02_rc' == 198)" "dash lowess, nograph rc `s02_rc', expected 198"
-    cert_file_has "`s02_log'", needle("option nograph not allowed")
-    _w54_expect Q5402-3 "(r(found) == 1)" "twoway's refusal of nograph was not printed"
+    _w54_expect Q5402-3 "(`s02_rc' == 198)" "dash kdensity, stopts() rc `s02_rc', expected 198"
+    cert_file_has "`s02_log'", needle("option stopts() not allowed")
+    _w54_expect Q5402-3 "(r(found) == 1)" "twoway's refusal of stopts() was not printed"
     capture noisily dash histogram mpg, bin(5) name(q54023b)
     _w54_expect Q5402-3 "(_rc == 0)" "dash histogram, bin(5) rc `=_rc'"
     capture noisily dash lowess mpg weight, bwidth(.4) name(q54023c)

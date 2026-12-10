@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0, unreleased
+## 0.4.0, 10dec2026
 
 ### New in WP-54
 
@@ -26,6 +26,8 @@ Stata's histogram, kdensity, lowess and lpoly commands with their own options, a
 - Fixed: under by() with a title, the panels stood lower than twoway's (the title's row was nearly twice as tall), and by()'s note could be placed a few pixels off.
 - In a notebook cell under `%dash on`, a line that begins with `qnorm`, `pnorm`, `qchi`, `pchi`, `qqplot`, `quantile`, `symplot`, `spikeplot`, `dotplot`, `grmeanby`, `gladder` or `qladder` is drawn by dash. A cell's `histogram`, `hist`, `kdensity`, `lowess` or `lpoly` line gives the Stata command's picture, where `dash histogram mpg` typed by hand is twoway's histogram. A command word with nothing after it, a shorter spelling Stata does not take, and `graph qnorm ...` are left to Stata.
 - Fixed: a notebook frame of `gladder` or `qladder` with `title()` was named "dash graph", not by its title.
+- Help, gallery and guide: a help section on the sixteen commands and their differences from Stata's, a gallery page for each command (66 examples) and a guide example (`distribution.do`).
+- Version 0.4.0; the package description names the commands (WP-54, DC-5).
 
 ## 0.3.0, 09dec2026
 
