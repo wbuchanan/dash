@@ -37,7 +37,7 @@
 |---|---|---|
 | histogram | `addlabels addlabopts() addplot() binrescale kdenopts() kdensity normal normopts() plot()` | `recast()` is twoway's only |
 | kdensity | `addplot() at() generate() nograph normal normopts() plot() student()` | `stopts()` needs `student()`; `by()`, `horizontal`, `boundary` are twoway's only |
-| lowess | `addplot() generate() lineopts() nograph plot() plotopts() rlopts()` | `adjust logit mean noweight bwidth()` are shared; twoway's type wants them in full, the command takes `a lo m now bw` |
+| lowess | `addplot() generate() lineopts() nograph plot() plotopts() rlopts()` | `adjust logit mean noweight bwidth()` are shared; `bw()`, `m`, `now` are taken by the command and by twoway's type alike (checked 10dec2026) |
 | lpoly | `addplot() at() ci ciopts() generate() level() lineopts() nograph noscatter pwidth() var()` | `se()` needs `at()` or `generate()`; `degree() kernel() bwidth() n()` shared; `by()` twoway's only; `plot()` refused. `generatevar` in the fixture is a name of the syntax line, not an option a user types |
 
 Marker and line options (`msymbol() mcolor() msize() mlabel() connect() jitter() recast()`): taken by both the command and twoway's type on all four.  On lowess and lpoly they change the command's points and twoway's line: shared, so they do not switch the picture.  `notitling` breaks all four commands (rc 4018).
