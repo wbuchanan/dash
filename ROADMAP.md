@@ -5589,6 +5589,41 @@ One page per new type beside a twoway page of the same rows (`sysuse nlsw88`, th
 
 - **Gate (08dec2026):** the whole-suite run on a1a7ce5c with the close's tier move passed in 270 s: pytest 19,731 passed (157 s), the notebook tier 150 passed (57 s), certification 64 of 64 (8 sessions, 109 s).  The first run, on afec631c, had found 2 pytest and 3 certification failures left by earlier WP-52 commits (a scheme warning printed twice, three checks of the refusal's list before its `Also:` line, a page digest behind the page script); they were fixed in 541855c2 and a1a7ce5c.  The release tier then passed 22 of 22 after two of its scripts were brought to the refusal's current wording, and the default tier passed 64 of 64 again on that tree.
 
+## WP-53 · graph box, hbox, pie and matrix — DONE
+
+**GAPS4 closed:** none (a feature; no audit item)
+
+As a Stata user with existing code, I want `graph box`, `graph hbox`, `graph pie` and `graph matrix` drawn by dash with dash in front, so that my box plots, pies and scatterplot matrices join my twoway graphs on one interactive dashboard, in saved pages and notebooks.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/index.md, which holds them in full:
+- the rulings M1-M26 and the outline's BR-53.1..12;
+- the trial-run amendments and A-37 to A-58;
+- the rulings D104 to D111;
+- the sections 53-01 to 53-09.
+
+- **Trial run (53-01).**  Twelve trials measured Stata's words, options, box statistics and geometry for the four commands before any code was written; the record is the plan's `research/trial-run-53.md`.
+- **Scheme entries (53-02).**  All 26 scheme files carry the keys Stata's graph bar, dot, box, pie and matrix read, so every family is drawn in the named scheme's own look.
+- **Box engine (53-03).**  The shape engine gained the box kind: Stata's quartiles, median, adjacent and outside values, unweighted and under each weight, at the build and again after a filter move.
+- **graph box and hbox (53-04).**  `dash box` and `dash hbox` with Stata's `over()` groups, legend, gaps, options and errors; a box has a tooltip and a table row and selects its observations.
+- **Pie (53-05, 53-06).**  `dash pie` in Stata's three forms, with its order, missing and weight rules; then `pie()`, `plabel()`, `ptext()`, `line()`, `intensity()`, `pcycle()` and `by()`.  A slice is its exact share (D110).
+- **Matrix (53-07, 53-08).**  `dash matrix` as one graph on the page's data (D111), with Stata's ticks, sizes and `half`; then `diagonal()`, `maxes()` and the bare axis options, `scale()`, `iscale()`, `jitter()`, `bmsymbol()` and `by()`.  At most `$dash_max_matrix_panels` scatters (132) are drawn without a note.
+- **Help, notebooks, gallery and guide (53-09).**  In a dash cell the four commands are rewritten to dash; the help's section on Stata's other graph commands covers them, with their differences and the options not drawn; the gallery has a page for each command and the guide an example; the version is 0.3.0.
+
+### Page-open time
+
+One page per new type, opened from disk in headless Chrome to the page's models being read (median of five opens for the first three rows, one open for the last); measured 09dec2026 on pages built by the development Python (Bokeh 3.9) from the auto data's 74 rows.  No test holds these numbers.
+
+| Type | Page | Opens in | File |
+| --- | --- | --- | --- |
+| box | `graph box price, over(rep78)` | 0.155 s | 1.5 MB |
+| pie | `graph pie, over(rep78) pie(_all, explode(5))` | 0.157 s | 1.5 MB |
+| matrix | `graph matrix price mpg weight` (6 scatters) | 0.176 s | 1.6 MB |
+| matrix | twelve variables (132 scatters, the limit) | 1.19 s | 2.1 MB |
+
+- **Gate (10dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close, on c196bade.  Each item was held by its own tests as it landed: the rewriter's and the help's Python tests, the notebook end-to-end file under pystata (46 passed), the truth blocks S09 of WP-53 and S08 of WP-52 in Stata, the matrix, gallery, packaging and layout tests, and the output record (191 entries identical).
+
 ## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
 
 Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.
