@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0, unreleased
+
+### New in WP-54
+
+Stata's histogram, kdensity, lowess and lpoly commands with their own options, and its distribution commands (qnorm, pnorm, qchi, pchi, qqplot, quantile, symplot, spikeplot, dotplot, grmeanby, gladder, qladder), drawn by dash in saved pages and notebooks.
+
 ## 0.3.0, 09dec2026
 
 ### New in WP-53
