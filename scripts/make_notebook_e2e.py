@@ -146,6 +146,12 @@ E2E = [S1, S2,
        ("code", "gpie", [
            "%%stata",
            'graph pie, over(rep78) title("Repair shares")']),
+       ("code", "cqnorm", [
+           "%%stata",
+           'qnorm mpg, title("Normal quantiles")']),
+       ("code", "cgladder", [
+           "%%stata",
+           'gladder mpg, title("Ladder of powers")']),
        ("code", "off", ["%dash off"]),
        ("code", "after-off", [
            "%%stata",

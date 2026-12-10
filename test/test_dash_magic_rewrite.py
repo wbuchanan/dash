@@ -50,6 +50,8 @@ _FAMILIES = sorted({r["family"] for r in _ROWS})
 _truth = json_reader(_TRUTH)
 _truth52 = json_reader(_TRUTH52)
 _truth53 = json_reader(_TRUTH53)
+_truth54 = json_reader(os.path.join(_HERE, "fixtures",
+                                    "wp54_command_words_truth.json"))
 
 
 _LINE_END = re.compile(r"\r\n|\r|\n")
@@ -137,6 +139,12 @@ class TestInvariants:
                 p = 0
                 while p < min(len(x), len(y)) and x[p] == y[p]:
                     p += 1
+                # An insertion before a word that begins as `dash' does
+                # (`dotplot'): a common start that ends inside a word of
+                # the typed text is given back.
+                while 0 < p < len(x) and _WORDCH.match(x[p - 1]) \
+                        and _WORDCH.match(x[p]):
+                    p -= 1
                 x, y = x[p:], y[p:]
                 q = 0
                 while q < min(len(x), len(y)) and x[-1 - q] == y[-1 - q]:
@@ -152,7 +160,11 @@ class TestInvariants:
                 if re.fullmatch(r"_dash_skip \d+ ", my):
                     assert mx == "", (r["id"], mx, my)
                     continue
-                assert my in ("dash", "dash "), (r["id"], mx, my)
+                # `dash __command ' goes before the four commands that are
+                # twoway types too (P4-7).
+                assert my in ("dash", "dash ", "dash __command "), (
+                    r["id"], mx, my)
+                assert my != "dash __command " or mx == "", (r["id"], mx)
                 nxt = re.match(r"[ \t]*(\w*)", x[len(mx):]).group(1)
                 assert mx == "" or _spelling(mx) or (
                     mx in dm._GRAPH_WORDS
@@ -239,6 +251,13 @@ _GROUPS = ("twoway", "graph_twoway", "shortcut", "capture", "quietly",
 #: (bar, hbar, dot) and wp53_command_words_truth.json (the others).
 _FAMILY_GROUPS = ("graph_bar", "graph_hbar", "graph_dot", "graph_box",
                   "graph_hbox", "graph_pie", "graph_matrix")
+#: The sixteen commands of WP-54, measured in
+#: wp54_command_words_truth.json, and what each spelling is typed with.
+_COMMAND_ARGS = {"qqplot": "mpg weight", "lowess": "mpg weight",
+                 "lpoly": "mpg weight",
+                 "grmeanby": "foreign rep78, summarize(mpg)"}
+_COMMAND_GROUPS = tuple("cmd_" + c for c in sorted(
+    _truth54()["command_words"]))
 #: `gr pie' is `graph pie': the fixture's comparison says the two SVG files
 #: differ, and they do in their clipPath ids alone (measured 09dec2026).
 _SAME_AS_GRAPH = {("gr", "pie")}
@@ -279,8 +298,20 @@ class TestTheTableFollowsStata:
             if v["group"].startswith("program"):
                 assert v["cmd"].count("\n") == 3, k
 
-    @pytest.mark.parametrize("group", _GROUPS + _FAMILY_GROUPS)
+    @pytest.mark.parametrize("group", _GROUPS + _FAMILY_GROUPS
+                             + _COMMAND_GROUPS)
     def test_group(self, group):
+        if group in _COMMAND_GROUPS:
+            # A command's spelling is rewritten if and only if Stata drew
+            # the command's graph with it.
+            cmd = group[len("cmd_"):]
+            sp = _truth54()["command_words"][cmd]["spellings"]
+            assert sp[cmd]["rc"] == 0 and sp[cmd]["graphs"] == 1, sp[cmd]
+            for word, v in sp.items():
+                line = "%s %s" % (word, _COMMAND_ARGS.get(cmd, "mpg"))
+                drew = v["rc"] == 0 and v["graphs"] == 1
+                assert (dm.rewrite_line(line).text != line) is drew, line
+            return
         if group in _FAMILY_GROUPS:
             # The families: a line is rewritten if and only if Stata
             # drew the family's graph with it.
@@ -624,6 +655,11 @@ class TestHelpers:
         assert m("graph box mpg", 0) == (0, 5, "dash", "rewritten")
         assert m("gr pie, over(a)", 0) == (0, 2, "dash", "rewritten")
         assert m("graph mat a b", 0) == (0, 5, "dash", "rewritten")
+        assert m("qnorm mpg", 0) == (0, 0, "dash ", "rewritten")
+        assert m("qui gladder mpg", 4) == (4, 4, "dash ", "rewritten")
+        assert m("hist mpg", 0) == (0, 0, "dash __command ", "rewritten")
+        assert m("lpoly a b, degree(1)", 0) == (0, 0, "dash __command ",
+                                                "rewritten")
         for masked in ("graph expo x.png", "graph comb g1", "graph sav g1",
                        "graph d g1", "graph dir", "gra export x",
                        "graph exportx x", "Graph export x"):
@@ -636,6 +672,8 @@ class TestHelpers:
                        "twowayx a", "do", "display 1", "graph bar",
                        "graph box", "graph ma a b", "matrix dir",
                        "pie a b", "twoway box mpg", "twoway hbar mpg",
+                       "qnorm", "histogram  ", "graph qnorm mpg",
+                       "gr gladder mpg", "twoway qnorm mpg", "kdens mpg",
                        "twoway graph bar mpg", "gra bar mpg",
                        "dash scatter a b", "gra twoway x", "twow x",
                        "TWOWAY x", "Scatter a b", "line\n"):

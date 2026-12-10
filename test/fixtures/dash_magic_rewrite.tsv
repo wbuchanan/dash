@@ -115,3 +115,27 @@ family53-12	family53	auto	-	box mpg, over(foreign)	=	-
 family53-13	family53	auto	-	pie mpg weight	=	-
 family53-14	family53	auto	-	gra box mpg	=	-
 family53-15	family53	auto	-	twoway box mpg	=	-
+family54-1	family54	auto	-	qnorm mpg	dash qnorm mpg	1:rewritten:qnorm
+family54-2	family54	auto	-	pnorm mpg, grid	dash pnorm mpg, grid	1:rewritten:pnorm
+family54-3	family54	auto	-	qchi mpg	dash qchi mpg	1:rewritten:qchi
+family54-4	family54	auto	-	pchi mpg, df(2)	dash pchi mpg, df(2)	1:rewritten:pchi
+family54-5	family54	auto	-	qqplot mpg weight	dash qqplot mpg weight	1:rewritten:qqplot
+family54-6	family54	auto	-	quantile mpg, rlopts(lcolor(red))	dash quantile mpg, rlopts(lcolor(red))	1:rewritten:quantile
+family54-7	family54	auto	-	symplot mpg	dash symplot mpg	1:rewritten:symplot
+family54-8	family54	auto	-	spikeplot mpg	dash spikeplot mpg	1:rewritten:spikeplot
+family54-9	family54	auto	-	dotplot mpg, over(foreign)	dash dotplot mpg, over(foreign)	1:rewritten:dotplot
+family54-10	family54	auto	-	grmeanby foreign rep78, summarize(mpg)	dash grmeanby foreign rep78, summarize(mpg)	1:rewritten:grmeanby
+family54-11	family54	auto	-	gladder mpg	dash gladder mpg	1:rewritten:gladder
+family54-12	family54	auto	-	qladder mpg, cols(3)	dash qladder mpg, cols(3)	1:rewritten:qladder
+family54-13	family54	auto	-	histogram mpg	dash __command histogram mpg	1:rewritten:histogram
+family54-14	family54	auto	-	hist mpg, normal	dash __command hist mpg, normal	1:rewritten:hist
+family54-15	family54	auto	-	kdensity mpg	dash __command kdensity mpg	1:rewritten:kdensity
+family54-16	family54	auto	-	lowess mpg weight	dash __command lowess mpg weight	1:rewritten:lowess
+family54-17	family54	auto	-	lpoly mpg weight, degree(1)	dash __command lpoly mpg weight, degree(1)	1:rewritten:lpoly
+family54-18	family54	auto	-	qnorm	=	-
+family54-19	family54	auto	-	graph qnorm mpg	=	-
+family54-20	family54	auto	-	twoway qnorm mpg	=	-
+family54-21	family54	auto	-	histogram	=	-
+family54-22	family54	auto	-	kdens mpg	=	-
+family54-23	family54	auto	-	lowe mpg weight	=	-
+family54-24	family54	auto	-	gr gladder mpg	=	-

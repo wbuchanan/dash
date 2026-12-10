@@ -156,6 +156,18 @@ program define dash, rclass
         _dash_require_deps
     }
 
+    // WP-54 P4-7: the notebook rewriter's marker (dash_magic.py
+    // _COMMAND_MARK).  A cell's `histogram v', `kdensity v', `lowess y x'
+    // or `lpoly y x' asked for the Stata command's picture, where `dash
+    // histogram v' is twoway's; the rewriter writes `dash __command
+    // histogram v'.  The marker is read off here, by value, and the
+    // command's route is taken below whatever options were typed.
+    local _cw_force 0
+    mata: st_local("_cw_force", strofreal(ustrregexm(st_local("0"), "^[ ]*__command[ ]+")))
+    if `_cw_force' {
+        mata: st_local("0", ustrregexrf(st_local("0"), "^[ ]*__command[ ]+", ""))
+    }
+
     // dash replaces twoway, so twoway's own command words are not dash's:
     // `dash twoway scatter y x' is `twoway twoway scatter y x', which
     // twoway refuses, "twoway is not a twoway plot type", r(198) -- and so
@@ -279,6 +291,14 @@ program define dash, rclass
         }
         capture mata: mata drop _dash_cmd_text
         capture mata: mata drop _dash_cmd_own _dash_cmd_rest _dash_cmd_n
+    }
+    if `_cw_force' & !`_cw_active' {
+        // The marker: one of the four words is the command, options or
+        // none (twoway's spellings: _dash_expand_plottype_str).
+        mata: st_local("_cw_cmd", ustrregexm(st_local("0"), "^[ ]*([a-z]+)") ? _dash_expand_plottype_str(ustrregexs(1)) : "")
+        if inlist("`_cw_cmd'", "histogram", "kdensity", "lowess", "lpoly") {
+            local _cw_active 1
+        }
     }
     if `_cw_active' {
         // The command's picture: its key and entry program, the word as

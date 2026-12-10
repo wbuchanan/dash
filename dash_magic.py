@@ -149,6 +149,24 @@ _GRAPH_HBAR_WORDS = frozenset(w for first, two, k, on in _FIRST_WORDS
 #: The first words that are a graph family of their own under dash.
 _FAMILY_FIRST_WORDS = frozenset(w for first, two, _k, on in _FIRST_WORDS
                                 if on and not two for w in first)
+#: The Stata commands dash draws under their own word (WP-54): a line
+#: that begins with one gains `dash '.  graph does not take them as a
+#: second word (`graph qnorm mpg' is refused), so they are parted from
+#: graph's family words.
+_COMMAND_WORDS = frozenset(w for first, two, k, on in _FIRST_WORDS
+                           if on and not two and k.startswith("c_")
+                           for w in first)
+_GRAPH_FAMILY_WORDS = _FAMILY_FIRST_WORDS - _COMMAND_WORDS
+#: The four commands that are twoway plot types too, in the spellings
+#: Stata takes for the command (measured:
+#: test/fixtures/wp54_command_words_truth.json).  `dash histogram v' is
+#: twoway's histogram; a cell's `histogram v' asked for the command's
+#: picture, so it gains `dash __command ' (P4-7; dash.ado reads the
+#: marker and takes the command's route).
+_BARE_COMMAND_WORDS = frozenset({"histogram", "hist", "kdensity", "lowess",
+                                 "lpoly"})
+#: The marker.
+_COMMAND_MARK = "__command"
 #: graph's family words dash draws: insert `dash ' (bar, dot; WP-52 DC-1)
 #: or replace the graph word with `dash' (hbar, and box, hbox, pie and
 #: matrix with its short spellings: every word of _FAMILY_FIRST_WORDS;
@@ -400,8 +418,9 @@ def _match(masked, pos):
     in front, and the graph word of `graph hbar', `graph box', `graph
     hbox', `graph pie' and `graph matrix' becomes `dash' (WP-52 DC-1,
     WP-53 DC-1); graph export, combine, save and display are skipped; a
-    shortcut plot type with something after it gains `dash '; a do-file
-    line is reported."""
+    shortcut plot type or one of WP-54's commands with something after
+    it gains `dash ', and histogram, kdensity, lowess and lpoly gain `dash
+    __command ' (P4-7); a do-file line is reported."""
     w1, e1 = _word(masked, pos)
     if not w1 or not _bounded(masked, e1):
         return None
@@ -414,7 +433,7 @@ def _match(masked, pos):
                 and _bounded(masked, e2):
             if w2 in _GRAPH_TWOWAY_WORDS:
                 end = e2
-            if w2 in _FAMILY_INSERT or w2 in _FAMILY_FIRST_WORDS:
+            if w2 in _FAMILY_INSERT or w2 in _GRAPH_FAMILY_WORDS:
                 if not masked[e2:].strip(" \t\r\n"):
                     return None
                 if w2 in _FAMILY_INSERT:
@@ -435,9 +454,13 @@ def _match(masked, pos):
             return None
         new = "dash" if masked[end] in " \t\r\n" else "dash "
         return pos, end, new, "rewritten"
-    if w1 in _SHORTCUT_WORDS:
+    if w1 in _SHORTCUT_WORDS or w1 in _COMMAND_WORDS:
         if masked[e1:].strip(" \t\r\n"):
             return pos, pos, "dash ", "rewritten"
+        return None
+    if w1 in _BARE_COMMAND_WORDS:
+        if masked[e1:].strip(" \t\r\n"):
+            return pos, pos, "dash %s " % _COMMAND_MARK, "rewritten"
         return None
     if w1 in _DO_WORDS:
         if masked[e1:].strip(" \t\r\n"):

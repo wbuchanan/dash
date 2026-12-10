@@ -251,7 +251,7 @@ class TestRewriteTable:
         """Twoway commands and graph bar, hbar, dot, box, hbox, pie and
         matrix go to dash (P4-23, WP-52 DC-1, WP-53 DC-1); a twoway word
         alone or before one of dash's subcommand words is left (P4-14)."""
-        for cmd in ("graph dir", "matrix dir", "histogram mpg"):
+        for cmd in ("graph dir", "matrix dir", "graph qnorm mpg"):
             assert dm.rewrite_line(cmd).text == cmd
         part = _part("What is rewritten.")
         listed = set(re.findall(

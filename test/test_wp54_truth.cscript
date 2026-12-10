@@ -1287,6 +1287,90 @@ if inlist("`only'", "", "S11") & `: list posof "S11" in w54_run' {
 }
 * ==== end S11 ====
 
+* ==== S12 a notebook cell's lines ====
+// WP-54 section 54-12 (US-54.6, P4-7).  The lines of a notebook cell the
+// rewriter sends to dash (test/fixtures/dash_magic_rewrite.tsv, family54;
+// the helper writes each rewritten text to a do-file, none is typed
+// here) run under dash and leave a page; a line it leaves returns under
+// Stata the code measured for it (10dec2026).  A cell's bare histogram,
+// kdensity, lowess or lpoly is the command's picture, by the marker.
+if inlist("`only'", "", "S12") & `: list posof "S12" in w54_run' {
+    display as text "S12 start " c(current_date) " " c(current_time)
+    local s12_repo "`c(pwd)'/.."
+    adopath ++ "`s12_repo'"
+    global dash_nobrowser 1
+    capture python: pass
+    capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s12_repo"), sfi.Macro.getLocal("s12_repo") + "/test"]
+    if _rc != 0 capture python: import sys, sfi; sys.path[:0] = [sfi.Macro.getLocal("s12_repo"), sfi.Macro.getLocal("s12_repo") + "/test"]
+    local s12_left "family54-18 100 family54-19 4023 family54-20 198 family54-21 100 family54-22 199 family54-23 199 family54-24 4023"
+    capture noisily python: import magic_rewrite_helpers as _mh; _mh.family_cases(sfi.Macro.getLocal("w54_work"), "family54", "q5412", ())
+    _w54_expect Q5412-1 "(_rc == 0)" "the family rows could not be written (rc `=_rc')"
+    tempname s12_fh
+    local s12_n 0
+    local s12_nd 0
+    local s12_ns 0
+    capture file open `s12_fh' using "`w54_work'/q5412_cases.txt", read text
+    if _rc == 0 {
+        file read `s12_fh' s12_id
+        while r(eof) == 0 {
+            file read `s12_fh' s12_kind
+            local ++s12_n
+            sysuse auto, clear
+            capture graph drop _all
+            capture dash clear
+            capture noisily do "`w54_work'/q5412_`s12_n'.do"
+            local s12_rc = _rc
+            local s12_page `"`r(filename)'"'
+            if "`s12_kind'" == "stata" {
+                local ++s12_ns
+                local s12_at : list posof "`s12_id'" in s12_left
+                local s12_want : word `=`s12_at' + 1' of `s12_left'
+                _w54_expect Q5412-2 "(`s12_at' > 0)" "`s12_id' has no measured code"
+                _w54_expect Q5412-2 `"("`s12_rc'" == "`s12_want'")"' "`s12_id': rc `s12_rc' under Stata, `s12_want' measured"
+            }
+            else {
+                local ++s12_nd
+                _w54_expect Q5412-1 "(`s12_rc' == 0)" "`s12_id': rc `s12_rc' under dash"
+                capture confirm file `"`s12_page'"'
+                _w54_expect Q5412-1 "(_rc == 0)" "`s12_id': dash left no page"
+                capture erase `"`s12_page'"'
+            }
+            capture erase "`w54_work'/q5412_`s12_n'.do"
+            file read `s12_fh' s12_id
+        }
+        file close `s12_fh'
+    }
+    capture erase "`w54_work'/q5412_cases.txt"
+    _w54_expect Q5412-1 "(`s12_nd' == 17)" "`s12_nd' rows ran under dash, 17 expected"
+    _w54_expect Q5412-2 "(`s12_ns' == 7)" "`s12_ns' rows were left to Stata, 7 expected"
+    _w54_done Q5412-1 "every rewritten line of a cell runs under dash and leaves a page"
+    _w54_done Q5412-2 "every line left returns Stata's measured code"
+
+    // Q5412-3: the marker.  With it the four are the command's picture
+    // (the command's title; a histogram, which has none, the command's
+    // plot region), options or none;
+    // it is read off before the type, and is no plot type of its own.
+    sysuse auto, clear
+    local s12_k 0
+    foreach c in "histogram mpg," "hist mpg, bin(5)" "kdensity mpg," "lowess mpg weight," "lpoly mpg weight, lcolor(red)" {
+        local ++s12_k
+        capture dash clear
+        capture noisily dash __command `c' name(q54123_`s12_k')
+        local s12_got = _rc
+        mata: st_local("s12_ok", strofreal(strpos(st_global("dash_json_q54123_`s12_k'"), `""title":"') > 0 | strpos(st_global("dash_json_q54123_`s12_k'"), `""plotregion":"margin(b=0)""') > 0))
+        _w54_expect Q5412-3 "(`s12_got' == 0 & `s12_ok' == 1)" `"dash __command `c': rc `s12_got', the command's picture `s12_ok'"'
+    }
+    capture noisily dash __command scatter mpg weight, name(q54123_s)
+    mata: st_local("s12_ok", strofreal(strpos(st_global("dash_json_q54123_s"), `""type":"scatter","yvar":"mpg","xvar":"weight""') > 0))
+    _w54_expect Q5412-3 "(_rc == 0 & `s12_ok' == 1)" "the marker changed a plot that is not one of the four"
+    _w54_done Q5412-3 "a cell's bare histogram, kdensity, lowess and lpoly are the command's"
+
+    capture dash clear
+    capture adopath - "`s12_repo'"
+    display as text "S12 end " c(current_date) " " c(current_time)
+}
+* ==== end S12 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

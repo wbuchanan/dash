@@ -93,14 +93,23 @@ def _dash_nb_frame_html(page, width, height, title, line, *, per_width=0.0,
 
 def _dash_nb_title(spec):
     """The frame's title (D-51-04.c): the build's title, else the one
-    graph's, as plain characters, whitespace folded, at most 200
+    graph's (a panel grid's is the grid's), as plain characters, whitespace folded, at most 200
     characters; "" when there is none."""
     spec = spec or {}
     graphs = spec.get("graphs", []) or []
     raw = (spec.get("build_options", {}) or {}).get("title") or ""
     if not raw and len(graphs) == 1:
-        raw = ((graphs[0] or {}).get("graph_options", {}) or {}).get(
-            "title") or ""
+        g = graphs[0] or {}
+        go = g.get("graph_options", {}) or {}
+        raw = go.get("title") or ""
+        if not raw:
+            # A panel grid (gladder, qladder) keeps its title with the
+            # grid: parted by the renderer, or still with the first plot.
+            raw = ((go.get("panel_grid") or {}).get("raw") or {}).get(
+                "title") or ""
+        if not raw:
+            first = ((g.get("plots") or [{}])[0] or {}).get("options") or {}
+            raw = (first.get("cm") or {}).get("pg_raw_title") or ""
     if not raw:
         return ""
     text = _dash_graph_text_plain(_parse_textbox_opt(str(raw))[0])

@@ -245,6 +245,16 @@ class TestMeasure:
             ("one stretching figure",
              _renderer(_fig((528, 384)), g1),
              (None, C, 384 / 528, "One graph")),
+            # A panel grid's title is the grid's (WP-54 54-12): as the
+            # command stores it, and as the renderer has parted it.
+            ("a ladder as stored",
+             _renderer(_fig((528, 384)), [{"graph_options": {}, "plots": [
+                 {"options": {"cm": {"pg_raw_title": '"A  ladder"'}}}]}]),
+             (None, C, 384 / 528, "A ladder")),
+            ("a ladder as parted",
+             _renderer(_fig((528, 384)), [{"graph_options": {
+                 "panel_grid": {"raw": {"title": '"A ladder"'}}}}]),
+             (None, C, 384 / 528, "A ladder")),
             ("a 2x2 titled build",
              _renderer(gridplot([[_fig((528, 384)), _fig((528, 396))],
                                  [_fig((528, 384)), _fig((528, 384))]]),

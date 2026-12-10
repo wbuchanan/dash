@@ -24,6 +24,8 @@ Stata's histogram, kdensity, lowess and lpoly commands with their own options, a
 - Fixed: the title over a ladder stood 12 px lower than Stata's and pushed the panels down.
 - Fixed: `dash kdensity v [aw=w], at(u)` drew no curve.
 - Fixed: under by() with a title, the panels stood lower than twoway's (the title's row was nearly twice as tall), and by()'s note could be placed a few pixels off.
+- In a notebook cell under `%dash on`, a line that begins with `qnorm`, `pnorm`, `qchi`, `pchi`, `qqplot`, `quantile`, `symplot`, `spikeplot`, `dotplot`, `grmeanby`, `gladder` or `qladder` is drawn by dash. A cell's `histogram`, `hist`, `kdensity`, `lowess` or `lpoly` line gives the Stata command's picture, where `dash histogram mpg` typed by hand is twoway's histogram. A command word with nothing after it, a shorter spelling Stata does not take, and `graph qnorm ...` are left to Stata.
+- Fixed: a notebook frame of `gladder` or `qladder` with `title()` was named "dash graph", not by its title.
 
 ## 0.3.0, 09dec2026
 
