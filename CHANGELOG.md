@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0, unreleased
+
+### New in WP-55
+
+The graphs Stata draws from a fitted model or from margins (rvfplot, rvpplot, avplot, avplots, cprplot, acprplot, lvr2plot, lroc, lsens, roctab, roccomp, rocplot, rocregplot, npgraph, fracplot, fp plot, marginsplot, estat coefplot, estat waldplot), drawn by dash in saved pages and notebooks from Stata's own numbers.
+
 ## 0.4.0, 10dec2026
 
 ### New in WP-54
