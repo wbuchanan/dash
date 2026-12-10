@@ -2118,10 +2118,13 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         _dash_width_scale(figs[0], [grid], _gw,
                           OptionTranslator.size_ref_of(figs[0]), grid=grid)
         # WP-45 VF-4: an fxsize() array keeps its panels side by side, as
-        # twoway's, however narrow it is drawn.
+        # twoway's, however narrow it is drawn.  So does a panel grid
+        # (gladder, qladder): Stata's graph combine keeps its columns at
+        # any size (WP-54, 10dec2026).
         cell = _dash_name_save(_dash_reflow(
             grid, stack=_box is None
-            and not getattr(grid, "_dash_fx_px", None)))
+            and not getattr(grid, "_dash_fx_px", None)
+            and _dash_panel_grid(gopts_of(name) or {}) is None))
         _fxy_wrap = _gm and (getattr(grid, "_dash_fx_px", None)
                              or getattr(grid, "_dash_fy_px", None))
         if _fxy_wrap:

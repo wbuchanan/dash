@@ -28,6 +28,7 @@ Stata's histogram, kdensity, lowess and lpoly commands with their own options, a
 - Fixed: a notebook frame of `gladder` or `qladder` with `title()` was named "dash graph", not by its title.
 - Help, gallery and guide: a help section on the sixteen commands and their differences from Stata's, a gallery page for each command (66 examples) and a guide example (`distribution.do`).
 - Version 0.4.0; the package description names the commands (WP-54, DC-5).
+- Fixed: `dash gladder` and `dash qladder` keep their columns however narrow the graph is drawn, as Stata does; under about 720 px the nine panels stood in one column.
 
 ## 0.3.0, 09dec2026
 

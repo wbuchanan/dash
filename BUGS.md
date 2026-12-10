@@ -7448,11 +7448,12 @@
   - Description: Measured 10dec2026 with scripts/corpus/pairs.py while placing the panel grid's title: `scatter mpg weight, by(foreign, title(Ladder, color(magenta)))` draws the title's box at 17-33 px, dash at 26-42 (the centre 2.1% of the graph, "can be seen"); the panels under it stand 3 to 4 px low. Not a ladder's: every by() graph with a title at its default place. Not changed here (it moves every such page of the output record).
   - Suggested fix: Lift the head cell's text as the panel grid's is lifted (position relative, about 8.4 px at the width scale's 1), with by_text_truth.json's bp41 title row as the test.
 
-- [ ] Title: A panel grid of five columns stacks into one column on a 1200 px page
+- [x] Title: A panel grid of five columns stacks into one column on a 1200 px page
   - File Names and Line Numbers: dash_render_layout.py (_dash_reflow)
   - Description: Seen 10dec2026 (WP-54 54-11): `dash qladder mpg, cols(5)` and `rows(2)` on a 1200 px page draw nine panels one under another (cols(5)) or three to a row (rows(2)), where Stata draws two rows of five. The models hold two rows of five; the page's reflow stacks a grid whose columns are under about 220 px. cols(4) draws four columns. A by() graph of five columns meets the same rule.
   - Also seen 10dec2026 (WP-54 54-12) on the gallery's gladder and qladder pages: a default ladder of three columns is drawn as one column of nine panels where its graph is narrower than about 660 px (the gallery's half-width cell on a 1200 px page), beside Stata's three by three.
   - Suggested fix: Decide whether a panel grid (and by()) keeps its columns under the reflow width; if so, exempt it in _dash_reflow with a browser test.
+  - Resolution: Fixed 10dec2026 on the user's ruling (a ladder keeps its columns, as Stata's graph combine does): _dash_layout_cell gives a panel grid no stacking rule, as an fxsize() array has none. A by() graph still stacks. Regression test, seen to fail first: test/test_panel_grid.py test_a_grid_keeps_its_columns_however_narrow. The gallery's gladder and qladder pages rebuilt.
 
 - [ ] Title: An option of the command's own with empty parentheses is refused (dash lowess mpg weight, lineopts())
   - File Names and Line Numbers: _dash_cmd.ado (_dash_cmd_split)

@@ -376,3 +376,18 @@ def test_altshrink_replaces_the_grids_scale(tmp_path):
     assert "iscale(%.6g)" % dr._dash_panel_grid_altshrink(
         9, "", {"l1title": "L", "b1title": "B", "note": ["N"]},
         dr._dash_short_side_share({}, dr.SchemeParser.fallback())) in by
+
+
+def test_a_grid_keeps_its_columns_however_narrow(tmp_path):
+    """Stata's graph combine keeps its columns at any size; a ladder of
+    three columns stood as one column of nine panels where its graph was
+    under three stacking widths (the gallery's half-page cell, 10dec2026).
+    The grid's sheet holds no stacking query (a by() graph's does:
+    test_responsive_layout.py)."""
+    from bokeh.models import GridPlot
+    r = pg.built(tmp_path, pg.grid_spec(9))
+    grids = [g for g in r._last_layout_root.references()
+             if isinstance(g, GridPlot) and len(g.children) >= 9]
+    assert len(grids) == 1
+    css = " ".join(getattr(s, "css", s) for s in grids[0].stylesheets)
+    assert "flex-direction: column" not in css

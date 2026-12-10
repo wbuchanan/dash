@@ -5647,7 +5647,7 @@ Summarised from .ultraplan/sections/index.md, which holds them in full:
 
 ### Image pairs
 
-Each command was laid beside Stata's own picture with `scripts/corpus/pairs.py` (D90): 86 pairs in `scripts/corpus/cmd_pairs.jsonl`, the verdict "cannot be seen" (D89) for all but two, which are open in BUGS.md (`imargin(large)` on a ladder; the title of a by() graph, which is twoway's too).  Open beside them: a ladder's `plotregion(color())`, a ladder's columns stacked on a narrow graph (under about 220 px a column), dotplot's `average()` beyond mean and median, and an option of a command's own typed with empty parentheses.
+Each command was laid beside Stata's own picture with `scripts/corpus/pairs.py` (D90): 86 pairs in `scripts/corpus/cmd_pairs.jsonl`, the verdict "cannot be seen" (D89) for all but two, which are open in BUGS.md (`imargin(large)` on a ladder; the title of a by() graph, which is twoway's too).  Open beside them: a ladder's `plotregion(color())`, dotplot's `average()` beyond mean and median, and an option of a command's own typed with empty parentheses.
 
 ### Gallery pages
 
@@ -5672,7 +5672,7 @@ One gallery page a command (the four type words' command pages are named `<word>
 | gladder | `gladder.html` | 3 | 4.05 MB | 1.22 s |
 | qladder | `qladder.html` | 2 | 2.96 MB | 0.73 s |
 
-Together 39.2 MB.  On these pages a ladder's panels stand in one column (the graph's cell is half the page wide); see BUGS.md.
+Together 39.2 MB.
 
 - **Gate (10dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close, on 69eda564; the output record was not re-taken, and pages with a histogram `start()`, a by() title, a filter or a ladder differ from it.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's, packaging and layout Python tests, the notebook end-to-end file under pystata (46 passed), the whole of `test_wp54_truth.cscript` in Stata (eleven blocks, all checks passed on 69eda564), and the image pairs above.
 

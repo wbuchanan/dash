@@ -2581,18 +2581,11 @@ the titles, {cmd:rows()}, {cmd:cols()}, {cmd:holes()}, {cmd:colfirst},
     round the panels and leaves each panel's own background.  The
     margin of {cmd:plotregion()} is drawn as Stata draws it.
 
-{phang2}7.  {ul:A ladder on a narrow page.}  The page stacks the panels
-    of a row under one another when a column would be narrower than
-    about 220 pixels: a ladder's three columns become one where the
-    graph is narrower than about 660 pixels, and {cmd:cols(5)} on a page
-    1200 pixels wide is not five columns.  Stata keeps the columns at
-    any size.
-
-{phang2}8.  {ul:The title of a by() graph.}  {cmd:title()} inside
+{phang2}7.  {ul:The title of a by() graph.}  {cmd:title()} inside
     {cmd:by()} stands lower than Stata's by about 2% of the graph's
     height, on these commands and on {cmd:twoway} plots alike.
 
-{phang2}9.  {ul:Places within a few pixels.}  Each command was laid
+{phang2}8.  {ul:Places within a few pixels.}  Each command was laid
     beside Stata's own picture: apart from the entries above, what is
     drawn stands within 2% of the graph's size of Stata's place.
 
