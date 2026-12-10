@@ -121,6 +121,18 @@ _FIRST_WORDS = (
     (("box",), (), "gbox", True),
     (("hbox",), (), "ghbox", True),
     (("mat", "matr", "matri", "matrix"), (), "gmatrix", True),
+    (("qnorm",), (), "c_qnorm", False),
+    (("pnorm",), (), "c_pnorm", False),
+    (("qchi",), (), "c_qchi", False),
+    (("pchi",), (), "c_pchi", False),
+    (("qqplot",), (), "c_qqplot", False),
+    (("quantile",), (), "c_quantile", True),
+    (("symplot",), (), "c_symplot", False),
+    (("spikeplot",), (), "c_spikeplot", False),
+    (("dotplot",), (), "c_dotplot", False),
+    (("grmeanby",), (), "c_grmeanby", False),
+    (("gladder",), (), "c_gladder", False),
+    (("qladder",), (), "c_qladder", False),
     # END table first_words
 )
 

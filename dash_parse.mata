@@ -2265,6 +2265,44 @@ string scalar _dash_gm_tag(string scalar plots, string scalar gm)
     return(substr(t, 1, strlen(t) - 1) + "," + q + "vars" + q + ":" + q + vars + q + "}")
 }
 
+// _dash_cm_tag(plots, key, n) -- a command form's layers from the plots
+// twoway's stages wrote for them (WP-54 TR-54.5): the first n plots, in
+// order, get the type key in place of their own, and the layer's member
+// (the global dash__cm_m<k>: "cm":{...}) at the head of their options.
+// Layer k must be of the type the grammar wrote it as (dash__cm_b<k>);
+// plots after the n-th (addplot()'s) are left as they are.  Returns ""
+// when the text does not hold those n plots: nothing is drawn from a
+// guess.  A plot's text begins {"type":"; inside a JSON string every
+// quote is escaped, so that run stands only at an object's start.
+string scalar _dash_cm_tag(string scalar plots, string scalar key, real scalar n)
+{
+    string scalar q, open, t, head, obj, opts, out, mem
+    real scalar   k, p
+
+    q = char(34)
+    open = "{" + q + "type" + q + ":" + q
+    opts = q + "options" + q + ":{"
+    t = plots
+    out = ""
+    if (n >= . | n < 1) return("")
+    for (k = 1; k <= n; k++) {
+        head = open + st_global("dash__cm_b" + strofreal(k)) + q
+        mem = st_global("dash__cm_m" + strofreal(k))
+        if (substr(t, 1, strlen(head)) != head) return("")
+        p = strpos(t, "}," + open)
+        obj = p ? substr(t, 1, p) : t
+        t = p ? substr(t, p + 2, .) : ""
+        obj = open + key + q + substr(obj, strlen(head) + 1, .)
+        p = strpos(obj, opts)
+        if (!p) return("")
+        p = p + strlen(opts)
+        obj = substr(obj, 1, p - 1) + mem + (substr(obj, p, 1) == "}" ? "" : ",") + substr(obj, p, .)
+        out = out + (k > 1 ? "," : "") + obj
+        if (t == "" & k < n) return("")
+    }
+    return(out + (t == "" ? "" : "," + t))
+}
+
 // _dash_first_words() -- the first words after dash that are graph types
 // of their own (WP-52 EN-1): the rows of tables/first_words.tsv, nine
 // string columns: word, word2, min, min2, key, program, chooser, active,
@@ -2284,7 +2322,19 @@ string matrix _dash_first_words()
          "pie", "", "pie", "", "gpie", "_dash_graph", "", "1", "" \
          "box", "", "box", "", "gbox", "_dash_graph", "", "1", "" \
          "hbox", "", "hbox", "", "ghbox", "_dash_graph", "", "1", "" \
-         "matrix", "", "mat", "", "gmatrix", "_dash_graph", "", "1", "")
+         "matrix", "", "mat", "", "gmatrix", "_dash_graph", "", "1", "" \
+         "qnorm", "", "qnorm", "", "c_qnorm", "_dash_cmd", "", "0", "" \
+         "pnorm", "", "pnorm", "", "c_pnorm", "_dash_cmd", "", "0", "" \
+         "qchi", "", "qchi", "", "c_qchi", "_dash_cmd", "", "0", "" \
+         "pchi", "", "pchi", "", "c_pchi", "_dash_cmd", "", "0", "" \
+         "qqplot", "", "qqplot", "", "c_qqplot", "_dash_cmd", "", "0", "" \
+         "quantile", "", "quantile", "", "c_quantile", "_dash_cmd", "", "1", "" \
+         "symplot", "", "symplot", "", "c_symplot", "_dash_cmd", "", "0", "" \
+         "spikeplot", "", "spikeplot", "", "c_spikeplot", "_dash_cmd", "", "0", "" \
+         "dotplot", "", "dotplot", "", "c_dotplot", "_dash_cmd", "", "0", "" \
+         "grmeanby", "", "grmeanby", "", "c_grmeanby", "_dash_cmd", "", "0", "" \
+         "gladder", "", "gladder", "", "c_gladder", "_dash_cmd", "", "0", "" \
+         "qladder", "", "qladder", "", "c_qladder", "_dash_cmd", "", "0", "")
     // END table first_words
     return(t)
 }

@@ -3082,6 +3082,57 @@ function dash_shapes_pie(frame0, spec0) {
     return {shapes: shapes,
             axis: Object.assign({}, spec.keep.axis, {stale: stale})};
 }
+// The columns of one command form's layers (WP-54 TR-54.6): the function
+// of DASH_CMD for key over frame (equal-length columns by variable name,
+// with the row-id column spec.row_id) for spec.  The build and the filter
+// callback both call this, so a page's first picture and its picture
+// after a filter move are one calculation.  Throws for a key with no
+// function.
+function dash_cmd_data(key, frame, spec) {
+    const fn = DASH_CMD[key];
+    if (typeof fn !== "function") throw new Error("dash: no command form " + key);
+    return fn(frame, spec);
+}
+// The positions of the rows a command form counts, in the order of
+// spec.var's value and then of the rows: those whose value is a number,
+// and, with spec.rows (row ids), are among them.
+function dash_cmd_rows(frame, spec) {
+    const y = frame[spec.var] || [], rid = frame[spec.row_id] || [];
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const idx = [];
+    for (let i = 0; i < y.length; i++) {
+        const v = y[i];
+        if (v === null || v === undefined || !Number.isFinite(v)) continue;
+        if (keep && !keep.has(rid[i])) continue;
+        idx.push(i);
+    }
+    idx.sort((a, b) => (y[a] - y[b]) || (a - b));
+    return idx;
+}
+// Stata's quantile (quantile.ado): the values in order, held as floats,
+// against the fraction of the data (i - 0.5)/N, and the reference line
+// through the first and the last, first + i (last - first)/N.  Columns
+// P_q, P_f, P_ref, P_members (the one row behind each point) and the
+// variable's own.
+function dash_c_quantile(frame, spec) {
+    const P = spec.prefix + "_";
+    const y = frame[spec.var] || [], rid = frame[spec.row_id] || [];
+    const idx = dash_cmd_rows(frame, spec), n = idx.length;
+    const out = {};
+    const q = [], f = [], ref = [], members = [], own = [];
+    const lo = n ? Math.fround(y[idx[0]]) : 0, hi = n ? Math.fround(y[idx[n - 1]]) : 0;
+    for (let k = 0; k < n; k++) {
+        q.push(Math.fround(y[idx[k]]));
+        f.push(Math.fround((k + 1 - 0.5) / n));
+        ref.push(Math.fround(lo + (k + 1) * ((hi - lo) / n)));
+        members.push([rid[idx[k]]]);
+        own.push(y[idx[k]]);
+    }
+    out[P + "q"] = q; out[P + "f"] = f; out[P + "ref"] = ref;
+    out[P + "members"] = members; out[spec.var] = own;
+    return out;
+}
+const DASH_CMD = {c_quantile: dash_c_quantile};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,
@@ -6741,6 +6792,14 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
         // A box layer's second source holds its outside values (D105).
         src.data = ac.table === 'outside' ? _sh.outside : _sh.shapes;
         if (ac.table !== 'outside' && ac.mark !== undefined && ac.mark !== null) _dash_unrefit[ac.mark] = _sh.axis.stale;
+        continue;
+    }
+    if (ac.type === 'cmd') {
+        // WP-54 TR-54.6 (D113): a command form's columns are counted
+        // again over the kept rows by the function the build ran.
+        const _cfr = {};
+        for (const c of ac.cols) _cfr[c] = _pick(_ac_data[c]) || [];
+        src.data = dash_cmd_data(ac.key, _cfr, Object.assign({}, ac.spec, {rows: null}));
         continue;
     }
     // Two shapes (WP-31 F1, D-10.b): a histogram or a density reads one

@@ -1,26 +1,128 @@
-"""dash_render_cmd.py -- a part of dash's renderer: the command forms (histogram, kdensity, lowess and lpoly as Stata's commands draw them, and the distribution commands): their table of plot types.
+"""dash_render_cmd.py -- the command forms' part of the renderer (WP-54
+TR-54.1, TR-54.5): histogram, kdensity, lowess and lpoly drawn as Stata's
+commands draw them, and the distribution commands.
 
-Not a module: dash_render.py runs this file in its own namespace, after the
-parts its ``_DASH_RENDER_PARTS`` lists before it (ARCH-7).  A name not
-defined here is defined in another part or in dash_render.py.
+A command form reaches the renderer as the twoway plots Stata's own
+command draws through (_dash_cmd.ado), each typed with the command's key
+(``c_<command>``) and carrying the member ``cm`` in its options: the
+layer's number, the twoway type it is drawn as (``base``) and the columns
+of the page function it draws (``y``, ``x``).  The columns are the page's
+``dash_cmd_data`` over the plot's rows, at the build and again after every
+filter move (D113), so no rule of a command is held here.
 
-WP-54; the twoway types' tables are in dash_render_core.py, the graph
-families' in dash_render_graph.py.
+One row of ``_DASH_RENDER_PARTS`` (dash_render.py), after ``graph``: it
+runs in the renderer's one namespace.
 """
-from __future__ import annotations
 
 
 def _dash_cmd_dispatch(mapper):
-    """The command forms' table of plot types: a new dict of internal key
-    (``c_<command>``) to the function that draws the command's layers on
-    *mapper*.
+    """The command forms' table of plot types: ``{key: callable}``.
 
-    No key may be a name ``_dash_plot_type_names()`` returns (twoway's
-    types) or a key of ``_dash_family_dispatch`` (the graph families').  A
-    command's function draws each of its layers through the mappers of the
-    earlier parts, registers every layer's source for the recount and
-    builds its own legend entries, hover lines and table rows (WP-54 trial
-    T-54.3, A-60).  The table gains a row in the section that lands the
-    command's drawing code.
-    """
-    return {}
+    ``_dash_add_glyph`` reads it after twoway's tables and the graph
+    families' hold no such type.  A key is ``c_<command>`` and its
+    callable draws one layer of the command (``_dash_cmd_layer``)."""
+    from functools import partial
+    return {key: partial(_dash_cmd_layer, mapper, key)
+            for key in _DASH_CMD_KEYS}
+
+
+#: The command forms that have drawing code.
+_DASH_CMD_KEYS = ("c_quantile",)
+
+
+def _dash_cmd_data(key, frame, spec):
+    """A command form's columns: the page's ``dash_cmd_data`` for *key*
+    over *frame* (a mapping of column name to values: the variables
+    *spec* names and the row-id column ``spec["row_id"]``) for *spec*
+    (``var``, ``prefix``, ``rows`` -- the row ids to count, None for all
+    -- and the command's own keys).  Returns a dict of equal-length
+    lists, ready for a ``ColumnDataSource``.  Python reads the columns
+    as floats, sends the row ids as positions and puts the ids back
+    (``<prefix>_members``: the rows behind each drawn row)."""
+    spec = dict(spec)
+    P = spec.setdefault("prefix", _DASH_RP) + "_"
+    rid = spec.setdefault("row_id", _ROW_ID_COLUMN)
+    cols, ids = {}, None
+    for name in frame:
+        if name == rid:
+            ids = list(frame[name])
+            cols[name] = np.arange(len(ids), dtype=float)
+        else:
+            cols[name] = np.asarray(frame[name], dtype=float)
+    if ids is not None and spec.get("rows") is not None:
+        at = {v: float(i) for i, v in enumerate(ids)}
+        spec["rows"] = [at[v] for v in spec["rows"] if v in at]
+    out = _dash_js("dash_cmd_data", key, cols, spec)
+    if P + "members" in out:
+        out[P + "members"] = [
+            [int(i) if ids is None else ids[int(i)] for i in m]
+            for m in out[P + "members"]]
+    return out
+
+
+def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
+                    view=None, color_idx=0, **_kw):
+    """Draw one layer of the command form *key* on *fig* (WP-54 TR-54.5,
+    A-60).
+
+    Called as every mapper of a plot type is; *yvar* and *xvar* (the
+    variable the plots were written on) are not read.
+    The layer's ``cm`` member (``options["cm"]``) names the twoway type
+    it is drawn as and the page function's columns it draws.  The
+    columns are counted once a command and figure (``_dash_cmd_data``
+    over *source*'s rows, those *view* selects) into a source of their
+    own, which every layer of the command draws from through twoway's
+    own mapper for its type, with the plot's options: a marker option is
+    a scatter's, a line option a line's.  Each renderer carries what the
+    rest of the renderer reads: the recount config (``_dash_agg_source``,
+    ``_dash_agg_config`` of type ``cmd``, ``_dash_agg_rows``) and the
+    tooltip rows of the columns it draws, under the command's names for
+    them (``_dash_shape_hover``); the layer of points also the table of
+    those columns (``_dash_shape_table``) and the row source for a click (``_dash_bin_raw``): a click or a box on
+    points selects their rows, and rows selected elsewhere select their
+    points.  Returns what the type's mapper returned."""
+    from bokeh.models import ColumnDataSource, TapTool
+    cm = options.get("cm") if isinstance(options.get("cm"), dict) else {}
+    var, base = str(cm.get("var", "")), str(cm.get("base", ""))
+    if var not in source.data:
+        raise ValueError("dash: the layer's rows hold no variable " + var)
+    P = _DASH_RP + "_"
+    rid = _ROW_ID_COLUMN
+    spec = {"var": var, "row_id": rid, "prefix": _DASH_RP}
+    members = (GlyphMapper._agg_member_ids(source, view)
+               if view is not None else None)
+    held = fig.__dict__.setdefault("_dash_cmd_held", {})
+    at = (key, var, id(source), id(view))
+    if at not in held:
+        held[at] = ColumnDataSource(_dash_cmd_data(
+            key, {var: source.data[var], rid: source.data[rid]},
+            dict(spec, rows=members)))
+    src = held[at]
+    fn = getattr(mapper, "map_" + base)
+    out = fn(fig, src, P + str(cm.get("y", "")), P + str(cm.get("x", "")),
+             {k: v for k, v in options.items() if k != "cm"},
+             view=None, color_idx=color_idx)
+    rends = [r for r in (out if isinstance(out, (list, tuple)) else [out])
+             if r is not None and hasattr(r, "data_source")]
+    rows = GlyphMapper._agg_member_ids(source, view)
+    for r in rends:
+        r._dash_agg_source = r.data_source
+        r._dash_agg_config = {"type": "cmd", "key": key, "spec": spec,
+                              "cols": [var, rid]}
+        r._dash_agg_rows = rows
+    fields = [(P + str(cm.get(c, "")), str(cm.get(c + "name") or c))
+              for c in ("y", "x")]
+    for r in rends:
+        r._dash_shape_hover = [(t, "@{%s}" % f) for f, t in fields]
+    if base == "scatter" and rends:
+        r = rends[0]
+        r._dash_shape_table = {
+            "columns": [f for f, _t in fields],
+            "titles": [t for _f, t in fields],
+            "rows": list(range(len(next(iter(r.data_source.data.values()),
+                                        []))))}
+        r._dash_bin_raw = source
+        fig.add_tools(TapTool(renderers=[r]))
+        source.selected.js_on_change(
+            "indices", _dash_shape_select_callback(r.data_source, source))
+    return out

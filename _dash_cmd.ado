@@ -10,13 +10,25 @@
 // ================================================================
 // _dash_cmd split <command>   -- the command's own options parted from
 //                                twoway's (WP-54 TR-54.2)
-// _dash_cmd <key><rest>       -- a command form parsed (section 54-03)
+// _dash_cmd <key><rest>       -- a command form parsed (WP-54 TR-54.5)
 // ================================================================
 // The first word is never the user's text: dash.ado writes it.  Not
 // rclass: the split runs before the plot is read, and the user's r() must
 // reach the plot's if expression as it stands (twoway scatter y x if x >
 // r(mean)); a command form's own results are posted by the rclass program
-// that parses it and pass through here.
+// that parses it (_dash_cmd_run) and pass through here.
+//
+// A command form is called by _dash_family (dash.ado) as a graph family
+// is, and answers in the same hand-over (_dash_stg_put: _gf_key _gf_plot
+// _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest).  Stata's commands of
+// this group draw through twoway (cmd_traced_calls_truth.json), so a
+// command's grammar hands back that twoway command in _gf_plot, written
+// on the command's own variables, and _dash_family runs it through
+// twoway's stages: every option the command passes on is read, and
+// refused, as twoway reads it.  What makes the plots the command's --
+// the page function's columns each layer draws -- rides in the globals
+// dash__cm_key, dash__cm_n, dash__cm_b<k> and dash__cm_m<k>
+// (dash_cmd.mata _dash_cmd_layer), which _dash_family drops.
 // ================================================================
 program define _dash_cmd
     version 19
@@ -28,8 +40,109 @@ program define _dash_cmd
         _dash_cmd_split `_dc_cmd'
         exit
     }
-    display as error "dash: internal error: _dash_cmd was asked for a command that does not exist."
-    exit 198
+    mata: st_local("_dc_known", strofreal(_dash_cmd_known(st_local("_dc_key"))))
+    if !`_dc_known' {
+        display as error "dash: internal error: _dash_cmd was asked for a command that does not exist."
+        exit 198
+    }
+    // The grammars of this file, private to it; another key's is a
+    // program in memory.
+    local _dc_own c_quantile
+    if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
+    else capture
+    if _rc {
+        display as error "dash: internal error: `_dc_key' has no drawing code yet."
+        exit 198
+    }
+    capture macro drop dash__cm_*
+    _dash_cmd_run `_dc_key'`macval(0)'
+end
+
+// ================================================================
+// _dash_cmd_run <key><rest>  -- one command form read: the refusals every
+// command shares, its grammar, the hand-over
+// ================================================================
+// A || outside quotes and parentheses is refused in Stata's words (M9;
+// measured, wp54_command_words_truth.json overlay_bars).  The grammar,
+// _dash_cmd_k_<key>, reads the rest as typed in the local 0 of its
+// caller's making and leaves the twoway command in the Mata string
+// _dash_cmd_ride ("" when it draws nothing) and its layers in dash__cm_*.
+// r() on return is the grammar's, and nothing else's.
+// ================================================================
+program define _dash_cmd_run, rclass
+    version 19
+    gettoken _dr_key 0 : 0
+    local _gf_key `_dr_key'
+    local _gf_rest : copy local 0
+    mata: _dash_check_utf8(strtrim(st_local("_gf_rest")))
+    mata: _dash_graph_overlay(st_local("_gf_rest"), st_local("_gf_key"))
+    if "`_go_rc'" != "" {
+        mata: _dash_say("err", "", st_local("_go_msg"), "")
+        exit `_go_rc'
+    }
+    mata: _dash_cmd_ride = ""
+    capture noisily _dash_cmd_k_`_dr_key' `macval(0)'
+    local _dr_rc = _rc
+    if `_dr_rc' {
+        capture mata: mata drop _dash_cmd_ride
+        capture macro drop dash__cm_*
+        exit `_dr_rc'
+    }
+    return add
+    mata: st_local("_gf_plot", _dash_cmd_ride)
+    capture mata: mata drop _dash_cmd_ride
+    global dash__cm_key `_dr_key'
+    local _gf_vars ""
+    local _gf_opts ""
+    local _gf_if ""
+    local _gf_in ""
+    local _gf_seg ""
+    mata: _dash_stg_put("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+end
+
+// ================================================================
+// _dash_cmd_k_c_quantile  -- quantile's grammar
+// ================================================================
+// Stata's quantile (quantile.ado; traced, cmd_traced_calls_truth.json
+// qu_*): varname [if] [in] [, rlopts() plot() addplot() twoway's options],
+// drawn as
+//   (scatter Q F, sort ytitle("Quantiles of <label>") xlabel(0(.25)1)
+//    xtitle("Fraction of the data") legend(nodraw) <options>)
+//   (line L F, sort lstyle(refline) <rlopts>) || <plot> || <addplot>
+// with no legend unless plot() or addplot() is typed, under the scheme
+// stcolor_alt when the session's is stcolor.  Q, F and L are the page
+// function's columns (dash_c_quantile); the plots are written on the
+// variable itself, whose rows they are counted from; Q is a new variable
+// to Stata, so the y axis is labelled in %9.0g whatever the variable's
+// own format (pair qu-if: price's 4,000 is 4000).  Refusals, measured
+// (wp54_command_words_truth.json): no variable r(100), a second r(103),
+// a weight r(101) -- all -syntax-'s own -- a string variable r(109),
+// by() r(191).
+// ================================================================
+program define _dash_cmd_k_c_quantile, rclass
+    version 19
+    syntax varname [if] [in] [, *]
+    capture confirm numeric variable `varlist'
+    if _rc {
+        display as error "type mismatch"
+        exit 109
+    }
+    mata: _dash_cmd_take(st_local("options"), "rlopts:rlop plot:plot addplot:addplot by:by")
+    if `_ct_n_by' {
+        display as error "option by() not allowed"
+        exit 191
+    }
+    local _cq_lab : variable label `varlist'
+    if `"`macval(_cq_lab)'"' == "" local _cq_lab `varlist'
+    mata: st_local("_cq_y", "Quantiles of " + st_local("_cq_lab"))
+    mata: st_local("_cq_def", "ytitle(" + _dash_cmd_cq(st_local("_cq_y")) + ") ylabel(, format(%9.0g))")
+    mata: st_local("_cq_def", st_local("_cq_def") + " xlabel(0(.25)1) xtitle(" + _dash_cmd_cq("Fraction of the data") + ")")
+    mata: st_local("_cq_ifin", st_local("if") + " " + st_local("in"))
+    mata: st_local("_cq_ref", "lstyle(refline) " + st_local("_ct_rlopts"))
+    mata: _dash_cmd_ride_two(st_local("varlist"), st_local("_cq_ifin"), st_local("_cq_def"), (st_local("_cq_y"), "Reference"), st_local("_ct_rest"), st_local("_cq_ref"), st_local("_ct_plot"), st_local("_ct_addplot"))
+    mata: _dash_cmd_layer(1, "scatter", ("var", st_local("varlist"), "y", "q", "x", "f", "yname", st_local("_cq_y"), "xname", "Fraction of the data"))
+    mata: _dash_cmd_layer(2, "line", ("var", st_local("varlist"), "y", "ref", "x", "f", "yname", "Reference", "xname", "Fraction of the data"))
+    global dash__cm_n 2
 end
 
 // ================================================================
@@ -115,7 +228,7 @@ program _dash_require_cmd_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row
+    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

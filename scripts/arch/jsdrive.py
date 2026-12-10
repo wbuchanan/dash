@@ -190,6 +190,21 @@ _DATES = [
 _BCAL = obj(min=15341, td=[15341, 15342, None, 15345, 15346])
 
 
+def _cmd_calls():
+    """The command forms' columns (WP-54 TR-54.6): dash_cmd_data for each
+    command with a function, over rows with ties, a missing value and
+    ids, all of them and a subset."""
+    rows = {"v": [22, 17, 22, 20, 15, _N, 18, 26, 20, 17.5],
+            "_rid": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
+    out = []
+    for key in ("c_quantile",):
+        for keep in (None, [0, 2, 3, 5, 8], []):
+            spec = {"var": "v", "row_id": "_rid", "prefix": "__dash",
+                    "rows": keep}
+            out.append(("dash_cmd_data", [key, tagged(rows), tagged(spec)]))
+    return out
+
+
 def calls():
     """[(function key, [arguments])] in a fixed order."""
     out = []
@@ -361,4 +376,5 @@ def calls():
         out.append(("dash_css_value", [style, prop]))
     out.append(("dash_css_value", [None, "color"]))
     out.extend(_shape_calls())
+    out.extend(_cmd_calls())
     return out

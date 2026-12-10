@@ -12146,6 +12146,15 @@ program define _dash_plot_graph_json
     if `: length global dash__gm' {
         mata: st_local("plots_json", _dash_gm_tag(st_local("plots_json"), st_global("dash__gm")))
     }
+    // WP-54 TR-54.5: a command form's layers, typed with its key and
+    // tagged as its grammar left them (dash_parse.mata _dash_cm_tag).
+    if `: length global dash__cm_key' {
+        mata: st_local("plots_json", _dash_cm_tag(st_local("plots_json"), st_global("dash__cm_key"), strtoreal(st_global("dash__cm_n"))))
+        if !`: length local plots_json' {
+            display as error "dash: internal error: the command's layers were not found among its plots."
+            exit 198
+        }
+    }
     local graph_json `"{"plots":[`plots_json'],"graph_options":`gopts_json',"if_expr":"`_jif_top'","in_expr":"`_jin_top'"`_pn_json'}"'
     mata: _dash_stg_put("graph_json")
 end
@@ -12708,22 +12717,31 @@ program define _dash_family, rclass
         // WP-53 PE-3: a family that has said why it draws nothing, as
         // Stata does with return code 0, hands back no plot: nothing is
         // built, and the caller is told so.
+        // (No -exit- in this block: it would leave the program, and with
+        // it the globals below and the family's held results; BUGS.md,
+        // "A scatter after dash matrix was drawn as that matrix".)
+        local _fm_done 0
         if !`: length local _gf_plot' {
             global dash__fw_none 1
-            exit
+            local _fm_done 1
         }
         // WP-53 MG-1: a matrix is read as the scatter of its first two
         // variables by twoway's own stages (_dash_plot), which is how its
         // marker options, weight and graph options are a scatter's; its
         // own facts ride in dash__gm (_dash_plot_graph_json) and the
         // command as typed in dash__gm_cmd (_dash_plot_route).
-        if "`_gf_key'" == "gmatrix" {
+        // WP-54 TR-54.5: a command form (key c_<command>) is read the
+        // same way, as the twoway plots its grammar wrote: Stata's own
+        // command draws through twoway, so its options are twoway's.
+        // Its layers' facts ride in dash__cm_* (_dash_plot_graph_json).
+        if !`_fm_done' & ("`_gf_key'" == "gmatrix" | substr("`_gf_key'", 1, 2) == "c_") {
             mata: st_global("dash__gm_cmd", (st_global("dash__fw_words") != "" ? st_global("dash__fw_words") : st_local("_gf_key")) + st_local("_gf_rest"))
             mata: st_local("_gm_run", st_local("_gf_plot") + " " + st_local("_gf_if") + " " + st_local("_gf_in") + " " + st_global("dash__gm_w") + (strtrim(st_local("_gf_opts")) != "" ? ", " + st_local("_gf_opts") : ""))
             global dash__uv = string(_caller())
             _dash_plot `macval(_gm_run)'
-            exit
+            local _fm_done 1
         }
+        if !`_fm_done' {
         local _gq_if ""
         local _gq_in ""
         if `: length local _gf_if' | `: length local _gf_in' {
@@ -12839,12 +12857,14 @@ program define _dash_family, rclass
         mata: _dash_stg_put("0 _fp_sc _g_name_text _g_schreg graph_json")
         _dash_plot_route
         mata: _dash_stg_get("")
+        }
     }
     local _fm_rc = _rc
     capture macro drop dash__g_by
     capture macro drop dash__gm
     capture macro drop dash__gm_w
     capture macro drop dash__gm_cmd
+    capture macro drop dash__cm_*
     capture scalar drop `_fp_sc'
     if `_fm_rc' {
         capture _return drop `_fm_hold'

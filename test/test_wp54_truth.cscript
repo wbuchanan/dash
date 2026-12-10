@@ -407,6 +407,123 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w54_run' {
 }
 * ==== end S02 ====
 
+* ==== S03 the command framework, carried by quantile ====
+// WP-54 TR-54.5: a command form is read by _dash_cmd, drawn through
+// twoway's stages and stored with its key.  Stata's lines and codes:
+// test/fixtures/wp54_command_words_truth.json (quantile's cases).
+if inlist("`only'", "", "S03") & `: list posof "S03" in w54_run' {
+    display as text "S03 start " c(current_date) " " c(current_time)
+    local s03_repo "`c(pwd)'/.."
+    adopath ++ "`s03_repo'"
+    local s03_log "`w54_work'/w54s03.log"
+    global dash_nobrowser 1
+    sysuse auto, clear
+
+    // ------------------------------------------------------------
+    // Q5403-1: Stata's refusals, its code and its line.  rc @ line @
+    // command, one case a row.
+    // ------------------------------------------------------------
+    local s03_cases `""100@varlist required@quantile" "103@too many variables specified@quantile mpg weight price" "109@type mismatch@quantile make" "101@weights not allowed@quantile mpg [aw=weight]" "101@weights not allowed@quantile mpg [fw=rep78]" "191@option by() not allowed@quantile mpg, by(foreign)" "198@| invalid name@quantile mpg || scatter mpg weight" "198@option | not allowed@quantile mpg, msymbol(D) || scatter mpg weight" "198@option junk not allowed@quantile mpg, junk" "198@option junk not allowed@quantile mpg, rlopts(junk)" "198@quantil is not a recognized plot type@quantil mpg" "198@quantile is not a recognized plot type@(quantile mpg) (scatter mpg weight)""'
+    foreach c of local s03_cases {
+        mata: st_local("s03_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s03_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s03_cmd", ustrsplit(st_local("c"), "@")[3])
+        capture log close w54s03
+        quietly log using `"`s03_log'"', text replace name(w54s03)
+        capture noisily dash `s03_cmd'
+        local s03_got = _rc
+        quietly log close w54s03
+        _w54_expect Q5403-1 "(`s03_got' == `s03_rc')" "dash `s03_cmd' rc `s03_got', expected `s03_rc'"
+        cert_file_has "`s03_log'", needle(`"`s03_line'"')
+        _w54_expect Q5403-1 "(r(found) == 1)" "dash `s03_cmd' did not say: `s03_line'"
+    }
+    _w54_done Q5403-1 "quantile's refusals are Stata's"
+
+    // ------------------------------------------------------------
+    // Q5403-2: what is stored: two plots under the command's key, the
+    // layers' members, Stata's default titles and labels, the user's
+    // options where twoway takes them, the command as typed.
+    // ------------------------------------------------------------
+    capture noisily dash quantile mpg if foreign == 0, msymbol(D) rlop(lcolor(red)) title("T") name(q54032a)
+    _w54_expect Q5403-2 "(_rc == 0)" "dash quantile rc `=_rc'"
+    mata: st_local("s03_j", st_global("dash_json_q54032a"))
+    foreach needle in `""type":"c_quantile","yvar":"mpg","xvar":"mpg","options":{"cm":{"layer":1,"base":"scatter","var":"mpg","y":"q","x":"f","yname":"Quantiles of Mileage (mpg)","xname":"Fraction of the data"},"msymbol":"D""' `""cm":{"layer":2,"base":"line","var":"mpg","y":"ref","x":"f","yname":"Reference","xname":"Fraction of the data"}"' `""lstyle":"refline""' `""lcolor":"red""' `""xlabel":"0(.25)1""' `""ylabel":", format(%9.0g)""' `""legend":"off""' `"Quantiles of Mileage (mpg)"' `""if_expr":"foreign == 0""' {
+        mata: st_local("s03_ok", strofreal(strpos(st_local("s03_j"), st_local("needle")) > 0))
+        _w54_expect Q5403-2 "(`s03_ok' == 1)" `"the stored quantile lacks `needle'"'
+    }
+    mata: st_local("s03_ok", strofreal(st_global("dash_spec_q54032a") == `"quantile mpg if foreign == 0, msymbol(D) rlop(lcolor(red)) title("T") name(q54032a)"'))
+    _w54_expect Q5403-2 "(`s03_ok' == 1)" "the stored command is not the command as typed"
+    // plot() and addplot() are drawn after the command's layers, and the
+    // legend is then shown with Stata's names for the command's entries.
+    capture noisily dash quantile price, plot(line price price) addplot(scatter price mpg) name(q54032b)
+    _w54_expect Q5403-2 "(_rc == 0)" "dash quantile, plot() addplot() rc `=_rc'"
+    mata: st_local("s03_j", st_global("dash_json_q54032b"))
+    mata: st_local("s03_ok", strofreal(ustrregexm(st_local("s03_j"), "c_quantile.*c_quantile.*.type.:.line.*.type.:.scatter") & !strpos(st_local("s03_j"), `""legend":"off""') & strpos(st_local("s03_j"), "Quantiles of Price") > 0 & strpos(st_local("s03_j"), "Reference") > 0))
+    _w54_expect Q5403-2 "(`s03_ok' == 1)" "plot() and addplot() were not stored after the command's layers under a named legend"
+    _w54_done Q5403-2 "a command form is stored as its layers, with Stata's defaults"
+
+    // ------------------------------------------------------------
+    // Q5403-3: a command leaves nothing behind: the next twoway command
+    // is twoway's, r() holds the file alone, and a sample of no rows
+    // draws as Stata's does, with return code 0.
+    // ------------------------------------------------------------
+    capture log close w54s03
+    quietly log using `"`s03_log'"', text replace name(w54s03)
+    capture noisily dash quantile mpg if 0, name(q54033a)
+    local s03_got = _rc
+    quietly log close w54s03
+    _w54_expect Q5403-3 "(`s03_got' == 0)" "dash quantile if 0 rc `s03_got'"
+    cert_file_has "`s03_log'", needle("could not be applied")
+    _w54_expect Q5403-3 "(r(found) == 0)" "a sample of no rows was drawn from every row"
+    capture noisily dash scatter mpg weight, name(q54033b)
+    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q54033b"), `""type":"scatter""') > 0 & !strpos(st_global("dash_json_q54033b"), "c_quantile")))
+    _w54_expect Q5403-3 "(`s03_ok' == 1)" "a scatter typed after a command form was stored as its layer"
+    local s03_left : all globals "dash__cm_*"
+    _w54_expect Q5403-3 `"("`s03_left'" == "")"' "a command form left globals behind: `s03_left'"
+    tempfile s03_page
+    capture noisily dash quantile mpg, saving(`"`s03_page'.html"', replace)
+    _w54_expect Q5403-3 "(_rc == 0)" "dash quantile, saving() rc `=_rc'"
+    local s03_names : r(macros)
+    local s03_sc : r(scalars)
+    _w54_expect Q5403-3 `"("`s03_names'" == "filename" & "`s03_sc'" == "")"' "r() after dash quantile holds: `s03_names' `s03_sc'"
+    capture erase `"`s03_page'.html"'
+    _w54_done Q5403-3 "a command form leaves nothing behind"
+
+    // ------------------------------------------------------------
+    // Q5403-4: _dash_cmd's own programs, called as dash.ado calls them:
+    // a key with no drawing code is refused, the options a command
+    // takes for itself are parted from twoway's, and the layers are
+    // found among the plots or nothing is drawn.
+    // ------------------------------------------------------------
+    capture log close w54s03
+    quietly log using `"`s03_log'"', text replace name(w54s03)
+    capture noisily _dash_cmd c_qnorm mpg
+    local s03_got = _rc
+    quietly log close w54s03
+    _w54_expect Q5403-4 "(`s03_got' == 198)" "_dash_cmd c_qnorm rc `s03_got', expected 198"
+    cert_file_has "`s03_log'", needle("dash: internal error: c_qnorm has no drawing code yet.")
+    _w54_expect Q5403-4 "(r(found) == 1)" "_dash_cmd did not say that qnorm has no drawing code"
+    mata: _dash_cmd_take(`"msymbol(D) rlop(lcolor(red)) title("a, b") rlopts(lwidth(thick)) plot(line a b, sort) by(z)"', "rlopts:rlop plot:plot addplot:addplot by:by")
+    _w54_expect Q5403-4 `"(`"`_ct_rlopts'"' == "lcolor(red) lwidth(thick)" & `_ct_n_rlopts' == 2 & `"`_ct_plot'"' == "line a b, sort" & `_ct_n_addplot' == 0 & `_ct_n_by' == 1)"' "the command's own options were not parted: `_ct_rlopts' | `_ct_plot'"
+    _w54_expect Q5403-4 `"(`"`_ct_rest'"' == `"msymbol(D) title("a, b")"')"' `"twoway's options were not left as typed: `_ct_rest'"'
+    mata: _dash_cmd_take("rlo(lcolor(red)) RLOPTS(x)", "rlopts:rlop")
+    _w54_expect Q5403-4 `"(`_ct_n_rlopts' == 0 & `"`_ct_rest'"' == "rlo(lcolor(red)) RLOPTS(x)")"' "a spelling Stata does not take was parted: `_ct_rest'"
+    mata: _dash_cmd_layer(1, "scatter", ("y", "q"))
+    mata: _dash_cmd_layer(2, "line", ("y", `"r"f"'))
+    mata: st_local("s03_t", _dash_cm_tag(`"{"type":"scatter","yvar":"a","options":{"msymbol":"D"}},{"type":"line","yvar":"a","options":{}},{"type":"scatter","yvar":"b","options":{}}"', "c_x", 2))
+    _w54_expect Q5403-4 `"(`"`s03_t'"' == `"{"type":"c_x","yvar":"a","options":{"cm":{"layer":1,"base":"scatter","y":"q"},"msymbol":"D"}},{"type":"c_x","yvar":"a","options":{"cm":{"layer":2,"base":"line","y":"r\"f"}}},{"type":"scatter","yvar":"b","options":{}}"')"' `"the layers were not tagged: `s03_t'"'
+    mata: st_local("s03_t", _dash_cm_tag(`"{"type":"line","yvar":"a","options":{}},{"type":"line","yvar":"a","options":{}}"', "c_x", 2) + "|" + _dash_cm_tag(`"{"type":"scatter","yvar":"a","options":{}}"', "c_x", 2))
+    _w54_expect Q5403-4 `"(`"`s03_t'"' == "|")"' `"plots that are not the command's layers were tagged: `s03_t'"'
+    capture macro drop dash__cm_*
+    _w54_done Q5403-4 "_dash_cmd parts a command's options and tags its layers"
+
+    capture erase `"`s03_log'"'
+    capture dash clear
+    capture adopath - "`s03_repo'"
+    display as text "S03 end " c(current_date) " " c(current_time)
+}
+* ==== end S03 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

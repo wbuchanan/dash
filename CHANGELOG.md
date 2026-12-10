@@ -6,6 +6,9 @@
 
 Stata's histogram, kdensity, lowess and lpoly commands with their own options, and its distribution commands (qnorm, pnorm, qchi, pchi, qqplot, quantile, symplot, spikeplot, dotplot, grmeanby, gladder, qladder), drawn by dash in saved pages and notebooks.
 
+- `dash quantile varname`: Stata's quantile plot, the first of the distribution commands. The points and the reference line are Stata's own values, counted again in the page after a filter move; `rlopts()`, `plot()` and `addplot()` are taken as Stata takes them, and every other option is twoway's.
+- Fixed: after `dash matrix`, a `dash scatter` typed in the same session was drawn as that matrix.
+
 ## 0.3.0, 09dec2026
 
 ### New in WP-53

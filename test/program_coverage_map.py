@@ -652,7 +652,14 @@ COVERAGE = {
         # (Q5402-3) and direct (Q5402-2, Q5402-4).
         "_dash_cmd": ("test_wp54_truth.cscript:Q5402-2",
                       "test_wp54_truth.cscript:Q5402-3",
-                      "test_wp54_truth.cscript:Q5402-4"),
+                      "test_wp54_truth.cscript:Q5402-4",
+                      "test_wp54_truth.cscript:Q5403-4"),
+        # WP-54 TR-54.5: through dash quantile.
+        "_dash_cmd_run": ("test_wp54_truth.cscript:Q5403-1",
+                          "test_wp54_truth.cscript:Q5403-2"),
+        "_dash_cmd_k_c_quantile": ("test_wp54_truth.cscript:Q5403-1",
+                                   "test_wp54_truth.cscript:Q5403-2",
+                                   "test_wp54_truth.cscript:Q5403-3"),
         "_dash_cmd_split": ("test_wp54_truth.cscript:Q5402-2",
                             "test_wp54_truth.cscript:Q5402-3"),
         # Q5402-4: its own function dropped and put back, then every
@@ -665,6 +672,14 @@ COVERAGE = {
         "_dash_cmd_decl": ("test_wp54_truth.cscript:Q5402-2",
                            "test_wp54_truth.cscript:Q5402-4"),
         "_dash_cmd_row": ("test_wp54_truth.cscript:Q5402-2",),
+        # WP-54 TR-54.5: e2e through dash quantile (Q5403-1..3); direct
+        # in Q5403-4.
+        "_dash_cmd_known": ("test_wp54_truth.cscript:Q5403-4",),
+        "_dash_cmd_take": ("test_wp54_truth.cscript:Q5403-4",),
+        "_dash_cmd_layer": ("test_wp54_truth.cscript:Q5403-4",),
+        "_dash_cmd_cq": ("test_wp54_truth.cscript:Q5403-2",),
+        "_dash_cmd_ride_two": ("test_wp54_truth.cscript:Q5403-2",
+                               "test_wp54_truth.cscript:Q5403-3"),
     },
     "dash_graph.mata": {
         # e2e: the guard's witness; it is defined again after each drop.
@@ -1142,6 +1157,9 @@ COVERAGE = {
         # WP-54 TR-54.2: direct in Q5402-1; through dash in Q5402-3.
         "_dash_cmd_word": ("test_wp54_truth.cscript:Q5402-1",
                            "test_wp54_truth.cscript:Q5402-3"),
+        # WP-54 TR-54.5: direct, and through dash quantile (Q5403-2).
+        "_dash_cm_tag": ("test_wp54_truth.cscript:Q5403-4",
+                         "test_wp54_truth.cscript:Q5403-2"),
         "_dash_first_words_say": ("test_graph_family.cscript:Q5204-6",),
         "_dash_spec_has_plots": ("test_parser.cscript:TW-02",),
         # WP-30 S14 (P1.17a): Bar widths and range caps (P1.17 part a)

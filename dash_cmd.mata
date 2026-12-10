@@ -19,6 +19,16 @@
 *!       those of one command as the body of a -syntax- option list.
 *!   _dash_cmd_row(command, name)
 *!       an option's (switch, active), ("", "") for a name not in the table.
+*!   _dash_cmd_known(key)
+*!       1 for a command form's key.
+*!   _dash_cmd_take(opts, decl)
+*!       a command's own options taken out of its option text.
+*!   _dash_cmd_layer(k, base, pairs)
+*!       layer k of a command form recorded for the plots' tag.
+*!   _dash_cmd_cq(text)
+*!       text in compound double quotes.
+*!   _dash_cmd_ride_two(v, ifin, defaults, names, options, ref, plot, addplot)
+*!       the twoway command of points and a reference line.
 
 version 19
 mata:
@@ -116,6 +126,143 @@ string rowvector _dash_cmd_row(string scalar command, string scalar name)
         if (t[i, 1] == command & t[i, 2] == name) return((t[i, 5], t[i, 6]))
     }
     return(("", ""))
+}
+
+// _dash_cmd_known(key) -- is key a command form's: c_histogram,
+// c_kdensity, c_lowess, c_lpoly, or the key of a row of
+// _dash_first_words() whose program is _dash_cmd (section 54-03)?
+real scalar _dash_cmd_known(string scalar key)
+{
+    string matrix t
+    real scalar   i
+
+    if (anyof(("c_histogram", "c_kdensity", "c_lowess", "c_lpoly"), key)) return(1)
+    t = _dash_first_words()
+    for (i = 1; i <= rows(t); i++) {
+        if (t[i, 5] == key & t[i, 6] == "_dash_cmd") return(1)
+    }
+    return(0)
+}
+
+// _dash_cmd_take(opts, decl) -- a command's own options taken out of its
+// option text (section 54-03), as Stata's _get_gropts takes them out of
+// the options a command passes to twoway.  decl is a list of name:min
+// pairs ("rlopts:rlop plot:plot addplot:addplot by:by").  Each top-level
+// token of opts (_dash_opt_tokens) that is name(...) for one of them, the
+// name typed in lower case from its shortest spelling on, is taken: the
+// caller's local _ct_<name> gets the text between its parentheses (one
+// typed again follows the first after a blank) and _ct_n_<name> the count
+// of them.  _ct_rest gets every other token as typed, in order.  The text
+// is read once, by value.
+void _dash_cmd_take(string scalar opts, string scalar decl)
+{
+    string rowvector toks, d, got
+    string matrix    names
+    string scalar    nm, rest
+    real rowvector   n
+    real scalar      i, j, hit, p
+
+    d = tokens(decl)
+    names = J(cols(d), 2, "")
+    for (j = 1; j <= cols(d); j++) {
+        p = strpos(d[j], ":")
+        names[j, 1] = substr(d[j], 1, p - 1)
+        names[j, 2] = substr(d[j], p + 1, .)
+    }
+    got = J(1, cols(d), "")
+    n = J(1, cols(d), 0)
+    rest = ""
+    toks = _dash_opt_tokens(opts)
+    for (i = 1; i <= cols(toks); i++) {
+        hit = 0
+        if (ustrregexm(toks[i], "^([a-z]+)[ ]*\(") & substr(toks[i], -1, 1) == ")") {
+            nm = ustrregexs(1)
+            for (j = 1; j <= rows(names) & !hit; j++) {
+                if (strlen(nm) >= strlen(names[j, 2]) & substr(names[j, 1], 1, strlen(nm)) == nm) hit = j
+            }
+        }
+        if (hit) {
+            p = strpos(toks[i], "(")
+            got[hit] = got[hit] + (n[hit] ? " " : "") + substr(toks[i], p + 1, strlen(toks[i]) - p - 1)
+            n[hit] = n[hit] + 1
+        }
+        else rest = rest + (rest == "" ? "" : " ") + toks[i]
+    }
+    for (j = 1; j <= rows(names); j++) {
+        st_local("_ct_" + names[j, 1], got[j])
+        st_local("_ct_n_" + names[j, 1], strofreal(n[j]))
+    }
+    st_local("_ct_rest", rest)
+}
+
+// _dash_cmd_layer(k, base, pairs) -- layer k of a command form recorded
+// for _dash_cm_tag (dash_parse.mata): the twoway type the grammar wrote
+// it as, in the global dash__cm_b<k>, and its member, "cm":{"layer":k,
+// "base":"<base>", <pairs>}, in dash__cm_m<k>.  pairs is a row vector of
+// names and texts by turns, written as JSON strings; the page function's
+// column names (y, x) and what the layer's hover and table call them are
+// among them.
+void _dash_cmd_layer(real scalar k, string scalar base, string rowvector pairs)
+{
+    string scalar q, m
+    real scalar   i
+
+    q = char(34)
+    m = q + "cm" + q + ":{" + q + "layer" + q + ":" + strofreal(k) + "," + q + "base" + q + ":" + q + base + q
+    for (i = 1; i + 1 <= cols(pairs); i = i + 2) {
+        m = m + "," + q + pairs[i] + q + ":" + q + _dash_json_escape(pairs[i + 1]) + q
+    }
+    st_global("dash__cm_b" + strofreal(k), base)
+    st_global("dash__cm_m" + strofreal(k), m + "}")
+}
+
+// _dash_cmd_cq(text) -- text in compound double quotes, as a title
+// option takes it.
+string scalar _dash_cmd_cq(string scalar text)
+{
+    return("`" + char(34) + text + char(34) + "'")
+}
+
+// _dash_cmd_ride_two(v, ifin, defaults, names, options, ref, plot,
+// addplot) --
+// the twoway command of a command form that draws points and a reference
+// line (quantile, and the probability and quantile plots after it), into
+// the Mata string _dash_cmd_ride:
+//   (scatter v v <ifin>, <defaults> <legend> [scheme(stcolor_alt)]
+//    <options>) (line v v <ifin>, <ref>) [|| <plot>] [|| <addplot>]
+// The legend is off unless plot() or addplot() is typed; then its first
+// two entries are named as Stata names the command's two variables
+// (names: the points' and the line's).  The scheme
+// is stcolor_alt when the session's is stcolor (the commands'
+// usealtscheme(default)); the user's own legend() and scheme(), typed
+// after, stand.  ifin is each layer's own, as the command's rows are
+// its own and addplot()'s are not; when it keeps no row and nothing is
+// added it is written once, after the plots, which is how twoway draws a
+// graph of no rows.
+void _dash_cmd_ride_two(string scalar v, string scalar ifin, string scalar defaults, string rowvector names, string scalar options, string scalar ref, string scalar plot, string scalar addplot)
+{
+    external string scalar _dash_cmd_ride
+    string scalar t, q, whole
+    real scalar   none
+
+    q = strtrim(ifin)
+    whole = ""
+    none = strtrim(plot) == "" & strtrim(addplot) == ""
+    if (q != "" & none) {
+        stata("quietly count " + q)
+        if (st_numscalar("r(N)") == 0) {
+            whole = " " + q
+            q = ""
+        }
+    }
+    t = "(scatter " + v + " " + v + (q == "" ? "" : " " + q) + ", " + defaults
+    if (strtrim(plot) == "" & strtrim(addplot) == "") t = t + " legend(off)"
+    else t = t + " legend(label(1 " + _dash_cmd_cq(names[1]) + ") label(2 " + _dash_cmd_cq(names[2]) + "))"
+    if (st_global("c(scheme)") == "stcolor") t = t + " scheme(stcolor_alt)"
+    t = t + " " + options + ") (line " + v + " " + v + (q == "" ? "" : " " + q) + ", " + ref + ")"
+    if (strtrim(plot) != "") t = t + " || " + plot
+    if (strtrim(addplot) != "") t = t + " || " + addplot
+    _dash_cmd_ride = t + whole
 }
 
 end

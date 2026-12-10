@@ -320,7 +320,11 @@ if inlist("`only'", "", "S04") {
     _gf_expect Q5204-6 "(`rc' == 198)" "dash zzz rc `rc', expected 198"
     _gf_says, needle("Supported: scatter line connected area bar spike")
     _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Supported: lines"
-    _gf_says, needle("Also: hbar, graph bar, graph dot, pie, box, hbox, matrix, zzfam")
+    // Every row is active under the stand-in table, so the line wraps in
+    // the log: its head, and its last word.
+    _gf_says, needle("Also: hbar, graph bar, graph dot, pie, box, hbox, matrix, qnorm, pnorm, qchi")
+    _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Also: line"
+    _gf_says, needle(", zzfam")
     _gf_expect Q5204-6 "(`says' == 1)" "dash zzz did not print the Also: line"
     mata: st_local("ok", strofreal(st_global("dash__fw_words") == ""))
     _gf_expect Q5204-6 "(`ok' == 1)" "the global dash__fw_words was left set"
@@ -1116,6 +1120,12 @@ if inlist("`only'", "", "S07M") {
     _gf_bar Q5307-3 0 @ gmatrix price mpg weight length, name(q53073b, replace) mlab(make) symbol(T) p1(msize(small)) msymangle(45) nohalf
     mata: st_local("ok", strofreal(_gf_stored("q53073b", `""half":0"') & _gf_stored("q53073b", `""msymbol":"T""') & _gf_stored("q53073b", `""msize":"small""') & _gf_stored("q53073b", `""mlabel":"make""') & _gf_stored("q53073b", `""msangle":"45""')))
     _gf_expect Q5307-3 "(`ok' == 1)" "Stata's other names of a marker option were not stored as it"
+    // A matrix leaves nothing behind (BUGS.md, "A scatter after dash
+    // matrix was drawn as that matrix", 10dec2026): the next scatter is
+    // stored as a scatter.
+    capture noisily dash scatter price mpg, name(q53073s, replace)
+    mata: st_local("ok", strofreal(_gf_stored("q53073s", `""type":"scatter""') & !_gf_stored("q53073s", "gmatrix") & !_gf_stored("q53073s", `""gm":"')))
+    _gf_expect Q5307-3 "(`ok' == 1)" "a scatter typed after a matrix was stored as the matrix"
     _gf_done Q5307-3 "dash matrix stores the matrix for the renderer"
 
     // ------------------------------------------------------------

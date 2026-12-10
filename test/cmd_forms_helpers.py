@@ -1,0 +1,47 @@
+"""Shared by the command forms' tests (WP-54): Stata's plotted values
+(test/fixtures/cmd_plotted_truth.json, scripts/extract_cmd_truth.do) as
+numbers, and a command form's plots as dash.ado writes them."""
+import json
+import os
+import re
+
+import numpy as np
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+#: Stata's %21x text: sign, hex mantissa, X, sign and a hex exponent.
+_HX = re.compile(r"^([+-])([0-9a-f])\.([0-9a-f]+)X([+-])([0-9a-f]+)$")
+
+
+def hex_value(text):
+    """One %21x text as a float; NaN for a missing value's text."""
+    m = _HX.match(str(text).strip())
+    if not m:
+        return float("nan")
+    return float.fromhex("%s0x%s.%sp%s%d" % (
+        m.group(1), m.group(2), m.group(3), m.group(4),
+        int(m.group(5), 16)))
+
+
+def plotted(case):
+    """The sersets Stata drew *case* from: a list, one a plot, of
+    ``{variable: values}`` in the serset's row order."""
+    with open(os.path.join(_HERE, "fixtures", "cmd_plotted_truth.json"),
+              encoding="utf-8") as fh:
+        truth = json.load(fh)
+    return [{v["name"]: np.array([hex_value(x) for x in s["hex"][v["name"]]])
+             for v in s["variables"]} for s in truth[case]["sersets"]]
+
+
+def quantile_plots(var="mpg", options=None, line=None):
+    """``dash quantile var``'s two plots as _dash_cmd.ado writes them."""
+    return [
+        {"type": "c_quantile", "yvar": var, "xvar": var, "options": dict(
+            options or {}, cm={
+                "layer": 1, "base": "scatter", "var": var, "y": "q",
+                "x": "f", "yname": "Quantiles of " + var,
+                "xname": "Fraction of the data"})},
+        {"type": "c_quantile", "yvar": var, "xvar": var, "options": dict(
+            line or {"lstyle": "refline"}, cm={
+                "layer": 2, "base": "line", "var": var, "y": "ref",
+                "x": "f", "yname": "Reference",
+                "xname": "Fraction of the data"})}]
