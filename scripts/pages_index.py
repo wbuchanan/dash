@@ -66,7 +66,17 @@ GALLERY_NOTE = ("Each page is a dash build of examples of Stata's graph commands
 #: name -> the Stata command it shows (bar.html and dot.html are twoway's).
 FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "graph dot",
                  "box": "graph box", "hbox": "graph hbox", "pie": "graph pie",
-                 "matrix": "graph matrix"}
+                 "matrix": "graph matrix",
+                 # WP-54: the four commands that are twoway plot types too
+                 # (their twoway pages keep the bare names), then the
+                 # distribution commands.
+                 "histogramcmd": "the histogram command",
+                 "kdensitycmd": "the kdensity command",
+                 "lowesscmd": "the lowess command", "lpolycmd": "the lpoly command",
+                 "quantile": "quantile", "qnorm": "qnorm", "pnorm": "pnorm",
+                 "qchi": "qchi", "pchi": "pchi", "qqplot": "qqplot",
+                 "symplot": "symplot", "spikeplot": "spikeplot", "dotplot": "dotplot",
+                 "grmeanby": "grmeanby", "gladder": "gladder", "qladder": "qladder"}
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"

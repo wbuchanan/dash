@@ -176,3 +176,108 @@ graph matrix price mpg weight, ylabel(#5) xlabel(minmax) ymlabel(##2) yvarlabel(
 graph matrix price mpg weight, bmsymbol(X) msymbol(Oh) scheme(stcolor)
 graph matrix price mpg weight, by(foreign) scheme(stcolor)
 graph matrix price mpg weight, by(foreign, total) scheme(stcolor)
+
+# WP-54 (54-12): the histogram, kdensity, lowess and lpoly commands
+# (histogramcmd.html and the like: twoway's pages keep the bare names) and
+# the distribution commands, a page each.  Every command is the Stata
+# command of a judged image pair of scripts/corpus/cmd_pairs.jsonl, key
+# colours included.
+data: auto
+
+# histogram
+histogram mpg, normal fcolor(magenta) lcolor(magenta) normopts(lcolor(cyan))
+histogram mpg, frequency normal kdensity addlabels normopts(lcolor(cyan)) kdenopts(lcolor(magenta))
+histogram mpg, normal kdensity
+histogram mpg, by(foreign) normal fcolor(magenta) lcolor(magenta) normopts(lcolor(cyan))
+histogram mpg, horizontal normal addlabels fcolor(magenta) lcolor(magenta) normopts(lcolor(cyan))
+histogram mpg [fw=rep78], discrete percent normal fcolor(magenta) lcolor(magenta) normopts(lcolor(cyan))
+histogram mpg, kdensity addplot(scatter foreign mpg)
+histogram mpg, by(foreign) percent addlabels fcolor(magenta) lcolor(magenta)
+
+# kdensity
+kdensity mpg, lcolor(magenta) normal normopts(lcolor(cyan)) student(5)
+kdensity mpg, normal
+kdensity mpg [iw=weight], lcolor(magenta) normal normopts(lcolor(cyan)) kernel(gaussian)
+
+# lowess
+lowess mpg weight, mcolor(cyan) lineopts(lcolor(magenta))
+lowess mpg weight, by(foreign) mcolor(cyan) rlopts(lcolor(magenta))
+lowess foreign mpg, logit adjust lineopts(lcolor(magenta))
+lowess mpg weight, mean bwidth(.4) mcolor(cyan) rlopts(lcolor(magenta)) addplot(lfit mpg weight)
+
+# lpoly
+lpoly mpg weight, ci mcolor(cyan) lineopts(lcolor(magenta))
+lpoly mpg weight, ci
+lpoly mpg weight, noscatter degree(1) lineopts(lcolor(magenta))
+lpoly mpg weight, ci noscatter level(90) ciopts(color(cyan)) lineopts(lcolor(magenta))
+lpoly mpg weight [aw=price], ci kernel(gaussian) n(20) ciopts(color(cyan)) lineopts(lcolor(magenta)) addplot(lfit mpg weight)
+lpoly mpg weight, ci var(4) bwidth(300) pwidth(400) ciopts(color(cyan)) lineopts(lcolor(magenta))
+lpoly mpg weight, ci xlabel(2000(1500)5000)
+lpoly mpg weight, kernel(gaussian) lineopts(lwidth(thick))
+
+# quantile
+quantile mpg, mcolor(magenta) rlopts(lcolor(cyan))
+quantile price if foreign, mcolor(magenta) rlopts(lcolor(cyan)) title(Foreign cars)
+quantile mpg
+
+# qnorm
+qnorm mpg, mcolor(magenta) rlopts(lcolor(cyan))
+qnorm mpg, grid mcolor(magenta) rlopts(lcolor(cyan))
+qnorm price, grid mcolor(magenta) rlopts(lcolor(cyan))
+qnorm mpg, addplot(scatter mpg mpg, mcolor(stc3)) mcolor(magenta) rlopts(lcolor(cyan))
+qnorm mpg if foreign, mcolor(magenta) rlopts(lcolor(cyan))
+
+# pnorm
+pnorm mpg, mcolor(magenta) rlopts(lcolor(cyan))
+pnorm price, grid mcolor(magenta) rlopts(lcolor(cyan))
+
+# qchi
+qchi mpg, mcolor(magenta) rlopts(lcolor(cyan))
+qchi mpg, df(3) grid mcolor(magenta) rlopts(lcolor(cyan))
+qchi price, grid mcolor(magenta) rlopts(lcolor(cyan))
+
+# pchi
+pchi mpg, mcolor(magenta) rlopts(lcolor(cyan))
+pchi mpg, df(3) grid mcolor(magenta) rlopts(lcolor(cyan))
+
+# qqplot
+qqplot mpg trunk, mcolor(magenta) rlopts(lcolor(cyan))
+qqplot rep78 mpg, mcolor(magenta) rlopts(lcolor(cyan))
+qqplot trunk mpg if foreign, mcolor(magenta) rlopts(lcolor(cyan))
+qqplot mpg trunk, addplot(scatter mpg trunk, mcolor(stc3)) mcolor(magenta) rlopts(lcolor(cyan))
+
+# symplot
+symplot mpg, mcolor(magenta) rlopts(lcolor(cyan))
+symplot price, mcolor(magenta) rlopts(lcolor(cyan))
+
+# spikeplot
+spikeplot mpg, lcolor(magenta)
+spikeplot mpg, round(5) root lcolor(magenta)
+spikeplot mpg [aw=weight], fraction lcolor(magenta)
+spikeplot mpg, by(foreign) lcolor(magenta)
+spikeplot mpg, addplot(scatter rep78 mpg, mcolor(cyan)) lcolor(magenta)
+
+# dotplot
+dotplot mpg, over(foreign) mcolor(magenta)
+dotplot mpg, mcolor(magenta)
+dotplot mpg trunk turn, mcolor(magenta)
+dotplot mpg, over(foreign) mean bar mcolor(magenta)
+dotplot mpg, over(rep78) median mcolor(magenta)
+dotplot price, over(rep78) ny(20) center mcolor(magenta)
+dotplot mpg, over(rep78) incr(2) bounded mcolor(magenta)
+dotplot mpg, over(foreign) mean bar msymbol(Oh) mcolor(magenta)
+
+# grmeanby
+grmeanby foreign rep78, summarize(mpg) mcolor(magenta) lcolor(cyan)
+grmeanby foreign rep78 headroom, summarize(mpg) mcolor(magenta) lcolor(cyan)
+grmeanby foreign rep78 [aw=weight], summarize(mpg) median mcolor(magenta) lcolor(cyan)
+grmeanby foreign rep78 if price > 4000, summarize(weight) mcolor(magenta) lcolor(cyan)
+
+# gladder
+gladder mpg, fcolor(magenta)
+gladder price, fraction bin(6) nonormal title(Ladder, color(cyan)) fcolor(magenta)
+gladder mpg in 1/50, percent kdensity fcolor(magenta)
+
+# qladder
+qladder mpg, mcolor(magenta)
+qladder price, grid mcolor(magenta)

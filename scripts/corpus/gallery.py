@@ -195,6 +195,11 @@ def pages(rows):
 FAMILY_PAGES = {"gbar": "graphbar", "ghbar": "hbar", "gdot": "graphdot",
                 "gbox": "box", "ghbox": "hbox", "gpie": "pie",
                 "gmatrix": "matrix"}
+#: The pages of the four commands that are twoway plot types too (WP-54):
+#: twoway's pages keep the bare names.
+COMMAND_PAGES = {"histogram": "histogramcmd", "hist": "histogramcmd",
+                 "kdensity": "kdensitycmd", "lowess": "lowesscmd",
+                 "lpoly": "lpolycmd"}
 
 
 def family_page(cmd):
@@ -202,13 +207,22 @@ def family_page(cmd):
     for graph hbar, "graphdot" for graph dot, "box", "hbox", "pie" and
     "matrix" for graph box, hbox, pie and matrix, by its first two words as
     the notebook's rewriter reads them (dash_magic's table of first
-    words); None for any other command."""
+    words); a distribution command's own word ("qnorm"); COMMAND_PAGES'
+    for histogram, kdensity, lowess and lpoly; None for any other
+    command."""
     m = _TWO_WORDS_RE.match(cmd)
-    if not m or m.group(1) not in dash_magic._GRAPH_WORDS:
+    if not m:
+        return None
+    w1, w2 = m.group(1), m.group(2)
+    if w1 in dash_magic._BARE_COMMAND_WORDS:
+        return COMMAND_PAGES.get(w1)
+    if w1 in dash_magic._COMMAND_WORDS:
+        return w1
+    if w1 not in dash_magic._GRAPH_WORDS:
         return None
     for first, two, key, on in dash_magic._FIRST_WORDS:
-        if on and m.group(2) in (two or first):
-            return FAMILY_PAGES.get(key)
+        if on and key in FAMILY_PAGES and w2 in (two or first):
+            return FAMILY_PAGES[key]
     return None
 
 

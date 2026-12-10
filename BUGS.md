@@ -7451,6 +7451,7 @@
 - [ ] Title: A panel grid of five columns stacks into one column on a 1200 px page
   - File Names and Line Numbers: dash_render_layout.py (_dash_reflow)
   - Description: Seen 10dec2026 (WP-54 54-11): `dash qladder mpg, cols(5)` and `rows(2)` on a 1200 px page draw nine panels one under another (cols(5)) or three to a row (rows(2)), where Stata draws two rows of five. The models hold two rows of five; the page's reflow stacks a grid whose columns are under about 220 px. cols(4) draws four columns. A by() graph of five columns meets the same rule.
+  - Also seen 10dec2026 (WP-54 54-12) on the gallery's gladder and qladder pages: a default ladder of three columns is drawn as one column of nine panels where its graph is narrower than about 660 px (the gallery's half-width cell on a 1200 px page), beside Stata's three by three.
   - Suggested fix: Decide whether a panel grid (and by()) keeps its columns under the reflow width; if so, exempt it in _dash_reflow with a browser test.
 
 - [ ] Title: An option of the command's own with empty parentheses is refused (dash lowess mpg weight, lineopts())

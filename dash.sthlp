@@ -2583,8 +2583,10 @@ the titles, {cmd:rows()}, {cmd:cols()}, {cmd:holes()}, {cmd:colfirst},
 
 {phang2}7.  {ul:A ladder on a narrow page.}  The page stacks the panels
     of a row under one another when a column would be narrower than
-    about 220 pixels, so {cmd:cols(5)} on a page 1200 pixels wide is not
-    five columns; {cmd:cols(4)} is four.
+    about 220 pixels: a ladder's three columns become one where the
+    graph is narrower than about 660 pixels, and {cmd:cols(5)} on a page
+    1200 pixels wide is not five columns.  Stata keeps the columns at
+    any size.
 
 {phang2}8.  {ul:The title of a by() graph.}  {cmd:title()} inside
     {cmd:by()} stands lower than Stata's by about 2% of the graph's

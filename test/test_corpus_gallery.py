@@ -262,6 +262,11 @@ class TestFamilies:
                           ("graph pie, over(rep78)", "pie"),
                           ("graph mat price mpg", "matrix"),
                           ("graph matrix price mpg", "matrix"),
+                          ("qnorm mpg, grid", "qnorm"), ("gladder mpg", "gladder"),
+                          ("grmeanby foreign rep78, summarize(mpg)", "grmeanby"),
+                          ("histogram mpg, normal", "histogramcmd"),
+                          ("hist mpg", "histogramcmd"), ("lpoly mpg weight", "lpolycmd"),
+                          ("graph qnorm mpg", None), ("kdens mpg", None),
                           ("graph export x.png", None), ("matrix dir", None),
                           ("graph twoway bar y x", None),
                           ("twoway bar y x", None), ("bar y x", None), ("hbar price", None),
@@ -275,7 +280,9 @@ class TestFamilies:
                           ("graph dot mpg, over(rep78)", "dash graph dot mpg, over(rep78)"),
                           ("graph box mpg, over(rep78)", "dash box mpg, over(rep78)"),
                           ("graph pie, over(rep78)", "dash pie, over(rep78)"),
-                          ("graph matrix price mpg", "dash matrix price mpg")):
+                          ("graph matrix price mpg", "dash matrix price mpg"),
+                          ("qnorm mpg, grid", "dash qnorm mpg, grid"),
+                          ("histogram mpg, normal", "dash __command histogram mpg, normal")):
             assert gallery.family_dash(cmd) == dash == dash_magic.rewrite_line(cmd).text
 
     def test_family_rows_reads_the_list(self, tmp_path):
@@ -305,7 +312,9 @@ class TestPanelTexts:
                            ("graph dot mpg", "Stata on graph dot"),
                            ("graph hbox mpg", "Stata on graph hbox"),
                            ("graph pie, over(rep78)", "Stata on graph pie"),
-                           ("gr mat price mpg", "Stata on graph matrix")):
+                           ("gr mat price mpg", "Stata on graph matrix"),
+                           ("dotplot mpg, over(foreign)", "Stata on dotplot"),
+                           ("kdensity mpg, normal", "Stata on the kdensity command")):
             r = family_row(cmd)
             assert gallery.panel_label(r, "twoway") == label
             assert gallery.panel_label(r, "dash") == "Stata on dash"
@@ -1173,7 +1182,8 @@ class TestMain:
             assert now == corpus
             out = capsys.readouterr().out
             for p in pages:
-                assert "<title>graph " in (g / (p + ".html")).read_text(encoding="utf-8")
+                assert "<title>%s " % gallery.FAMILY_LABELS[p] in (
+                    g / (p + ".html")).read_text(encoding="utf-8")
                 assert re.search(r"gallery: %s\.html is \d+\.\d\d MB, loads in 0\.25 s in "
                                  r"headless Chrome \(%d examples\)" % (p, len(want[p])), out)
 
