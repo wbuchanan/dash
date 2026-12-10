@@ -249,7 +249,7 @@ def test_a_ladder_is_parted_into_its_panels():
             "pg_b1title": "Mileage (mpg)", "pg_l1title": "Density",
             "pg_note": "N1", "pg_note2": "N2", "pg_words": "cols(1)",
             "pg_raw_title": '"T", size(large)', "pg_ycommon": "1",
-            "pg_xcommon": "0"})
+            "pg_xcommon": "0", "pg_altshrink": "1"})
     plots[0]["options"]["fcolor"] = "red"
     plots[2]["options"]["cm"]["g_ylabel2"] = "1 2, nogrid"
     spec = {"graphs": [{"plots": plots, "graph_options": {"name": "g"}},
@@ -274,8 +274,8 @@ def test_a_ladder_is_parted_into_its_panels():
     assert (grid["l1title"], grid["b1title"], grid["note"]) == (
         "Density", "Mileage (mpg)", ["N1", "N2"])
     assert grid["raw"] == {"title": '"T", size(large)'}
-    assert (grid["words"], grid["ycommon"], grid["xcommon"]) == (
-        "cols(1)", True, False)
+    assert (grid["words"], grid["ycommon"], grid["xcommon"],
+            grid["altshrink"]) == ("cols(1)", True, False, True)
     assert [r[:3] for r in grid["derive"]] == [
         [_P + "lad_cubic_mpg", "mpg", "cubic"],
         [_P + "lad_log_mpg", "mpg", "log"]]
@@ -284,10 +284,95 @@ def test_a_ladder_is_parted_into_its_panels():
     assert 'note(`"N1"\' `"N2"\')' in by and "yrescale" not in by
 
 
-def test_a_grids_panel_margin_is_the_graphs_own_at_its_scale():
-    """graph combine's graphs keep their own region margin, 3.5 units at
-    the grid's scale; by(, style(combine))'s panels the measured 1.76."""
+def test_a_grids_title_row_is_graph_combines(tmp_path):
+    """graph combine's title row is the text and its margins, with no
+    panel margin under it: ``gladder mpg, title(Ladder)`` moves the
+    panels 196.3 of 3240 down (cmd f1 t_gl, t_gl0, 10dec2026), as by()'s
+    title does, where the grid's row gap of two panel margins stood
+    under the head too; and the title stands 12 of 432 px higher than
+    the head's line box put it (pairs gl-fraction, t-gl).  The head
+    reaches down by by()'s 8 px and the gap's excess over by()'s, and is
+    lifted 11.2 px (20 at the 1200 px page), both with the width scale."""
+    r = pg.built(tmp_path, pg.grid_spec(9, {"title": "T"}))
+    head = pg.cells(r)[1]["dash_by_head"]
+    opts = dr._dash_by_grid_options(
+        r.master_spec["graphs"][0]["graph_options"]["by"])
+    unit = dr.OptionTranslator.PT_PER_RS * dr.OptionTranslator.PX_PER_PT
+    reach = 8 + 2 * (dr._dash_by_combine_margin(opts) - 1.2) * unit
+    assert reach > 8
+    st = head.styles
+    assert st["margin-bottom"] == "calc(-%.2fpx * var(--dash-by-k, 1))" % reach
+    assert st["height"] == "calc(100%% + %.2fpx * var(--dash-by-k, 1))" % reach
+    assert st["position"] == "relative"
+    assert st["top"] == "calc(-11.20px * var(--dash-by-k, 1))"
+
+
+def test_a_grids_panel_margin_is_imargin_at_its_scale():
+    """graph combine draws each graph inside imargin(), 3.5 units a side
+    unless typed, at the grid's scale; by(, style(combine))'s panels keep
+    the measured 1.76.  Measured 10dec2026 on ``gladder mpg`` (scale 2/3,
+    5400 x 3240, a unit 32.4): the first plot region's left edge 682.93;
+    imargin(zero) 607.33 (3.5 * 2/3 units less), imargin(large) 780.13
+    (8 for 3.5), imargin(5 0 0 0) 715.33 and its top 179.72, zero's."""
     assert dr._dash_by_combine_margin({"grid": True, "iscale": "0.5"}) == 1.75
     assert dr._dash_by_combine_margin({"grid": True, "iscale": "*2"}) == 3.5
     assert dr._dash_by_combine_margin({"iscale": "0.5"}) == \
         dr._DASH_BY_COMBINE_PANEL_MARGIN_RS
+    k = 2.0 / 3.0
+    for typed, want in (("", [3.5] * 4), ("zero", [0.0] * 4),
+                        ("large", [8.0] * 4), ("5 0 0 0", [5.0, 0, 0, 0]),
+                        ("l=10", [10.0, 3.5, 3.5, 3.5])):
+        got = dr._dash_by_combine_sides(
+            {"grid": True, "iscale": repr(k), "imargin": typed})
+        assert got == pytest.approx([v * k for v in want]), typed
+        # Stata's left edge: 607.33 with no margin, a unit 32.4.
+        assert 607.33 + got[0] * 32.4 == pytest.approx(
+            {"": 682.93, "zero": 607.33, "large": 780.13,
+             "5 0 0 0": 715.33, "l=10": 823.33}[typed], abs=0.1)
+    assert dr._dash_by_combine_sides({"imargin": "zero"}) == \
+        [dr._DASH_BY_COMBINE_PANEL_MARGIN_RS] * 4
+    # graph combine keeps its outer texts where they are: the bottom
+    # rows take back the top margin's change as well, and a side with a
+    # text moves its panels by the gap's other half alone.
+    words = '__dash_panel, iscale(0.666667) %s l1title("L") note("N") ' \
+        '__dash_combine'
+    unit = dr.OptionTranslator.PT_PER_RS * dr.OptionTranslator.PX_PER_PT
+    back, base = dr._dash_by_grid_foot_gap(words % "")
+    assert back == base == pytest.approx(
+        2 * dr._DASH_BY_COMBINE_PANEL_MARGIN_RS * unit, rel=1e-5)
+    typed = words % "imargin(1 8 2 5)"
+    assert dr._dash_by_grid_foot_gap(typed) == pytest.approx(
+        (base + (5 - 3.5) * k * unit, base), rel=1e-5)
+    assert dr._dash_by_grid_foot_gap(typed, "foot") == pytest.approx(
+        (base + (5 + 2 - 7) * k * unit, base), rel=1e-5)
+    assert dr._dash_by_grid_edge_moves(words % "") == pytest.approx(
+        [0, 0, 0, 0], abs=1e-5)
+    assert dr._dash_by_grid_edge_moves(typed) == pytest.approx(
+        [-(8 - 3.5) * k, -(1 - 3.5) * k, 0, (5 - 3.5) * k], abs=1e-5)
+
+
+@pytest.mark.parametrize("n,words,want", [
+    (9, "", 35.78), (9, "cols(1)", 11.98), (9, "cols(2)", 21.43),
+    (9, "cols(4)", 35.78), (9, "cols(5)", 38.98), (9, "cols(9)", 21.60),
+    (9, "rows(2)", 38.98), (3, "", 53.66), (3, "cols(1)", 35.78),
+    (3, "cols(3)", 64.80),
+])
+def test_altshrink_sizes_by_a_panels_room(n, words, want):
+    """graph combine's altshrink draws each graph's text, markers and
+    lines by the smaller side of its cell over the graph's, whatever
+    iscale() says: measured 10dec2026 on gladder (5400 x 3240, a
+    subtitle 123.69 at scale 1, left and bottom titles and one note
+    line), the subtitle's size in each shape, here within 2%."""
+    got = dr._dash_panel_grid_altshrink(
+        n, words, {"l1title": "L", "b1title": "B", "note": ["N"]}, 0.6)
+    assert got * 123.69 == pytest.approx(want, rel=0.02)
+
+
+def test_altshrink_replaces_the_grids_scale(tmp_path):
+    spec = pg.grid_spec(9, {"altshrink": True, "words": "iscale(1)",
+                            "l1title": "L", "b1title": "B", "note": "N"})
+    by = dr._dash_panel_grid_route(spec)["graphs"][0]["graph_options"]["by"]
+    assert "iscale(1)" not in by
+    assert "iscale(%.6g)" % dr._dash_panel_grid_altshrink(
+        9, "", {"l1title": "L", "b1title": "B", "note": ["N"]},
+        dr._dash_short_side_share({}, dr.SchemeParser.fallback())) in by

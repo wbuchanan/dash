@@ -8376,6 +8376,9 @@ def _dash_axis_layers(renderers, letter, name, kind, index, models,
             hf += [str(t) for t in (getattr(
                 r, "_dash_span_fields", None) or {}).get(
                     letter, ()) if t in src.data]
+            # A histogram's typed start(): tick input too.
+            lc += [float(t) for t in (getattr(
+                r, "_dash_tick_consts", None) or {}).get(letter, ())]
         for attr in fields:
             if attr not in props or attr in skip:
                 continue

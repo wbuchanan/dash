@@ -79,6 +79,22 @@ class TestTheTickInput:
             assert lo <= min(d["left"]) + 1e-9
             assert hi >= max(d["right"]) - 1e-9
 
+    @pytest.mark.parametrize("turned", (False, True))
+    def test_a_typed_start_is_tick_input(self, turned):
+        """twoway ticks a histogram with start() from the start: measured
+        10dec2026, ``twoway histogram mpg, start(3) width(7)`` is ticked
+        0(10)40 (_natscale 3 41.5 5), where the midpoints 6.5-41.5 alone
+        give 10(10)40; 40 more graphs agree, and Stata's own histogram
+        command always hands twoway its start."""
+        letter = "y" if turned else "x"
+        opts = {"start": "3", "width": "7"}
+        if turned:
+            opts["horizontal"] = "horizontal"
+        f, r = _quad("saved", opts)
+        assert dr._dash_layer_extent([r], letter + "_range_name", "default") \
+            == pytest.approx((3.0, 41.5))
+        assert tda._ticks(f, letter) == [0.0, 10.0, 20.0, 30.0, 40.0]
+
     def test_transpose_turns_the_tick_fields(self):
         f, r = _quad("saved", {"horizontal": "horizontal"})
         assert r._dash_tick_fields == {"y": ("__dash_mid",)}

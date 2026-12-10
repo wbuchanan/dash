@@ -19,6 +19,9 @@ Stata's histogram, kdensity, lowess and lpoly commands with their own options, a
 - `dash dotplot` draws Stata's dotplot, for one variable (`over()`) or a list: `nx()`, `ny()`, `incr()`, `mean`, `median`, `bar`, `bounded`, `center`, `nogroup`. The dots' places are Stata's own numbers and `r(nx)`, `r(ny)` are returned; after a filter move the dots are stacked again from the kept rows (the x axis keeps its range and labels).
 - `dash gladder` and `dash qladder` draw Stata's ladder of powers: a histogram with the normal density (`bin()`, `density`, `fraction`, `frequency`, `percent`, `nonormal`, histogram's options) or a quantile-normal plot (`grid`, qnorm's options) of each transformation the values allow, in one grid under Stata's titles and note, with graph combine's titles, `rows()`, `cols()`, `holes()`, `colfirst`, `iscale()`, `ycommon` and `xcommon`. The bars, curves and points are Stata's own numbers on eight fixture cases and are counted again in the page after a filter move.
 - Fixed: an axis tick that steps onto zero could be labelled with a residue (`-3.23e-27`) instead of `0`.
+- `dash gladder` and `dash qladder` draw graph combine's `altshrink`, `imargin()` and `plotregion()`; `copies` and `commonscheme` are taken as Stata takes them (they change nothing drawn), and `spacers()` is refused as Stata refuses it.
+- Fixed: a histogram given `start()` (always, under `dash histogram`, `dash gladder`) is ticked from its start as Stata ticks it; it was ticked over the bars' middles alone.
+- Fixed: the title over a ladder stood 12 px lower than Stata's and pushed the panels down.
 - Fixed: `dash kdensity v [aw=w], at(u)` drew no curve.
 - Fixed: under by() with a title, the panels stood lower than twoway's (the title's row was nearly twice as tall), and by()'s note could be placed a few pixels off.
 

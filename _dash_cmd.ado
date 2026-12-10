@@ -347,6 +347,11 @@ program define _dash_cmd_ladder
             exit 198
         }
     }
+    // Stata's ladders refuse graph combine's spacers() (measured).
+    if `_ct_n_spacers' {
+        display as error "option spacers() not allowed"
+        exit 198
+    }
     local _cl_rest : copy local _ct_rest
     marksample _cl_use
     quietly count if `_cl_use'
@@ -376,12 +381,14 @@ program define _dash_cmd_ladder
         if `_ct_n_`_cl_o'' local _cl_top `"`macval(_cl_top)' `_cl_o'(`macval(_ct_`_cl_o')')"'
     }
     if `_ct_n_nodraw' local _cl_top `"`macval(_cl_top)' nodraw"'
-    foreach _cl_o in altshrink copies commonscheme spacers plotregion {
-        if `_ct_n_`_cl_o'' display as text "dash: `_cl_k''s `_cl_o' is graph combine's own and is not drawn."
-    }
+    // plotregion() is the region round the panels, as by()'s is;
+    // altshrink sizes each panel by its room (pg_altshrink); copies and
+    // commonscheme change nothing Stata draws (measured 10dec2026: the
+    // plain picture, byte for byte).
+    if `_ct_n_plotregion' local _cl_words `"`_cl_words' plotregion(`macval(_ct_plotregion)')"'
     local _cl_b1 : variable label `varlist'
     if `"`macval(_cl_b1)'"' == "" local _cl_b1 `varlist'
-    mata: _dash_cmd_pg = ("pg_b1title", st_local("_cl_b1"), "pg_words", strtrim(st_local("_cl_words")), "pg_ycommon", st_local("_ct_n_ycommon"), "pg_xcommon", st_local("_ct_n_xcommon"))
+    mata: _dash_cmd_pg = ("pg_b1title", st_local("_cl_b1"), "pg_words", strtrim(st_local("_cl_words")), "pg_ycommon", st_local("_ct_n_ycommon"), "pg_xcommon", st_local("_ct_n_xcommon"), "pg_altshrink", st_local("_ct_n_altshrink"))
     if `_cl_g' {
         mata: _dash_cmd_pg = _dash_cmd_pg, ("pg_l1title", strupper(substr(st_local("_cl_type"), 1, 1)) + substr(st_local("_cl_type"), 2, .), "pg_note", "Histograms by transformation")
     }

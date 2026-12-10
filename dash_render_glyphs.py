@@ -8742,6 +8742,15 @@ class GlyphMapper:
             r._dash_tick_fields = {"x": (_DASH_RP + "_mid",)}
             r._dash_span_fields = {"x": (_DASH_RP + "_span_lo",
                                          _DASH_RP + "_span_hi")}
+            # A typed start() is tick input beside the midpoints
+            # (measured 10dec2026: ``twoway histogram mpg, start(3)
+            # width(7)`` is ticked 0(10)40, _natscale 3 41.5 5).
+            try:
+                _ts = float(str(options.get("start", "") or "").strip())
+            except ValueError:
+                _ts = None
+            if _ts is not None and math.isfinite(_ts):
+                r._dash_tick_consts = {"x": (_ts,)}
         if _DASH_RP + "_bin_rows" in hist_source.data:
             r._dash_bin_raw = source
         if i1 <= i0:

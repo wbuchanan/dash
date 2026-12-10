@@ -1202,7 +1202,7 @@ if inlist("`only'", "", "S11") & `: list posof "S11" in w54_run' {
     // ------------------------------------------------------------
     // Q5411-1: Stata's refusals, its code and its line.
     // ------------------------------------------------------------
-    local s11_cases `""191@option by() not allowed@gladder mpg, by(foreign)" "109@make is a string variable@gladder make" "2001@insufficient observations@gladder mpg in 1/2" "2001@insufficient observations@gladder mpg if 0" "198@option width() not allowed@gladder mpg, width(2)" "198@options density fraction may not be combined@gladder mpg, density fraction" "198@option plot() not allowed@gladder mpg, plot(line mpg weight)" "198@option addplot() not allowed@gladder mpg, addplot(line mpg weight)" "101@weights not allowed@gladder mpg [fw=rep78]" "103@too many variables specified@gladder mpg weight" "198@option bogus not allowed@gladder mpg, bogus" "198@option nonorm not allowed@gladder mpg, nonorm" "198@option perc not allowed@gladder mpg, perc" "198@options discrete and bins() may not be combined@gladder mpg, discrete" "198@option start() may not be larger than minimum of@gladder mpg, start(0)" "191@option by() not allowed@qladder mpg, by(foreign)" "109@make is a string variable@qladder make" "2001@insufficient observations@qladder mpg in 1/2" "198@option plot() not allowed@qladder mpg, plot(line mpg weight)" "198@option addplot() not allowed@qladder mpg, addplot(line mpg weight)" "101@weights not allowed@qladder mpg [fw=rep78]" "198@option bogus not allowed@qladder mpg, bogus""'
+    local s11_cases `""191@option by() not allowed@gladder mpg, by(foreign)" "109@make is a string variable@gladder make" "2001@insufficient observations@gladder mpg in 1/2" "2001@insufficient observations@gladder mpg if 0" "198@option width() not allowed@gladder mpg, width(2)" "198@options density fraction may not be combined@gladder mpg, density fraction" "198@option plot() not allowed@gladder mpg, plot(line mpg weight)" "198@option addplot() not allowed@gladder mpg, addplot(line mpg weight)" "101@weights not allowed@gladder mpg [fw=rep78]" "103@too many variables specified@gladder mpg weight" "198@option bogus not allowed@gladder mpg, bogus" "198@option spacers() not allowed@gladder mpg, spacers(1)" "198@option spacers() not allowed@qladder mpg, spacers(1)" "198@option nonorm not allowed@gladder mpg, nonorm" "198@option perc not allowed@gladder mpg, perc" "198@options discrete and bins() may not be combined@gladder mpg, discrete" "198@option start() may not be larger than minimum of@gladder mpg, start(0)" "191@option by() not allowed@qladder mpg, by(foreign)" "109@make is a string variable@qladder make" "2001@insufficient observations@qladder mpg in 1/2" "198@option plot() not allowed@qladder mpg, plot(line mpg weight)" "198@option addplot() not allowed@qladder mpg, addplot(line mpg weight)" "101@weights not allowed@qladder mpg [fw=rep78]" "198@option bogus not allowed@qladder mpg, bogus""'
     foreach c of local s11_cases {
         mata: st_local("s11_rc", ustrsplit(st_local("c"), "@")[1])
         mata: st_local("s11_line", ustrsplit(st_local("c"), "@")[2])
@@ -1221,6 +1221,17 @@ if inlist("`only'", "", "S11") & `: list posof "S11" in w54_run' {
         capture noisily dash `c'
         _w54_expect Q5411-1 "(_rc == 0)" "dash `c' rc `=_rc', Stata draws it"
     }
+    // graph combine's own options are drawn or change nothing in
+    // Stata's picture (copies, commonscheme: measured, the plain
+    // picture): no line says one is not drawn.
+    capture log close w54s11
+    quietly log using `"`s11_log'"', text replace name(w54s11)
+    capture noisily dash gladder mpg, altshrink copies commonscheme plotregion(margin(large)) imargin(zero)
+    local s11_got = _rc
+    quietly log close w54s11
+    _w54_expect Q5411-1 "(`s11_got' == 0)" "dash gladder with graph combine's options rc `s11_got'"
+    cert_file_has "`s11_log'", needle("not drawn")
+    _w54_expect Q5411-1 "(r(found) == 0)" "a graph combine option was said to be not drawn"
     _w54_expect Q5411-1 "(c(k) == `s11_k')" "a ladder left a variable behind: `=c(k)' variables, `s11_k' before"
     local s11_left : all globals "dash__cm_*"
     _w54_expect Q5411-1 `"("`s11_left'" == "")"' "a ladder left globals behind: `s11_left'"
@@ -1236,7 +1247,7 @@ if inlist("`only'", "", "S11") & `: list posof "S11" in w54_run' {
     capture noisily dash gladder mpg, name(q54112a)
     _w54_expect Q5411-2 "(_rc == 0)" "dash gladder rc `=_rc'"
     mata: st_local("s11_j", st_global("dash_json_q54112a"))
-    foreach needle in `""type":"histogram","var":"mpg","options":{"cm":{"layer":1,"base":"histogram","own":"1","panel":"1","lad":"cubic","ladvar":"mpg","sub":"Cubic","key":"c_histogram","hstart":"1728","pg_b1title":"Mileage (mpg)","pg_words":"","pg_ycommon":"0","pg_xcommon":"0","pg_l1title":"Density","pg_note":"Histograms by transformation"},"bin":"9","density":"density"}"' `""type":"c_gladder","yvar":"mpg","xvar":"mpg","options":{"cm":{"layer":2,"base":"line","var":"mpg","part":"normal","kind":"density","width":"3.222222222222222","lo":"12","hi":"41","y":"normal","x":"gx""' `""panel":"4","lad":"sqrt","ladvar":"mpg","sub":"Square root""' `""panel":"6","lad":"isqrt","ladvar":"mpg","sub":"1/Square root""' `""panel":"9","lad":"icubic","ladvar":"mpg","sub":"1/Cubic","key":"c_histogram"},"lstyle":"refline"}"' {
+    foreach needle in `""type":"histogram","var":"mpg","options":{"cm":{"layer":1,"base":"histogram","own":"1","panel":"1","lad":"cubic","ladvar":"mpg","sub":"Cubic","key":"c_histogram","hstart":"1728","pg_b1title":"Mileage (mpg)","pg_words":"","pg_ycommon":"0","pg_xcommon":"0","pg_altshrink":"0","pg_l1title":"Density","pg_note":"Histograms by transformation"},"bin":"9","density":"density"}"' `""type":"c_gladder","yvar":"mpg","xvar":"mpg","options":{"cm":{"layer":2,"base":"line","var":"mpg","part":"normal","kind":"density","width":"3.222222222222222","lo":"12","hi":"41","y":"normal","x":"gx""' `""panel":"4","lad":"sqrt","ladvar":"mpg","sub":"Square root""' `""panel":"6","lad":"isqrt","ladvar":"mpg","sub":"1/Square root""' `""panel":"9","lad":"icubic","ladvar":"mpg","sub":"1/Cubic","key":"c_histogram"},"lstyle":"refline"}"' {
         mata: st_local("s11_ok", strofreal(strpos(st_local("s11_j"), st_local("needle")) > 0))
         _w54_expect Q5411-2 "(`s11_ok' == 1)" `"the stored gladder lacks `needle'"'
     }
@@ -1244,10 +1255,10 @@ if inlist("`only'", "", "S11") & `: list posof "S11" in w54_run' {
     _w54_expect Q5411-2 "(`s11_ok' == 1)" "gladder mpg is not nine panels of two layers on the variable itself"
     // Negative values and zeros: cubic, square, identity alone; the
     // type and the bins typed; graph combine's options to the grid.
-    capture noisily dash gladder zneg if foreign == 0, fraction bin(5) nonormal cols(1) colfirst ycommon title("T", size(large)) note(N) name(q54112b)
+    capture noisily dash gladder zneg if foreign == 0, fraction bin(5) nonormal cols(1) colfirst ycommon imargin(small) altshrink plotregion(margin(large)) title("T", size(large)) note(N) name(q54112b)
     _w54_expect Q5411-2 "(_rc == 0)" "dash gladder of negative values rc `=_rc'"
     mata: st_local("s11_j", st_global("dash_json_q54112b"))
-    foreach needle in `""pg_b1title":"zneg","pg_words":"cols(1) colfirst","pg_ycommon":"1","pg_xcommon":"0","pg_l1title":"Fraction","pg_note":"Histograms by transformation","pg_raw_title":"\"T\", size(large)","pg_raw_note":"N"},"bin":"5","fraction":"fraction"}"' `""panel":"3","lad":"identity","ladvar":"zneg","sub":"Identity""' `""if_expr":"foreign == 0""' {
+    foreach needle in `""pg_b1title":"zneg","pg_words":"cols(1) imargin(small) colfirst plotregion(margin(large))","pg_ycommon":"1","pg_xcommon":"0","pg_altshrink":"1","pg_l1title":"Fraction","pg_note":"Histograms by transformation","pg_raw_title":"\"T\", size(large)","pg_raw_note":"N"},"bin":"5","fraction":"fraction"}"' `""panel":"3","lad":"identity","ladvar":"zneg","sub":"Identity""' `""if_expr":"foreign == 0""' {
         mata: st_local("s11_ok", strofreal(strpos(st_local("s11_j"), st_local("needle")) > 0))
         _w54_expect Q5411-2 "(`s11_ok' == 1)" `"the stored gladder of negative values lacks `needle'"'
     }

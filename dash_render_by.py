@@ -1342,6 +1342,85 @@ def _dash_by_combine_margin(opts):
     return 3.5 * k
 
 
+def _dash_by_combine_sides(opts):
+    """``[left, right, bottom, top]``, in units, of each panel's margin
+    under graph combine's regions: :func:`_dash_by_combine_margin` on
+    every side; in a panel grid ``imargin()`` over graph combine's 3.5
+    units a side, at the grid's scale (measured 10dec2026 on gladder:
+    imargin(zero) moves the first plot region 3.5 * 2/3 units out,
+    imargin(large) 4.5 * 2/3 in, imargin(5 0 0 0) the left side alone)."""
+    one = _dash_by_combine_margin(opts)
+    if not (opts or {}).get("grid") \
+            or not str(opts.get("imargin") or "").strip():
+        return [one] * 4
+    k = one / 3.5
+    try:
+        sides, _noted = _dash_margin_sides(str(opts["imargin"]), [3.5] * 4)
+    except Exception:   # noqa: BLE001 -- an unreadable margin: the default
+        return [one] * 4
+    out = []
+    for v in sides:
+        if isinstance(v, tuple):     # ("pt", n)
+            v = float(v[1]) / OptionTranslator.PT_PER_RS
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            v = 3.5
+        out.append(v * k if math.isfinite(v) else one)
+    return out
+
+
+def _dash_by_grid_foot_gap(by_raw, row="xtitle"):
+    """``(back, base)``: what a panel grid's bottom title row (*row*
+    ``"xtitle"``) or note row (``"foot"``) takes back of the row gap
+    above it, in px at the width scale's 1, and the part of it that is
+    graph combine's own.  graph combine keeps those rows where they are
+    and each panel inside its own margins: at its own imargin() a row
+    takes back 0.754 of the gap (*base*: two of by(, style(combine))'s
+    1.76 units at the scale of nine panels, as measured); under a typed
+    imargin() the bottom title's row takes back what the top margin
+    adds or drops as well, so the bottom margin alone moves the panels
+    against it, and the note's row the whole change, so the two rows
+    keep their distance.  *back* may be negative (a row pushed off)."""
+    opts = _dash_by_grid_options(by_raw)
+    sides = _dash_by_combine_sides(opts)
+    one = _dash_by_combine_margin(opts)
+    unit = OptionTranslator.PT_PER_RS * OptionTranslator.PX_PER_PT
+    base = 2 * one * _DASH_BY_COMBINE_PANEL_MARGIN_RS / (3.5 * 2.0 / 3.0)
+    more = sides[3] - one
+    if row == "foot":
+        more += sides[2] - one
+    return (base + more) * unit, base * unit
+
+
+def _dash_by_grid_edge_moves(by_raw):
+    """``[left, right, bottom, top]``, in units: how far a panel grid's
+    outer panels stand in from where nine panels at graph combine's own
+    imargin() stand (the measured padding).  A side with an outer text
+    keeps the text where it is, so the panels there move by the gap's
+    other half alone (the left title's cell is moved back where the
+    cell is made); so on the right, where the grid's last column stands
+    a gap off the edge; the scale's share of the margin counts on every
+    side."""
+    opts = _dash_by_grid_options(by_raw)
+    m = _dash_by_combine_sides(opts)
+    one = _dash_by_combine_margin(opts)
+    t = _dash_by_text_options(by_raw)
+
+    def has(*keys):
+        return any(str(t.get(k, "") or "").strip() not in ("", '""')
+                   for k in keys)
+    base = one - 3.5 * 2.0 / 3.0
+    return [base + (-(m[1] - one) if has("l1title", "l2title")
+                    else m[0] - one),
+            # the grid's last column stands a gap off its right edge
+            base - (m[0] - one),
+            base + (0.0 if has("b1title", "b2title", "note", "caption")
+                    else m[2] - one),
+            base + (0.0 if has("title", "subtitle", "t1title", "t2title")
+                    else m[3] - one)]
+
+
 def _dash_by_spacing(fig0, opts, exact=False):
     """``(row_px, col_px)`` between by() panels (WP-30 P1.15b, TR-48.11):
     each panel's adjacent margins in Stata units (1% of min(W, H)), as
@@ -1367,7 +1446,7 @@ def _dash_by_spacing(fig0, opts, exact=False):
     if opts.get("combine"):
         # WP-41 BY-18: graph combine's panels touch, each with its own
         # graph-region margin (by_layout_truth.json Y10).
-        sides = [_dash_by_combine_margin(opts)] * 4
+        sides = _dash_by_combine_sides(opts)
     unit = OptionTranslator.PT_PER_RS * OptionTranslator.PX_PER_PT
     out = []
     for a, b in ((sides[2], sides[3]), (sides[0], sides[1])):
@@ -2557,14 +2636,37 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
         # height, the note at 0.954), where the grid's row gap stood
         # (0.872): the foot's row is that gap shorter, and the panels
         # that much taller.
-        _gap = 2 * _DASH_BY_COMBINE_PANEL_MARGIN_RS \
-            * OptionTranslator.PT_PER_RS * OptionTranslator.PX_PER_PT
+        _back, _gap = _dash_by_grid_foot_gap(go.get("by"), "foot")
         out["foot"].styles = {
             **dict(out["foot"].styles or {}),
-            "margin-top": "calc(-%.2fpx * var(--dash-by-k, 1))" % _gap,
+            "margin-top": "calc(%.2fpx * var(--dash-by-k, 1))" % -_back,
             # the note itself keeps its place under the title
             "position": "relative",
             "top": "calc(%.2fpx * var(--dash-by-k, 1))" % (0.75 * _gap)}
+    if out.get("head") is not None and "margin-bottom" in dict(
+            out["head"].styles or {}) \
+            and _dash_panel_grid(graph_opts) is not None:
+        # WP-54 54-11: graph combine's title row has no panel margin
+        # under it either (``gladder mpg, title(Ladder)`` moves the
+        # panels 196.3 of 3240 down, as by()'s title moves its panels):
+        # the head reaches down by by()'s 8 px and by what the grid's
+        # row gap exceeds by()'s (two panel margins, by()'s 1.2 units
+        # each); and its text stands 12 of 432 px higher than the cell's
+        # line box puts it (pairs gl-fraction and t-gl, 10dec2026).
+        _bo = _dash_by_grid_options(go.get("by"))
+        _sd = _dash_by_combine_sides(_bo)
+        # ... less what a typed imargin() adds to the top margin, which
+        # stands between the title and the panels.
+        _reach = 8.0 + max(-8.0, (
+            _sd[2] + _sd[3] - 2.4
+            - (_sd[3] - _dash_by_combine_margin(_bo)))
+            * OptionTranslator.PT_PER_RS * OptionTranslator.PX_PER_PT)
+        out["head"].styles = {
+            **dict(out["head"].styles or {}),
+            "margin-bottom": "calc(-%.2fpx * var(--dash-by-k, 1))" % _reach,
+            "height": "calc(100%% + %.2fpx * var(--dash-by-k, 1))" % _reach,
+            "position": "relative",
+            "top": "calc(-11.20px * var(--dash-by-k, 1))"}
     return out
 
 
@@ -4488,6 +4590,11 @@ def _dash_by_array_styles(by_raw, scheme=None, graph_opts=None):
         if combine:
             side = [v + _DASH_BY_COMBINE_INSET_RS
                     + _DASH_BY_COMBINE_PANEL_MARGIN_RS for v in side]
+            # A panel grid's imargin(): the outer panels stand that much
+            # nearer the edge or further from it than at the default.
+            if _dash_by_grid_options(by_raw).get("grid"):
+                side = [v + d for v, d in zip(
+                    side, _dash_by_grid_edge_moves(by_raw))]
         k = _dash_short_side_share(graph_opts, sch)
         pct = [max(-1e4, min(1e4, v)) * k for v in side]
         if any(v >= 5e-5 for v in pct):
@@ -4625,18 +4732,31 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
                 for _t in getattr(cell, where):
                     if _st and getattr(_t, "name", "") == name + "_text":
                         _t.text_font_size, _t.text_color = _st
+                if d == "y":
+                    # graph combine's left title stays where it is
+                    # under imargin(): back by what the padding gave
+                    # the panels (_dash_by_grid_edge_moves).
+                    _bo = _dash_by_grid_options(go.get("by"))
+                    _mv = (_dash_by_combine_sides(_bo)[1]
+                           - _dash_by_combine_margin(_bo)) \
+                        * OptionTranslator.PT_PER_RS \
+                        * OptionTranslator.PX_PER_PT
+                    if abs(_mv) > 1e-9:
+                        cell.styles = {
+                            **dict(cell.styles or {}),
+                            "position": "relative",
+                            "left": "calc(%.2fpx * var(--dash-by-k, 1))"
+                            % _mv}
                 if d == "x":
                     # no panel margin stands between the panels and
                     # graph combine's bottom title: its row is the
                     # grid's row gap shorter (gl_plain: the third row's
                     # middle at 0.744 of the height).
-                    _gap = (2 * _DASH_BY_COMBINE_PANEL_MARGIN_RS
-                            * OptionTranslator.PT_PER_RS
-                            * OptionTranslator.PX_PER_PT)
+                    _back, _gap = _dash_by_grid_foot_gap(go.get("by"))
                     cell.styles = {
                         **dict(cell.styles or {}),
-                        "margin-top": "calc(-%.2fpx * var(--dash-by-k, 1))"
-                        % _gap,
+                        "margin-top": "calc(%.2fpx * var(--dash-by-k, 1))"
+                        % -_back,
                         # the title itself at Stata's place (0.907)
                         "position": "relative",
                         "top": "calc(%.2fpx * var(--dash-by-k, 1))"
@@ -5576,6 +5696,54 @@ def _dash_panel_grid_mult(n_panels):
     return 1.0 - (k - 1.0) / k * _DASH_PANEL_GRID_B
 
 
+#: What graph combine's outer texts and margin take of the graph, in
+#: units (1% of the smaller side; gladder at 5400 x 3240, 10dec2026): the
+#: region's margin a side, a side title, a note or caption line, the
+#: title, the subtitle.
+_DASH_PANEL_GRID_ROOM = {"margin": 2.2, "side": 5.02, "note": 3.98,
+                         "title": 6.06, "subtitle": 5.02}
+
+
+def _dash_panel_grid_altshrink(n_panels, words, grid, share):
+    """graph combine's ``altshrink`` multiplier for a grid of *n_panels*
+    under by() *words* (rows(), cols(), holes()) with the outer texts of
+    *grid* (a ``panel_grid``), on a graph whose smaller side is *share*
+    of its width: the smaller side of a panel's cell over the graph's
+    smaller side, the cells sharing what the margins and outer texts
+    leave (``_DASH_PANEL_GRID_ROOM``).  Measured on ten shapes of
+    gladder: nine panels 0.289 in three rows, 0.097 in nine, 0.315 in
+    two."""
+    room = _DASH_PANEL_GRID_ROOM
+    try:
+        share = float(share)
+    except (TypeError, ValueError):
+        share = 1.0
+    share = share if math.isfinite(share) and 0 < share <= 1 else 1.0
+    try:
+        _c, rows, cols, _x = _dash_by_positions(
+            max(1, int(n_panels)), _dash_by_grid_options(
+                _DASH_RP + "_panel, " + str(words or "")))
+    except Exception:   # noqa: BLE001 -- unreadable words: a square grid
+        cols = max(1, math.ceil(math.sqrt(max(1, int(n_panels)))))
+        rows = max(1, math.ceil(max(1, int(n_panels)) / cols))
+    grid = grid if isinstance(grid, dict) else {}
+    raw = grid.get("raw") if isinstance(grid.get("raw"), dict) else {}
+
+    def has(key):
+        return grid.get(key) not in (None, "", [], ()) \
+            or bool(str(raw.get(key, "") or "").strip())
+    note = grid.get("note")
+    lines = len(note) if isinstance(note, (list, tuple)) else int(has("note"))
+    w = 100.0 / share - 2 * room["margin"] - room["side"] * sum(
+        has(k) for k in ("l1title", "l2title", "r1title", "r2title"))
+    h = 100.0 - 2 * room["margin"] - room["side"] * sum(
+        has(k) for k in ("b1title", "b2title", "t1title", "t2title")) \
+        - room["note"] * (max(lines, int(has("note"))) + int(has("caption"))) \
+        - room["title"] * int(has("title")) \
+        - room["subtitle"] * int(has("subtitle"))
+    return max(0.01, min(w / max(1, cols), h / max(1, rows)) / 100.0)
+
+
 def _dash_panel_text(text):
     """A panel grid's text as a by() text argument: each line (a list's
     members, or one string) in compound quotes."""
@@ -5700,7 +5868,7 @@ def _dash_ladder_panels(spec):
             for key in _DASH_PANEL_RAW:
                 if c0.get("pg_raw_" + key) not in (None, ""):
                     pg["raw"][key] = str(c0["pg_raw_" + key])
-            for key in ("ycommon", "xcommon"):
+            for key in ("ycommon", "xcommon", "altshrink"):
                 pg[key] = _dash_panel_flag(c0.get("pg_" + key))
             pg["words"] = str(c0.get("pg_words", "") or "")
             go["panels"] = [pans[k] for k in order]
@@ -5787,7 +5955,14 @@ def _dash_panel_grid_route(spec):
             # iscale(), ...) and graph combine's titles as typed.
             own = str(pg.get("words", "") or "").strip()
             raw = pg.get("raw") if isinstance(pg.get("raw"), dict) else {}
-            if "iscale(" not in own:
+            if _dash_panel_flag(pg.get("altshrink")):
+                # graph combine's altshrink: by the panel's room,
+                # whatever iscale() says.
+                own = re.sub(r"\bisc\w*\([^()]*\)", " ", own).strip()
+                words.append("iscale(%.6g)" % _dash_panel_grid_altshrink(
+                    len(pans), own, pg, _dash_short_side_share(
+                        go, SchemeParser.fallback())))
+            elif "iscale(" not in own:
                 words.append("iscale(%.6g)"
                              % _dash_panel_grid_mult(len(pans)))
             if own:

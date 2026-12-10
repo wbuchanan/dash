@@ -940,7 +940,7 @@ def _dash_transpose_layer(fig, renderers, annotations, ptype=""):
                               for k, v in rh["half"].items()}
         # WP-34 AX-4: a histogram's tick input and span columns too.
         for _att in ("_dash_tick_fields", "_dash_span_fields",
-                     "_dash_bar_half"):
+                     "_dash_tick_consts", "_dash_bar_half"):
             tf = getattr(r, _att, None)
             if tf:
                 setattr(r, _att, {("y" if k == "x" else "x"): v
