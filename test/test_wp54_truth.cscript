@@ -500,12 +500,12 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w54_run' {
     // ------------------------------------------------------------
     capture log close w54s03
     quietly log using `"`s03_log'"', text replace name(w54s03)
-    capture noisily _dash_cmd c_qqplot mpg weight
+    capture noisily _dash_cmd c_dotplot mpg
     local s03_got = _rc
     quietly log close w54s03
-    _w54_expect Q5403-4 "(`s03_got' == 198)" "_dash_cmd c_qqplot rc `s03_got', expected 198"
-    cert_file_has "`s03_log'", needle("dash: internal error: c_qqplot has no drawing code yet.")
-    _w54_expect Q5403-4 "(r(found) == 1)" "_dash_cmd did not say that qqplot has no drawing code"
+    _w54_expect Q5403-4 "(`s03_got' == 198)" "_dash_cmd c_dotplot rc `s03_got', expected 198"
+    cert_file_has "`s03_log'", needle("dash: internal error: c_dotplot has no drawing code yet.")
+    _w54_expect Q5403-4 "(r(found) == 1)" "_dash_cmd did not say that dotplot has no drawing code"
     mata: _dash_cmd_take(`"msymbol(D) rlop(lcolor(red)) title("a, b") rlopts(lwidth(thick)) plot(line a b, sort) by(z)"', "rlopts:rlop plot:plot addplot:addplot by:by")
     _w54_expect Q5403-4 `"(`"`_ct_rlopts'"' == "lcolor(red) lwidth(thick)" & `_ct_n_rlopts' == 2 & `"`_ct_plot'"' == "line a b, sort" & `_ct_n_addplot' == 0 & `_ct_n_by' == 1)"' "the command's own options were not parted: `_ct_rlopts' | `_ct_plot'"
     _w54_expect Q5403-4 `"(`"`_ct_rest'"' == `"msymbol(D) title("a, b")"')"' `"twoway's options were not left as typed: `_ct_rest'"'
@@ -981,6 +981,111 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w54_run' {
     display as text "S08 end " c(current_date) " " c(current_time)
 }
 * ==== end S08 ====
+
+* ==== S09 qqplot, symplot, spikeplot, grmeanby ====
+// WP-54 TR-54.7 (section 54-09).  Stata's refusals as measured
+// (10dec2026), what each command stores under its key, Stata's titles.
+// The plotted numbers are checked against Stata's in
+// test/test_cmd_forms.py (cmd_plotted_truth.json).
+if inlist("`only'", "", "S09") & `: list posof "S09" in w54_run' {
+    display as text "S09 start " c(current_date) " " c(current_time)
+    local s09_repo "`c(pwd)'/.."
+    adopath ++ "`s09_repo'"
+    local s09_log "`w54_work'/w54s09.log"
+    global dash_nobrowser 1
+    sysuse auto, clear
+
+    // ------------------------------------------------------------
+    // Q5409-1: Stata's refusals, its code and its line.
+    // ------------------------------------------------------------
+    local s09_cases `""109@type mismatch@qqplot make mpg" "102@too few variables specified@qqplot mpg" "103@too many variables specified@qqplot mpg trunk weight" "191@option by() not allowed@qqplot mpg trunk, by(foreign)" "101@weights not allowed@qqplot mpg trunk [fw=rep78]" "2000@no observations@qqplot mpg trunk if 0" "109@type mismatch@symplot make" "191@option by() not allowed@symplot mpg, by(foreign)" "2000@no observations@symplot mpg if 0" "109@type mismatch@spikeplot make" "198@must choose only one of root and frac options@spikeplot mpg, root fraction" "101@pweights not allowed@spikeplot mpg [pw=weight]" "198@option fra not allowed@spikeplot mpg, fra" "198@option summarize() required@grmeanby foreign" "198@invalid line argument, .@grmeanby foreign, summarize(make)" "1001@too many values@grmeanby make, summarize(mpg)" "1001@too many values@grmeanby foreign if 0, summarize(mpg)" "191@option by() not allowed@grmeanby foreign, su(mpg) by(rep78)" "198@option addplot() not allowed@grmeanby foreign, su(mpg) addplot(scatter mpg rep78)" "198@option plot() not allowed@grmeanby foreign, su(mpg) plot(scatter mpg rep78)" "101@iweights not allowed@grmeanby foreign [iw=weight], su(mpg)" "103@too many variables specified@grmeanby foreign, su(mpg weight)" "198@option me not allowed@grmeanby foreign, su(mpg) me""'
+    foreach c of local s09_cases {
+        mata: st_local("s09_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s09_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s09_cmd", ustrsplit(st_local("c"), "@")[3])
+        capture log close w54s09
+        quietly log using `"`s09_log'"', text replace name(w54s09)
+        capture noisily dash `s09_cmd'
+        local s09_got = _rc
+        quietly log close w54s09
+        _w54_expect Q5409-1 "(`s09_got' == `s09_rc')" "dash `s09_cmd' rc `s09_got', expected `s09_rc'"
+        cert_file_has "`s09_log'", needle(`"`s09_line'"')
+        _w54_expect Q5409-1 "(r(found) == 1)" "dash `s09_cmd' did not say: `s09_line'"
+    }
+    // Drawn by Stata, so by dash: one observation, no observation of a
+    // spikeplot.
+    foreach c in "qqplot mpg trunk in 1/1" "symplot mpg in 1/1" "spikeplot mpg if 0" "grmeanby foreign in 1/4, su(mpg)" {
+        capture noisily dash `c'
+        _w54_expect Q5409-1 "(_rc == 0)" "dash `c' rc `=_rc', Stata draws it"
+    }
+    _w54_done Q5409-1 "qqplot's, symplot's, spikeplot's and grmeanby's refusals are Stata's"
+
+    // ------------------------------------------------------------
+    // Q5409-2: what is stored: the layers under the command's key and
+    // Stata's titles.
+    // ------------------------------------------------------------
+    capture noisily dash qqplot rep78 mpg, rlopts(lcolor(red)) name(q54092a)
+    _w54_expect Q5409-2 "(_rc == 0)" "dash qqplot rc `=_rc'"
+    mata: st_local("s09_j", st_global("dash_json_q54092a"))
+    mata: st_local("s09_t", "Quantile" + char((226, 128, 147)) + "quantile plot")
+    foreach needle in `""type":"c_qqplot","yvar":"rep78","xvar":"mpg""' `""cm":{"layer":1,"base":"scatter","var":"rep78","xvar":"mpg","also":"mpg""' `""cm":{"layer":2,"base":"line","var":"rep78","xvar":"mpg""' `""lcolor":"red""' `"`s09_t'"' `"Repair record 1978"' `"Mileage (mpg)"' {
+        mata: st_local("s09_ok", strofreal(strpos(st_local("s09_j"), st_local("needle")) > 0))
+        _w54_expect Q5409-2 "(`s09_ok' == 1)" `"the stored qqplot lacks `needle'"'
+    }
+    capture noisily dash symplot price, name(q54092b)
+    _w54_expect Q5409-2 "(_rc == 0)" "dash symplot rc `=_rc'"
+    mata: st_local("s09_j", st_global("dash_json_q54092b"))
+    foreach needle in `""cm":{"layer":1,"base":"scatter","var":"price","y":"y","x":"x","yname":"Distance above median","xname":"Distance below median"}"' `""cm":{"layer":2,"base":"line","var":"price","y":"ref","x":"x","yname":"Reference""' `"Price"' `""legend":"off""' {
+        mata: st_local("s09_ok", strofreal(strpos(st_local("s09_j"), st_local("needle")) > 0))
+        _w54_expect Q5409-2 "(`s09_ok' == 1)" `"the stored symplot lacks `needle'"'
+    }
+    capture noisily dash spikeplot mpg [aw=weight], r(5) root by(foreign) name(q54092c)
+    _w54_expect Q5409-2 "(_rc == 0)" "dash spikeplot rc `=_rc'"
+    mata: st_local("s09_j", st_global("dash_json_q54092c"))
+    foreach needle in `""type":"c_spikeplot""' `""base":"spike","var":"mpg","y":"y","x":"x","yname":"Root of frequency","xname":"Mileage (mpg)","kind":"root","round":"5","wvar":"weight","also":"weight""' `""by":"foreign""' `"Root of frequency"' {
+        mata: st_local("s09_ok", strofreal(strpos(st_local("s09_j"), st_local("needle")) > 0))
+        _w54_expect Q5409-2 "(`s09_ok' == 1)" `"the stored spikeplot lacks `needle'"'
+    }
+    capture noisily dash spikeplot mpg, frac name(q54092d)
+    mata: st_local("s09_ok", strofreal(strpos(st_global("dash_json_q54092d"), `""kind":"fraction","round":"0""') > 0 & strpos(st_global("dash_json_q54092d"), "Fraction") > 0))
+    _w54_expect Q5409-2 "(_rc == 0 & `s09_ok' == 1)" "spikeplot, frac is not stored as fractions"
+    _w54_done Q5409-2 "qqplot, symplot and spikeplot are stored as their layers, with Stata's titles"
+
+    // ------------------------------------------------------------
+    // Q5409-3: grmeanby: the line and the labelled points, each value's
+    // label as Stata writes it, the line across at the overall mean
+    // (median), the variables' names along x, Stata's title; the user's
+    // line options on the line and the others on the points.
+    // ------------------------------------------------------------
+    capture noisily dash grmeanby foreign rep78, summarize(mpg) name(q54093a)
+    _w54_expect Q5409-3 "(_rc == 0)" "dash grmeanby rc `=_rc'"
+    mata: st_local("s09_j", st_global("dash_json_q54093a"))
+    quietly summarize mpg
+    // twoway's reading of yline() keeps twelve digits: its first eleven
+    local s09_m = substr(strtrim(strofreal(r(mean), "%18.0g")), 1, 12)
+    foreach needle in `""cm":{"layer":1,"base":"line","var":"mpg","factors":"foreign rep78","stat":"mean","wvar":"","also":"foreign rep78""' `""f1v":"0 1","f1l1":"Domestic","f1l2":"Foreign","f2v":"1 2 3 4 5","f2l1":"1""' `""part":"line""' `""part":"points""' `""mlabel":"mpg""' `""yline":"`s09_m'"' `"Means of mpg, Mileage (mpg)"' `""xlabel":"1 "' `", nogrid","ylabel":", nogrid""' `""xscale":"range(.5 2.5)""' {
+        mata: st_local("s09_ok", strofreal(strpos(st_local("s09_j"), st_local("needle")) > 0))
+        _w54_expect Q5409-3 "(`s09_ok' == 1)" `"the stored grmeanby lacks `needle'"'
+    }
+    capture noisily dash grmeanby foreign [aw=weight], su(mpg) med lcolor(red) msymbol(D) name(q54093b)
+    _w54_expect Q5409-3 "(_rc == 0)" "dash grmeanby [aw], median rc `=_rc'"
+    mata: st_local("s09_j", st_global("dash_json_q54093b"))
+    quietly summarize mpg [aw=weight], detail
+    local s09_m = strtrim(strofreal(r(p50), "%18.0g"))
+    foreach needle in `""stat":"median","wvar":"weight","also":"foreign weight""' `""lcolor":"red","pstyle":"p1","cmissing":"n""' `""msymbol":"D","mlabel":"mpg""' `""yline":"`s09_m'"' `"Weighted medians of mpg, Mileage (mpg)"' {
+        mata: st_local("s09_ok", strofreal(strpos(st_local("s09_j"), st_local("needle")) > 0))
+        _w54_expect Q5409-3 "(`s09_ok' == 1)" `"the stored grmeanby [aw], median lacks `needle'"'
+    }
+    local s09_left : all globals "dash__cm_*"
+    _w54_expect Q5409-3 `"("`s09_left'" == "")"' "a command left globals behind: `s09_left'"
+    _w54_done Q5409-3 "grmeanby is stored as its line and labelled points, with Stata's labels, line and title"
+
+    capture erase `"`s09_log'"'
+    capture dash clear
+    capture adopath - "`s09_repo'"
+    display as text "S09 end " c(current_date) " " c(current_time)
+}
+* ==== end S09 ====
 
 * ==== append new blocks above this line ====
 

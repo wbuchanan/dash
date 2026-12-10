@@ -3194,6 +3194,217 @@ function dash_c_qnorm(frame, spec) { return dash_c_prob(frame, spec, "qnorm"); }
 function dash_c_pnorm(frame, spec) { return dash_c_prob(frame, spec, "pnorm"); }
 function dash_c_qchi(frame, spec) { return dash_c_prob(frame, spec, "qchi"); }
 function dash_c_pchi(frame, spec) { return dash_c_prob(frame, spec, "pchi"); }
+// Stata's qqplot (qqplot.ado): the two variables' values among the kept
+// rows, each in order and held as a float, paired rank by rank.  The
+// variable with more values is read at the other's positions: at rank k
+// of n its place among its N values is (k - 0.5) N/n + 0.5, whose whole
+// part is the lower neighbour and whose rest, a float, the share of the
+// upper.  The reference line is y = x over the points' x.  Columns P_y,
+// P_x, P_ref, P_members (the rows behind each point) and spec.var's own.
+function dash_c_qqplot(frame, spec) {
+    const P = spec.prefix + "_";
+    const rid = frame[spec.row_id] || [];
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const side = function (col) {
+        const idx = [];
+        for (let i = 0; i < col.length; i++) {
+            const v = col[i];
+            if (v === null || v === undefined || !Number.isFinite(v)) continue;
+            if (keep && !keep.has(rid[i])) continue;
+            idx.push(i);
+        }
+        idx.sort((a, b) => (col[a] - col[b]) || (a - b));
+        return idx;
+    };
+    const yc = frame[spec.var] || [], xc = frame[spec.xvar] || [];
+    const yi = side(yc), xi = side(xc);
+    const n = Math.min(yi.length, xi.length);
+    const at = function (col, idx, k) {
+        const old = idx.length;
+        if (old === n) return [Math.fround(col[idx[k - 1]]), [rid[idx[k - 1]]]];
+        const pos = (k - 0.5) * old / n + 0.5, lo = Math.trunc(pos);
+        const frac = Math.fround(0.5 + (k - 0.5) * old / n - lo);
+        const a = Math.fround(col[idx[lo - 1]]);
+        const b = lo < old ? Math.fround(col[idx[lo]]) : NaN;
+        return [Math.fround((1 - frac) * a + frac * b),
+                lo < old ? [rid[idx[lo - 1]], rid[idx[lo]]] : [rid[idx[lo - 1]]]];
+    };
+    const y = [], x = [], members = [];
+    for (let k = 1; k <= n; k++) {
+        const a = at(yc, yi, k), b = at(xc, xi, k);
+        y.push(Number.isFinite(a[0]) ? a[0] : null);
+        x.push(Number.isFinite(b[0]) ? b[0] : null);
+        members.push(a[1].concat(b[1]));
+    }
+    const out = {};
+    out[P + "y"] = y; out[P + "x"] = x; out[P + "ref"] = x.slice();
+    out[P + "members"] = members; out[spec.var] = y.slice();
+    return out;
+}
+// Stata's symplot (symplot.ado): with the N values in order and their
+// median, point i of the first half (i up to (N + 1)/2) is the distance
+// of value N + 1 - i above the median against that of value i below it,
+// each a float.  The reference line is y = x over the points' x.
+// Columns P_y, P_x, P_ref, P_members (the two rows behind each point)
+// and the variable's own.
+function dash_c_symplot(frame, spec) {
+    const P = spec.prefix + "_";
+    const v = frame[spec.var] || [], rid = frame[spec.row_id] || [];
+    const idx = dash_cmd_rows(frame, spec), n = idx.length;
+    const y = [], x = [], members = [], own = [];
+    if (n) {
+        const h = Math.floor(n / 2);
+        const med = n % 2 === 0 ? (v[idx[h - 1]] + v[idx[h]]) / 2 : v[idx[h]];
+        const half = Math.floor((n + 1) / 2);
+        for (let i = 1; i <= half; i++) {
+            x.push(Math.abs(Math.fround(v[idx[i - 1]] - med)));
+            y.push(Math.fround(v[idx[n - i]] - med));
+            members.push(i - 1 === n - i ? [rid[idx[i - 1]]] : [rid[idx[i - 1]], rid[idx[n - i]]]);
+            own.push(v[idx[i - 1]]);
+        }
+    }
+    const out = {};
+    out[P + "y"] = y; out[P + "x"] = x; out[P + "ref"] = x.slice();
+    out[P + "members"] = members; out[spec.var] = own;
+    return out;
+}
+// Stata's round(x, y): x in units of y, a half away from zero; x itself
+// for y of 0.
+function dash_round_to(x, y) {
+    if (!y) return x;
+    const q = x / y;
+    return y * (q < 0 ? -Math.floor(-q + 0.5) : Math.floor(q + 0.5));
+}
+// Stata's spikeplot (spikeplot.ado): a spike for each distinct value
+// (rounded to spec.round when that is not 0) of the kept rows, as high
+// as the rows that hold it are many -- the sum of their weights with
+// spec.wvar, a row of missing or zero weight left out.  spec.kind
+// "fraction" divides by the sum over every row counted, "root" takes the
+// square root.  Columns P_y, P_x (ascending), P_members (the rows behind
+// each spike) and the variable's own (the spike's value).
+function dash_c_spikeplot(frame, spec) {
+    const P = spec.prefix + "_";
+    const v = frame[spec.var] || [], rid = frame[spec.row_id] || [];
+    const wc = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const unit = Number(spec.round) || 0;
+    const at = new Map();
+    let total = 0;
+    for (let i = 0; i < v.length; i++) {
+        const val = v[i];
+        if (val === null || val === undefined || !Number.isFinite(val)) continue;
+        if (keep && !keep.has(rid[i])) continue;
+        let w = 1;
+        if (wc) {
+            w = wc[i];
+            if (w === null || w === undefined || !Number.isFinite(w) || w === 0) continue;
+        }
+        const d = dash_round_to(val, unit);
+        if (!at.has(d)) at.set(d, {w: 0, m: []});
+        const g = at.get(d);
+        g.w += w; g.m.push(rid[i]);
+        total += w;
+    }
+    const xs = Array.from(at.keys()).sort((a, b) => a - b);
+    const y = [], members = [];
+    for (const d of xs) {
+        const g = at.get(d);
+        let h = g.w;
+        if (spec.kind === "fraction") h = h / total;
+        else if (spec.kind === "root") h = Math.sqrt(h);
+        y.push(Number.isFinite(h) ? h : null);
+        members.push(g.m);
+    }
+    const out = {};
+    out[P + "y"] = y; out[P + "x"] = xs; out[P + "members"] = members;
+    out[spec.var] = xs.slice();
+    return out;
+}
+// Stata's grmeanby (grmeanby.ado): for each variable of spec.factors (a
+// list; number i of it is at x = i) and each of its values among the kept
+// rows, the mean -- the median with spec.stat "median" -- of spec.var
+// over the rows that hold it, weighted by spec.wvar (a row of missing or
+// zero weight is left out), held as a float.  A value's label is the
+// text Stata wrote for it at the build (spec.f<i>v lists the values,
+// spec.f<i>l<j> is the j-th's), its first eight characters when the
+// variable is text.  spec.part "points": a row a value, the last
+// variable's first; columns P_y, P_x, P_members and, under spec.var's
+// name, the labels.  spec.part "line": the same rows with a row of no
+// value between two variables', so the line joins one variable's means
+// alone; columns P_y, P_x.
+function dash_c_grmeanby(frame, spec) {
+    const P = spec.prefix + "_";
+    const v = frame[spec.var] || [], rid = frame[spec.row_id] || [];
+    const wc = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const facs = String(spec.factors || "").split(" ").filter(s => s !== "");
+    const rows = [];
+    for (let i = 0; i < v.length; i++) {
+        if (keep && !keep.has(rid[i])) continue;
+        if (wc) {
+            const w = wc[i];
+            if (w === null || w === undefined || !Number.isFinite(w) || w === 0) continue;
+        }
+        rows.push(i);
+    }
+    const y = [], x = [], lab = [], members = [];
+    const ly = [], lx = [];
+    for (let f = facs.length; f >= 1; f--) {
+        const col = frame[facs[f - 1]] || [];
+        const at = new Map();
+        for (const i of rows) {
+            const g = col[i];
+            if (g === null || g === undefined || g === "" || (typeof g === "number" && !Number.isFinite(g))) continue;
+            if (!at.has(g)) at.set(g, []);
+            at.get(g).push(i);
+        }
+        const levels = Array.from(at.keys()).sort((a, b) =>
+            (typeof a === "number" && typeof b === "number") ? a - b : (String(a) < String(b) ? -1 : (String(a) > String(b) ? 1 : 0)));
+        const known = String(spec["f" + f + "v"] === undefined ? "" : spec["f" + f + "v"]).split(" ").filter(s => s !== "").map(Number);
+        if (lx.length && levels.length) { ly.push(null); lx.push(null); }
+        for (const g of levels) {
+            const vals = [], ws = [];
+            for (const i of at.get(g)) {
+                const val = v[i];
+                if (val === null || val === undefined || !Number.isFinite(val)) continue;
+                vals.push(val);
+                if (wc) ws.push(wc[i]);
+            }
+            let m = NaN;
+            if (vals.length) {
+                if (spec.stat === "median") {
+                    const o = vals.map((_, k) => k).sort((a, b) => (vals[a] - vals[b]) || (a - b));
+                    const sv = o.map(k => vals[k]);
+                    m = wc ? dash_wpctl(sv, o.map(k => ws[k]), 50) : dash_r_pctl(sv, 50);
+                }
+                else {
+                    let sw = 0, sv = 0;
+                    for (let k = 0; k < vals.length; k++) { const w = wc ? ws[k] : 1; sw += w; sv += w * vals[k]; }
+                    m = sv / sw;
+                }
+            }
+            m = Math.fround(m);
+            let text = typeof g === "number" ? String(g) : String(g).slice(0, 8);
+            if (typeof g === "number") {
+                for (let j = 0; j < known.length; j++) {
+                    if (known[j] === g || Math.abs(known[j] - g) <= 1e-12 * Math.abs(g)) {
+                        const t = spec["f" + f + "l" + (j + 1)];
+                        if (t !== undefined) text = String(t);
+                        break;
+                    }
+                }
+            }
+            y.push(Number.isFinite(m) ? m : null); x.push(f); lab.push(text);
+            members.push(at.get(g).map(i => rid[i]));
+            ly.push(Number.isFinite(m) ? m : null); lx.push(f);
+        }
+    }
+    const out = {};
+    if (spec.part === "line") { out[P + "y"] = ly; out[P + "x"] = lx; return out; }
+    out[P + "y"] = y; out[P + "x"] = x; out[P + "members"] = members;
+    out[spec.var] = lab;
+    return out;
+}
 // The rows a command form's curve is fitted to: spec.var's values that
 // are numbers, among spec.rows when given, with spec.wvar's weights
 // (a row whose weight is missing or not above 0 is left out); {x, w}
@@ -3450,7 +3661,7 @@ function dash_c_lpoly(frame, spec) {
     out[P + "hi"] = S.map(() => null);
     return out;
 }
-const DASH_CMD = {c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi};
+const DASH_CMD = {c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

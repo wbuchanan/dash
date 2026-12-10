@@ -28,13 +28,15 @@ def _dash_cmd_dispatch(mapper):
 
 #: The command forms that have drawing code.
 _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
-                  "c_qnorm", "c_pnorm", "c_qchi", "c_pchi")
+                  "c_qnorm", "c_pnorm", "c_qchi", "c_pchi", "c_qqplot",
+                  "c_symplot", "c_spikeplot", "c_grmeanby")
 
 
 def _dash_cmd_data(key, frame, spec):
     """A command form's columns: the page's ``dash_cmd_data`` for *key*
     over *frame* (a mapping of column name to values: the variables
-    *spec* names and the row-id column ``spec["row_id"]``) for *spec*
+    *spec* names and the row-id column ``spec["row_id"]``; a column that
+    is not numbers is sent as text) for *spec*
     (``var``, ``prefix``, ``rows`` -- the row ids to count, None for all
     -- and the command's own keys).  Returns a dict of equal-length
     lists, ready for a ``ColumnDataSource``.  Python reads the columns
@@ -49,7 +51,12 @@ def _dash_cmd_data(key, frame, spec):
             ids = list(frame[name])
             cols[name] = np.arange(len(ids), dtype=float)
         else:
-            cols[name] = np.asarray(frame[name], dtype=float)
+            try:
+                cols[name] = np.asarray(frame[name], dtype=float)
+            except (TypeError, ValueError):
+                # A text variable (grmeanby's): its values as they are.
+                cols[name] = [None if v is None or v != v else str(v)
+                              for v in frame[name]]
     if ids is not None and spec.get("rows") is not None:
         at = {v: float(i) for i, v in enumerate(ids)}
         spec["rows"] = [at[v] for v in spec["rows"] if v in at]

@@ -248,6 +248,18 @@ def _cmd_calls():
     parts += [("c_qnorm", {}), ("c_pnorm", {}), ("c_qchi", {"df": "1"}),
               ("c_qchi", {"df": "3"}), ("c_pchi", {"df": "1"}),
               ("c_pchi", {"df": "2.5"})]
+    # WP-54 54-09: qqplot (a as the second variable, one value fewer),
+    # symplot, spikeplot and grmeanby (w's values as a variable's).
+    parts += [("c_qqplot", {"xvar": "a"}), ("c_symplot", {}),
+              ("c_spikeplot", {"kind": "frequency", "round": "0"}),
+              ("c_spikeplot", {"kind": "fraction", "round": "5",
+                               "wvar": "w"}),
+              ("c_spikeplot", {"kind": "root", "round": "0"}),
+              ("c_grmeanby", {"part": "points", "factors": "w a",
+                              "stat": "mean", "f1v": "1 2 3",
+                              "f1l1": "one", "f1l2": "two"}),
+              ("c_grmeanby", {"part": "line", "factors": "w a",
+                              "stat": "median", "wvar": "w"})]
     for key, part in parts:
         for keep in (None, [0, 2, 3, 5, 8], []):
             spec = dict(base, rows=keep, **part)

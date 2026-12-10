@@ -7385,3 +7385,9 @@
   - Description: Measured 10dec2026 (WP-54 54-08, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
   - Suggested fix: None.
   - Resolution: Will not be fixed 10dec2026 (D89): pairs.py's verdict for all twelve is "cannot be seen"; without grid the points and line stand within 3 px, with the label axes within 10 px (qc-grid-price: centre 1.2% of the graph, size 3.1%). Whole images read: qn-grid, qn-grid-price, qn-addplot, pn-grid, qc-df3-grid, qc-grid-price, pc-plain, pc-df3-grid. Two differences seen on the way and fixed before this run: the probability axes' labels (0.25, not .25) and qchi's expected-value labels (seven digits).
+
+- [ ] Title: dash qqplot, symplot, spikeplot and grmeanby against Stata's commands: fifteen pairs
+  - File Names and Line Numbers: docs/bugs/pairs/qq-plain.png, qq-missing.png, qq-if.png, qq-addplot.png, sy-plain.png, sy-price.png, sp-plain.png, sp-round-root.png, sp-fraction-aw.png, sp-by.png, sp-addplot.png, gm-plain.png, gm-three.png, gm-median-aw.png, gm-if.png; scripts/corpus/cmd_pairs.jsonl
+  - Description: Measured 10dec2026 (WP-54 54-09, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 10dec2026 (D89): pairs.py's verdict for all fifteen is "cannot be seen"; the largest is gm-median-aw's line (edges 13 px, centre 1.3% of the graph, size 3.2%). Whole images read: qq-missing, qq-addplot, sy-plain, sp-round-root, sp-fraction-aw, sp-by, sp-addplot, gm-plain, gm-three, gm-median-aw. One difference seen on the way and fixed before this run: the en dash of qqplot's title was written garbled.

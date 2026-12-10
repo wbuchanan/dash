@@ -22,6 +22,12 @@ import server_layer_defects_helpers as sld  # noqa: E402
 from server_layer_defects_helpers import _DF, make_spec, standalone  # noqa: E402
 
 _AUTO = pd.read_csv(os.path.join(_HERE, "fixtures", "data", "auto.csv"))
+#: auto's mpg, rep78, headroom, trunk, weight and foreign (0/1), in the
+#: data's order: the variables Stata's truth for qqplot, spikeplot and
+#: grmeanby was drawn from (fwv = ceil(trunk/5), as the extract makes it).
+_FACT = pd.read_csv(os.path.join(_HERE, "fixtures", "data",
+                                 "auto_factors.csv"))
+_FACT["fwv"] = np.ceil(_FACT["trunk"] / 5)
 _P = dr._DASH_RP + "_"
 _RID = dr._ROW_ID_COLUMN
 
@@ -82,6 +88,148 @@ def _cmd(key, spec, frame=None):
     return dr._dash_cmd_data(key, frame, dict({"var": "mpg", "rows": None},
                                               **spec))
 
+
+
+def _fact(*cols):
+    frame = {c: _FACT[c].to_numpy(float) for c in cols}
+    frame[_RID] = list(range(len(_FACT)))
+    return frame
+
+
+def _pairs(xs, ys):
+    """The drawn points, in an order of their own: Stata's serset rows a
+    point has no value in are left out."""
+    xs, ys = np.asarray(xs, float), np.asarray(ys, float)
+    ok = np.isfinite(xs) & np.isfinite(ys)
+    return sorted(zip(xs[ok].tolist(), ys[ok].tolist()))
+
+
+class TestQuantileSpikeMeans:
+    """qqplot, symplot, spikeplot and grmeanby (54-09): the page
+    function's columns are the numbers Stata plotted
+    (cmd_plotted_truth.json), float for float."""
+
+    @pytest.mark.parametrize("case,yv,xv", [
+        ("qq_plain", "mpg", "trunk"), ("qq_swapped", "trunk", "mpg"),
+        # rep78 has five values fewer: mpg is read at its 69 positions
+        ("qq_missing", "rep78", "mpg"),
+    ])
+    def test_qqplot(self, case, yv, xv):
+        got = dr._dash_cmd_data("c_qqplot", _fact(yv, xv),
+                                {"var": yv, "xvar": xv, "rows": None})
+        points, line = cf.plotted(case)
+        assert _pairs(got[_P + "x"], got[_P + "y"]) == \
+            _pairs(points["__000001"], points["__000000"])
+        # the line y = x runs over the points' x
+        ends = line[sorted(line)[0]]
+        assert got[_P + "ref"] == got[_P + "x"]
+        assert (min(got[_P + "x"]), max(got[_P + "x"])) == \
+            (ends.min(), ends.max())
+
+    @pytest.mark.parametrize("case,source", [
+        ("sy_plain", "qn_plain"), ("sy_price", "qn_price"),
+        ("sy_ties", "qn_ties")])
+    def test_symplot(self, case, source):
+        values = [float(v) for v in TestProbabilityPlots._values(source)]
+        got = _columns("c_symplot", values)
+        points, line = cf.plotted(case)
+        assert np.array_equal(got[_P + "y"], points["__000000"])
+        assert np.array_equal(got[_P + "x"], points["__000001"])
+        ends = line[sorted(line)[0]]
+        assert (min(got[_P + "ref"]), max(got[_P + "ref"])) == tuple(ends)
+
+    @pytest.mark.parametrize("case,spec,by", [
+        ("sp_plain", {}, False), ("sp_fraction", {"kind": "fraction"}, False),
+        ("sp_root", {"kind": "root"}, False),
+        ("sp_round", {"round": "5"}, False),
+        ("sp_round_root", {"round": "5", "kind": "root"}, False),
+        ("sp_aw", {"wvar": "weight"}, False),
+        ("sp_iw", {"wvar": "weight"}, False),
+        ("sp_fw", {"wvar": "fwv"}, False),
+        # by(foreign): each group's rows are counted alone
+        ("sp_by", {}, True), ("sp_fraction_by", {"kind": "fraction"}, True),
+    ])
+    def test_spikeplot(self, case, spec, by):
+        cols = ["mpg"] + ([spec["wvar"]] if "wvar" in spec else [])
+        sersets = cf.plotted(case)
+        for i, drawn in enumerate(sersets):
+            rows = ([r for r in range(len(_FACT))
+                     if _FACT["foreign"][r] == i] if by else None)
+            got = dr._dash_cmd_data(
+                "c_spikeplot", _fact(*cols),
+                dict({"var": "mpg", "rows": rows}, **spec))
+            h, v = (drawn[k] for k in sorted(drawn))
+            assert _pairs(got[_P + "x"], got[_P + "y"]) == _pairs(v, h)
+            assert sum(len(m) for m in got[_P + "members"]) == \
+                (len(rows) if by else len(_FACT))
+
+    @pytest.mark.parametrize("case,spec,labels", [
+        ("g_plain", {"factors": "foreign rep78", "f1v": "0 1",
+                     "f1l1": "Domestic", "f1l2": "Foreign"},
+         ["1", "2", "3", "4", "5", "Domestic", "Foreign"]),
+        ("g_three", {"factors": "foreign rep78 headroom"}, None),
+        ("g_median", {"factors": "foreign rep78", "stat": "median"}, None),
+        ("g_aw", {"factors": "foreign rep78", "wvar": "weight"}, None),
+        ("g_fw", {"factors": "foreign rep78", "wvar": "fwv"}, None),
+    ])
+    def test_grmeanby(self, case, spec, labels):
+        cols = ["mpg"] + spec["factors"].split() + (
+            [spec["wvar"]] if "wvar" in spec else [])
+        got = dr._dash_cmd_data("c_grmeanby", _fact(*cols), dict(
+            {"var": "mpg", "rows": None, "part": "points"}, **spec))
+        drawn = cf.plotted(case)[0]
+        assert _pairs(got[_P + "x"], got[_P + "y"]) == \
+            _pairs(drawn["__000001"], drawn["__000000"])
+        if labels:
+            assert got["mpg"] == labels
+        # the line: one variable's means, a row of no value between two
+        line = dr._dash_cmd_data("c_grmeanby", _fact(*cols), dict(
+            {"var": "mpg", "rows": None, "part": "line"}, **spec))
+        xs = line[_P + "x"]
+        assert [x for x in xs if x is not None] == got[_P + "x"]
+        assert xs.count(None) == len(spec["factors"].split()) - 1
+
+    def test_grmeanby_of_a_text_variable(self):
+        """A text variable's values are its labels, eight characters of
+        each, in their order."""
+        got = dr._dash_cmd_data(
+            "c_grmeanby",
+            {"v": [1.0, 3.0, 5.0, 7.0], _RID: [0, 1, 2, 3],
+             "g": ["beta-long-name", "alpha", "beta-long-name", ""]},
+            {"var": "v", "rows": None, "part": "points", "factors": "g"})
+        assert got["v"] == ["alpha", "beta-lon"]
+        assert got[_P + "y"] == [3.0, 3.0]
+        assert got[_P + "members"] == [[1], [0, 2]]
+
+    def test_the_layers(self, tmp_path):
+        """Each command draws its layers from the function's columns."""
+        cases = [
+            (cf.pair_plots("c_qqplot", {"var": "mpg", "xvar": "weight",
+                                        "also": "weight"}),
+             ["Scatter", "Line"]),
+            (cf.pair_plots("c_symplot", {"var": "mpg"}), ["Scatter", "Line"]),
+            (cf.spike_plots(), ["Segment"]),
+            # the points' labels are a layer of text over them
+            (cf.grmeanby_plots(), ["Line", "Scatter", "Text"]),
+        ]
+        for plots, glyphs in cases:
+            figs, _html, _said = standalone(tmp_path, make_spec(
+                plots, graph_options={"legend": "off"}))
+            (fig,) = figs
+            rs = [r for r in fig.renderers
+                  if _P + "x" in r.data_source.data]
+            assert [type(r.glyph).__name__ for r in rs] == glyphs
+            for r, plot in zip(rs, plots):
+                cm = plot["options"]["cm"]
+                want = dr._dash_cmd_data(
+                    plot["type"],
+                    {c: _DF[c] for c in _DF.columns}
+                    | {_RID: range(len(_DF))},
+                    dict(cm, rows=None))
+                col = _P + cm["y"]
+                got = [None if v is None or v != v else v
+                       for v in r.data_source.data[col]]
+                assert got == pytest.approx(want[col])
 
 
 class TestProbabilityPlots:

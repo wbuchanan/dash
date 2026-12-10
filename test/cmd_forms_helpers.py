@@ -61,6 +61,43 @@ def prob_plots(kind="qnorm", var="mpg", df=""):
                        yname="Reference")}}]
 
 
+def pair_plots(key, cm):
+    """The points and the line of a command form that draws both
+    (qqplot, symplot): *cm* is the member's own part."""
+    var = cm["var"]
+    return [
+        {"type": key, "yvar": var, "xvar": cm.get("xvar", var), "options": {
+            "cm": dict(cm, layer=1, base="scatter", y="y", x="x",
+                       yname="y of " + key, xname="x of " + key)}},
+        {"type": key, "yvar": var, "xvar": cm.get("xvar", var), "options": {
+            "lstyle": "refline",
+            "cm": dict(cm, layer=2, base="line", y="ref", x="x",
+                       yname="Reference", xname="x of " + key)}}]
+
+
+def spike_plots(var="mpg", **cm):
+    """``dash spikeplot var``'s plot as _dash_cmd.ado writes it."""
+    return [{"type": "c_spikeplot", "yvar": var, "xvar": var, "options": {
+        "cm": dict({"layer": 1, "base": "spike", "var": var, "y": "y",
+                    "x": "x", "yname": "Frequency", "xname": var,
+                    "kind": "frequency", "round": "0"}, **cm)}}]
+
+
+def grmeanby_plots(var="mpg", factors="foreign", **cm):
+    """``dash grmeanby factors, summarize(var)``'s two plots as
+    _dash_cmd.ado writes them: the line, then the labelled points."""
+    own = dict({"var": var, "factors": factors, "stat": "mean", "wvar": "",
+                "also": factors, "vars": factors, "y": "y", "x": "x",
+                "yname": var, "xname": "variable"}, **cm)
+    return [
+        {"type": "c_grmeanby", "yvar": var, "xvar": var, "options": {
+            "pstyle": "p1", "cmissing": "n",
+            "cm": dict(own, layer=1, base="line", part="line")}},
+        {"type": "c_grmeanby", "yvar": var, "xvar": var, "options": {
+            "pstyle": "p1", "mlabel": var,
+            "cm": dict(own, layer=2, base="scatter", part="points")}}]
+
+
 def histogram_plots(var="mpg", kind="frequency", start="12", width="3.625",
                     bins="8", lo="12", hi="41", area="268.25"):
     """``dash histogram var, <kind> normal kdensity addlabels``'s four

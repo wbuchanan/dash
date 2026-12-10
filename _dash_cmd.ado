@@ -47,7 +47,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -271,6 +271,228 @@ program define _dash_cmd_prob
     mata: _dash_cmd_ride_two(st_local("varlist"), st_local("_cp_ifin"), st_local("_cp_def"), (st_local("_cp_y"), "Reference"), st_local("_ct_rest"), st_local("_cp_ref"), st_local("_ct_plot"), st_local("_ct_addplot"))
     mata: _dash_cmd_layer(1, "scatter", ("var", st_local("varlist"), "y", "y", "x", "x", "yname", st_local("_cp_y"), "xname", st_local("_cp_x"), "df", st_local("_cp_dft")))
     mata: _dash_cmd_layer(2, "line", ("var", st_local("varlist"), "y", "ref", "x", "x", "yname", "Reference", "xname", st_local("_cp_x"), "df", st_local("_cp_dft")))
+    global dash__cm_n 2
+end
+
+// ================================================================
+// _dash_cmd_k_c_qqplot <rest>  -- Stata's qqplot (WP-54 54-09; qqplot.ado,
+// traced in cmd_traced_calls_truth.json qq_*): yvar xvar [if] [in]
+// [, rlopts() plot() addplot() twoway's options], the two variables'
+// quantiles paired (page function dash_c_qqplot) over the line y = x,
+// titled "Quantile-quantile plot" with an en dash, the axes by the
+// variables' labels.  The rows are those of if and in; each variable's
+// missing values are its own.  Refusals as measured: by() r(191), a
+// string variable r(109), no value of either r(2000).
+// ================================================================
+program define _dash_cmd_k_c_qqplot
+    version 19
+    syntax varlist(min=2 max=2) [if] [in] [, *]
+    mata: _dash_cmd_take(st_local("options"), "rlopts:rlop plot:plot addplot:addplot by:by")
+    if `_ct_n_by' {
+        display as error "option by() not allowed"
+        exit 191
+    }
+    gettoken _cq_yv _cq_xv : varlist
+    local _cq_xv `_cq_xv'
+    capture confirm numeric variable `varlist'
+    if _rc {
+        display as error "type mismatch"
+        exit 109
+    }
+    tempvar _cq_use
+    mark `_cq_use' `if' `in'
+    foreach _cq_v of local varlist {
+        quietly count if `_cq_v' < . & `_cq_use'
+        if r(N) == 0 error 2000
+    }
+    local _cq_y : variable label `_cq_yv'
+    if `"`macval(_cq_y)'"' == "" local _cq_y `_cq_yv'
+    local _cq_x : variable label `_cq_xv'
+    if `"`macval(_cq_x)'"' == "" local _cq_x `_cq_xv'
+    mata: st_local("_cq_def", "title(" + _dash_cmd_cq("Quantile" + char((226, 128, 147)) + "quantile plot") + ") ytitle(" + _dash_cmd_cq(st_local("_cq_y")) + ") xtitle(" + _dash_cmd_cq(st_local("_cq_x")) + ")")
+    mata: st_local("_cq_ifin", st_local("if") + " " + st_local("in"))
+    mata: st_local("_cq_ref", "lstyle(refline) " + st_local("_ct_rlopts"))
+    mata: _dash_cmd_ride_two(st_local("varlist"), st_local("_cq_ifin"), st_local("_cq_def"), (st_local("_cq_y"), "Reference"), st_local("_ct_rest"), st_local("_cq_ref"), st_local("_ct_plot"), st_local("_ct_addplot"))
+    mata: _dash_cmd_layer(1, "scatter", ("var", st_local("_cq_yv"), "xvar", st_local("_cq_xv"), "also", st_local("_cq_xv"), "y", "y", "x", "x", "yname", st_local("_cq_y"), "xname", st_local("_cq_x")))
+    mata: _dash_cmd_layer(2, "line", ("var", st_local("_cq_yv"), "xvar", st_local("_cq_xv"), "also", st_local("_cq_xv"), "y", "ref", "x", "x", "yname", "Reference", "xname", st_local("_cq_x")))
+    global dash__cm_n 2
+end
+
+// ================================================================
+// _dash_cmd_k_c_symplot <rest>  -- Stata's symplot (WP-54 54-09;
+// symplot.ado, traced sy_*): varname [if] [in] [, rlopts() plot()
+// addplot() twoway's options], the distances above the median against
+// those below it (page function dash_c_symplot) over the line y = x,
+// titled by the variable's label.  Refusals as measured: by() r(191), a
+// string variable r(109), no observations r(2000).
+// ================================================================
+program define _dash_cmd_k_c_symplot
+    version 19
+    syntax varname [if] [in] [, *]
+    mata: _dash_cmd_take(st_local("options"), "rlopts:rlop plot:plot addplot:addplot by:by")
+    if `_ct_n_by' {
+        display as error "option by() not allowed"
+        exit 191
+    }
+    capture confirm numeric variable `varlist'
+    if _rc {
+        display as error "type mismatch"
+        exit 109
+    }
+    marksample _cs_use
+    quietly count if `_cs_use'
+    if r(N) == 0 error 2000
+    local _cs_t : variable label `varlist'
+    if `"`macval(_cs_t)'"' == "" local _cs_t `varlist'
+    mata: st_local("_cs_def", "title(" + _dash_cmd_cq(st_local("_cs_t")) + ") ytitle(" + _dash_cmd_cq("Distance above median") + ") xtitle(" + _dash_cmd_cq("Distance below median") + ")")
+    mata: st_local("_cs_ifin", st_local("if") + " " + st_local("in"))
+    mata: st_local("_cs_ref", "lstyle(refline) " + st_local("_ct_rlopts"))
+    mata: _dash_cmd_ride_two(st_local("varlist"), st_local("_cs_ifin"), st_local("_cs_def"), ("Distance above median", "Reference"), st_local("_ct_rest"), st_local("_cs_ref"), st_local("_ct_plot"), st_local("_ct_addplot"))
+    mata: _dash_cmd_layer(1, "scatter", ("var", st_local("varlist"), "y", "y", "x", "x", "yname", "Distance above median", "xname", "Distance below median"))
+    mata: _dash_cmd_layer(2, "line", ("var", st_local("varlist"), "y", "ref", "x", "x", "yname", "Reference", "xname", "Distance below median"))
+    global dash__cm_n 2
+end
+
+// ================================================================
+// _dash_cmd_k_c_spikeplot <rest>  -- Stata's spikeplot (WP-54 54-09;
+// spikeplot.ado, traced sp_*): varname [if] [in] [fw aw iw] [, round(#)
+// fraction root by() plot() addplot() twoway's options], a spike at each
+// distinct value as high as its frequency (page function
+// dash_c_spikeplot), counted within each by() group.  The session's
+// scheme stands.  Refusals as measured: root with fraction r(198), a
+// string variable r(109); no observations draws an empty graph.  A
+// weight reaches the page when it is one variable.
+// ================================================================
+program define _dash_cmd_k_c_spikeplot
+    version 19
+    syntax varname [if] [in] [fw aw iw] [, Round(real 0) FRACtion ROOT *]
+    mata: _dash_cmd_take(st_local("options"), "plot:plot addplot:addplot by:by?")
+    if "`root'" != "" & "`fraction'" != "" {
+        display as error "must choose only one of root and frac options"
+        exit 198
+    }
+    capture confirm numeric variable `varlist'
+    if _rc {
+        display as error "type mismatch"
+        exit 109
+    }
+    local _cs_kind = cond("`fraction'" != "", "fraction", cond("`root'" != "", "root", "frequency"))
+    local _cs_y = cond("`fraction'" != "", "Fraction", cond("`root'" != "", "Root of frequency", "Frequency"))
+    local _cs_x : variable label `varlist'
+    if `"`macval(_cs_x)'"' == "" local _cs_x `varlist'
+    local _cs_wv ""
+    if "`weight'" != "" {
+        local _cs_we : subinstr local exp "=" ""
+        capture confirm numeric variable `_cs_we'
+        if !_rc & `: word count `_cs_we'' == 1 local _cs_wv `_cs_we'
+    }
+    mata: st_local("_cs_def", "ytitle(" + _dash_cmd_cq(st_local("_cs_y")) + ") xtitle(" + _dash_cmd_cq(st_local("_cs_x")) + ") legend(label(1 " + _dash_cmd_cq(st_local("_cs_y")) + "))")
+    mata: st_local("_cs_ifin", st_local("if") + " " + st_local("in"))
+    mata: _dash_cmd_lay = ("spike " + st_local("varlist") + " " + st_local("varlist"), "", "")
+    mata: _dash_cmd_ride_of(_dash_cmd_lay, st_local("_cs_ifin"), "", st_local("_cs_def") + " " + st_local("_ct_rest"), st_local("_ct_plot"), st_local("_ct_addplot"))
+    capture mata: mata drop _dash_cmd_lay
+    mata: _dash_cmd_p = ("var", st_local("varlist"), "y", "y", "x", "x", "yname", st_local("_cs_y"), "xname", st_local("_cs_x"), "kind", st_local("_cs_kind"), "round", st_local("round"))
+    if "`_cs_wv'" != "" mata: _dash_cmd_p = _dash_cmd_p, ("wvar", st_local("_cs_wv"), "also", st_local("_cs_wv"))
+    mata: _dash_cmd_layer(1, "spike", _dash_cmd_p)
+    capture mata: mata drop _dash_cmd_p
+    global dash__cm_n 1
+end
+
+// ================================================================
+// _dash_cmd_k_c_grmeanby <rest>  -- Stata's grmeanby (WP-54 54-09;
+// grmeanby.ado, traced g_*): varlist [if] [in] [aw fw], summarize(varname)
+// [median twoway's options].  Variable i of the list stands at x = i;
+// at each of its values the mean (the median) of summarize()'s variable
+// over the rows that hold it, labelled by the value (its value label,
+// eight characters of either), one variable's means joined by a line;
+// a line across at the mean of every row (yline(): the build's value).
+// Stata draws one connected plot; here the line and the labelled points
+// are two layers of the page function dash_c_grmeanby (part "line" breaks
+// between two variables), the user's line options on the first and the
+// rest on the second.  Refusals as measured: by() r(191), plot() and
+// addplot() r(198), no row or more values than half the observations
+// r(1001) "too many values", no mean to draw the line at r(198).
+// ================================================================
+program define _dash_cmd_k_c_grmeanby
+    version 19
+    syntax varlist [if] [in] [aw fw], SUmmarize(varname) [MEDian *]
+    mata: _dash_cmd_take(st_local("options"), "plot:plot addplot:addplot by:by lcolor:lc lwidth:lw lpattern:lp lstyle:lsty lalign:la connect:c cmissing:cmis color:col? pstyle:psty?")
+    if `_ct_n_by' {
+        display as error "option by() not allowed"
+        exit 191
+    }
+    foreach _cg_o in plot addplot {
+        if `_ct_n_`_cg_o'' {
+            display as error "option `_cg_o'() not allowed"
+            exit 198
+        }
+    }
+    tempvar _cg_use _cg_g
+    mark `_cg_use' [`weight'`exp'] `if' `in'
+    local _cg_wv ""
+    local _cg_wt ""
+    if "`weight'" != "" {
+        local _cg_wt "[`weight'`exp']"
+        local _cg_we : subinstr local exp "=" ""
+        capture confirm numeric variable `_cg_we'
+        if !_rc & `: word count `_cg_we'' == 1 local _cg_wv `_cg_we'
+    }
+    // The values of each variable and Stata's text for each.
+    mata: _dash_cmd_p = J(1, 0, "")
+    local _cg_i 0
+    local _cg_n 0
+    local _cg_xl ""
+    foreach _cg_f of local varlist {
+        local ++_cg_i
+        local _cg_xl `"`_cg_xl' `_cg_i' `"`_cg_f'"'"'
+        quietly egen `_cg_g' = group(`_cg_f') if `_cg_use'
+        quietly summarize `_cg_g', meanonly
+        if r(N) == 0 error 1001
+        local _cg_n = `_cg_n' + r(max)
+        if 2 * `_cg_n' > _N error 1001
+        drop `_cg_g'
+        capture confirm numeric variable `_cg_f'
+        if !_rc {
+            quietly levelsof `_cg_f' if `_cg_use', local(_cg_lv)
+            mata: _dash_cmd_p = _dash_cmd_p, ("f" + st_local("_cg_i") + "v", st_local("_cg_lv"))
+            local _cg_vl : value label `_cg_f'
+            local _cg_j 0
+            foreach _cg_v of local _cg_lv {
+                local ++_cg_j
+                if "`_cg_vl'" == "" local _cg_t = string(`_cg_v')
+                else local _cg_t : label `_cg_vl' `_cg_v' 8
+                mata: _dash_cmd_p = _dash_cmd_p, ("f" + st_local("_cg_i") + "l" + st_local("_cg_j"), st_local("_cg_t"))
+            }
+        }
+    }
+    local _cg_stat = cond("`median'" == "", "mean", "median")
+    capture quietly summarize `summarize' `_cg_wt' if `_cg_use', `=cond("`median'" == "", "meanonly", "detail")'
+    local _cg_yl .
+    if !_rc local _cg_yl = strtrim(strofreal(cond("`median'" == "", r(mean), r(p50)), "%18.0g"))
+    if `_cg_yl' >= . {
+        capture mata: mata drop _dash_cmd_p
+        display as error "invalid line argument, ."
+        exit 198
+    }
+    local _cg_t = cond("`median'" == "", "Means", "Medians")
+    if "`weight'" != "" local _cg_t = "Weighted " + strlower("`_cg_t'")
+    local _cg_t "`_cg_t' of `summarize'"
+    local _cg_sl : variable label `summarize'
+    if `"`macval(_cg_sl)'"' != "" mata: st_local("_cg_t", st_local("_cg_t") + ", " + st_local("_cg_sl"))
+    local _cg_max = `_cg_i' + .5
+    mata: st_local("_cg_def", "title(" + _dash_cmd_cq(st_local("_cg_t")) + ") ytitle(" + char(34) + char(34) + ") xtitle(" + char(34) + char(34) + ") yline(" + st_local("_cg_yl") + ") ylabel(, nogrid) xlabel(" + st_local("_cg_xl") + ", nogrid) xscale(range(.5 " + st_local("_cg_max") + ")) legend(off)")
+    local _cg_lo "pstyle(p1) cmissing(n)"
+    foreach _cg_o in color pstyle lcolor lwidth lpattern lstyle lalign connect cmissing {
+        if `_ct_n_`_cg_o'' local _cg_lo `"`_cg_lo' `_cg_o'(`_ct_`_cg_o'')"'
+    }
+    mata: st_local("_cg_ifin", st_local("if") + " " + st_local("in"))
+    mata: _dash_cmd_lay = ("line " + st_local("summarize") + " " + st_local("summarize"), st_local("_cg_lo"), "") \ ("scatter " + st_local("summarize") + " " + st_local("summarize"), "pstyle(p1) mlabel(" + st_local("summarize") + ") " + st_local("_ct_rest"), "")
+    mata: _dash_cmd_ride_of(_dash_cmd_lay, st_local("_cg_ifin"), "", st_local("_cg_def"), "", "")
+    capture mata: mata drop _dash_cmd_lay
+    mata: _dash_cmd_p = ("var", st_local("summarize"), "factors", st_local("varlist"), "stat", st_local("_cg_stat"), "wvar", st_local("_cg_wv"), "also", strtrim(st_local("varlist") + " " + st_local("_cg_wv"))), _dash_cmd_p
+    mata: _dash_cmd_layer(1, "line", (_dash_cmd_p, "part", "line", "y", "y", "x", "x", "yname", st_local("summarize"), "xname", "variable"))
+    mata: _dash_cmd_layer(2, "scatter", (_dash_cmd_p, "part", "points", "y", "y", "x", "x", "yname", st_local("summarize"), "xname", "variable"))
+    capture mata: mata drop _dash_cmd_p
     global dash__cm_n 2
 end
 

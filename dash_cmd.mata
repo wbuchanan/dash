@@ -299,6 +299,8 @@ string scalar _dash_cmd_cq(string scalar text)
 // the Mata string _dash_cmd_ride:
 //   (scatter v v <ifin>, <defaults> <legend> [scheme(stcolor_alt)]
 //    <options>) (line v v <ifin>, <ref>) [|| <plot>] [|| <addplot>]
+// v is the command's variable, or its two (qqplot's y and x), which the
+// plots are then written on as typed.
 // The legend is off unless plot() or addplot() is typed; then its first
 // two entries are named as Stata names the command's two variables
 // (names: the points' and the line's).  The scheme
@@ -311,7 +313,7 @@ string scalar _dash_cmd_cq(string scalar text)
 void _dash_cmd_ride_two(string scalar v, string scalar ifin, string scalar defaults, string rowvector names, string scalar options, string scalar ref, string scalar plot, string scalar addplot)
 {
     external string scalar _dash_cmd_ride
-    string scalar t, q, whole
+    string scalar t, q, whole, vv
     real scalar   none
 
     q = strtrim(ifin)
@@ -324,11 +326,12 @@ void _dash_cmd_ride_two(string scalar v, string scalar ifin, string scalar defau
             q = ""
         }
     }
-    t = "(scatter " + v + " " + v + (q == "" ? "" : " " + q) + ", " + defaults
+    vv = strpos(strtrim(v), " ") ? strtrim(v) : v + " " + v
+    t = "(scatter " + vv + (q == "" ? "" : " " + q) + ", " + defaults
     if (strtrim(plot) == "" & strtrim(addplot) == "") t = t + " legend(off)"
     else t = t + " legend(label(1 " + _dash_cmd_cq(names[1]) + ") label(2 " + _dash_cmd_cq(names[2]) + "))"
     if (st_global("c(scheme)") == "stcolor") t = t + " scheme(stcolor_alt)"
-    t = t + " " + options + ") (line " + v + " " + v + (q == "" ? "" : " " + q) + ", " + ref + ")"
+    t = t + " " + options + ") (line " + vv + (q == "" ? "" : " " + q) + ", " + ref + ")"
     if (strtrim(plot) != "") t = t + " || " + plot
     if (strtrim(addplot) != "") t = t + " || " + addplot
     _dash_cmd_ride = t + whole
