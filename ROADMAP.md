@@ -5624,6 +5624,58 @@ One page per new type, opened from disk in headless Chrome to the page's models 
 
 - **Gate (10dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close, on c196bade.  Each item was held by its own tests as it landed: the rewriter's and the help's Python tests, the notebook end-to-end file under pystata (46 passed), the truth blocks S09 of WP-53 and S08 of WP-52 in Stata, the matrix, gallery, packaging and layout tests, and the output record (191 entries identical).
 
+## WP-54 · histogram, kdensity, lowess, lpoly and the distribution commands — DONE
+
+**GAPS4 closed:** none (a feature; no audit item)
+
+As a Stata user with existing code, I want `histogram wage, normal`, `qnorm`, `dotplot`, `gladder` and Stata's other distribution commands drawn by dash with dash in front, so that they join my twoway graphs on one interactive dashboard, in saved pages and notebooks.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/index.md, which holds them in full:
+- the rulings M1-M26 and the outline's BR-54.1..10;
+- the trial-run amendments A-59 to A-67;
+- the rulings D112 to D116;
+- the sections 54-01 to 54-12.
+
+- **Trial run (54-01).**  Stata's words, options, traced calls, results, plotted values and geometry for the sixteen commands were measured before any code was written; the record is `.archplan/wp54-trial-run.md`.
+- **Files and framework (54-02, 54-03).**  The commands live in `_dash_cmd.ado`, `dash_cmd.mata` and `dash_render_cmd.py`; a command is several twoway plots, the layers twoway cannot draw computed by a function of the page that the build also runs, so a filter move counts them again (D113).  `dash quantile` was the first.
+- **histogram, kdensity, lowess, lpoly (54-04 to 54-06).**  With an option only the Stata command takes, the word is the command: its titles, notes, legend, refusals, `by()`, weights, `plot()` and `addplot()`; r() and the generated variables come from Stata's own command (D112), and `nograph` draws and registers nothing (D115).  Without one the word stays twoway's plot type.
+- **Layout pieces (54-07).**  The panel grid (Stata's graph combine of whole graphs, drawn as one graph) and the label axis (a second axis that carries labels, ticks and grid lines).
+- **qnorm, pnorm, qchi, pchi (54-08); qqplot, symplot, spikeplot, grmeanby (54-09); dotplot (54-10); gladder, qladder (54-11).**  Each with Stata's options and refusals; the plotted numbers are Stata's own on the fixture cases.  The ladders draw graph combine's options, `altshrink`, `imargin()` and `plotregion()` among them.
+- **Help, notebooks, gallery and guide (54-12).**  In a dash cell the twelve distribution commands are rewritten to dash and a bare `histogram`, `kdensity`, `lowess` or `lpoly` line gives the command's picture (P4-7); the help has a section on the sixteen commands and their differences; the gallery has a page for each command and the guide an example; the version is 0.4.0.
+
+### Image pairs
+
+Each command was laid beside Stata's own picture with `scripts/corpus/pairs.py` (D90): 86 pairs in `scripts/corpus/cmd_pairs.jsonl`, the verdict "cannot be seen" (D89) for all but two, which are open in BUGS.md (`imargin(large)` on a ladder; the title of a by() graph, which is twoway's too).  Open beside them: a ladder's `plotregion(color())`, a ladder's columns stacked on a narrow graph (under about 220 px a column), dotplot's `average()` beyond mean and median, and an option of a command's own typed with empty parentheses.
+
+### Gallery pages
+
+One gallery page a command (the four type words' command pages are named `<word>cmd`), 66 examples, each the Stata command of a judged pair beside dash's live graph; sizes and the time to open in headless Chrome as the build measured them on 10dec2026 (Bokeh 3.9).  No test holds these numbers.
+
+| Command | Page | Examples | File | Opens in |
+| --- | --- | --- | --- | --- |
+| histogram | `histogramcmd.html` | 8 | 3.29 MB | 0.71 s |
+| kdensity | `kdensitycmd.html` | 3 | 2.05 MB | 0.20 s |
+| lowess | `lowesscmd.html` | 4 | 2.43 MB | 0.31 s |
+| lpoly | `lpolycmd.html` | 8 | 3.01 MB | 0.39 s |
+| quantile | `quantile.html` | 3 | 2.10 MB | 0.20 s |
+| qnorm | `qnorm.html` | 5 | 2.24 MB | 0.25 s |
+| pnorm | `pnorm.html` | 2 | 1.80 MB | 0.17 s |
+| qchi | `qchi.html` | 3 | 2.11 MB | 0.22 s |
+| pchi | `pchi.html` | 2 | 1.80 MB | 0.20 s |
+| qqplot | `qqplot.html` | 4 | 2.21 MB | 0.22 s |
+| symplot | `symplot.html` | 2 | 1.95 MB | 0.17 s |
+| spikeplot | `spikeplot.html` | 5 | 2.32 MB | 0.33 s |
+| dotplot | `dotplot.html` | 8 | 2.69 MB | 0.32 s |
+| grmeanby | `grmeanby.html` | 4 | 2.17 MB | 0.22 s |
+| gladder | `gladder.html` | 3 | 4.05 MB | 1.22 s |
+| qladder | `qladder.html` | 2 | 2.96 MB | 0.73 s |
+
+Together 39.2 MB.  On these pages a ladder's panels stand in one column (the graph's cell is half the page wide); see BUGS.md.
+
+- **Gate (10dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close, on 69eda564; the output record was not re-taken, and pages with a histogram `start()`, a by() title, a filter or a ladder differ from it.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's, packaging and layout Python tests, the notebook end-to-end file under pystata (46 passed), the whole of `test_wp54_truth.cscript` in Stata (eleven blocks, all checks passed on 69eda564), and the image pairs above.
+
 ## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
 
 Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.
