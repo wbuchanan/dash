@@ -1,0 +1,2690 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "f70d89cf3e0a3d928c350968a535eb322a773b55",
+  "data": "sysuse auto; zneg = mpg - 20; ties = ceil(mpg/10); fwv = ceil(trunk/5)",
+  "extracted": "10 Dec 2026 04:09:39",
+  "note": "graphs: the number of graphs in memory after the line; a shorter spelling counts only when it returns 0 and leaves a graph; min: the shortest spelling from which every longer one draws; also: shorter spellings that draw though a spelling between them and min does not",
+  "source": "scripts/extract_cmd_truth.do",
+  "stata_version": "19.5"
+ },
+ "cases": {
+  "addplot": {
+   "dotplot": {
+    "first_line": "option addplot() not allowed",
+    "graphs": 0,
+    "last_line": "option addplot() not allowed",
+    "rc": 198,
+    "typed": "dotplot mpg, addplot(scatter mpg weight)"
+   },
+   "gladder": {
+    "first_line": "option addplot() not allowed",
+    "graphs": 0,
+    "last_line": "option addplot() not allowed",
+    "rc": 198,
+    "typed": "gladder mpg, addplot(scatter mpg weight)"
+   },
+   "grmeanby": {
+    "first_line": "option addplot() not allowed",
+    "graphs": 0,
+    "last_line": "option addplot() not allowed",
+    "rc": 198,
+    "typed": "grmeanby foreign rep78, summarize(mpg) addplot(scatter mpg weight)"
+   },
+   "histogram": {
+    "first_line": "(bin=8, start=12, width=3.625)",
+    "graphs": 1,
+    "last_line": "(bin=8, start=12, width=3.625)",
+    "rc": 0,
+    "typed": "histogram mpg, addplot(scatter mpg weight)"
+   },
+   "kdensity": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "kdensity mpg, addplot(scatter mpg weight)"
+   },
+   "lowess": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lowess mpg weight, addplot(scatter mpg weight)"
+   },
+   "lpoly": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lpoly mpg weight, addplot(scatter mpg weight)"
+   },
+   "pchi": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "pchi mpg, addplot(scatter mpg weight)"
+   },
+   "pnorm": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "pnorm mpg, addplot(scatter mpg weight)"
+   },
+   "qchi": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qchi mpg, addplot(scatter mpg weight)"
+   },
+   "qladder": {
+    "first_line": "option addplot() not allowed",
+    "graphs": 0,
+    "last_line": "option addplot() not allowed",
+    "rc": 198,
+    "typed": "qladder mpg, addplot(scatter mpg weight)"
+   },
+   "qnorm": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qnorm mpg, addplot(scatter mpg weight)"
+   },
+   "qqplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qqplot mpg trunk, addplot(scatter mpg weight)"
+   },
+   "quantile": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "quantile mpg, addplot(scatter mpg weight)"
+   },
+   "spikeplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "spikeplot mpg, addplot(scatter mpg weight)"
+   },
+   "symplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "symplot mpg, addplot(scatter mpg weight)"
+   }
+  },
+  "by": {
+   "dotplot": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 198,
+    "typed": "dotplot mpg, by(foreign)"
+   },
+   "gladder": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "gladder mpg, by(foreign)"
+   },
+   "grmeanby": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "grmeanby foreign rep78, summarize(mpg) by(foreign)"
+   },
+   "histogram": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "histogram mpg, by(foreign)"
+   },
+   "kdensity": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "kdensity mpg, by(foreign)"
+   },
+   "lowess": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lowess mpg weight, by(foreign)"
+   },
+   "lpoly": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "lpoly mpg weight, by(foreign)"
+   },
+   "pchi": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "pchi mpg, by(foreign)"
+   },
+   "pnorm": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "pnorm mpg, by(foreign)"
+   },
+   "qchi": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "qchi mpg, by(foreign)"
+   },
+   "qladder": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "qladder mpg, by(foreign)"
+   },
+   "qnorm": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "qnorm mpg, by(foreign)"
+   },
+   "qqplot": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "qqplot mpg trunk, by(foreign)"
+   },
+   "quantile": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "quantile mpg, by(foreign)"
+   },
+   "spikeplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "spikeplot mpg, by(foreign)"
+   },
+   "symplot": {
+    "first_line": "option by() not allowed",
+    "graphs": 0,
+    "last_line": "option by() not allowed",
+    "rc": 191,
+    "typed": "symplot mpg, by(foreign)"
+   }
+  },
+  "name": {
+   "dotplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "dotplot mpg, name(cxg)"
+   },
+   "gladder": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "gladder mpg, name(cxg)"
+   },
+   "grmeanby": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "grmeanby foreign rep78, summarize(mpg) name(cxg)"
+   },
+   "histogram": {
+    "first_line": "(bin=8, start=12, width=3.625)",
+    "graphs": 1,
+    "last_line": "(bin=8, start=12, width=3.625)",
+    "rc": 0,
+    "typed": "histogram mpg, name(cxg)"
+   },
+   "kdensity": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "kdensity mpg, name(cxg)"
+   },
+   "lowess": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lowess mpg weight, name(cxg)"
+   },
+   "lpoly": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lpoly mpg weight, name(cxg)"
+   },
+   "pchi": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "pchi mpg, name(cxg)"
+   },
+   "pnorm": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "pnorm mpg, name(cxg)"
+   },
+   "qchi": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qchi mpg, name(cxg)"
+   },
+   "qladder": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qladder mpg, name(cxg)"
+   },
+   "qnorm": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qnorm mpg, name(cxg)"
+   },
+   "qqplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qqplot mpg trunk, name(cxg)"
+   },
+   "quantile": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "quantile mpg, name(cxg)"
+   },
+   "spikeplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "spikeplot mpg, name(cxg)"
+   },
+   "symplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "symplot mpg, name(cxg)"
+   }
+  },
+  "no_observations": {
+   "dotplot": {
+    "first_line": "no observations",
+    "graphs": 0,
+    "last_line": "no observations",
+    "rc": 2000,
+    "typed": "dotplot mpg if 0"
+   },
+   "gladder": {
+    "first_line": "insufficient observations",
+    "graphs": 0,
+    "last_line": "insufficient observations",
+    "rc": 2001,
+    "typed": "gladder mpg if 0"
+   },
+   "grmeanby": {
+    "first_line": "too many values",
+    "graphs": 0,
+    "last_line": "too many values",
+    "rc": 1001,
+    "typed": "grmeanby foreign rep78 if 0, summarize(mpg)"
+   },
+   "histogram": {
+    "first_line": "no observations",
+    "graphs": 0,
+    "last_line": "no observations",
+    "rc": 2000,
+    "typed": "histogram mpg if 0"
+   },
+   "kdensity": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "kdensity mpg if 0"
+   },
+   "lowess": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lowess mpg weight if 0"
+   },
+   "lpoly": {
+    "first_line": "no observations",
+    "graphs": 0,
+    "last_line": "no observations",
+    "rc": 2000,
+    "typed": "lpoly mpg weight if 0"
+   },
+   "pchi": {
+    "first_line": "no observations",
+    "graphs": 0,
+    "last_line": "no observations",
+    "rc": 2000,
+    "typed": "pchi mpg if 0"
+   },
+   "pnorm": {
+    "first_line": "no observations",
+    "graphs": 0,
+    "last_line": "no observations",
+    "rc": 2000,
+    "typed": "pnorm mpg if 0"
+   },
+   "qchi": {
+    "first_line": "no observations",
+    "graphs": 0,
+    "last_line": "no observations",
+    "rc": 2000,
+    "typed": "qchi mpg if 0"
+   },
+   "qladder": {
+    "first_line": "insufficient observations",
+    "graphs": 0,
+    "last_line": "insufficient observations",
+    "rc": 2001,
+    "typed": "qladder mpg if 0"
+   },
+   "qnorm": {
+    "first_line": "no observations",
+    "graphs": 0,
+    "last_line": "no observations",
+    "rc": 2000,
+    "typed": "qnorm mpg if 0"
+   },
+   "qqplot": {
+    "first_line": "no observations",
+    "graphs": 0,
+    "last_line": "no observations",
+    "rc": 2000,
+    "typed": "qqplot mpg trunk if 0"
+   },
+   "quantile": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "quantile mpg if 0"
+   },
+   "spikeplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "spikeplot mpg if 0"
+   },
+   "symplot": {
+    "first_line": "no observations",
+    "graphs": 0,
+    "last_line": "no observations",
+    "rc": 2000,
+    "typed": "symplot mpg if 0"
+   }
+  },
+  "no_variable": {
+   "dotplot": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "dotplot"
+   },
+   "gladder": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "gladder"
+   },
+   "grmeanby": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "grmeanby"
+   },
+   "histogram": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "histogram"
+   },
+   "kdensity": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "kdensity"
+   },
+   "lowess": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "lowess"
+   },
+   "lpoly": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "lpoly"
+   },
+   "pchi": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "pchi"
+   },
+   "pnorm": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "pnorm"
+   },
+   "qchi": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "qchi"
+   },
+   "qladder": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "qladder"
+   },
+   "qnorm": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "qnorm"
+   },
+   "qqplot": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "qqplot"
+   },
+   "quantile": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "quantile"
+   },
+   "spikeplot": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "spikeplot"
+   },
+   "symplot": {
+    "first_line": "varlist required",
+    "graphs": 0,
+    "last_line": "varlist required",
+    "rc": 100,
+    "typed": "symplot"
+   }
+  },
+  "nodraw": {
+   "dotplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "dotplot mpg, nodraw"
+   },
+   "gladder": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "gladder mpg, nodraw"
+   },
+   "grmeanby": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "grmeanby foreign rep78, summarize(mpg) nodraw"
+   },
+   "histogram": {
+    "first_line": "(bin=8, start=12, width=3.625)",
+    "graphs": 1,
+    "last_line": "(bin=8, start=12, width=3.625)",
+    "rc": 0,
+    "typed": "histogram mpg, nodraw"
+   },
+   "kdensity": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "kdensity mpg, nodraw"
+   },
+   "lowess": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lowess mpg weight, nodraw"
+   },
+   "lpoly": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lpoly mpg weight, nodraw"
+   },
+   "pchi": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "pchi mpg, nodraw"
+   },
+   "pnorm": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "pnorm mpg, nodraw"
+   },
+   "qchi": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qchi mpg, nodraw"
+   },
+   "qladder": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qladder mpg, nodraw"
+   },
+   "qnorm": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qnorm mpg, nodraw"
+   },
+   "qqplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qqplot mpg trunk, nodraw"
+   },
+   "quantile": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "quantile mpg, nodraw"
+   },
+   "spikeplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "spikeplot mpg, nodraw"
+   },
+   "symplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "symplot mpg, nodraw"
+   }
+  },
+  "overlay_bars": {
+   "dotplot": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "dotplot mpg || scatter mpg weight"
+   },
+   "gladder": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "gladder mpg || scatter mpg weight"
+   },
+   "grmeanby": {
+    "first_line": "option | not allowed",
+    "graphs": 0,
+    "last_line": "option | not allowed",
+    "rc": 198,
+    "typed": "grmeanby foreign rep78, summarize(mpg) || scatter mpg weight"
+   },
+   "histogram": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "histogram mpg || scatter mpg weight"
+   },
+   "kdensity": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "kdensity mpg || scatter mpg weight"
+   },
+   "lowess": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "lowess mpg weight || scatter mpg weight"
+   },
+   "lpoly": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "lpoly mpg weight || scatter mpg weight"
+   },
+   "pchi": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "pchi mpg || scatter mpg weight"
+   },
+   "pnorm": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "pnorm mpg || scatter mpg weight"
+   },
+   "qchi": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "qchi mpg || scatter mpg weight"
+   },
+   "qladder": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "qladder mpg || scatter mpg weight"
+   },
+   "qnorm": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "qnorm mpg || scatter mpg weight"
+   },
+   "qqplot": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "qqplot mpg trunk || scatter mpg weight"
+   },
+   "quantile": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "quantile mpg || scatter mpg weight"
+   },
+   "spikeplot": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "spikeplot mpg || scatter mpg weight"
+   },
+   "symplot": {
+    "first_line": "| invalid name",
+    "graphs": 0,
+    "last_line": "| invalid name",
+    "rc": 198,
+    "typed": "symplot mpg || scatter mpg weight"
+   }
+  },
+  "overlay_parens": {
+   "dotplot": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(dotplot mpg) (scatter mpg weight)"
+   },
+   "gladder": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(gladder mpg) (scatter mpg weight)"
+   },
+   "grmeanby": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(grmeanby foreign rep78, summarize(mpg)) (scatter mpg weight)"
+   },
+   "histogram": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(histogram mpg) (scatter mpg weight)"
+   },
+   "kdensity": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(kdensity mpg) (scatter mpg weight)"
+   },
+   "lowess": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(lowess mpg weight) (scatter mpg weight)"
+   },
+   "lpoly": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(lpoly mpg weight) (scatter mpg weight)"
+   },
+   "pchi": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(pchi mpg) (scatter mpg weight)"
+   },
+   "pnorm": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(pnorm mpg) (scatter mpg weight)"
+   },
+   "qchi": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(qchi mpg) (scatter mpg weight)"
+   },
+   "qladder": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(qladder mpg) (scatter mpg weight)"
+   },
+   "qnorm": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(qnorm mpg) (scatter mpg weight)"
+   },
+   "qqplot": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(qqplot mpg trunk) (scatter mpg weight)"
+   },
+   "quantile": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(quantile mpg) (scatter mpg weight)"
+   },
+   "spikeplot": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(spikeplot mpg) (scatter mpg weight)"
+   },
+   "symplot": {
+    "first_line": "( is not a valid command name",
+    "graphs": 0,
+    "last_line": "( is not a valid command name",
+    "rc": 199,
+    "typed": "(symplot mpg) (scatter mpg weight)"
+   }
+  },
+  "plot": {
+   "dotplot": {
+    "first_line": "option plot() not allowed",
+    "graphs": 0,
+    "last_line": "option plot() not allowed",
+    "rc": 198,
+    "typed": "dotplot mpg, plot(scatter mpg weight)"
+   },
+   "gladder": {
+    "first_line": "option plot() not allowed",
+    "graphs": 0,
+    "last_line": "option plot() not allowed",
+    "rc": 198,
+    "typed": "gladder mpg, plot(scatter mpg weight)"
+   },
+   "grmeanby": {
+    "first_line": "option plot() not allowed",
+    "graphs": 0,
+    "last_line": "option plot() not allowed",
+    "rc": 198,
+    "typed": "grmeanby foreign rep78, summarize(mpg) plot(scatter mpg weight)"
+   },
+   "histogram": {
+    "first_line": "(bin=8, start=12, width=3.625)",
+    "graphs": 1,
+    "last_line": "(bin=8, start=12, width=3.625)",
+    "rc": 0,
+    "typed": "histogram mpg, plot(scatter mpg weight)"
+   },
+   "kdensity": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "kdensity mpg, plot(scatter mpg weight)"
+   },
+   "lowess": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lowess mpg weight, plot(scatter mpg weight)"
+   },
+   "lpoly": {
+    "first_line": "option plot() not allowed",
+    "graphs": 0,
+    "last_line": "option plot() not allowed",
+    "rc": 198,
+    "typed": "lpoly mpg weight, plot(scatter mpg weight)"
+   },
+   "pchi": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "pchi mpg, plot(scatter mpg weight)"
+   },
+   "pnorm": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "pnorm mpg, plot(scatter mpg weight)"
+   },
+   "qchi": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qchi mpg, plot(scatter mpg weight)"
+   },
+   "qladder": {
+    "first_line": "option plot() not allowed",
+    "graphs": 0,
+    "last_line": "option plot() not allowed",
+    "rc": 198,
+    "typed": "qladder mpg, plot(scatter mpg weight)"
+   },
+   "qnorm": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qnorm mpg, plot(scatter mpg weight)"
+   },
+   "qqplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "qqplot mpg trunk, plot(scatter mpg weight)"
+   },
+   "quantile": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "quantile mpg, plot(scatter mpg weight)"
+   },
+   "spikeplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "spikeplot mpg, plot(scatter mpg weight)"
+   },
+   "symplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "symplot mpg, plot(scatter mpg weight)"
+   }
+  },
+  "saving": {
+   "dotplot": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "dotplot mpg, saving(\"cx_sav\", replace)"
+   },
+   "gladder": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "gladder mpg, saving(\"cx_sav\", replace)"
+   },
+   "grmeanby": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "grmeanby foreign rep78, summarize(mpg) saving(\"cx_sav\", replace)"
+   },
+   "histogram": {
+    "first_line": "(bin=8, start=12, width=3.625)",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "histogram mpg, saving(\"cx_sav\", replace)"
+   },
+   "kdensity": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "kdensity mpg, saving(\"cx_sav\", replace)"
+   },
+   "lowess": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "lowess mpg weight, saving(\"cx_sav\", replace)"
+   },
+   "lpoly": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "lpoly mpg weight, saving(\"cx_sav\", replace)"
+   },
+   "pchi": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "pchi mpg, saving(\"cx_sav\", replace)"
+   },
+   "pnorm": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "pnorm mpg, saving(\"cx_sav\", replace)"
+   },
+   "qchi": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "qchi mpg, saving(\"cx_sav\", replace)"
+   },
+   "qladder": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "qladder mpg, saving(\"cx_sav\", replace)"
+   },
+   "qnorm": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "qnorm mpg, saving(\"cx_sav\", replace)"
+   },
+   "qqplot": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "qqplot mpg trunk, saving(\"cx_sav\", replace)"
+   },
+   "quantile": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "quantile mpg, saving(\"cx_sav\", replace)"
+   },
+   "spikeplot": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "spikeplot mpg, saving(\"cx_sav\", replace)"
+   },
+   "symplot": {
+    "first_line": "file cx_sav.gph saved",
+    "graphs": 1,
+    "last_line": "file cx_sav.gph saved",
+    "rc": 0,
+    "typed": "symplot mpg, saving(\"cx_sav\", replace)"
+   }
+  },
+  "string_variable": {
+   "dotplot": {
+    "first_line": "string variables not allowed in varlist;",
+    "graphs": 0,
+    "last_line": "make is a string variable",
+    "rc": 109,
+    "typed": "dotplot make"
+   },
+   "gladder": {
+    "first_line": "string variables not allowed in varlist;",
+    "graphs": 0,
+    "last_line": "make is a string variable",
+    "rc": 109,
+    "typed": "gladder make"
+   },
+   "grmeanby": {
+    "first_line": "too many values",
+    "graphs": 0,
+    "last_line": "too many values",
+    "rc": 1001,
+    "typed": "grmeanby make weight, summarize(mpg)"
+   },
+   "histogram": {
+    "first_line": "string variables not allowed in varlist;",
+    "graphs": 0,
+    "last_line": "make is a string variable",
+    "rc": 109,
+    "typed": "histogram make"
+   },
+   "kdensity": {
+    "first_line": "string variables not allowed in varlist;",
+    "graphs": 0,
+    "last_line": "make is a string variable",
+    "rc": 109,
+    "typed": "kdensity make"
+   },
+   "lowess": {
+    "first_line": "string variables not allowed in varlist;",
+    "graphs": 0,
+    "last_line": "make is a string variable",
+    "rc": 109,
+    "typed": "lowess make weight"
+   },
+   "lpoly": {
+    "first_line": "string variables not allowed in varlist;",
+    "graphs": 0,
+    "last_line": "make is a string variable",
+    "rc": 109,
+    "typed": "lpoly make weight"
+   },
+   "pchi": {
+    "first_line": "type mismatch",
+    "graphs": 0,
+    "last_line": "type mismatch",
+    "rc": 109,
+    "typed": "pchi make"
+   },
+   "pnorm": {
+    "first_line": "type mismatch",
+    "graphs": 0,
+    "last_line": "type mismatch",
+    "rc": 109,
+    "typed": "pnorm make"
+   },
+   "qchi": {
+    "first_line": "string variables not allowed in varlist;",
+    "graphs": 0,
+    "last_line": "make is a string variable",
+    "rc": 109,
+    "typed": "qchi make"
+   },
+   "qladder": {
+    "first_line": "string variables not allowed in varlist;",
+    "graphs": 0,
+    "last_line": "make is a string variable",
+    "rc": 109,
+    "typed": "qladder make"
+   },
+   "qnorm": {
+    "first_line": "numeric %fmt required for numeric variables",
+    "graphs": 0,
+    "last_line": "numeric %fmt required for numeric variables",
+    "rc": 120,
+    "typed": "qnorm make"
+   },
+   "qqplot": {
+    "first_line": "type mismatch",
+    "graphs": 0,
+    "last_line": "type mismatch",
+    "rc": 109,
+    "typed": "qqplot make weight"
+   },
+   "quantile": {
+    "first_line": "type mismatch",
+    "graphs": 0,
+    "last_line": "type mismatch",
+    "rc": 109,
+    "typed": "quantile make"
+   },
+   "spikeplot": {
+    "first_line": "type mismatch",
+    "graphs": 0,
+    "last_line": "type mismatch",
+    "rc": 109,
+    "typed": "spikeplot make"
+   },
+   "symplot": {
+    "first_line": "type mismatch",
+    "graphs": 0,
+    "last_line": "type mismatch",
+    "rc": 109,
+    "typed": "symplot make"
+   }
+  },
+  "two_variables_more": {
+   "dotplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "dotplot mpg weight price"
+   },
+   "gladder": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "gladder mpg weight price"
+   },
+   "grmeanby": {
+    "first_line": "too many values",
+    "graphs": 0,
+    "last_line": "too many values",
+    "rc": 1001,
+    "typed": "grmeanby mpg weight price, summarize(mpg)"
+   },
+   "histogram": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "histogram mpg weight price"
+   },
+   "kdensity": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "kdensity mpg weight price"
+   },
+   "lowess": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "lowess mpg weight price"
+   },
+   "lpoly": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "lpoly mpg weight price"
+   },
+   "pchi": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "pchi mpg weight price"
+   },
+   "pnorm": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "pnorm mpg weight price"
+   },
+   "qchi": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "qchi mpg weight price"
+   },
+   "qladder": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "qladder mpg weight price"
+   },
+   "qnorm": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "qnorm mpg weight price"
+   },
+   "qqplot": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "qqplot mpg weight price"
+   },
+   "quantile": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "quantile mpg weight price"
+   },
+   "spikeplot": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "spikeplot mpg weight price"
+   },
+   "symplot": {
+    "first_line": "too many variables specified",
+    "graphs": 0,
+    "last_line": "too many variables specified",
+    "rc": 103,
+    "typed": "symplot mpg weight price"
+   }
+  },
+  "twoway_parens": {
+   "dotplot": {
+    "first_line": "dotplot is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "dotplot is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (dotplot mpg)"
+   },
+   "gladder": {
+    "first_line": "gladder is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "gladder is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (gladder mpg)"
+   },
+   "grmeanby": {
+    "first_line": "grmeanby is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "grmeanby is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (grmeanby foreign rep78, summarize(mpg))"
+   },
+   "histogram": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "twoway (histogram mpg)"
+   },
+   "kdensity": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "twoway (kdensity mpg)"
+   },
+   "lowess": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "twoway (lowess mpg weight)"
+   },
+   "lpoly": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "twoway (lpoly mpg weight)"
+   },
+   "pchi": {
+    "first_line": "pchi is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "pchi is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (pchi mpg)"
+   },
+   "pnorm": {
+    "first_line": "pnorm is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "pnorm is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (pnorm mpg)"
+   },
+   "qchi": {
+    "first_line": "qchi is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "qchi is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (qchi mpg)"
+   },
+   "qladder": {
+    "first_line": "qladder is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "qladder is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (qladder mpg)"
+   },
+   "qnorm": {
+    "first_line": "qnorm is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "qnorm is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (qnorm mpg)"
+   },
+   "qqplot": {
+    "first_line": "qqplot is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "qqplot is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (qqplot mpg trunk)"
+   },
+   "quantile": {
+    "first_line": "quantile is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "quantile is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (quantile mpg)"
+   },
+   "spikeplot": {
+    "first_line": "spikeplot is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "spikeplot is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (spikeplot mpg)"
+   },
+   "symplot": {
+    "first_line": "symplot is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "symplot is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway (symplot mpg)"
+   }
+  },
+  "twoway_word": {
+   "dotplot": {
+    "first_line": "dotplot is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "dotplot is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway dotplot mpg"
+   },
+   "gladder": {
+    "first_line": "gladder is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "gladder is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway gladder mpg"
+   },
+   "grmeanby": {
+    "first_line": "grmeanby is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "grmeanby is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway grmeanby foreign rep78, summarize(mpg)"
+   },
+   "histogram": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "twoway histogram mpg"
+   },
+   "kdensity": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "twoway kdensity mpg"
+   },
+   "lowess": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "twoway lowess mpg weight"
+   },
+   "lpoly": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "twoway lpoly mpg weight"
+   },
+   "pchi": {
+    "first_line": "pchi is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "pchi is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway pchi mpg"
+   },
+   "pnorm": {
+    "first_line": "pnorm is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "pnorm is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway pnorm mpg"
+   },
+   "qchi": {
+    "first_line": "qchi is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "qchi is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway qchi mpg"
+   },
+   "qladder": {
+    "first_line": "qladder is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "qladder is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway qladder mpg"
+   },
+   "qnorm": {
+    "first_line": "qnorm is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "qnorm is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway qnorm mpg"
+   },
+   "qqplot": {
+    "first_line": "qqplot is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "qqplot is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway qqplot mpg trunk"
+   },
+   "quantile": {
+    "first_line": "quantile is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "quantile is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway quantile mpg"
+   },
+   "spikeplot": {
+    "first_line": "spikeplot is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "spikeplot is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway spikeplot mpg"
+   },
+   "symplot": {
+    "first_line": "symplot is not a twoway plot type",
+    "graphs": 0,
+    "last_line": "symplot is not a twoway plot type",
+    "rc": 198,
+    "typed": "twoway symplot mpg"
+   }
+  },
+  "weight_aw": {
+   "dotplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "dotplot mpg [aw=weight]"
+   },
+   "gladder": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "gladder mpg [aw=weight]"
+   },
+   "grmeanby": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "grmeanby foreign rep78 [aw=weight], summarize(mpg)"
+   },
+   "histogram": {
+    "first_line": "aweights not allowed",
+    "graphs": 0,
+    "last_line": "aweights not allowed",
+    "rc": 101,
+    "typed": "histogram mpg [aw=weight]"
+   },
+   "kdensity": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "kdensity mpg [aw=weight]"
+   },
+   "lowess": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "lowess mpg weight [aw=weight]"
+   },
+   "lpoly": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lpoly mpg weight [aw=weight]"
+   },
+   "pchi": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "pchi mpg [aw=weight]"
+   },
+   "pnorm": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "pnorm mpg [aw=weight]"
+   },
+   "qchi": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qchi mpg [aw=weight]"
+   },
+   "qladder": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qladder mpg [aw=weight]"
+   },
+   "qnorm": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qnorm mpg [aw=weight]"
+   },
+   "qqplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qqplot mpg trunk [aw=weight]"
+   },
+   "quantile": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "quantile mpg [aw=weight]"
+   },
+   "spikeplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "spikeplot mpg [aw=weight]"
+   },
+   "symplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "symplot mpg [aw=weight]"
+   }
+  },
+  "weight_fw": {
+   "dotplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "dotplot mpg [fw=fwv]"
+   },
+   "gladder": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "gladder mpg [fw=fwv]"
+   },
+   "grmeanby": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "grmeanby foreign rep78 [fw=fwv], summarize(mpg)"
+   },
+   "histogram": {
+    "first_line": "(bin=15, start=12, width=1.9333333)",
+    "graphs": 1,
+    "last_line": "(bin=15, start=12, width=1.9333333)",
+    "rc": 0,
+    "typed": "histogram mpg [fw=fwv]"
+   },
+   "kdensity": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "kdensity mpg [fw=fwv]"
+   },
+   "lowess": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "lowess mpg weight [fw=fwv]"
+   },
+   "lpoly": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "lpoly mpg weight [fw=fwv]"
+   },
+   "pchi": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "pchi mpg [fw=fwv]"
+   },
+   "pnorm": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "pnorm mpg [fw=fwv]"
+   },
+   "qchi": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qchi mpg [fw=fwv]"
+   },
+   "qladder": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qladder mpg [fw=fwv]"
+   },
+   "qnorm": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qnorm mpg [fw=fwv]"
+   },
+   "qqplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qqplot mpg trunk [fw=fwv]"
+   },
+   "quantile": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "quantile mpg [fw=fwv]"
+   },
+   "spikeplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "spikeplot mpg [fw=fwv]"
+   },
+   "symplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "symplot mpg [fw=fwv]"
+   }
+  },
+  "weight_iw": {
+   "dotplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "dotplot mpg [iw=weight]"
+   },
+   "gladder": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "gladder mpg [iw=weight]"
+   },
+   "grmeanby": {
+    "first_line": "iweights not allowed",
+    "graphs": 0,
+    "last_line": "iweights not allowed",
+    "rc": 101,
+    "typed": "grmeanby foreign rep78 [iw=weight], summarize(mpg)"
+   },
+   "histogram": {
+    "first_line": "iweights not allowed",
+    "graphs": 0,
+    "last_line": "iweights not allowed",
+    "rc": 101,
+    "typed": "histogram mpg [iw=weight]"
+   },
+   "kdensity": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "kdensity mpg [iw=weight]"
+   },
+   "lowess": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "lowess mpg weight [iw=weight]"
+   },
+   "lpoly": {
+    "first_line": "iweights not allowed",
+    "graphs": 0,
+    "last_line": "iweights not allowed",
+    "rc": 101,
+    "typed": "lpoly mpg weight [iw=weight]"
+   },
+   "pchi": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "pchi mpg [iw=weight]"
+   },
+   "pnorm": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "pnorm mpg [iw=weight]"
+   },
+   "qchi": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qchi mpg [iw=weight]"
+   },
+   "qladder": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qladder mpg [iw=weight]"
+   },
+   "qnorm": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qnorm mpg [iw=weight]"
+   },
+   "qqplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qqplot mpg trunk [iw=weight]"
+   },
+   "quantile": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "quantile mpg [iw=weight]"
+   },
+   "spikeplot": {
+    "first_line": "",
+    "graphs": 1,
+    "last_line": "",
+    "rc": 0,
+    "typed": "spikeplot mpg [iw=weight]"
+   },
+   "symplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "symplot mpg [iw=weight]"
+   }
+  },
+  "weight_pw": {
+   "dotplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "dotplot mpg [pw=weight]"
+   },
+   "gladder": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "gladder mpg [pw=weight]"
+   },
+   "grmeanby": {
+    "first_line": "pweights not allowed",
+    "graphs": 0,
+    "last_line": "pweights not allowed",
+    "rc": 101,
+    "typed": "grmeanby foreign rep78 [pw=weight], summarize(mpg)"
+   },
+   "histogram": {
+    "first_line": "pweights not allowed",
+    "graphs": 0,
+    "last_line": "pweights not allowed",
+    "rc": 101,
+    "typed": "histogram mpg [pw=weight]"
+   },
+   "kdensity": {
+    "first_line": "pweights not allowed",
+    "graphs": 0,
+    "last_line": "pweights not allowed",
+    "rc": 101,
+    "typed": "kdensity mpg [pw=weight]"
+   },
+   "lowess": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "lowess mpg weight [pw=weight]"
+   },
+   "lpoly": {
+    "first_line": "pweights not allowed",
+    "graphs": 0,
+    "last_line": "pweights not allowed",
+    "rc": 101,
+    "typed": "lpoly mpg weight [pw=weight]"
+   },
+   "pchi": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "pchi mpg [pw=weight]"
+   },
+   "pnorm": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "pnorm mpg [pw=weight]"
+   },
+   "qchi": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qchi mpg [pw=weight]"
+   },
+   "qladder": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qladder mpg [pw=weight]"
+   },
+   "qnorm": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qnorm mpg [pw=weight]"
+   },
+   "qqplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "qqplot mpg trunk [pw=weight]"
+   },
+   "quantile": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "quantile mpg [pw=weight]"
+   },
+   "spikeplot": {
+    "first_line": "pweights not allowed",
+    "graphs": 0,
+    "last_line": "pweights not allowed",
+    "rc": 101,
+    "typed": "spikeplot mpg [pw=weight]"
+   },
+   "symplot": {
+    "first_line": "weights not allowed",
+    "graphs": 0,
+    "last_line": "weights not allowed",
+    "rc": 101,
+    "typed": "symplot mpg [pw=weight]"
+   }
+  }
+ },
+ "command_words": {
+  "dotplot": {
+   "also": [],
+   "min": "dotplot",
+   "spellings": {
+    "d": {
+     "first_line": "Variable      Storage   Display    Value",
+     "graphs": 0,
+     "rc": 0
+    },
+    "do": {
+     "first_line": "file mpg.do not found",
+     "graphs": 0,
+     "rc": 601
+    },
+    "dot": {
+     "first_line": "command dot is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "dotp": {
+     "first_line": "command dotp is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "dotpl": {
+     "first_line": "command dotpl is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "dotplo": {
+     "first_line": "command dotplo is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "dotplot": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "gladder": {
+   "also": [],
+   "min": "gladder",
+   "spellings": {
+    "g": {
+     "first_line": "variable mpg already defined",
+     "graphs": 0,
+     "rc": 110
+    },
+    "gl": {
+     "first_line": "",
+     "graphs": 0,
+     "rc": 0
+    },
+    "gla": {
+     "first_line": "command gla is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "glad": {
+     "first_line": "command glad is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "gladd": {
+     "first_line": "command gladd is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "gladde": {
+     "first_line": "command gladde is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "gladder": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "grmeanby": {
+   "also": [],
+   "min": "grmeanby",
+   "spellings": {
+    "g": {
+     "first_line": "variable foreign already defined",
+     "graphs": 0,
+     "rc": 110
+    },
+    "gr": {
+     "first_line": "foreigngraph_g.new rep78, summarize(mpg): class member function not found",
+     "graphs": 0,
+     "rc": 4023
+    },
+    "grm": {
+     "first_line": "command grm is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "grme": {
+     "first_line": "command grme is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "grmea": {
+     "first_line": "command grmea is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "grmean": {
+     "first_line": "command grmean is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "grmeanb": {
+     "first_line": "command grmeanb is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "grmeanby": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "histogram": {
+   "also": [
+    "hist"
+   ],
+   "min": "histogram",
+   "spellings": {
+    "h": {
+     "first_line": "request ignored because of batch mode",
+     "graphs": 0,
+     "rc": 0
+    },
+    "hi": {
+     "first_line": "command hi is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "his": {
+     "first_line": "command his is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "hist": {
+     "first_line": "(bin=8, start=12, width=3.625)",
+     "graphs": 1,
+     "rc": 0
+    },
+    "histo": {
+     "first_line": "command histo is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "histog": {
+     "first_line": "command histog is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "histogr": {
+     "first_line": "command histogr is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "histogra": {
+     "first_line": "command histogra is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "histogram": {
+     "first_line": "(bin=8, start=12, width=3.625)",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "kdensity": {
+   "also": [],
+   "min": "kdensity",
+   "spellings": {
+    "k": {
+     "first_line": "command k is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "kd": {
+     "first_line": "command kd is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "kde": {
+     "first_line": "command kde is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "kden": {
+     "first_line": "command kden is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "kdens": {
+     "first_line": "command kdens is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "kdensi": {
+     "first_line": "command kdensi is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "kdensit": {
+     "first_line": "command kdensit is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "kdensity": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "lowess": {
+   "also": [],
+   "min": "lowess",
+   "spellings": {
+    "l": {
+     "first_line": "+--------------+",
+     "graphs": 0,
+     "rc": 0
+    },
+    "lo": {
+     "first_line": "Search of official help files, FAQs, Examples, and Stata Journals",
+     "graphs": 0,
+     "rc": 0
+    },
+    "low": {
+     "first_line": "command low is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "lowe": {
+     "first_line": "command lowe is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "lowes": {
+     "first_line": "command lowes is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "lowess": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "lpoly": {
+   "also": [],
+   "min": "lpoly",
+   "spellings": {
+    "l": {
+     "first_line": "+--------------+",
+     "graphs": 0,
+     "rc": 0
+    },
+    "lp": {
+     "first_line": "command lp is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "lpo": {
+     "first_line": "command lpo is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "lpol": {
+     "first_line": "command lpol is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "lpoly": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "pchi": {
+   "also": [],
+   "min": "pchi",
+   "spellings": {
+    "p": {
+     "first_line": "command p is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "pc": {
+     "first_line": "command pc is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "pch": {
+     "first_line": "command pch is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "pchi": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "pnorm": {
+   "also": [],
+   "min": "pnorm",
+   "spellings": {
+    "p": {
+     "first_line": "command p is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "pn": {
+     "first_line": "command pn is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "pno": {
+     "first_line": "command pno is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "pnor": {
+     "first_line": "command pnor is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "pnorm": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "qchi": {
+   "also": [],
+   "min": "qchi",
+   "spellings": {
+    "q": {
+     "first_line": "invalid syntax",
+     "graphs": 0,
+     "rc": 198
+    },
+    "qc": {
+     "first_line": "command qc is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qch": {
+     "first_line": "command qch is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qchi": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "qladder": {
+   "also": [],
+   "min": "qladder",
+   "spellings": {
+    "q": {
+     "first_line": "invalid syntax",
+     "graphs": 0,
+     "rc": 198
+    },
+    "ql": {
+     "first_line": "command ql is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qla": {
+     "first_line": "command qla is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qlad": {
+     "first_line": "command qlad is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qladd": {
+     "first_line": "command qladd is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qladde": {
+     "first_line": "command qladde is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qladder": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "qnorm": {
+   "also": [],
+   "min": "qnorm",
+   "spellings": {
+    "q": {
+     "first_line": "invalid syntax",
+     "graphs": 0,
+     "rc": 198
+    },
+    "qn": {
+     "first_line": "command qn is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qno": {
+     "first_line": "command qno is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qnor": {
+     "first_line": "command qnor is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qnorm": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "qqplot": {
+   "also": [],
+   "min": "qqplot",
+   "spellings": {
+    "q": {
+     "first_line": "invalid syntax",
+     "graphs": 0,
+     "rc": 198
+    },
+    "qq": {
+     "first_line": "command qq is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qqp": {
+     "first_line": "command qqp is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qqpl": {
+     "first_line": "command qqpl is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qqplo": {
+     "first_line": "command qqplo is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "qqplot": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "quantile": {
+   "also": [],
+   "min": "quantile",
+   "spellings": {
+    "q": {
+     "first_line": "invalid syntax",
+     "graphs": 0,
+     "rc": 198
+    },
+    "qu": {
+     "first_line": "invalid syntax",
+     "graphs": 0,
+     "rc": 198
+    },
+    "qua": {
+     "first_line": "command qua is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "quan": {
+     "first_line": "command quan is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "quant": {
+     "first_line": "command quant is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "quanti": {
+     "first_line": "command quanti is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "quantil": {
+     "first_line": "command quantil is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "quantile": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "spikeplot": {
+   "also": [],
+   "min": "spikeplot",
+   "spellings": {
+    "s": {
+     "first_line": "command s is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "sp": {
+     "first_line": "command sp is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "spi": {
+     "first_line": "command spi is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "spik": {
+     "first_line": "command spik is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "spike": {
+     "first_line": "command spike is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "spikep": {
+     "first_line": "command spikep is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "spikepl": {
+     "first_line": "command spikepl is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "spikeplo": {
+     "first_line": "command spikeplo is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "spikeplot": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  },
+  "symplot": {
+   "also": [],
+   "min": "symplot",
+   "spellings": {
+    "s": {
+     "first_line": "command s is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "sy": {
+     "first_line": "command sy is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "sym": {
+     "first_line": "command sym is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "symp": {
+     "first_line": "command symp is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "sympl": {
+     "first_line": "command sympl is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "symplo": {
+     "first_line": "command symplo is unrecognized",
+     "graphs": 0,
+     "rc": 199
+    },
+    "symplot": {
+     "first_line": "",
+     "graphs": 1,
+     "rc": 0
+    }
+   }
+  }
+ }
+}
