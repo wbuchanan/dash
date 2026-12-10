@@ -257,27 +257,6 @@ program define dash, rclass
     // from the user's text; the rest goes on by value.  The row's words
     // go on in a global for the stored command, dropped on every path.
     mata: _dash_first_word(st_local("0"))
-    if "`_fw_key'" != "" {
-        _dash_nbdisplay_check
-        mata: st_global("dash__fw_words", st_local("_fw_words"))
-        capture macro drop dash__fw_none
-        capture noisily _dash_family `_fw_prog' `_fw_key'`macval(_fw_rest)'
-        local _pn_rc = _rc
-        capture macro drop dash__fw_words
-        local _fw_none "$dash__fw_none"
-        capture macro drop dash__fw_none
-        mata: _dash_pn_flush(1)
-        if `_pn_rc' exit `_pn_rc'
-        if "`_fw_none'" != "" {
-            _dash_py_tidy
-            exit
-        }
-        return add
-        _dash_py_tidy
-        _dash_result
-        return add
-        exit
-    }
 
     // WP-54 TR-54.2: histogram, kdensity, lowess and lpoly typed as one
     // plot with options (dash_parse.mata _dash_cmd_word).  The options
@@ -300,6 +279,38 @@ program define dash, rclass
         }
         capture mata: mata drop _dash_cmd_text
         capture mata: mata drop _dash_cmd_own _dash_cmd_rest _dash_cmd_n
+    }
+    if `_cw_active' {
+        // The command's picture: its key and entry program, the word as
+        // typed for the stored command, and the rest by value.
+        gettoken _fw_words _fw_rest : 0
+        local _fw_key c_`_cw_cmd'
+        local _fw_prog _dash_cmd
+    }
+
+    if "`_fw_key'" != "" {
+        _dash_nbdisplay_check
+        mata: st_global("dash__fw_words", st_local("_fw_words"))
+        capture macro drop dash__fw_none
+        capture noisily _dash_family `_fw_prog' `_fw_key'`macval(_fw_rest)'
+        local _pn_rc = _rc
+        capture macro drop dash__fw_words
+        local _fw_none "$dash__fw_none"
+        capture macro drop dash__fw_none
+        mata: _dash_pn_flush(1)
+        if `_pn_rc' exit `_pn_rc'
+        if "`_fw_none'" != "" {
+            // A command form that drew nothing by request (nograph)
+            // still leaves its results (D115).
+            if substr("`_fw_key'", 1, 2) == "c_" return add
+            _dash_py_tidy
+            exit
+        }
+        return add
+        _dash_py_tidy
+        _dash_result
+        return add
+        exit
     }
 
     // ----------------------------------------------------------------
@@ -12864,6 +12875,9 @@ program define _dash_family, rclass
     capture macro drop dash__gm
     capture macro drop dash__gm_w
     capture macro drop dash__gm_cmd
+    // WP-54: the variables a command's generate() made go when its
+    // picture is refused, as Stata's command leaves none then.
+    if `_fm_rc' & "$dash__cm_gen" != "" capture drop $dash__cm_gen
     capture macro drop dash__cm_*
     capture scalar drop `_fp_sc'
     if `_fm_rc' {

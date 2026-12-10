@@ -8,6 +8,9 @@ Stata's histogram, kdensity, lowess and lpoly commands with their own options, a
 
 - `dash quantile varname`: Stata's quantile plot, the first of the distribution commands. The points and the reference line are Stata's own values, counted again in the page after a filter move; `rlopts()`, `plot()` and `addplot()` are taken as Stata takes them, and every other option is twoway's.
 - Fixed: after `dash matrix`, a `dash scatter` typed in the same session was drawn as that matrix.
+- `dash histogram varname` with an option only Stata's histogram command takes (`normal`, `kdensity`, `normopts()`, `kdenopts()`, `addlabels`, `addlabopts()`, `binrescale`, `plot()`, `addplot()`) is Stata's histogram command: its bin line, its refusals, its titles, plot-region margin and legend, `by()`, `horizontal` and frequency weights. The normal curve and the bar labels are counted again in the page after a filter move, and the kdensity curve keeps the area of the kept rows' bars. Without one of those options `dash histogram` stays twoway's (WP-54 54-04).
+- `dash kdensity varname` with `normal`, `student()`, `at()`, `generate()`, `nograph`, an old kernel word, `plot()` or `addplot()` is Stata's kdensity command: r() and generate()'s variables come from Stata's own command, `nograph` draws and registers nothing, and the picture has Stata's title, note, grid, legend names and weights, importance weights included (WP-54 54-05).
+- Fixed: a marker label placed above or below its point (`mlabposition(12)`, `(6)` and the positions between, `mlabvposition()`, `mlabalignment()`) was drawn mirrored, 12 o'clock on the point itself; it is drawn where Stata draws it.
 
 ## 0.3.0, 09dec2026
 

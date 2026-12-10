@@ -1094,15 +1094,18 @@ class TestMlabelOption:
         ls = label_sets[0]
         assert ls.x_offset < 0, "clock position 9 should give negative x offset"
 
-    def test_mlabposition_12_positive_y_offset(self, fig, std_cds):
-        """mlabposition 12 (above) sets positive y_offset."""
+    def test_mlabposition_12_sits_above_its_point(self, fig, std_cds):
+        """mlabposition 12 (above): a Text glyph's y_offset runs down the
+        screen, so the label's is negative, its bottom at the anchor
+        (BUGS.md, 10dec2026: every label above or below its point was
+        drawn mirrored)."""
         gm = GlyphMapper()
         std_cds.data["label"] = ["z"] * len(std_cds.data["y"])
         gm.map_scatter(fig, std_cds, "y", "x", {"mlabel": "label", "mlabposition": "12"})
         label_sets = _get_labelsets(fig)
         assert label_sets, "mlabposition 12 test: no LabelSet found in _mls_center(fig)"
         ls = label_sets[0]
-        assert ls.y_offset > 0, "clock position 12 should give positive y offset"
+        assert ls.y_offset < 0 and ls.text_baseline == "bottom"
 
     def test_mlabsize_applied(self, fig, std_cds):
         """mlabsize changes text_font_size on the LabelSet."""

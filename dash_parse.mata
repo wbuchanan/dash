@@ -2269,6 +2269,7 @@ string scalar _dash_gm_tag(string scalar plots, string scalar gm)
 // twoway's stages wrote for them (WP-54 TR-54.5): the first n plots, in
 // order, get the type key in place of their own, and the layer's member
 // (the global dash__cm_m<k>: "cm":{...}) at the head of their options.
+// A layer twoway's own type draws (dash__cm_o<k>) keeps its type.
 // Layer k must be of the type the grammar wrote it as (dash__cm_b<k>);
 // plots after the n-th (addplot()'s) are left as they are.  Returns ""
 // when the text does not hold those n plots: nothing is drawn from a
@@ -2276,7 +2277,7 @@ string scalar _dash_gm_tag(string scalar plots, string scalar gm)
 // quote is escaped, so that run stands only at an object's start.
 string scalar _dash_cm_tag(string scalar plots, string scalar key, real scalar n)
 {
-    string scalar q, open, t, head, obj, opts, out, mem
+    string scalar q, open, t, head, obj, opts, out, mem, own
     real scalar   k, p
 
     q = char(34)
@@ -2288,15 +2289,18 @@ string scalar _dash_cm_tag(string scalar plots, string scalar key, real scalar n
     for (k = 1; k <= n; k++) {
         head = open + st_global("dash__cm_b" + strofreal(k)) + q
         mem = st_global("dash__cm_m" + strofreal(k))
+        own = st_global("dash__cm_o" + strofreal(k))
         if (substr(t, 1, strlen(head)) != head) return("")
         p = strpos(t, "}," + open)
         obj = p ? substr(t, 1, p) : t
         t = p ? substr(t, p + 2, .) : ""
-        obj = open + key + q + substr(obj, strlen(head) + 1, .)
+        // A layer twoway's own type draws keeps its type (own "1"), and
+        // its whole text (own "2").
+        if (own == "") obj = open + key + q + substr(obj, strlen(head) + 1, .)
         p = strpos(obj, opts)
         if (!p) return("")
         p = p + strlen(opts)
-        obj = substr(obj, 1, p - 1) + mem + (substr(obj, p, 1) == "}" ? "" : ",") + substr(obj, p, .)
+        if (own != "2") obj = substr(obj, 1, p - 1) + mem + (substr(obj, p, 1) == "}" ? "" : ",") + substr(obj, p, .)
         out = out + (k > 1 ? "," : "") + obj
         if (t == "" & k < n) return("")
     }

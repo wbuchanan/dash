@@ -318,23 +318,25 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w54_run' {
     // ------------------------------------------------------------
     // Q5402-2: _dash_cmd split parts the command's own options from
     // twoway's, as typed, and leaves the user's r() alone.  Each case:
-    // command | option text | own | rest | own count, switch count.
+    // command | option text | own | rest | own count, switch count,
+    // and 1 when the command's drawing code takes the text (histogram
+    // and kdensity so far).
     // ------------------------------------------------------------
     local s02_k 0
-    foreach s02_c in `"histogram@ normal bin(5)@normal@bin(5)@1 1"' ///
-                     `"histogram@ norm kden addl title("a b")@norm kden addl@title("a b")@3 3"' ///
-                     `"histogram@ nor bin(5)@@nor bin(5)@0 0"' ///
-                     `"histogram@ normal(3)@@normal(3)@0 0"' ///
-                     `"histogram@ normopts(lcolor(red)) addplot(scatter foreign mpg, msymbol(oh))@normopts(lcolor(red)) addplot(scatter foreign mpg, msymbol(oh))@@2 2"' ///
-                     `"kdensity@ g(a b) nogr bwidth(2)@g(a b) nogr@bwidth(2)@2 2"' ///
-                     `"kdensity@ stopts(lcolor(red)) lcolor(blue)@stopts(lcolor(red))@lcolor(blue)@1 0"' ///
-                     `"kdensity@ student(5) stopts(lcolor(red))@student(5) stopts(lcolor(red))@@2 1"' ///
-                     `"lowess@ bwidth(.4) mean msymbol(oh)@@bwidth(.4) mean msymbol(oh)@0 0"' ///
-                     `"lowess@ nog gen(sm) rlop(lcolor(red)) note("x, y")@nog gen(sm) rlop(lcolor(red))@note("x, y")@3 3"' ///
-                     `"lpoly@ ci l(90) nosc degree(1)@ci l(90) nosc@degree(1)@3 3"' ///
-                     `"lpoly@ se(s) kernel(gaussian)@se(s)@kernel(gaussian)@1 0"' ///
-                     `"lpoly@ plot(scatter mpg weight)@@plot(scatter mpg weight)@0 0"' ///
-                     `"histogram@@@@0 0"' {
+    foreach s02_c in `"histogram@ normal bin(5)@normal@bin(5)@1 1 1"' ///
+                     `"histogram@ norm kden addl title("a b")@norm kden addl@title("a b")@3 3 1"' ///
+                     `"histogram@ nor bin(5)@@nor bin(5)@0 0 0"' ///
+                     `"histogram@ normal(3)@@normal(3)@0 0 0"' ///
+                     `"histogram@ normopts(lcolor(red)) addplot(scatter foreign mpg, msymbol(oh))@normopts(lcolor(red)) addplot(scatter foreign mpg, msymbol(oh))@@2 2 1"' ///
+                     `"kdensity@ g(a b) nogr bwidth(2)@g(a b) nogr@bwidth(2)@2 2 1"' ///
+                     `"kdensity@ stopts(lcolor(red)) lcolor(blue)@stopts(lcolor(red))@lcolor(blue)@1 0 0"' ///
+                     `"kdensity@ student(5) stopts(lcolor(red))@student(5) stopts(lcolor(red))@@2 1 1"' ///
+                     `"lowess@ bwidth(.4) mean msymbol(oh)@@bwidth(.4) mean msymbol(oh)@0 0 0"' ///
+                     `"lowess@ nog gen(sm) rlop(lcolor(red)) note("x, y")@nog gen(sm) rlop(lcolor(red))@note("x, y")@3 3 0"' ///
+                     `"lpoly@ ci l(90) nosc degree(1)@ci l(90) nosc@degree(1)@3 3 0"' ///
+                     `"lpoly@ se(s) kernel(gaussian)@se(s)@kernel(gaussian)@1 0 0"' ///
+                     `"lpoly@ plot(scatter mpg weight)@@plot(scatter mpg weight)@0 0 0"' ///
+                     `"histogram@@@@0 0 0"' {
         local ++s02_k
         mata: s02_p = ustrsplit(st_local("s02_c"), "@")
         mata: _dash_cmd_text = s02_p[2]
@@ -343,7 +345,7 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w54_run' {
         capture noisily _dash_cmd split `s02_cmd'
         _w54_expect Q5402-2 "(_rc == 0)" "case `s02_k': _dash_cmd split rc `=_rc'"
         _w54_expect Q5402-2 "(r(N) == 74)" "case `s02_k': r(N) after the split is `=r(N)'"
-        mata: st_local("s02_ok", strofreal(_dash_cmd_own == s02_p[3] & _dash_cmd_rest == s02_p[4] & invtokens(strofreal(_dash_cmd_n[1..2])) == s02_p[5] & _dash_cmd_n[3] == 0))
+        mata: st_local("s02_ok", strofreal(_dash_cmd_own == s02_p[3] & _dash_cmd_rest == s02_p[4] & invtokens(strofreal(_dash_cmd_n)) == s02_p[5]))
         mata: st_local("s02_got", "[" + _dash_cmd_own + "] [" + _dash_cmd_rest + "] " + invtokens(strofreal(_dash_cmd_n)))
         _w54_expect Q5402-2 "(`s02_ok' == 1)" `"case `s02_k' (`s02_cmd'): got `macval(s02_got)'"'
     }
@@ -351,17 +353,18 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w54_run' {
     _w54_done Q5402-2 "the commands' own options are parted from twoway's as typed (`s02_k' cases)"
 
     // ------------------------------------------------------------
-    // Q5402-3: no command form is active yet, so a command-only option
-    // is twoway's refusal, as before, and the bare forms draw.
+    // Q5402-3: a command whose drawing code has not landed stays
+    // twoway's: its command-only option is twoway's refusal, as before,
+    // and the bare forms draw.
     // ------------------------------------------------------------
     capture log close w54s02
     quietly log using `"`s02_log'"', text replace name(w54s02)
-    capture noisily dash histogram mpg, normal name(q54023a)
+    capture noisily dash lowess mpg weight, nograph name(q54023a)
     local s02_rc = _rc
     quietly log close w54s02
-    _w54_expect Q5402-3 "(`s02_rc' == 198)" "dash histogram, normal rc `s02_rc', expected 198"
-    cert_file_has "`s02_log'", needle("option normal not allowed")
-    _w54_expect Q5402-3 "(r(found) == 1)" "twoway's refusal of normal was not printed"
+    _w54_expect Q5402-3 "(`s02_rc' == 198)" "dash lowess, nograph rc `s02_rc', expected 198"
+    cert_file_has "`s02_log'", needle("option nograph not allowed")
+    _w54_expect Q5402-3 "(r(found) == 1)" "twoway's refusal of nograph was not printed"
     capture noisily dash histogram mpg, bin(5) name(q54023b)
     _w54_expect Q5402-3 "(_rc == 0)" "dash histogram, bin(5) rc `=_rc'"
     capture noisily dash lowess mpg weight, bwidth(.4) name(q54023c)
@@ -523,6 +526,221 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w54_run' {
     display as text "S03 end " c(current_date) " " c(current_time)
 }
 * ==== end S03 ====
+
+* ==== S04 the histogram command ====
+// WP-54 TR-54.7 (section 54-04): histogram with an option only the
+// command takes is Stata's histogram command: its refusals, its bin
+// line, its defaults, and the layers twoway's type does not draw.
+// Stata's lines: test/fixtures/cmd_results_truth.json (the h_ cases).
+if inlist("`only'", "", "S04") & `: list posof "S04" in w54_run' {
+    display as text "S04 start " c(current_date) " " c(current_time)
+    local s04_repo "`c(pwd)'/.."
+    adopath ++ "`s04_repo'"
+    local s04_log "`w54_work'/w54s04.log"
+    global dash_nobrowser 1
+    sysuse auto, clear
+
+    // ------------------------------------------------------------
+    // Q5404-1: Stata's refusals, its code and its line.  rc @ line @
+    // command, one case a row.
+    // ------------------------------------------------------------
+    local s04_cases `""191@option frequency may not be combined with the normal kdensity and by() options@histogram mpg, by(foreign) frequency normal kdensity" "2000@no observations@histogram mpg if 0, normal" "109@string variables not allowed in varlist@histogram make, normal" "101@aweights not allowed@histogram mpg [aw=weight], normal" "198@options density fraction may not be combined@histogram mpg, normal density fraction" "198@option junk not allowed@histogram mpg, normal junk""'
+    foreach c of local s04_cases {
+        mata: st_local("s04_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s04_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s04_cmd", ustrsplit(st_local("c"), "@")[3])
+        capture log close w54s04
+        quietly log using `"`s04_log'"', text replace name(w54s04)
+        capture noisily dash `s04_cmd'
+        local s04_got = _rc
+        quietly log close w54s04
+        _w54_expect Q5404-1 "(`s04_got' == `s04_rc')" "dash `s04_cmd' rc `s04_got', expected `s04_rc'"
+        cert_file_has "`s04_log'", needle(`"`s04_line'"')
+        _w54_expect Q5404-1 "(r(found) == 1)" "dash `s04_cmd' did not say: `s04_line'"
+    }
+    _w54_done Q5404-1 "histogram's refusals are Stata's"
+
+    // ------------------------------------------------------------
+    // Q5404-2: what is stored: twoway's own bars and kdensity curve
+    // under their own types, the command's normal curve and labels
+    // under its key, Stata's bin line, titles, margin and legend names;
+    // r() holds nothing, as after Stata's histogram.
+    // ------------------------------------------------------------
+    capture log close w54s04
+    quietly log using `"`s04_log'"', text replace name(w54s04)
+    capture noisily dash hist mpg, frequency normal kdensity addlabels title("T") name(q54042a)
+    local s04_names : r(macros)
+    local s04_sc : r(scalars)
+    local s04_got = _rc
+    quietly log close w54s04
+    _w54_expect Q5404-2 "(`s04_got' == 0)" "dash hist, frequency normal kdensity addlabels rc `s04_got'"
+    _w54_expect Q5404-2 `"("`s04_names'`s04_sc'" == "")"' "r() after dash histogram holds: `s04_names' `s04_sc'"
+    cert_file_has "`s04_log'", needle("(bin=8, start=12, width=3.625)")
+    _w54_expect Q5404-2 "(r(found) == 1)" "the bin line was not displayed"
+    mata: st_local("s04_j", st_global("dash_json_q54042a"))
+    foreach needle in `""type":"histogram","var":"mpg","options":{"bin":"8","start":"12","frequency":"frequency"}"' `""type":"kdensity","var":"mpg","options":{"cm":{"layer":2,"base":"kdensity","own":"1","area_n":"3.625"},"lstyle":"refline","range":"12 41","area":"268.25"}"' `""type":"c_histogram","yvar":"mpg","xvar":"mpg","options":{"cm":{"layer":3,"base":"line","var":"mpg","part":"normal","kind":"frequency","width":"3.625","lo":"12","hi":"41","y":"normal","x":"gx","yname":"normal mpg","xname":"Mileage (mpg)"},"lstyle":"refline"}"' `""part":"labels","kind":"frequency","start":"12","width":"3.625","bin":"8","discrete":"0","pick":"0","y":"h","x":"bx","yname":"Frequency","xname":"Mileage (mpg)"},"msymbol":"none","mlabel":"mpg","mlabcolor":"black","mlabposition":"12","mlabformat":"%6.4g"}"' `""plotregion":"margin(b=0)""' `"label(2 \"kdensity mpg\") label(3 \"normal mpg\") label(4 \"Frequency\") off"' {
+        mata: st_local("s04_ok", strofreal(strpos(st_local("s04_j"), st_local("needle")) > 0))
+        _w54_expect Q5404-2 "(`s04_ok' == 1)" `"the stored histogram lacks `needle'"'
+    }
+    _w54_done Q5404-2 "a histogram command is stored as twoway's layers and its own, with Stata's defaults"
+
+    // ------------------------------------------------------------
+    // Q5404-3: the other forms.  by(): the legend is the graph's, and
+    // binrescale leaves each panel its own bars; horizontal turns the
+    // curve, the labels and the margin; a frequency weight is counted
+    // by the curve; the bare form stays twoway's histogram.
+    // ------------------------------------------------------------
+    capture noisily dash histogram mpg, by(foreign) binrescale normal addlabels name(q54043a)
+    _w54_expect Q5404-3 "(_rc == 0)" "dash histogram, by() binrescale normal addlabels rc `=_rc'"
+    mata: st_local("s04_j", st_global("dash_json_q54043a"))
+    mata: st_local("s04_ok", strofreal(strpos(st_local("s04_j"), `""type":"histogram","var":"mpg","options":{"density":"density"}"') > 0 & strpos(st_local("s04_j"), `""part":"normal","kind":"density","width":"3.625","y":"normal""') > 0 & strpos(st_local("s04_j"), `""fit":"1""') > 0 & strpos(st_local("s04_j"), `"label(3 \"Density\") ","by":"foreign""') > 0))
+    _w54_expect Q5404-3 "(`s04_ok' == 1)" "by() binrescale: the bars, the curve or the labels are not each panel's own, or the legend is off"
+    capture noisily dash histogram mpg, horizontal normal addlabels name(q54043b)
+    _w54_expect Q5404-3 "(_rc == 0)" "dash histogram, horizontal rc `=_rc'"
+    mata: st_local("s04_j", st_global("dash_json_q54043b"))
+    mata: st_local("s04_ok", strofreal(strpos(st_local("s04_j"), `""y":"gx","x":"normal""') > 0 & strpos(st_local("s04_j"), `""y":"bx","x":"h""') > 0 & strpos(st_local("s04_j"), `""mlabposition":"3""') > 0 & strpos(st_local("s04_j"), `""plotregion":"margin(l=0)""') > 0))
+    _w54_expect Q5404-3 "(`s04_ok' == 1)" "horizontal did not turn the curve, the labels and the margin"
+    capture log close w54s04
+    quietly log using `"`s04_log'"', text replace name(w54s04)
+    capture noisily dash histogram mpg [fw=rep78], normal discrete name(q54043c)
+    local s04_got = _rc
+    quietly log close w54s04
+    _w54_expect Q5404-3 "(`s04_got' == 0)" "dash histogram [fw], normal discrete rc `s04_got'"
+    cert_file_has "`s04_log'", needle("(start=12, width=1)")
+    _w54_expect Q5404-3 "(r(found) == 1)" "the discrete bin line was not displayed"
+    mata: st_local("s04_j", st_global("dash_json_q54043c"))
+    mata: st_local("s04_ok", strofreal(strpos(st_local("s04_j"), `""width":"1","start":"11.5","density":"density","weight":"fweight","wexp":"rep78""') > 0 & strpos(st_local("s04_j"), `""lo":"11.5","hi":"41.5","wvar":"rep78","also":"rep78""') > 0))
+    _w54_expect Q5404-3 "(`s04_ok' == 1)" "the frequency weight did not reach the bars and the curve"
+    capture noisily dash histogram mpg, bin(5) name(q54043d)
+    _w54_expect Q5404-3 "(_rc == 0)" "dash histogram, bin(5) rc `=_rc'"
+    mata: st_local("s04_ok", strofreal(!strpos(st_global("dash_json_q54043d"), `""cm""') & !strpos(st_global("dash_json_q54043d"), "plotregion")))
+    _w54_expect Q5404-3 "(`s04_ok' == 1)" "the bare histogram was given the command's defaults"
+    local s04_left : all globals "dash__cm_*"
+    _w54_expect Q5404-3 `"("`s04_left'" == "")"' "a histogram command left globals behind: `s04_left'"
+    _w54_done Q5404-3 "by(), horizontal, a weight and the bare form"
+
+    // ------------------------------------------------------------
+    // Q5404-4: the framework's parts this command added: a bare word
+    // is read as typed, an option is read and left for twoway, a layer
+    // of twoway's own keeps its type, and a command is written out
+    // layer by layer.
+    // ------------------------------------------------------------
+    mata: _dash_cmd_take("normal bin(5) den by(foreign) xtitle(a)", "normal:norm! bins:bin density:den! by:by?")
+    _w54_expect Q5404-4 `"(`_ct_n_normal' == 1 & "`_ct_normal'" == "normal" & "`_ct_bins'" == "5" & "`_ct_density'" == "den" & "`_ct_by'" == "foreign" & `"`_ct_rest'"' == "by(foreign) xtitle(a)")"' `"the words and by() were not read: `_ct_normal' `_ct_bins' `_ct_density' `_ct_by' | `_ct_rest'"'
+    mata: _dash_cmd_layer(1, "histogram", ("own", "1"))
+    mata: _dash_cmd_layer(2, "kdensity", ("own", "1", "area_n", "2"))
+    mata: _dash_cmd_layer(3, "line", ("y", "n"))
+    mata: st_local("s04_t", _dash_cm_tag(`"{"type":"histogram","var":"a","options":{}},{"type":"kdensity","var":"a","options":{}},{"type":"line","yvar":"a","options":{}}"', "c_x", 3))
+    _w54_expect Q5404-4 `"(`"`s04_t'"' == `"{"type":"histogram","var":"a","options":{}},{"type":"kdensity","var":"a","options":{"cm":{"layer":2,"base":"kdensity","own":"1","area_n":"2"}}},{"type":"c_x","yvar":"a","options":{"cm":{"layer":3,"base":"line","y":"n"}}}"')"' `"twoway's own layers were not kept: `s04_t'"'
+    capture macro drop dash__cm_*
+    mata: _dash_cmd_ride_of(("histogram a", "bin(2)", "w" \ "line a a", "lstyle(refline)", ""), "if b", "[fw=c]", `"title("T")"', "line d e", "scatter f g")
+    mata: st_local("s04_t", _dash_cmd_ride)
+    _w54_expect Q5404-4 `"(`"`s04_t'"' == `"(histogram a if b [fw=c], bin(2) title("T")) (line a a if b, lstyle(refline)) || line d e || scatter f g"')"' `"the command was written as: `s04_t'"'
+    _w54_done Q5404-4 "words, kept layers and the written command"
+
+    capture erase `"`s04_log'"'
+    capture dash clear
+    capture adopath - "`s04_repo'"
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
+
+* ==== S05 the kdensity command ====
+// WP-54 TR-54.7 (section 54-05, D112, D116): kdensity with an option
+// only the command takes is Stata's kdensity command: Stata's own
+// command gives r() and generate()'s variables, nograph draws and
+// registers nothing, and the picture has Stata's titles, note, grid
+// and legend.  Stata's lines: test/fixtures/cmd_results_truth.json.
+if inlist("`only'", "", "S05") & `: list posof "S05" in w54_run' {
+    display as text "S05 start " c(current_date) " " c(current_time)
+    local s05_repo "`c(pwd)'/.."
+    adopath ++ "`s05_repo'"
+    local s05_log "`w54_work'/w54s05.log"
+    global dash_nobrowser 1
+    sysuse auto, clear
+
+    // ------------------------------------------------------------
+    // Q5405-1: Stata's refusals, its code and its line; a refused
+    // picture leaves no generated variable.
+    // ------------------------------------------------------------
+    local s05_cases `""191@option by() not allowed@kdensity mpg, by(foreign) normal" "198@option student() is required by option stopts()@kdensity mpg, normal stopts(lcolor(red))" "198@option stopts() not allowed@kdensity mpg, stopts(lcolor(red))" "110@variable mpg already defined@kdensity mpg, generate(mpg price)" "198@invalid syntax@kdensity mpg, generate(cx_a)" "109@string variables not allowed in varlist@kdensity make, normal" "103@too many variables specified@kdensity mpg weight, normal" "198@option junk not allowed@kdensity mpg, generate(kx3 kd3) junk" "198@option name() not allowed@kdensity mpg, nograph name(q54051z)""'
+    foreach c of local s05_cases {
+        mata: st_local("s05_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s05_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s05_cmd", ustrsplit(st_local("c"), "@")[3])
+        capture log close w54s05
+        quietly log using `"`s05_log'"', text replace name(w54s05)
+        capture noisily dash `s05_cmd'
+        local s05_got = _rc
+        quietly log close w54s05
+        _w54_expect Q5405-1 "(`s05_got' == `s05_rc')" "dash `s05_cmd' rc `s05_got', expected `s05_rc'"
+        cert_file_has "`s05_log'", needle(`"`s05_line'"')
+        _w54_expect Q5405-1 "(r(found) == 1)" "dash `s05_cmd' did not say: `s05_line'"
+    }
+    capture confirm variable kx3
+    _w54_expect Q5405-1 "(_rc != 0)" "a refused kdensity left its generated variable"
+    _w54_done Q5405-1 "kdensity's refusals are Stata's"
+
+    // ------------------------------------------------------------
+    // Q5405-2 (D112, D116): r() and generate()'s variables are Stata's
+    // own command's, drawn or not; nograph registers nothing.
+    // ------------------------------------------------------------
+    kdensity mpg, generate(s05_sx s05_sd) nograph
+    local s05_b = r(bwidth)
+    local s05_n = r(n)
+    local s05_s = r(scale)
+    local s05_k "`r(kernel)'"
+    capture noisily dash kdensity mpg, generate(s05_dx s05_dd) name(q54052a)
+    local s05_ok = (_rc == 0 & r(bwidth) == `s05_b' & r(n) == `s05_n' & r(scale) == `s05_s' & "`r(kernel)'" == "`s05_k'")
+    _w54_expect Q5405-2 "(`s05_ok' == 1)" "dash kdensity, generate(): rc or r() differs from Stata's kdensity"
+    quietly count if s05_dx != s05_sx | s05_dd != s05_sd
+    _w54_expect Q5405-2 "(r(N) == 0)" "generate()'s values differ from Stata's on `=r(N)' rows"
+    local s05_before "$dash_graph_registry"
+    capture noisily dash kdensity mpg, generate(s05_nx s05_nd) nograph
+    local s05_ok = (_rc == 0 & r(bwidth) == `s05_b' & "`r(kernel)'" == "`s05_k'")
+    _w54_expect Q5405-2 "(`s05_ok' == 1)" "dash kdensity, nograph: rc or r() differs from Stata's"
+    quietly count if s05_nx != s05_sx | s05_nd != s05_sd
+    _w54_expect Q5405-2 "(r(N) == 0)" "nograph's generated values differ from Stata's"
+    _w54_expect Q5405-2 `"("$dash_graph_registry" == "`s05_before'")"' "nograph registered a graph"
+    _w54_done Q5405-2 "r() and generate() are Stata's own command's; nograph registers nothing"
+
+    // ------------------------------------------------------------
+    // Q5405-3: what is stored: twoway's own curve on Stata's grid, the
+    // command's curves under its key, Stata's titles, note and legend
+    // names; an iweight is drawn as an aweight of the weights' area;
+    // at() is the command's layer.
+    // ------------------------------------------------------------
+    capture noisily dash kdensity mpg, normal student(5) stopts(lcolor(red)) kernel(gauss) n(20) name(q54053a)
+    _w54_expect Q5405-3 "(_rc == 0)" "dash kdensity, normal student() rc `=_rc'"
+    mata: st_local("s05_j", st_global("dash_json_q54053a"))
+    foreach needle in `""type":"kdensity","var":"mpg","options":{"kernel":"gaussian","n":"20","range":"10.02538579994 42.97461420006"}"' `""cm":{"layer":2,"base":"line","var":"mpg","part":"curves","lo":"10.02538579993723","hi":"42.97461420006277","df":"5","wtype":"","also":"","y":"normal","x":"gx","yname":"Normal density","xname":"Mileage (mpg)"}}"' `""y":"student","x":"gx","yname":"t density, df = 5","xname":"Mileage (mpg)"},"lcolor":"red"}"' `"kernel = gaussian, bandwidth = 1.9746"' `"label(1 \"Kernel density estimate\") label(2 \"Normal density\") label(3 \"t density, df = 5\")"' {
+        mata: st_local("s05_ok", strofreal(strpos(st_local("s05_j"), st_local("needle")) > 0))
+        _w54_expect Q5405-3 "(`s05_ok' == 1)" `"the stored kdensity lacks `needle'"'
+    }
+    mata: st_local("s05_ok", strofreal(strpos(st_local("s05_j"), `""title":"\u0060\"Kernel density estimate\""') > 0 & strpos(st_local("s05_j"), `""ytitle":"\u0060\"Density\""') > 0))
+    _w54_expect Q5405-3 "(`s05_ok' == 1)" "the stored kdensity lacks Stata's title or y title"
+    capture noisily dash kdensity mpg [iw=weight], normal name(q54053b)
+    _w54_expect Q5405-3 "(_rc == 0)" "dash kdensity [iw] rc `=_rc'"
+    mata: st_local("s05_ok", strofreal(strpos(st_global("dash_json_q54053b"), `""area":"223440","weight":"aweight","wexp":"weight""') > 0 & strpos(st_global("dash_json_q54053b"), `""wtype":"iw","also":"weight""') > 0))
+    _w54_expect Q5405-3 "(`s05_ok' == 1)" "an iweight was not drawn as an aweight of the weights' area"
+    capture noisily dash kdensity mpg, at(weight) name(q54053c)
+    _w54_expect Q5405-3 "(_rc == 0)" "dash kdensity, at() rc `=_rc'"
+    mata: st_local("s05_ok", strofreal(strpos(st_global("dash_json_q54053c"), `""type":"c_kdensity","yvar":"mpg","xvar":"weight","options":{"cm":{"layer":1,"base":"line","var":"mpg","part":"at","at":"weight","kernel":"epanechnikov""') > 0))
+    _w54_expect Q5405-3 "(`s05_ok' == 1)" "at() was not stored as the command's layer"
+    capture noisily dash kdensity mpg, lcolor(red) name(q54053d)
+    mata: st_local("s05_ok", strofreal(!strpos(st_global("dash_json_q54053d"), `""cm""') & !strpos(st_global("dash_json_q54053d"), "Kernel density estimate")))
+    _w54_expect Q5405-3 "(_rc == 0 & `s05_ok' == 1)" "the bare kdensity was given the command's defaults"
+    local s05_left : all globals "dash__cm_*"
+    _w54_expect Q5405-3 `"("`s05_left'" == "")"' "a kdensity command left globals behind: `s05_left'"
+    _w54_done Q5405-3 "a kdensity command is stored as twoway's curve and its own, with Stata's defaults"
+
+    capture drop s05_*
+    capture erase `"`s05_log'"'
+    capture dash clear
+    capture adopath - "`s05_repo'"
+    display as text "S05 end " c(current_date) " " c(current_time)
+}
+* ==== end S05 ====
 
 * ==== append new blocks above this line ====
 

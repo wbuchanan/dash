@@ -45,3 +45,31 @@ def quantile_plots(var="mpg", options=None, line=None):
                 "layer": 2, "base": "line", "var": var, "y": "ref",
                 "x": "f", "yname": "Reference",
                 "xname": "Fraction of the data"})}]
+
+
+def histogram_plots(var="mpg", kind="frequency", start="12", width="3.625",
+                    bins="8", lo="12", hi="41", area="268.25"):
+    """``dash histogram var, <kind> normal kdensity addlabels``'s four
+    plots as _dash_cmd.ado writes them: twoway's own bars and kdensity
+    curve, and the command's normal curve and bar labels."""
+    names = {"yname": kind.capitalize(), "xname": var}
+    return [
+        {"type": "histogram", "var": var,
+         "options": {"bin": bins, "start": start, kind: kind}},
+        {"type": "kdensity", "var": var, "options": {
+            "cm": {"layer": 2, "base": "kdensity", "own": "1",
+                   "area_n": width},
+            "lstyle": "refline", "range": "%s %s" % (lo, hi), "area": area}},
+        {"type": "c_histogram", "yvar": var, "xvar": var, "options": {
+            "cm": {"layer": 3, "base": "line", "var": var, "part": "normal",
+                   "kind": kind, "width": width, "lo": lo, "hi": hi,
+                   "y": "normal", "x": "gx", "yname": "normal " + var,
+                   "xname": var},
+            "lstyle": "refline"}},
+        {"type": "c_histogram", "yvar": var, "xvar": var, "options": {
+            "cm": dict({"layer": 4, "base": "scatter", "var": var,
+                        "part": "labels", "kind": kind, "start": start,
+                        "width": width, "bin": bins, "discrete": "0",
+                        "pick": "0", "y": "h", "x": "bx"}, **names),
+            "msymbol": "none", "mlabel": var, "mlabcolor": "black",
+            "mlabposition": "12", "mlabformat": "%6.4g"}}]

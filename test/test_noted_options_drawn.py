@@ -279,7 +279,8 @@ class TestLabelLayout:
         px = dr.OptionTranslator.css_to_pt(ls.text_font_size) \
             * dr.OptionTranslator.PX_PER_PT
         assert ls.text_baseline == "alphabetic"
-        assert -ls.y_offset / px == pytest.approx(_em(key), abs=0.01)
+        # Down the screen, as a Text glyph's y_offset runs.
+        assert ls.y_offset / px == pytest.approx(_em(key), abs=0.01)
         assert not notes
 
     def test_middle_is_the_default(self, mode):
@@ -644,7 +645,7 @@ class TestLabelLayoutRows:
         [ls] = _labels(d)
         assert ls.text_align == "right"
         assert ls.text_baseline == "alphabetic"
-        assert getattr(ls.y_offset, "field", "").endswith("_al_top")
+        assert getattr(ls.y_offset, "field", "").endswith("_al_top_dn")
 
 
 class TestAbbreviations:

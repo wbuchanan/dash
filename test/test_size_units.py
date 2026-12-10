@@ -173,7 +173,8 @@ def _assert_one_medium_note(notes, head):
 
 def _offset(fig):
     ls = _one_labelset(fig)
-    return float(ls.x_offset), float(ls.y_offset)
+    # y read upward: a Text glyph's y_offset runs down the screen.
+    return float(ls.x_offset), -float(ls.y_offset) + 0.0
 
 
 # Twoway's clock directions, in Bokeh's y-up screen offsets.

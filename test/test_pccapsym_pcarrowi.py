@@ -284,7 +284,8 @@ class TestMapPcarrowi:
 
     def test_a_label_is_drawn_at_the_tail_at_its_clock_position(self):
         _, fig, _, _ = self._draw(_LABELLED)
-        got = sorted(((round(ls.x_offset, 4), round(ls.y_offset, 4)),
+        # y read upward: a Text glyph's y_offset runs down the screen.
+        got = sorted(((round(ls.x_offset, 4), round(-ls.y_offset, 4) + 0.0),
                       list(ls.source.data[ls.text if isinstance(ls.text, str)
                                           else ls.text.field]),
                       [float(v) for v in ls.source.data["x1"]],
@@ -343,7 +344,7 @@ class TestMapPcarrowi:
         # WP-30 P1.12a (Evidence E5, twoway measured): pcarrow's origin is
         # half the scheme marker size (2.93334 px) + gap 2pt (2.66667 px).
         assert ls.x_offset == 0
-        assert ls.y_offset == pytest.approx(_D)
+        assert ls.y_offset == pytest.approx(-_D)  # a Text glyph's y_offset runs down the screen
         assert sorted(ls.source.data[ls.text if isinstance(ls.text, str)
                                      else ls.text.field]) == ["A", "B"]
         notes = [w for w in warns if "pcarrowi" in w and "clock" in w]

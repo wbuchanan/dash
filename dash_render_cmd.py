@@ -27,7 +27,7 @@ def _dash_cmd_dispatch(mapper):
 
 
 #: The command forms that have drawing code.
-_DASH_CMD_KEYS = ("c_quantile",)
+_DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity")
 
 
 def _dash_cmd_data(key, frame, spec):
@@ -88,14 +88,22 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
         raise ValueError("dash: the layer's rows hold no variable " + var)
     P = _DASH_RP + "_"
     rid = _ROW_ID_COLUMN
-    spec = {"var": var, "row_id": rid, "prefix": _DASH_RP}
+    # The page function's spec: the member's own keys (a part, a range,
+    # a weight ...), each a text; its columns: the variable, those the
+    # member lists under ``also``, and the row ids.
+    spec = {k: v for k, v in cm.items()
+            if k not in ("layer", "base", "y", "x", "yname", "xname",
+                         "also")}
+    spec.update({"var": var, "row_id": rid, "prefix": _DASH_RP})
+    cols = [var] + [c for c in str(cm.get("also", "")).split()
+                    if c in source.data and c != var] + [rid]
     members = (GlyphMapper._agg_member_ids(source, view)
                if view is not None else None)
     held = fig.__dict__.setdefault("_dash_cmd_held", {})
-    at = (key, var, id(source), id(view))
+    at = (key, var, str(cm.get("part", "")), id(source), id(view))
     if at not in held:
         held[at] = ColumnDataSource(_dash_cmd_data(
-            key, {var: source.data[var], rid: source.data[rid]},
+            key, {c: source.data[c] for c in cols},
             dict(spec, rows=members)))
     src = held[at]
     fn = getattr(mapper, "map_" + base)
@@ -108,13 +116,15 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
     for r in rends:
         r._dash_agg_source = r.data_source
         r._dash_agg_config = {"type": "cmd", "key": key, "spec": spec,
-                              "cols": [var, rid]}
+                              "cols": cols}
         r._dash_agg_rows = rows
     fields = [(P + str(cm.get(c, "")), str(cm.get(c + "name") or c))
               for c in ("y", "x")]
     for r in rends:
         r._dash_shape_hover = [(t, "@{%s}" % f) for f, t in fields]
-    if base == "scatter" and rends:
+    # A layer of points that are data rows lists them and selects them;
+    # one that is not (``pick`` "0": a histogram's labels) does neither.
+    if base == "scatter" and rends and str(cm.get("pick", "")) != "0":
         r = rends[0]
         r._dash_shape_table = {
             "columns": [f for f, _t in fields],

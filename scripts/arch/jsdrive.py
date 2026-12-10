@@ -202,6 +202,40 @@ def _cmd_calls():
             spec = {"var": "v", "row_id": "_rid", "prefix": "__dash",
                     "rows": keep}
             out.append(("dash_cmd_data", [key, tagged(rows), tagged(spec)]))
+    # WP-54 54-04, 54-05: the histogram command's normal curve and bar
+    # labels and the kdensity command's curves and at() layer, with and
+    # without a weight, over all the rows, a subset and none.
+    wrows = dict(rows, w=[1, 2, 1, 3, 1, 2, _N, 1, 2, 1],
+                 a=[14, 16, _N, 20, 22, 24, 26, 18, 30, 15])
+    base = {"var": "v", "row_id": "_rid", "prefix": "__dash"}
+    parts = [
+        ("c_histogram", {"part": "normal", "kind": "density", "width": "2.75",
+                         "lo": "15", "hi": "26"}),
+        ("c_histogram", {"part": "normal", "kind": "frequency",
+                         "width": "2.75", "wvar": "w"}),
+        ("c_histogram", {"part": "normal", "kind": "percent", "width": "1",
+                         "lo": "14.5", "hi": "26.5"}),
+        ("c_histogram", {"part": "labels", "kind": "fraction", "start": "15",
+                         "width": "2.75", "bin": "4", "discrete": "0"}),
+        ("c_histogram", {"part": "labels", "kind": "frequency", "start": "15",
+                         "width": "2.75", "bin": "4", "discrete": "0",
+                         "wvar": "w", "fit": "1", "tstart": "", "twidth": "",
+                         "tbin": "3"}),
+        ("c_kdensity", {"part": "curves", "lo": "12", "hi": "29", "df": "5",
+                        "wtype": ""}),
+        ("c_kdensity", {"part": "curves", "lo": "12", "hi": "29", "df": "0",
+                        "wtype": "iw", "wvar": "w"}),
+        ("c_kdensity", {"part": "at", "at": "a", "kernel": "epanechnikov",
+                        "wtype": ""}),
+        ("c_kdensity", {"part": "at", "at": "a", "kernel": "gaussian",
+                        "wtype": "aw", "wvar": "w", "bw": "1.5"}),
+        ("c_kdensity", {"part": "at", "at": "a", "kernel": "biweight",
+                        "wtype": "iw", "wvar": "w"}),
+    ]
+    for key, part in parts:
+        for keep in (None, [0, 2, 3, 5, 8], []):
+            spec = dict(base, rows=keep, **part)
+            out.append(("dash_cmd_data", [key, tagged(wrows), tagged(spec)]))
     return out
 
 

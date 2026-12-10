@@ -18,6 +18,7 @@ sys.path.insert(0, _HERE)
 
 import dash_render as dr  # noqa: E402
 import cmd_forms_helpers as cf  # noqa: E402
+import server_layer_defects_helpers as sld  # noqa: E402
 from server_layer_defects_helpers import _DF, make_spec, standalone  # noqa: E402
 
 _AUTO = pd.read_csv(os.path.join(_HERE, "fixtures", "data", "auto.csv"))
@@ -67,7 +68,127 @@ class TestQuantile:
             _columns("c_nosuch", [1.0, 2.0])
 
 
+def _curve(serset):
+    """A serset of two variables as (x, y): x is the one that only rises."""
+    a, b = (serset[k] for k in sorted(serset)[:2])
+    return (a, b) if np.all(np.diff(a) >= 0) and not np.all(
+        np.diff(b) >= 0) else (b, a)
+
+
+def _cmd(key, spec, frame=None):
+    frame = dict(frame or {"mpg": _AUTO["mpg"].to_numpy(float)})
+    n = len(next(iter(frame.values())))
+    frame[_RID] = list(range(n))
+    return dr._dash_cmd_data(key, frame, dict({"var": "mpg", "rows": None},
+                                              **spec))
+
+
+class TestHistogramAndKdensity:
+    """The layers twoway's own types do not draw, against the values
+    Stata's histogram and kdensity commands plotted (the functions are
+    evaluated in doubles, Stata's sersets hold floats)."""
+
+    @pytest.mark.parametrize("case,serset,spec", [
+        ("h_density_normal", 1, {"kind": "density", "width": "3.625"}),
+        ("h_fraction_normal", 1, {"kind": "fraction", "width": "3.625"}),
+        ("h_bin5_freq_normal", 1, {"kind": "frequency", "width": "5.8"}),
+        ("h_discrete_freq_normal", 2, {"kind": "frequency", "width": "1",
+                                       "lo": "11.5", "hi": "41.5"}),
+    ])
+    def test_the_histograms_normal_curve(self, case, serset, spec):
+        x, y = _curve(cf.plotted(case)[serset])
+        got = _cmd("c_histogram", dict(
+            {"part": "normal", "lo": "12", "hi": "41"}, **spec))
+        assert np.allclose(got[_P + "gx"], x, rtol=1e-6)
+        assert np.allclose(got[_P + "normal"], y, rtol=1e-5)
+
+    @pytest.mark.parametrize("case,kind", [
+        ("h_fraction_addlabels", "fraction"),
+        ("h_density_addlabels", "density")])
+    def test_the_histograms_labels_are_the_bars_heights(self, case, kind):
+        """A label for each bar of some rows, at its middle; the rows
+        kept after a move are counted over the same bars, and a bar of
+        none has no label."""
+        bars = cf.plotted(case)[0]
+        h, _lo, mid = (bars[k] for k in sorted(bars))
+        spec = {"part": "labels", "kind": kind, "start": "12",
+                "width": "3.625", "bin": "8", "discrete": "0"}
+        got = _cmd("c_histogram", spec)
+        keep = h > 0
+        assert np.allclose(got[_P + "h"], h[keep], rtol=1e-6)
+        assert np.allclose(got[_P + "bx"], mid[keep], rtol=1e-6)
+        assert got["mpg"] == got[_P + "h"]
+        mpg = _AUTO["mpg"].to_numpy(float)
+        few = _cmd("c_histogram", dict(
+            spec, kind="frequency", rows=[int(i) for i in np.flatnonzero(
+                mpg < 19.25)]))
+        assert few[_P + "bx"] == [13.8125, 17.4375]
+        assert few[_P + "h"] == [float((mpg < 15.625).sum()), float(
+            ((mpg >= 15.625) & (mpg < 19.25)).sum())]
+
+    def test_a_frequency_weight_counts_each_row_its_times(self):
+        v = np.array([1.0, 2.0, 4.0])
+        w = np.array([2.0, 1.0, 1.0])
+        spec = {"var": "v", "part": "normal", "kind": "density",
+                "width": "1", "lo": "1", "hi": "4"}
+        got = _cmd("c_histogram", dict(spec, wvar="w"),
+                   {"v": v, "w": w})
+        same = _cmd("c_histogram", spec, {"v": np.array([1.0, 1, 2, 4])})
+        assert got[_P + "normal"] == same[_P + "normal"]
+
+    def test_kdensitys_normal_and_students_curves(self):
+        _kd, normal, student = cf.plotted("k_normal_student")
+        nx, ny = _curve(normal)
+        _sx, sy = _curve(student)
+        got = _cmd("c_kdensity", {"part": "curves", "df": "5", "wtype": "",
+                                  "lo": repr(float(nx[0])),
+                                  "hi": repr(float(nx[-1]))})
+        assert np.allclose(got[_P + "gx"], nx, rtol=1e-6)
+        assert np.allclose(got[_P + "normal"], ny, rtol=1e-5)
+        assert np.allclose(got[_P + "student"], sy, rtol=1e-5)
+
+    def test_kdensity_at_a_variables_values(self):
+        """at(): the density at each value of the variable, in order, by
+        the command's kernel and the bandwidth its rule gives."""
+        x, d = _curve(cf.plotted("k_at")[0])
+        got = _cmd("c_kdensity", {"part": "at", "at": "mpg",
+                                  "kernel": "epanechnikov", "wtype": ""})
+        assert np.allclose(got[_P + "x"], x)
+        assert np.allclose(got[_P + "d"], d, rtol=1e-5)
+
+
 class TestTheLayers:
+
+    def test_a_histogram_commands_layers(self, tmp_path):
+        """dash histogram mpg, frequency normal kdensity addlabels:
+        twoway's own bars and kdensity curve keep their types -- the
+        curve's recount scaling its area by the rows kept -- and the
+        command adds its normal curve and one label a bar, which are not
+        rows to list or select."""
+        figs, _html, said = standalone(tmp_path, make_spec(
+            cf.histogram_plots(), graph_options={"table": "on"}))
+        fig = figs[0]
+        cfgs = [r._dash_agg_config for r in fig.renderers
+                if getattr(r, "_dash_agg_config", None)]
+        kinds = [(c["type"], c.get("key")) for c in cfgs]
+        assert ("histogram", None) in kinds and ("kdensity", None) in kinds
+        assert kinds.count(("cmd", "c_histogram")) == 2
+        kd = next(c for c in cfgs if c["type"] == "kdensity")
+        assert kd["area_n"] == 3.625
+        parts = {c["spec"]["part"]: c for c in cfgs if c["type"] == "cmd"}
+        assert set(parts) == {"normal", "labels"}
+        lab = next(r for r in fig.renderers
+                   if getattr(r, "_dash_agg_config", None) is parts["labels"])
+        mpg = _DF["mpg"].dropna().to_numpy(float)
+        want = _cmd("c_histogram", parts["labels"]["spec"], {"mpg": mpg})
+        assert list(lab.data_source.data[_P + "h"]) == want[_P + "h"]
+        assert not getattr(lab, "_dash_shape_table", None)
+        [txt] = [r.glyph for r in fig.renderers
+                 if type(r.glyph).__name__ == "Text"
+                 and r.data_source is lab.data_source]
+        assert txt.y_offset < 0 and txt.text_baseline == "bottom"
+        assert not [s for s in said if "no glyph mapper" in s], said
+
 
     def test_points_and_line_on_the_commands_columns(self, tmp_path):
         """dash quantile mpg: a scatter of Q on F and a line of the
@@ -119,3 +240,21 @@ class TestTheLayers:
         kept = sorted(_DF.loc[_DF["foreign"] == 1, "mpg"])
         assert list(pts.data_source.data[_P + "q"]) == kept
         assert len(pts._dash_agg_rows) == len(kept)
+
+    def test_the_axes_follow_the_commands_columns_alone(self, tmp_path,
+                                                        monkeypatch):
+        """kdensity, at(u) with u missing on some rows: the plot is
+        written on mpg and u, which it does not draw, so neither scales
+        an axis (the y axis ran to mpg's values: BUGS.md, 10dec2026)."""
+        df = _DF.copy()
+        df["u"] = [9.0, 12, 15, 18, 21, 24, 27, 30, np.nan, np.nan]
+        monkeypatch.setattr(sld, "_DF", df)
+        cm = {"layer": 1, "base": "line", "var": "mpg", "part": "at",
+              "at": "u", "kernel": "epanechnikov", "wtype": "",
+              "also": "u ", "y": "d", "x": "x", "yname": "K", "xname": "M"}
+        figs, _html, _said = standalone(tmp_path, make_spec([
+            {"type": "c_kdensity", "yvar": "mpg", "xvar": "u",
+             "options": {"cm": cm}}]))
+        top = max(figs[0].renderers[0].data_source.data[_P + "d"])
+        assert figs[0].y_range.end < 2 * top
+

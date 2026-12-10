@@ -47,7 +47,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile
+    local _dc_own c_quantile c_histogram c_kdensity
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -85,6 +85,9 @@ program define _dash_cmd_run, rclass
     local _dr_rc = _rc
     if `_dr_rc' {
         capture mata: mata drop _dash_cmd_ride
+        capture mata: mata drop _dash_cmd_lay
+        capture mata: mata drop _dash_cmd_p
+        if "$dash__cm_gen" != "" capture drop $dash__cm_gen
         capture macro drop dash__cm_*
         exit `_dr_rc'
     }
@@ -143,6 +146,308 @@ program define _dash_cmd_k_c_quantile, rclass
     mata: _dash_cmd_layer(1, "scatter", ("var", st_local("varlist"), "y", "q", "x", "f", "yname", st_local("_cq_y"), "xname", "Fraction of the data"))
     mata: _dash_cmd_layer(2, "line", ("var", st_local("varlist"), "y", "ref", "x", "f", "yname", "Reference", "xname", "Fraction of the data"))
     global dash__cm_n 2
+end
+
+// ================================================================
+// _dash_cmd_k_c_histogram  -- histogram's grammar
+// ================================================================
+// Stata's histogram (histogram.ado, read line by line; traced,
+// cmd_traced_calls_truth.json h_*): varname [fw] [if] [in] [, discrete
+// bins() start() width() density fraction frequency percent kdensity
+// normal addlabels horizontal binrescale kdenopts() normopts()
+// addlabopts() plot() addplot() by() twoway's options].  The bins are
+// Stata's own (twoway__histogram_gen, which also prints the line
+// "(bin=8, start=12, width=3.625)"), and the layers are those of
+// histogram.ado's twoway call:
+//   (histogram v, <type> start() bin()|width() ytitle() xtitle()
+//    plotregion(margin(b=0)) <options>)
+//   (kdensity v, lstyle(refline) range() area() <kdenopts>)
+//   the normal density of the rows' mean and sd, lstyle(refline)
+//   each bar's height as a marker label over it, msymbol(none)
+//    mlabposition(12) <addlabopts>
+// The bars and the kdensity curve are twoway's own layers,
+// counted again by twoway's rules after a filter move; over bars of
+// counts the curve's area follows the kept rows (area_n).  The normal
+// density and the labels are the page function's (dash_c_histogram).  No legend unless
+// plot() or addplot() is typed.  Refusals in Stata's words and order.
+// ================================================================
+program define _dash_cmd_k_c_histogram, rclass
+    version 19
+    syntax varname(numeric) [fw] [if] [in] [, *]
+    if _N == 0 error 2000
+    mata: _dash_cmd_take(st_local("options"), "discrete:d! bins:bin start:start width:w density:den! fraction:frac! frequency:freq! percent:percent! kdensity:kden! normal:norm! addlabels:addl! horizontal:hor! binrescale:binrescale! kdenopts:kdenop normopts:normop addlabopts:addlabop plot:plot addplot:addplot by:by?")
+    if `_ct_n_discrete' & `_ct_n_bins' {
+        display as error "options discrete and bins() may not be combined"
+        exit 198
+    }
+    if `_ct_n_bins' & `_ct_n_width' {
+        display as error "options bins() and width() may not be combined"
+        exit 198
+    }
+    local _ch_type ""
+    foreach _ch_t in density fraction frequency percent {
+        if `_ct_n_`_ch_t'' local _ch_type `_ch_type' `_ch_t'
+    }
+    if `: word count `_ch_type'' > 1 {
+        display as error "options `_ch_type' may not be combined"
+        exit 198
+    }
+    if "`_ch_type'" == "" local _ch_type density
+    quietly count `if' `in'
+    if r(N) == 0 error 2000
+    local _ch_by 0
+    if `_ct_n_by' {
+        gettoken _ch_byv : _ct_by, parse(" ,")
+        if inlist(`"`_ch_byv'"', "", ",") {
+            display as error "option by() requires a varlist"
+            exit 198
+        }
+        local _ch_by 1
+    }
+    local _ch_norm = `_ct_n_normal' | `: length local _ct_normopts'
+    local _ch_kden = `_ct_n_kdensity' | `: length local _ct_kdenopts'
+    local _ch_labs = `_ct_n_addlabels' | `: length local _ct_addlabopts'
+    local _ch_dens "`=cond(`_ch_norm', "normal", "")' `=cond(`_ch_kden', "kdensity", "")'"
+    local _ch_dens : list retokenize _ch_dens
+    local _ch_s = cond(`: word count `_ch_dens'' != 1, "s", "")
+    if `_ch_by' & "`_ch_type'" == "frequency" & "`_ch_dens'" != "" {
+        display as error "{p}option frequency may not be combined with the `_ch_dens' and by() option`_ch_s'{p_end}"
+        exit 191
+    }
+    if `_ch_by' & inlist("`_ch_type'", "fraction", "percent") & "`_ch_dens'" != "" & `_ct_n_binrescale' {
+        display as error "{p}option {bf:`_ch_type'} may not be combined with the `_ch_dens' and by() option`_ch_s' when {bf:binrescale} is specified{p_end}"
+        exit 191
+    }
+    local _ch_wt ""
+    local _ch_wv ""
+    if "`weight'" != "" {
+        local _ch_wt "[`weight'`exp']"
+        // The weight as a column of the page, when it is one variable.
+        local _ch_we : subinstr local exp "=" ""
+        capture confirm numeric variable `_ch_we'
+        if !_rc & `: word count `_ch_we'' == 1 local _ch_wv `_ch_we'
+    }
+    // Stata's bins and its displayed line.
+    local _ch_ho "`=cond(`_ct_n_discrete', "discrete", "")' `_ch_type'"
+    if `_ct_n_bins' local _ch_ho `"`_ch_ho' bin(`_ct_bins')"'
+    if `_ct_n_start' local _ch_ho `"`_ch_ho' start(`_ct_start')"'
+    if `_ct_n_width' local _ch_ho `"`_ch_ho' width(`_ct_width')"'
+    local _ch_q = cond(`_ch_by', "quietly", "")
+    `_ch_q' twoway__histogram_gen `varlist' `_ch_wt' `if' `in', `_ch_ho' display
+    local _ch_min `r(min)'
+    local _ch_max `r(max)'
+    local _ch_bin `r(bin)'
+    local _ch_wid `r(width)'
+    local _ch_area `r(area)'
+    local _ch_ho `r(type)'
+    local _ch_rng "range(`_ch_min' `_ch_max')"
+    if `_ct_n_binrescale' & `_ch_by' {
+        if `_ct_n_bins' local _ch_ho `_ch_ho' bin(`_ch_bin')
+        if `_ct_n_start' local _ch_ho `_ch_ho' start(`_ch_min')
+        if `_ct_n_width' local _ch_ho `_ch_ho' width(`_ch_wid')
+        if `_ct_n_discrete' local _ch_ho `_ch_ho' discrete
+        local _ch_rng ""
+    }
+    else if !`_ch_by' & !`_ct_n_discrete' & !`_ct_n_width' local _ch_ho `_ch_ho' start(`_ch_min') bin(`_ch_bin')
+    else local _ch_ho `_ch_ho' start(`_ch_min') width(`_ch_wid')
+    local _ch_ar = cond("`_ch_type'" != "density", "area(`_ch_area')", "")
+    local _ch_hz = cond(`_ct_n_horizontal', "horizontal", "")
+    return clear
+
+    local _ch_xt : variable label `varlist'
+    if `"`macval(_ch_xt)'"' == "" local _ch_xt `varlist'
+    local _ch_yt = strupper(substr("`_ch_type'", 1, 1)) + substr("`_ch_type'", 2, .)
+    mata: st_local("_ch_g", "ytitle(" + _dash_cmd_cq(st_local(st_local("_ch_hz") == "" ? "_ch_yt" : "_ch_xt")) + ") xtitle(" + _dash_cmd_cq(st_local(st_local("_ch_hz") == "" ? "_ch_xt" : "_ch_yt")) + ")")
+    local _ch_g `"`macval(_ch_g)' plotregion(margin(`=cond("`_ch_hz'" == "", "b", "l")'=0))"'
+
+    // The layers, in histogram.ado's order.
+    local _ch_k 1
+    local _ch_leg ""
+    mata: _dash_cmd_lay = ("histogram " + st_local("varlist"), st_local("_ch_ho") + " " + st_local("_ch_hz"), "w")
+    mata: _dash_cmd_layer(1, "histogram", ("own", "1"))
+    if `_ch_kden' {
+        local ++_ch_k
+        mata: _dash_cmd_lay = _dash_cmd_lay \ ("kdensity " + st_local("varlist"), "lstyle(refline) " + st_local("_ch_hz") + " " + st_local("_ch_rng") + " " + st_local("_ch_ar") + " " + st_local("_ct_kdenopts"), "w")
+        if "`_ch_type'" == "frequency" mata: _dash_cmd_layer(`_ch_k', "kdensity", ("own", "1", "area_n", st_local("_ch_wid")))
+        else mata: _dash_cmd_layer(`_ch_k', "kdensity", ("own", "1"))
+        local _ch_leg `"`_ch_leg' label(`_ch_k' "kdensity `varlist'")"'
+    }
+    if `_ch_norm' {
+        local ++_ch_k
+        mata: _dash_cmd_lay = _dash_cmd_lay \ ("line " + st_local("varlist") + " " + st_local("varlist"), "lstyle(refline) " + st_local("_ct_normopts"), "")
+        mata: _dash_cmd_p = ("var", st_local("varlist"), "part", "normal", "kind", st_local("_ch_type"), "width", st_local("_ch_wid"))
+        if "`_ch_rng'" != "" mata: _dash_cmd_p = _dash_cmd_p, ("lo", st_local("_ch_min"), "hi", st_local("_ch_max"))
+        if "`_ch_wv'" != "" mata: _dash_cmd_p = _dash_cmd_p, ("wvar", st_local("_ch_wv"), "also", st_local("_ch_wv"))
+        if "`_ch_hz'" == "" mata: _dash_cmd_p = _dash_cmd_p, ("y", "normal", "x", "gx", "yname", "normal " + st_local("varlist"), "xname", st_local("_ch_xt"))
+        else mata: _dash_cmd_p = _dash_cmd_p, ("y", "gx", "x", "normal", "yname", st_local("_ch_xt"), "xname", "normal " + st_local("varlist"))
+        mata: _dash_cmd_layer(`_ch_k', "line", _dash_cmd_p)
+        capture mata: mata drop _dash_cmd_p
+        local _ch_leg `"`_ch_leg' label(`_ch_k' "normal `varlist'")"'
+    }
+    if `_ch_labs' {
+        local ++_ch_k
+        local _ch_leg `"`_ch_leg' label(`_ch_k' "`_ch_yt'")"'
+        // Each bar's height over it, in %6.4g (twoway_histogram_parse
+        // .class), at 12 o'clock, or 3 beside a horizontal bar.
+        mata: _dash_cmd_lay = _dash_cmd_lay \ ("scatter " + st_local("varlist") + " " + st_local("varlist"), "msymbol(none) mlabcolor(black) mlabel(" + st_local("varlist") + ") mlabformat(%6.4g) mlabposition(" + (st_local("_ch_hz") == "" ? "12" : "3") + ") " + st_local("_ct_addlabopts"), "")
+        mata: _dash_cmd_p = ("var", st_local("varlist"), "part", "labels", "kind", st_local("_ch_type"), "start", st_local("_ch_min"), "width", st_local("_ch_wid"), "bin", st_local("_ch_bin"), "discrete", st_local("_ct_n_discrete"), "pick", "0")
+        if "`_ch_rng'" == "" mata: _dash_cmd_p = _dash_cmd_p, ("fit", "1", "tstart", st_local("_ct_start"), "twidth", st_local("_ct_width"), "tbin", st_local("_ct_bins"))
+        if "`_ch_wv'" != "" mata: _dash_cmd_p = _dash_cmd_p, ("wvar", st_local("_ch_wv"), "also", st_local("_ch_wv"))
+        if "`_ch_hz'" == "" mata: _dash_cmd_p = _dash_cmd_p, ("y", "h", "x", "bx", "yname", st_local("_ch_yt"), "xname", st_local("_ch_xt"))
+        else mata: _dash_cmd_p = _dash_cmd_p, ("y", "bx", "x", "h", "yname", st_local("_ch_xt"), "xname", st_local("_ch_yt"))
+        mata: _dash_cmd_layer(`_ch_k', "scatter", _dash_cmd_p)
+        capture mata: mata drop _dash_cmd_p
+    }
+    // No legend unless plot() or addplot() is typed; under by() the
+    // graph's own legend stands, with Stata's names for the curves.
+    local _ch_off = cond(!`_ch_by' & !`: length local _ct_plot' & !`: length local _ct_addplot', "off", "")
+    local _ch_g `"`macval(_ch_g)' legend(cols(1) `_ch_leg' `_ch_off')"'
+    mata: st_local("_ch_ifin", st_local("if") + " " + st_local("in"))
+    mata: _dash_cmd_ride_of(_dash_cmd_lay, st_local("_ch_ifin"), st_local("_ch_wt"), st_local("_ch_g") + " " + st_local("_ct_rest"), st_local("_ct_plot"), st_local("_ct_addplot"))
+    capture mata: mata drop _dash_cmd_lay
+    global dash__cm_n `_ch_k'
+end
+
+// ================================================================
+// _dash_cmd_k_c_kdensity  -- kdensity's grammar
+// ================================================================
+// Stata's kdensity (kdensity.ado, read line by line; traced,
+// cmd_traced_calls_truth.json k_*): varname [if] [in] [fw aw iw] [,
+// generate() at() n() width() bwidth() kernel() nograph, the old kernel
+// words, normal student() normopts() stopts() plot() addplot() twoway's
+// options].  Stata's own command runs first with nograph (D112): its
+// refusals, its "(n() set to #)" line, r() and the variables of
+// generate() are Stata's.  With nograph typed that is all (D115).  The
+// picture is histogram.ado's kin:
+//   the density on Stata's grid -- twoway's kdensity over n() points of
+//   range() -- title "Kernel density estimate", ytitle "Density", the
+//   note "kernel = <name>, bandwidth = <#>"
+//   the normal density, and Student's t, of the rows' mean and sd
+// with a legend once there is a second curve.  at() draws the density
+// at that variable's values (the page function's, dash_c_kdensity, as
+// the normal and t curves are).  An iweight is drawn as an aweight
+// times the weights' sum (_KDE does not divide by it).  The names
+// generate() made go in dash__cm_gen: _dash_family drops them when the
+// picture is refused, as Stata leaves none behind then.
+// ================================================================
+program define _dash_cmd_k_c_kdensity, rclass
+    version 19
+    syntax varname(numeric) [if] [in] [fw aw iw] [, *]
+    local _ck_wt ""
+    if "`weight'" != "" local _ck_wt "[`weight'`exp']"
+    mata: _dash_cmd_take(st_local("options"), "generate:g at:at n:n width:w bwidth:bw kernel:k nograph:nogr! biweight:bi! cosine:cos! epanechnikov:ep! gaussian:gau! parzen:par! rectangle:rec! triangle:tri! epan2:epan2! normal:nor! student:stu normopts:normop stopts:stop plot:plot addplot:addplot by:by")
+    if `_ct_n_by' {
+        display as error "option by() not allowed"
+        exit 191
+    }
+    if `_ct_n_nograph' {
+        // Stata's command as typed: it draws nothing and refuses what
+        // it refuses beside nograph.
+        kdensity `varlist' `if' `in' `_ck_wt', `macval(options)'
+        return add
+        exit
+    }
+    if `: length local _ct_normopts' local _ct_n_normal 1
+    local _ck_df 0
+    if `_ct_n_student' {
+        capture confirm integer number `_ct_student'
+        if _rc {
+            display as error "option student() incorrectly specified"
+            exit 198
+        }
+        local _ck_df `_ct_student'
+    }
+    if `: length local _ct_stopts' & `_ck_df' < 1 {
+        display as error "option {bf:student()} is required by option {bf:stopts()}"
+        exit 198
+    }
+    // Stata's command, undrawn: the options that compute.
+    local _ck_own ""
+    foreach _ck_o in generate at n width bwidth kernel {
+        if `_ct_n_`_ck_o'' local _ck_own `"`_ck_own' `_ck_o'(`_ct_`_ck_o'')"'
+    }
+    foreach _ck_o in biweight cosine epanechnikov gaussian parzen rectangle triangle epan2 {
+        if `_ct_n_`_ck_o'' local _ck_own `"`_ck_own' `_ck_o'"'
+    }
+    tempvar _ck_gx _ck_gd
+    if !`_ct_n_generate' & !`_ct_n_at' local _ck_own `"`_ck_own' generate(`_ck_gx' `_ck_gd')"'
+    kdensity `varlist' `if' `in' `_ck_wt', `_ck_own' nograph
+    local _ck_bw = r(bwidth)
+    local _ck_n = r(n)
+    local _ck_kern `r(kernel)'
+    return add
+    if `_ct_n_generate' global dash__cm_gen `_ct_generate'
+    // The grid's ends, the range of the curves.
+    local _ck_grid `_ck_gx'
+    if `_ct_n_at' local _ck_grid `_ct_at'
+    else if `: word count `_ct_generate'' == 2 local _ck_grid : word 1 of `_ct_generate'
+    quietly summarize `_ck_grid', meanonly
+    local _ck_lo `r(min)'
+    local _ck_hi `r(max)'
+    marksample _ck_use
+    quietly count if `_ck_use'
+    local _ck_nobs = r(N)
+    // The note, as kdensity.ado writes the bandwidth.
+    local _ck_bt = string(round(`_ck_bw', 0.0001))
+    if `_ck_bt' == 0 local _ck_bt : display %10.3e `_ck_bw'
+    else local _ck_bt : display %6.4f `_ck_bw'
+    if `_ck_bw' == 0 local _ck_bt 0
+    local _ck_xt : variable label `varlist'
+    if `"`macval(_ck_xt)'"' == "" local _ck_xt `varlist'
+    mata: st_local("_ck_g", "title(" + _dash_cmd_cq("Kernel density estimate") + ") ytitle(" + _dash_cmd_cq("Density") + ") xtitle(" + _dash_cmd_cq(st_local("_ck_xt")) + ") note(" + _dash_cmd_cq("kernel = " + st_local("_ck_kern") + ", bandwidth = " + strtrim(st_local("_ck_bt"))) + ")")
+
+    // The weight a twoway layer takes, and the page function's.
+    local _ck_w2 `_ck_wt'
+    local _ck_wv ""
+    local _ck_area ""
+    if "`weight'" != "" {
+        local _ck_we : subinstr local exp "=" ""
+        capture confirm numeric variable `_ck_we'
+        if !_rc & `: word count `_ck_we'' == 1 local _ck_wv `_ck_we'
+        if "`weight'" == "iweight" {
+            local _ck_w2 "[aweight`exp']"
+            tempvar _ck_wx
+            quietly generate double `_ck_wx' `exp' if `_ck_use'
+            quietly summarize `_ck_wx', meanonly
+            local _ck_area "area(`r(sum)')"
+        }
+    }
+    local _ck_wty = cond("`weight'" == "", "", substr("`weight'", 1, 1) + "w")
+    local _ck_fix = `_ct_n_width' | `_ct_n_bwidth'
+
+    local _ck_k 1
+    local _ck_leg `"label(1 "Kernel density estimate")"'
+    if !`_ct_n_at' {
+        local _ck_o1 ""
+        if `_ck_nobs' local _ck_o1 "n(`_ck_n') range(`_ck_lo' `_ck_hi') kernel(`_ck_kern') `_ck_area'"
+        if `_ck_nobs' & `_ck_fix' local _ck_o1 "`_ck_o1' bwidth(`_ck_bw')"
+        mata: _dash_cmd_lay = ("kdensity " + st_local("varlist"), st_local("_ck_o1"), "w")
+        mata: _dash_cmd_layer(1, "kdensity", ("own", "1"))
+    }
+    else {
+        mata: _dash_cmd_lay = ("line " + st_local("varlist") + " " + st_local("_ct_at"), "", "")
+        mata: _dash_cmd_p = ("var", st_local("varlist"), "part", "at", "at", st_local("_ct_at"), "kernel", st_local("_ck_kern"), "wtype", st_local("_ck_wty"), "also", st_local("_ct_at") + " " + st_local("_ck_wv"), "y", "d", "x", "x", "yname", "Kernel density estimate", "xname", st_local("_ck_xt"))
+        if "`_ck_wv'" != "" mata: _dash_cmd_p = _dash_cmd_p, ("wvar", st_local("_ck_wv"))
+        if `_ck_fix' mata: _dash_cmd_p = _dash_cmd_p, ("bw", st_local("_ck_bw"))
+        mata: _dash_cmd_layer(1, "line", _dash_cmd_p)
+    }
+    foreach _ck_c in normal student {
+        if "`_ck_c'" == "normal" & !`_ct_n_normal' continue
+        if "`_ck_c'" == "student" & `_ck_df' < 1 continue
+        local ++_ck_k
+        local _ck_nm = cond("`_ck_c'" == "normal", "Normal density", "t density, df = `_ck_df'")
+        mata: _dash_cmd_lay = _dash_cmd_lay \ ("line " + st_local("varlist") + " " + st_local("varlist"), (st_local("_ck_c") == "normal" ? st_local("_ct_normopts") : st_local("_ct_stopts")), "")
+        mata: _dash_cmd_p = ("var", st_local("varlist"), "part", "curves", "lo", st_local("_ck_lo"), "hi", st_local("_ck_hi"), "df", st_local("_ck_df"), "wtype", st_local("_ck_wty"), "also", st_local("_ck_wv"), "y", st_local("_ck_c"), "x", "gx", "yname", st_local("_ck_nm"), "xname", st_local("_ck_xt"))
+        if "`_ck_wv'" != "" mata: _dash_cmd_p = _dash_cmd_p, ("wvar", st_local("_ck_wv"))
+        mata: _dash_cmd_layer(`_ck_k', "line", _dash_cmd_p)
+        local _ck_leg `"`_ck_leg' label(`_ck_k' "`_ck_nm'")"'
+    }
+    capture mata: mata drop _dash_cmd_p
+    local _ck_g `"`macval(_ck_g)' legend(cols(1) `_ck_leg')"'
+    mata: st_local("_ck_ifin", st_local("if") + " " + st_local("in"))
+    mata: _dash_cmd_ride_of(_dash_cmd_lay, st_local("_ck_ifin"), st_local("_ck_w2"), st_local("_ck_g") + " " + st_local("_ct_rest"), st_local("_ct_plot"), st_local("_ct_addplot"))
+    capture mata: mata drop _dash_cmd_lay
+    global dash__cm_n `_ck_k'
 end
 
 // ================================================================
@@ -228,7 +533,7 @@ program _dash_require_cmd_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two
+    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

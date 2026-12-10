@@ -420,7 +420,7 @@ class TestTheClockPositionPlacesTheLabelAsTwowayDoes:
         # WP-30 P1.12a (Evidence E5, twoway measured): 12 o'clock is
         # radius + default gap, 2.93334 + 2.66667 px, straight up.
         assert ls.x_offset == 0
-        assert ls.y_offset == pytest.approx(_DEF)
+        assert ls.y_offset == pytest.approx(-_DEF)  # a Text glyph's y_offset runs down the screen
 
     def test_every_label_of_a_two_ended_type_is_placed_alike(self):
         """rcapsym labels both ends, each with the same anchor."""

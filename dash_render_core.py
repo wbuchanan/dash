@@ -5530,13 +5530,17 @@ def _dash_layer_rows_vars(plot):
     yy x2`` with x2 missing past row 20 ticks y 0(20)100).  Letters before
     ``horizontal`` turns them.  Empty for the layers that draw no variable
     of their own (histogram, kdensity, function, the immediate types,
-    contour) and the fits of :data:`_DASH_ROWS_CC_TYPES`; x only for
+    contour, a command form's layer) and the fits of :data:`_DASH_ROWS_CC_TYPES`; x only for
     :data:`_DASH_ROWS_X_ONLY`."""
     out = {"x": [], "y": []}
     if not isinstance(plot, dict):
         return out
     t = str(plot.get("type", "") or "").strip().lower()
     if t in _DASH_ROWS_NONE or t in _DASH_ROWS_CC_TYPES:
+        return out
+    if t.startswith("c_"):
+        # A command form's layer (WP-54) draws the page function's
+        # columns; the variables its plot is written on are not drawn.
         return out
     for letter in ("x", "y"):
         if letter == "y" and t in _DASH_ROWS_X_ONLY:

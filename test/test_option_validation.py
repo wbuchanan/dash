@@ -1017,7 +1017,7 @@ class TestTheDefaultIsWhatTheSchemeGives:
         # WP-30 P1.12a: twoway's mlabgap default is 1.4 % of the 4-inch
         # reference, 5.6 px (it was 4); approx absorbs the 4e-6 px the
         # point-to-pixel constant carries.
-        assert (ls[0].x_offset, ls[0].y_offset) == (0, pytest.approx(5.6, abs=1e-4))
+        assert (ls[0].x_offset, ls[0].y_offset) == (0, pytest.approx(-5.6, abs=1e-4))
         assert (ls[0].text_align, ls[0].text_baseline) == ("center",
                                                            "bottom")
 

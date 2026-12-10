@@ -660,6 +660,13 @@ COVERAGE = {
         "_dash_cmd_k_c_quantile": ("test_wp54_truth.cscript:Q5403-1",
                                    "test_wp54_truth.cscript:Q5403-2",
                                    "test_wp54_truth.cscript:Q5403-3"),
+        # WP-54 54-04, 54-05: through dash histogram and dash kdensity.
+        "_dash_cmd_k_c_histogram": ("test_wp54_truth.cscript:Q5404-1",
+                                    "test_wp54_truth.cscript:Q5404-2",
+                                    "test_wp54_truth.cscript:Q5404-3"),
+        "_dash_cmd_k_c_kdensity": ("test_wp54_truth.cscript:Q5405-1",
+                                   "test_wp54_truth.cscript:Q5405-2",
+                                   "test_wp54_truth.cscript:Q5405-3"),
         "_dash_cmd_split": ("test_wp54_truth.cscript:Q5402-2",
                             "test_wp54_truth.cscript:Q5402-3"),
         # Q5402-4: its own function dropped and put back, then every
@@ -678,6 +685,8 @@ COVERAGE = {
         "_dash_cmd_take": ("test_wp54_truth.cscript:Q5403-4",),
         "_dash_cmd_layer": ("test_wp54_truth.cscript:Q5403-4",),
         "_dash_cmd_cq": ("test_wp54_truth.cscript:Q5403-2",),
+        "_dash_cmd_ride_of": ("test_wp54_truth.cscript:Q5404-4",
+                              "test_wp54_truth.cscript:Q5404-2"),
         "_dash_cmd_ride_two": ("test_wp54_truth.cscript:Q5403-2",
                                "test_wp54_truth.cscript:Q5403-3"),
     },

@@ -122,8 +122,10 @@ def _clocks_of(models):
         for i, t in enumerate(texts):
             if pd.isna(xs[i]) or pd.isna(ys[i]):
                 continue
-            out.setdefault(str(t), []).append(
-                _clock_of(*(c[i] for c in cols)))
+            # A Text glyph's y_offset runs down the screen; the clock's
+            # unit vectors run up.
+            out.setdefault(str(t), []).append(_clock_of(
+                cols[0][i], -cols[1][i], cols[2][i], cols[3][i]))
     return out
 
 

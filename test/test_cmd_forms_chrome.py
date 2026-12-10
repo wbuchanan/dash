@@ -86,3 +86,57 @@ def test_a_filter_move_counts_every_layer_again(tmp_path):
     for _kind, n, got_ref, got_q in after["layers"]:
         assert (n, got_ref, got_q) == (len(q), ref, q)
     assert after["table"] == [len(q)]
+
+
+#: The histogram command's page-computed columns and its kdensity
+#: curve's area under the line.
+_READ_H = r"""
+(() => { const all = [...Bokeh.documents[0]._all_models.values()];
+ const f = all.filter(m => m.type === 'Plot' || m.type === 'Figure')[0];
+ const col = (k) => { const r = f.renderers.find(r => r.data_source.data[k] !== undefined);
+   return r ? Array.from(r.data_source.data[k]) : null; };
+ const kd = f.renderers.find(r => r.glyph.type === 'Line'
+   && r.data_source.data.x !== undefined && r.data_source.data.y !== undefined);
+ const x = Array.from(kd.data_source.data.x), y = Array.from(kd.data_source.data.y);
+ let area = 0;
+ for (let i = 1; i < x.length; i++) area += (x[i] - x[i - 1]) * (y[i] + y[i - 1]) / 2;
+ return JSON.stringify({normal: col('%(P)snormal'), h: col('%(P)sh'),
+                        bx: col('%(P)sbx'), area: area}); })()
+""" % {"P": _P}
+
+
+def test_a_histogram_commands_layers_follow_the_kept_rows(tmp_path):
+    """dash histogram, frequency normal kdensity addlabels after a move:
+    the normal curve and the labels are counted over the kept rows, and
+    twoway's own kdensity curve keeps the area of the kept rows' bars."""
+    # area(): the count times the bin width, as the command writes it.
+    plots = cf.histogram_plots(
+        area=repr(float(_DF["mpg"].notna().sum()) * 3.625))
+    spec = make_spec(plots, build_options={"filter": "foreign"})
+    _figs, html, _said = standalone(tmp_path, spec)
+    page = tmp_path / "h.html"
+    page.write_text(html, encoding="utf-8")
+
+    def want(frame, k):
+        cm = dict(plots[k]["options"]["cm"], rows=None)
+        return dr._dash_cmd_data(
+            "c_histogram",
+            {"mpg": frame["mpg"], dr._ROW_ID_COLUMN: range(len(frame))}, cm)
+
+    with RangeProbe(str(page)) as p:
+        p.wait_settled(3)
+        before = json.loads(p._eval(_READ_H))
+        p._eval(_MOVE)
+        p.wait_settled(3)
+        after = json.loads(p._eval(_READ_H))
+        errors = p.js_errors()
+    assert not errors, errors
+    kept = _DF[_DF["foreign"] == 1]
+    for got, frame in ((before, _DF), (after, kept)):
+        assert got["normal"] == pytest.approx(want(frame, 2)[_P + "normal"])
+        assert got["h"] == want(frame, 3)[_P + "h"]
+        assert got["bx"] == want(frame, 3)[_P + "bx"]
+    n_all, n_kept = _DF["mpg"].notna().sum(), kept["mpg"].notna().sum()
+    assert 0 < n_kept < n_all
+    assert after["area"] / before["area"] == pytest.approx(
+        n_kept / n_all, rel=0.2)

@@ -7320,3 +7320,33 @@
   - Suggested fix: None.
   - Resolution: Will not be fixed 10dec2026 (D89): after the fixes pairs.py's verdict for every pair is "cannot be seen": the points' and the line's edges move by at most 3 px (qu-if, measured last: centre 0.3% of the graph, size 0.4%), and each whole image was read beside Stata's. Bounded by test/test_cmd_forms.py (the plotted values are Stata's, bit for bit).
 
+- [x] Title: A marker label above or below its point was drawn mirrored
+  - File Names and Line Numbers: dash_render_glyphs.py GlyphMapper._apply_mlabel_opts (the Text glyph's y_offset)
+  - Description: Found 10dec2026 (WP-54 section 54-04) on the histogram command's bar labels, and measured on plain twoway scatters with scripts/corpus/pairs.py: `scatter mpg weight, mlabel(mpg) mlabposition(12)` drew each label on its point, 11 px below Stata's, and mlabposition(6) 13 px off. Since the labels became a Text glyph (WP-47 MS-15, 11nov2026) their vertical offset was still written y up, as a LabelSet's ran; a Text glyph's runs down the screen. Positions 3 and 9 (no vertical offset) were right, which is why the default never showed it; mlabalignment() and mlabvposition() were mirrored the same way.
+  - Suggested fix: Turn the offset once, where the Text glyph is made; a row's offset column into a column of its own.
+  - Resolution: Fixed 10dec2026 (WP-54 54-04). After the fix the four scatter pairs measure 2 to 4 px ("cannot be seen"). Pinned by test/test_glyphs.py test_mlabposition_12_sits_above_its_point (failed before the fix); the tests that read the old sign were rewritten (test_mlabvposition.py, test_noted_options_drawn.py, test_help_claims_5.py, test_immediate_values.py, test_pccapsym_pcarrowi.py, test_size_units.py, test_option_validation.py).
+
+- [x] Title: A command form's layer scaled the axes by variables it does not draw
+  - File Names and Line Numbers: dash_render_core.py _dash_layer_rows_vars
+  - Description: Found 10dec2026 (WP-54 section 54-05). `dash kdensity mpg, at(u)` with u missing on some rows drew a y axis to 40, mpg's values, and the density flat along the foot: a command form's plot is written on its variable and its at() variable, and the axis rows of a layer whose variables are not all present on every row are read from those variables.
+  - Suggested fix: A command form's layer names no axis variables; its axes follow the page function's columns.
+  - Resolution: Fixed 10dec2026 (WP-54 54-05). Pinned by test/test_cmd_forms.py test_the_axes_follow_the_commands_columns_alone; the pair kd-at measures 2 px.
+
+- [x] Title: dash histogram and dash kdensity against Stata's commands: thirteen image pairs
+  - File Names and Line Numbers: docs/bugs/pairs/hi-normal.png, hi-freq-all.png, hi-default.png, hi-by.png, hi-horiz.png, hi-fw-disc.png, hi-addplot.png, hi-by-labels.png, kd-normal.png, kd-default.png, kd-at.png, kd-iw.png, kd-gen.png; scripts/corpus/cmd_pairs.jsonl
+  - Description: Measured 10dec2026 (WP-54 54-04, 54-05) with scripts/corpus/pairs.py: the normal curve, every overlay with labels on frequencies, the default look, by(), horizontal, a frequency weight on a discrete variable, addplot(); kdensity's normal and Student's curves, its default look, at(), an importance weight and generate(). Differences found on the way and fixed: the bar labels' place (the mirrored-label entry above), their colour and format, a label on a bar of no rows, the legend's names under by(), and at()'s axis (the entry above).
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 10dec2026 (D89): on the last run of all thirteen, pairs.py's verdict for twelve is "cannot be seen", their marked objects' edges within 3 px, and each whole image was read. The thirteenth, hi-by-labels, is the entry below.
+
+- [ ] Title: Under by() with addlabels the bars' legend key is not always drawn
+  - File Names and Line Numbers: docs/bugs/pairs/hi-by-labels.png; _dash_cmd.ado _dash_cmd_k_c_histogram (the labels layer and its legend entry); dash_render_by.py _dash_by_legend_cell
+  - Description: Found 10dec2026 (WP-54 54-04). `dash histogram mpg, by(foreign) percent addlabels`: the shared legend holds the bars' entry and the labels' entry (no key, as Stata's). In the pair tool's screenshots the bars' key was drawn on some runs (3 px from Stata's, "cannot be seen") and missing on others (16 to 64 px, "can be seen") from the same page; the legend's models are the same either way, and the key is there when the page is first loaded in headless Chrome. Not seen without by(), nor under by() without addlabels.
+  - Suggested fix: Find what repaints the shared legend after the page is sized; the labels' entry (a scatter with no symbol) is the difference from the pages that keep the key.
+  - Resolution: Open.
+
+- [ ] Title: A marker label above a point at the top of the plot region is cut by the page's edge
+  - File Names and Line Numbers: docs/bugs/pairs/hi-freq-all.png (the tallest bar's "25"); dash_render_glyphs.py GlyphMapper._apply_mlabel_opts
+  - Description: Found 10dec2026 (WP-54 54-04), on twoway scatters and on the histogram command's labels alike: where the highest point sits at the top of the y axis and no title is typed, its 12 o'clock label reaches past the figure's top edge and loses its upper 4 px; Stata's graph has room above the plot region. Hidden until 10dec2026 by the mirrored-label bug above.
+  - Suggested fix: Room above the plot region for a label that reaches past it, as the outer margin gives twoway.
+  - Resolution: Open.
+

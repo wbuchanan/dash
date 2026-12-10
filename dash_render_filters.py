@@ -3132,7 +3132,153 @@ function dash_c_quantile(frame, spec) {
     out[P + "members"] = members; out[spec.var] = own;
     return out;
 }
-const DASH_CMD = {c_quantile: dash_c_quantile};
+// The rows a command form's curve is fitted to: spec.var's values that
+// are numbers, among spec.rows when given, with spec.wvar's weights
+// (a row whose weight is missing or not above 0 is left out); {x, w}
+// in the rows' order, w null without a weight.
+function dash_cmd_sample(frame, spec) {
+    const y = frame[spec.var] || [], rid = frame[spec.row_id] || [];
+    const wc = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const x = [], w = [];
+    for (let i = 0; i < y.length; i++) {
+        const v = y[i];
+        if (v === null || v === undefined || !Number.isFinite(v)) continue;
+        if (keep && !keep.has(rid[i])) continue;
+        if (wc) {
+            const wi = wc[i];
+            if (wi === null || wi === undefined || !Number.isFinite(wi) || !(wi > 0)) continue;
+            w.push(wi);
+        }
+        x.push(v);
+    }
+    return {x: x, w: wc ? w : null};
+}
+// Student's t density with df degrees of freedom at t (Stata's tden).
+function dash_tden(df, t) {
+    return Math.exp(dash_r_lgamma((df + 1) / 2) - dash_r_lgamma(df / 2)
+        - 0.5 * Math.log(df * Math.PI) - ((df + 1) / 2) * Math.log(1 + t * t / df));
+}
+// The normal density of mean m and standard deviation s at each point of
+// grid times area (Stata's normalden; a point is null when s is not above
+// 0 or not a number, where Stata draws nothing).
+function dash_cmd_normal(grid, m, s, area) {
+    const ok = Number.isFinite(m) && Number.isFinite(s) && s > 0;
+    return grid.map(v => ok
+        ? area * Math.exp(-0.5 * ((v - m) / s) * ((v - m) / s)) / (s * Math.sqrt(2 * Math.PI))
+        : null);
+}
+// Stata's histogram, normal (histogram.ado: fn_normden over the bars'
+// range, scaled by area()): the normal density of the rows' mean and
+// standard deviation (summarize, with the command's fweight spec.wvar)
+// at 300 points from spec.lo to spec.hi -- the rows' own least and
+// greatest value when those are not given (binrescale) -- times the
+// bars' area: 1 for spec.kind density, the bin width spec.width for
+// fraction, 100 times it for percent and the count times it for
+// frequency.  Columns P_gx and P_normal.
+// spec.part "labels" (addlabels): each bar's of some rows middle and height, P_bx and
+// P_h, and the height again under the variable's own name, which the
+// layer's marker labels read.  The bars are the build's -- spec.start,
+// spec.width, spec.bin, counted as the bars are (dash_hist_counts) up to
+// the bar that holds the rows' greatest value -- or, with spec.fit
+// (binrescale under by()), the rows' own (dash_hist_grid over what was
+// typed).
+function dash_c_histogram(frame, spec) {
+    const P = spec.prefix + "_";
+    const s = dash_cmd_sample(frame, spec);
+    const out = {};
+    if (spec.part === "labels") {
+        const num = (t) => (t === undefined || t === "") ? null : Number(t);
+        let g0 = num(spec.start), gw = num(spec.width), nb = num(spec.bin);
+        const bx = [], bh = [];
+        if (s.x.length) {
+            if (spec.fit) {
+                const g = dash_hist_grid(s.x, s.w, spec.discrete === "1", num(spec.twidth), num(spec.tstart), num(spec.tbin));
+                g0 = g.start; gw = g.width; nb = g.bin;
+            } else {
+                let hi = -Infinity;
+                for (const v of s.x) if (v > hi) hi = v;
+                nb = Math.max(1, Math.min(nb, Math.floor((hi - g0) / gw) + 1));
+            }
+            const c = dash_hist_counts(s.x, s.w, g0, gw, nb);
+            let N = 0;
+            for (const v of c) N += v;
+            for (let b = 0; b < nb; b++) {
+                // A bar of no rows has no label (Stata generates no bar).
+                if (!(c[b] > 0)) continue;
+                bx.push(g0 + gw * (b + 0.5));
+                bh.push(spec.kind === "frequency" ? c[b] : spec.kind === "fraction" ? c[b] / N
+                    : spec.kind === "percent" ? 100 * c[b] / N : c[b] / (N * gw));
+            }
+        }
+        out[P + "bx"] = bx; out[P + "h"] = bh; out[spec.var] = bh.slice();
+        return out;
+    }
+    let lo = Number(spec.lo), hi = Number(spec.hi);
+    if (spec.lo === undefined || spec.lo === "" || !Number.isFinite(lo) || !Number.isFinite(hi)) {
+        lo = Infinity; hi = -Infinity;
+        for (const v of s.x) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    }
+    if (!s.x.length || !(lo <= hi)) { out[P + "gx"] = []; out[P + "normal"] = []; return out; }
+    const st = dash_stata_detail(s.x, s.w, s.w ? "fw" : null);
+    const wd = Number(spec.width);
+    const area = spec.kind === "frequency" ? st.N * wd : spec.kind === "fraction" ? wd
+        : spec.kind === "percent" ? 100 * wd : 1;
+    const grid = dash_linspace(lo, hi, 300);
+    out[P + "gx"] = grid;
+    out[P + "normal"] = dash_cmd_normal(grid, st.mean, st.sd, area);
+    return out;
+}
+// Stata's kdensity command (kdensity.ado), the layers twoway's kdensity
+// type does not draw.  spec.part "curves": the normal density (normal)
+// and Student's t density with spec.df degrees of freedom (student()) of
+// the rows' mean and standard deviation -- summarize with the command's
+// weight, unweighted under an iweight -- at 300 points from spec.lo to
+// spec.hi; columns P_gx, P_normal, P_student.  spec.part "at": the
+// kernel density at the values of the variable spec.at (at()), every
+// row's that is a number, in their order; the bandwidth is spec.bw when
+// typed, else the rule's (dash_kde_bandwidth), the kernel spec.kernel;
+// under an iweight the density is not divided by the weights' sum
+// (_KDE).  Columns P_x, P_d.
+function dash_c_kdensity(frame, spec) {
+    const P = spec.prefix + "_";
+    const s = dash_cmd_sample(frame, spec);
+    const wt = spec.wtype || "";
+    const out = {};
+    if (spec.part === "at") {
+        const a = (frame[spec.at] || []).filter(v => v !== null && v !== undefined && Number.isFinite(v));
+        a.sort((p, q) => p - q);
+        let h = (spec.bw === undefined || spec.bw === "") ? null : Number(spec.bw);
+        if (h === null) h = dash_kde_bandwidth(s.x, wt === "iw" ? null : s.w, wt === "iw" ? null : (s.w ? wt : null));
+        let d = [];
+        if (s.x.length && h !== null) {
+            d = dash_kde_density(s.x, a, h, spec.kernel || "epanechnikov", s.w);
+            if (wt === "iw" && s.w) {
+                let W = 0;
+                for (const v of s.w) W += v;
+                d = d.map(v => v * W);
+            }
+        } else {
+            d = a.map(() => null);
+        }
+        out[P + "x"] = a; out[P + "d"] = Array.from(d);
+        return out;
+    }
+    const lo = Number(spec.lo), hi = Number(spec.hi);
+    if (!s.x.length || !(lo <= hi)) {
+        out[P + "gx"] = []; out[P + "normal"] = []; out[P + "student"] = [];
+        return out;
+    }
+    const st = dash_stata_detail(s.x, wt === "iw" ? null : s.w, (wt === "iw" || !s.w) ? null : wt);
+    const grid = dash_linspace(lo, hi, 300);
+    const df = Number(spec.df);
+    const ok = Number.isFinite(st.mean) && Number.isFinite(st.sd) && st.sd > 0;
+    out[P + "gx"] = grid;
+    out[P + "normal"] = dash_cmd_normal(grid, st.mean, st.sd, 1);
+    out[P + "student"] = grid.map(v => (ok && df > 0) ? dash_tden(df, (v - st.mean) / st.sd) / st.sd : null);
+    return out;
+}
+const DASH_CMD = {c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,
@@ -7018,7 +7164,15 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
         const xe = ac.x_eval || xs;
         const ys = dash_kde_density(vals, xe, h, ac.kernel, wv);
         // area() (WP-31 C5, S12's key) scales the density; 1 without it.
-        const _area = (ac.area === undefined || ac.area === null) ? 1 : ac.area;
+        // A command form's curve over bars of counts (WP-54 TR-54.7):
+        // the area is the kept rows' count -- their weights' sum -- times
+        // ac.area_n, the bin width.
+        let _area = (ac.area === undefined || ac.area === null) ? 1 : ac.area;
+        if (typeof ac.area_n === "number") {
+            let _an = n;
+            if (wv) { _an = 0; for (const _w of wv) _an += _w; }
+            _area = ac.area_n * _an;
+        }
         if (_area !== 1) for (let i = 0; i < ys.length; i++) ys[i] *= _area;
         src.data = { x: xs, y: ys };
         // WP-31 C16: a recast curve's own source takes the grid and the

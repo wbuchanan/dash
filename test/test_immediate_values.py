@@ -87,7 +87,8 @@ def _text_field(ls):
 
 
 def _labels_of(fig):
-    """(x_offset, y_offset, texts, xs, ys) per LabelSet, sorted."""
+    """(x_offset, y_offset read upward, texts, xs, ys) per LabelSet,
+    sorted (a Text glyph's y_offset runs down the screen)."""
     out = []
     for ls in _labelsets(fig):
         data = ls.source.data
@@ -95,7 +96,7 @@ def _labels_of(fig):
         yf = ls.y if isinstance(ls.y, str) else ls.y.field
         # Offsets rounded to 4 places: WP-30 P1.12a's offsets are products
         # of Stata's scheme numbers (5.6000043 px), compared as literals.
-        out.append((round(ls.x_offset, 4), round(ls.y_offset, 4),
+        out.append((round(ls.x_offset, 4), round(-ls.y_offset, 4) + 0.0,
                     tuple(str(v) for v in data[_text_field(ls)]),
                     tuple(float(v) for v in data[xf]),
                     tuple(float(v) for v in data[yf])))
@@ -245,7 +246,7 @@ class TestScatteriDrawsItsRecords:
         # WP-30 P1.12a (Evidence E5, twoway measured): 12 o'clock is
         # radius + default gap, 2.93334 + 2.66667 px, straight up.
         assert ls.x_offset == 0
-        assert ls.y_offset == pytest.approx(_D, abs=1e-4)
+        assert ls.y_offset == pytest.approx(-_D, abs=1e-4)  # a Text glyph's y_offset runs down the screen
 
     @pytest.mark.parametrize("bad", [
         [[1, 2, "a", 3, 9]], [[True, 1]], [[1, False]], [{"y": 1, "x": 2}],

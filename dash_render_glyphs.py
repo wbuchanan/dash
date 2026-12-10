@@ -4193,6 +4193,19 @@ class GlyphMapper:
         from bokeh.models import CDSView, CustomJSFilter
         _src = kwargs.pop("source")
         kwargs["tags"] = [_DASH_MLABEL_TAG]
+        # The offsets above are written y up, as a LabelSet's ran; a Text
+        # glyph's y_offset runs down the screen, so it is turned here, a
+        # row's column into one of its own (BUGS.md, 10dec2026: a label
+        # above or below its point was drawn mirrored, 12 o'clock on it).
+        _yo = kwargs.get("y_offset", 0) or 0
+        _yf = _yo.get("field") if isinstance(_yo, dict) \
+            else getattr(_yo, "field", None)
+        if _yf is not None:
+            from bokeh.core.properties import field as _bk_field
+            _src.data[_yf + "_dn"] = -np.asarray(_src.data[_yf], dtype=float)
+            kwargs["y_offset"] = _bk_field(_yf + "_dn")
+        else:
+            kwargs["y_offset"] = -float(_yo)
         _flt = CustomJSFilter(code=_DASH_MLABEL_IN_FRAME_JS)
         fig.renderers.append(GlyphRenderer(
             data_source=_src, glyph=Text(**kwargs),
@@ -9314,6 +9327,11 @@ class GlyphMapper:
             "area":      float(_karea),
             "boundary":  _kboundary,
         }
+        # WP-54 TR-54.7: a command form's curve over bars of counts; the
+        # page's area is then the kept rows' count times this bin width.
+        _cm = options.get("cm") if isinstance(options.get("cm"), dict) else {}
+        if str(_cm.get("area_n", "")).strip():
+            cfg["area_n"] = float(_cm["area_n"])
         # WP-31 H6: with no range() and no date, the page draws the curve
         # on the kept rows' own grid, n() points from their minimum to their
         # maximum (one bandwidth past each with boundary), as twoway and the
