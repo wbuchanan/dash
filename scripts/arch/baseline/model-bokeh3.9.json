@@ -265,8 +265,8 @@
 },
 "corpus/Label text styles, per y (WP-30 P1.24)": {
 "saved": {
-"full": "5be3a10308ed8c86ad280860708b2ed723a7c0b9a90afb4c5a5531a275025779",
-"nocode": "e49bdade86c99cc0f8c350579c073fa19a622cf287719e79021e3b08958e72ba",
+"full": "5f5e80b1c130a345109cbb90bc10f6aee770988e357f7fd3497ef21f843d2a44",
+"nocode": "3714e207b9fa9d1c36ab08fd973a13063e57aaf615125da9d40b28eddd471598",
 "notes": []
 },
 "served": {
@@ -277,25 +277,25 @@
 },
 "corpus/Per-row clocks on pc types (WP-30 P1.24)": {
 "saved": {
-"full": "af9326b19fd9ddb61a5c73239ba1bb01c14f60b7ca5b01f7b25aaea1a7b23b96",
-"nocode": "271024ce2f2e5f596a795ba70463d2d5541d1384dee06bc4812bed98507d699e",
+"full": "3ad76669e4cb0720425f6b2bca0933b5f5070427eaae6cc91df4723b0c23eeb7",
+"nocode": "d556a5d79469180f054302efcb3d1e5dd20189178bdb7fffc2f1b373f7e2c2f6",
 "notes": []
 },
 "served": {
-"full": "61c85b59431c16d6f061bc7a34a974b263fcd58b732abd189cd163eaafa4a646",
-"nocode": "947ac575648dad0efdc01580a3275b8de8420999d5ffdd525bfe1eaa7485e44e",
+"full": "736ff9d13c14e6c402c0ea495c6099c2a71bbed20972fe7634e147a5dbe754cc",
+"nocode": "e874a90433d0fa091e95b671004093979d3dd4f2d26860cc7dc4ea9fbb2a64f3",
 "notes": []
 }
 },
 "corpus/Per-row label clocks (WP-30 P1.24)": {
 "saved": {
-"full": "643e78cb3b97ecdfc506f87be845960344b263fdc16b2c6ad57b8d8a3d1a47dd",
-"nocode": "fea5a0529175836dd4b8a39c2eadc9ba4be9dae8906d883a31aa0171c42d682d",
+"full": "37631f9bc286f530eb73946eef17c619a852d207b2a0b67d23b1c07c2fe57d03",
+"nocode": "2c16dcb4db04e0033c4547d473cf4c37b5246c73a6fb62ad9de52e7172cd9691",
 "notes": []
 },
 "served": {
-"full": "c3aabedb707c3f021d8e5336410af47d133e8566cb2ee867df8945d99b1aad31",
-"nocode": "9eacf4cd12385874b996e05d777693d8654477bf5f723fd5221f9c1f303a947a",
+"full": "49ccfbd51361de1d2c20cb5368a03727362b85663c9940a703516ad1e8490cd2",
+"nocode": "4cfe9ee9281a088024f4e8123f62ceb9daa15c7d3f384444c4f92b9eaafe041a",
 "notes": []
 }
 },
@@ -361,20 +361,20 @@
 },
 "corpus/S08 mlabposition(2) and bar labels": {
 "saved": {
-"full": "6eea145aa455ee4cd5e7129625a487acb68648d39724c55e070bb91cabc44069",
-"nocode": "3163680e2c129cfa214b5f196d394e8d6888520d22f1d1275ae30bbcc172f50c",
+"full": "2cad8446ce84997899367d7ccfddd19e644cde9b11c6078a348d907ae81241ff",
+"nocode": "32758b190c0541b21e424a88bcf9f7b6d3732e9a4516f73a0a7e179eea747075",
 "notes": []
 },
 "served": {
-"full": "12d619b0418f9a15d351303a19be5983ebea0075c7d2caaad173a29fbb368075",
-"nocode": "41453176bc474bfa00b09bd8b591528bf6853bb6de88000abf15303864048604",
+"full": "8ae665636d4837d8f89bfadef00ac3a6270b02eb376a1c075fa45e0716916562",
+"nocode": "2c9f2b435c1f22d7c86e100e812c963642175146f9f59ee110cb49123f8627d5",
 "notes": []
 }
 },
 "corpus/S08 msize(*2) mlabgap(1) mlabsize(*2)": {
 "saved": {
-"full": "be4f3788b5ba4a1981db312dd956ef93fe639cfcfeeb0d91910397a417fd586f",
-"nocode": "6203a29600935146a06e0243037c383d5745647fc451c2cf35d89a29f575389a",
+"full": "808027ac419ed609f37e7d793a6008816f9a8dc1b4a371661b928034fc8ca98c",
+"nocode": "11abd9cc40b19a9d41b45579882592aab55d2d58fb07ac70e902cc1113525fec",
 "notes": []
 },
 "served": {
@@ -825,8 +825,8 @@
 },
 "corpus/a format mlabformat() cannot reproduce": {
 "saved": {
-"full": "d3408c21678ac374f459ddbef1029ea15c9f4d12932f7cdcdaef6d4c10cf6a27",
-"nocode": "3fb4940cd5f1af3cc16e00436b7b0274e817818bfee442a0cc3b632c8bb1492d",
+"full": "04d71d305e2709fa944efc1b46955121b2986eacb520a111cb5144253fa38828",
+"nocode": "8b2803cafd2b500f36927600db7ffbc9335ad560865e0a1de94d6dc5666d76da",
 "notes": [
 "dash: mlabformat(%12s) is not a display format dash reproduces; the labels are drawn without it."
 ]
@@ -1305,25 +1305,25 @@
 },
 "corpus/bar with mlabel, default 12 (WP-31 C15)": {
 "saved": {
-"full": "5077fecffbae8fc316bce10c6a8247369d8077e5de76268967dc2d794f53766a",
-"nocode": "3e82a1aaca786a1ecbffb6ffb94d0fc29177726a547f84ed8e5c3721151679bf",
+"full": "553fcea6f79a244d6f0287b144473563082da964c6d731180ded378604e9cd06",
+"nocode": "20cb899fe546ad041ef32be85c7d635acbbf7679027c6eb3a6cc475c94537d16",
 "notes": []
 },
 "served": {
-"full": "392ead14a50ed5650c0c3e65793f38ee2017d94dcad57f83da7ee69ac9cbd979",
-"nocode": "9db12bbe6d778964b7c3daa13a8f634fc6764041ed5777371a2627fdeb8d83e5",
+"full": "f3ad452260ee3519ee82ed15aa57aef89826913ea352b63e5131a413fcc00af6",
+"nocode": "d2ed72b7243447ed07fb39753c469cddf58e7252d999c80d604d3600d393ac49",
 "notes": []
 }
 },
 "corpus/bar with value-labelled marker labels in mlabformat()": {
 "saved": {
-"full": "8da4b735ea38e87d2bc2fa6d5aeef95de9896c51268abb606e7533356c6ddb61",
-"nocode": "560a1643d92024c9bad0b9a876fdf7ac02805724a4e401bd6fc014b723eb9131",
+"full": "dc2786fb3c7e8bf23cba534cef416b9e9a0f85f782f8b41b0b01743cec9b0e3e",
+"nocode": "505b34acf43ee5f1a37110d36718931b0c8dd42438004e1078d25449e0478789",
 "notes": []
 },
 "served": {
-"full": "0942d72b24aa35cc3d0b295ff0e2fca61716b8878b04b35af8fedad4aeefa4b6",
-"nocode": "a93ce281d5ea383e9a7fdd086b40f68deb950a1aca84b28aea16c3651617ae87",
+"full": "65c623571d6fa83f7a014dfaf4b5bf20ef149b40bac5ee2abd2137f4d5872ef6",
+"nocode": "7c2da2761ae61c3d79621beef49ee8fb02aa767bffdcf7f90e5db81c03bce42c",
 "notes": []
 }
 },
@@ -2281,8 +2281,8 @@
 },
 "corpus/connected with marker labels at mlabangle(vertical)": {
 "saved": {
-"full": "40bde186774902ea8bf879542c3df98da7881888ec539e41a19c8536e215c34b",
-"nocode": "e61d0b55a97f1974da98fed9d89693d2fdbb61ac40b11b6f90ff0d949140e5d5",
+"full": "63e5e39d508f10af5a2b8925ecaf7e62882326a0f2fa446c15590936bdbdfc0d",
+"nocode": "4c26110c1399d22001a05f0129e20aba997f1b785810217f261d7a408af64447",
 "notes": []
 },
 "served": {
@@ -3333,13 +3333,13 @@
 },
 "corpus/horizontal bar, rcap, histogram and pcarrow (WP-30 P1.9a)": {
 "saved": {
-"full": "03178e674739e48c2a2e9a36052e8013b716d6a3836daffa62695e50c252532b",
-"nocode": "61eaab581e7aea24d6473d1e434ff4f22cc5ee62d44491570e6d1d5115736c89",
+"full": "6ea3e74698663f0f09844d66020101b7d5c6b623f524d1f6bfa42788806cc443",
+"nocode": "ad98781221bc0900d98b94e52ea76587b8dee08f2355731ef26f312a4126a44d",
 "notes": []
 },
 "served": {
-"full": "90a1b34723e841ae34812e66328592022843144344aee719dfd2633f8779f586",
-"nocode": "e76e5d9d92b23d324c15e10a660a4a0eeeddb9a01abd4d654c4fa1d9fc67bbe7",
+"full": "b265e0dab50f4c31fe36d86b60f6c0641d43b38febebe6d8de9169e267471d35",
+"nocode": "bb8e74ebdce7a2c60efa132a4008eb301bcbfc576f3ca2a8d565ec5098fd958d",
 "notes": []
 }
 },
@@ -3525,13 +3525,13 @@
 },
 "corpus/label layout (WP-47 basic:PT-11)": {
 "saved": {
-"full": "a059b83e87f1f3e2ab66fd76f6cda5c10463cc9698b60be68fbbc193605543e4",
-"nocode": "8bc683f3279551992db333f90617b254a6c0e71932b7400141f3a3e4fb0ce952",
+"full": "5d3c68c9253f8bd4869ca63ed797623795518f51579576c8173e16a809bf7792",
+"nocode": "31aa9f67d848f9b631d4c4413051462226773f88acb727d946c7593124132962",
 "notes": []
 },
 "served": {
-"full": "ceae93803d70026b55d6eb577764bbce1eb74e9b0595589728cc786337e2b943",
-"nocode": "d28cde040e49eaf2ebac428cea804c18ee64920c19f871f0190f394151207cab",
+"full": "1cf4de9ff78cca4720757e52162e3162756875753b0133f02c4d640a95fb9b21",
+"nocode": "3c4ce250c2dc5d690fbebbd8ff281ccc41a5863c3616c70d85715497251f15a8",
 "notes": []
 }
 },
@@ -4627,8 +4627,8 @@
 },
 "corpus/marker labels past the plot region (MS-15)": {
 "saved": {
-"full": "64261329e8072b02f053faedbbd167098ddd2071c94473b37f5b42bc8d4639f1",
-"nocode": "0279e7f53514f050ee0b43c9a76ff8302056d70e3e7da67b3a4fe50400ef13e4",
+"full": "1c7c7041fc40da5600177968818f657edc506f37f72b3c994522a44bae14b8ce",
+"nocode": "31371fb3f0c769c43f765f4ee1198476c33b74a5df02201502c62db9f5f59e33",
 "notes": []
 },
 "served": {
@@ -4663,8 +4663,8 @@
 },
 "corpus/mlabel pattern t*": {
 "saved": {
-"full": "f130b9d4fcb8f4a889682a2939c3a58b32fccbbc8c8ed3d47210a16a0299b3ec",
-"nocode": "04cdef642c3f9c814613d9866250b46ab9dbd6e9ea638c1af78124e9ae827ec7",
+"full": "0b9a336e3cd276fd7bc6905cded817d8cc8ed84adf7337724ed4cf02c341babd",
+"nocode": "194f584966d44e812bdf92464f1e78e945063486bd1ee05cfb9e6fb198dc654f",
 "notes": []
 },
 "served": {
@@ -4675,8 +4675,8 @@
 },
 "corpus/mlabel with prefix and suffix (WP-31 C17)": {
 "saved": {
-"full": "a1b6ef715275739b0739ac4da733cb7b2e9114f2af312ab652ab7b5980579b10",
-"nocode": "e11543a3ba6fd71609e77d97c689eeb3a9606a9d2c12d8be94d1830d5490c7ad",
+"full": "66a0f70d95d1cbb5c9b290d5753f7cf21dd9bb17a0c18d5f18263c0c153b3107",
+"nocode": "ca777761ffd00dd85b193e7e689a2edddc6d0d99cf08c1cd4c5f5581515314df",
 "notes": []
 },
 "served": {
@@ -4687,8 +4687,8 @@
 },
 "corpus/mlabel yvarformat": {
 "saved": {
-"full": "cd52ab738ec424aa37a87a5659086b87a2c85f9eaf9fb5eb8161e12ee3e8440e",
-"nocode": "aa44425ba77e41427062ef3cd3a9479ce04844ee93342f4a43a7b269c95713ae",
+"full": "0bd636b2404e891b85da73de14315c1cc1fc933ba83fa7973de21d48a76a77d1",
+"nocode": "70af05426c72561104653565e6c15fdc7c5b0c51b5df46bde0deed9f744f500a",
 "notes": []
 },
 "served": {
@@ -4699,8 +4699,8 @@
 },
 "corpus/mlabposition(left) mlabangle(v) (WP-45 ST-1)": {
 "saved": {
-"full": "ebe965043ff3e66b8d5054086e01dc8a45a64fc34c6f47510df8f226fe14eb6e",
-"nocode": "9a3c420965547aa0764d89df28e4de4814d158cfae3ae9df95eb31b8cb485bae",
+"full": "40201b08410ddd951c9651b19a93ef591eddf2a1c69ff79ae31feebca1a0b408",
+"nocode": "3f36a3b5e851b6a026419d32cd8e253fc92e0b07e368616b470621036bc0c446",
 "notes": []
 },
 "served": {
@@ -4983,8 +4983,8 @@
 },
 "corpus/pcarrow with value-labelled marker labels": {
 "saved": {
-"full": "a94f7ec477faa62e1a075382a5b62b9a305ed07352ba89ad55365a0c3b3aeee8",
-"nocode": "f74a41634f13b279f40ade2249da9e52982fd9e370cf64b3995a3a8ca447ad52",
+"full": "23faa08a20a83f321c048322a99b42517af90ed80d722f72f6524f40c6b5fcb6",
+"nocode": "6529f0b2ed04a38358d0d5ba95f370d09151993cde251ef173bb202fa8a0b971",
 "notes": []
 },
 "served": {
@@ -5007,8 +5007,8 @@
 },
 "corpus/pcarrowi headlabel with labels (WP-31 C1)": {
 "saved": {
-"full": "ba9c09c5baa09df7ce5970cb065698a6f3f1319e1cade305d68d4498753730dc",
-"nocode": "d26dc81ca6f23d80dea1c1d24783782e091a795b38a0ff5c52341a90a1e9575a",
+"full": "eac66953f07b7b2bb5d5bd28a958c4d4ca78f7c365e5bec33557c40b96923702",
+"nocode": "ba903bd3d47eb282f9b0c9efe97a5f0535180b35da21b625a57d6a73ce5458db",
 "notes": []
 },
 "served": {
@@ -5019,8 +5019,8 @@
 },
 "corpus/pcarrowi with labels and clock positions": {
 "saved": {
-"full": "cf75823bf35749c9039f0ba9150559d5f4653122a8930ea982d357d3e5418981",
-"nocode": "62c43b4d1462518b7e3c1781b6f8c0e36cd3b5c5c198021d78c86aa11a73ee88",
+"full": "e200fcc2bb8947e42409702853d28df25c37e822d603698b898db79c7c7947b8",
+"nocode": "b3ea2b1cc7b32c25b77491134a53991662d11362d1f920b21d80f102f67e5f5b",
 "notes": []
 },
 "served": {
@@ -5055,8 +5055,8 @@
 },
 "corpus/pcbarrow with marker labels": {
 "saved": {
-"full": "c29b7c102dd6c673c7e72bcacf6a03163b49d10668fd2c0bf9aaabb185f442cf",
-"nocode": "2c6828381f13d586e6c0212d70158069c9acd8838fe4fa76ec78ca8855038fc4",
+"full": "f0a3383d96da9febe18e225f6666d7d9511928e0b5556c6063f328753914d414",
+"nocode": "5c4d0d7c9f7ee8f070b8db0d84776ddcce01c75a87a17fffb4ff315b9b1586df",
 "notes": []
 },
 "served": {
@@ -5091,8 +5091,8 @@
 },
 "corpus/pccapsym mlabel headlabel (WP-47 basic:PT-1)": {
 "saved": {
-"full": "fd8859634d4be7eda234b48901d5347731ba4684f7348c23b6e56241c300a0f4",
-"nocode": "4828f21144d9b2e081cab5a60c8c6589e5bc4aa09f00aec0690c52216bd380ff",
+"full": "18e3bf21c264504337c9c09933fa04feee2e1f610f109ec8686f330658c4c823",
+"nocode": "149f10b6b5854da56d6c587c5c0509a708b913db9984e082d3dd7b9d4a00200d",
 "notes": []
 },
 "served": {
@@ -5103,8 +5103,8 @@
 },
 "corpus/pccapsym with marker labels and styles": {
 "saved": {
-"full": "cf15e8bc9ace130df18efb8365c70c2101e6f5e682bfe6b1ab5c86ad108d230f",
-"nocode": "87de2395e9ef2a2f54177c1305a878226bf30f5a8efb60f1113b8297e8511aae",
+"full": "dea4b914aff69a7c97d43a69c86d6a49b5f715266c42963e2126fe3723140926",
+"nocode": "5f981417bfedf4be6bfa9d2168c52b1e75d22b346734f10544266a0176598f6d",
 "notes": []
 },
 "served": {
@@ -5127,8 +5127,8 @@
 },
 "corpus/pci labels recast(pccapsym) (WP-47 MS-7)": {
 "saved": {
-"full": "bd1a751334b1b78a4551968785dae50bb9dfea539985a11639a0d6ead4f7559a",
-"nocode": "51d27434f3d31aab54309892068ad25b6be6e47d8eed7114d773d2919ac64368",
+"full": "c4ba0be6d4a5dd40498f0ac490f21f614bb85d5edb70bcfc0fa301e562d279b5",
+"nocode": "b93a8b539c8fa2eda1ee14d3f5d85622eba21ca68f440a83646414edff3104be",
 "notes": []
 },
 "served": {
@@ -5175,8 +5175,8 @@
 },
 "corpus/pcscatter mlabel headlabel (WP-47 basic:PT-1)": {
 "saved": {
-"full": "58d8484514bdc62fc42a2f6975dc81f4035c5905cccb4fcc58e7b1f03a3cb526",
-"nocode": "e8f68d961856297ce3b8cce4a507e5a3f8ab647c90c60c32bcf6991ddd98f90b",
+"full": "91acdb7ebb972a158ad461160426dd4dab4f5ef01163d95baf96b0ebe401fd0e",
+"nocode": "c3caca205fe7308063b4f1e06e7541260bb25953d36ef85cdc665d6234eb7e90",
 "notes": []
 },
 "served": {
@@ -5187,8 +5187,8 @@
 },
 "corpus/pcscatter with marker labels at the first point": {
 "saved": {
-"full": "0c02c2b22e0b2d99294b0b9dcd343fd30e26fe5bdbbd2e41e9b7e88360e86e59",
-"nocode": "cf8974730243f62fd9afe7c19784442ac5fddbc4ff3a65fde402e22e48dd93cb",
+"full": "310516f115f863714a3a532ca2831f8c8542481fe870e742aa79620ce49d3e73",
+"nocode": "90e9a10cbda222d08bc7c0f1c5bde6a9b7d7e88bdf4239497529143a93f18457",
 "notes": []
 },
 "served": {
@@ -5655,8 +5655,8 @@
 },
 "corpus/rcapsym with marker labels at both ends": {
 "saved": {
-"full": "ab6e08fddf17ef86a75ada4a9538d0a017924a9a1d4b0e9c0ca0615df0191ba9",
-"nocode": "420a6e7e92b4dc36304b696d0f5b4e1f2764ec8b6ea801abb8658f6d0ffd384e",
+"full": "a3d7256fe7e31eb82daf8605e1ea0edb62ef9bcbdcd445195b87e06e9314793c",
+"nocode": "834c1ca5c608b8f7dbb24acb4afa5122f55388c8dc971c82667fa3ceda11b442",
 "notes": []
 },
 "served": {
@@ -5679,8 +5679,8 @@
 },
 "corpus/rconnected with marker labels at both ends": {
 "saved": {
-"full": "77caea3256db63cfaa5216a6b6680d4073dcfd942dc120f1ac84a4a4c6f30610",
-"nocode": "fde6ec64cde6d2e6d86e0d962b6165d3ded8ac4d80c9e1b86e2a0c70c970ecdc",
+"full": "b0f1157387a2b54e2d57b2059e810b33d0e2db2c4c114788fe7fef4d2aed30bd",
+"nocode": "61b24125cfc2e1576adc6a6c56332c6a7ca3054a81ce9a36889bbba726dfe861",
 "notes": []
 },
 "served": {
@@ -5871,8 +5871,8 @@
 },
 "corpus/rscatter with value-labelled marker labels at both ends": {
 "saved": {
-"full": "96ffed2a2160928b0def44b5e1a449083148be9dc382e0078ff651e8dfbea5b6",
-"nocode": "0b5ec387a12e9e94a72f3545980e7f7ec4862cf2897245e273280f9d10352479",
+"full": "eab20d064fcd88633de03ea25b3e6ac549658d34ccd71e291e2bf88f8786b50c",
+"nocode": "5cc987b1c60995e151651ab4c55e3c99b45195ad805c246a534fe33f53371e86",
 "notes": []
 },
 "served": {
@@ -6015,8 +6015,8 @@
 },
 "corpus/scatter mlabel date (WP-47 basic:PT-15)": {
 "saved": {
-"full": "565a0f6446a2ddd5e433bba68278c821aabf36bb43daa306f935f865f9ce7e84",
-"nocode": "d6a805b89768896507dd2cc2728eda0492ffc69681831098d9a82126995c7e0f",
+"full": "606c7cfbbe04ada5fe64a3a67d5f6808f0804c6952990fab189222de93e81a3f",
+"nocode": "b96ed34e9e1a9781acfb31070b1c1414311de1af850d6cb5b2fadbbee9abfb5f",
 "notes": []
 },
 "served": {
@@ -6039,8 +6039,8 @@
 },
 "corpus/scatter mpg price weight mlabel(p*) (WP-31 C10b)": {
 "saved": {
-"full": "8d0754440869667ed47037559973589013046d2a90e884d2f6bd9a0b02cadd6d",
-"nocode": "ac75cbf3de9d2bae930d2d2028dbbfde0e7f0c4e2df9fe64059bc26382143a1b",
+"full": "b380d236a87ba732cbad9a1b54613c88441d532ed956f292e141fa834017be57",
+"nocode": "10ac706810966817145e0d53680119b18f9f183e0addfa380c176194806f107b",
 "notes": []
 },
 "served": {
@@ -6123,8 +6123,8 @@
 },
 "corpus/scatter with marker labels": {
 "saved": {
-"full": "e684f86bb2521385d2b0039c06732344a3cf6d1a144cc509f890ddb903756d30",
-"nocode": "3739b9b9f5abe4794d62bfedfa81f176be4efacd84d9c58c585dc3d77f1718e2",
+"full": "5cff3b67f4e370b538dec2e08a6e69a86537c043aeeb0a0b4ecf9fc4312fee4b",
+"nocode": "493dae0b643bf7e257b15c6959a7946789362338382a491c766b6480c696b44f",
 "notes": []
 },
 "served": {
@@ -6135,8 +6135,8 @@
 },
 "corpus/scatter with marker labels and a size": {
 "saved": {
-"full": "e24ef7172ea821ed8bde7391fe41d73e0617eeab18bb3017fbfdb8997e520e4c",
-"nocode": "7cc2f39a35bf17cf138d646e8148f552a715f0164ae9bad30336bf108472d509",
+"full": "51b0660eff1c4150f14a33e5ae00684084eb174a22056ec3831bcd35417904ef",
+"nocode": "b05a15985eaaa16fc57004c3fe9bc41694ddae27442ac92f9d544db4391e97ca",
 "notes": []
 },
 "served": {
@@ -6147,8 +6147,8 @@
 },
 "corpus/scatter with marker labels at mlabangle(45)": {
 "saved": {
-"full": "32d138440512fd62c4707b270d0f5ebd1921d5636a927f0d1a917f724ca102b4",
-"nocode": "6ffde573a36979aec9cea41603211e77a698573a2dad74bd1a8be2f20920ff94",
+"full": "b8888499b5b16a95af42608d3f126a1fa99e328b705ce1764d4995d6cdd15c2f",
+"nocode": "5060391d816d4bc361be7643f8f3ec4fb087bafca5bfab3d95d68372d89cc977",
 "notes": []
 },
 "served": {
@@ -6159,8 +6159,8 @@
 },
 "corpus/scatter with numeric marker labels in mlabformat(%9.1fc)": {
 "saved": {
-"full": "c130bac512b3e4668eb081fb7264e166becb1d1a48ae7db6fa43534a1d6ed3c2",
-"nocode": "bbae1ed3c1cd77e45f07211d5e931b441aa583ab1a7d8fa7e3d5c64f7b64671f",
+"full": "a5cf7439f499acd540db45e52a3399dd8b1e054dd1030938f7ce19cbab923e4a",
+"nocode": "b498f99e2eef22684c001f1a6f7bf1d69bc7648ad8719fa3695707fc5a2f9baa",
 "notes": []
 },
 "served": {
@@ -6315,8 +6315,8 @@
 },
 "corpus/scatteri labels recast(connected) (WP-47 MS-7)": {
 "saved": {
-"full": "eba2ba08dc330e028a30fd2fe1a9d72b93bb4d01d7919fd64c6d2a1be85423ad",
-"nocode": "4342972ffd06c884b1775d39ee43107502ed5ae05ba207275d694dd821e42b97",
+"full": "73d4f345d1b9df5df3745c1fc882c1c72767a04e3c8df13334fde50b5b36561a",
+"nocode": "0b7bbf8bbb5f14ed822604b64fd735b95daccacd422cafeb0eb2240527c2162e",
 "notes": []
 },
 "served": {
@@ -6339,15 +6339,15 @@
 },
 "corpus/scatteri with labels, clock positions and a missing point": {
 "saved": {
-"full": "eec49cd5e2512c35bfb201f7654589e115abd854f26957ff2a329a747bddd177",
-"nocode": "caad07804e776b07e24c77c948fb23485d96ae3e39c7f1df17710105d00edc1a",
+"full": "5feb4cd6050861052df5fb28e7064513a2424aa31631ba352d15654e07535b20",
+"nocode": "5eb26e62fc79f39a0f11c79ebf5057460743fba4432fef7f8e36093ed0ee62aa",
 "notes": [
 "dash: scatteri clock position(s) 3.5 are not a whole number from 0 to 12; those labels are drawn at 12 (above), where twoway draws them."
 ]
 },
 "served": {
-"full": "eec49cd5e2512c35bfb201f7654589e115abd854f26957ff2a329a747bddd177",
-"nocode": "caad07804e776b07e24c77c948fb23485d96ae3e39c7f1df17710105d00edc1a",
+"full": "4b4f197404a10f06c1e0ad23fc44b4fd7d7ecd7011095b73e2f71d516c2a33ad",
+"nocode": "9f1151d26b88ed225d920b1cc404b7d49ee274d572a5159b33c313396435e8c8",
 "notes": [
 "dash: scatteri clock position(s) 3.5 are not a whole number from 0 to 12; those labels are drawn at 12 (above), where twoway draws them."
 ]
@@ -6391,8 +6391,8 @@
 },
 "corpus/scheme clockdir p 9": {
 "saved": {
-"full": "9b0e58dd4eda1e738fedf7fb20f7f97341456b071a03806648b4ab5f7a7fe795",
-"nocode": "3eee1ad80e526cab91b16ed20a13037c339781240647a492aced6e53a98d5b67",
+"full": "c3b53bde42488f4dc99ba7f352058bdeed3171a95142cca83ceeb6457e7d2b49",
+"nocode": "cf9572e30a61101e913ff6a34f555e76f23655d44c39858c0b7f588d80a6ea91",
 "notes": []
 },
 "served": {
@@ -7003,8 +7003,8 @@
 },
 "corpus/two layers labelling one variable in two formats": {
 "saved": {
-"full": "c5932cb059ea702de6318e50ea7965f2c5d442e78da9b7244611c131058f51fc",
-"nocode": "67e3ea9e51168d96325c9d3efebb6f9bbee57db5e0d5965c4dc9945223d8eddd",
+"full": "933e7885f4964315056591bbb467e572efbd37a0ba3cb50e8174f4cc49e326ad",
+"nocode": "4793a769979bc9cd5a71258283b96f20d70dfb19613812b333eb22dd60d1a9ca",
 "notes": []
 },
 "served": {
@@ -7093,8 +7093,8 @@
 },
 "corpus/value lists, labels": {
 "saved": {
-"full": "5a6f2a59d658aec99988a9f5f5e973f6631f1debd835e470b11dc8e70e9a4754",
-"nocode": "2b3619c33306b0a71c5928392972449b3299998f037ab0e31d626442c64431ae",
+"full": "c56e129e1ecda5aaeb74338a86615303377e786862ec1e1fb0a9d3e50b4a8e83",
+"nocode": "28fcfec446a1ca0bb6edf9449c20a4f71182b3fcdfb532bc7b6c7cefab2f27e5",
 "notes": []
 },
 "served": {
@@ -8185,20 +8185,20 @@
 },
 "date/mlabel on bar and pcarrow, sttrans": {
 "saved": {
-"full": "581712432404f99db87971150f466a8a9738fc928ba8f30749125c7391001988",
-"nocode": "d6578183d78f2b84de6418ac3aa80118fc2fa473c8b397714fa5edae79badd62",
+"full": "4bb01faa17e5084369e413bb4831fd53709d0f12c8577f99c71b878d6482908d",
+"nocode": "955e69c59d22293ef603d8e6244037846c9dd3a42c6e89763a5803150187751a",
 "notes": []
 },
 "served": {
-"full": "9fffc66c67860ffaed886c40ccd538a63775f07789a81402de7e418c11afd41c",
-"nocode": "00e68446bc4eb079c415da6ee13867ead2481735688dfef6c733bdff22847a22",
+"full": "ef1bf8e681c4ca215cf25033b7c362b3ee586bb5c8e6abde501784335df385e6",
+"nocode": "f0fce112b3b0968604068eac55a51db0816b18097a87dfadf718863ff68348d6",
 "notes": []
 }
 },
 "date/mlabel() of a date": {
 "saved": {
-"full": "f13a6a559e284851a39121c0272f68a60211fe6e5aaeefe4c9781a6cb822bba3",
-"nocode": "4bad2e7ca14a48cc08667c3dff04554548f835508a08ee08a980b8ac013361ff",
+"full": "19cbaeddcca9565de696bf31269f345bb80f637edd4e442c95b238889827ba53",
+"nocode": "39429d30beadccf49766bc66f10d6945c023cbae75df8bca36d34b40f35c9ceb",
 "notes": []
 },
 "served": {
@@ -8209,8 +8209,8 @@
 },
 "date/mlabel, s1rcolor": {
 "saved": {
-"full": "29a3c8bb23c91851dd632f730e0ba018b73b11264a8f1f7273d11871e8d3626e",
-"nocode": "f5b4977ea31b835753372133da663fa8b2c0d4504bd4981ab9ff333694c89c17",
+"full": "5f698d845d7d9486b82e3e939f5563b2a04241bf6fdb0880ac4cd1020cb474b6",
+"nocode": "2b570a097dcee37c7a0456187a2948d93aaa76bac81711287a1a15c6d4b43227",
 "notes": []
 },
 "served": {
@@ -8659,13 +8659,13 @@
 },
 "move/a labelled connected plot with its own if, range": {
 "saved": {
-"full": "c183f2ea4dbb28288788d0c6694cde292749d9a576e54d615a0ab2716feda2e7",
-"nocode": "ba8181cb99739e7fd3a774faf67f45e8037c086c4283dbaf799ca9aea1142d9d",
+"full": "e124d892f4302608f2e608da11bbf50cfb54a6bcc5adcbe0c656ff885f846adc",
+"nocode": "d69ea036ae94ab7a18dae8f31b74924ab996fb11977023beb1680fb28a387531",
 "notes": []
 },
 "saved_after": {
-"full": "6050fc9187eb7ce5f25d26bb8b0e73209d9610f631dd143b9529679dcb99d732",
-"nocode": "44045e4d83ad410b6d56da5d312105708e2fe43f0804c8fb82e76ae8baa7ed35"
+"full": "629897cd9a3b06e7a43b691579689b24e7f3e03f283f81a4f6d2a8477cf8e687",
+"nocode": "836eb17c464b61281baec7a3340b25c8a1369b1484e50be80ed8e1fc9f841ae7"
 },
 "served": {
 "full": "00b73ef11a58b374644095e4d86e1b19729f354ae18dbdfd08bba58c53fc475d",
@@ -8680,13 +8680,13 @@
 },
 "move/a labelled scatter under the graph's if, range": {
 "saved": {
-"full": "76ca34e1a5749ca27200f680d71a70ce72b54a53b95a293d52af7fb1beece957",
-"nocode": "b86953d1225502e067bb361ede4ae6d05744b43ec2d73af016e9508a69e3e53f",
+"full": "aa4c465e7a4f55b63ebb4b54ccd1ecc9aba9c6958f8bdf7c76a5c60d64adf85f",
+"nocode": "9cce4c9544f4f81e0208b7aab6664aa69a36ca8960c76a7887df1d26cb46181b",
 "notes": []
 },
 "saved_after": {
-"full": "4b6e8953ed920cbd38ff56f4fe63fcc3968d2916ae6919a9553fdf0fc7bd0c0f",
-"nocode": "912344a0d93611e704ba89cd5bc41956f4461dd560812add2c23f71c6082deac"
+"full": "9d23f2b8e333d74f8c7918dbc4730d4829ec6ee1bf505f2cafe23b00f2e5c884",
+"nocode": "79a808859b2f8a425cbf12de0a67ef2bd809426e9f31912d2eba8eaf1867550b"
 },
 "served": {
 "full": "2c0ffd52c71230fb53183fd4692203b01f6a73aee0ba98332ff5550d9694130c",
@@ -8701,13 +8701,13 @@
 },
 "move/a labelled scatter with its own in, dropdown": {
 "saved": {
-"full": "f16cfb92f09c55070102b0de042127dd166c0a32d88881bd2612598fd8f7e2e3",
-"nocode": "4da21d4cb7b87701534ddfe589d49cb3d8ef1dd9482ac0302c23745837c5b3a6",
+"full": "e4ba8d7ff4be9415dd3dd1e889d393603595ef67286f7d6fce362f1138ff80c8",
+"nocode": "a622fbdb478686c3651bd4fedd7f4a2f362ecf1c6ca66a78dfa707e32594f6b9",
 "notes": []
 },
 "saved_after": {
-"full": "18f782e3cae257401c4a6ce2499e7b727ae431fe3bc3042953836bf735e8f38b",
-"nocode": "afc040cbd7a216653bdb9f79d7dcda37a9defc83c44c3107b773f8ef5498cca9"
+"full": "ae9de7767f6773f165e7accdbb4a0927f3c028b6e81e66ed0483cd3c75782f1b",
+"nocode": "b0817c381cedbe15d2fcbe5681e9f74d314123a57f7c4bb0abe741edfaf15623"
 },
 "served": {
 "full": "0d79bb87af174d99e06ca960ba107a13d917817d800e50dbc83d48308f185c50",
@@ -9730,22 +9730,22 @@
 },
 "move/bar with mlabel, dropdown (WP-31 C15)": {
 "saved": {
-"full": "b3cca089c77ed23e8235b6a407dc723f8e6ef18288488907da2c0905548aa9d0",
-"nocode": "21218c2f8ebdfa004ca0ffb968941d5f2b55681d246409e56d0445ce8c251839",
+"full": "fabf063fc51d83ca401c2b24053ddcad57fb0323f97a179781c0b4d1183f9f6f",
+"nocode": "0645df87ee31ea4da12f6dadf417d78a0870aea9d72750a0e2a1023105c4d699",
 "notes": []
 },
 "saved_after": {
-"full": "9e134ec590828dfe69ac0138f5f371e0c15f5a86c9e1a41b59f859e07095446b",
-"nocode": "8b1722b3ca095eee69f5a6ef6b37f1f0d8d2f3c0bc4527d087a9ef4ffb876e5e"
+"full": "899cb5bd7a907e47bcbf8a5e652c9c276dccaf4e02f28269c4a2c0288b2030d1",
+"nocode": "640fce53bc44e62a7ba9536487966374684ce52315517cae8eb75ff1d54eb987"
 },
 "served": {
-"full": "3c7ec4544dda53f4b3168df40f10db0273799afb736937642c559a590217630c",
-"nocode": "77e76f92bf4231c3065c708b9d9f613e67fd451215ca324ba18b0456f52c1f60",
+"full": "75eb4527b4576508fb75c94ea1d253e49d53d7945198f2964b7fc08ab8ff14ce",
+"nocode": "c9e621b36d631efebc7d2df0f3d93aa317bf2a6134ac09eec27254300ef4e2aa",
 "notes": []
 },
 "served_after": {
-"full": "3de72c1d4ddbac825d964256e286ac7d48fec81f9347cd37b78429cf8e11fc9f",
-"nocode": "2cf2c004612ec5d62a624d5c4853399758d191c3b1031b9f08ec7cd4a643ba1d",
+"full": "34b841abcfd8691c48a1a757dd18833bd92804292ba1955e85627d88a9ff0d20",
+"nocode": "ccbe4446f2e10f0c8ad810e2fe4285e51871615676eea2e9c92900a2e60ea605",
 "notes": []
 }
 },
@@ -14468,13 +14468,13 @@
 },
 "move/scatter with marker labels, dropdown": {
 "saved": {
-"full": "724a97ccdba32d23bc2c0a8e463c9e0fba94a991a578c655113e38468c2e40e1",
-"nocode": "e6a44ba8b8793cce8f89b8c1f5ca176f219a25744b1c8be928b61692d116215c",
+"full": "7e661f61fb3d757a8287fbdcfcf3b5d30d0743f50751b7adc249252ba2e45f88",
+"nocode": "b274b892a22596f5f137b340b8d5c2745d7c76141aa68c303c6203845ddcc8ef",
 "notes": []
 },
 "saved_after": {
-"full": "bb9ebceb57a03542762e24126a81246ca653c83efaccd4b793c1e6cd2d94ac6d",
-"nocode": "6e2b0db3603d259bf7de215157d14be9b5bc3f14020e50e79fd349b3e00a9c7d"
+"full": "caa5feeea670ef19813a7a0c7983490e8f99b7fc55b434fec6fa10527a971b4a",
+"nocode": "b7de2462425c0ba40dd6a073c4037aa450714ff69b14c1bd266eb767a64e2bd1"
 },
 "served": {
 "full": "267374da1d7f1c27e97fc46aa999282c7e982abfc8d5272a66fdde3cc7f9cf4a",
@@ -14783,13 +14783,13 @@
 },
 "move/value lists, labels, dropdown": {
 "saved": {
-"full": "3a951f976793db853f2de4c65aa5a9401cea9a837d094bfe469c5907c49a742f",
-"nocode": "377c82c1f51bc99498c58fec4ed652491b731b4ed649a11f324a37253105b5ff",
+"full": "dcbd0491922be2d78f94b314999bee82723d6196b87133366c61e6c6c94e9800",
+"nocode": "e6a3cfc6f83694f9ab4cd5a39793b5e260cb552149d027452ac44ee9fb3b8e2a",
 "notes": []
 },
 "saved_after": {
-"full": "b533737f509efd2b9d4f2bb120b6fac66986fece8caf537abdd3aaf312aa449c",
-"nocode": "3b7798aafc044acb2a5d3d87a0a93aea93818cb07a3e437cd41872a67f039014"
+"full": "0786d0ed1281f4134174ecf586c592a5650bfc8485561d86bb74a018c0907cf4",
+"nocode": "676c603aa7196f7beff8e0118f7730935fa948dbf54dcefe94c81c74270f72cc"
 },
 "served": {
 "full": "61e3d435ea3f7fbf2b41803dfc4f6ca7d121fa9632592992608e7b5489b73293",
