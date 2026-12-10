@@ -647,6 +647,25 @@ COVERAGE = {
         "_dash_require_graph_mata": ("test_wp52_truth.cscript:Q5203-2",
                                      "test_wp52_truth.cscript:Q5203-3"),
     },
+    "_dash_cmd.ado": {
+        # WP-54 TR-54.1, TR-54.2: the entry program, through dash
+        # (Q5402-3) and direct (Q5402-2, Q5402-4).
+        "_dash_cmd": ("test_wp54_truth.cscript:Q5402-2",
+                      "test_wp54_truth.cscript:Q5402-3",
+                      "test_wp54_truth.cscript:Q5402-4"),
+        "_dash_cmd_split": ("test_wp54_truth.cscript:Q5402-2",
+                            "test_wp54_truth.cscript:Q5402-3"),
+        # Q5402-4: its own function dropped and put back, then every
+        # dash function dropped and the three files run again.
+        "_dash_require_cmd_mata": ("test_wp54_truth.cscript:Q5402-4",),
+    },
+    "dash_cmd.mata": {
+        # e2e: through _dash_cmd_split.
+        "_dash_cmd_only": ("test_wp54_truth.cscript:Q5402-2",),
+        "_dash_cmd_decl": ("test_wp54_truth.cscript:Q5402-2",
+                           "test_wp54_truth.cscript:Q5402-4"),
+        "_dash_cmd_row": ("test_wp54_truth.cscript:Q5402-2",),
+    },
     "dash_graph.mata": {
         # e2e: the guard's witness; it is defined again after each drop.
         "_dash_family_opts": ("test_wp52_truth.cscript:Q5203-2",),
@@ -1120,6 +1139,9 @@ COVERAGE = {
         "_dash_fw_spelled": ("test_graph_family.cscript:Q5204-1",),
         "_dash_first_word_in": ("test_graph_family.cscript:Q5204-1",),
         "_dash_first_word": ("test_graph_family.cscript:Q5204-6",),
+        # WP-54 TR-54.2: direct in Q5402-1; through dash in Q5402-3.
+        "_dash_cmd_word": ("test_wp54_truth.cscript:Q5402-1",
+                           "test_wp54_truth.cscript:Q5402-3"),
         "_dash_first_words_say": ("test_graph_family.cscript:Q5204-6",),
         "_dash_spec_has_plots": ("test_parser.cscript:TW-02",),
         # WP-30 S14 (P1.17a): Bar widths and range caps (P1.17 part a)

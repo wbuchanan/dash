@@ -63,8 +63,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 #: The shipped Stata sources whose units are measured (dash.pkg ships these).
 ADO_FILES = ("dash.ado", "dash_setup.ado", "_dash_skip.ado",  # WP-51 NB-2
-             "_dash_graph.ado")  # WP-52 GW-3
-MATA_FILES = ("dash_parse.mata", "dash_graph.mata")
+             "_dash_graph.ado",  # WP-52 GW-3
+             "_dash_cmd.ado")  # WP-54 TR-54.1
+MATA_FILES = ("dash_parse.mata", "dash_graph.mata", "dash_cmd.mata")
 
 #: The console binary, through scripts/stata_batch.sh (never the GUI
 #: application; the wrapper picks the binary and its slice, WP-30 P1.34).

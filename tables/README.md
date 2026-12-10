@@ -111,3 +111,19 @@ To add a graph type of its own: add a row with `active` 0, run the
 generator, write the entry program's family code, then set `active` to 1 in
 the commit that lands the drawing code.
 
+## `cmd_options.tsv`
+
+One row is an option that only the Stata command takes, for the four
+commands that are also twoway plot types (histogram, kdensity, lowess,
+lpoly; WP-54).  The rows are the measured ones:
+`test/fixtures/cmd_only_options_truth.json`, written by
+`scripts/extract_cmd_only_truth.do`.
+
+| Column | Meaning | Written into |
+|---|---|---|
+| `command` | the command | `_dash_cmd_only()` in `dash_cmd.mata` |
+| `name` | the option in full | the same |
+| `min` | its shortest spelling on the command | the same |
+| `takes_value` | `required` or `never` | the same |
+| `switch` | `1`: typed, it asks for the command's picture; `0`: read only beside another of these (`stopts()`, `se()`) | the same |
+| `active` | `1` once the code that draws it has landed; until then the option is twoway's refusal | the same |

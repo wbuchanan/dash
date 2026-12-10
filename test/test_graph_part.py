@@ -1,6 +1,7 @@
 """The graph families' part of the renderer (dash_render_graph.py, WP-52
-GW-1): its table of plot types is read when twoway's tables hold no such
-type, and never before them.
+GW-1) and the command forms' (dash_render_cmd.py, WP-54): a part's table
+of plot types is read when the tables before it hold no such type, and
+never before them.
 """
 from __future__ import annotations
 
@@ -49,8 +50,21 @@ class TestTheFamilyTable:
             lambda mapper: {"q5203shape": shape, "scatter": never},
             raising=False)
 
+        def layers(fig, source, yvar, xvar, options, view=None, color_idx=0):
+            return fig.scatter(xvar, yvar, source=source, size=9)
+
+        monkeypatch.setattr(
+            dr, "_dash_cmd_dispatch",
+            lambda mapper: {"q5402cmd": layers, "q5203shape": never,
+                            "scatter": never},
+            raising=False)
+
         out, fig, said = _draw("q5203shape")
         assert out.glyph.size == 7
+        assert not [s for s in said if "no glyph mapper" in s], said
+
+        out, fig, said = _draw("q5402cmd")
+        assert out.glyph.size == 9
         assert not [s for s in said if "no glyph mapper" in s], said
 
         out, fig, said = _draw("scatter")
@@ -72,3 +86,8 @@ class TestTheFamilyTable:
         table = dr._dash_family_dispatch(dr.GlyphMapper())
         assert isinstance(table, dict)
         assert not set(table) & set(dr._dash_plot_type_names())
+
+        cmds = dr._dash_cmd_dispatch(dr.GlyphMapper())
+        assert isinstance(cmds, dict)
+        assert not set(cmds) & (set(table) | set(dr._dash_plot_type_names()))
+        assert all(k.startswith("c_") for k in cmds)

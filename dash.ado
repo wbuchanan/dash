@@ -112,6 +112,27 @@ if `"`_dash_gmatalib'"' != "" {
     if _rc capture quietly run "`_dash_gmatalib'"
 }
 
+// The command forms' Mata library (dash_cmd.mata; WP-54 TR-54.1), found and loaded as the other two are, and repaired by _dash_require_cmd_mata (_dash_cmd.ado).
+local _dash_cmatalib ""
+capture findfile dash_cmd.mata
+if _rc == 0 {
+    local _dash_cmatalib "`r(fn)'"
+}
+else {
+    capture findfile dash.ado
+    if _rc == 0 {
+        local _dash_cado_fn "`r(fn)'"
+        local _dash_cmatalib = substr("`_dash_cado_fn'", 1, ///
+            strlen("`_dash_cado_fn'") - strlen("dash.ado")) + "dash_cmd.mata"
+        capture confirm file "`_dash_cmatalib'"
+        if _rc != 0 local _dash_cmatalib ""
+    }
+}
+if `"`_dash_cmatalib'"' != "" {
+    capture quietly mata: mata describe _dash_cmd_only()
+    if _rc capture quietly run "`_dash_cmatalib'"
+}
+
 program define dash, rclass
     // WP-30 P1.35: the Stata floor first, before `version', so an older
     // Stata is refused in dash's words; then the Mata guard, the dependency
@@ -256,6 +277,29 @@ program define dash, rclass
         _dash_result
         return add
         exit
+    }
+
+    // WP-54 TR-54.2: histogram, kdensity, lowess and lpoly typed as one
+    // plot with options (dash_parse.mata _dash_cmd_word).  The options
+    // only the Stata command takes are parted from twoway's
+    // (_dash_cmd.ado _dash_cmd_split, the text by value in the Mata string
+    // _dash_cmd_text).  One of them typed asks for the command's picture
+    // once its drawing code has landed (_dash_cmd_n[3]); until then, and with
+    // none typed, the command is twoway's and goes on untouched.  A copy
+    // of dash without _dash_cmd.ado parts nothing: the command is
+    // twoway's.
+    mata: _dash_cmd_word(st_local("0"))
+    local _cw_switch 0
+    local _cw_active 0
+    if "`_cw_cmd'" != "" {
+        mata: _dash_cmd_text = st_local("_cw_opts")
+        capture _dash_cmd split `_cw_cmd'
+        if _rc == 0 {
+            mata: st_local("_cw_switch", strofreal(_dash_cmd_n[2]))
+            mata: st_local("_cw_active", strofreal(_dash_cmd_n[3]))
+        }
+        capture mata: mata drop _dash_cmd_text
+        capture mata: mata drop _dash_cmd_own _dash_cmd_rest _dash_cmd_n
     }
 
     // ----------------------------------------------------------------

@@ -438,3 +438,24 @@ def test_tables_gives_each_plot_type_list():
 def test_save_and_load_keep_a_table(tmp_path):
     tables.save("options", tables.OPTION_COLUMNS, _ROWS, root=str(tmp_path))
     assert tables.load("options", root=str(tmp_path)) == _ROWS
+
+
+def test_the_command_only_options_are_the_measured_ones():
+    """WP-54 TR-54.3: a row with ``switch`` 1 is an option Stata's command
+    took and twoway's type refused (cmd_only_options_truth.json), and every
+    such option has its row with the command's own shortest spelling."""
+    import json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "fixtures", "cmd_only_options_truth.json")) as fh:
+        truth = json.load(fh)
+    rows = tables.cmd_options(tables.load("cmd_options"))
+    for command in ("histogram", "kdensity", "lowess", "lpoly"):
+        measured = {r["name"]: (r["declared_min"],
+                                "required" if r["takes_value"] else "never")
+                    for r in truth[command]["options"]
+                    if r["class"] == "command_only"
+                    # a name of lpoly's syntax line that no user types
+                    and r["name"] != "generatevar"}
+        held = {r[1]: (r[2], r[3]) for r in rows
+                if r[0] == command and r[4] == "1"}
+        assert held == measured, command

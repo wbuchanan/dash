@@ -2364,6 +2364,49 @@ void _dash_first_word(string scalar typed)
     st_local("_fw_words", r[4])
 }
 
+// _dash_cmd_word(typed) -- is the command one of the four twoway types
+// that are also Stata commands, typed as one plot with options (WP-54
+// TR-54.2)?  Sets the caller's locals _cw_cmd (histogram, kdensity, lowess
+// or lpoly) and _cw_opts (the text after the command's first comma outside
+// quotes and parentheses); both empty when the first word is another
+// type's (twoway's spellings: _dash_expand_plottype_str), when the command
+// has no such comma, or when a || outside quotes and parentheses joins
+// another plot (a parenthesised plot begins with no word).  The text is
+// read once, by value.
+void _dash_cmd_word(string scalar typed)
+{
+    real scalar   i, len, depth, in_dq, in_cq, c, nxt, comma
+    string scalar w
+
+    st_local("_cw_cmd", "")
+    st_local("_cw_opts", "")
+    if (!ustrregexm(typed, "^[ ]*([a-z]+)")) return
+    w = _dash_expand_plottype_str(ustrregexs(1))
+    if (!anyof(("histogram", "kdensity", "lowess", "lpoly"), w)) return
+    len   = strlen(typed)
+    depth = 0
+    in_dq = 0
+    in_cq = 0
+    comma = 0
+    i     = 1
+    while (i <= len) {
+        nxt = _dash_quote_step(typed, len, i, in_dq, in_cq)
+        if (nxt) {
+            i = nxt
+            continue
+        }
+        c = ascii(substr(typed, i, 1))
+        if (c == 40) depth++
+        else if (c == 41 & depth > 0) depth--
+        else if (c == 44 & depth == 0 & !comma) comma = i
+        else if (c == 124 & depth == 0 & substr(typed, i, 2) == "||") return
+        i++
+    }
+    if (!comma) return
+    st_local("_cw_cmd", w)
+    st_local("_cw_opts", substr(typed, comma + 1, .))
+}
+
 // _dash_first_words_say() -- the line after the Supported: list of the
 // plot-type refusal (WP-52 EN-2, D-52-04.h): "Also: " and the words of the
 // active rows of _dash_first_words(), in row order, parted by ", ".

@@ -275,6 +275,138 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w54_run' {
 }
 * ==== end S00 ====
 
+* ==== S02 the command forms' files: the option split, the word test and the Mata guard ====
+local only : env WP54_ONLY
+if inlist("`only'", "", "S02") & `: list posof "S02" in w54_run' {
+    display as text "S02 start " c(current_date) " " c(current_time)
+    global dash_nobrowser 1
+    local s02_log "`w54_work'/w54s02.log"
+    // The repository joins the ado-path for this block, so that _dash_cmd
+    // is found by name and its guard finds its Mata file as an installed
+    // copy does; this entry is taken off again at the end.
+    local s02_repo "`c(pwd)'/.."
+    adopath ++ "`s02_repo'"
+    sysuse auto, clear
+    capture noisily dash scatter mpg weight, name(q54020)
+
+    // ------------------------------------------------------------
+    // Q5402-1: _dash_cmd_word names the command only for one plot of the
+    // four types with options (twoway's spellings; no ||, no parentheses,
+    // a comma outside quotes and parentheses).
+    // ------------------------------------------------------------
+    local s02_k 0
+    foreach s02_c in `"histogram mpg, normal@histogram@ normal"' ///
+                     `"hist mpg, bin(5) normal@histogram@ bin(5) normal"' ///
+                     `"kdensity mpg,generate(a b)@kdensity@generate(a b)"' ///
+                     `"lowess mpg weight, title("a, b") nograph@lowess@ title("a, b") nograph"' ///
+                     `"lpoly mpg weight if (mpg > 20, 1), ci@lpoly@ ci"' ///
+                     `"histogram mpg@@"' ///
+                     `"histogram mpg, normal || scatter mpg weight@@"' ///
+                     `"(histogram mpg, normal)@@"' ///
+                     `"scatter mpg weight, normal@@"' ///
+                     `"lpolyci mpg weight, ci@@"' ///
+                     `"histogram mpg if strpos(make, ",")@@"' {
+        local ++s02_k
+        mata: s02_p = ustrsplit(st_local("s02_c"), "@")
+        mata: _dash_cmd_word(s02_p[1])
+        mata: st_local("s02_ok", strofreal(st_local("_cw_cmd") == s02_p[2] & st_local("_cw_opts") == s02_p[3]))
+        _w54_expect Q5402-1 "(`s02_ok' == 1)" `"case `s02_k': command [`_cw_cmd'] options [`macval(_cw_opts)']"'
+    }
+    capture mata: mata drop s02_p
+    _w54_done Q5402-1 "the command word is read for one plot with options, and for nothing else (`s02_k' cases)"
+
+    // ------------------------------------------------------------
+    // Q5402-2: _dash_cmd split parts the command's own options from
+    // twoway's, as typed, and leaves the user's r() alone.  Each case:
+    // command | option text | own | rest | own count, switch count.
+    // ------------------------------------------------------------
+    local s02_k 0
+    foreach s02_c in `"histogram@ normal bin(5)@normal@bin(5)@1 1"' ///
+                     `"histogram@ norm kden addl title("a b")@norm kden addl@title("a b")@3 3"' ///
+                     `"histogram@ nor bin(5)@@nor bin(5)@0 0"' ///
+                     `"histogram@ normal(3)@@normal(3)@0 0"' ///
+                     `"histogram@ normopts(lcolor(red)) addplot(scatter foreign mpg, msymbol(oh))@normopts(lcolor(red)) addplot(scatter foreign mpg, msymbol(oh))@@2 2"' ///
+                     `"kdensity@ g(a b) nogr bwidth(2)@g(a b) nogr@bwidth(2)@2 2"' ///
+                     `"kdensity@ stopts(lcolor(red)) lcolor(blue)@stopts(lcolor(red))@lcolor(blue)@1 0"' ///
+                     `"kdensity@ student(5) stopts(lcolor(red))@student(5) stopts(lcolor(red))@@2 1"' ///
+                     `"lowess@ bwidth(.4) mean msymbol(oh)@@bwidth(.4) mean msymbol(oh)@0 0"' ///
+                     `"lowess@ nog gen(sm) rlop(lcolor(red)) note("x, y")@nog gen(sm) rlop(lcolor(red))@note("x, y")@3 3"' ///
+                     `"lpoly@ ci l(90) nosc degree(1)@ci l(90) nosc@degree(1)@3 3"' ///
+                     `"lpoly@ se(s) kernel(gaussian)@se(s)@kernel(gaussian)@1 0"' ///
+                     `"lpoly@ plot(scatter mpg weight)@@plot(scatter mpg weight)@0 0"' ///
+                     `"histogram@@@@0 0"' {
+        local ++s02_k
+        mata: s02_p = ustrsplit(st_local("s02_c"), "@")
+        mata: _dash_cmd_text = s02_p[2]
+        mata: st_local("s02_cmd", s02_p[1])
+        quietly summarize mpg
+        capture noisily _dash_cmd split `s02_cmd'
+        _w54_expect Q5402-2 "(_rc == 0)" "case `s02_k': _dash_cmd split rc `=_rc'"
+        _w54_expect Q5402-2 "(r(N) == 74)" "case `s02_k': r(N) after the split is `=r(N)'"
+        mata: st_local("s02_ok", strofreal(_dash_cmd_own == s02_p[3] & _dash_cmd_rest == s02_p[4] & invtokens(strofreal(_dash_cmd_n[1..2])) == s02_p[5] & _dash_cmd_n[3] == 0))
+        mata: st_local("s02_got", "[" + _dash_cmd_own + "] [" + _dash_cmd_rest + "] " + invtokens(strofreal(_dash_cmd_n)))
+        _w54_expect Q5402-2 "(`s02_ok' == 1)" `"case `s02_k' (`s02_cmd'): got `macval(s02_got)'"'
+    }
+    capture mata: mata drop s02_p _dash_cmd_text _dash_cmd_own _dash_cmd_rest _dash_cmd_n
+    _w54_done Q5402-2 "the commands' own options are parted from twoway's as typed (`s02_k' cases)"
+
+    // ------------------------------------------------------------
+    // Q5402-3: no command form is active yet, so a command-only option
+    // is twoway's refusal, as before, and the bare forms draw.
+    // ------------------------------------------------------------
+    capture log close w54s02
+    quietly log using `"`s02_log'"', text replace name(w54s02)
+    capture noisily dash histogram mpg, normal name(q54023a)
+    local s02_rc = _rc
+    quietly log close w54s02
+    _w54_expect Q5402-3 "(`s02_rc' == 198)" "dash histogram, normal rc `s02_rc', expected 198"
+    cert_file_has "`s02_log'", needle("option normal not allowed")
+    _w54_expect Q5402-3 "(r(found) == 1)" "twoway's refusal of normal was not printed"
+    capture noisily dash histogram mpg, bin(5) name(q54023b)
+    _w54_expect Q5402-3 "(_rc == 0)" "dash histogram, bin(5) rc `=_rc'"
+    capture noisily dash lowess mpg weight, bwidth(.4) name(q54023c)
+    _w54_expect Q5402-3 "(_rc == 0)" "dash lowess, bwidth(.4) rc `=_rc'"
+    quietly summarize mpg
+    capture noisily dash kdensity mpg if mpg > r(mean), lcolor(red) name(q54023d)
+    _w54_expect Q5402-3 "(_rc == 0)" "dash kdensity if mpg > r(mean) rc `=_rc'"
+    _w54_done Q5402-3 "a command-only option is still twoway's refusal; the twoway forms draw"
+
+    // ------------------------------------------------------------
+    // Q5402-4: _dash_cmd refuses a command it does not know; its guard
+    // puts a dropped function back, and after every dash function is
+    // dropped it reloads the three libraries.
+    // ------------------------------------------------------------
+    capture mata: mata drop _dash_cmd_decl()
+    capture log close w54s02
+    quietly log using `"`s02_log'"', text replace name(w54s02)
+    capture noisily _dash_cmd c_nothing
+    local s02_rc = _rc
+    quietly log close w54s02
+    _w54_expect Q5402-4 "(`s02_rc' == 198)" "_dash_cmd rc `s02_rc', expected 198"
+    cert_file_has "`s02_log'", needle("dash: internal error: _dash_cmd was asked for a command that does not exist.")
+    _w54_expect Q5402-4 "(r(found) == 1)" "_dash_cmd did not print its line"
+    capture quietly mata: mata describe _dash_cmd_decl()
+    _w54_expect Q5402-4 "(_rc == 0)" "the guard did not put _dash_cmd_decl() back (rc `=_rc')"
+    capture mata: mata drop _dash_*()
+    mata: _dash_cmd_text = " normal"
+    capture noisily _dash_cmd split histogram
+    _w54_expect Q5402-4 "(_rc == 0)" "_dash_cmd split after every function was dropped rc `=_rc'"
+    capture quietly mata: mata describe _dash_family_opts() _dash_dp_format() _dash_cmd_only() _dash_cmd_row()
+    _w54_expect Q5402-4 "(_rc == 0)" "the guard did not reload the three libraries (rc `=_rc')"
+    capture noisily dash scatter mpg weight, name(q54024)
+    _w54_expect Q5402-4 "(_rc == 0)" "dash scatter after the repair rc `=_rc'"
+    capture noisily dash graph bar mpg, over(foreign) name(q54024b)
+    _w54_expect Q5402-4 "(_rc == 0)" "dash graph bar after the repair rc `=_rc'"
+    capture mata: mata drop _dash_cmd_text _dash_cmd_own _dash_cmd_rest _dash_cmd_n
+    _w54_done Q5402-4 "_dash_cmd refuses an unknown command and its guard repairs the libraries"
+
+    capture erase `"`s02_log'"'
+    capture dash clear
+    capture adopath - "`s02_repo'"
+    display as text "S02 end " c(current_date) " " c(current_time)
+}
+* ==== end S02 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

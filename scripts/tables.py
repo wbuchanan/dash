@@ -45,6 +45,9 @@ FIRST_WORD_COLUMNS = ("word", "word2", "min", "min2", "key", "program", "chooser
 #: dash's own subcommand words (program dash in dash.ado): no first word
 #: of first_words.tsv may be spelled as one.
 FAMILY_OPTION_COLUMNS = ("family", "name", "min", "takes_value", "drawn", "route")
+#: cmd_options.tsv (WP-54): an option only the Stata command takes, of a
+#: command that is also a twoway plot type.
+CMD_OPTION_COLUMNS = ("command", "name", "min", "takes_value", "switch", "active")
 SUBCOMMANDS = ("kpi", "image", "build", "clear", "serve", "notebook")
 
 
@@ -287,6 +290,12 @@ def family_options(rows, family):
     value, drawn, route)``, in the table's order."""
     return [tuple(r[c] for c in FAMILY_OPTION_COLUMNS[1:])
             for r in rows if r["family"] == family]
+
+
+def cmd_options(rows):
+    """``_dash_cmd_only()``'s rows: ``(command, name, min, takes value,
+    switch, active)``, in the table's order."""
+    return [tuple(r[c] for c in CMD_OPTION_COLUMNS) for r in rows]
 
 
 def first_word_sets(rows):
