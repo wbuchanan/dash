@@ -83,6 +83,85 @@ def _cmd(key, spec, frame=None):
                                               **spec))
 
 
+
+class TestProbabilityPlots:
+    """qnorm, pnorm, qchi and pchi: the page function's columns are the
+    numbers Stata plotted (cmd_plotted_truth.json), float for float."""
+
+    #: case -> (key, the case whose serset holds the variable's values, df)
+    CASES = [
+        ("qn_plain", "c_qnorm", "qn_plain", ""),
+        ("qn_price", "c_qnorm", "qn_price", ""),
+        ("qn_ties", "c_qnorm", "qn_ties", ""),
+        ("pn_plain", "c_pnorm", "qn_plain", ""),
+        ("pn_price", "c_pnorm", "qn_price", ""),
+        ("pn_ties", "c_pnorm", "qn_ties", ""),
+        ("qc_plain", "c_qchi", "qn_plain", "1"),
+        ("qc_df3", "c_qchi", "qn_plain", "3"),
+        ("qc_price", "c_qchi", "qn_price", "1"),
+        ("pc_plain", "c_pchi", "qn_plain", "1"),
+        ("pc_df3", "c_pchi", "qn_plain", "3"),
+        ("pc_ties", "c_pchi", "qn_ties", "1"),
+    ]
+
+    @staticmethod
+    def _values(case):
+        points = cf.plotted(case)[0]
+        return points[[k for k in points if not k.startswith("__")][0]]
+
+    @pytest.mark.parametrize("case,key,source,df", CASES)
+    def test_the_columns_are_statas_plotted_values(self, case, key, source,
+                                                   df):
+        points, line = cf.plotted(case)
+        values = [float(v) for v in self._values(source)]
+        got = dr._dash_cmd_data(
+            key, {"v": values, _RID: list(range(len(values)))},
+            {"var": "v", "rows": None, "df": df})
+        if key in ("c_qnorm", "c_qchi"):
+            want_y, want_x = values, points["__000000"]
+        else:
+            want_y, want_x = points["__000000"], points["__000001"]
+        assert np.array_equal(np.asarray(got[_P + "y"]), want_y)
+        assert np.array_equal(np.asarray(got[_P + "x"]), want_x)
+        # the line y = x over the points' x: Stata draws its two ends
+        ends = line[sorted(line)[0]]
+        assert got[_P + "ref"] == got[_P + "x"]
+        assert (got[_P + "ref"][0], got[_P + "ref"][-1]) == tuple(ends)
+
+    @pytest.mark.parametrize("key", ["c_qnorm", "c_pnorm", "c_qchi",
+                                     "c_pchi"])
+    def test_a_subset_and_a_missing_value(self, key):
+        """The rows asked for are counted afresh (their own N, mean and
+        sd), a missing value is not, each point names its one row."""
+        v = [22.0, 17.0, float("nan"), 30.0, 21.0, 19.0]
+        rows = [100, 102, 103, 105]
+        got = _columns(key, v, rows=rows)
+        alone = _columns(key, [22.0, 30.0, 19.0])
+        assert got[_P + "members"] == [[105], [100], [103]]
+        assert got[_P + "y"] == alone[_P + "y"]
+        assert got[_P + "x"] == alone[_P + "x"]
+        assert _columns(key, v, rows=[])[_P + "x"] == []
+
+    def test_the_layers(self, tmp_path):
+        """Each command draws its points and its line from the function's
+        columns."""
+        for kind in ("qnorm", "pnorm", "qchi", "pchi"):
+            spec = make_spec(cf.prob_plots(kind, df="2"),
+                             graph_options={"legend": "off"})
+            figs, _html, _said = standalone(tmp_path, spec)
+            want = dr._dash_cmd_data(
+                "c_" + kind,
+                {"mpg": _DF["mpg"].to_numpy(float), _RID: range(len(_DF))},
+                {"var": "mpg", "rows": None, "df": "2"})
+            (fig,) = figs
+            rs = [r for r in fig.renderers
+                  if _P + "x" in r.data_source.data]
+            assert [type(r.glyph).__name__ for r in rs] == ["Scatter", "Line"]
+            for r, col in zip(rs, ("y", "ref")):
+                assert r.glyph.y == _P + col and r.glyph.x == _P + "x"
+                assert list(r.data_source.data[_P + col]) == \
+                    pytest.approx(want[_P + col])
+
 class TestHistogramAndKdensity:
     """The layers twoway's own types do not draw, against the values
     Stata's histogram and kdensity commands plotted (the functions are

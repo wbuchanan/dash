@@ -244,6 +244,10 @@ def _cmd_calls():
         ("c_lpoly", dict(lp, part="ci", kernel="gaussian", wtype="aw",
                          wvar="w", level="90", pw="9", varv="4")),
     ]
+    # WP-54 54-08: the probability and quantile plots.
+    parts += [("c_qnorm", {}), ("c_pnorm", {}), ("c_qchi", {"df": "1"}),
+              ("c_qchi", {"df": "3"}), ("c_pchi", {"df": "1"}),
+              ("c_pchi", {"df": "2.5"})]
     for key, part in parts:
         for keep in (None, [0, 2, 3, 5, 8], []):
             spec = dict(base, rows=keep, **part)

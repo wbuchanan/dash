@@ -3132,6 +3132,68 @@ function dash_c_quantile(frame, spec) {
     out[P + "members"] = members; out[spec.var] = own;
     return out;
 }
+// Stata's invchi2(df, p): the value whose chi-squared distribution
+// function is p, by bisection on dash_gammainc_p(df/2, x/2); 0 for
+// p <= 0, NaN for p >= 1 or df <= 0.
+function dash_invchi2(df, p) {
+    if (!(df > 0) || !(p < 1)) return NaN;
+    if (!(p > 0)) return 0;
+    const a = df / 2;
+    let lo = 0, hi = Math.max(1, df);
+    while (dash_gammainc_p(a, hi / 2) < p) { lo = hi; hi *= 2; if (hi > 1e300) break; }
+    for (let i = 0; i < 2000; i++) {
+        const mid = 0.5 * (lo + hi);
+        if (mid === lo || mid === hi) break;
+        if (dash_gammainc_p(a, mid / 2) < p) lo = mid; else hi = mid;
+    }
+    return 0.5 * (lo + hi);
+}
+// Stata's probability and quantile plots (qnorm.ado, pnorm.ado, qchi.ado,
+// pchi.ado), kind one of qnorm, pnorm, qchi, pchi.  The values in order,
+// i = 1..N, P = i/(N + 1); every plotted number held as a float:
+//   qnorm  the value against invnormal(P) sd + mean
+//   pnorm  normal((value - mean)/sd) against P
+//   qchi   the value against invchi2(df, P)
+//   pchi   chi2(df, value) against P
+// with the mean and sd of the values counted.  The reference line is
+// y = x over the points' x.  Columns P_y, P_x, P_ref, P_members (the one
+// row behind each point) and the variable's own.
+function dash_c_prob(frame, spec, kind) {
+    const P = spec.prefix + "_";
+    const v = frame[spec.var] || [], rid = frame[spec.row_id] || [];
+    const idx = dash_cmd_rows(frame, spec), n = idx.length;
+    const df = Number(spec.df);
+    let mean = 0, sd = NaN;
+    if (kind === "qnorm" || kind === "pnorm") {
+        for (let k = 0; k < n; k++) mean += v[idx[k]];
+        mean = n ? mean / n : NaN;
+        let ss = 0;
+        for (let k = 0; k < n; k++) ss += (v[idx[k]] - mean) * (v[idx[k]] - mean);
+        sd = n > 1 ? Math.sqrt(ss / (n - 1)) : NaN;
+    }
+    const y = [], x = [], members = [], own = [];
+    for (let k = 0; k < n; k++) {
+        const val = v[idx[k]], p = (k + 1) / (n + 1);
+        let yy = val, xx = p;
+        if (kind === "qnorm") xx = dash_invnormal(Math.fround(p)) * sd + mean;
+        else if (kind === "pnorm") yy = dash_norm_cdf((val - mean) / sd);
+        else if (kind === "qchi") xx = dash_invchi2(df, p);
+        else yy = val > 0 ? dash_gammainc_p(df / 2, val / 2) : (val === 0 ? 0 : NaN);
+        yy = Math.fround(yy); xx = Math.fround(xx);
+        y.push(Number.isFinite(yy) ? yy : null);
+        x.push(Number.isFinite(xx) ? xx : null);
+        members.push([rid[idx[k]]]);
+        own.push(val);
+    }
+    const out = {};
+    out[P + "y"] = y; out[P + "x"] = x; out[P + "ref"] = x.slice();
+    out[P + "members"] = members; out[spec.var] = own;
+    return out;
+}
+function dash_c_qnorm(frame, spec) { return dash_c_prob(frame, spec, "qnorm"); }
+function dash_c_pnorm(frame, spec) { return dash_c_prob(frame, spec, "pnorm"); }
+function dash_c_qchi(frame, spec) { return dash_c_prob(frame, spec, "qchi"); }
+function dash_c_pchi(frame, spec) { return dash_c_prob(frame, spec, "pchi"); }
 // The rows a command form's curve is fitted to: spec.var's values that
 // are numbers, among spec.rows when given, with spec.wvar's weights
 // (a row whose weight is missing or not above 0 is left out); {x, w}
@@ -3388,7 +3450,7 @@ function dash_c_lpoly(frame, spec) {
     out[P + "hi"] = S.map(() => null);
     return out;
 }
-const DASH_CMD = {c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly};
+const DASH_CMD = {c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

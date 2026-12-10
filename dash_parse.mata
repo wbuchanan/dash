@@ -2327,10 +2327,10 @@ string matrix _dash_first_words()
          "box", "", "box", "", "gbox", "_dash_graph", "", "1", "" \
          "hbox", "", "hbox", "", "ghbox", "_dash_graph", "", "1", "" \
          "matrix", "", "mat", "", "gmatrix", "_dash_graph", "", "1", "" \
-         "qnorm", "", "qnorm", "", "c_qnorm", "_dash_cmd", "", "0", "" \
-         "pnorm", "", "pnorm", "", "c_pnorm", "_dash_cmd", "", "0", "" \
-         "qchi", "", "qchi", "", "c_qchi", "_dash_cmd", "", "0", "" \
-         "pchi", "", "pchi", "", "c_pchi", "_dash_cmd", "", "0", "" \
+         "qnorm", "", "qnorm", "", "c_qnorm", "_dash_cmd", "", "1", "" \
+         "pnorm", "", "pnorm", "", "c_pnorm", "_dash_cmd", "", "1", "" \
+         "qchi", "", "qchi", "", "c_qchi", "_dash_cmd", "", "1", "" \
+         "pchi", "", "pchi", "", "c_pchi", "_dash_cmd", "", "1", "" \
          "qqplot", "", "qqplot", "", "c_qqplot", "_dash_cmd", "", "0", "" \
          "quantile", "", "quantile", "", "c_quantile", "_dash_cmd", "", "1", "" \
          "symplot", "", "symplot", "", "c_symplot", "_dash_cmd", "", "0", "" \

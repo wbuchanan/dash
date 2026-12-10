@@ -27,7 +27,8 @@ def _dash_cmd_dispatch(mapper):
 
 
 #: The command forms that have drawing code.
-_DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly")
+_DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
+                  "c_qnorm", "c_pnorm", "c_qchi", "c_pchi")
 
 
 def _dash_cmd_data(key, frame, spec):

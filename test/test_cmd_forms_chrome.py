@@ -44,39 +44,47 @@ _READ = r"""
 _MOVE = cf.MOVE_FILTER
 
 
-def test_a_filter_move_counts_every_layer_again(tmp_path):
-    spec = make_spec(cf.quantile_plots(),
-                     build_options={"filter": "foreign"},
+@pytest.mark.parametrize("key,plots,cols", [
+    ("c_quantile", cf.quantile_plots(), ("ref", "q")),
+    ("c_qnorm", cf.prob_plots("qnorm"), ("x", "y")),
+    ("c_pnorm", cf.prob_plots("pnorm"), ("x", "y")),
+    ("c_qchi", cf.prob_plots("qchi", df="2"), ("x", "y")),
+    ("c_pchi", cf.prob_plots("pchi", df="2"), ("x", "y")),
+])
+def test_a_filter_move_counts_every_layer_again(tmp_path, key, plots, cols):
+    spec = make_spec(plots, build_options={"filter": "foreign"},
                      graph_options={"legend": "off", "table": "on"})
     _figs, html, _said = standalone(tmp_path, spec)
     page = tmp_path / "q.html"
     page.write_text(html, encoding="utf-8")
+    read = _READ.replace(_P + "ref", _P + cols[0]).replace(
+        _P + "q", _P + cols[1])
 
     def want(frame):
         got = dr._dash_cmd_data(
-            "c_quantile",
+            key,
             {"mpg": frame["mpg"], dr._ROW_ID_COLUMN: range(len(frame))},
-            {"var": "mpg", "rows": None})
-        return got[_P + "ref"], got[_P + "q"]
+            dict(plots[0]["options"]["cm"], rows=None))
+        return got[_P + cols[0]], got[_P + cols[1]]
 
     with RangeProbe(str(page)) as p:
         p.wait_settled(3)
-        before = json.loads(p._eval(_READ))
-        p._eval(_MOVE)
+        before = json.loads(p._eval(read))
+        p._eval(cf.MOVE_FILTER)
         p.wait_settled(3)
-        after = json.loads(p._eval(_READ))
+        after = json.loads(p._eval(read))
         errors = p.js_errors()
     assert not errors, errors
     assert [k for k, *_ in before["layers"]] == ["Scatter", "Line"]
-    ref, q = want(_DF)
-    for _kind, n, got_ref, got_q in before["layers"]:
-        assert (n, got_ref, got_q) == (len(q), ref, q)
+    a, b = want(_DF)
+    for _kind, n, got_a, got_b in before["layers"]:
+        assert (n, got_a, got_b) == (len(b), a, b)
     kept = _DF[_DF["foreign"] == 1]
-    ref, q = want(kept)
-    assert 0 < len(q) < len(_DF)
-    for _kind, n, got_ref, got_q in after["layers"]:
-        assert (n, got_ref, got_q) == (len(q), ref, q)
-    assert after["table"] == [len(q)]
+    a, b = want(kept)
+    assert 0 < len(b) < len(_DF)
+    for _kind, n, got_a, got_b in after["layers"]:
+        assert (n, got_a, got_b) == (len(b), a, b)
+    assert after["table"] == [len(b)]
 
 
 #: The histogram command's page-computed columns and its kdensity

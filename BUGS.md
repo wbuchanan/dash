@@ -7379,3 +7379,9 @@
   - Description: Measured 10dec2026 (WP-54 54-07, D90): the layout piece `qnorm, grid' and later commands use, drawn by dash as typed.
   - Suggested fix: None.
   - Resolution: Will not be fixed 10dec2026 (D89): pairs.py's verdict is "cannot be seen" (the points' edges within 6 px, centre 0.8% of the graph, size 1.0%); the whole image was read: the labels, ticks and grid lines of both second axes stand at Stata's values.
+
+- [ ] Title: dash qnorm, pnorm, qchi and pchi against Stata's commands: twelve pairs
+  - File Names and Line Numbers: docs/bugs/pairs/qn-plain.png, qn-grid.png, qn-grid-price.png, qn-addplot.png, qn-if.png, pn-plain.png, pn-grid.png, qc-plain.png, qc-df3-grid.png, qc-grid-price.png, pc-plain.png, pc-df3-grid.png; scripts/corpus/cmd_pairs.jsonl
+  - Description: Measured 10dec2026 (WP-54 54-08, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 10dec2026 (D89): pairs.py's verdict for all twelve is "cannot be seen"; without grid the points and line stand within 3 px, with the label axes within 10 px (qc-grid-price: centre 1.2% of the graph, size 3.1%). Whole images read: qn-grid, qn-grid-price, qn-addplot, pn-grid, qc-df3-grid, qc-grid-price, pc-plain, pc-df3-grid. Two differences seen on the way and fixed before this run: the probability axes' labels (0.25, not .25) and qchi's expected-value labels (seven digits).

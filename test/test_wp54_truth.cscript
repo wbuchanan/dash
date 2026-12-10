@@ -500,12 +500,12 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w54_run' {
     // ------------------------------------------------------------
     capture log close w54s03
     quietly log using `"`s03_log'"', text replace name(w54s03)
-    capture noisily _dash_cmd c_qnorm mpg
+    capture noisily _dash_cmd c_qqplot mpg weight
     local s03_got = _rc
     quietly log close w54s03
-    _w54_expect Q5403-4 "(`s03_got' == 198)" "_dash_cmd c_qnorm rc `s03_got', expected 198"
-    cert_file_has "`s03_log'", needle("dash: internal error: c_qnorm has no drawing code yet.")
-    _w54_expect Q5403-4 "(r(found) == 1)" "_dash_cmd did not say that qnorm has no drawing code"
+    _w54_expect Q5403-4 "(`s03_got' == 198)" "_dash_cmd c_qqplot rc `s03_got', expected 198"
+    cert_file_has "`s03_log'", needle("dash: internal error: c_qqplot has no drawing code yet.")
+    _w54_expect Q5403-4 "(r(found) == 1)" "_dash_cmd did not say that qqplot has no drawing code"
     mata: _dash_cmd_take(`"msymbol(D) rlop(lcolor(red)) title("a, b") rlopts(lwidth(thick)) plot(line a b, sort) by(z)"', "rlopts:rlop plot:plot addplot:addplot by:by")
     _w54_expect Q5403-4 `"(`"`_ct_rlopts'"' == "lcolor(red) lwidth(thick)" & `_ct_n_rlopts' == 2 & `"`_ct_plot'"' == "line a b, sort" & `_ct_n_addplot' == 0 & `_ct_n_by' == 1)"' "the command's own options were not parted: `_ct_rlopts' | `_ct_plot'"
     _w54_expect Q5403-4 `"(`"`_ct_rest'"' == `"msymbol(D) title("a, b")"')"' `"twoway's options were not left as typed: `_ct_rest'"'
@@ -877,6 +877,110 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w54_run' {
     display as text "S06 end " c(current_date) " " c(current_time)
 }
 * ==== end S06 ====
+
+* ==== S08 the probability plots ====
+// WP-54 TR-54.7, TR-54.9b (section 54-08): qnorm, pnorm, qchi and pchi.
+// Stata's refusals as measured (10dec2026), the stored points and line
+// under each command's key, Stata's titles, and grid: the labels' grid
+// lines on pnorm and pchi, the label axes at Stata's percentiles and the
+// note on qnorm and qchi.  The plotted numbers are checked against
+// Stata's in test/test_cmd_forms.py (cmd_plotted_truth.json).
+if inlist("`only'", "", "S08") & `: list posof "S08" in w54_run' {
+    display as text "S08 start " c(current_date) " " c(current_time)
+    local s08_repo "`c(pwd)'/.."
+    adopath ++ "`s08_repo'"
+    local s08_log "`w54_work'/w54s08.log"
+    global dash_nobrowser 1
+    sysuse auto, clear
+
+    // ------------------------------------------------------------
+    // Q5408-1: Stata's refusals, its code and its line.
+    // ------------------------------------------------------------
+    local s08_cases `""120@numeric %fmt required for numeric variables@qnorm make" "109@type mismatch@pnorm make" "109@make is a string variable@qchi make" "109@type mismatch@pchi make" "191@option by() not allowed@qnorm mpg, by(foreign)" "191@option by() not allowed@pnorm mpg, by(foreign)" "191@option by() not allowed@qchi mpg, by(foreign)" "191@option by() not allowed@pchi mpg, by(foreign)" "2000@no observations@qnorm mpg if 0" "2000@no observations@pchi mpg if 0" "2000@no observations@qnorm mpg in 1/1" "2000@no observations@pnorm mpg in 1/1" "499@df() must be greater than zero@qchi mpg, df(0)" "101@weights not allowed@qnorm mpg [fw=rep78]" "103@too many variables specified@pnorm mpg weight""'
+    foreach c of local s08_cases {
+        mata: st_local("s08_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s08_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s08_cmd", ustrsplit(st_local("c"), "@")[3])
+        capture log close w54s08
+        quietly log using `"`s08_log'"', text replace name(w54s08)
+        capture noisily dash `s08_cmd'
+        local s08_got = _rc
+        quietly log close w54s08
+        _w54_expect Q5408-1 "(`s08_got' == `s08_rc')" "dash `s08_cmd' rc `s08_got', expected `s08_rc'"
+        cert_file_has "`s08_log'", needle(`"`s08_line'"')
+        _w54_expect Q5408-1 "(r(found) == 1)" "dash `s08_cmd' did not say: `s08_line'"
+    }
+    capture noisily dash qchi mpg in 1/1, name(q54081a)
+    _w54_expect Q5408-1 "(_rc == 0)" "dash qchi with one observation rc `=_rc', Stata draws it"
+    _w54_done Q5408-1 "the probability plots' refusals are Stata's"
+
+    // ------------------------------------------------------------
+    // Q5408-2: what is stored: the points and the line under the
+    // command's key, Stata's titles, rlopts() on the line, df().
+    // ------------------------------------------------------------
+    local s08_forms `""qnorm@Inverse normal@" "pnorm@Normal F[(mpg-m)/s]@" "qchi, df(3)@Expected {&chi}{superscript:2} d.f. = 3@3" "pchi, df(3)@{&chi}{superscript:2}(mpg) d.f. = 3@3""'
+    local s08_i 0
+    foreach c of local s08_forms {
+        local ++s08_i
+        mata: st_local("s08_c", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s08_t", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s08_df", ustrsplit(st_local("c"), "@")[3])
+        gettoken s08_w s08_o : s08_c, parse(",")
+        if `"`s08_o'"' == "" local s08_o ","
+        capture noisily dash `s08_w' mpg `s08_o' rlopts(lcolor(red)) name(q54082`s08_i')
+        _w54_expect Q5408-2 "(_rc == 0)" "dash `s08_c' rc `=_rc'"
+        mata: st_local("s08_j", st_global("dash_json_q54082" + st_local("s08_i")))
+        local s08_key = "c_" + strtrim("`s08_w'")
+        foreach needle in `""type":"`s08_key'""' `""cm":{"layer":1,"base":"scatter","var":"mpg","y":"y","x":"x""' `""cm":{"layer":2,"base":"line","var":"mpg","y":"ref","x":"x","yname":"Reference""' `""df":"`s08_df'"}"' `""lcolor":"red""' `"`s08_t'"' {
+            mata: st_local("s08_ok", strofreal(strpos(st_local("s08_j"), st_local("needle")) > 0))
+            _w54_expect Q5408-2 "(`s08_ok' == 1)" `"the stored `s08_c' lacks `needle'"'
+        }
+    }
+    capture noisily dash pnorm mpg, addplot(scatter mpg mpg) name(q54082e)
+    mata: st_local("s08_ok", strofreal(strpos(st_global("dash_json_q54082e"), "Reference") > 0 & strpos(st_global("dash_json_q54082e"), `""type":"scatter""') > 0 & strpos(st_global("dash_json_q54082e"), "Empirical P[i] = i/(N+1)") > 0))
+    _w54_expect Q5408-2 "(_rc == 0 & `s08_ok' == 1)" "pnorm, addplot() lacks its added plot, legend name or x title"
+    local s08_left : all globals "dash__cm_*"
+    _w54_expect Q5408-2 `"("`s08_left'" == "")"' "a probability plot left globals behind: `s08_left'"
+    _w54_done Q5408-2 "each plot is stored as points and a line under its key, with Stata's titles"
+
+    // ------------------------------------------------------------
+    // Q5408-3: grid.  pnorm and pchi: the labels' grid lines.  qnorm
+    // and qchi: the second axes at Stata's percentiles (summarize,
+    // detail; the distribution's own on x) and Stata's note.
+    // ------------------------------------------------------------
+    capture noisily dash pnorm mpg, grid name(q54083a)
+    mata: st_local("s08_ok", strofreal(strpos(st_global("dash_json_q54083a"), "0(.25)1, nogrid grid") > 0))
+    _w54_expect Q5408-3 "(_rc == 0 & `s08_ok' == 1)" "pnorm, grid did not ask for the labels' grid lines"
+    capture noisily dash pchi mpg, g name(q54083b)
+    mata: st_local("s08_ok", strofreal(strpos(st_global("dash_json_q54083b"), "0(.25)1, nogrid grid") > 0))
+    _w54_expect Q5408-3 "(_rc == 0 & `s08_ok' == 1)" "pchi, g did not ask for the labels' grid lines"
+    quietly summarize price, detail
+    local s08_y "`=r(p5)' `=r(p50)' `=r(p95)' `=r(p10)' `=r(p25)' `=r(p75)' `=r(p90)'"
+    local s08_m : display %9.0g float(r(mean))
+    local s08_m `s08_m'
+    capture noisily dash qnorm price, grid name(q54083c)
+    mata: st_local("s08_j", st_global("dash_json_q54083c"))
+    foreach needle in `""ytick2":"`s08_y', grid gmin gmax""' `"`s08_m' "' `"Grid lines are 5, 10, 25, 50, 75, 90, and 95 percentiles."' `"1 2"' {
+        mata: st_local("s08_ok", strofreal(strpos(st_local("s08_j"), st_local("needle")) > 0))
+        _w54_expect Q5408-3 "(_rc == 0 & `s08_ok' == 1)" `"the stored qnorm, grid lacks `needle'"'
+    }
+    capture noisily dash qchi price, grid df(3) name(q54083d)
+    mata: st_local("s08_j", st_global("dash_json_q54083d"))
+    foreach needle in `""ytick2":"`s08_y', grid gmin gmax""' `""xlabel2":"2.365974 7.814728 .3518463, format(%9.0g)""' `""xtick2":"2.365974 7.814728 .3518463 1.212533 4.108345 6.251389 .5843744, grid gmin gmax""' `"Grid lines are 5, 10, 25, 50, 75, 90, and 95 percentiles."' {
+        mata: st_local("s08_ok", strofreal(strpos(st_local("s08_j"), st_local("needle")) > 0))
+        _w54_expect Q5408-3 "(_rc == 0 & `s08_ok' == 1)" `"the stored qchi, grid lacks `needle'"'
+    }
+    capture noisily dash qnorm mpg, name(q54083e)
+    mata: st_local("s08_ok", strofreal(!strpos(st_global("dash_json_q54083e"), "Grid lines") & !strpos(st_global("dash_json_q54083e"), "ytick2")))
+    _w54_expect Q5408-3 "(_rc == 0 & `s08_ok' == 1)" "qnorm without grid has the grid's axes or note"
+    _w54_done Q5408-3 "grid is the labels' grid lines, or the label axes at Stata's percentiles with its note"
+
+    capture erase `"`s08_log'"'
+    capture dash clear
+    capture adopath - "`s08_repo'"
+    display as text "S08 end " c(current_date) " " c(current_time)
+}
+* ==== end S08 ====
 
 * ==== append new blocks above this line ====
 

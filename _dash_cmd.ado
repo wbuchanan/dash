@@ -47,7 +47,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -145,6 +145,132 @@ program define _dash_cmd_k_c_quantile, rclass
     mata: _dash_cmd_ride_two(st_local("varlist"), st_local("_cq_ifin"), st_local("_cq_def"), (st_local("_cq_y"), "Reference"), st_local("_ct_rest"), st_local("_cq_ref"), st_local("_ct_plot"), st_local("_ct_addplot"))
     mata: _dash_cmd_layer(1, "scatter", ("var", st_local("varlist"), "y", "q", "x", "f", "yname", st_local("_cq_y"), "xname", "Fraction of the data"))
     mata: _dash_cmd_layer(2, "line", ("var", st_local("varlist"), "y", "ref", "x", "f", "yname", "Reference", "xname", "Fraction of the data"))
+    global dash__cm_n 2
+end
+
+// ================================================================
+// _dash_cmd_k_c_qnorm, _c_pnorm, _c_qchi, _c_pchi <rest>  -- Stata's
+// probability and quantile plots (WP-54 54-08; qnorm.ado, pnorm.ado,
+// qchi.ado, pchi.ado, traced in test/fixtures/cmd_traced_calls_truth.json):
+// the points and the line y = x, counted by the page function
+// dash_c_prob.  Stata's refusals as measured: a string variable (each
+// command's own line), by() r(191), no observations r(2000) (qnorm and
+// pnorm also with one), qchi's df() not above zero r(499).  grid: on
+// pnorm and pchi the labels' grid lines; on qnorm and qchi the label
+// axes (TR-54.9b): second axes labelled at the 5th, 50th and 95th
+// percentiles and ticked at the 10th, 25th, 75th and 90th, the variable's
+// on y and the distribution's on x, a grid line at each, and Stata's
+// note.  Those values are the build's.
+// ================================================================
+program define _dash_cmd_k_c_qnorm
+    version 19
+    _dash_cmd_prob qnorm `macval(0)'
+end
+
+program define _dash_cmd_k_c_pnorm
+    version 19
+    _dash_cmd_prob pnorm `macval(0)'
+end
+
+program define _dash_cmd_k_c_qchi
+    version 19
+    _dash_cmd_prob qchi `macval(0)'
+end
+
+program define _dash_cmd_k_c_pchi
+    version 19
+    _dash_cmd_prob pchi `macval(0)'
+end
+
+program define _dash_cmd_prob
+    version 19
+    gettoken _cp_k 0 : 0
+    local _cp_chi = inlist("`_cp_k'", "qchi", "pchi")
+    if `_cp_chi' syntax varname [if] [in] [, df(real 1) Grid *]
+    else syntax varname [if] [in] [, Grid *]
+    capture confirm numeric variable `varlist'
+    if _rc {
+        if "`_cp_k'" == "qnorm" {
+            display as error "numeric %fmt required for numeric variables"
+            exit 120
+        }
+        if "`_cp_k'" == "qchi" {
+            display as error "string variables not allowed in varlist;"
+            display as error "`varlist' is a string variable"
+            exit 109
+        }
+        display as error "type mismatch"
+        exit 109
+    }
+    if "`_cp_k'" == "qchi" {
+        if `df' <= 0 {
+            display as error "df() must be greater than zero"
+            exit 499
+        }
+    }
+    mata: _dash_cmd_take(st_local("options"), "rlopts:rlop plot:plot addplot:addplot by:by")
+    if `_ct_n_by' {
+        display as error "option by() not allowed"
+        exit 191
+    }
+    marksample _cp_use
+    quietly summarize `varlist' if `_cp_use', detail
+    if r(N) == 0 | (!`_cp_chi' & r(N) < 2) {
+        display as error "no observations"
+        exit 2000
+    }
+    local _cp_lab : variable label `varlist'
+    if `"`macval(_cp_lab)'"' == "" local _cp_lab `varlist'
+    local _cp_dft
+    if `_cp_chi' local _cp_dft `df'
+    if "`_cp_k'" == "qnorm" {
+        mata: st_local("_cp_y", st_local("_cp_lab"))
+        local _cp_x "Inverse normal"
+    }
+    else if "`_cp_k'" == "pnorm" {
+        local _cp_y "Normal F[(`varlist'-m)/s]"
+        local _cp_x "Empirical P[i] = i/(N+1)"
+    }
+    else if "`_cp_k'" == "qchi" {
+        mata: st_local("_cp_y", st_local("_cp_lab"))
+        local _cp_x "Expected {&chi}{superscript:2} d.f. = `_cp_dft'"
+    }
+    else {
+        local _cp_y "{&chi}{superscript:2}(`varlist') d.f. = `_cp_dft'"
+        local _cp_x "Empirical P[i] = i/(N+1)"
+    }
+    mata: st_local("_cp_def", "ytitle(" + _dash_cmd_cq(st_local("_cp_y")) + ") xtitle(" + _dash_cmd_cq(st_local("_cp_x")) + ")")
+    if inlist("`_cp_k'", "pnorm", "pchi") {
+        local _cp_def `"`macval(_cp_def)' ylabel(0(.25)1, nogrid `grid' format(%4.2f)) xlabel(0(.25)1, nogrid `grid' format(%4.2f))"'
+    }
+    else {
+        local _cp_def `"`macval(_cp_def)' ylabel(, nogrid) xlabel(, nogrid)"'
+        if "`grid'" != "" {
+            foreach _cp_p in 5 50 95 10 25 75 90 {
+                local _cp_y`_cp_p' = r(p`_cp_p')
+                if "`_cp_k'" == "qnorm" local _cp_v = float(invnormal(`_cp_p'/100)*r(sd) + r(mean))
+                else local _cp_v = float(invchi2(`df', `_cp_p'/100))
+                local _cp_x`_cp_p' : display %9.0g `_cp_v'
+                local _cp_x`_cp_p' `_cp_x`_cp_p''
+            }
+            // qnorm's labels are written in the variable's format, qchi's
+            // in the expected values' own (%9.0g).
+            local _cp_ng
+            local _cp_xg format(%9.0g)
+            if "`_cp_k'" == "qnorm" {
+                local _cp_ng nogrid
+                local _cp_xg nogrid
+            }
+            local _cp_def `"`macval(_cp_def)' yaxis(1 2) ytitle("", axis(2)) ylabel(`_cp_y5' `_cp_y50' `_cp_y95', `_cp_ng' axis(2)) ytick(`_cp_y5' `_cp_y50' `_cp_y95' `_cp_y10' `_cp_y25' `_cp_y75' `_cp_y90', grid gmin gmax axis(2))"'
+            local _cp_def `"`macval(_cp_def)' xaxis(1 2) xtitle("", axis(2)) xlabel(`_cp_x50' `_cp_x95' `_cp_x5', `_cp_xg' axis(2)) xtick(`_cp_x50' `_cp_x95' `_cp_x5' `_cp_x25' `_cp_x75' `_cp_x90' `_cp_x10', grid gmin gmax axis(2))"'
+            local _cp_def `"`macval(_cp_def)' note("Grid lines are 5, 10, 25, 50, 75, 90, and 95 percentiles.")"'
+        }
+    }
+    mata: st_local("_cp_ifin", st_local("if") + " " + st_local("in"))
+    mata: st_local("_cp_ref", "lstyle(refline) " + st_local("_ct_rlopts"))
+    mata: _dash_cmd_ride_two(st_local("varlist"), st_local("_cp_ifin"), st_local("_cp_def"), (st_local("_cp_y"), "Reference"), st_local("_ct_rest"), st_local("_cp_ref"), st_local("_ct_plot"), st_local("_ct_addplot"))
+    mata: _dash_cmd_layer(1, "scatter", ("var", st_local("varlist"), "y", "y", "x", "x", "yname", st_local("_cp_y"), "xname", st_local("_cp_x"), "df", st_local("_cp_dft")))
+    mata: _dash_cmd_layer(2, "line", ("var", st_local("varlist"), "y", "ref", "x", "x", "yname", "Reference", "xname", st_local("_cp_x"), "df", st_local("_cp_dft")))
     global dash__cm_n 2
 end
 

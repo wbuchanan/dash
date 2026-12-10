@@ -47,6 +47,20 @@ def quantile_plots(var="mpg", options=None, line=None):
                 "xname": "Fraction of the data"})}]
 
 
+def prob_plots(kind="qnorm", var="mpg", df=""):
+    """``dash qnorm|pnorm|qchi|pchi var``'s two plots as _dash_cmd.ado
+    writes them."""
+    cm = {"var": var, "x": "x", "xname": "x of " + kind, "df": str(df)}
+    return [
+        {"type": "c_" + kind, "yvar": var, "xvar": var, "options": {
+            "cm": dict(cm, layer=1, base="scatter", y="y",
+                       yname="y of " + kind)}},
+        {"type": "c_" + kind, "yvar": var, "xvar": var, "options": {
+            "lstyle": "refline",
+            "cm": dict(cm, layer=2, base="line", y="ref",
+                       yname="Reference")}}]
+
+
 def histogram_plots(var="mpg", kind="frequency", start="12", width="3.625",
                     bins="8", lo="12", hi="41", area="268.25"):
     """``dash histogram var, <kind> normal kdensity addlabels``'s four
