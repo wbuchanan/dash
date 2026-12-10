@@ -133,6 +133,7 @@ _FIRST_WORDS = (
     (("grmeanby",), (), "c_grmeanby", True),
     (("gladder",), (), "c_gladder", True),
     (("qladder",), (), "c_qladder", True),
+    (("rvfplot",), (), "c_rvfplot", True),
     # END table first_words
 )
 

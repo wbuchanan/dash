@@ -242,3 +242,34 @@ MOVE_FILTER = r"""
  else w.value = (w.options[2] instanceof Array ? w.options[2][0] : w.options[2]);
  return w.type; })()
 """
+
+
+def model_points(case, graph=0):
+    """The plots of *case* in test/fixtures/model_sersets_truth.json
+    (scripts/extract_model_truth.do) as Stata drew them: a list, one a
+    plot, of ``(type, {"x": [...], "y": [...]})`` -- the serset columns
+    the plot's xvar and yvar name, in the serset's row order."""
+    with open(os.path.join(_HERE, "fixtures", "model_sersets_truth.json"),
+              encoding="utf-8") as fh:
+        truth = json.load(fh)["cases"][case]
+    out = []
+    for p in truth["layers"][graph]["plots"]:
+        hexes = truth["sersets"][p["serset"]]["hex"]
+        cols = list(hexes)
+        out.append((p["type"], {
+            k[0]: [hex_value(v) for v in hexes[cols[p["vars"][k] - 1]]]
+            for k in ("xvar", "yvar")}))
+    return out
+
+
+def points_plots(key, layers, var="mpg", names=("Y", "X")):
+    """A command whose points Stata computed (WP-55), as _dash_cmd.ado
+    writes its plots: *layers* is :func:`model_points`'s list; a missing
+    value is written null."""
+    def nulls(values):
+        return [None if v != v else v for v in values]
+    return [{"type": key, "yvar": var, "xvar": var, "options": {"cm": {
+        "layer": i + 1, "base": base, "var": var,
+        "points": {k: nulls(v) for k, v in pts.items()},
+        "yname": names[0], "xname": names[1]}}}
+        for i, (base, pts) in enumerate(layers)]

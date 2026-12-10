@@ -29,7 +29,8 @@ def _dash_cmd_dispatch(mapper):
 #: The command forms that have drawing code.
 _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_qnorm", "c_pnorm", "c_qchi", "c_pchi", "c_qqplot",
-                  "c_symplot", "c_spikeplot", "c_grmeanby", "c_dotplot")
+                  "c_symplot", "c_spikeplot", "c_grmeanby", "c_dotplot",
+                  "c_rvfplot")
 
 
 def _dash_cmd_data(key, frame, spec):
@@ -68,6 +69,74 @@ def _dash_cmd_data(key, frame, spec):
     return out
 
 
+def _dash_cmd_points_of(cm):
+    """The points Stata's own command computed for one layer (WP-55
+    TR-55.3): the layer member's ``points``, ``{"x": [..], "y": [..]``
+    and for a range type ``"y2": [..]}``, as ``{name: float array}`` --
+    a null is NaN -- or None when they cannot be read (not lists of
+    numbers of one length, or more than 100,000 of them)."""
+    pts = cm.get("points")
+    if not isinstance(pts, dict):
+        return None
+    read = _dash_fit_points_of({"points": dict(
+        {"x": pts.get("x"), "y": pts.get("y")},
+        **({"lo": pts["y2"], "hi": pts["y2"]} if "y2" in pts else {}))})
+    if not read:
+        return None
+    out = {"x": read[0], "y": read[1]}
+    if read[2] is not None:
+        out["y2"] = read[2]
+    return out
+
+
+def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0):
+    """Draw one layer of the command *key* from the points Stata computed
+    from a fitted model (WP-55 TR-55.4, M8): twoway's own mapper for the
+    layer's type (``cm["base"]``) draws a source of the stored points
+    (``_dash_cmd_points_of``; ones that cannot be read draw the layer
+    empty, with a note).  Nothing is counted, at the build or on the
+    page: each renderer is marked ``_dash_points_frozen`` and
+    ``_dash_points_model`` (the figure builder tags the layer with the
+    cue's kind "model") and carries no recount config.  The hover rows
+    are the layer's names for its columns; a layer of points also lists
+    them (``_dash_shape_table``).  Returns what the mapper returned."""
+    from bokeh.models import ColumnDataSource
+    P = _DASH_RP + "_"
+    base = str(cm.get("base", ""))
+    pts = _dash_cmd_points_of(cm)
+    if pts is None:
+        _dash_warn_once(
+            ("cmd-points-bad", key, str(cm.get("layer", ""))),
+            "dash: %s: the points Stata computed cannot be read; the "
+            "layer is drawn empty." % key[2:])
+        e = np.asarray([], dtype=float)
+        pts = dict({"x": e, "y": e}, **({"y2": e} if "y2" in (
+            cm.get("points") if isinstance(cm.get("points"), dict)
+            else {}) else {}))
+    held = fig.__dict__.setdefault("_dash_cmd_held", {})
+    src = held[(key, "points", cm.get("layer"))] = ColumnDataSource(
+        {P + k: v for k, v in pts.items()})
+    ycols = [P + c for c in ("y", "y2") if c in pts]
+    out = getattr(mapper, "map_" + base)(
+        fig, src, *ycols, P + "x",
+        {k: v for k, v in options.items() if k != "cm"},
+        view=None, color_idx=color_idx)
+    rends = [r for r in (out if isinstance(out, (list, tuple)) else [out])
+             if r is not None and hasattr(r, "data_source")]
+    fields = [(P + c, str(cm.get(c + "name") or c))
+              for c in ("y", "y2", "x") if c in pts]
+    for r in rends:
+        r._dash_points_frozen = True
+        r._dash_points_model = True
+        r._dash_shape_hover = [(t, "@{%s}" % f) for f, t in fields]
+    if base == "scatter" and rends:
+        rends[0]._dash_shape_table = {
+            "columns": [f for f, _t in fields],
+            "titles": [t for _f, t in fields],
+            "rows": list(range(len(pts["x"])))}
+    return out
+
+
 def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
                     view=None, color_idx=0, **_kw):
     """Draw one layer of the command form *key* on *fig* (WP-54 TR-54.5,
@@ -92,6 +161,9 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
     from bokeh.models import ColumnDataSource, TapTool
     cm = options.get("cm") if isinstance(options.get("cm"), dict) else {}
     var, base = str(cm.get("var", "")), str(cm.get("base", ""))
+    if "points" in cm:
+        return _dash_cmd_points_layer(mapper, key, fig, cm, options,
+                                      color_idx)
     if var not in source.data:
         raise ValueError("dash: the layer's rows hold no variable " + var)
     P = _DASH_RP + "_"

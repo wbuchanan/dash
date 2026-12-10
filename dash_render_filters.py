@@ -8184,6 +8184,7 @@ if (typeof stale_configs_json !== "undefined") {
     const _stl_item_text = _stl_items.map(() => null);
     const _stl_item_suffix = _stl_items.map(() => null);
     let _stl_any = false;
+    let _stl_model = false, _stl_other = false;
     for (let ci = 0; ci < _stl_cfgs.length; ci++) {
         const c = _stl_cfgs[ci];
         const keep = dash_mask_for(c.use);
@@ -8217,6 +8218,8 @@ if (typeof stale_configs_json !== "undefined") {
         for (const r of (_stl_rends[ci] || [])) { r.muted = stale; }
         if (stale) {
             _stl_any = true;
+            // WP-55 A-71: a layer drawn from a fitted model has its own line.
+            if (c.model) _stl_model = true; else _stl_other = true;
             if (c.title >= 0 && c.title < _stl_title_on.length) _stl_title_on[c.title] = true;
         }
         for (const [k, text] of (c.items || [])) {
@@ -8233,7 +8236,8 @@ if (typeof stale_configs_json !== "undefined") {
     for (let t = 0; t < _stl_titles.length; t++) _stl_titles[t].visible = _stl_title_on[t];
     if (typeof stale_status !== "undefined" && stale_status) {
         stale_status.visible = _stl_any;
-        stale_status.text = _stl_any ? String(_stl_text.status_html || "") : "";
+        stale_status.text = (_stl_other ? String(_stl_text.status_html || "") : "")
+            + (_stl_model ? String(_stl_text.model_html || "") : "");
     }
 }
 """).replace("@@DASH_RP@@", _DASH_RP).replace("__DASH_ROW_ID__", json.dumps(_ROW_ID_COLUMN)).replace(

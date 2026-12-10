@@ -34,7 +34,9 @@ program define _dash_cmd
     version 19
     _dash_require_cmd_mata
 
-    gettoken _dc_key 0 : 0
+    // The key ends at a blank or at the options' comma (dash rvfplot,
+    // name(g): a command that takes no variable).
+    gettoken _dc_key 0 : 0, parse(" ,")
     if `"`_dc_key'"' == "split" {
         gettoken _dc_cmd 0 : 0
         _dash_cmd_split `_dc_cmd'
@@ -47,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -71,7 +73,7 @@ end
 // ================================================================
 program define _dash_cmd_run, rclass
     version 19
-    gettoken _dr_key 0 : 0
+    gettoken _dr_key 0 : 0, parse(" ,")
     local _gf_key `_dr_key'
     local _gf_rest : copy local 0
     mata: _dash_check_utf8(strtrim(st_local("_gf_rest")))
@@ -148,6 +150,122 @@ program define _dash_cmd_k_c_quantile, rclass
     mata: _dash_cmd_layer(1, "scatter", ("var", st_local("varlist"), "y", "q", "x", "f", "yname", st_local("_cq_y"), "xname", "Fraction of the data"))
     mata: _dash_cmd_layer(2, "line", ("var", st_local("varlist"), "y", "ref", "x", "f", "yname", "Reference", "xname", "Fraction of the data"))
     global dash__cm_n 2
+end
+
+// ================================================================
+// _dash_cmd_k_c_rvfplot <rest>  -- rvfplot after regress or anova (WP-55
+// section 55-02): Stata's own command computes the points.
+// ================================================================
+program define _dash_cmd_k_c_rvfplot, rclass
+    version 19
+    _dash_cmd_stata_points rvfplot `macval(0)'
+    return add
+end
+
+// ================================================================
+// _dash_cmd_stata_points <command> <rest as typed>  -- a graph Stata's
+// own command draws from a fitted model, read from that command's graph
+// (WP-55 TR-55.3, M8, A-68)
+// ================================================================
+// dash fits nothing.  Stata's command is run as typed with -nodraw- and a
+// temporary name(), after the caller's r() is put back (A-69: dash.ado
+// holds it at dash's first line); what it prints is Stata's (D120) and a
+// refusal is Stata's message and return code (TR-55.7).  dash's own
+// name(), saving() and nodraw are kept from it (_dash_cmd_sp_part) and
+// go to dash's own stages.  Then the graph object is read: its family
+// (twoway here; a by() or combined graph has no route yet), the twoway
+// command it was drawn by, the axis titles, and for each plot its type,
+// its serset and the places of its variables in it.  Each serset is read
+// in a frame of its own, so the data in memory, their sort order and
+// e() are as they were.  The plots after the command's own -- those of
+// addplot() and plot(), counted by twoway itself -- are twoway plots on
+// the data and are drawn as such.
+// Handed back as every command form's is: the twoway command in
+// _dash_cmd_ride (_dash_cmd_sp_ride) and each of the command's layers in
+// dash__cm_* with its points (_dash_cmd_sp_layer).  r() is what Stata's
+// command returned.
+// ================================================================
+program define _dash_cmd_stata_points, rclass
+    version 19
+    gettoken _sp_cmd 0 : 0, parse(" ,")
+    mata: _dash_cmd_sp_part(st_local("0"))
+    tempname _sp_g _sp_g2 _sp_fr
+    capture _return restore _dash_r0, hold
+    capture noisily `_sp_cmd' `macval(_sp_head)', `macval(_sp_opts)' nodraw name(`_sp_g')
+    local _sp_rc = _rc
+    if `_sp_rc' {
+        capture graph drop `_sp_g'
+        exit `_sp_rc'
+    }
+    return add
+    capture noisily {
+        local _sp_fam `"`.`_sp_g'.graphfamily'"'
+        if `"`_sp_fam'"' != "twoway" {
+            display as error "dash: internal error: `_sp_cmd' drew a graph of the family `_sp_fam', which this route does not read."
+            exit 198
+        }
+        local _sp_np 0
+        forvalues _sp_p = 1/1000 {
+            if `"`.`_sp_g'.plotregion1.plot`_sp_p'.isa'"' == "" continue, break
+            local _sp_np `_sp_p'
+        }
+        // The plots addplot() and plot() added, counted by twoway.
+        local _sp_na 0
+        if `: length local _sp_add' {
+            quietly twoway `macval(_sp_add)' ||, nodraw name(`_sp_g2')
+            forvalues _sp_p = 1/1000 {
+                if `"`.`_sp_g2'.plotregion1.plot`_sp_p'.isa'"' == "" continue, break
+                local _sp_na `_sp_p'
+            }
+        }
+        local _sp_n = `_sp_np' - `_sp_na'
+        if `_sp_n' < 1 {
+            display as error "dash: internal error: `_sp_cmd' drew no plot of its own."
+            exit 198
+        }
+        // The axis titles as the graph holds them: each line quoted.
+        foreach _sp_a in x y {
+            local _sp_t`_sp_a' ""
+            local _sp_k 0
+            capture local _sp_k = `.`_sp_g'.`_sp_a'axis1.title.text.arrnels'
+            forvalues _sp_i = 1/`_sp_k' {
+                local _sp_one `"`.`_sp_g'.`_sp_a'axis1.title.text[`_sp_i']'"'
+                mata: st_local("_sp_t`_sp_a'", st_local("_sp_t`_sp_a'") + " " + _dash_cmd_cq(st_local("_sp_one")))
+            }
+        }
+        capture macro drop dash__cm_*
+        frame create `_sp_fr'
+        forvalues _sp_p = 1/`_sp_n' {
+            local _sp_at .`_sp_g'.plotregion1.plot`_sp_p'
+            local _sp_type `"``_sp_at'.type.setting'"'
+            local _sp_id = ``_sp_at'.serset.id'
+            local _sp_x = ``_sp_at'.xvar'
+            local _sp_y = ``_sp_at'.yvar'
+            local _sp_y2 .
+            capture local _sp_y2 = ``_sp_at'.y2var'
+            local _sp_ny `"``_sp_at'.serset.sers[`_sp_y'].label'"'
+            if `"`macval(_sp_ny)'"' == "" local _sp_ny `"``_sp_at'.serset.sers[`_sp_y'].name'"'
+            local _sp_nx `"``_sp_at'.serset.sers[`_sp_x'].label'"'
+            if `"`macval(_sp_nx)'"' == "" local _sp_nx `"``_sp_at'.serset.sers[`_sp_x'].name'"'
+            if `_sp_p' == 1 {
+                local _sp_fy `"``_sp_at'.serset.sers[`_sp_y'].format'"'
+                local _sp_fx `"``_sp_at'.serset.sers[`_sp_x'].format'"'
+            }
+            frame `_sp_fr' {
+                serset set `_sp_id'
+                serset use, clear
+                mata: _dash_cmd_sp_layer(`_sp_p', st_local("_sp_type"), `_sp_x', `_sp_y', `_sp_y2', st_local("_sp_ny"), st_local("_sp_nx"))
+            }
+        }
+        local _sp_line `"`.`_sp_g'.command'"'
+        mata: _dash_cmd_sp_ride(st_local("_sp_line"), "nodraw name(`_sp_g')", st_local("_sp_tx"), st_local("_sp_ty"), st_local("_sp_fx"), st_local("_sp_fy"), st_local("_sp_own"))
+        global dash__cm_n `_sp_n'
+    }
+    local _sp_rc = _rc
+    capture frame drop `_sp_fr'
+    capture graph drop `_sp_g'
+    capture graph drop `_sp_g2'
+    exit `_sp_rc'
 end
 
 // ================================================================
@@ -1494,7 +1612,7 @@ program _dash_require_cmd_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of
+    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_ride
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

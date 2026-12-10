@@ -2338,7 +2338,8 @@ string matrix _dash_first_words()
          "dotplot", "", "dotplot", "", "c_dotplot", "_dash_cmd", "", "1", "" \
          "grmeanby", "", "grmeanby", "", "c_grmeanby", "_dash_cmd", "", "1", "" \
          "gladder", "", "gladder", "", "c_gladder", "_dash_cmd", "", "1", "" \
-         "qladder", "", "qladder", "", "c_qladder", "_dash_cmd", "", "1", "")
+         "qladder", "", "qladder", "", "c_qladder", "_dash_cmd", "", "1", "" \
+         "rvfplot", "", "rvfplot", "", "c_rvfplot", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

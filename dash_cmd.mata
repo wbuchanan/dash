@@ -31,6 +31,10 @@
 *!       text in compound double quotes.
 *!   _dash_cmd_ride_two(v, ifin, defaults, names, options, ref, plot, addplot)
 *!       the twoway command of points and a reference line.
+*!   _dash_cmd_sp_part(rest), _dash_cmd_sp_layer(k, type, x, y, y2, yname,
+*!   xname), _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own)
+*!       a command whose points Stata computes (WP-55): what was typed
+*!       parted, a layer's stored points, the twoway command.
 
 version 19
 mata:
@@ -425,6 +429,159 @@ void _dash_cmd_ride_two(string scalar v, string scalar ifin, string scalar defau
     if (strtrim(plot) != "") t = t + " || " + plot
     if (strtrim(addplot) != "") t = t + " || " + addplot
     _dash_cmd_ride = t + whole
+}
+
+// _dash_cmd_sp_scan(s, from) -- the first place at or after byte from
+// where s, read at one level (outside parentheses, plain "quotes" and
+// compound quotes, which nest), holds a comma, closes a parenthesis it
+// did not open, or holds ||.  Returns (position, kind): kind 1 a comma,
+// 2 that parenthesis, 3 the ||, 0 the end (position strlen(s) + 1).
+real rowvector _dash_cmd_sp_scan(string scalar s, real scalar from)
+{
+    real scalar   i, n, depth, cq, plain
+    string scalar c, d
+
+    n = strlen(s)
+    depth = 0
+    cq = 0
+    plain = 0
+    for (i = from; i <= n; i++) {
+        c = substr(s, i, 1)
+        d = substr(s, i + 1, 1)
+        if (plain) {
+            if (c == char(34)) plain = 0
+            continue
+        }
+        if (c == "`" & d == char(34)) {
+            cq++
+            i++
+            continue
+        }
+        if (cq) {
+            if (c == char(34) & d == "'") {
+                cq--
+                i++
+            }
+            continue
+        }
+        if (c == char(34)) plain = 1
+        else if (c == "(") depth++
+        else if (c == ")") {
+            if (depth == 0) return((i, 2))
+            depth--
+        }
+        else if (depth == 0 & c == ",") return((i, 1))
+        else if (depth == 0 & c == "|" & d == "|") return((i, 3))
+    }
+    return((n + 1, 0))
+}
+
+// _dash_cmd_sp_part(rest) -- what was typed after a command whose points
+// Stata computes (WP-55 TR-55.3), parted for _dash_cmd_stata_points into
+// the caller's locals: _sp_head, the text before the options' comma;
+// _sp_opts, the options Stata's command is given, as typed; _sp_own,
+// dash's own, which Stata's command must not see (name(), saving() and
+// nodraw; nam() too, which dash refuses itself); _sp_add, the plots of
+// addplot() and plot(), which stay in _sp_opts, joined by ||.  Read by
+// value.
+void _dash_cmd_sp_part(string scalar rest)
+{
+    real rowvector   at
+    string rowvector toks
+    string scalar    opts, own, add
+    real scalar      i, p
+
+    at = _dash_cmd_sp_scan(rest, 1)
+    st_local("_sp_head", at[2] == 1 ? substr(rest, 1, at[1] - 1) : rest)
+    toks = at[2] == 1 ? _dash_opt_tokens(substr(rest, at[1] + 1, .)) : J(1, 0, "")
+    opts = own = add = ""
+    for (i = 1; i <= cols(toks); i++) {
+        if (ustrregexm(toks[i], "^(nam|name|saving)[ ]*\(") | toks[i] == "nodraw") {
+            own = own + (own == "" ? "" : " ") + toks[i]
+            continue
+        }
+        opts = opts + (opts == "" ? "" : " ") + toks[i]
+        if (ustrregexm(toks[i], "^(addplot|plot)[ ]*\(") & substr(toks[i], -1, 1) == ")") {
+            p = strpos(toks[i], "(")
+            add = add + (add == "" ? "" : " || ") + substr(toks[i], p + 1, strlen(toks[i]) - p - 1)
+        }
+    }
+    st_local("_sp_opts", opts)
+    st_local("_sp_own", own)
+    st_local("_sp_add", add)
+}
+
+// _dash_cmd_sp_layer(k, type, x, y, y2, yname, xname) -- layer k of a
+// command whose points Stata computed, recorded for _dash_cm_tag as
+// _dash_cmd_layer records a counted one: the twoway type Stata drew it
+// as in dash__cm_b<k> and its member in dash__cm_m<k>,
+//   "cm":{"layer":k,"base":"<type>","points":{"x":[..],"y":[..]
+//         [,"y2":[..]]},"yname":"..","xname":".."}
+// The points are the data in memory -- the plot's serset (serset use) --
+// at the variables' places x, y and y2 (missing for none), each number
+// as _dash_json_number17 writes it, a missing one null.
+void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real scalar y, real scalar y2, string scalar yname, string scalar xname)
+{
+    string scalar q, m
+    real matrix   D
+
+    q = char(34)
+    D = st_nobs() ? st_data(., (x, y, (y2 < . ? y2 : y))) : J(0, 3, .)
+    m = q + "cm" + q + ":{" + q + "layer" + q + ":" + strofreal(k) + "," + q + "base" + q + ":" + q + type + q
+    m = m + "," + q + "points" + q + ":{" + q + "x" + q + ":[" + invtokens(_dash_json_number17(D[., 1])', ",") + "]"
+    m = m + "," + q + "y" + q + ":[" + invtokens(_dash_json_number17(D[., 2])', ",") + "]"
+    if (y2 < .) m = m + "," + q + "y2" + q + ":[" + invtokens(_dash_json_number17(D[., 3])', ",") + "]"
+    m = m + "}," + q + "yname" + q + ":" + q + _dash_json_escape(yname) + q
+    m = m + "," + q + "xname" + q + ":" + q + _dash_json_escape(xname) + q + "}"
+    st_global("dash__cm_b" + strofreal(k), type)
+    st_global("dash__cm_m" + strofreal(k), m)
+    st_global("dash__cm_o" + strofreal(k), "")
+}
+
+// _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own) -- the twoway
+// command of a graph Stata's own command drew, into the Mata string
+// _dash_cmd_ride: line, the command the graph object holds, with the
+// word twoway and the text drop (the nodraw and name() the route added)
+// taken out, every temporary variable (__ and six digits or capitals)
+// written as the first numeric variable of the data -- the layers draw
+// stored points and never read it -- and empty || runs closed up.  The
+// first plot's options begin with the graph's own axis titles (tx, ty:
+// each line quoted) and the first plot's variables' formats (fx, fy) as
+// label formats, then dash's own options (own); what was typed follows
+// and stands.
+void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx, string scalar ty, string scalar fx, string scalar fy, string scalar own)
+{
+    external string scalar _dash_cmd_ride
+    string scalar t, var, was, first
+    real rowvector at
+    real scalar   i, paren
+
+    var = ""
+    for (i = 1; i <= st_nvar() & var == ""; i++) {
+        if (st_isnumvar(i)) var = st_varname(i)
+    }
+    if (var == "") {
+        _dash_say("err", "", "dash: the data hold no numeric variable", "")
+        exit(198)
+    }
+    t = strtrim(line)
+    if (substr(t, 1, 7) == "twoway ") t = strtrim(substr(t, 8, .))
+    t = subinstr(t, drop, "", 1)
+    t = ustrregexra(t, "(?<![A-Za-z0-9_])__[0-9A-Z]{6}(?![A-Za-z0-9_])", var)
+    do {
+        was = t
+        t = strtrim(ustrregexra(t, "\|\|[ ]*\|\|", "||"))
+        if (substr(t, -2, 2) == "||") t = strtrim(substr(t, 1, strlen(t) - 2))
+    } while (t != was)
+    first = "ytitle(" + (strtrim(ty) == "" ? char(34) + char(34) : strtrim(ty)) + ") xtitle(" + (strtrim(tx) == "" ? char(34) + char(34) : strtrim(tx)) + ")"
+    if (fy != "") first = first + " ylabel(, format(" + fy + "))"
+    if (fx != "") first = first + " xlabel(, format(" + fx + "))"
+    if (strtrim(own) != "") first = first + " " + strtrim(own)
+    paren = substr(t, 1, 1) == "("
+    at = _dash_cmd_sp_scan(t, paren ? 2 : 1)
+    if (at[2] == 1) t = substr(t, 1, at[1]) + " " + first + " " + substr(t, at[1] + 1, .)
+    else t = substr(t, 1, at[1] - 1) + ", " + first + (at[2] == 0 ? "" : " ") + substr(t, at[1], .)
+    _dash_cmd_ride = t
 }
 
 end

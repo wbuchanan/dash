@@ -227,6 +227,14 @@ _DASH_STALE_STATUS_HTML = (
     'font-size:12px">Layers marked (unfiltered), (bins unfiltered), '
     '(grid unfiltered) or (groups unfiltered) were computed before the filter was applied, and a '
     'saved page does not recompute them; dash serve does.</p>')
+#: WP-55 A-71: the status line of a graph Stata drew from a fitted model
+#: (a command's stored points, dash_render_cmd.py), shown after a filter
+#: move leaves out a row; a fixed text, the colours of the line above.
+_DASH_MODEL_STATUS_HTML = (
+    '<p role="status" aria-live="polite" aria-atomic="true" '
+    'style="margin:0;padding:2px 6px;background:#fff4ce;color:#3d2f00;'
+    'font-size:12px">This graph was drawn from a fitted model; it does '
+    'not change when the page is filtered.</p>')
 _DASH_TABLE_CAP_NOTE = "The table lists at most {cap:,} rows of those drawn."
 _DASH_TABLE_TOGGLE_JS = (
     "dt.visible = cb_obj.active; note.visible = cb_obj.active && capped; "
@@ -5447,6 +5455,17 @@ class DashRenderer:
             # holding "|") sets _dash_wsized, and a move that removes a row
             # of it marks it with the stale cue -- any finite weight
             # counts, a zero one too, as it sets the scale.
+            elif any(getattr(_fr, "_dash_points_model", False)
+                     for _fr in _layer_renderers):
+                # WP-55 TR-55.4, A-71: a layer drawn from the points
+                # Stata's own command computed from a fitted model
+                # (_dash_cmd_layer) is never counted again; a move that
+                # leaves out any row marks it (no variables, no weight).
+                _ftag = {"type": ptype.lower(), "kind": "model", "vars": [],
+                         "wvar": "", "wrule": "any"}
+                for _fr in _layer_renderers:
+                    if not _dash_is_swatch(_fr):
+                        _fr._dash_frozen = _ftag
             elif any(getattr(_fr, "_dash_shape_spec", None) is not None
                      for _fr in _layer_renderers):
                 # WP-52 SE-5 (P4-3): a graph family's shapes are counted
@@ -7807,7 +7826,11 @@ class DashRenderer:
                                 "wvar": tag["wvar"], "wrule": tag["wrule"],
                                 "members": m_idx, "title": t_idx,
                                 "items": its,
-                                "suffix": _DASH_STALE_SUFFIX[tag["kind"]]})
+                                "suffix": _DASH_STALE_SUFFIX.get(tag["kind"],
+                                                              "")})
+                if tag["kind"] == "model":
+                    # WP-55 A-71: its own status line, and no suffix.
+                    configs[-1]["model"] = 1
                 if "cond" in tag:
                     # WP-31 C11b: marked only when the refit kept the
                     # build (the agg configs' mark).
@@ -7823,8 +7846,10 @@ class DashRenderer:
                 "stale_members": members, "stale_renderers": rend_lists,
                 "stale_titles": titles, "stale_legend_items": items,
                 "stale_status": status,
-                "stale_text_json": json.dumps(
-                    {"status_html": _DASH_STALE_STATUS_HTML})}
+                "stale_text_json": json.dumps(dict(
+                    {"status_html": _DASH_STALE_STATUS_HTML},
+                    **({"model_html": _DASH_MODEL_STATUS_HTML}
+                       if any(c.get("model") for c in configs) else {})))}
 
     def _csv_button(self, snapshot, filter_specs):
         """The saved page's Download CSV button (WP-21).

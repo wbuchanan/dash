@@ -671,3 +671,37 @@ class TestTheLayers:
         top = max(figs[0].renderers[0].data_source.data[_P + "d"])
         assert figs[0].y_range.end < 2 * top
 
+
+
+class TestStoredPoints:
+    """A command whose points Stata computed from a fitted model (WP-55
+    section 55-02): the layer draws the stored points, never recounts
+    them, and is marked for the page's cue."""
+
+    def test_rvfplot_draws_statas_points_and_is_marked(self, tmp_path):
+        layers = cf.model_points("rvf")
+        assert [b for b, _p in layers] == ["scatter"]
+        want = layers[0][1]
+        spec = make_spec(
+            cf.points_plots("c_rvfplot", layers,
+                            names=("Residuals", "Fitted values")),
+            build_options={"filter": "foreign"},
+            graph_options={"legend": "off", "table": "on"})
+        figs, html, said = standalone(tmp_path, spec)
+        rends = [r for r in figs[0].renderers
+                 if getattr(r, "_dash_points_frozen", False)]
+        assert [type(r.glyph).__name__ for r in rends] == ["Scatter"]
+        r = rends[0]
+        for col, axis in ((r.glyph.x, "x"), (r.glyph.y, "y")):
+            assert np.array_equal(_floats(r.data_source.data[col]),
+                                  np.asarray(want[axis]), equal_nan=True)
+        assert len(want["x"]) == 74
+        assert getattr(r, "_dash_agg_config", None) is None
+        assert [t for t, _f in r._dash_shape_hover] == [
+            "Residuals", "Fitted values"]
+        assert r._dash_shape_table["titles"] == ["Residuals",
+                                                 "Fitted values"]
+        assert r._dash_frozen["kind"] == "model"
+        assert "it does not change" in dr._DASH_MODEL_STATUS_HTML
+        assert "it does not change when the page is filtered" in html
+        assert not [s for s in said if "no glyph mapper" in s], said

@@ -610,6 +610,8 @@ FUNCTIONS = {
  '_dash_cmd_dispatch': 'test/test_graph_part.py::TestTheFamilyTable::test_a_page_builds_and_no_family_key_is_a_twoway_type',
  '_dash_cmd_data': 'test/test_cmd_forms.py::TestQuantile::test_the_columns_are_statas_plotted_values',
  '_dash_cmd_layer': 'test/test_cmd_forms.py::TestTheLayers::test_points_and_line_on_the_commands_columns',
+ '_dash_cmd_points_of': 'test/test_cmd_forms.py::TestStoredPoints::test_rvfplot_draws_statas_points_and_is_marked',
+ '_dash_cmd_points_layer': 'test/test_cmd_forms.py::TestStoredPoints::test_rvfplot_draws_statas_points_and_is_marked',
  '_dash_agg_shapes': 'test/test_graph_shapes.py::TestStats::test_every_fixture_row',
  '_dash_shapes_keep': 'test/test_graph_shapes.py::TestShapes::test_keep_holds_slots',
  '_dash_by_whole_rows': 'test/test_graph_bar.py::TestOptions::test_by_panels',

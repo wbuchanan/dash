@@ -621,6 +621,14 @@ end
 // ================================================================
 program define _dash_require_stata
     version 13
+    // WP-55 A-69: the caller's r() is copied here, at dash's first
+    // statement and before the check below clears it, for a command
+    // whose Stata original reads r() (_dash_cmd.ado
+    // _dash_cmd_stata_points puts the copy back before it calls Stata's
+    // command).  A copy no route used is dropped by the next dash command.
+    capture _return drop _dash_r0
+    _return hold _dash_r0
+    _return restore _dash_r0, hold
     local floor 19
     _dash_stata_ok "`c(stata_version)'" "`floor'"
     if r(ok) != 1 {

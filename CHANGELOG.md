@@ -6,6 +6,8 @@
 
 The graphs Stata draws from a fitted model or from margins (rvfplot, rvpplot, avplot, avplots, cprplot, acprplot, lvr2plot, lroc, lsens, roctab, roccomp, rocplot, rocregplot, npgraph, fracplot, fp plot, marginsplot, estat coefplot, estat waldplot), drawn by dash in saved pages and notebooks from Stata's own numbers.
 
+- `dash rvfplot` after `regress` or `anova`: Stata's own command computes the points, dash draws them, and Stata's refusals are Stata's.  A graph drawn from a fitted model does not change when the page is filtered; the page says so once a filter leaves out a row.
+
 ## 0.4.0, 10dec2026
 
 ### New in WP-54

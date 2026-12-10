@@ -698,6 +698,11 @@ COVERAGE = {
             "test_wp54_truth.cscript:Q5411-2"),
         "_dash_cmd_k_c_dotplot": ("test_wp54_truth.cscript:Q5410-1",
             "test_wp54_truth.cscript:Q5410-2"),
+        "_dash_cmd_k_c_rvfplot": ("test_wp55_truth.cscript:Q5502-1",
+            "test_wp55_truth.cscript:Q5502-3"),
+        "_dash_cmd_stata_points": ("test_wp55_truth.cscript:Q5502-1",
+            "test_wp55_truth.cscript:Q5502-2",
+            "test_wp55_truth.cscript:Q5502-3"),
         "_dash_cmd_k_c_lowess": ("test_wp54_truth.cscript:Q5406-1",
                                  "test_wp54_truth.cscript:Q5406-2",
                                  "test_wp54_truth.cscript:Q5406-3"),
@@ -726,6 +731,11 @@ COVERAGE = {
                               "test_wp54_truth.cscript:Q5404-2"),
         "_dash_cmd_ride_two": ("test_wp54_truth.cscript:Q5403-2",
                                "test_wp54_truth.cscript:Q5403-3"),
+        "_dash_cmd_sp_scan": ("test_wp55_truth.cscript:Q5502-1",),
+        "_dash_cmd_sp_part": ("test_wp55_truth.cscript:Q5502-1",
+                              "test_wp55_truth.cscript:Q5502-3"),
+        "_dash_cmd_sp_layer": ("test_wp55_truth.cscript:Q5502-1",),
+        "_dash_cmd_sp_ride": ("test_wp55_truth.cscript:Q5502-1",),
     },
     "dash_graph.mata": {
         # e2e: the guard's witness; it is defined again after each drop.

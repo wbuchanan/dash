@@ -275,6 +275,112 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w55_run' {
 }
 * ==== end S00 ====
 
+* ==== S02 the stata-points route: dash rvfplot (section 55-02) ====
+if inlist("`only'", "", "S02") & `: list posof "S02" in w55_run' {
+    display as text "S02 start " c(current_date) " " c(current_time)
+    global dash_nobrowser 1
+    capture dash clear
+    sysuse auto, clear
+    sort mpg make
+    quietly regress price mpg weight i.foreign
+    tempvar s02_h s02_r
+    quietly predict `s02_h'
+    quietly predict `s02_r', residuals
+    tempfile s02_log
+
+    // ------------------------------------------------------------
+    // Q5502-1: the points stored are Stata's own, one a row of the data
+    // in the data's order (the fitted value on x, the residual on y),
+    // under the command's key, named and titled as Stata's graph is; a
+    // typed option is twoway's, and addplot()'s plot follows the
+    // command's layer as a twoway plot.
+    // ------------------------------------------------------------
+    capture noisily dash rvfplot, name(q55021a)
+    _w55_expect Q5502-1 "(_rc == 0)" "dash rvfplot rc `=_rc'"
+    mata: st_local("s02_x", invtokens(_dash_json_number17(st_data(., st_local("s02_h")))', ","))
+    mata: st_local("s02_y", invtokens(_dash_json_number17(st_data(., st_local("s02_r")))', ","))
+    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q55021a"), char(34) + "points" + char(34) + ":{" + char(34) + "x" + char(34) + ":[" + st_local("s02_x") + "]," + char(34) + "y" + char(34) + ":[" + st_local("s02_y") + "]}") > 0))
+    _w55_expect Q5502-1 "(`s02_ok' == 1)" "the stored points are not predict's fitted values and residuals in the data's order"
+    mata: st_local("s02_ok", strofreal(ustrregexm(st_global("dash_json_q55021a"), "^.{11}.type.:.c_rvfplot.,.yvar.:.[a-z]+.,.xvar.:.[a-z]+.,.options.:..cm.:..layer.:1,.base.:.scatter.,.points.:") & ustrregexm(st_global("dash_json_q55021a"), ".yname.:.Residuals.,.xname.:.Fitted values.") & ustrregexm(st_global("dash_json_q55021a"), ".xtitle.:[^,]*Fitted values") & ustrregexm(st_global("dash_json_q55021a"), ".ytitle.:[^,]*Residuals")))
+    _w55_expect Q5502-1 "(`s02_ok' == 1)" "the stored rvfplot is not one scatter layer under c_rvfplot with Stata's names and titles"
+    mata: st_local("s02_ok", strofreal(st_global("dash_spec_q55021a") == "rvfplot, name(q55021a)"))
+    _w55_expect Q5502-1 "(`s02_ok' == 1)" "the stored command is not the command as typed"
+    capture noisily dash rvfplot, yline(0) mcolor(red) ytitle("My residuals") addplot(line weight mpg) name(q55021b)
+    _w55_expect Q5502-1 "(_rc == 0)" "dash rvfplot with options rc `=_rc'"
+    mata: st_local("s02_ok", strofreal(ustrregexm(st_global("dash_json_q55021b"), "c_rvfplot.*.mcolor.:.red..*.type.:.line.,.yvar.:.weight.,.xvar.:.mpg.") & ustrregexm(st_global("dash_json_q55021b"), ".ytitle.:[^,]*My residuals") & ustrregexm(st_global("dash_json_q55021b"), ".yline.:.0.") & !ustrregexm(st_global("dash_json_q55021b"), "c_rvfplot.*c_rvfplot")))
+    _w55_expect Q5502-1 "(`s02_ok' == 1)" "typed options or addplot()'s plot are not stored as twoway's beside the command's one layer"
+    _w55_done Q5502-1 "dash rvfplot stores Stata's own points"
+
+    // ------------------------------------------------------------
+    // Q5502-2: nothing of the session is changed: the data and their
+    // sort order, e(), the frames, the graphs in memory, dash's globals.
+    // ------------------------------------------------------------
+    quietly datasignature
+    local s02_sig `r(datasignature)'
+    local s02_sort : sortedby
+    quietly graph dir
+    local s02_graphs `r(list)'
+    quietly frames dir
+    local s02_frames `r(frames)'
+    local s02_ll = e(ll)
+    capture noisily dash rvfplot, name(q55022a)
+    _w55_expect Q5502-2 "(_rc == 0)" "dash rvfplot rc `=_rc'"
+    _w55_expect Q5502-2 `"("`e(cmd)'" == "regress" & e(ll) == `s02_ll' & e(N) == 74)"' "e() changed"
+    quietly datasignature
+    _w55_expect Q5502-2 `"("`r(datasignature)'" == "`s02_sig'")"' "the data changed"
+    local s02_now : sortedby
+    _w55_expect Q5502-2 `"("`s02_now'" == "`s02_sort'" & "`s02_sort'" == "mpg make")"' "the sort order changed: `s02_now'"
+    quietly graph dir
+    local s02_now `r(list)'
+    local s02_same = `"`s02_now'"' == `"`s02_graphs'"'
+    _w55_expect Q5502-2 "(`s02_same' == 1)" "a graph was left in memory: `r(list)'"
+    quietly frames dir
+    _w55_expect Q5502-2 `"("`r(frames)'" == "`s02_frames'")"' "a frame was left: `r(frames)'"
+    _w55_expect Q5502-2 `"("${dash__cm_key}${dash__cm_n}${dash__cm_m1}" == "")"' "a layer's global was left"
+    capture noisily dash scatter mpg weight, name(q55022b)
+    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q55022b"), "c_rvfplot") == 0 & strpos(st_global("dash_json_q55022b"), "points") == 0))
+    _w55_expect Q5502-2 "(`s02_ok' == 1)" "a scatter typed after rvfplot was stored as its layer"
+    // A-69: the caller's r() is copied at dash's first statement, for a
+    // command whose Stata original reads it; the copy is the caller's.
+    quietly summarize mpg
+    local s02_mean = r(mean)
+    capture noisily dash rvfplot, name(q55022c)
+    capture _return restore _dash_r0, hold
+    _w55_expect Q5502-2 "(_rc == 0)" "no copy of the caller's r() was held"
+    _w55_expect Q5502-2 "(r(mean) == `s02_mean' & r(N) == 74)" "the held r() is not the caller's"
+    _w55_done Q5502-2 "dash rvfplot leaves the session as it was"
+
+    // ------------------------------------------------------------
+    // Q5502-3: Stata's refusals, its code and its line (TR-55.7; measured,
+    // test/fixtures/model_errors_truth.json).  rc @ line @ command; the
+    // last runs with no estimates in memory (ereturn clear).
+    // ------------------------------------------------------------
+    local s02_cases `""101@if not allowed@rvfplot if price > 0" "101@in range not allowed@rvfplot in 1/10" "191@option by() not allowed@rvfplot, by(foreign)" "301@last estimates not found@rvfplot""'
+    foreach c of local s02_cases {
+        mata: st_local("s02_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s02_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s02_cmd", ustrsplit(st_local("c"), "@")[3])
+        if "`s02_rc'" == "301" ereturn clear
+        capture log close w55s02
+        quietly log using `"`s02_log'"', text replace name(w55s02)
+        capture noisily dash `s02_cmd'
+        local s02_got = _rc
+        quietly log close w55s02
+        _w55_expect Q5502-3 "(`s02_got' == `s02_rc')" "dash `s02_cmd' rc `s02_got', expected `s02_rc'"
+        cert_file_has "`s02_log'", needle(`"`s02_line'"')
+        _w55_expect Q5502-3 "(r(found) == 1)" "dash `s02_cmd' did not say: `s02_line'"
+    }
+    quietly graph dir
+    local s02_now `r(list)'
+    local s02_same = `"`s02_now'"' == `"`s02_graphs'"'
+    _w55_expect Q5502-3 "(`s02_same' == 1)" "a refused command left a graph in memory: `r(list)'"
+    _w55_done Q5502-3 "rvfplot's refusals are Stata's"
+
+    capture dash clear
+    display as text "S02 end " c(current_date) " " c(current_time)
+}
+* ==== end S02 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------
