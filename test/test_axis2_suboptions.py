@@ -550,3 +550,49 @@ class TestTheFixtureIsPinned:
             "ylabels(5000, axis(1e9)) not allowed, yaxis1000000000 does "
             "not exist")
         assert probes["r1"]["rc"] == 1003
+
+
+# ---------------------------------------------------------------------------
+class TestTheLabelAxis:
+    """WP-54 54-07 (TR-54.9b, T-54.8): an axis that carries only labels
+    and grid lines at computed values, as `qnorm, grid' asks for it:
+    `yaxis(1 2)' with `ylabel(values, axis(2) grid)', `ytick(values,
+    axis(2) grid)' and an empty title.  The second axis reads the first
+    axis's scale, is labelled at the label values, ticked at the tick
+    values, draws a grid line at each of both, and the first axis keeps
+    its own ticks."""
+
+    @pytest.mark.parametrize("d, side, other, labels, ticks", [
+        ("y", "right", "left", [14.0, 20.0, 35.0], [17.0, 25.0]),
+        ("x", "above", "below", [2240.0, 3190.0, 4290.0], [2500.0, 3600.0]),
+    ])
+    def test_labels_ticks_and_grid_lines(self, d, side, other, labels, ticks):
+        from bokeh.models import Grid
+        words = lambda v: " ".join("%g" % x for x in v)
+        go = {d + "label": words(labels) + ", axis(2) grid",
+              d + "tick": words(ticks) + ", axis(2) grid",
+              d + "title": '"", axis(2)'}
+        plots = [_plot("scatter", "mpg", "weight", **{d + "axis": "1 2"})]
+        base, _ = _one("saved", plots)
+        fig, caught = _one("saved", plots, go)
+        _no_axis_note(caught)
+        ax = _cont(getattr(fig, side))[0]
+        name = d + "2"
+        assert getattr(ax, d + "_range_name") == name
+        assert getattr(fig, "extra_%s_ranges" % d)[name] is \
+            getattr(fig, d + "_range")
+        assert (_major(ax), _extra(ax)) == (labels, ticks)
+        assert not ax.axis_label
+        first, was = (_cont(getattr(f, other))[0] for f in (fig, base))
+        assert _major(first) == _major(was)
+        assert list(first.ticker.ticks) == list(was.ticker.ticks)
+        grids = [g for g in fig.center if isinstance(g, Grid)
+                 and getattr(g, d + "_range_name") == name]
+        assert sorted((g.grid_line_color is not None,
+                       g.minor_grid_line_color is not None)
+                      for g in grids) == [(False, True), (True, False)]
+        # each grid follows the axis's own ticks: major at the labels,
+        # minor at the ticks
+        assert all(g.axis is ax and g.ticker is None for g in grids)
+        # one layer, drawn once
+        assert len(fig.renderers) == len(base.renderers)

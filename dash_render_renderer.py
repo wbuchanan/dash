@@ -3603,6 +3603,8 @@ class DashRenderer:
         # The resource limits (WP-19): the defaults, moved by any global the
         # user set, and the spec held to the graph and plot limits before
         # anything is built from it.
+        # WP-54 TR-54.9a: a panel grid as the by() graph it is drawn as.
+        self.master_spec = _dash_panel_grid_route(self.master_spec)
         # Each function layer's stored points onto its plot (WP-29 P0.6),
         # before anything is capped or drawn.
         self.master_spec = _dash_attach_function_points(self.master_spec)
@@ -4592,6 +4594,10 @@ class DashRenderer:
         by_raw = (graph_opts.get("by") or "").strip()
         if not by_raw:
             return [("", df)]
+        # WP-54 TR-54.9a: a panel grid's panels, each on the whole frame.
+        _pans = _dash_panel_grid(graph_opts)
+        if _pans is not None:
+            return _dash_panel_groups(df, _pans, self._limits["by_groups"])
 
         # One parser for both render modes; it rejects injection patterns
         # by returning an empty varlist, and names the sub-options dash
@@ -6633,8 +6639,15 @@ class DashRenderer:
                                 self._facet_total_keys.add(fkey)
                             self._facet_keys[fkey] = _dash_by_key_of(
                                 group_df, by_raw)
+                            # WP-54 TR-54.9a: a grid's panel holds its
+                            # own plots' variables, not every panel's.
                             self.sources[fkey] = self._make_source(
-                                g_vars, df=group_df, rows=_grows.get(name))
+                                _dash_panel_columns(
+                                    g, idx, g_vars, self.df,
+                                    [fc.get("varname", "")
+                                     for fc in filters_cfg]
+                                    + brush_kpi_vars),
+                                df=group_df, rows=_grows.get(name))
                             facet_entries.append((fkey, label))
                         self._facet_map[name] = facet_entries
                         if _dash_table_spec(g.get("graph_options", {}),
@@ -6724,6 +6737,8 @@ class DashRenderer:
                             # (_dash_total_spec).
                             g_panel = (_dash_total_spec(g)
                                        if fkey in self._facet_total_keys else g)
+                            # WP-54 TR-54.9a: a panel grid's own plots.
+                            g_panel = _dash_panel_spec(g_panel, panel_idx_r)
                             # WP-31 C12: the panel's own function points.
                             g_panel = _dash_fn_panel_spec(g_panel, panel_idx_r)
                             # WP-37 stat:PT-12: the panel's own fit points.

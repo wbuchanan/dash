@@ -7373,3 +7373,9 @@
   - Description: Found 10dec2026 (WP-54 54-06): `dash kdensity mpg [aw=price], at(u)` and a weighted `dash lpoly ..., ci` drew no curve: the layer's data held only its plotted variables, so the page function had no weight to count with.
   - Suggested fix: Name the function's other variables in the stored layer.
   - Resolution: Fixed 10dec2026: the stored layer names them ("vars", from "also") and the renderer keeps those columns. Pinned by test/test_cmd_forms.py TestTheLayers.test_an_lpoly_commands_layers and test_wp54_truth.cscript Q5406-3; both pairs "cannot be seen".
+
+- [ ] Title: The label axis (yaxis(1 2), xaxis(1 2) with labels, ticks and grid lines on axis 2) against twoway: one pair
+  - File Names and Line Numbers: docs/bugs/pairs/la-both.png; scripts/corpus/cmd_pairs.jsonl
+  - Description: Measured 10dec2026 (WP-54 54-07, D90): the layout piece `qnorm, grid' and later commands use, drawn by dash as typed.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 10dec2026 (D89): pairs.py's verdict is "cannot be seen" (the points' edges within 6 px, centre 0.8% of the graph, size 1.0%); the whole image was read: the labels, ticks and grid lines of both second axes stand at Stata's values.

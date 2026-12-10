@@ -41,16 +41,7 @@ _READ = r"""
    table: all.filter(m => m.type === 'DataTable').map(t => t.source.get_length())}); })()
 """ % {"P": _P}
 
-#: Choose the filter's second value (foreign == 1).
-_MOVE = r"""
-(() => { const all = [...Bokeh.documents[0]._all_models.values()];
- const w = all.find(m => /Select|Choice|Checkbox/.test(m.type));
- if (w.type === 'CheckboxGroup' || w.type === 'CheckboxButtonGroup') w.active = [1];
- else if (w.type === 'MultiChoice' || w.type === 'MultiSelect')
-   w.value = [w.options[1] instanceof Array ? w.options[1][0] : w.options[1]];
- else w.value = (w.options[2] instanceof Array ? w.options[2][0] : w.options[2]);
- return w.type; })()
-"""
+_MOVE = cf.MOVE_FILTER
 
 
 def test_a_filter_move_counts_every_layer_again(tmp_path):

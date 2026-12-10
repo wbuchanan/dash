@@ -95,3 +95,15 @@ def lpoly_plots(y="mpg", x="weight", wvar="price"):
             "cm": dict(cm, layer=3, base="line", part="at", y="s", x="gx",
                        yname="lpoly smooth", xname=x),
             "pstyle": "p2", "cmissing": "n", "sort": "sort"}}]
+
+
+#: Page JavaScript: choose the filter's second value (foreign == 1).
+MOVE_FILTER = r"""
+(() => { const all = [...Bokeh.documents[0]._all_models.values()];
+ const w = all.find(m => /Select|Choice|Checkbox/.test(m.type));
+ if (w.type === 'CheckboxGroup' || w.type === 'CheckboxButtonGroup') w.active = [1];
+ else if (w.type === 'MultiChoice' || w.type === 'MultiSelect')
+   w.value = [w.options[1] instanceof Array ? w.options[1][0] : w.options[1]];
+ else w.value = (w.options[2] instanceof Array ? w.options[2][0] : w.options[2]);
+ return w.type; })()
+"""

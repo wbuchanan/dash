@@ -3672,6 +3672,9 @@ class ServerAppBuilder:
                          # WP-31 D3b: a panel label at ring(0).
                          "_dash_by_label_inside",
                          "_dash_by_side", "_dash_by_side_grid",
+                         # WP-54 TR-54.9a: _dash_by_side asks whether the
+                         # graph is a panel grid.
+                         "_dash_panel_grid",
                          "_dash_by_ruler_column", "_dash_by_panel_borders",
                          "_dash_by_ytitle_room", "_dash_by_ylabel_room",
                          "_dash_by_left_strips",

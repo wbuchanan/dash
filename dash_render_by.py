@@ -2531,6 +2531,20 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
             for m in list(cell.above) + list(cell.below) + list(cell.center))
         out[part] = cell if texts else None
     _dash_note_place(panel=_place0)
+    if out.get("foot") is not None and _dash_panel_grid(graph_opts) is not None:
+        # WP-54 TR-54.9a: graph combine has no panel margin between its
+        # bottom title and its note (gl_plain: the title at 0.907 of the
+        # height, the note at 0.954), where the grid's row gap stood
+        # (0.872): the foot's row is that gap shorter, and the panels
+        # that much taller.
+        _gap = 2 * _DASH_BY_COMBINE_PANEL_MARGIN_RS \
+            * OptionTranslator.PT_PER_RS * OptionTranslator.PX_PER_PT
+        out["foot"].styles = {
+            **dict(out["foot"].styles or {}),
+            "margin-top": "calc(-%.2fpx * var(--dash-by-k, 1))" % _gap,
+            # the note itself keeps its place under the title
+            "position": "relative",
+            "top": "calc(%.2fpx * var(--dash-by-k, 1))" % (0.75 * _gap)}
     return out
 
 
@@ -4580,6 +4594,33 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
                                       d + "_range_name")
             cell = _dash_by_title_cell(scheme, name, titles[d], where,
                                        prim[0] if prim else None)
+            if own and scheme is not None and \
+                    _dash_panel_grid(go) is not None:
+                # WP-54 TR-54.9a: graph combine's own l1title() and
+                # b1title(), in the scheme's edge title box (gl_plain:
+                # 123.69 beside tick labels of 112.56), not at by()'s
+                # axis title size.
+                _st = scheme.textbox_style(scheme.edge_title_styles.get(
+                    {"y": "l1title", "x": "b1title"}[d], "subheading"))
+                for _t in getattr(cell, where):
+                    if _st and getattr(_t, "name", "") == name + "_text":
+                        _t.text_font_size, _t.text_color = _st
+                if d == "x":
+                    # no panel margin stands between the panels and
+                    # graph combine's bottom title: its row is the
+                    # grid's row gap shorter (gl_plain: the third row's
+                    # middle at 0.744 of the height).
+                    _gap = (2 * _DASH_BY_COMBINE_PANEL_MARGIN_RS
+                            * OptionTranslator.PT_PER_RS
+                            * OptionTranslator.PX_PER_PT)
+                    cell.styles = {
+                        **dict(cell.styles or {}),
+                        "margin-top": "calc(-%.2fpx * var(--dash-by-k, 1))"
+                        % _gap,
+                        # the title itself at Stata's place (0.907)
+                        "position": "relative",
+                        "top": "calc(%.2fpx * var(--dash-by-k, 1))"
+                        % (0.55 * _gap)}
             side["cells"].append((d + "title", cell, ""))
             tcells.append(cell)
     # WP-41 VF-6: a row whose first panel alone draws the shared y axis
@@ -4596,7 +4637,8 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
                                                       "y_range_name")
                         if a.visible and _dash_by_axis_side(fig, a) == "left"]
               for fig in figs}
-    for r in sorted(_rows):
+    # WP-54 TR-54.9a: a panel grid shares no axis; each panel keeps its own.
+    for r in () if _dash_panel_grid(go) is not None else sorted(_rows):
         row = sorted(_rows[r], key=lambda t: t[0])
         first = _lefts[id(row[0][1])]
         if not first or any(_lefts[id(f)] for _c, f in row[1:]):
@@ -5471,3 +5513,177 @@ def _dash_by_key_of(df, by_raw, code_prefix=None):
         else:
             out.append(f)
     return out
+
+
+# ---- A panel grid with shared outer titles (WP-54 TR-54.9a) ----
+#: The by() variable word of a routed panel grid (never a variable: built
+#: on the reserved prefix, so no column carries it).
+_DASH_PANEL_VAR = _DASH_RP + "_panel"
+
+#: graph combine's size curve (cmd_layout_truth.json gl_plain, gl_zneg,
+#: stcolor 5400 x 3240): a panel's text is 1 - (k - 1) / k * b of a single
+#: graph's, k = ceil(sqrt(panels)); b measured at k = 2 (84.38 of 112.56)
+#: and k = 3 (74.93 of 112.56).
+_DASH_PANEL_GRID_B = 0.5
+
+
+def _dash_panel_flag(v):
+    """A spec flag as a bool: True, 1, "1", "on", "yes", "true"."""
+    if isinstance(v, str):
+        return v.strip().lower() in ("1", "on", "yes", "true")
+    return bool(v)
+
+
+def _dash_panel_grid(graph_opts):
+    """The panel specs of a panel grid's graph options
+    (``graph_options["panels"]``: a non-empty list, its dict members), or
+    None for any other graph."""
+    pans = graph_opts.get("panels") if isinstance(graph_opts, dict) else None
+    if not isinstance(pans, list):
+        return None
+    pans = [p for p in pans if isinstance(p, dict)]
+    return pans or None
+
+
+def _dash_panel_grid_mult(n_panels):
+    """The multiplier graph combine draws each of *n_panels* graphs' text,
+    markers and lines at (``_DASH_PANEL_GRID_B``): 1 for one graph, 0.75
+    for two to four, 2/3 for five to nine."""
+    try:
+        k = max(1, math.ceil(math.sqrt(max(1, int(n_panels)))))
+    except (TypeError, ValueError, OverflowError):
+        k = 1
+    return 1.0 - (k - 1.0) / k * _DASH_PANEL_GRID_B
+
+
+def _dash_panel_text(text):
+    """A panel grid's text as a by() text argument: each line (a list's
+    members, or one string) in compound quotes."""
+    lines = text if isinstance(text, (list, tuple)) else [text]
+    return " ".join('`"%s"\'' % str(t).replace('`"', '"').replace('"\'', '"')
+                    for t in lines if t is not None)
+
+
+def _dash_panel_grid_route(spec):
+    """The spec with each panel grid (``graph_options["panels"]``, WP-54
+    TR-54.9a) written as the by() graph it is drawn as: Stata's graph
+    combine of the panels with one left title, one bottom title and a
+    note.
+
+    ``graph_options["by"]`` becomes the internal variable word
+    ``_DASH_PANEL_VAR`` with by()'s own words: graph combine's regions
+    (``_DASH_BY_COMBINE_WORD``), each panel's own axes (``individual
+    ixtitle iytitle``), its own ranges unless ``panel_grid`` says
+    ``ycommon``/``xcommon``, ``cols()``, ``imargin()``, graph combine's
+    size (``iscale()``, :func:`_dash_panel_grid_mult`) and the grid's
+    ``title``, ``l1title``, ``b1title`` and ``note`` (a string or a list
+    of lines; by()'s default note is never drawn).  The graph's plots
+    become every panel's plots in panel order, so the page holds each
+    panel's variables, and its legend is off unless the graph or a panel
+    gives legend(), which each panel then draws for itself (by()'s one
+    shared legend is never drawn).  The panels themselves are read where by()'s are
+    made (``DashRenderer._expand_by_groups``, :func:`_dash_panel_spec`).
+    Any other graph, and a spec that is not one, unchanged; never
+    raises."""
+    try:
+        graphs = spec.get("graphs") if isinstance(spec, dict) else None
+        if not isinstance(graphs, list):
+            return spec
+        for g in graphs:
+            go = g.get("graph_options") if isinstance(g, dict) else None
+            pans = _dash_panel_grid(go)
+            if pans is None:
+                continue
+            pg = go.get("panel_grid")
+            pg = pg if isinstance(pg, dict) else {}
+            yc = _dash_panel_flag(pg.get("ycommon"))
+            xc = _dash_panel_flag(pg.get("xcommon"))
+            words = ["individual", "ixtitle", "iytitle"]
+            words += [w for w, common in (("xrescale", xc), ("yrescale", yc))
+                      if not common]
+            try:
+                cols = int(pg.get("cols") or 0)
+            except (TypeError, ValueError):
+                cols = 0
+            if cols > 0:
+                words.append("cols(%d)" % cols)
+            im = str(pg.get("imargin") or "").strip()
+            if im and not re.search(r"[()\"`']", im):
+                words.append("imargin(%s)" % im)
+            words.append("iscale(%.6g)" % _dash_panel_grid_mult(len(pans)))
+            for key in ("title", "l1title", "b1title"):
+                if pg.get(key) not in (None, "", [], ()):
+                    words.append("%s(%s)" % (key, _dash_panel_text(pg[key])))
+            note = pg.get("note")
+            words.append("note(%s)" % (
+                _dash_panel_text(note) if note not in (None, "", [], ())
+                else '""'))
+            asked = any(str((t or {}).get("legend", "") or "").strip()
+                        for t in [go] + [p.get("graph_options")
+                                         for p in pans]
+                        if isinstance(t, dict))
+            if not asked:
+                go["legend"] = "off"
+            # graph combine draws no key of its own: a panel asked for
+            # one draws its own.
+            words.append("legend(off)")
+            if not str(go.get("subtitle", "") or "").strip():
+                # graph combine's graphs: no box behind a subtitle.
+                go["subtitle"] = ", nobox"
+            words.append(_DASH_BY_COMBINE_WORD)
+            go["by"] = _DASH_PANEL_VAR + ", " + " ".join(words)
+            if isinstance(g.get("options"), dict):
+                g["options"]["by"] = go["by"]
+            g["plots"] = [p for pan in pans
+                          for p in (pan.get("plots") or [])
+                          if isinstance(p, dict)]
+        return spec
+    except Exception:   # noqa: BLE001 -- the spec is drawn either way
+        return spec
+
+
+def _dash_panel_groups(df, panels, limit=None):
+    """``[(subtitle, frame)]``: a panel grid's panels as by() groups, each
+    on the whole frame *df* (a copy marked as a real group), at most
+    *limit* (the by_groups ceiling)."""
+    out = []
+    for pan in panels[:int(limit)] if limit else panels:
+        frame = df.copy()
+        frame.attrs["_dash_by_group"] = True
+        out.append((str(pan.get("subtitle", "") or ""), frame))
+    return out
+
+
+def _dash_panel_spec(g, idx):
+    """The graph *g* as panel *idx* (from 0) of its panel grid draws it:
+    a copy whose plots are the panel's own and whose graph options are the
+    grid's with the panel's ``graph_options`` over them (never the name,
+    by() or the grid's own keys).  *g* itself when it holds no panel grid
+    or no such panel."""
+    go = g.get("graph_options") if isinstance(g, dict) else None
+    pans = _dash_panel_grid(go)
+    if pans is None or not 0 <= int(idx) < len(pans):
+        return g
+    pan = pans[int(idx)]
+    own = pan.get("graph_options")
+    ngo = {k: v for k, v in go.items() if k not in ("panels", "panel_grid")}
+    ngo.update({k: v for k, v in (own if isinstance(own, dict) else {}).items()
+                if k not in ("name", "by", "panels", "panel_grid",
+                             "subtitle")})
+    return dict(g, graph_options=ngo,
+                plots=[p for p in (pan.get("plots") or [])
+                       if isinstance(p, dict)])
+
+
+def _dash_panel_columns(g, idx, columns, df, keep=()):
+    """*columns* (a panel grid's page columns) without the variables only
+    its other panels read: panel *idx*'s own source holds its own plots'
+    variables, the names in *keep* (the filters' and the brush cards')
+    and every column that is no plotted variable.  *columns* itself for
+    any other graph."""
+    if _dash_panel_grid((g or {}).get("graph_options")) is None:
+        return columns
+    every = set(DashRenderer._collect_graph_vars(df, g))
+    own = set(DashRenderer._collect_graph_vars(df, _dash_panel_spec(g, idx)))
+    drop = every - own - set(keep)
+    return [c for c in columns if c not in drop]
