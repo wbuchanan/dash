@@ -4212,6 +4212,11 @@ class GlyphMapper:
             selection_glyph=Text(**kwargs),
             nonselection_glyph=Text(**kwargs), level="annotation",
             view=CDSView(filter=_flt), tags=[_DASH_MLABEL_TAG]))
+        # A label over a point at the plot region's top is written in the
+        # graph's margin: _dash_label_room draws that margin inside the
+        # canvas, as it does for a bar's label (BUGS.md, 10dec2026).
+        if getattr(fig, "_dash_label_side", None) is None:
+            fig._dash_label_side = "top"
 
     #: mlabalignment()'s baseline below the label's anchor, in ems of its
     #: size (WP-47 basic:PT-11; noted_drawn_truth.json ML00-ML04: twoway

@@ -7338,15 +7338,14 @@
   - Suggested fix: None.
   - Resolution: Will not be fixed 10dec2026 (D89): on the last run of all thirteen, pairs.py's verdict for twelve is "cannot be seen", their marked objects' edges within 3 px, and each whole image was read. The thirteenth, hi-by-labels, is the entry below.
 
-- [ ] Title: Under by() with addlabels the bars' legend key is not always drawn
-  - File Names and Line Numbers: docs/bugs/pairs/hi-by-labels.png; _dash_cmd.ado _dash_cmd_k_c_histogram (the labels layer and its legend entry); dash_render_by.py _dash_by_legend_cell
-  - Description: Found 10dec2026 (WP-54 54-04). `dash histogram mpg, by(foreign) percent addlabels`: the shared legend holds the bars' entry and the labels' entry (no key, as Stata's). In the pair tool's screenshots the bars' key was drawn on some runs (3 px from Stata's, "cannot be seen") and missing on others (16 to 64 px, "can be seen") from the same page; the legend's models are the same either way, and the key is there when the page is first loaded in headless Chrome. Not seen without by(), nor under by() without addlabels.
-  - Suggested fix: Find what repaints the shared legend after the page is sized; the labels' entry (a scatter with no symbol) is the difference from the pages that keep the key.
-  - Resolution: Open.
+- [x] Title: Under by() with addlabels the bars' legend key is not always drawn
+  - File Names and Line Numbers: docs/bugs/pairs/hi-by-labels.png; scripts/corpus/pairs.py shoot
+  - Description: Found 10dec2026 (WP-54 54-04). `dash histogram mpg, by(foreign) percent addlabels`: in the pair tool's screenshots the bars' key in the shared legend was drawn on some runs (3 px from Stata's) and missing on others (16 to 64 px, "can be seen") from the same page.
+  - Suggested fix: Find what repaints the shared legend after the page is sized.
+  - Resolution: Fixed 10dec2026, in the pair tool; the page was right. Measured in headless Chrome: a screenshot taken with captureBeyondViewport sizes the window to 1 x 1 px for a moment; the page's width scale follows it and draws the legend's keys 0 px wide, then 58 px again some 50 ms later, and the picture was sometimes taken in between (the key's own canvas read 0 inked pixels at that moment, 1,029 before and after). pairs.py now takes the window as it stands whenever it holds the graph. Three runs of the pair and a run of all thirteen: "cannot be seen", the bars' edges within 3 px. No test: a measuring tool's fault, not a graph's.
 
-- [ ] Title: A marker label above a point at the top of the plot region is cut by the page's edge
-  - File Names and Line Numbers: docs/bugs/pairs/hi-freq-all.png (the tallest bar's "25"); dash_render_glyphs.py GlyphMapper._apply_mlabel_opts
-  - Description: Found 10dec2026 (WP-54 54-04), on twoway scatters and on the histogram command's labels alike: where the highest point sits at the top of the y axis and no title is typed, its 12 o'clock label reaches past the figure's top edge and loses its upper 4 px; Stata's graph has room above the plot region. Hidden until 10dec2026 by the mirrored-label bug above.
-  - Suggested fix: Room above the plot region for a label that reaches past it, as the outer margin gives twoway.
-  - Resolution: Open.
-
+- [x] Title: A marker label above a point at the top of the plot region is cut by the page's edge
+  - File Names and Line Numbers: docs/bugs/pairs/hi-freq-all.png (the tallest bar's "25"); dash_render_glyphs.py GlyphMapper._apply_mlabel_opts; dash_render_graph.py _dash_label_room
+  - Description: Found 10dec2026 (WP-54 54-04), on twoway scatters and on the histogram command's labels alike: where the highest point sits at the top of the y axis and no title is typed, its 12 o'clock label lost its upper 4 px. The graph's margin is page space round the canvas (the graph region box's padding), the plot region began 1 px under the canvas's top, and a canvas draws nothing past its own edge; Stata writes the label in that margin. Hidden until 10dec2026 by the mirrored-label bug above.
+  - Suggested fix: The graph's top margin inside the canvas for a graph with marker labels, as a graph bar's labels have it (_dash_label_room, 08dec2026).
+  - Resolution: Fixed 10dec2026. A graph with marker labels and nothing drawn above its plot region (a title already gives the room), not under by(), draws its top margin as the figure's own top border, followed at every drawn size. Pinned by test/test_mlabel_unclipped.py TestTheTopMarginIsInsideTheCanvas (failed before the fix); hi-freq-all's "25" is whole. One entry of the output record changes for it (corpus/scheme clockdir p 9), its baseline not re-taken.

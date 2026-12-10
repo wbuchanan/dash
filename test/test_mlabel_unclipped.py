@@ -184,6 +184,28 @@ console.log(JSON.stringify(out));
 """
 
 
+class TestTheTopMarginIsInsideTheCanvas:
+    """A label over a point at the plot region's top is written in the
+    graph's margin, which was page space outside the canvas and cut it
+    (BUGS.md, 10dec2026)."""
+
+    def test_a_labelled_graph_draws_its_top_margin_itself(self):
+        plain = _both([plot_for("scatter")], served=False)[0]
+        fig = _both([plot_for("scatter", {"mlabel": "make"})],
+                    served=False)[0]
+        # stcolor's medium margin at twoway's 528 px: 13.44 px.
+        top = plain._dash_gmargin[3] / 100.0 * 528
+        assert plain.min_border_top is None
+        assert fig._dash_gmargin[3] == 0
+        assert fig._dash_gmargin[:3] == plain._dash_gmargin[:3]
+        assert fig.min_border_top - (fig.min_border or 0) == round(top)
+
+    def test_a_title_already_gives_the_room(self):
+        fig = _both([plot_for("scatter", {"mlabel": "make"})],
+                    go={"title": "T"}, served=False)[0]
+        assert fig._dash_gmargin[3] > 0 and fig.min_border_top is None
+
+
 @requires_node
 class TestTheInFrameFilter:
 

@@ -219,7 +219,8 @@ TARGET_PNG_JS = r"""() => {
 
 def shoot(probe, html, w, h, kind):
     """The PNG bytes of dash's graph at w x h: the page's or its toolbar PNG's."""
-    probe.viewport(max(1200, w + 200), max(900, h + 300))
+    vw, vh = max(1200, w + 200), max(900, h + 300)
+    probe.viewport(vw, vh)
     probe.navigate(html)
     probe.eval_async("(%s)()" % dash_run.LAYOUT_CLOCK_JS)
     probe.eval_async("(%s)(%d, %d)" % (dash_run.SIZE_JS, w, h))
@@ -230,8 +231,14 @@ def shoot(probe, html, w, h, kind):
         url = probe.eval_async("(%s)()" % TARGET_PNG_JS)
         return base64.b64decode(url.split(",", 1)[1])
     b = probe.eval_async("(%s)()" % TARGET_BOX_JS)
+    # A capture beyond the viewport sizes the window to 1 x 1 px for a
+    # moment; the page follows it (the width scale draws a legend's keys
+    # 0 px wide) and the picture can be taken before it has drawn itself
+    # again (BUGS.md, 10dec2026: a by() legend's key missing on some
+    # runs).  The window holds the graph, so it is taken as it stands.
+    beyond = b["x"] + b["w"] > vw or b["y"] + b["h"] > vh
     msg = probe._send("Page.captureScreenshot", {
-        "format": "png", "captureBeyondViewport": True,
+        "format": "png", "captureBeyondViewport": beyond,
         "clip": {"x": b["x"], "y": b["y"], "width": b["w"], "height": b["h"], "scale": 1}})
     return base64.b64decode(msg["result"]["data"])
 
