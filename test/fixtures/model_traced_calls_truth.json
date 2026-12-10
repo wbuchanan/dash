@@ -1,0 +1,2230 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "8ca87fb354af609e1de25eac3f54d4158e9d6118",
+  "data": "sysuse auto with hi = headroom > 3; sysuse nlsw88; the 109 ratings of Hanley and McNeil (1982)",
+  "extracted": "10 Dec 2026 15:02:07",
+  "note": "command: the graph object's own record of the twoway line that built it (temporary names as Stata made them); titles and axis_titles: the object's text arrays; texts: the text runs of the exported SVG, in file order (scripts/svg_truth.py); displayed: the lines the command printed",
+  "source": "scripts/extract_model_truth.do",
+  "stata_version": "19.5"
+ },
+ "cases": {
+  "acpr": {
+   "command": "acprplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Mileage (mpg)"
+      ],
+      "yaxis1": [
+       "Augmented component plus residual"
+      ]
+     },
+     "command": "twoway (scatter __000000 mpg if __000004, sort ytitle(`\"Augmented component plus residual\"') xtitle(`\"Mileage (mpg)\"') legend(nodraw) nodraw name(mxg) ) (line __000001 mpg if __000004, sort lstyle(refline)  )   ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-6000",
+     "-4000",
+     "-2000",
+     "0",
+     "2000",
+     "4000",
+     "Augmented component plus residual",
+     "10",
+     "20",
+     "30",
+     "40",
+     "Mileage (mpg)"
+    ]
+   },
+   "typed": "acprplot mpg"
+  },
+  "acpr_lowess": {
+   "command": "acprplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Mileage (mpg)"
+      ],
+      "yaxis1": [
+       "Augmented component plus residual"
+      ]
+     },
+     "command": "twoway (scatter __000000 mpg if __000004, sort ytitle(`\"Augmented component plus residual\"') xtitle(`\"Mileage (mpg)\"') legend(nodraw) nodraw name(mxg) ) (line __000001 mpg if __000004, sort lstyle(refline)  ) (lowess __000000 mpg if __000004, sort yvarlabel(\"Lowess smooth\")  )  ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-6000",
+     "-4000",
+     "-2000",
+     "0",
+     "2000",
+     "4000",
+     "Augmented component plus residual",
+     "10",
+     "20",
+     "30",
+     "40",
+     "Mileage (mpg)"
+    ]
+   },
+   "typed": "acprplot mpg, lowess"
+  },
+  "acpr_mspline": {
+   "command": "acprplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Mileage (mpg)"
+      ],
+      "yaxis1": [
+       "Augmented component plus residual"
+      ]
+     },
+     "command": "twoway (scatter __000000 mpg if __000004, sort ytitle(`\"Augmented component plus residual\"') xtitle(`\"Mileage (mpg)\"') legend(nodraw) nodraw name(mxg) ) (line __000001 mpg if __000004, sort lstyle(refline)  )  (mspline __000000 mpg if __000004, sort yvarlabel(\"Spline smooth\")  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-10000",
+     "-5000",
+     "0",
+     "5000",
+     "Augmented component plus residual",
+     "10",
+     "20",
+     "30",
+     "40",
+     "Mileage (mpg)"
+    ]
+   },
+   "typed": "acprplot mpg, mspline"
+  },
+  "avp": {
+   "command": "avplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "e( mpg | X )"
+      ],
+      "yaxis1": [
+       "e( price | X )"
+      ]
+     },
+     "command": "twoway (scatter __000002 __000004 if __000001, ytitle(`\"e( price | X )\"') xtitle(`\"e( mpg | X )\"') note(`\"coef = 21.853604, se = 74.221139, t = .29\"') legend(nodraw) nodraw name(mxg) ) (line __000005 __000004, lstyle(refline)  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "note": [
+       "coef = 21.853604, se = 74.221139, t = .29"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-4000",
+     "-2000",
+     "0",
+     "2000",
+     "4000",
+     "6000",
+     "e( price | X )",
+     "-5",
+     "0",
+     "5",
+     "10",
+     "15",
+     "e( mpg | X )",
+     "coef = 21.853604, se = 74.221139, t = .29"
+    ]
+   },
+   "typed": "avplot mpg"
+  },
+  "avp_factor": {
+   "command": "avplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "e( 1.foreign | X )"
+      ],
+      "yaxis1": [
+       "e( price | X )"
+      ]
+     },
+     "command": "twoway (scatter __000002 __000004 if __000001, ytitle(`\"e( price | X )\"') xtitle(`\"e( 1.foreign | X )\"') note(`\"coef = 3673.0604, se = 683.97827, t = 5.37\"') legend(nodraw) nodraw name(mxg) ) (line __000005 __000004, lstyle(refline)  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "note": [
+       "coef = 3673.0604, se = 683.97827, t = 5.37"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-5000",
+     "0",
+     "5000",
+     "10000",
+     "e( price | X )",
+     "-1",
+     "-.5",
+     "0",
+     ".5",
+     "1",
+     "e( 1.foreign | X )",
+     "coef = 3673.0604, se = 683.97827, t = 5.37"
+    ]
+   },
+   "typed": "avplot 1.foreign"
+  },
+  "avps": {
+   "command": "avplots",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {},
+     "command": "combine __000000 __000001 __000003 ,  name(mxg) nodraw",
+     "family": "combine",
+     "graph": "mxg",
+     "titles": {}
+    },
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "e( mpg | X )"
+      ],
+      "yaxis1": [
+       "e( price | X )"
+      ]
+     },
+     "command": "twoway (scatter __000003 __000005 if __000002, ytitle(`\"e( price | X )\"') xtitle(`\"e( mpg | X )\"') note(`\"coef = 21.853604, se = 74.221139, t = .29\"') legend(nodraw) name(__000000) nodraw ) (line __000006 __000005, lstyle(refline)  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg.1",
+     "titles": {
+      "note": [
+       "coef = 21.853604, se = 74.221139, t = .29"
+      ]
+     }
+    },
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "e( weight | X )"
+      ],
+      "yaxis1": [
+       "e( price | X )"
+      ]
+     },
+     "command": "twoway (scatter __000004 __000006 if __000003, ytitle(`\"e( price | X )\"') xtitle(`\"e( weight | X )\"') note(`\"coef = 3.4647058, se = .63074896, t = 5.49\"') legend(nodraw) name(__000001) nodraw ) (line __000007 __000006, lstyle(refline)  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg.2",
+     "titles": {
+      "note": [
+       "coef = 3.4647058, se = .63074896, t = 5.49"
+      ]
+     }
+    },
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "e( 1.foreign | X )"
+      ],
+      "yaxis1": [
+       "e( price | X )"
+      ]
+     },
+     "command": "twoway (scatter __000006 __000008 if __000005, ytitle(`\"e( price | X )\"') xtitle(`\"e( 1.foreign | X )\"') note(`\"coef = 3673.0604, se = 683.97827, t = 5.37\"') legend(nodraw) name(__000003) nodraw ) (line __000009 __000008, lstyle(refline)  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg.3",
+     "titles": {
+      "note": [
+       "coef = 3673.0604, se = 683.97827, t = 5.37"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-4000",
+     "-2000",
+     "0",
+     "2000",
+     "4000",
+     "6000",
+     "e( price | X )",
+     "-5",
+     "0",
+     "5",
+     "10",
+     "15",
+     "e( mpg | X )",
+     "coef = 21.853604, se = 74.221139, t = .29",
+     "-5000",
+     "0",
+     "5000",
+     "10000",
+     "e( price | X )",
+     "-1000",
+     "-500",
+     "0",
+     "500",
+     "1000",
+     "e( weight | X )",
+     "coef = 3.4647058, se = .63074896, t = 5.49",
+     "-5000",
+     "0",
+     "5000",
+     "10000",
+     "e( price | X )",
+     "-1",
+     "-.5",
+     "0",
+     ".5",
+     "1",
+     "e( 1.foreign | X )",
+     "coef = 3673.0604, se = 683.97827, t = 5.37"
+    ]
+   },
+   "typed": "avplots"
+  },
+  "cpr": {
+   "command": "cprplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Mileage (mpg)"
+      ],
+      "yaxis1": [
+       "Component plus residual"
+      ]
+     },
+     "command": "twoway (scatter __000001 mpg if __000000, sort ytitle(`\"Component plus residual\"') xtitle(`\"Mileage (mpg)\"') legend(nodraw) nodraw name(mxg) ) (line __000002 mpg if __000000, sort lstyle(refline)  )   ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-2000",
+     "0",
+     "2000",
+     "4000",
+     "6000",
+     "8000",
+     "Component plus residual",
+     "10",
+     "20",
+     "30",
+     "40",
+     "Mileage (mpg)"
+    ]
+   },
+   "typed": "cprplot mpg"
+  },
+  "cpr_lowess": {
+   "command": "cprplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Mileage (mpg)"
+      ],
+      "yaxis1": [
+       "Component plus residual"
+      ]
+     },
+     "command": "twoway (scatter __000001 mpg if __000000, sort ytitle(`\"Component plus residual\"') xtitle(`\"Mileage (mpg)\"') legend(nodraw) nodraw name(mxg) ) (line __000002 mpg if __000000, sort lstyle(refline)  ) (lowess __000001 mpg if __000000, sort yvarlabel(\"Lowess smooth\")  )  ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-2000",
+     "0",
+     "2000",
+     "4000",
+     "6000",
+     "8000",
+     "Component plus residual",
+     "10",
+     "20",
+     "30",
+     "40",
+     "Mileage (mpg)"
+    ]
+   },
+   "typed": "cprplot mpg, lowess"
+  },
+  "cpr_mspline": {
+   "command": "cprplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Mileage (mpg)"
+      ],
+      "yaxis1": [
+       "Component plus residual"
+      ]
+     },
+     "command": "twoway (scatter __000001 mpg if __000000, sort ytitle(`\"Component plus residual\"') xtitle(`\"Mileage (mpg)\"') legend(nodraw) nodraw name(mxg) ) (line __000002 mpg if __000000, sort lstyle(refline)  )  (mspline __000001 mpg if __000000, sort yvarlabel(\"Spline smooth\")  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-5000",
+     "0",
+     "5000",
+     "10000",
+     "Component plus residual",
+     "10",
+     "20",
+     "30",
+     "40",
+     "Mileage (mpg)"
+    ]
+   },
+   "typed": "cprplot mpg, mspline"
+  },
+  "fpplot": {
+   "command": "fp plot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Weight (lbs.)"
+      ],
+      "yaxis1": [
+       "Component"
+      ]
+     },
+     "command": "twoway (rarea __000007 __000008 weight if __000001, pstyle(ci))  (line __000002 weight if __000001, lstyle(refline)) , legend(off) ytitle(\"Component\") nodraw name(mxg)",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "10",
+     "15",
+     "20",
+     "25",
+     "30",
+     "35",
+     "Component",
+     "2,000",
+     "3,000",
+     "4,000",
+     "5,000",
+     "Weight (lbs.)"
+    ]
+   },
+   "typed": "fp plot, residuals(none)"
+  },
+  "fpplot_residuals": {
+   "command": "fp plot",
+   "displayed": [
+    "option partial not allowed"
+   ],
+   "graphs": [],
+   "rc": 198,
+   "texts": {},
+   "typed": "fp plot, residuals(partial)"
+  },
+  "fracplot": {
+   "command": "fracplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Weight (lbs.)"
+      ],
+      "yaxis1": [
+       "Partial predictor+residual of mpg"
+      ]
+     },
+     "command": "twoway (rarea __000004 __000005 weight  , pstyle(ci)  ) (scatter __000007 weight  , title(`\"Fractional polynomial (-2 -2),\"' \"adjusted for covariates\") ytitle(`\"Partial predictor+residual of mpg\"') xtitle(`\"Weight (lbs.)\"') pstyle(p1) legend(nodraw) nodraw name(mxg)  ) (line __000002 weight  , lstyle(refline) pstyle(p2)   ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "title": [
+       "Fractional polynomial (-2 -2),",
+       "adjusted for covariates"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "10",
+     "20",
+     "30",
+     "40",
+     "50",
+     "Partial predictor+residual of mpg",
+     "2,000",
+     "3,000",
+     "4,000",
+     "5,000",
+     "Weight (lbs.)",
+     "Fractional polynomial (-2 -2),",
+     "adjusted for covariates"
+    ]
+   },
+   "typed": "fracplot"
+  },
+  "fracplot_mfp": {
+   "command": "fracplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Weight (lbs.)"
+      ],
+      "yaxis1": [
+       "Partial predictor+residual of mpg"
+      ]
+     },
+     "command": "twoway (rarea __000004 __000005 weight  , pstyle(ci)  ) (scatter __000007 weight  , title(`\"Fractional polynomial (1),\"' \"adjusted for covariates\") ytitle(`\"Partial predictor+residual of mpg\"') xtitle(`\"Weight (lbs.)\"') pstyle(p1) legend(nodraw) nodraw name(mxg)  ) (line __000002 weight  , lstyle(refline) pstyle(p2)   ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "title": [
+       "Fractional polynomial (1),",
+       "adjusted for covariates"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "10",
+     "20",
+     "30",
+     "40",
+     "50",
+     "Partial predictor+residual of mpg",
+     "2,000",
+     "3,000",
+     "4,000",
+     "5,000",
+     "Weight (lbs.)",
+     "Fractional polynomial (1),",
+     "adjusted for covariates"
+    ]
+   },
+   "typed": "fracplot weight"
+  },
+  "ivq_coefplot": {
+   "command": "estat coefplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Quantile"
+      ],
+      "yaxis1": [
+       "Coefficient"
+      ]
+     },
+     "command": "twoway (scatter b tau, lp(dash) connect(direct)) (rarea ll ul tau, fcolor(%30) astyle(ci)) (line b_2sls tau, lp(solid) lc(red)), ytitle(Coefficient) xscale(range(0(0.1)1)) title(\"Coefficient plot for mpg\") legend(order(1 \"ivqregress\" 2 \"95% pointwise CI\" 3 \"2SLS\")) name(mxg) nodraw",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "title": [
+       "Coefficient plot for mpg"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-600",
+     "-400",
+     "-200",
+     "0",
+     "Coefficient",
+     "0",
+     ".2",
+     ".4",
+     ".6",
+     ".8",
+     "1",
+     "Quantile",
+     "ivqregress",
+     "95% pointwise CI",
+     "2SLS",
+     "Coefficient plot for mpg"
+    ]
+   },
+   "typed": "estat coefplot"
+  },
+  "ivq_waldplot": {
+   "command": "estat waldplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Grid"
+      ],
+      "yaxis1": [
+       "Wald statistic"
+      ]
+     },
+     "command": "twoway connected wald alpha, msize(vsmall) lpattern(solid) lwidth(vthin) ytitle(Wald statistic) || rarea wald_crit wald_min alpha_crit, color(%20) lpattern(dot) legend(label(2 \"95% dual CI\")) || , yline(3.841458820694123, lpattern(solid)) xtitle(\"Grid\") title(\"Convergence diagnostic plot\") subtitle(\"Quantile = .25\") name(mxg) nodraw",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "subtitle": [
+       "Quantile = .25"
+      ],
+      "title": [
+       "Convergence diagnostic plot"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     "2",
+     "4",
+     "6",
+     "8",
+     "Wald statistic",
+     "-200",
+     "-150",
+     "-100",
+     "-50",
+     "0",
+     "Grid",
+     "Wald",
+     "95% dual CI",
+     "Quantile = .25",
+     "Convergence diagnostic plot"
+    ]
+   },
+   "typed": "estat waldplot"
+  },
+  "lroc": {
+   "command": "lroc",
+   "displayed": [
+    "Logistic model for foreign",
+    "Number of observations =       74",
+    "Area under ROC curve   =   0.8934"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway (connected __000005 __000004, sort ylabel(0(.25)1, grid) ytitle(`\"Sensitivity\"') xlabel(0(.25)1, grid) xtitle(`\"1 - specificity\"') note(`\"Area under ROC curve = 0.8934\"') legend(nodraw) nodraw name(mxg) ) (function y=x, lstyle(refline) range(__000004) n(2) yvarlabel(\"Reference\")  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "note": [
+       "Area under ROC curve = 0.8934"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "1 - specificity",
+     "Area under ROC curve = 0.8934"
+    ]
+   },
+   "typed": "lroc"
+  },
+  "lroc_depvar": {
+   "command": "lroc",
+   "displayed": [
+    "Logistic model for foreign",
+    "Number of observations =       74",
+    "Area under ROC curve   =   0.8934"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway (connected __000005 __000004, sort ylabel(0(.25)1, grid) ytitle(`\"Sensitivity\"') xlabel(0(.25)1, grid) xtitle(`\"1 - specificity\"') note(`\"Area under ROC curve = 0.8934\"') legend(nodraw) nodraw name(mxg) ) (function y=x, lstyle(refline) range(__000004) n(2) yvarlabel(\"Reference\")  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "note": [
+       "Area under ROC curve = 0.8934"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "1 - specificity",
+     "Area under ROC curve = 0.8934"
+    ]
+   },
+   "typed": "lroc foreign"
+  },
+  "lroc_nograph": {
+   "command": "lroc",
+   "displayed": [
+    "Logistic model for foreign",
+    "Number of observations =       74",
+    "Area under ROC curve   =   0.8934"
+   ],
+   "graphs": [],
+   "rc": 0,
+   "texts": {},
+   "typed": "lroc, nograph"
+  },
+  "lsens": {
+   "command": "lsens",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Probability cutoff"
+      ],
+      "yaxis1": [
+       "Sensitivity/Specificity"
+      ]
+     },
+     "command": "twoway (connected __000003 __000004 __000001, ylabel(0(.25)1, grid) ytitle(\"Sensitivity/Specificity\") xlabel(0(.25)1, grid) xtitle(`\"Probability cutoff\"') title(`\"\"') nodraw name(mxg) ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity/Specificity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Probability cutoff",
+     "Sensitivity",
+     "Specificity"
+    ]
+   },
+   "typed": "lsens"
+  },
+  "lsens_gen": {
+   "command": "lsens",
+   "displayed": [
+    "obs was 74, now 76"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Probability cutoff"
+      ],
+      "yaxis1": [
+       "Sensitivity/Specificity"
+      ]
+     },
+     "command": "twoway (connected __000003 __000004 __000001, ylabel(0(.25)1, grid) ytitle(\"Sensitivity/Specificity\") xlabel(0(.25)1, grid) xtitle(`\"Probability cutoff\"') title(`\"\"') nodraw name(mxg) ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity/Specificity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Probability cutoff",
+     "Sensitivity",
+     "Specificity"
+    ]
+   },
+   "typed": "lsens, genprob(mx_p) gensens(mx_se) genspec(mx_sp)"
+  },
+  "lsens_nograph": {
+   "command": "lsens",
+   "displayed": [],
+   "graphs": [],
+   "rc": 0,
+   "texts": {},
+   "typed": "lsens, nograph"
+  },
+  "lvr": {
+   "command": "lvr2plot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Normalized residual squared"
+      ],
+      "yaxis1": [
+       "Leverage"
+      ]
+     },
+     "command": "twoway (scatter __000000 __000001, ytitle(`\"Leverage\"') xtitle(`\"Normalized residual squared\"') yline(.054054054054054) xline(.0135135135135135) nodraw name(mxg) ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     ".1",
+     ".2",
+     ".3",
+     "Leverage",
+     "0",
+     ".05",
+     ".1",
+     ".15",
+     "Normalized residual squared"
+    ]
+   },
+   "typed": "lvr2plot"
+  },
+  "mp": {
+   "command": "marginsplot",
+   "displayed": [
+    "Variables that uniquely identify margins: foreign rep78"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Car origin"
+      ],
+      "yaxis1": [
+       "Linear prediction"
+      ]
+     },
+     "command": "twoway rcap _ci_lb _ci_ub __000001 if __000003 == 1, pstyle(p1)       || rcap _ci_lb _ci_ub __000001 if __000003 == 2, pstyle(p2)       || rcap _ci_lb _ci_ub __000001 if __000003 == 3, pstyle(p3)       || rcap _ci_lb _ci_ub __000001 if __000003 == 4, pstyle(p4)       || rcap _ci_lb _ci_ub __000001 if __000003 == 5, pstyle(p5)       ||  connected _margin __000001 if __000003 == 1, pstyle(p1)       || connected _margin __000001 if __000003 == 2, pstyle(p2)       || connected _margin __000001 if __000003 == 3, pstyle(p3)       || connected _margin __000001 if __000003 == 4, pstyle(p4)       || connected _margin __000001 if __000003 == 5, pstyle(p5)       || if __000007 == 1 , title(`\"Predictive margins of foreign#rep78 with 95% CIs\"', span size(*.9))  xlabel(0 1 ) xlabel(, valuelabels) legend(order( 6 `\"rep78=1\"' 7 `\"rep78=2\"' 8 `\"rep78=3\"' 9 `\"rep78=4\"' 10 `\"rep78=5\"') )  nodraw name(mxg) saving()",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "title": [
+       "Predictive margins of foreign#rep78 with 95% CIs"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     "5000",
+     "10000",
+     "15000",
+     "Linear prediction",
+     "Domestic",
+     "Foreign",
+     "Car origin",
+     "rep78=1",
+     "rep78=2",
+     "rep78=3",
+     "rep78=4",
+     "rep78=5",
+     "Predictive margins of foreign#rep78 with 95% CIs"
+    ]
+   },
+   "typed": "marginsplot"
+  },
+  "mp_area": {
+   "command": "marginsplot",
+   "displayed": [
+    "Variables that uniquely identify margins: foreign rep78"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Car origin"
+      ],
+      "yaxis1": [
+       "Linear prediction"
+      ]
+     },
+     "command": "twoway rarea _ci_lb _ci_ub __000001 if __000003 == 1, pstyle(p1area)       || rarea _ci_lb _ci_ub __000001 if __000003 == 2, pstyle(p2area)       || rarea _ci_lb _ci_ub __000001 if __000003 == 3, pstyle(p3area)       || rarea _ci_lb _ci_ub __000001 if __000003 == 4, pstyle(p4area)       || rarea _ci_lb _ci_ub __000001 if __000003 == 5, pstyle(p5area)       ||  line _margin __000001 if __000003 == 1, pstyle(p1)       || line _margin __000001 if __000003 == 2, pstyle(p2)       || line _margin __000001 if __000003 == 3, pstyle(p3)       || line _margin __000001 if __000003 == 4, pstyle(p4)       || line _margin __000001 if __000003 == 5, pstyle(p5)       || if __000007 == 1 , title(`\"Predictive margins of foreign#rep78 with 95% CIs\"', span size(*.9))  xlabel(0 1 ) xlabel(, valuelabels) legend(order( 6 `\"rep78=1\"' 7 `\"rep78=2\"' 8 `\"rep78=3\"' 9 `\"rep78=4\"' 10 `\"rep78=5\"') )  nodraw name(mxg) saving()",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "title": [
+       "Predictive margins of foreign#rep78 with 95% CIs"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     "5000",
+     "10000",
+     "15000",
+     "Linear prediction",
+     "Domestic",
+     "Foreign",
+     "Car origin",
+     "rep78=1",
+     "rep78=2",
+     "rep78=3",
+     "rep78=4",
+     "rep78=5",
+     "Predictive margins of foreign#rep78 with 95% CIs"
+    ]
+   },
+   "typed": "marginsplot, recast(line) recastci(rarea)"
+  },
+  "mp_by": {
+   "command": "marginsplot",
+   "displayed": [
+    "Variables that uniquely identify margins: foreign rep78"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {},
+     "command": "twoway rcap _ci_lb _ci_ub __000001 if __000003 == 1, pstyle(p1)       ||  connected _margin __000001 if __000003 == 1, pstyle(p1)       || if __000007 == 1 ,   xlabel(1 2 3 4 5 ) xlabel(, valuelabels) legend(off)  nodraw name(mxg) saving() by(__000005 , title(`\"Predictive margins of foreign#rep78 with 95% CIs\"')  note(\"\") legend(off)  )",
+     "family": "by",
+     "graph": "mxg",
+     "titles": {
+      "b1title": [
+       "Repair record 1978"
+      ],
+      "l1title": [
+       "Linear prediction"
+      ],
+      "title": [
+       "Predictive margins of foreign#rep78 with 95% CIs"
+      ]
+     }
+    },
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Repair record 1978"
+      ],
+      "yaxis1": [
+       "Linear prediction"
+      ]
+     },
+     "command": "",
+     "family": "twoway",
+     "graph": "mxg.1",
+     "titles": {
+      "subtitle": [
+       "Domestic"
+      ]
+     }
+    },
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Repair record 1978"
+      ],
+      "yaxis1": [
+       "Linear prediction"
+      ]
+     },
+     "command": "",
+     "family": "twoway",
+     "graph": "mxg.2",
+     "titles": {
+      "subtitle": [
+       "Foreign"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     "5000",
+     "10000",
+     "15000",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "Domestic",
+     "Foreign",
+     "Linear prediction",
+     "Repair record 1978",
+     "Predictive margins of foreign#rep78 with 95% CIs"
+    ]
+   },
+   "typed": "marginsplot, bydimension(foreign)"
+  },
+  "mp_graph": {
+   "command": "marginsplot",
+   "displayed": [
+    "Variables that uniquely identify margins: foreign rep78"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Repair record 1978"
+      ],
+      "yaxis1": [
+       "Linear prediction"
+      ]
+     },
+     "command": "twoway rcap _ci_lb _ci_ub __000001 if __000003 == 1, pstyle(p1)       ||  connected _margin __000001 if __000003 == 1, pstyle(p1)       || if __000007 == 1 , title(`\"Predictive margins of foreign#rep78 with 95% CIs\"', span size(*.9)) subtitle(`\"Domestic\"', span) xlabel(1 2 3 4 5 ) xlabel(, valuelabels) legend(off)  nodraw name(mxg1, )",
+     "family": "twoway",
+     "graph": "mxg1",
+     "titles": {
+      "subtitle": [
+       "Domestic"
+      ],
+      "title": [
+       "Predictive margins of foreign#rep78 with 95% CIs"
+      ]
+     }
+    },
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Repair record 1978"
+      ],
+      "yaxis1": [
+       "Linear prediction"
+      ]
+     },
+     "command": "twoway rcap _ci_lb _ci_ub __000001 if __000003 == 1, pstyle(p1)       ||  connected _margin __000001 if __000003 == 1, pstyle(p1)       || if __000007 == 2 , title(`\"Predictive margins of foreign#rep78 with 95% CIs\"', span size(*.9)) subtitle(`\"Foreign\"', span) xlabel(1 2 3 4 5 ) xlabel(, valuelabels) legend(off)  nodraw name(mxg2, )",
+     "family": "twoway",
+     "graph": "mxg2",
+     "titles": {
+      "subtitle": [
+       "Foreign"
+      ],
+      "title": [
+       "Predictive margins of foreign#rep78 with 95% CIs"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg1": [
+     "0",
+     "5000",
+     "10000",
+     "15000",
+     "Linear prediction",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "Repair record 1978",
+     "Domestic",
+     "Predictive margins of foreign#rep78 with 95% CIs"
+    ],
+    "mxg2": [
+     "2000",
+     "4000",
+     "6000",
+     "8000",
+     "10000",
+     "Linear prediction",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "Repair record 1978",
+     "Foreign",
+     "Predictive margins of foreign#rep78 with 95% CIs"
+    ]
+   },
+   "typed": "marginsplot, graphdimension(foreign)"
+  },
+  "mp_horizontal": {
+   "command": "marginsplot",
+   "displayed": [
+    "Variables that uniquely identify margins: foreign rep78"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Linear prediction"
+      ],
+      "yaxis1": [
+       "Car origin"
+      ]
+     },
+     "command": "twoway rcap _ci_lb _ci_ub __000001 if __000003 == 1, pstyle(p1) horizontal      || rcap _ci_lb _ci_ub __000001 if __000003 == 2, pstyle(p2) horizontal      || rcap _ci_lb _ci_ub __000001 if __000003 == 3, pstyle(p3) horizontal      || rcap _ci_lb _ci_ub __000001 if __000003 == 4, pstyle(p4) horizontal      || rcap _ci_lb _ci_ub __000001 if __000003 == 5, pstyle(p5) horizontal      ||  connected __000001 _margin if __000003 == 1, pstyle(p1)       || connected __000001 _margin if __000003 == 2, pstyle(p2)       || connected __000001 _margin if __000003 == 3, pstyle(p3)       || connected __000001 _margin if __000003 == 4, pstyle(p4)       || connected __000001 _margin if __000003 == 5, pstyle(p5)       || if __000007 == 1 , title(`\"Predictive margins of foreign#rep78 with 95% CIs\"', span size(*.9))  ylabel(0 1 , angle(0)) ylabel(, valuelabels) legend(order( 6 `\"rep78=1\"' 7 `\"rep78=2\"' 8 `\"rep78=3\"' 9 `\"rep78=4\"' 10 `\"rep78=5\"') )  nodraw name(mxg) saving()",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "title": [
+       "Predictive margins of foreign#rep78 with 95% CIs"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "Domestic",
+     "Foreign",
+     "Car origin",
+     "0",
+     "5000",
+     "10000",
+     "15000",
+     "Linear prediction",
+     "rep78=1",
+     "rep78=2",
+     "rep78=3",
+     "rep78=4",
+     "rep78=5",
+     "Predictive margins of foreign#rep78 with 95% CIs"
+    ]
+   },
+   "typed": "marginsplot, horizontal"
+  },
+  "mp_noci": {
+   "command": "marginsplot",
+   "displayed": [
+    "Variables that uniquely identify margins: foreign rep78"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Car origin"
+      ],
+      "yaxis1": [
+       "Linear prediction"
+      ]
+     },
+     "command": "twoway connected _margin __000001 if __000003 == 1, pstyle(p1)       || connected _margin __000001 if __000003 == 2, pstyle(p2)       || connected _margin __000001 if __000003 == 3, pstyle(p3)       || connected _margin __000001 if __000003 == 4, pstyle(p4)       || connected _margin __000001 if __000003 == 5, pstyle(p5)       || if __000007 == 1 , title(`\"Predictive margins of foreign#rep78\"', span size(*.9))  xlabel(0 1 ) xlabel(, valuelabels) legend(order( 1 `\"rep78=1\"' 2 `\"rep78=2\"' 3 `\"rep78=3\"' 4 `\"rep78=4\"' 5 `\"rep78=5\"') )  nodraw name(mxg) saving()",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "title": [
+       "Predictive margins of foreign#rep78"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "4000",
+     "5000",
+     "6000",
+     "7000",
+     "8000",
+     "Linear prediction",
+     "Domestic",
+     "Foreign",
+     "Car origin",
+     "rep78=1",
+     "rep78=2",
+     "rep78=3",
+     "rep78=4",
+     "rep78=5",
+     "Predictive margins of foreign#rep78"
+    ]
+   },
+   "typed": "marginsplot, noci"
+  },
+  "npgraph": {
+   "command": "npgraph",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Weight (lbs.)"
+      ],
+      "yaxis1": [
+       "Mileage (mpg)"
+      ]
+     },
+     "command": "twoway  (scatter mpg weight if __000003, pstyle(p1) ) (line __000008 __000007 if __000005, sort title(\"Mean function of mpg\")  note(`\"Local-linear estimates\"' `\"kernel = epanechnikov bandwidth = 903.9943\"') ytitle(`\"Mileage (mpg)\"') xtitle(`\"Weight (lbs.)\"') cmissing(no) pstyle(p2)  ) ||  || , legend(nodraw)  name(mxg) nodraw",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "note": [
+       "Local-linear estimates",
+       "kernel = epanechnikov bandwidth = 903.9943"
+      ],
+      "title": [
+       "Mean function of mpg"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "10",
+     "20",
+     "30",
+     "40",
+     "Mileage (mpg)",
+     "2,000",
+     "3,000",
+     "4,000",
+     "5,000",
+     "Weight (lbs.)",
+     "Local-linear estimates",
+     "kernel = epanechnikov bandwidth = 903.9943",
+     "Mean function of mpg"
+    ]
+   },
+   "typed": "npgraph"
+  },
+  "roccomp": {
+   "command": "roccomp",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway (connected sens1 __000007, sort  ) (connected sens2 __000007, sort  ) (function y=x, range(__000007) n(2) lstyle(refline) yvarlabel(\"Reference\")  ) , ytitle(\"Sensitivity\") xtitle(\"1 - specificity\") ylabels(0(.25)1, pgmgrid) xlabels(0(.25)1, pgmgrid)  nodraw name(mxg)",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "1 - specificity",
+     "mpg ROC area: 0.7286",
+     "weight ROC area: 0.1246",
+     "Reference"
+    ]
+   },
+   "typed": "roccomp foreign mpg weight, graph"
+  },
+  "roccomp_binormal": {
+   "command": "roccomp",
+   "displayed": [
+    "Fitting binormal model for: rep78",
+    "Fitting binormal model for: headroom",
+    "                              ROC",
+    "                   Obs       area     Std. err.      [95% conf. interval]",
+    "-------------------------------------------------------------------------",
+    "rep78               69     0.8946       0.0421        0.81215     0.97700",
+    "headroom            69     0.2736       0.0591        0.15773     0.38942",
+    "-------------------------------------------------------------------------",
+    "H0: area(rep78) = area(headroom)",
+    "    chi2(1) =    62.68       Prob>chi2 =   0.0000"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway (connected sens1 __000007, sort  ) (line yhat1 __000007, sort  ) (connected sens2 __000007, sort  ) (line yhat2 __000007, sort  ) (function y=x, range(__000007) n(2) lstyle(refline) yvarlabel(\"Reference\")  ) , ytitle(\"Sensitivity\") xtitle(\"1 - specificity\") ylabels(0(.25)1, pgmgrid) xlabels(0(.25)1, pgmgrid)  nodraw name(mxg)",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "1 - specificity",
+     "rep78 ROC area: 0.8601",
+     "rep78 binormal fit",
+     "headroom ROC area: 0.2976",
+     "headroom binormal fit",
+     "Reference"
+    ]
+   },
+   "typed": "roccomp foreign rep78 headroom, graph summary binormal"
+  },
+  "roccomp_by": {
+   "command": "roccomp",
+   "displayed": [
+    "                              ROC                     Asymptotic normal",
+    "hi                 Obs       area     Std. err.      [95% conf. interval]",
+    "-------------------------------------------------------------------------",
+    "0                   44     0.6031       0.0880        0.43057     0.77568",
+    "1                   30     0.5536       0.4470        0.00000     1.00000",
+    "-------------------------------------------------------------------------",
+    "H0: area(0) = area(1)",
+    "    chi2(1) =     0.01       Prob>chi2 =   0.9134"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway (connected sens1 __00000G, sort  ) (connected sens2 __00000G, sort  ) (function y=x, range(__00000G) n(2) lstyle(refline) yvarlabel(\"Reference\")  ) , ytitle(\"Sensitivity\") xtitle(\"1 - specificity\") ylabels(0(.25)1, grid) xlabels(0(.25)1, grid)  nodraw name(mxg)",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "1 - specificity",
+     "0 ROC area: 0.6031",
+     "1 ROC area: 0.5536",
+     "Reference"
+    ]
+   },
+   "typed": "roccomp foreign mpg, by(hi) graph summary"
+  },
+  "roccomp_nograph": {
+   "command": "roccomp",
+   "displayed": [
+    "                              ROC                     Asymptotic normal",
+    "                   Obs       area     Std. err.      [95% conf. interval]",
+    "-------------------------------------------------------------------------",
+    "mpg                 74     0.7286       0.0675        0.59622     0.86095",
+    "weight              74     0.1246       0.0414        0.04339     0.20573",
+    "-------------------------------------------------------------------------",
+    "H0: area(mpg) = area(weight)",
+    "    chi2(1) =    34.43       Prob>chi2 =   0.0000"
+   ],
+   "graphs": [],
+   "rc": 0,
+   "texts": {},
+   "typed": "roccomp foreign mpg weight"
+  },
+  "roccomp_norefline": {
+   "command": "roccomp",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway (connected sens1 __000007, sort  ) (connected sens2 __000007, sort  )  , ytitle(\"Sensitivity\") xtitle(\"1 - specificity\") ylabels(0(.25)1, pgmgrid) xlabels(0(.25)1, pgmgrid)  nodraw name(mxg)",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "1 - specificity",
+     "mpg ROC area: 0.7286",
+     "weight ROC area: 0.1246"
+    ]
+   },
+   "typed": "roccomp foreign mpg weight, graph norefline"
+  },
+  "roccomp_separate": {
+   "command": "roccomp",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {},
+     "command": "twoway (connected sens1 __000007, sort  ) (connected sens2 __000007, sort  ) (function y=x, range(__000007) n(2) lstyle(refline) yvarlabel(\"Reference\")  ) , ytitle(\"Sensitivity\") xtitle(\"1 - specificity\") ylabels(0(.25)1, pgmgrid) xlabels(0(.25)1, pgmgrid) by(__000006, ) nodraw name(mxg)",
+     "family": "by",
+     "graph": "mxg",
+     "titles": {
+      "b1title": [
+       "1 - specificity"
+      ],
+      "l1title": [
+       "Sensitivity"
+      ],
+      "note": [
+       "Graphs by group"
+      ]
+     }
+    },
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "",
+     "family": "twoway",
+     "graph": "mxg.1",
+     "titles": {
+      "subtitle": [
+       "mpg"
+      ]
+     }
+    },
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "",
+     "family": "twoway",
+     "graph": "mxg.2",
+     "titles": {
+      "subtitle": [
+       "weight"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "mpg",
+     "weight",
+     "mpg ROC area: 0.7286",
+     "weight ROC area: 0.1246",
+     "Reference",
+     "Sensitivity",
+     "1 - specificity",
+     "Graphs by group"
+    ]
+   },
+   "typed": "roccomp foreign mpg weight, graph separate"
+  },
+  "roccomp_summary": {
+   "command": "roccomp",
+   "displayed": [
+    "                              ROC                     Asymptotic normal",
+    "                   Obs       area     Std. err.      [95% conf. interval]",
+    "-------------------------------------------------------------------------",
+    "mpg                 74     0.7286       0.0675        0.59622     0.86095",
+    "weight              74     0.1246       0.0414        0.04339     0.20573",
+    "-------------------------------------------------------------------------",
+    "H0: area(mpg) = area(weight)",
+    "    chi2(1) =    34.43       Prob>chi2 =   0.0000"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway (connected sens1 __000007, sort  ) (connected sens2 __000007, sort  ) (function y=x, range(__000007) n(2) lstyle(refline) yvarlabel(\"Reference\")  ) , ytitle(\"Sensitivity\") xtitle(\"1 - specificity\") ylabels(0(.25)1, pgmgrid) xlabels(0(.25)1, pgmgrid)  nodraw name(mxg)",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "1 - specificity",
+     "mpg ROC area: 0.7286",
+     "weight ROC area: 0.1246",
+     "Reference"
+    ]
+   },
+   "typed": "roccomp foreign mpg weight, graph summary"
+  },
+  "rocplot": {
+   "command": "rocplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway  (scatter __00000J __00000G, ylabels(0(.25)1, grid) ytitle(`\"Sensitivity\"') xtitle(`\"1 - specificity\"') xlabels(0(.25)1, grid) note(`\"Area under curve = 0.9113  se(area) = 0.0295\"')  legend(nodraw) nodraw name(mxg)  ) (line __00000M __00000G, sort ) (function y=x if __000000, range(__00000G) n(2) lstyle(refline) yvarlabel(\"Reference\")  )",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "note": [
+       "Area under curve = 0.9113  se(area) = 0.0295"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     ".25",
+     ".5",
+     ".75",
+     "1",
+     "Sensitivity",
+     "0",
+     ".25",
+     ".5",
+     ".75",
+     "1",
+     "1 - specificity",
+     "Area under curve = 0.9113  se(area) = 0.0295"
+    ]
+   },
+   "typed": "rocplot"
+  },
+  "rocplot_confband": {
+   "command": "rocplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway (rarea __00000O __00000P __00000G, sort pstyle(ci)  ) (scatter __00000J __00000G, ylabels(0(.25)1, grid) ytitle(`\"Sensitivity\"') xtitle(`\"1 - specificity\"') xlabels(0(.25)1, grid) note(`\"Area under curve = 0.9113  se(area) = 0.0295\"')  legend(nodraw) nodraw name(mxg)  ) (line __00000M __00000G, sort ) (function y=x if __000000, range(__00000G) n(2) lstyle(refline) yvarlabel(\"Reference\")  )",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "note": [
+       "Area under curve = 0.9113  se(area) = 0.0295"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     ".25",
+     ".5",
+     ".75",
+     "1",
+     "Sensitivity",
+     "0",
+     ".25",
+     ".5",
+     ".75",
+     "1",
+     "1 - specificity",
+     "Area under curve = 0.9113  se(area) = 0.0295"
+    ]
+   },
+   "typed": "rocplot, confband"
+  },
+  "rocregplot": {
+   "command": "rocregplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "False-positive rate"
+      ],
+      "yaxis1": [
+       "True-positive rate (ROC)"
+      ]
+     },
+     "command": "twoway (connected _roc_mpg _fpr_mpg if __000000, sort(_fpr_mpg _roc_mpg) mstyle(p1) connect(J) lstyle(p1line) ) (function y=x, range(0 1) n(2) lstyle(refline) yvarlabel(\"Reference\")  )    , aspectratio(1) xtitle(\"False-positive rate\") ytitle(\"True-positive rate (ROC)\") xlabel(0(.25)1,grid) ylabel(0(.25)1,grid) legend(order(1 `\"Mileage (mpg)\"') row(1) pos(6))  nodraw name(mxg)",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     ".25",
+     ".5",
+     ".75",
+     "1",
+     "True-positive rate (ROC)",
+     "0",
+     ".25",
+     ".5",
+     ".75",
+     "1",
+     "False-positive rate",
+     "Mileage (mpg)"
+    ]
+   },
+   "typed": "rocregplot"
+  },
+  "rocregplot_invroc": {
+   "command": "rocregplot",
+   "displayed": [
+    "last estimates are nonparametric;",
+    "invroc() invalid"
+   ],
+   "graphs": [],
+   "rc": 198,
+   "texts": {},
+   "typed": "rocregplot, invroc(.5)"
+  },
+  "rocregplot_ml": {
+   "command": "rocregplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "False-positive rate"
+      ],
+      "yaxis1": [
+       "True-positive rate (ROC)"
+      ]
+     },
+     "command": "twoway (connected _roc_mpg _fpr_mpg if __000000, sort(_fpr_mpg _roc_mpg) connect(i) mstyle(p1) ) (function y = 0*(x==0)+(x==1) + (x>0)*(x<1)*normal(__000002+__000003*invnormal(.3*(x<=0)+ .3*(x>=1)+(x>0)*(x<1)*x)), range(0 1) lstyle(p1line)) (function y=x, range(0 1) n(2) lstyle(refline) yvarlabel(\"Reference\")  )    , aspectratio(1) xtitle(\"False-positive rate\") ytitle(\"True-positive rate (ROC)\") xlabel(0(.25)1,grid) ylabel(0(.25)1,grid) legend(order(1 `\"Mileage (mpg)\"' 2 `\"Mileage (mpg) fit\"') symxsize(*.5) row(2) pos(6))  nodraw name(mxg)",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     ".25",
+     ".5",
+     ".75",
+     "1",
+     "True-positive rate (ROC)",
+     "0",
+     ".25",
+     ".5",
+     ".75",
+     "1",
+     "False-positive rate",
+     "Mileage (mpg)",
+     "Mileage (mpg) fit"
+    ]
+   },
+   "typed": "rocregplot"
+  },
+  "rocregplot_roc": {
+   "command": "rocregplot",
+   "displayed": [
+    "last estimates are nonparametric;",
+    "roc() invalid"
+   ],
+   "graphs": [],
+   "rc": 198,
+   "texts": {},
+   "typed": "rocregplot, roc(.3 .6)"
+  },
+  "rocregplot_two": {
+   "command": "rocregplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "False-positive rate"
+      ],
+      "yaxis1": [
+       "True-positive rate (ROC)"
+      ]
+     },
+     "command": "twoway (connected _roc_mpg _fpr_mpg if __000000, sort(_fpr_mpg _roc_mpg) mstyle(p1) connect(J) lstyle(p1line) ) (connected _roc_weight _fpr_weight if __000000, sort(_fpr_weight _roc_weight) mstyle(p2) connect(J) lstyle(p2line) ) (function y=x, range(0 1) n(2) lstyle(refline) yvarlabel(\"Reference\")  )    , aspectratio(1) xtitle(\"False-positive rate\") ytitle(\"True-positive rate (ROC)\") xlabel(0(.25)1,grid) ylabel(0(.25)1,grid) legend(order(1 `\"Mileage (mpg)\"' 2 `\"Weight (lbs.)\"') row(2) pos(6))  nodraw name(mxg)",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     ".25",
+     ".5",
+     ".75",
+     "1",
+     "True-positive rate (ROC)",
+     "0",
+     ".25",
+     ".5",
+     ".75",
+     "1",
+     "False-positive rate",
+     "Mileage (mpg)",
+     "Weight (lbs.)"
+    ]
+   },
+   "typed": "rocregplot"
+  },
+  "roctab": {
+   "command": "roctab",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway (connected __00000D __00000C, sort(__00000C __00000D) ylabel(0(.25)1, grid) xlabel(0(.25)1, grid) ytitle(`\"Sensitivity\"') xtitle(`\"1 - specificity\"') note(`\"Area under ROC curve = 0.8932\"') legend(nodraw) nodraw name(mxg)  ) (function y=x, range(__00000C) n(2) lstyle(refline) yvarlabel(\"Reference\")  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "note": [
+       "Area under ROC curve = 0.8932"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "1 - specificity",
+     "Area under ROC curve = 0.8932"
+    ]
+   },
+   "typed": "roctab disease rating, graph"
+  },
+  "roctab_lorenz": {
+   "command": "roctab",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Cumulative % of disease=0"
+      ],
+      "yaxis1": [
+       "Cumulative % of disease=1"
+      ]
+     },
+     "command": "twoway (connected __00000A __00000B, sort title(\"Lorenz curve\") ylabel(0(.1)1) ytitle(`\"Cumulative % of disease=1\"') xtitle(`\"Cumulative % of disease=0\"') xlabel(0(.1)1) legend(nodraw) nodraw name(mxg)  ) (function y=x if __000001, range(__00000B) n(2) lstyle(refline) yvarlabel(\"Reference\")  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "title": [
+       "Lorenz curve"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0",
+     ".1",
+     ".2",
+     ".3",
+     ".4",
+     ".5",
+     ".6",
+     ".7",
+     ".8",
+     ".9",
+     "1",
+     "Cumulative % of disease=1",
+     "0",
+     ".1",
+     ".2",
+     ".3",
+     ".4",
+     ".5",
+     ".6",
+     ".7",
+     ".8",
+     ".9",
+     "1",
+     "Cumulative % of disease=0",
+     "Lorenz curve"
+    ]
+   },
+   "typed": "roctab disease rating, lorenz graph"
+  },
+  "roctab_nograph": {
+   "command": "roctab",
+   "displayed": [
+    "                      ROC                     Asymptotic normal",
+    "           Obs       area     Std. err.      [95% conf. interval]",
+    "     ------------------------------------------------------------",
+    "           109     0.8932       0.0307        0.83295     0.95339"
+   ],
+   "graphs": [],
+   "rc": 0,
+   "texts": {},
+   "typed": "roctab disease rating"
+  },
+  "roctab_summary": {
+   "command": "roctab",
+   "displayed": [
+    "                      ROC                     Asymptotic normal",
+    "           Obs       area     Std. err.      [95% conf. interval]",
+    "     ------------------------------------------------------------",
+    "           109     0.8932       0.0307        0.83295     0.95339"
+   ],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "1 - specificity"
+      ],
+      "yaxis1": [
+       "Sensitivity"
+      ]
+     },
+     "command": "twoway (connected __00000D __00000C, sort(__00000C __00000D) ylabel(0(.25)1, grid) xlabel(0(.25)1, grid) ytitle(`\"Sensitivity\"') xtitle(`\"1 - specificity\"') note(`\"Area under ROC curve = 0.8932\"') legend(nodraw) nodraw name(mxg)  ) (function y=x, range(__00000C) n(2) lstyle(refline) yvarlabel(\"Reference\")  ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "note": [
+       "Area under ROC curve = 0.8932"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "Sensitivity",
+     "0.00",
+     "0.25",
+     "0.50",
+     "0.75",
+     "1.00",
+     "1 - specificity",
+     "Area under ROC curve = 0.8932"
+    ]
+   },
+   "typed": "roctab disease rating, graph summary"
+  },
+  "rvf": {
+   "command": "rvfplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Fitted values"
+      ],
+      "yaxis1": [
+       "Residuals"
+      ]
+     },
+     "command": "twoway (scatter __000000 __000001, nodraw name(mxg) ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-4000",
+     "-2000",
+     "0",
+     "2000",
+     "4000",
+     "6000",
+     "Residuals",
+     "0",
+     "5000",
+     "10000",
+     "Fitted values"
+    ]
+   },
+   "typed": "rvfplot"
+  },
+  "rvf_if": {
+   "command": "rvfplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Fitted values"
+      ],
+      "yaxis1": [
+       "Residuals"
+      ]
+     },
+     "command": "twoway (scatter __000000 __000001, nodraw name(mxg) ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-4000",
+     "-2000",
+     "0",
+     "2000",
+     "4000",
+     "6000",
+     "Residuals",
+     "0",
+     "5000",
+     "10000",
+     "Fitted values"
+    ]
+   },
+   "typed": "rvfplot"
+  },
+  "rvp": {
+   "command": "rvpplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Mileage (mpg)"
+      ],
+      "yaxis1": [
+       "Residuals"
+      ]
+     },
+     "command": "twoway (scatter __000000 mpg, ytitle(`\"Residuals\"') xtitle(`\"Mileage (mpg)\"') nodraw name(mxg) ) ||  ||",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {}
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-4000",
+     "-2000",
+     "0",
+     "2000",
+     "4000",
+     "6000",
+     "Residuals",
+     "10",
+     "20",
+     "30",
+     "40",
+     "Mileage (mpg)"
+    ]
+   },
+   "typed": "rvpplot mpg"
+  },
+  "sq_coefplot": {
+   "command": "estat coefplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Quantile"
+      ],
+      "yaxis1": [
+       "Coefficient"
+      ]
+     },
+     "command": "twoway (scatter b tau, lp(dash) connect(direct)) (rarea ll ul tau, fcolor(%30) astyle(ci)) (line b_ols tau, lp(solid) lc(red)), ytitle(Coefficient) xscale(range(0(0.1)1)) title(\"Coefficient plot for mpg\") legend(order(1 \"sqreg\" 2 \"95% pointwise CI\" 3 \"OLS\")) name(mxg) nodraw",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "title": [
+       "Coefficient plot for mpg"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-400",
+     "-200",
+     "0",
+     "200",
+     "Coefficient",
+     "0",
+     ".2",
+     ".4",
+     ".6",
+     ".8",
+     "1",
+     "Quantile",
+     "sqreg",
+     "95% pointwise CI",
+     "OLS",
+     "Coefficient plot for mpg"
+    ]
+   },
+   "typed": "estat coefplot"
+  },
+  "sq_coefplot_var": {
+   "command": "estat coefplot",
+   "displayed": [],
+   "graphs": [
+    {
+     "axis_titles": {
+      "xaxis1": [
+       "Quantile"
+      ],
+      "yaxis1": [
+       "Coefficient"
+      ]
+     },
+     "command": "twoway (scatter b tau, lp(dash) connect(direct)) (rarea ll ul tau, fcolor(%30) astyle(ci)) (line b_ols tau, lp(solid) lc(red)), ytitle(Coefficient) xscale(range(0(0.1)1)) title(\"Coefficient plot for mpg\") legend(order(1 \"sqreg\" 2 \"95% pointwise CI\" 3 \"OLS\")) name(mxg) nodraw",
+     "family": "twoway",
+     "graph": "mxg",
+     "titles": {
+      "title": [
+       "Coefficient plot for mpg"
+      ]
+     }
+    }
+   ],
+   "rc": 0,
+   "texts": {
+    "mxg": [
+     "-400",
+     "-200",
+     "0",
+     "200",
+     "Coefficient",
+     "0",
+     ".2",
+     ".4",
+     ".6",
+     ".8",
+     "1",
+     "Quantile",
+     "sqreg",
+     "95% pointwise CI",
+     "OLS",
+     "Coefficient plot for mpg"
+    ]
+   },
+   "typed": "estat coefplot mpg"
+  }
+ }
+}

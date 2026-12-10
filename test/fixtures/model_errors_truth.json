@@ -1,0 +1,1215 @@
+{
+ "_meta": {
+  "born_date": "04 Nov 2026",
+  "dash_commit": "8ca87fb354af609e1de25eac3f54d4158e9d6118",
+  "data": "sysuse auto with hi = headroom > 3; sysuse nlsw88; the 109 ratings of Hanley and McNeil (1982)",
+  "extracted": "10 Dec 2026 15:02:07",
+  "note": "graphs and sersets: how many are in memory after the line; first_line and last_line: of what the command printed",
+  "source": "scripts/extract_model_truth.do",
+  "stata_version": "19.5"
+ },
+ "by": [
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rvfplot, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rvpplot mpg, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "avplot mpg, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "avplots, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "cprplot mpg, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "acprplot mpg, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "lvr2plot, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lroc, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lsens, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data hanley",
+   "typed": "roctab disease rating, graph by(disease)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data hanley; quietly rocfit disease rating",
+   "typed": "rocplot, by(disease)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; set seed 1; quietly rocreg foreign mpg, breps(20) nodots",
+   "typed": "rocregplot, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly npregress kernel mpg weight",
+   "typed": "npgraph, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly fp <weight>: regress mpg <weight> foreign",
+   "typed": "fp plot, residuals(none) by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly fracpoly: regress mpg weight foreign",
+   "typed": "fracplot, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; set seed 1; quietly sqreg price mpg weight, quantiles(.25 .5 .75) reps(20) nodots",
+   "typed": "estat coefplot, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly ivqregress iqr price (mpg = trunk headroom turn), quantile(25 50 75)",
+   "typed": "estat coefplot, by(foreign)"
+  },
+  {
+   "first_line": "option by() not allowed",
+   "graphs": 0,
+   "kind": "by",
+   "last_line": "option by() not allowed",
+   "rc": 191,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly ivqregress iqr price (mpg = trunk headroom turn), quantile(25 50 75)",
+   "typed": "estat waldplot, by(foreign)"
+  },
+  {
+   "first_line": "Variables that uniquely identify margins: foreign rep78",
+   "graphs": 1,
+   "kind": "by",
+   "last_line": "Variables that uniquely identify margins: foreign rep78",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly regress price i.foreign##i.rep78 mpg; quietly margins foreign#rep78",
+   "typed": "marginsplot, by(foreign)"
+  }
+ ],
+ "errors": [
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "rvfplot"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "rvpplot mpg"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "avplot mpg"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "avplots"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "cprplot mpg"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "acprplot mpg"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "lvr2plot"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "lroc"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "lsens"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "rocplot"
+  },
+  {
+   "first_line": "rocregplot only used after rocreg",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "rocregplot only used after rocreg",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "rocregplot"
+  },
+  {
+   "first_line": "npgraph valid only after npregress",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "npgraph valid only after npregress",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "npgraph"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "fracplot"
+  },
+  {
+   "first_line": "",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "fp plot, residuals(none)"
+  },
+  {
+   "first_line": "previous command was not margins",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "previous command was not margins",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "marginsplot"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "estat coefplot"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "no_estimates",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; ereturn clear",
+   "typed": "estat waldplot"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logit foreign mpg weight",
+   "typed": "rvfplot"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logit foreign mpg weight",
+   "typed": "rvpplot mpg"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logit foreign mpg weight",
+   "typed": "avplot mpg"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logit foreign mpg weight",
+   "typed": "avplots"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logit foreign mpg weight",
+   "typed": "cprplot mpg"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logit foreign mpg weight",
+   "typed": "acprplot mpg"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logit foreign mpg weight",
+   "typed": "lvr2plot"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "lroc"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "lsens"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rocplot"
+  },
+  {
+   "first_line": "rocregplot only used after rocreg",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "rocregplot only used after rocreg",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rocregplot"
+  },
+  {
+   "first_line": "npgraph valid only after npregress",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "npgraph valid only after npregress",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "npgraph"
+  },
+  {
+   "first_line": "last estimates not found",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "last estimates not found",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "fracplot"
+  },
+  {
+   "first_line": "",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "fp plot, residuals(none)"
+  },
+  {
+   "first_line": "previous command was not margins",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "previous command was not margins",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "marginsplot"
+  },
+  {
+   "first_line": "estat coefplot not valid",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "estat coefplot not valid",
+   "rc": 321,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "estat coefplot"
+  },
+  {
+   "first_line": "estat waldplot not valid",
+   "graphs": 0,
+   "kind": "wrong_estimator",
+   "last_line": "estat waldplot not valid",
+   "rc": 321,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "estat waldplot"
+  },
+  {
+   "first_line": "variable mpg not found",
+   "graphs": 0,
+   "kind": "variable_dropped",
+   "last_line": "variable mpg not found",
+   "rc": 111,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; drop mpg",
+   "typed": "rvfplot"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "rows_dropped",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 1,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; quietly keep in 1/20",
+   "typed": "rvfplot"
+  },
+  {
+   "first_line": "variable mpg not found",
+   "graphs": 0,
+   "kind": "variable_dropped",
+   "last_line": "variable mpg not found",
+   "rc": 111,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; drop mpg",
+   "typed": "rvpplot mpg"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "rows_dropped",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 1,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; quietly keep in 1/20",
+   "typed": "rvpplot mpg"
+  },
+  {
+   "first_line": "variable mpg not found",
+   "graphs": 0,
+   "kind": "variable_dropped",
+   "last_line": "variable mpg not found",
+   "rc": 111,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; drop mpg",
+   "typed": "avplot mpg"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "rows_dropped",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 1,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; quietly keep in 1/20",
+   "typed": "avplot mpg"
+  },
+  {
+   "first_line": "",
+   "graphs": 0,
+   "kind": "variable_dropped",
+   "last_line": "",
+   "rc": 111,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; drop mpg",
+   "typed": "avplots"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "rows_dropped",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 3,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; quietly keep in 1/20",
+   "typed": "avplots"
+  },
+  {
+   "first_line": "variable mpg not found",
+   "graphs": 0,
+   "kind": "variable_dropped",
+   "last_line": "variable mpg not found",
+   "rc": 111,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; drop mpg",
+   "typed": "cprplot mpg"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "rows_dropped",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; quietly keep in 1/20",
+   "typed": "cprplot mpg"
+  },
+  {
+   "first_line": "variable mpg not found",
+   "graphs": 0,
+   "kind": "variable_dropped",
+   "last_line": "variable mpg not found",
+   "rc": 111,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; drop mpg",
+   "typed": "lvr2plot"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "rows_dropped",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 1,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign; quietly keep in 1/20",
+   "typed": "lvr2plot"
+  },
+  {
+   "first_line": "variable mpg not found",
+   "graphs": 0,
+   "kind": "variable_dropped",
+   "last_line": "variable mpg not found",
+   "rc": 111,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight; drop mpg",
+   "typed": "lroc"
+  },
+  {
+   "first_line": "Logistic model for foreign",
+   "graphs": 1,
+   "kind": "rows_dropped",
+   "last_line": "Area under ROC curve   =   0.0000",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight; quietly keep in 1/20",
+   "typed": "lroc"
+  },
+  {
+   "first_line": "variable mpg not found",
+   "graphs": 0,
+   "kind": "variable_dropped",
+   "last_line": "variable mpg not found",
+   "rc": 111,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight; drop mpg",
+   "typed": "lsens"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "rows_dropped",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 1,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight; quietly keep in 1/20",
+   "typed": "lsens"
+  },
+  {
+   "first_line": "previous command was not margins",
+   "graphs": 0,
+   "kind": "not_after_margins",
+   "last_line": "previous command was not margins",
+   "rc": 301,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price i.foreign mpg; quietly margins foreign; quietly summarize mpg",
+   "typed": "marginsplot"
+  },
+  {
+   "first_line": "Variables that uniquely identify margins: foreign",
+   "graphs": 1,
+   "kind": "margins_post",
+   "last_line": "Variables that uniquely identify margins: foreign",
+   "rc": 0,
+   "sersets": 1,
+   "setup": "mx_data auto; quietly regress price i.foreign mpg; quietly margins foreign, post",
+   "typed": "marginsplot"
+  },
+  {
+   "first_line": "file mx_none.dta not found",
+   "graphs": 0,
+   "kind": "marginsplot_using",
+   "last_line": "file mx_none.dta not found",
+   "rc": 601,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price i.foreign mpg; quietly margins foreign",
+   "typed": "marginsplot using mx_none"
+  },
+  {
+   "first_line": "Variables that uniquely identify margins: mpg",
+   "graphs": 1,
+   "kind": "margins_twice",
+   "last_line": "Variables that uniquely identify margins: mpg",
+   "rc": 0,
+   "sersets": 1,
+   "setup": "mx_data auto; quietly regress price i.foreign mpg; quietly margins foreign; quietly margins, at(mpg=(15 25))",
+   "typed": "marginsplot"
+  },
+  {
+   "first_line": "if not allowed",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "if not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rvfplot if foreign"
+  },
+  {
+   "first_line": "in range not allowed",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "in range not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rvfplot in 1/10"
+  },
+  {
+   "first_line": "weights not allowed",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "weights not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rvfplot [fw=rep78]"
+  },
+  {
+   "first_line": "varlist not allowed",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "varlist not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rvfplot mpg"
+  },
+  {
+   "first_line": "varlist required",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "varlist required",
+   "rc": 100,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "avplot"
+  },
+  {
+   "first_line": "make has missing values",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "you must reestimate including make",
+   "rc": 398,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "avplot make"
+  },
+  {
+   "first_line": "too many variables specified",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "too many variables specified",
+   "rc": 103,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "avplot mpg weight"
+  },
+  {
+   "first_line": "varlist required",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "varlist required",
+   "rc": 100,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rvpplot"
+  },
+  {
+   "first_line": "varlist required",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "varlist required",
+   "rc": 100,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "cprplot"
+  },
+  {
+   "first_line": "varlist not allowed",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "varlist not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "lvr2plot mpg"
+  },
+  {
+   "first_line": "Logistic model for foreign",
+   "graphs": 1,
+   "kind": "qualifier",
+   "last_line": "Area under ROC curve   =   0.0000",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lroc if foreign"
+  },
+  {
+   "first_line": "Logistic model for foreign",
+   "graphs": 1,
+   "kind": "qualifier",
+   "last_line": "Area under ROC curve   =   0.0000",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lroc in 1/10"
+  },
+  {
+   "first_line": "Logistic model for foreign",
+   "graphs": 1,
+   "kind": "qualifier",
+   "last_line": "Area under ROC curve   =   0.8845",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lroc [fw=rep78]"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "qualifier",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 1,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lsens if foreign"
+  },
+  {
+   "first_line": "varlist not allowed (except with beta() option)",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "invalid syntax",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lroc mpg"
+  },
+  {
+   "first_line": "if not allowed",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "if not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price i.foreign mpg; quietly margins foreign",
+   "typed": "marginsplot if foreign"
+  },
+  {
+   "first_line": "in range not allowed",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "in range not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price i.foreign mpg; quietly margins foreign",
+   "typed": "marginsplot in 1/2"
+  },
+  {
+   "first_line": "varlist not allowed",
+   "graphs": 0,
+   "kind": "qualifier",
+   "last_line": "varlist not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price i.foreign mpg; quietly margins foreign",
+   "typed": "marginsplot foreign"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "addplot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rvfplot, addplot(function y = x)"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "plot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rvfplot, plot(function y = x)"
+  },
+  {
+   "first_line": "varlist not allowed",
+   "graphs": 0,
+   "kind": "overlay_bars",
+   "last_line": "varlist not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "rvfplot || function y = x"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "addplot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "avplot mpg, addplot(function y = x)"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "plot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "avplot mpg, plot(function y = x)"
+  },
+  {
+   "first_line": "=exp not allowed",
+   "graphs": 0,
+   "kind": "overlay_bars",
+   "last_line": "=exp not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "avplot mpg || function y = x"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "addplot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 3,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "cprplot mpg, addplot(function y = x)"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "plot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 3,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "cprplot mpg, plot(function y = x)"
+  },
+  {
+   "first_line": "| invalid name",
+   "graphs": 0,
+   "kind": "overlay_bars",
+   "last_line": "| invalid name",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly regress price mpg weight i.foreign",
+   "typed": "cprplot mpg || function y = x"
+  },
+  {
+   "first_line": "Logistic model for foreign",
+   "graphs": 1,
+   "kind": "addplot",
+   "last_line": "Area under ROC curve   =   0.8934",
+   "rc": 0,
+   "sersets": 3,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lroc, addplot(function y = x)"
+  },
+  {
+   "first_line": "Logistic model for foreign",
+   "graphs": 1,
+   "kind": "plot",
+   "last_line": "Area under ROC curve   =   0.8934",
+   "rc": 0,
+   "sersets": 3,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lroc, plot(function y = x)"
+  },
+  {
+   "first_line": "| invalid name",
+   "graphs": 0,
+   "kind": "overlay_bars",
+   "last_line": "| invalid name",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lroc || function y = x"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "addplot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lsens, addplot(function y = x)"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "plot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lsens, plot(function y = x)"
+  },
+  {
+   "first_line": "| invalid name",
+   "graphs": 0,
+   "kind": "overlay_bars",
+   "last_line": "| invalid name",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly logistic foreign mpg weight",
+   "typed": "lsens || function y = x"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "addplot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 4,
+   "setup": "mx_data hanley; quietly rocfit disease rating",
+   "typed": "rocplot, addplot(function y = x)"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "plot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 4,
+   "setup": "mx_data hanley; quietly rocfit disease rating",
+   "typed": "rocplot, plot(function y = x)"
+  },
+  {
+   "first_line": "varlist not allowed",
+   "graphs": 0,
+   "kind": "overlay_bars",
+   "last_line": "varlist not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data hanley; quietly rocfit disease rating",
+   "typed": "rocplot || function y = x"
+  },
+  {
+   "first_line": "",
+   "graphs": 1,
+   "kind": "addplot",
+   "last_line": "",
+   "rc": 0,
+   "sersets": 3,
+   "setup": "mx_data auto; quietly npregress kernel mpg weight",
+   "typed": "npgraph, addplot(function y = x)"
+  },
+  {
+   "first_line": "option plot() not allowed",
+   "graphs": 0,
+   "kind": "plot",
+   "last_line": "option plot() not allowed",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly npregress kernel mpg weight",
+   "typed": "npgraph, plot(function y = x)"
+  },
+  {
+   "first_line": "varlist not allowed",
+   "graphs": 0,
+   "kind": "overlay_bars",
+   "last_line": "varlist not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; quietly npregress kernel mpg weight",
+   "typed": "npgraph || function y = x"
+  },
+  {
+   "first_line": "option addplot() not allowed",
+   "graphs": 0,
+   "kind": "addplot",
+   "last_line": "option addplot() not allowed",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; set seed 1; quietly sqreg price mpg weight, quantiles(.25 .5 .75) reps(20) nodots",
+   "typed": "estat coefplot, addplot(function y = x)"
+  },
+  {
+   "first_line": "option plot() not allowed",
+   "graphs": 0,
+   "kind": "plot",
+   "last_line": "option plot() not allowed",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto; set seed 1; quietly sqreg price mpg weight, quantiles(.25 .5 .75) reps(20) nodots",
+   "typed": "estat coefplot, plot(function y = x)"
+  },
+  {
+   "first_line": "=exp not allowed",
+   "graphs": 0,
+   "kind": "overlay_bars",
+   "last_line": "=exp not allowed",
+   "rc": 101,
+   "sersets": 0,
+   "setup": "mx_data auto; set seed 1; quietly sqreg price mpg weight, quantiles(.25 .5 .75) reps(20) nodots",
+   "typed": "estat coefplot || function y = x"
+  },
+  {
+   "first_line": "Variables that uniquely identify margins: foreign",
+   "graphs": 1,
+   "kind": "addplot",
+   "last_line": "Variables that uniquely identify margins: foreign",
+   "rc": 0,
+   "sersets": 2,
+   "setup": "mx_data auto; quietly regress price i.foreign mpg; quietly margins foreign",
+   "typed": "marginsplot, addplot(function y = 6000, range(0 1))"
+  },
+  {
+   "first_line": "ROC                     Asymptotic normal",
+   "graphs": 0,
+   "kind": "roctab_no_graph_option",
+   "last_line": "109     0.8932       0.0307        0.83295     0.95339",
+   "rc": 0,
+   "sersets": 0,
+   "setup": "mx_data hanley",
+   "typed": "roctab disease rating"
+  },
+  {
+   "first_line": "ROC                     Asymptotic normal",
+   "graphs": 0,
+   "kind": "roccomp_no_graph_option",
+   "last_line": "chi2(1) =    34.43       Prob>chi2 =   0.0000",
+   "rc": 0,
+   "sersets": 0,
+   "setup": "mx_data auto",
+   "typed": "roccomp foreign mpg weight"
+  },
+  {
+   "first_line": "string variables not allowed in varlist;",
+   "graphs": 0,
+   "kind": "roctab_string",
+   "last_line": "make is a string variable",
+   "rc": 109,
+   "sersets": 0,
+   "setup": "mx_data auto",
+   "typed": "roctab foreign make, graph"
+  },
+  {
+   "first_line": "true status variable rep78 must be 0 or 1",
+   "graphs": 0,
+   "kind": "roctab_not_binary",
+   "last_line": "true status variable rep78 must be 0 or 1",
+   "rc": 198,
+   "sersets": 0,
+   "setup": "mx_data auto",
+   "typed": "roctab rep78 mpg, graph"
+  }
+ ]
+}
