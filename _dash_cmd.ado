@@ -47,7 +47,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -448,6 +448,267 @@ program define _dash_cmd_k_c_kdensity, rclass
     mata: _dash_cmd_ride_of(_dash_cmd_lay, st_local("_ck_ifin"), st_local("_ck_w2"), st_local("_ck_g") + " " + st_local("_ct_rest"), st_local("_ct_plot"), st_local("_ct_addplot"))
     capture mata: mata drop _dash_cmd_lay
     global dash__cm_n `_ck_k'
+end
+
+// ================================================================
+// _dash_cmd_k_c_lowess  -- lowess's grammar
+// ================================================================
+// Stata's lowess (lowess.ado, read line by line; traced,
+// cmd_traced_calls_truth.json lo_*): yvar xvar [if] [in] [, nograph
+// generate() adjust logit sort bwidth() mean noweight plotopts()
+// lineopts() rlopts() plot() addplot() by() twoway's options], drawn as
+//   (scatter y x, msymbol(.) <titles> ytitle() xtitle() <options>
+//    <plotopts>)
+//   (line <smooth> x, pstyle(p2) <rlopts> <lineopts>) || <plot> || <addplot>
+// The smooth is at every row's x, which is what twoway's lowess type
+// draws: both layers are twoway's own, counted again by twoway's rules.
+// Titles: "Lowess smoother" ("Running mean smoother" under mean), the
+// subtitles "Logit transformed smooth" and "Mean adjusted smooth", the
+// note "bandwidth = <#>" (.8 when bwidth() is not inside 0 and 1); logit
+// hides the points and draws the line in the first style.  No legend
+// unless plot() or addplot() is typed.  Under by() the titles, the note
+// and the legend are by()'s, each unless by() has its own.  generate()
+// and nograph are Stata's own command's (D112, D115); r() holds nothing,
+// as after Stata's.
+// ================================================================
+program define _dash_cmd_k_c_lowess, rclass
+    version 19
+    syntax varlist(min=2 max=2 numeric ts) [if] [in] [, *]
+    mata: _dash_cmd_take(st_local("options"), "nograph:nog! generate:gen adjust:a! logit:lo! sort:s! bwidth:bw mean:m! noweight:now! plotopts:plotop lineopts:lineop rlopts:rlop plot:plot addplot:addplot by:by")
+    if `_ct_n_nograph' {
+        lowess `varlist' `if' `in', `macval(options)'
+        exit
+    }
+    gettoken _cl_y _cl_x : varlist
+    local _cl_x `_cl_x'
+    // by(): its variables, and its own options.
+    local _cl_byv ""
+    local _cl_byo ""
+    if `_ct_n_by' {
+        gettoken _cl_byv _cl_byo : _ct_by, parse(",")
+        if `"`_cl_byv'"' == "," {
+            local _cl_byv ""
+        }
+        else gettoken _cl_c _cl_byo : _cl_byo, parse(",")
+        if `"`_cl_byv'"' == "" {
+            display as error "option by() requires a varlist"
+            exit 198
+        }
+        marksample _cl_use
+        tempvar _cl_g
+        quietly egen long `_cl_g' = group(`_cl_byv') if `_cl_use', missing
+        quietly summarize `_cl_g', meanonly
+        if r(N) & r(max) < 2 {
+            display as error "by() variable takes on only one value"
+            exit 198
+        }
+    }
+    // What computes: Stata's own names for them.
+    local _cl_calc ""
+    foreach _cl_o in adjust logit mean noweight {
+        if `_ct_n_`_cl_o'' local _cl_calc `_cl_calc' `_cl_o'
+    }
+    local _cl_bw .8
+    if `_ct_n_bwidth' {
+        capture confirm number `_ct_bwidth'
+        if _rc {
+            display as error "option bwidth() incorrectly specified"
+            exit 198
+        }
+        if `_ct_bwidth' > 0 & `_ct_bwidth' < 1 local _cl_bw `_ct_bwidth'
+    }
+    if `_ct_n_generate' {
+        local _cl_gby ""
+        if "`_cl_byv'" != "" local _cl_gby by(`_cl_byv')
+        lowess `varlist' `if' `in', generate(`_ct_generate') bwidth(`_cl_bw') `_cl_calc' `_cl_gby' nograph
+        global dash__cm_gen `_ct_generate'
+    }
+    capture local _cl_yt : variable label `_cl_y'
+    if `"`macval(_cl_yt)'"' == "" local _cl_yt `_cl_y'
+    capture local _cl_xt : variable label `_cl_x'
+    if `"`macval(_cl_xt)'"' == "" local _cl_xt `_cl_x'
+    local _cl_bt : display %9.0g `_cl_bw'
+    local _cl_bt = string(`_cl_bt')
+    local _cl_title = cond(`_ct_n_mean', "Running mean smoother", "Lowess smoother")
+    local _cl_shown = `: length local _ct_plot' | `: length local _ct_addplot'
+    // by()'s own title, subtitle, note and legend stand for the command's.
+    mata: _dash_cmd_take(st_local("_cl_byo"), "title:ti? subtitle:sub? note:note? legend:leg?")
+    local _cl_byo : copy local _ct_rest
+    mata: st_local("_cl_t", (st_local("_ct_n_title") != "0" ? "" : "title(" + _dash_cmd_cq(st_local("_cl_title")) + ")"))
+    if !`_ct_n_subtitle' {
+        if `_ct_n_logit' mata: st_local("_cl_t", st_local("_cl_t") + " subtitle(" + _dash_cmd_cq("Logit transformed smooth") + ")")
+        if `_ct_n_adjust' mata: st_local("_cl_t", st_local("_cl_t") + " subtitle(" + _dash_cmd_cq("Mean adjusted smooth") + (st_local("_ct_n_logit") != "0" ? ", suffix" : "") + ")")
+    }
+    if !`_ct_n_note' mata: st_local("_cl_t", st_local("_cl_t") + " note(" + _dash_cmd_cq("bandwidth = " + st_local("_cl_bt")) + ")")
+    mata: st_local("_cl_lab", "label(2 " + _dash_cmd_cq("lowess: " + st_local("_cl_yt")) + ")")
+    if !`_ct_n_legend' local _cl_t `"`macval(_cl_t)' legend(`macval(_cl_lab)' `=cond(`_cl_shown', "", "off")')"'
+    mata: st_local("_cl_g", "ytitle(" + _dash_cmd_cq(st_local("_cl_yt")) + ") xtitle(" + _dash_cmd_cq(st_local("_cl_xt")) + ")")
+    if "`_cl_byv'" != "" local _cl_g `"`macval(_cl_g)' by(`_cl_byv', `macval(_cl_t)' `macval(_cl_byo)')"'
+    else local _cl_g `"`macval(_cl_t)' `macval(_cl_g)'"'
+    mata: _dash_cmd_take(st_local("options"), "nograph:nog! generate:gen adjust:a! logit:lo! sort:s! bwidth:bw mean:m! noweight:now! plotopts:plotop lineopts:lineop rlopts:rlop plot:plot addplot:addplot by:by")
+    local _cl_sym = cond(`_ct_n_logit', "none", ".")
+    local _cl_ps = cond(`_ct_n_logit', "p1", "p2")
+    mata: _dash_cmd_lay = ("scatter " + st_local("varlist"), "msymbol(" + st_local("_cl_sym") + ")", "") \ ("lowess " + st_local("varlist"), "bwidth(" + st_local("_cl_bw") + ") " + st_local("_cl_calc") + " pstyle(" + st_local("_cl_ps") + ") " + st_local("_ct_rlopts") + " " + st_local("_ct_lineopts"), "")
+    mata: _dash_cmd_layer(1, "scatter", ("own", "1"))
+    mata: _dash_cmd_layer(2, "lowess", ("own", "1"))
+    mata: st_local("_cl_ifin", st_local("if") + " " + st_local("in"))
+    mata: _dash_cmd_ride_of(_dash_cmd_lay, st_local("_cl_ifin"), "", st_local("_cl_g") + " " + st_local("_ct_rest") + " " + st_local("_ct_plotopts"), st_local("_ct_plot"), st_local("_ct_addplot"))
+    capture mata: mata drop _dash_cmd_lay
+    global dash__cm_n 2
+end
+
+// ================================================================
+// _dash_cmd_k_c_lpoly  -- lpoly's grammar
+// ================================================================
+// Stata's lpoly (lpoly.ado, read line by line; traced,
+// cmd_traced_calls_truth.json lp_*): yvar xvar [if] [in] [fw aw] [, ci
+// generate() at() n() degree() bwidth() pwidth() var() se() level()
+// kernel() nograph noscatter, the old kernel words, lineopts() ciopts()
+// addplot() twoway's options].  Stata's own command runs first with
+// nograph (D112): its refusals (by() and plot() among them), its "(n()
+// set to #)" line, r() and the variables of generate() and se() are
+// Stata's.  With nograph typed that is all (D115).  The picture:
+//   the band (ci, or pwidth() or var()): an area in the ci style, the
+//   page function's (dash_c_lpoly)
+//   the points, in the first style, with the user's options
+//   the smooth: a line in the second style (the first under
+//   noscatter), the page function's, broken where the smooth is missing
+//   (twoway's lpoly type joins across, measured 10dec2026)
+// title "Local polynomial smooth", the note "kernel = <name>, degree =
+// <#>, bandwidth = <#>[, pwidth = <#>]".  No legend unless the band or
+// addplot() is there; the band is named "<level>% CI", the smooth
+// "lpoly smooth", in one row unless the scheme says otherwise
+// (lpoly_legend_usescheme).  The bandwidth is passed on only when typed,
+// so a filter move finds the kept rows' own.
+// ================================================================
+program define _dash_cmd_k_c_lpoly, rclass
+    version 19
+    syntax varlist(min=2 max=2 numeric) [if] [in] [fw aw] [, *]
+    local _cp_wt ""
+    if "`weight'" != "" local _cp_wt "[`weight'`exp']"
+    mata: _dash_cmd_take(st_local("options"), "ci:ci! generate:gen at:at n:n degree:deg bwidth:bw pwidth:pw var:v se:se level:l kernel:k nograph:nogr! noscatter:nosc! biweight:bi! cosine:cos! epanechnikov:ep! gaussian:gau! parzen:par! rectangle:rec! triangle:tri! epan2:epan2! generateci:generateci generatevar:generatevar lineopts:lineop ciopts:ciop addplot:addplot plot:plot by:by legend:leg? scheme:sch?")
+    if `_ct_n_nograph' {
+        lpoly `varlist' `if' `in' `_cp_wt', `macval(options)'
+        return add
+        exit
+    }
+    if `_ct_n_plot' {
+        display as error "option plot() not allowed"
+        exit 198
+    }
+    // Stata's command, undrawn: the options that compute, and by(),
+    // which it refuses.
+    local _cp_own ""
+    foreach _cp_o in generate at n degree bwidth pwidth var se level kernel generateci generatevar by {
+        if `_ct_n_`_cp_o'' local _cp_own `"`_cp_own' `_cp_o'(`_ct_`_cp_o'')"'
+    }
+    foreach _cp_o in ci biweight cosine epanechnikov gaussian parzen rectangle triangle epan2 {
+        if `_ct_n_`_cp_o'' local _cp_own `"`_cp_own' `_cp_o'"'
+    }
+    lpoly `varlist' `if' `in' `_cp_wt', `_cp_own' nograph
+    local _cp_bw = r(bwidth)
+    local _cp_pw = r(pwidth)
+    local _cp_kern `r(kernel)'
+    local _cp_deg = r(degree)
+    return add
+    global dash__cm_gen `_ct_generate' `_ct_se' `_ct_generateci' `_ct_generatevar'
+    local _cp_ci = `_ct_n_ci' | `_ct_n_pwidth' | `_ct_n_var' | `_ct_n_generateci' | `_ct_n_generatevar'
+    local _cp_level = cond(`_ct_n_level', "`_ct_level'", "`c(level)'")
+    gettoken _cp_y _cp_x : varlist
+    local _cp_x `_cp_x'
+    local _cp_n = cond(`_ct_n_n', "`_ct_n'", "50")
+    if `_cp_n' <= 1 local _cp_n 50
+    if `_cp_n' > _N local _cp_n = _N
+    local _cp_yt : variable label `_cp_y'
+    if `"`macval(_cp_yt)'"' == "" local _cp_yt `_cp_y'
+    local _cp_xt : variable label `_cp_x'
+    if `"`macval(_cp_xt)'"' == "" local _cp_xt `_cp_x'
+    local _cp_note "kernel = `_cp_kern', degree = `_cp_deg', bandwidth = `=string(round(`_cp_bw', 0.01))'"
+    if `_cp_ci' local _cp_note "`_cp_note', pwidth = `=string(round(`_cp_pw', 0.01))'"
+    mata: st_local("_cp_g", "title(" + _dash_cmd_cq("Local polynomial smooth") + ") note(" + _dash_cmd_cq(st_local("_cp_note")) + ") ytitle(" + _dash_cmd_cq(st_local("_cp_yt")) + ") xtitle(" + _dash_cmd_cq(st_local("_cp_xt")) + ")")
+
+    // The weight the page function reads, and a bandwidth or a variance
+    // that is a variable's (with at()).
+    local _cp_wv ""
+    if "`weight'" != "" {
+        local _cp_we : subinstr local exp "=" ""
+        capture confirm numeric variable `_cp_we'
+        if !_rc & `: word count `_cp_we'' == 1 local _cp_wv `_cp_we'
+    }
+    local _cp_wty = cond("`weight'" == "", "", substr("`weight'", 1, 1) + "w")
+    local _cp_bwn ""
+    local _cp_bwv ""
+    if `_ct_n_bwidth' {
+        capture confirm number `_ct_bwidth'
+        if !_rc local _cp_bwn `_ct_bwidth'
+        else unab _cp_bwv : `_ct_bwidth'
+    }
+    local _cp_vn ""
+    local _cp_vv ""
+    if `_ct_n_var' {
+        capture confirm number `_ct_var'
+        if !_rc local _cp_vn `_ct_var'
+        else unab _cp_vv : `_ct_var'
+    }
+    mata: _dash_cmd_p0 = ("var", st_local("_cp_y"), "xvar", st_local("_cp_x"), "degree", st_local("_cp_deg"), "kernel", st_local("_cp_kern"), "n", st_local("_cp_n"), "level", st_local("_cp_level"), "wtype", st_local("_cp_wty"), "also", st_local("_cp_x") + " " + st_local("_cp_wv") + " " + st_local("_ct_at") + " " + st_local("_cp_bwv") + " " + st_local("_cp_vv"))
+    foreach _cp_o in wv:wvar bwn:bw bwv:bwvar vn:varv vv:varvar {
+        gettoken _cp_a _cp_b : _cp_o, parse(":")
+        local _cp_b : subinstr local _cp_b ":" ""
+        if "`_cp_`_cp_a''" != "" mata: _dash_cmd_p0 = _dash_cmd_p0, (st_local("_cp_b"), st_local("_cp_" + st_local("_cp_a")))
+    }
+    if `_ct_n_at' mata: _dash_cmd_p0 = _dash_cmd_p0, ("at", st_local("_ct_at"))
+    if `_ct_n_pwidth' mata: _dash_cmd_p0 = _dash_cmd_p0, ("pw", st_local("_ct_pwidth"))
+
+    local _cp_k 0
+    local _cp_leg ""
+    local _cp_gv = cond(`_ct_n_at', "`_ct_at'", "`_cp_x'")
+    mata: _dash_cmd_lay = J(0, 3, "")
+    if `_cp_ci' {
+        local ++_cp_k
+        mata: _dash_cmd_lay = _dash_cmd_lay \ ("rarea " + st_local("_cp_y") + " " + st_local("_cp_y") + " " + st_local("_cp_gv"), "sort cmissing(n) pstyle(ci) " + st_local("_ct_ciopts"), "")
+        mata: _dash_cmd_layer(`_cp_k', "rarea", (_dash_cmd_p0, "part", "ci", "y", "lo", "y2", "hi", "x", "gx", "yname", st_local("_cp_level") + "% CI, lower", "y2name", st_local("_cp_level") + "% CI, upper", "xname", st_local("_cp_xt")))
+        local _cp_leg `"label(`_cp_k' "`_cp_level'% CI")"'
+    }
+    local _cp_ps p1
+    local _cp_rest : copy local _ct_rest
+    if !`_ct_n_noscatter' {
+        local ++_cp_k
+        local _cp_ps p2
+        mata: _dash_cmd_lay = _dash_cmd_lay \ ("scatter " + st_local("varlist"), "pstyle(p1) " + st_local("_ct_rest"), "")
+        mata: _dash_cmd_layer(`_cp_k', "scatter", ("own", "1"))
+        local _cp_rest ""
+    }
+    local ++_cp_k
+    mata: _dash_cmd_lay = _dash_cmd_lay \ ("line " + st_local("_cp_y") + " " + st_local("_cp_gv"), "sort cmissing(n) pstyle(" + st_local("_cp_ps") + ") " + st_local("_ct_lineopts") + " " + st_local("_cp_rest"), "")
+    mata: _dash_cmd_layer(`_cp_k', "line", (_dash_cmd_p0, "part", "at", "y", "s", "x", "gx", "yname", "lpoly smooth", "xname", st_local("_cp_xt")))
+    local _cp_rest ""
+    capture mata: mata drop _dash_cmd_p0
+    local _cp_leg `"`_cp_leg' label(`_cp_k' "lpoly smooth")"'
+    // The legend, as lpoly.ado decides it.
+    if !`_ct_n_legend' {
+        local _cp_rows ""
+        if `_cp_ci' & !`: length local _ct_addplot' {
+            local _cp_use yes
+            local _cp_sch `c(scheme)'
+            if `_ct_n_scheme' local _cp_sch `_ct_scheme'
+            capture {
+                .__dash_lps = .scheme.new, scheme(`_cp_sch')
+                local _cp_use "`.__dash_lps.style yesno scheme lpoly_legend_usescheme'"
+            }
+            capture classutil drop .__dash_lps
+            if "`_cp_use'" != "yes" local _cp_rows rows(1)
+        }
+        local _cp_off = cond(!`_cp_ci' & !`: length local _ct_addplot', "off", "")
+        local _cp_g `"`macval(_cp_g)' legend(`_cp_rows' `_cp_leg' `_cp_off')"'
+    }
+    // The x labels follow the first plot's x variable: Stata's grid
+    // variable has no format of the x variable's ("2000", where the
+    // points' own axis reads "2,000"; measured 10dec2026).
+    if (`_cp_ci' | `_ct_n_noscatter') & !`_ct_n_at' local _cp_g `"`macval(_cp_g)' xlabel(, format(%10.0g))"'
+    mata: st_local("_cp_ifin", st_local("if") + " " + st_local("in"))
+    mata: _dash_cmd_ride_of(_dash_cmd_lay, st_local("_cp_ifin"), st_local("_cp_wt"), st_local("_cp_g") + " " + st_local("_cp_rest"), "", st_local("_ct_addplot"))
+    capture mata: mata drop _dash_cmd_lay
+    global dash__cm_n `_cp_k'
 end
 
 // ================================================================

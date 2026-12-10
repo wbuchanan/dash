@@ -12,6 +12,10 @@ Stata's histogram, kdensity, lowess and lpoly commands with their own options, a
 - `dash kdensity varname` with `normal`, `student()`, `at()`, `generate()`, `nograph`, an old kernel word, `plot()` or `addplot()` is Stata's kdensity command: r() and generate()'s variables come from Stata's own command, `nograph` draws and registers nothing, and the picture has Stata's title, note, grid, legend names and weights, importance weights included (WP-54 54-05).
 - Fixed: a marker label placed above or below its point (`mlabposition(12)`, `(6)` and the positions between, `mlabvposition()`, `mlabalignment()`) was drawn mirrored, 12 o'clock on the point itself; it is drawn where Stata draws it.
 - Fixed: a marker label above a point at the top of the plot region lost its upper edge when the graph had no title; the graph's top margin is now drawn inside the figure, where Stata writes such a label.
+- `dash lowess yvar xvar` with an option only Stata's lowess command takes (`generate()`, `nograph`, `lineopts()`, `rlopts()`, `plot()`, `addplot()`) is Stata's lowess command: the points with the smooth over them, Stata's title ("Lowess smoother", "Running mean smoother"), subtitles and bandwidth note, by()'s panels with the texts on by(), and generate()'s variable from Stata's own command.
+- `dash lpoly yvar xvar` with `ci`, `noscatter`, `at()`, `generate()`, `se()`, `nograph`, `level()`, `ciopts()`, `lineopts()`, `pwidth()`, `var()` or `addplot()` is Stata's lpoly command: the points, the smooth (broken where Stata's is missing) and the confidence band, Stata's title, note and legend, r() and the generated variables from Stata's own command. The smooth and the band are counted again in the page after a filter move, with the weights.
+- Fixed: `dash kdensity v [aw=w], at(u)` drew no curve.
+- Fixed: under by() with a title, the panels stood lower than twoway's (the title's row was nearly twice as tall), and by()'s note could be placed a few pixels off.
 
 ## 0.3.0, 09dec2026
 

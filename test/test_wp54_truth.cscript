@@ -742,6 +742,142 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w54_run' {
 }
 * ==== end S05 ====
 
+* ==== S06 the lowess and lpoly commands ====
+// WP-54 TR-54.7 (section 54-06, D112, D115): lowess and lpoly with an
+// option only the command takes are Stata's commands: their refusals,
+// r() and generated variables are Stata's own command's, nograph draws
+// and registers nothing, and the picture has Stata's points, smooth,
+// band, titles, note and legend.  Stata's lines:
+// test/fixtures/cmd_results_truth.json.
+if inlist("`only'", "", "S06") & `: list posof "S06" in w54_run' {
+    display as text "S06 start " c(current_date) " " c(current_time)
+    local s06_repo "`c(pwd)'/.."
+    adopath ++ "`s06_repo'"
+    local s06_log "`w54_work'/w54s06.log"
+    global dash_nobrowser 1
+    sysuse auto, clear
+
+    // ------------------------------------------------------------
+    // Q5406-1: Stata's refusals, its code and its line; a refused
+    // picture leaves no generated variable.
+    // ------------------------------------------------------------
+    local s06_cases `""101@weights not allowed@lowess mpg weight [aw=price], generate(s06_a)" "110@variable price already defined@lowess mpg weight, generate(price)" "191@option by() not allowed@lpoly mpg weight, ci by(foreign)" "198@option plot() not allowed@lpoly mpg weight, ci plot(line mpg weight)" "198@at() must be specified for generate() to work with one variable@lpoly mpg weight, generate(s06_b)" "110@variable price already defined@lpoly mpg weight, generate(price mpg)" "2000@no observations@lpoly mpg weight if 0, ci" "198@option bogus() not allowed@lpoly mpg weight, ci generate(s06_c s06_d) bogus(1)""'
+    foreach c of local s06_cases {
+        mata: st_local("s06_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s06_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s06_cmd", ustrsplit(st_local("c"), "@")[3])
+        capture log close w54s06
+        quietly log using `"`s06_log'"', text replace name(w54s06)
+        capture noisily dash `s06_cmd'
+        local s06_got = _rc
+        quietly log close w54s06
+        _w54_expect Q5406-1 "(`s06_got' == `s06_rc')" "dash `s06_cmd' rc `s06_got', expected `s06_rc'"
+        cert_file_has "`s06_log'", needle(`"`s06_line'"')
+        _w54_expect Q5406-1 "(r(found) == 1)" "dash `s06_cmd' did not say: `s06_line'"
+    }
+    foreach v in s06_a s06_b s06_c s06_d {
+        capture confirm variable `v'
+        _w54_expect Q5406-1 "(_rc != 0)" "a refused command left its generated variable `v'"
+    }
+    _w54_done Q5406-1 "lowess's and lpoly's refusals are Stata's"
+
+    // ------------------------------------------------------------
+    // Q5406-2 (D112, D115): r() and the generated variables are
+    // Stata's own command's, drawn or not; nograph registers nothing.
+    // ------------------------------------------------------------
+    lowess mpg weight, generate(s06_ls) mean bwidth(.4) nograph
+    capture noisily dash lowess mpg weight, generate(s06_ld) mean bwidth(.4) name(q54062a)
+    _w54_expect Q5406-2 "(_rc == 0)" "dash lowess, generate() rc `=_rc'"
+    quietly count if s06_ld != s06_ls
+    _w54_expect Q5406-2 "(r(N) == 0)" "lowess's generated values differ from Stata's on `=r(N)' rows"
+    lowess mpg weight, generate(s06_bs) by(foreign) nograph
+    capture noisily dash lowess mpg weight, generate(s06_bd) by(foreign) name(q54062b)
+    quietly count if s06_bd != s06_bs
+    _w54_expect Q5406-2 "(_rc == 0 & r(N) == 0)" "lowess's by() values differ from Stata's"
+    local s06_before "$dash_graph_registry"
+    capture noisily dash lowess mpg weight, generate(s06_nd) mean bwidth(.4) nograph
+    quietly count if s06_nd != s06_ls
+    _w54_expect Q5406-2 "(_rc == 0 & r(N) == 0)" "lowess, nograph: rc or values differ from Stata's"
+    lpoly mpg weight, ci degree(1) kernel(gaussian) n(20) generate(s06_px s06_ps) se(s06_pe) nograph
+    foreach r in N bwidth pwidth degree ngrid {
+        local s06_`r' = r(`r')
+    }
+    local s06_k "`r(kernel)'"
+    capture noisily dash lpoly mpg weight, ci degree(1) kernel(gaussian) n(20) generate(s06_dx s06_ds) se(s06_de) name(q54062c)
+    local s06_ok = (_rc == 0 & "`r(kernel)'" == "`s06_k'")
+    foreach r in N bwidth pwidth degree ngrid {
+        if r(`r') != `s06_`r'' local s06_ok 0
+    }
+    _w54_expect Q5406-2 "(`s06_ok' == 1)" "dash lpoly: rc or r() differs from Stata's lpoly"
+    quietly count if s06_dx != s06_px | s06_ds != s06_ps | s06_de != s06_pe
+    _w54_expect Q5406-2 "(r(N) == 0)" "lpoly's generated values differ from Stata's on `=r(N)' rows"
+    capture noisily dash lpoly mpg weight, at(weight) generate(s06_na) nograph
+    lpoly mpg weight, at(weight) generate(s06_sa) nograph
+    quietly count if s06_na != s06_sa
+    _w54_expect Q5406-2 "(r(N) == 0)" "lpoly, nograph: at()'s values differ from Stata's"
+    _w54_expect Q5406-2 `"("$dash_graph_registry" == "`s06_before'q54062c " | strpos("$dash_graph_registry", "q54062c") > 0)"' "the drawn lpoly was not registered"
+    local s06_n1 : word count $dash_graph_registry
+    capture noisily dash lpoly mpg weight, nograph
+    local s06_n2 : word count $dash_graph_registry
+    _w54_expect Q5406-2 "(_rc == 0 & `s06_n1' == `s06_n2' & r(ngrid) == 46)" "lpoly, nograph registered a graph or lost r()"
+    _w54_done Q5406-2 "r() and generated variables are Stata's own commands'; nograph registers nothing"
+
+    // ------------------------------------------------------------
+    // Q5406-3: what is stored.  lowess: twoway's own points and
+    // smooth with Stata's titles and note, logit's hidden points, by()'s
+    // own titles.  lpoly: the command's band and smooth round twoway's
+    // points, Stata's note and legend names.  The bare forms keep
+    // twoway's plot types.
+    // ------------------------------------------------------------
+    capture noisily dash lowess mpg weight, lineopts(lcolor(red)) name(q54063a)
+    _w54_expect Q5406-3 "(_rc == 0)" "dash lowess, lineopts() rc `=_rc'"
+    mata: st_local("s06_j", st_global("dash_json_q54063a"))
+    foreach needle in `""type":"scatter","yvar":"mpg","xvar":"weight","options":{}"' `""type":"lowess","yvar":"mpg","xvar":"weight","options":{"lcolor":"red","bwidth":".8","pstyle":"p2"}"' `"off"' {
+        mata: st_local("s06_ok", strofreal(strpos(st_local("s06_j"), st_local("needle")) > 0))
+        _w54_expect Q5406-3 "(`s06_ok' == 1)" `"the stored lowess lacks `needle'"'
+    }
+    mata: st_local("s06_ok", strofreal(strpos(st_local("s06_j"), `""title":"\u0060\"Lowess smoother\"\u0027","note":"\u0060\"bandwidth = .8\"\u0027""') > 0))
+    _w54_expect Q5406-3 "(`s06_ok' == 1)" "the stored lowess lacks Stata's title or note"
+    capture noisily dash lowess foreign mpg, logit adjust mean generate(s06_lg) name(q54063b)
+    mata: st_local("s06_j", st_global("dash_json_q54063b"))
+    foreach needle in `""msymbol":"none""' `""pstyle":"p1""' `"Running mean smoother"' `"Logit transformed smooth"' `"Mean adjusted smooth"' {
+        mata: st_local("s06_ok", strofreal(strpos(st_local("s06_j"), st_local("needle")) > 0))
+        _w54_expect Q5406-3 "(_rc == 0 & `s06_ok' == 1)" `"the stored logit lowess lacks `needle'"'
+    }
+    capture noisily dash lowess mpg weight, by(foreign, note(Mine)) rlopts(lwidth(thick)) name(q54063c)
+    mata: st_local("s06_j", st_global("dash_json_q54063c"))
+    mata: st_local("s06_ok", strofreal(strpos(st_local("s06_j"), "Lowess smoother") > 0 & strpos(st_local("s06_j"), "Mine") > 0 & !strpos(st_local("s06_j"), "bandwidth =") & strpos(st_local("s06_j"), `""by":"foreign,"') > 0))
+    _w54_expect Q5406-3 "(_rc == 0 & `s06_ok' == 1)" "by()'s own note did not stand for the command's, or the title is not by()'s"
+    capture noisily dash lpoly mpg weight [aw=price], ci level(90) noscatter ciopts(color(red)) name(q54063d)
+    _w54_expect Q5406-3 "(_rc == 0)" "dash lpoly, ci rc `=_rc'"
+    mata: st_local("s06_j", st_global("dash_json_q54063d"))
+    foreach needle in `""type":"c_lpoly","yvar1":"mpg","yvar2":"mpg","xvar":"weight","options":{"cm":{"layer":1,"base":"rarea","var":"mpg","xvar":"weight""' `""wtype":"aw""' `""vars":"weight price""' `""wvar":"price""' `""part":"ci","y":"lo","y2":"hi","x":"gx","yname":"90% CI, lower""' `""cm":{"layer":2,"base":"line""' `""part":"at","y":"s","x":"gx","yname":"lpoly smooth""' `""pstyle":"p1""' `"label(1 \"90% CI\") label(2 \"lpoly smooth\")"' `"Local polynomial smooth"' `"kernel = epanechnikov, degree = 0, bandwidth = "' `", pwidth = "' {
+        mata: st_local("s06_ok", strofreal(strpos(st_local("s06_j"), st_local("needle")) > 0))
+        _w54_expect Q5406-3 "(`s06_ok' == 1)" `"the stored lpoly lacks `needle'"'
+    }
+    mata: st_local("s06_ok", strofreal(!strpos(st_local("s06_j"), `""type":"scatter""')))
+    _w54_expect Q5406-3 "(`s06_ok' == 1)" "noscatter stored the points"
+    capture noisily dash lpoly mpg weight, at(weight) generate(s06_at) name(q54063e)
+    mata: st_local("s06_ok", strofreal(strpos(st_global("dash_json_q54063e"), `""at":"weight","part":"at""') > 0 & strpos(st_global("dash_json_q54063e"), `""type":"scatter","yvar":"mpg","xvar":"weight","options":{"pstyle":"p1"}"') > 0 & strpos(st_global("dash_json_q54063e"), "off") > 0))
+    _w54_expect Q5406-3 "(_rc == 0 & `s06_ok' == 1)" "at() was not stored as the command's smooth at the variable's values"
+    foreach c in "lowess mpg weight, lcolor(red) bwidth(.4)" "lpoly mpg weight, lcolor(red) degree(1)" {
+        local s06_nm "q54063f`: word 1 of `c''"
+        capture noisily dash `c' name(`s06_nm')
+        mata: st_local("s06_ok", strofreal(!strpos(st_global("dash_json_" + st_local("s06_nm")), `""cm""') & !strpos(st_global("dash_json_" + st_local("s06_nm")), "smooth") & !strpos(st_global("dash_json_" + st_local("s06_nm")), `""type":"scatter""')))
+        _w54_expect Q5406-3 "(_rc == 0 & `s06_ok' == 1)" "the bare `c' was given the command's picture"
+    }
+    local s06_left : all globals "dash__cm_*"
+    _w54_expect Q5406-3 `"("`s06_left'" == "")"' "a lowess or lpoly command left globals behind: `s06_left'"
+    _w54_done Q5406-3 "lowess and lpoly commands are stored with Stata's layers and defaults"
+
+    capture drop s06_*
+    capture erase `"`s06_log'"'
+    capture dash clear
+    capture adopath - "`s06_repo'"
+    display as text "S06 end " c(current_date) " " c(current_time)
+}
+* ==== end S06 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

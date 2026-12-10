@@ -3278,7 +3278,117 @@ function dash_c_kdensity(frame, spec) {
     out[P + "student"] = grid.map(v => (ok && df > 0) ? dash_tden(df, (v - st.mean) / st.sd) / st.sd : null);
     return out;
 }
-const DASH_CMD = {c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity};
+// Stata's lpoly (lpoly.ado, _lpoly_work), the layers twoway's lpoly type
+// does not draw: the smooth at a variable's values (spec.at, in order)
+// and the confidence band, smooth -/+ invnormal(.5 (1 - level/100) +
+// level/100) se.  The rows are spec.var (y) against spec.xvar that are
+// both numbers, with spec.wvar's weights of spec.wtype (fw, aw).  The
+// grid is at()'s values, else spec.n points from the least x to the
+// greatest.  The bandwidth is spec.bw, else the rule of thumb; a
+// variable's (spec.bwvar, with at()) is each point's own.  The pilot
+// width is spec.pw, else 1.5 times the rule of thumb; the residual
+// variance the pilot fit's, else spec.varv or spec.varvar's.  Columns
+// P_gx, P_s, P_lo, P_hi; a point with no smooth or no standard error is
+// null (a gap, cmissing(no)).
+function dash_c_lpoly(frame, spec) {
+    const P = spec.prefix + "_";
+    const num = (v) => typeof v === "number" && Number.isFinite(v);
+    const rid = frame[spec.row_id] || [];
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const col = (name) => {
+        const c = (name && frame[name]) || [];
+        if (!keep) return c;
+        const o = [];
+        for (let i = 0; i < c.length; i++) if (keep.has(rid[i])) o.push(c[i]);
+        return o;
+    };
+    const wtype = spec.wtype || null;
+    const r = dash_kept_rows([col(spec.xvar), col(spec.var)], [null, null],
+        spec.wvar ? col(spec.wvar) : null, null, null, wtype);
+    let x = r.cols[0], y = r.cols[1], w = r.w;
+    if (w) {
+        // marksample leaves out a row of weight zero or below
+        const k = [];
+        for (let i = 0; i < w.length; i++) if (w[i] > 0) k.push(i);
+        x = k.map(i => x[i]); y = k.map(i => y[i]); w = k.map(i => w[i]);
+    }
+    const out = {};
+    out[P + "gx"] = []; out[P + "s"] = []; out[P + "lo"] = []; out[P + "hi"] = [];
+    if (x.length < 2) return out;
+    const lw = dash_lpoly_weights(w, wtype);
+    const degree = Number(spec.degree) || 0, kernel = spec.kernel || "epanechnikov";
+    const given = (v) => v !== undefined && v !== null && v !== "";
+    // the grid, and each point's own bandwidth and variance
+    let grid = [], hs = null, vs = null;
+    if (spec.at) {
+        const a = col(spec.at), b = spec.bwvar ? col(spec.bwvar) : null, v = spec.varvar ? col(spec.varvar) : null;
+        const idx = [];
+        for (let i = 0; i < a.length; i++) {
+            if (num(a[i]) && (!b || num(b[i])) && (!v || num(v[i]))) idx.push(i);
+        }
+        idx.sort((p, q) => (a[p] - a[q]) || (p - q));
+        grid = idx.map(i => a[i]);
+        if (b) hs = idx.map(i => b[i]);
+        if (v) vs = idx.map(i => v[i]);
+    } else {
+        let lo = Infinity, hi = -Infinity;
+        for (const t of x) { if (t < lo) lo = t; if (t > hi) hi = t; }
+        grid = dash_linspace(lo, hi, Math.max(2, Number(spec.n) || 50));
+    }
+    const needRot = !(given(spec.bw) || hs) || (spec.part === "ci" && !given(spec.pw));
+    const rot = needRot ? dash_lpoly_rot(x, y, lw, degree, kernel) : NaN;
+    const h0 = given(spec.bw) ? Number(spec.bw) : rot;
+    const hp = given(spec.pw) ? Number(spec.pw) : 1.5 * rot;
+    const z = dash_invnormal(0.5 * (1 - Number(spec.level || 95) / 100) + Number(spec.level || 95) / 100);
+    const v0 = given(spec.varv) ? Number(spec.varv) : null;
+    const fit = (g, h, vv) => {
+        const s = dash_lpoly_fit(x, y, h, degree, kernel, lw, g);
+        const se = spec.part === "ci" ? dash_lpoly_se(x, y, g, h, hp, degree, kernel, lw, vv) : null;
+        return [s, se];
+    };
+    let S = [], SE = [];
+    if (hs || vs) {
+        for (let i = 0; i < grid.length; i++) {
+            const f = fit([grid[i]], hs ? hs[i] : h0, vs ? vs[i] : v0);
+            S.push(f[0][0]); SE.push(f[1] ? f[1][0] : NaN);
+        }
+    } else if (Number.isFinite(h0)) {
+        const f = fit(grid, h0, v0);
+        S = Array.from(f[0]); SE = f[1] ? Array.from(f[1]) : grid.map(() => NaN);
+    } else {
+        S = grid.map(() => NaN); SE = grid.map(() => NaN);
+    }
+    if (spec.part === "ci") {
+        // The band's rows, ready for an area glyph, which joins across a
+        // missing row: each run of rows with a band ends on a row of no
+        // height at the smooth, and a missing row parts the runs (the
+        // outline breaks there, the fill between has no area).
+        const gx = [], s = [], lo = [], hi = [];
+        let open = false, gap = null;
+        for (let i = 0; i < grid.length; i++) {
+            if (!(num(S[i]) && num(SE[i]))) {
+                if (open) { gx.push(grid[i - 1]); s.push(S[i - 1]); lo.push(S[i - 1]); hi.push(S[i - 1]); gap = grid[i]; }
+                open = false;
+                continue;
+            }
+            if (!open && gap !== null) {
+                // the missing row keeps its place on the grid
+                gx.push(gap); s.push(null); lo.push(null); hi.push(null);
+                gx.push(grid[i]); s.push(S[i]); lo.push(S[i]); hi.push(S[i]);
+            }
+            gx.push(grid[i]); s.push(S[i]); lo.push(S[i] - z * SE[i]); hi.push(S[i] + z * SE[i]);
+            open = true;
+        }
+        out[P + "gx"] = gx; out[P + "s"] = s; out[P + "lo"] = lo; out[P + "hi"] = hi;
+        return out;
+    }
+    out[P + "gx"] = grid;
+    out[P + "s"] = S.map(v => num(v) ? v : null);
+    out[P + "lo"] = S.map(() => null);
+    out[P + "hi"] = S.map(() => null);
+    return out;
+}
+const DASH_CMD = {c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

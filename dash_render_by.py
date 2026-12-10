@@ -2355,6 +2355,25 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
         else:
             cell.title.text = _tt
             _dash_figure_title(cell, {"title": o["title"]}, seen, key)
+            if cell is head and not (_to and "ring" in _to):
+                # twoway's title row is the text and its margins, 0.061
+                # of the graph's height (by_text_truth.json bp41: the
+                # panel labels 454.7 of 3240, 258.2 without a title,
+                # bp01), where the cell's line box, Bokeh's 10 px
+                # standoff and the grid's row gap made 0.106: no
+                # standoff, as the foot's texts have none (0.079), and
+                # the cell reaches 8 px down into the row gap (the width
+                # scale follows).  The host is no taller than its row, so
+                # the reach is a height as well as a margin.
+                from bokeh.models import Title as _HT
+                for _m in [head.title] + list(head.above):
+                    if isinstance(_m, _HT) and _m.text == _tt:
+                        _m.standoff = 0
+                head.styles = {
+                    **dict(head.styles or {}),
+                    "margin-bottom": "calc(-8px * var(--dash-by-k, 1))",
+                    "height": "calc(100% + 8px * var(--dash-by-k, 1))",
+                    "max-height": "none"}
     # WP-41 BY-18: by()'s subtitle(), note() and caption() at 2-4 or 8-10
     # o'clock beside the panels too (by_text_truth.json bp66, bp67: the
     # note X at x 5236.5 and 163.5 of 5400, centred on the plot regions),

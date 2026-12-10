@@ -7349,3 +7349,27 @@
   - Description: Found 10dec2026 (WP-54 54-04), on twoway scatters and on the histogram command's labels alike: where the highest point sits at the top of the y axis and no title is typed, its 12 o'clock label lost its upper 4 px. The graph's margin is page space round the canvas (the graph region box's padding), the plot region began 1 px under the canvas's top, and a canvas draws nothing past its own edge; Stata writes the label in that margin. Hidden until 10dec2026 by the mirrored-label bug above.
   - Suggested fix: The graph's top margin inside the canvas for a graph with marker labels, as a graph bar's labels have it (_dash_label_room, 08dec2026).
   - Resolution: Fixed 10dec2026. A graph with marker labels and nothing drawn above its plot region (a title already gives the room), not under by(), draws its top margin as the figure's own top border, followed at every drawn size. Pinned by test/test_mlabel_unclipped.py TestTheTopMarginIsInsideTheCanvas (failed before the fix); hi-freq-all's "25" is whole. One entry of the output record changes for it (corpus/scheme clockdir p 9), its baseline not re-taken.
+
+- [ ] Title: dash lowess and dash lpoly commands against Stata's lowess and lpoly: seventeen pairs
+  - File Names and Line Numbers: docs/bugs/pairs/lo-default.png, lo-lineopts.png, lo-by.png, lo-logit.png, lo-mean-addplot.png, lp-ci.png, lp-ci-default.png, lp-noscatter.png, lp-ci-band.png, lp-at.png, lp-aw.png, lp-var.png, lp-xlabel.png, lp-plain.png, kd-at-aw.png, by-title.png, by-title-sub.png; scripts/corpus/cmd_pairs.jsonl
+  - Description: Measured 10dec2026 (WP-54 54-06, D90) with scripts/corpus/pairs.py: Stata's own command's picture beside dash's for each.
+  - Suggested fix: None.
+  - Resolution: Will not be fixed 10dec2026 (D89): after the fixes below pairs.py's verdict for all seventeen is "cannot be seen" (the largest: lp-at's band, edges within 9 px, centre 0.6% of the graph, size 2.1%), and each whole image was read beside Stata's. Seen and left: by()'s title sits some 9 px lower than twoway's at 720 px (it was 14).
+
+- [x] Title: by()'s title row is nearly twice as tall as twoway's
+  - File Names and Line Numbers: docs/bugs/pairs/by-title.png, by-title-sub.png, lo-by.png; dash_render_by.py _dash_by_chrome
+  - Description: Found 10dec2026 (WP-54 54-06) on plain twoway graphs: `scatter mpg weight, by(foreign, title(T))` gave the title's row 0.106 of the graph's height where twoway gives 0.061, so every panel stood 18 px low at 720 px ("can be seen").
+  - Suggested fix: Take the title's standoff and the head cell's lower gap out when the title has no ring of its own.
+  - Resolution: Fixed 10dec2026. The head cell's title has no standoff and the cell gives 8 px (scaled with the page) back to the panels. Pinned by test/test_by_text_browser.py TestTheTitleRowIsAsTallAsTwoways (failed before: 0.106 against 0.061). The output record's by() graphs with a title change; not re-taken without the user's word.
+
+- [x] Title: by()'s own text boxes are placed before the graph's size has settled
+  - File Names and Line Numbers: dash_render_text.py _DASH_SPAN_JS; test/test_legend_span_browser.py TestByTitlesSpan
+  - Description: Found 10dec2026 with the entry above: the page code that places by()'s boxes read the graph's height once, sometimes before the grid had its final size; a note stood 3.5 px off (1.47 px before, just inside the test's 1.5).
+  - Suggested fix: Place again when the graph box's size changes.
+  - Resolution: Fixed 10dec2026: one ResizeObserver on the graph box places the boxes again after a change of more than 0.5 px. test_bys_own_boxes_are_placed_on_the_graph passes (note at 17.7 px, wanted 17.2).
+
+- [x] Title: A command layer's weight and at() variables are not sent to the page
+  - File Names and Line Numbers: dash_cmd.mata _dash_cmd_layer; dash_render_core.py _dash_option_columns; docs/bugs/pairs/kd-at-aw.png, lp-aw.png
+  - Description: Found 10dec2026 (WP-54 54-06): `dash kdensity mpg [aw=price], at(u)` and a weighted `dash lpoly ..., ci` drew no curve: the layer's data held only its plotted variables, so the page function had no weight to count with.
+  - Suggested fix: Name the function's other variables in the stored layer.
+  - Resolution: Fixed 10dec2026: the stored layer names them ("vars", from "also") and the renderer keeps those columns. Pinned by test/test_cmd_forms.py TestTheLayers.test_an_lpoly_commands_layers and test_wp54_truth.cscript Q5406-3; both pairs "cannot be seen".

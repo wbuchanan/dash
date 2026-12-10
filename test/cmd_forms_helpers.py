@@ -73,3 +73,25 @@ def histogram_plots(var="mpg", kind="frequency", start="12", width="3.625",
                         "pick": "0", "y": "h", "x": "bx"}, **names),
             "msymbol": "none", "mlabel": var, "mlabcolor": "black",
             "mlabposition": "12", "mlabformat": "%6.4g"}}]
+
+
+def lpoly_plots(y="mpg", x="weight", wvar="price"):
+    """``dash lpoly y x [aw=wvar], ci bwidth(800) pwidth(1200)``'s three
+    plots as _dash_cmd.ado writes them: the command's band, twoway's own
+    points and the command's smooth."""
+    cm = {"var": y, "xvar": x, "degree": "0", "kernel": "epanechnikov",
+          "n": "50", "level": "95", "wtype": "aw", "wvar": wvar,
+          "bw": "800", "pw": "1200",
+          "also": "%s %s" % (x, wvar), "vars": "%s %s" % (x, wvar)}
+    return [
+        {"type": "c_lpoly", "yvar1": y, "yvar2": y, "xvar": x, "options": {
+            "cm": dict(cm, layer=1, base="rarea", part="ci", y="lo",
+                       y2="hi", x="gx", yname="95% CI, lower",
+                       y2name="95% CI, upper", xname=x),
+            "pstyle": "ci", "cmissing": "n", "sort": "sort"}},
+        {"type": "scatter", "yvar": y, "xvar": x,
+         "options": {"pstyle": "p1"}},
+        {"type": "c_lpoly", "yvar": y, "xvar": x, "options": {
+            "cm": dict(cm, layer=3, base="line", part="at", y="s", x="gx",
+                       yname="lpoly smooth", xname=x),
+            "pstyle": "p2", "cmissing": "n", "sort": "sort"}}]

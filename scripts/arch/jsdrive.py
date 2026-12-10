@@ -232,6 +232,18 @@ def _cmd_calls():
         ("c_kdensity", {"part": "at", "at": "a", "kernel": "biweight",
                         "wtype": "iw", "wvar": "w"}),
     ]
+    # WP-54 54-06: the lpoly command's smooth (on its grid and at a
+    # variable's values) and its band (rows ready for an area: a gap
+    # where the smooth is missing), with and without a weight.
+    lp = {"xvar": "a", "degree": "0", "kernel": "epanechnikov", "n": "8",
+          "level": "95", "wtype": ""}
+    parts += [
+        ("c_lpoly", dict(lp, part="at")),
+        ("c_lpoly", dict(lp, part="at", at="a", degree="1", bw="6")),
+        ("c_lpoly", dict(lp, part="ci", bw="1.5")),
+        ("c_lpoly", dict(lp, part="ci", kernel="gaussian", wtype="aw",
+                         wvar="w", level="90", pw="9", varv="4")),
+    ]
     for key, part in parts:
         for keep in (None, [0, 2, 3, 5, 8], []):
             spec = dict(base, rows=keep, **part)

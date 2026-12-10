@@ -157,6 +157,74 @@ class TestHistogramAndKdensity:
         assert np.allclose(got[_P + "d"], d, rtol=1e-5)
 
 
+def _lpoly(spec):
+    return _cmd("c_lpoly", dict({"xvar": "weight", "degree": "0",
+                                 "kernel": "epanechnikov", "n": "50",
+                                 "level": "95", "wtype": ""}, **spec),
+                {"mpg": _AUTO["mpg"].to_numpy(float),
+                 "weight": _AUTO["weight"].to_numpy(float)})
+
+
+def _floats(values):
+    return np.array([np.nan if v is None else v for v in values], float)
+
+
+class TestLpoly:
+    """The lpoly command's smooth and band (dash_c_lpoly), against the
+    values Stata's lpoly plotted: the smooth on its grid or at a
+    variable's values, missing where Stata's is, and the band at the
+    level, the pilot bandwidth and the variance asked for."""
+
+    @pytest.mark.parametrize("case,spec", [
+        ("lp_noscatter", {}),
+        ("lp_n20", {"n": "20"}),
+        ("lp_degree1", {"degree": "1"}),
+        ("lp_degree3", {"degree": "3"}),
+        ("lp_kernel_gaussian", {"kernel": "gaussian"}),
+        ("lp_kernel_triangle", {"kernel": "triangle"}),
+        ("lp_bw", {"bw": "300"}),
+        ("lp_aw", {"wtype": "aw", "wvar": "weight"}),
+        ("lp_gen_at", {"at": "weight"}),
+    ])
+    def test_the_smooth(self, case, spec):
+        gx, sm = _curve(cf.plotted(case)[-1])
+        got = _lpoly(dict(spec, part="at"))
+        assert np.allclose(got[_P + "gx"], gx, rtol=1e-6)
+        assert np.allclose(_floats(got[_P + "s"]), sm, rtol=1e-5,
+                           equal_nan=True)
+
+    @pytest.mark.parametrize("case,spec", [
+        ("lp_ci", {}),
+        ("lp_level", {"level": "90"}),
+        ("lp_pwidth", {"pw": "400"}),
+        ("lp_var", {"varv": "4"}),
+    ])
+    def test_the_band(self, case, spec):
+        band = cf.plotted(case)[0]
+        cols = sorted(band.values(), key=lambda c: np.nanmean(c))
+        lo, hi, gx = cols[0], cols[1], cols[2]
+        got = _lpoly(dict(spec, part="ci"))
+        # Where one row alone is in reach the standard error is zero:
+        # Stata holds rounding there (a band 4e-5 wide, or none), so the
+        # bounds are compared where Stata drew them, to 1e-4.  The
+        # function's rows are an area's: a run of rows ends on a row of
+        # no height, and a missing row parts two runs.
+        mine = {c: _floats(got[_P + c]) for c in ("gx", "lo", "hi")}
+        drawn = np.isfinite(lo)
+        assert drawn.sum() >= 44
+        for i in np.flatnonzero(drawn):
+            at = np.flatnonzero(np.isclose(mine["gx"], gx[i], rtol=1e-9))
+            k = at[np.argmax(mine["hi"][at] - mine["lo"][at])]
+            assert mine["lo"][k] == pytest.approx(lo[i], rel=1e-5, abs=1e-4)
+            assert mine["hi"][k] == pytest.approx(hi[i], rel=1e-5, abs=1e-4)
+        gaps = np.flatnonzero(np.isnan(mine["lo"]))
+        assert np.isfinite(mine["gx"]).all()
+        assert (len(gaps) > 0) == bool(np.isnan(lo[1:-1]).any())
+        for k in gaps:
+            assert mine["lo"][k - 1] == mine["hi"][k - 1]
+            assert mine["lo"][k + 1] == mine["hi"][k + 1]
+
+
 class TestTheLayers:
 
     def test_a_histogram_commands_layers(self, tmp_path):
@@ -189,6 +257,34 @@ class TestTheLayers:
         assert txt.y_offset < 0 and txt.text_baseline == "bottom"
         assert not [s for s in said if "no glyph mapper" in s], said
 
+
+    def test_an_lpoly_commands_layers(self, tmp_path):
+        """dash lpoly mpg weight [aw=price], ci: the band is an area
+        between the command's two bounds, the smooth a line on its
+        grid, both counted with the weight the member names (a variable
+        no plot is written on), round twoway's own points."""
+        figs, _html, said = standalone(tmp_path, make_spec(cf.lpoly_plots()))
+        fig = figs[0]
+        mine = [r for r in fig.renderers
+                if (getattr(r, "_dash_agg_config", None) or {}).get(
+                    "key") == "c_lpoly"]
+        keep = _DF[["mpg", "weight", "price"]].dropna()
+        frame = {c: keep[c].to_numpy(float) for c in keep}
+        drawn = set()
+        for r in mine:
+            part = r._dash_agg_config["spec"]["part"]
+            want = _cmd("c_lpoly", r._dash_agg_config["spec"], frame)
+            kind = type(r.glyph).__name__
+            cols = [c for c in ("gx", "lo", "hi", "s")
+                    if _P + c in r.data_source.data
+                    and (part, c) != ("at", "lo") and (part, c) != ("at", "hi")]
+            assert np.isfinite(_floats(want[_P + cols[-1]])).all()
+            for c in cols:
+                assert np.allclose(_floats(r.data_source.data[_P + c]),
+                                   _floats(want[_P + c]))
+            drawn.add((part, kind))
+        assert ("ci", "VArea") in drawn and ("at", "Line") in drawn
+        assert not [s for s in said if "no glyph mapper" in s], said
 
     def test_points_and_line_on_the_commands_columns(self, tmp_path):
         """dash quantile mpg: a scatter of Q on F and a line of the

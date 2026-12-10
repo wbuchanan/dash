@@ -140,3 +140,50 @@ def test_a_histogram_commands_layers_follow_the_kept_rows(tmp_path):
     assert 0 < n_kept < n_all
     assert after["area"] / before["area"] == pytest.approx(
         n_kept / n_all, rel=0.2)
+
+
+#: Every lpoly layer's glyph and the command columns its source holds.
+_READ_L = r"""
+(() => { const all = [...Bokeh.documents[0]._all_models.values()];
+ const f = all.filter(m => m.type === 'Plot' || m.type === 'Figure')[0];
+ const P = '%(P)s';
+ return JSON.stringify(f.renderers
+   .filter(r => r.data_source.data[P + 'gx'] !== undefined)
+   .map(r => { const o = {kind: r.glyph.type};
+     for (const c of ['gx', 'lo', 'hi', 's']) {
+       const v = r.data_source.data[P + c];
+       if (v !== undefined) o[c] = Array.from(v, t => Number.isFinite(t) ? t : null);
+     } return o; })); })()
+""" % {"P": _P}
+
+
+def test_an_lpoly_commands_band_and_smooth_follow_the_kept_rows(tmp_path):
+    """dash lpoly mpg weight [aw=price], ci after a move: the band's fill
+    and both its outlines, and the smooth, hold the function's columns
+    over the kept rows, counted with their weights."""
+    plots = cf.lpoly_plots()
+    spec = make_spec(plots, build_options={"filter": "foreign"})
+    _figs, html, _said = standalone(tmp_path, spec)
+    page = tmp_path / "l.html"
+    page.write_text(html, encoding="utf-8")
+    with RangeProbe(str(page)) as p:
+        p.wait_settled(3)
+        p._eval(_MOVE)
+        p.wait_settled(3)
+        after = json.loads(p._eval(_READ_L))
+        errors = p.js_errors()
+    assert not errors, errors
+    kept = _DF[_DF["foreign"] == 1]
+    frame = {c: kept[c].to_numpy(float) for c in ("mpg", "weight", "price")}
+    frame[dr._ROW_ID_COLUMN] = range(len(kept))
+    want = {k: dr._dash_cmd_data("c_lpoly", dict(frame), dict(
+        plots[k]["options"]["cm"], rows=None)) for k in (0, 2)}
+    assert any(v is not None for v in want[0][_P + "lo"])
+    kinds = [r["kind"] for r in after]
+    assert kinds.count("VArea") == 1 and kinds.count("Line") == 3
+    for r in after:
+        band = any(v is not None for c in ("lo", "hi") for v in r.get(c, ()))
+        for c in ("gx", "lo", "hi") if band else ("gx", "s"):
+            if c in r:
+                assert r[c] == pytest.approx(want[0 if band else 2][_P + c]), \
+                    (r["kind"], c)

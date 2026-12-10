@@ -578,10 +578,26 @@ const region = (ref, labels) => {
     // WP-45 GW-6: a grid drawn inside its graph region's margin (a
     // dash_graph_region box's CSS padding) is placed against that whole
     // box, as twoway measures from the graph's edge.
-    const g = graphBox(a).getBoundingClientRect();
+    const ge = graphBox(a);
+    const g = ge.getBoundingClientRect();
     c = pv.canvas_view.el.getBoundingClientRect();
     x0 = g.left - c.left; y0 = g.top - c.top; gw = g.width; gh = g.height;
     if (!(gw > 0) || !(gh > 0)) { return null; }
+    // The graph's box can settle after this cell's own size has (the
+    // width scale sizes the texts first), and the unit is the graph's
+    // smaller side: placed again when the box's size changes (a note
+    // sat 2 to 3 px off its margin at 700 px, measured 10dec2026).
+    pv.__dash_span_box = [gw, gh];
+    if (typeof ResizeObserver !== "undefined" && !pv.__dash_span_ro) {
+      pv.__dash_span_ro = new ResizeObserver(() => {
+        const q = ge.getBoundingClientRect(), b = pv.__dash_span_box;
+        if (!(q.width > 0) || !(q.height > 0) || b == null) { return; }
+        if (Math.abs(q.width - b[0]) > 0.5 || Math.abs(q.height - b[1]) > 0.5) {
+          try { fig.properties.inner_width.change.emit(); } catch (e) { /* placed at the next size */ }
+        }
+      });
+      pv.__dash_span_ro.observe(ge);
+    }
   } else if (pv.canvas_view != null) {
     // A figure inside its own graph region box (GW-6's margin round it,
     // no grid between): placed against that whole box, as above.

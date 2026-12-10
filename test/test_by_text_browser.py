@@ -305,3 +305,28 @@ class TestEdgeTitlesInChrome:
                 bad.append("%s: dash (%.3f, %.3f), twoway (%.3f, %.3f)"
                            % (text, gx, gy, wx, wy))
         assert not bad, bad
+
+
+class TestTheTitleRowIsAsTallAsTwoways:
+    """BUGS.md "by()'s title row was about twice as tall as twoway's":
+    by()'s own title moves the panels down by twoway's amount, within
+    0.02 of the graph's height (by_text_truth.json: the panel labels'
+    baseline 454.7 of 3240 under bp41's title, 258.2 without, bp01)."""
+
+    def test_the_panels_move_down_by_twoways_amount(self):
+        import by_axes_keys_browser_helpers as kb
+        import legend_span_browser_helpers as lsb
+        tops, want = {}, {}
+        for pid in ("bp01", "bp41"):
+            p = bt_h._truth()["probes"][pid]
+            spec = bt_h._probe_spec(p)
+            spec["build_options"]["scheme"] = \
+                spec["build_options"]["scheme"] or "stcolor"
+            st = kb._measure("saved", spec, lsb._BY_JS)[1400]["wide"]
+            g = st["grid"]
+            tops[pid] = (min(r[0] for r in st["prows"]) - g[1]) / (g[3] - g[1])
+            (want[pid],) = {t["y"] for t in p["svg"]
+                            if t["text"] in ("Domestic", "Foreign")}
+        moved = tops["bp41"] - tops["bp01"]
+        twoway = (want["bp41"] - want["bp01"]) / (float(p["canvas"]) * 0.6)
+        assert abs(moved - twoway) <= 0.02, (moved, twoway)

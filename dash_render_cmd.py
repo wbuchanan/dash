@@ -27,7 +27,7 @@ def _dash_cmd_dispatch(mapper):
 
 
 #: The command forms that have drawing code.
-_DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity")
+_DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly")
 
 
 def _dash_cmd_data(key, frame, spec):
@@ -92,8 +92,8 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
     # a weight ...), each a text; its columns: the variable, those the
     # member lists under ``also``, and the row ids.
     spec = {k: v for k, v in cm.items()
-            if k not in ("layer", "base", "y", "x", "yname", "xname",
-                         "also")}
+            if k not in ("layer", "base", "y", "y2", "x", "yname",
+                         "y2name", "xname", "also", "vars")}
     spec.update({"var": var, "row_id": rid, "prefix": _DASH_RP})
     cols = [var] + [c for c in str(cm.get("also", "")).split()
                     if c in source.data and c != var] + [rid]
@@ -107,7 +107,9 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
             dict(spec, rows=members)))
     src = held[at]
     fn = getattr(mapper, "map_" + base)
-    out = fn(fig, src, P + str(cm.get("y", "")), P + str(cm.get("x", "")),
+    # A range type (``y2``: a band's upper column) is drawn from three.
+    ycols = [P + str(cm.get(c, "")) for c in ("y", "y2") if cm.get(c)]
+    out = fn(fig, src, *ycols, P + str(cm.get("x", "")),
              {k: v for k, v in options.items() if k != "cm"},
              view=None, color_idx=color_idx)
     rends = [r for r in (out if isinstance(out, (list, tuple)) else [out])
@@ -119,7 +121,7 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
                               "cols": cols}
         r._dash_agg_rows = rows
     fields = [(P + str(cm.get(c, "")), str(cm.get(c + "name") or c))
-              for c in ("y", "x")]
+              for c in ("y", "y2", "x") if cm.get(c)]
     for r in rends:
         r._dash_shape_hover = [(t, "@{%s}" % f) for f, t in fields]
     # A layer of points that are data rows lists them and selects them;

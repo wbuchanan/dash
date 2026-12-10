@@ -5852,6 +5852,15 @@ def _dash_option_columns(options, columns=None):
         if columns is not None and v not in columns:
             continue
         out.append(v)
+    # A command form's layer (WP-54): the variables its page function
+    # reads beside the plot's own (a weight, a bandwidth's), listed by
+    # its member under "also".
+    cm = (options or {}).get("cm")
+    if isinstance(cm, dict):
+        for v in str(cm.get("also", "") or "").split():
+            if v not in out and _dash_is_stata_name(v) and (
+                    columns is None or v in columns):
+                out.append(v)
     return out
 
 

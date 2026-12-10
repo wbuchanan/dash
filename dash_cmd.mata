@@ -71,25 +71,25 @@ string matrix _dash_cmd_only()
              "kdensity", "plot", "plot", "required", "1", "1" \
              "kdensity", "addplot", "addplot", "required", "1", "1" \
              "kdensity", "stopts", "stop", "required", "0", "1")
-    t = t \ ("lowess", "nograph", "nog", "never", "1", "0" \
-             "lowess", "generate", "gen", "required", "1", "0" \
-             "lowess", "plotopts", "plotop", "required", "1", "0" \
-             "lowess", "lineopts", "lineop", "required", "1", "0" \
-             "lowess", "rlopts", "rlop", "required", "1", "0" \
-             "lowess", "plot", "plot", "required", "1", "0")
-    t = t \ ("lowess", "addplot", "addplot", "required", "1", "0" \
-             "lpoly", "ci", "ci", "never", "1", "0" \
-             "lpoly", "generate", "gen", "required", "1", "0" \
-             "lpoly", "at", "at", "required", "1", "0" \
-             "lpoly", "pwidth", "pw", "required", "1", "0" \
-             "lpoly", "var", "v", "required", "1", "0")
-    t = t \ ("lpoly", "level", "l", "required", "1", "0" \
-             "lpoly", "nograph", "nogr", "never", "1", "0" \
-             "lpoly", "noscatter", "nosc", "never", "1", "0" \
-             "lpoly", "lineopts", "lineop", "required", "1", "0" \
-             "lpoly", "addplot", "addplot", "required", "1", "0" \
-             "lpoly", "ciopts", "ciop", "required", "1", "0")
-    t = t \ ("lpoly", "se", "se", "required", "0", "0")
+    t = t \ ("lowess", "nograph", "nog", "never", "1", "1" \
+             "lowess", "generate", "gen", "required", "1", "1" \
+             "lowess", "plotopts", "plotop", "required", "1", "1" \
+             "lowess", "lineopts", "lineop", "required", "1", "1" \
+             "lowess", "rlopts", "rlop", "required", "1", "1" \
+             "lowess", "plot", "plot", "required", "1", "1")
+    t = t \ ("lowess", "addplot", "addplot", "required", "1", "1" \
+             "lpoly", "ci", "ci", "never", "1", "1" \
+             "lpoly", "generate", "gen", "required", "1", "1" \
+             "lpoly", "at", "at", "required", "1", "1" \
+             "lpoly", "pwidth", "pw", "required", "1", "1" \
+             "lpoly", "var", "v", "required", "1", "1")
+    t = t \ ("lpoly", "level", "l", "required", "1", "1" \
+             "lpoly", "nograph", "nogr", "never", "1", "1" \
+             "lpoly", "noscatter", "nosc", "never", "1", "1" \
+             "lpoly", "lineopts", "lineop", "required", "1", "1" \
+             "lpoly", "addplot", "addplot", "required", "1", "1" \
+             "lpoly", "ciopts", "ciop", "required", "1", "1")
+    t = t \ ("lpoly", "se", "se", "required", "0", "1")
     // END table cmd_options
     return(t)
 }
@@ -220,7 +220,9 @@ void _dash_cmd_take(string scalar opts, string scalar decl)
 // "base":"<base>", <pairs>}, in dash__cm_m<k>.  pairs is a row vector of
 // names and texts by turns, written as JSON strings; the page function's
 // column names (y, x) and what the layer's hover and table call them are
-// among them.  A pair ("own", "1") marks a layer twoway's own type
+// among them; the pair "also" lists the variables the page function
+// reads beside the plot's own, written under "vars" too, so the data
+// hold them.  A pair ("own", "1") marks a layer twoway's own type
 // draws and counts (a histogram's bars, a kdensity's curve): its plot
 // keeps its type, and gets the member only when there are further pairs
 // (dash__cm_o<k>: "1" keep the type and add the member, "2" keep the
@@ -236,6 +238,10 @@ void _dash_cmd_layer(real scalar k, string scalar base, string rowvector pairs)
     for (i = 1; i + 1 <= cols(pairs); i = i + 2) {
         if (pairs[i] == "own") own = (cols(pairs) > 2 ? 1 : 2)
         m = m + "," + q + pairs[i] + q + ":" + q + _dash_json_escape(pairs[i + 1]) + q
+        // The variables the page function reads beside the plot's own
+        // (a weight, a bandwidth's) reach the data under "vars", the key
+        // _dash_extract_vars reads whole.
+        if (pairs[i] == "also" & strtrim(pairs[i + 1]) != "") m = m + "," + q + "vars" + q + ":" + q + _dash_json_escape(strtrim(pairs[i + 1])) + q
     }
     st_global("dash__cm_b" + strofreal(k), base)
     st_global("dash__cm_m" + strofreal(k), m + "}")

@@ -667,6 +667,12 @@ COVERAGE = {
         "_dash_cmd_k_c_kdensity": ("test_wp54_truth.cscript:Q5405-1",
                                    "test_wp54_truth.cscript:Q5405-2",
                                    "test_wp54_truth.cscript:Q5405-3"),
+        "_dash_cmd_k_c_lowess": ("test_wp54_truth.cscript:Q5406-1",
+                                 "test_wp54_truth.cscript:Q5406-2",
+                                 "test_wp54_truth.cscript:Q5406-3"),
+        "_dash_cmd_k_c_lpoly": ("test_wp54_truth.cscript:Q5406-1",
+                                "test_wp54_truth.cscript:Q5406-2",
+                                "test_wp54_truth.cscript:Q5406-3"),
         "_dash_cmd_split": ("test_wp54_truth.cscript:Q5402-2",
                             "test_wp54_truth.cscript:Q5402-3"),
         # Q5402-4: its own function dropped and put back, then every
