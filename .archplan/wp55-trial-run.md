@@ -87,6 +87,18 @@ Not measured: whether the current graph changes (the cases start with no graph i
 | Q-55.7 The chooser of `estat coefplot` | after sqreg and ivqregress the same word draws; after anything else Stata says 321 "estat coefplot not valid" | the chooser reads `e(cmd)`; any other model gets Stata's own refusal |
 | Q-55.8 (new) `roccomp, by()` that never returns | see "Found on the way" | dash refuses, in its own words, a `by()` group that holds one outcome only, before calling Stata |
 
+## Rulings (10dec2026, the maintainer: "Accept all")
+
+| Id | Ruling |
+|---|---|
+| A-68 to A-73 | accepted as proposed |
+| D117 (Q-55.2) | without `graph` (or with `nograph`): Stata's output, no graph registered, one note |
+| D118 (Q-55.3) | under a filter the points of filtered-out rows are hidden; line layers and the cue stay |
+| D119 (Q-55.4) | several graphs from one command are registered under Stata's names `<name>1`, `<name>2`, ... |
+| D120 (Q-55.6) | Stata's printed text is let print |
+| D121 (Q-55.7) | `estat coefplot`'s chooser reads `e(cmd)`; any other model gets Stata's own refusal |
+| D122 (Q-55.8) | dash refuses, in its own words, a `roccomp, by()` group holding one outcome only, before calling Stata |
+
 ## Files
 
 - `scripts/extract_model_truth.do` (parts S, E, M, R; P writes the fixtures again from the logs).
