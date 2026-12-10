@@ -158,16 +158,17 @@ end
 // ================================================================
 program define _dash_cmd_k_c_rvfplot, rclass
     version 19
-    _dash_cmd_stata_points rvfplot `macval(0)'
+    _dash_cmd_stata_points "rvfplot" `macval(0)'
     return add
 end
 
 // ================================================================
-// _dash_cmd_stata_points <command> <rest as typed>  -- a graph Stata's
+// _dash_cmd_stata_points "<command>" <rest as typed>  -- a graph Stata's
 // own command draws from a fitted model, read from that command's graph
 // (WP-55 TR-55.3, M8, A-68)
 // ================================================================
-// dash fits nothing.  Stata's command is run as typed with -nodraw- and a
+// dash fits nothing.  <command> is the command's word or words ("fp
+// plot"), in quotes.  Stata's command is run as typed with -nodraw- and a
 // temporary name(), after the caller's r() is put back (A-69: dash.ado
 // holds it at dash's first line); what it prints is Stata's (D120) and a
 // refusal is Stata's message and return code (TR-55.7).  dash's own
