@@ -266,6 +266,11 @@ class TestFamilies:
                           ("grmeanby foreign rep78, summarize(mpg)", "grmeanby"),
                           ("histogram mpg, normal", "histogramcmd"),
                           ("hist mpg", "histogramcmd"), ("lpoly mpg weight", "lpolycmd"),
+                          ("rvfplot, mcolor(red)", "rvfplot"), ("lvr2plot", "lvr2plot"),
+                          ("marginsplot", "marginsplot"), ("fp plot, residuals(none)", "fpplot"),
+                          ("estat coefplot", "estatcoefplot"),
+                          ("estat waldplot, level(90)", "estatwaldplot"),
+                          ("estat summarize", None), ("fp generate x", None),
                           ("graph qnorm mpg", None), ("kdens mpg", None),
                           ("graph export x.png", None), ("matrix dir", None),
                           ("graph twoway bar y x", None),
@@ -296,7 +301,22 @@ class TestFamilies:
         # Every row is on the gallery, on its family's page.
         assert {p: len(r) for p, r in gallery.pages(rows).items()} == {
             "graphbar": 1, "hbar": 1, "graphdot": 1}
+        # fit: lines are run after the data, for the rows after them; the
+        # same command under two models is two rows.
+        fitted = gallery.family_rows(family_file(tmp_path, (
+            "data: auto\nfit: quietly regress price mpg\nfit: quietly margins\n"
+            "marginsplot\nrvfplot\nfit: quietly regress mpg weight\nrvfplot\n"
+            "data: auto\ngraph bar mpg\n")))
+        assert [r["example"].get("refit") for r in fitted] == [
+            ["quietly regress price mpg", "quietly margins"],
+            ["quietly regress price mpg", "quietly margins"],
+            ["quietly regress mpg weight"], None]
+        assert fitted[2]["example"]["setup"] == ["sysuse auto, clear",
+                                                 "quietly regress mpg weight"]
+        assert fitted[1]["id"] != fitted[2]["id"]
+        assert fitted[3] == family_row("graph bar mpg")
         for bad in ("graph bar mpg\n",                       # no data: line before it
+                    "data: auto\nfit: regress mpg weight\nrvfplot\nrvfplot\n",
                     "data: auto\nscatter mpg weight\n",      # not a family's command
                     "data: auto\ngraph bar mpg\ngraph bar mpg\n",   # twice
                     "data: Auto x\ngraph bar mpg\n"):
@@ -327,6 +347,13 @@ class TestPanelTexts:
         f = family_row("graph hbar mpg, over(rep78)")
         assert gallery.panel_texts(f, "twoway", "live") == (
             "Stata on graph hbar", "graph hbar mpg, over(rep78)", "")
+        # A graph from a fitted model shows the model above its command.
+        m = family_row("rvfplot")
+        m["example"]["refit"] = ["quietly regress mpg weight"]
+        assert gallery.panel_texts(m, "twoway", "live") == (
+            "Stata on rvfplot", "quietly regress mpg weight\nrvfplot", "")
+        assert gallery.panel_texts(m, "dash", "live")[1] == (
+            "quietly regress mpg weight\ndash rvfplot")
         assert gallery.panel_texts(f, "dash", "live") == (
             "Stata on dash", "dash hbar mpg, over(rep78)", "")
         r = _row("a-1", verdict="Close", summary_="x-axis ticks, legend keys")
@@ -511,6 +538,17 @@ class TestWritePage:
         assert do.count("##GRAPH") == 2 and do.count("##IMAGE") == 3
         assert do.rstrip().endswith('display "##BUILD " _rc')
 
+        # A row drawn from a fitted model has its setup run again right
+        # before its dash command; no other row has.
+        fit = _row("d-4", setup=["sysuse auto, clear", "quietly regress mpg weight"],
+                   cmd="rvfplot")
+        fit["example"].update(dash_cmd="dash rvfplot", refit=["quietly regress mpg weight"])
+        do, kinds, pdir, out = _page_do(tmp_path / "fit", [rows[0], fit], page="rvfplot")
+        again = 'frame gf2: quietly do "%s/setup_2.do"' % pdir
+        assert do.count(again) == 1 and do.count("quietly do") == 1
+        assert do.index(again) < do.index("frame gf2: capture noisily dash rvfplot, name(g2)")
+        assert (pdir / "setup_2.do").read_text(encoding="utf-8") == (
+            "sysuse auto, clear\nquietly regress mpg weight\n")
     def test_captions_are_read_not_typed(self, tmp_path, cache):
         cmd = 'scatter mpg weight, title("a `b\' $x")'
         do, _, pdir, _ = _page_do(tmp_path, [_row("a-1", cmd=cmd)])

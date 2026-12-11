@@ -9,6 +9,8 @@
 {viewerjumpto "Differences from Stata's other graph commands" "dash##differences_graph"}{...}
 {viewerjumpto "Stata's distribution commands" "dash##cmdforms"}{...}
 {viewerjumpto "Differences from Stata's distribution commands" "dash##differences_cmd"}{...}
+{viewerjumpto "Graphs from a fitted model" "dash##modelforms"}{...}
+{viewerjumpto "Differences from Stata's graphs from a fitted model" "dash##differences_model"}{...}
 {viewerjumpto "Subcommands"       "dash##subcommands"}{...}
 {viewerjumpto "The registry"      "dash##registry"}{...}
 {viewerjumpto "Dashboard Options" "dash##dashboard_options"}{...}
@@ -229,6 +231,12 @@ and {cmd:lpoly} commands and its distribution commands, {cmd:qnorm},
 {cmd:symplot}, {cmd:spikeplot}, {cmd:dotplot}, {cmd:grmeanby},
 {cmd:gladder} and {cmd:qladder}; see
 {help dash##cmdforms:Stata's distribution commands}.
+
+{pstd}
+{cmd:dash} draws the graphs Stata draws from a fitted model or from
+{cmd:margins} -- {cmd:rvfplot}, {cmd:avplots}, {cmd:lroc},
+{cmd:marginsplot} and fifteen more; see
+{help dash##modelforms:Graphs from a fitted model}.
 
 {pstd}
 In a Jupyter notebook, {cmd:dash} draws {cmd:twoway}'s graphs in the cell; see
@@ -2456,7 +2464,7 @@ and in notebooks.  Type the command as you type it for Stata, with
 {p 8 16 2}{cmd:dash qqplot} {it:yvar} {it:xvar} {ifin} [{cmd:,} {it:options}]{p_end}
 {p 8 16 2}{cmd:dash spikeplot} {varname} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
 {p 8 16 2}{cmd:dash dotplot} {varlist} {ifin} [{cmd:,} {it:options}]{p_end}
-{p 8 16 2}{cmd:dash grmeanby} {varlist} {ifin} {weight}{cmd:,} {cmdab:su:mmarize(}{varname}{cmd:)} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash grmeanby} {varlist} {ifin} {weight}{cmd:,} {cmd:summarize(}{varname}{cmd:)} [{it:options}]{p_end}
 {p 8 16 2}{cmd:dash gladder} | {cmd:qladder} {varname} {ifin} [{cmd:,} {it:options}]{p_end}
 
 {pstd}
@@ -2580,6 +2588,146 @@ the titles, {cmd:rows()}, {cmd:cols()}, {cmd:holes()}, {cmd:colfirst},
 {phang2}8.  {ul:Places within a few pixels.}  Each command was laid
     beside Stata's own picture: apart from the entries above, what is
     drawn stands within 2% of the graph's size of Stata's place.
+
+
+{marker modelforms}{...}
+{title:Graphs from a fitted model}
+
+{pstd}
+{cmd:dash} draws nineteen of the graph commands Stata runs after a model
+or after {cmd:margins}, in saved pages and in notebooks.  Fit the model
+(or run {cmd:margins}) as always, then type the graph command as you
+type it for Stata, with {cmd:dash} in front:
+
+{p 8 16 2}{cmd:dash rvfplot} | {cmd:lvr2plot} | {cmd:avplots} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash rvpplot} | {cmd:avplot} | {cmd:cprplot} | {cmd:acprplot} {it:indepvar} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash lroc} | {cmd:lsens} [{it:depvar}] {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash roctab} {it:refvar} {it:classvar} {ifin} {weight}{cmd:,} {cmd:graph} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash roccomp} {it:refvar} {it:classvar} [{it:classvars}] {ifin} {weight}{cmd:,} {cmd:graph} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash rocplot} | {cmd:rocregplot} | {cmd:npgraph} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash fracplot} [{varname}] {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash fp plot} {ifin}{cmd:,} {cmd:residuals(}{it:res_option}{cmd:)} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash marginsplot} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash estat coefplot} | {cmd:estat waldplot} [{cmd:,} {it:options}]{p_end}
+
+{pstd}
+The syntax, the options and the model each command needs are Stata's:
+see {helpb regress postestimation diagnostic plots} ({cmd:rvfplot},
+{cmd:rvpplot}, {cmd:avplot}, {cmd:avplots}, {cmd:cprplot},
+{cmd:acprplot}, {cmd:lvr2plot}), {helpb lroc}, {helpb lsens},
+{helpb roctab}, {helpb roccomp}, {helpb rocplot} (after {cmd:rocfit}),
+{helpb rocregplot} (after {cmd:rocreg}), {helpb npregress kernel postestimation}
+({cmd:npgraph}), {helpb fracplot} (after {cmd:fracpoly} or {cmd:mfp}),
+{helpb fp postestimation} ({cmd:fp plot}), {helpb marginsplot},
+{helpb sqreg postestimation} and {helpb ivqregress postestimation}
+({cmd:estat coefplot}, {cmd:estat waldplot}).  This section and the list
+after it say only what is different.
+
+{pstd}
+{ul:Stata computes, dash draws.}  {cmd:dash} runs Stata's own command,
+without its graph, and draws the points, lines, bands, titles, notes,
+axis labels and legend Stata's command made.  So every option Stata's
+command takes is taken, whatever Stata prints is printed, and where
+Stata stops -- no model in memory, the wrong model, {cmd:marginsplot}
+when the last command was not {cmd:margins}, an option the command does
+not take -- the message and the return code are Stata's.  {cmd:dash}
+never fits a model.  {cmd:dash}'s own {cmd:name()}, {cmd:table} and
+{cmd:hover()} are taken on every one.
+
+{pstd}
+{ul:What is left behind.}  The estimation results, the data, their sort
+order and Stata's graphs in memory are as they were before the command;
+variables are created only by the options with which Stata's command
+creates them ({cmd:lsens}'s {cmd:genprob()}, {cmd:gensens()} and
+{cmd:genspec()}).  {cmd:r()} holds what Stata's command leaves, and
+{cmd:r(filename)} (see {help dash##results:Stored results}).  One
+{cmd:margins} serves every {cmd:dash marginsplot} typed after it.
+
+{pstd}
+{ul:Commands that draw only when asked.}  {cmd:roctab} and
+{cmd:roccomp} draw only with {cmd:graph}; {cmd:lroc} and {cmd:lsens}
+draw unless {cmd:nograph} is typed.  When the line draws nothing in
+Stata, {cmd:dash} runs Stata's command as typed, draws nothing,
+registers no graph, and says so in one note; Stata's output and
+{cmd:r()} are left.
+
+{pstd}
+{ul:Filters.}  A graph drawn from a fitted model is not computed again
+when a filter of the page moves: the model is Stata's, and the page
+does not fit models.  Once a filter leaves out a row, the page says so
+in a line by the filters ("This graph was drawn from a fitted model; it
+does not change when the page is filtered.") and marks the graph.  Two
+things do follow a filter:
+
+{phang2}o  Where the graph holds one point an observation
+    ({cmd:rvfplot}, {cmd:rvpplot}, {cmd:lvr2plot}, {cmd:avplot},
+    {cmd:avplots}, {cmd:cprplot}, {cmd:acprplot}, {cmd:npgraph},
+    {cmd:fracplot}), the points of the rows a filter leaves out are
+    hidden.  Each point left is still the full sample's: lines, bands
+    and notes stay as drawn.  On {cmd:cprplot}, {cmd:acprplot},
+    {cmd:npgraph} and {cmd:fracplot} the points are not tied to their
+    rows when {cmd:mlabel()} is typed.
+
+{phang2}o  {cmd:roctab} and {cmd:roccomp} draw from data, not from a
+    model: their curves, and the area written in the note or the
+    legend, are counted again by the page from the rows left.
+    {cmd:roccomp} with {cmd:binormal} or {cmd:separate} is drawn from
+    Stata's own points and stays as drawn.
+
+{pstd}
+{ul:Several panels, several graphs.}  {cmd:dash avplots} is one graph
+of a panel a regressor, and takes {cmd:graph combine}'s options
+({cmd:rows()}, {cmd:cols()}, {cmd:title()}, {cmd:ycommon} and the
+rest).  {cmd:marginsplot}'s {cmd:bydimension()} draws a panel a level.
+Its {cmd:graphdimension()} makes a graph a level, as in Stata: each is
+registered under the name typed and its number ({cmd:name(m)} gives
+{cmd:m1}, {cmd:m2}, ...), so a dashboard's layout names them one by
+one.
+
+{pstd}
+{ul:estat.}  {cmd:dash estat coefplot} and {cmd:dash estat waldplot}
+are Stata's {cmd:estat} subcommands of the model in memory
+({cmd:sqreg} and {cmd:ivqregress} for {cmd:coefplot}, {cmd:ivqregress}
+for {cmd:waldplot}); after any other model the refusal is Stata's.
+No other {cmd:estat} subcommand is taken by {cmd:dash}.
+
+
+{marker differences_model}{...}
+{title:Differences from Stata's graphs from a fitted model}
+
+{phang2}1.  {ul:by() and overlays.}  Stata refuses {cmd:by()} on every
+    one of these commands but {cmd:marginsplot} and
+    {cmd:roccomp}, and so does {cmd:dash}, with Stata's words.  None
+    can be joined to another plot with {cmd:||} or parentheses;
+    {cmd:addplot()} is passed to Stata's command, which draws or
+    refuses it.
+
+{phang2}2.  {ul:roccomp by() with a one-outcome group.}  When a group
+    of {cmd:roccomp}'s {cmd:by()} holds one outcome only (every
+    reference value 0, or every one 1), {cmd:dash roccomp} stops
+    before Stata is called, r(198), naming the group; Stata's own
+    command does not return on such data.
+
+{phang2}3.  {ul:roctab and roccomp after a filter.}  The curve and the
+    area follow a filter; the standard error, the confidence bounds,
+    the test of equal areas and every table are Stata's, from the
+    full data, and are not shown in the page.  {cmd:r()} is what
+    Stata returned when the graph was made.
+
+{phang2}4.  {ul:Hover.}  A point shows its values, a margin its level
+    labels, its value and its interval, and a band both its bounds.
+    Stata's pictures have no hover.
+
+{phang2}5.  {ul:The graph is made once more by Stata.}  Each of these
+    commands runs Stata's command when {cmd:dash} registers the graph,
+    so it takes the time Stata's command takes (a bootstrap interval
+    of {cmd:rocregplot} is read from {cmd:bfile()}, as in Stata, not
+    drawn again).
+
+{phang2}6.  {ul:Places within a few pixels.}  Each command was laid
+    beside Stata's own picture: what is drawn stands within 2% of the
+    graph's size of Stata's place.  {cmd:roccomp, separate}'s panels
+    stand 21 pixels left of Stata's on a graph 528 wide.
 
 
 {marker subcommands}
@@ -4520,11 +4668,22 @@ after {cmd:else} and a one-line {cmd:if}'s condition:
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:hbar}, {cmd:box}, {cmd:hbox}, {cmd:pie}, {cmd:matrix}, {cmd:matri}, {cmd:matr}, {cmd:mat}}{cmd:dash} and that word: {cmd:dash hbar}, {cmd:dash box}{p_end}
 {p2col:{cmd:qnorm}, {cmd:pnorm}, {cmd:qchi}, {cmd:pchi}, {cmd:qqplot}, {cmd:quantile}, {cmd:symplot}, {cmd:spikeplot}, {cmd:dotplot}, {cmd:grmeanby}, {cmd:gladder}, {cmd:qladder}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:histogram}, {cmd:hist}, {cmd:kdensity}, {cmd:lowess}, {cmd:lpoly}}Stata's command of that name, drawn by {cmd:dash} (echoed as {cmd:dash __command} and the line){p_end}
+{p2col:{cmd:rvfplot}, {cmd:rvpplot}, {cmd:avplot}, {cmd:avplots}, {cmd:cprplot}, {cmd:acprplot}, {cmd:lvr2plot}, {cmd:lroc}, {cmd:lsens}, {cmd:rocplot}, {cmd:rocregplot}, {cmd:npgraph}, {cmd:fracplot}, {cmd:fp plot}, {cmd:marginsplot}, {cmd:estat coefplot}, {cmd:estat waldplot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:display}, {cmd:displa}, {cmd:displ}, {cmd:disp}, {cmd:dis}, {cmd:di}}skipped{p_end}
 {p2colreset}{...}
+
+{pstd}
+A line is rewritten where Stata would draw from it.  So {cmd:rvfplot},
+{cmd:lvr2plot}, {cmd:avplots}, {cmd:lroc}, {cmd:lsens}, {cmd:rocplot},
+{cmd:rocregplot}, {cmd:npgraph}, {cmd:fracplot}, {cmd:marginsplot},
+{cmd:estat coefplot} and {cmd:estat waldplot} are rewritten with nothing
+after them too, the fitted model or {cmd:margins} being all they read;
+a line of {cmd:lroc} or {cmd:lsens} with {cmd:nograph} is left to Stata;
+and {cmd:roctab} and {cmd:roccomp} lines are rewritten, with {cmd:dash}
+in front, only when they hold the option {cmd:graph}.
 
 {pstd}
 Stata's echo of each command in the cell's output shows it as rewritten:

@@ -124,7 +124,7 @@ _MARK_RE = re.compile(r"^##(FRAME|IMAGE|GRAPH|STATIC|BUILD)\s+(\S+)(?:\s+(-?\d+)
 _DATA_URI_RE = re.compile(r"data:image/([^;,\"'\s)]+)((?:;[^,\"'\s)]*)?),([^\"'\s)<>]*)", re.I)
 _IMAGE_RE = re.compile(r"<image\b[^>]*>", re.I)
 _HREF_RE = re.compile(r"(?:^|\s)(?:xlink:)?href\s*=\s*(\"[^\"]*\"|'[^']*')", re.I)
-_TWO_WORDS_RE = re.compile(r"\s*([A-Za-z_]+)\s+([A-Za-z_]+)")
+_TWO_WORDS_RE = re.compile(r"\s*([A-Za-z_][A-Za-z0-9_]*)(?:\s+([A-Za-z_]+))?")
 _DATA_RE = re.compile(r"^data:\s*([a-z0-9_]+)$")
 
 
@@ -207,13 +207,17 @@ def family_page(cmd):
     for graph hbar, "graphdot" for graph dot, "box", "hbox", "pie" and
     "matrix" for graph box, hbox, pie and matrix, by its first two words as
     the notebook's rewriter reads them (dash_magic's table of first
-    words); a distribution command's own word ("qnorm"); COMMAND_PAGES'
-    for histogram, kdensity, lowess and lpoly; None for any other
-    command."""
+    words); a distribution command's own word ("qnorm") and the word of a
+    command that draws from a fitted model ("rvfplot"; the two words of
+    fp plot, estat coefplot and estat waldplot written as one);
+    COMMAND_PAGES' for histogram, kdensity, lowess and lpoly; None for any
+    other command."""
     m = _TWO_WORDS_RE.match(cmd)
     if not m:
         return None
-    w1, w2 = m.group(1), m.group(2)
+    w1, w2 = m.group(1), m.group(2) or ""
+    if (w1, w2) in dash_magic._TWO_WORD_COMMANDS:
+        return w1 + w2
     if w1 in dash_magic._BARE_COMMAND_WORDS:
         return COMMAND_PAGES.get(w1)
     if w1 in dash_magic._COMMAND_WORDS:
@@ -236,10 +240,15 @@ def family_rows(path):
     """The rows of the family example list *path*, in its order, in the
     shape write_page reads.  The list holds one Stata command a line; blank
     lines and # comments are skipped and a `data: <name>' line names the
-    dataset (sysuse <name>, clear) of the commands after it.  ValueError for
-    a command before any data: line, one that is no family's, or one listed
-    twice."""
-    rows, seen, data = [], set(), None
+    dataset (sysuse <name>, clear) of the commands after it.  `fit: <Stata
+    line>' lines after it are run after the data are loaded, for the
+    commands that draw from a fitted model: the lines of one run of fit:
+    lines hold until the next run or the next data: line, and their rows
+    are marked "refit" (write_page runs the setup again before the dash
+    command, as estimation results are not a frame's).  ValueError for a
+    command before any data: line, one that is no family's, or one listed
+    twice under one setup."""
+    rows, seen, data, fit, fresh = [], set(), None, [], True
     with open(path, encoding="utf-8") as fh:
         for n, raw in enumerate(fh, 1):
             cmd = raw.strip()
@@ -249,20 +258,29 @@ def family_rows(path):
                 m = _DATA_RE.match(cmd)
                 if not m:
                     raise ValueError("gallery: %s line %d: not `data: <name>'" % (path, n))
-                data = m.group(1)
+                data, fit, fresh = m.group(1), [], True
                 continue
+            if cmd.startswith("fit:"):
+                if fresh:
+                    fit, fresh = [], False
+                fit = fit + [cmd[4:].strip()]
+                continue
+            fresh = True
             page = family_page(cmd)
-            if page is None or data is None or cmd in seen:
+            ident = "\n".join(fit + [cmd])
+            if page is None or data is None or ident in seen:
                 raise ValueError("gallery: %s line %d: %s" % (path, n, (
                     "not a graph bar, graph hbar or graph dot command" if page is None else
                     "no data: line before it" if data is None else "listed twice")))
-            seen.add(cmd)
+            seen.add(ident)
             rows.append({
                 "id": "family-%s-%s" % (page,
-                                        hashlib.sha1(cmd.encode("utf-8")).hexdigest()[:8]),
+                                        hashlib.sha1(ident.encode("utf-8")).hexdigest()[:8]),
                 "example": {"cmd": cmd, "dash_cmd": family_dash(cmd), "plottype": page,
-                            "data": data, "setup": ["sysuse %s, clear" % data]},
+                            "data": data, "setup": ["sysuse %s, clear" % data] + fit},
                 "verdict": {"gallery": True}})
+            if fit:
+                rows[-1]["example"]["refit"] = list(fit)
     return rows
 
 
@@ -454,6 +472,9 @@ def panel_texts(row, side, kind):
         raise ValueError("gallery: a panel is twoway's or dash's, not %r" % (side,))
     ex = row["example"]
     cmd = _clean(ex["cmd"] if side == "twoway" else ex["dash_cmd"], CAPTION_MAX)
+    if ex.get("refit"):
+        # The model the graph is drawn from, a line above the command.
+        cmd = "\n".join([_clean(f, CAPTION_MAX) for f in ex["refit"]] + [cmd])
     note = ""
     if side == "dash" and kind == "refused":
         v = row["verdict"]
@@ -605,6 +626,11 @@ def write_page(page, rows, out_dir, page_dir, repo):
         caps += list(captions(r, "twoway"))
         lines += _image("%s/%s-twoway.svg" % (svg, i), "t%d" % k, "%d,1" % k, "IMAGE", i)
         if kind == "live":
+            if r["example"].get("refit"):
+                # A fitted model and margins' results are the session's,
+                # not the frame's: the setup is run again right before.
+                lines.append('frame %s: quietly do "%s"' % (frame_of[i], os.path.join(
+                    page_dir, "setup_%s.do" % frame_of[i][2:])))
             lines += ["frame %s: capture noisily %s"
                       % (frame_of[i], with_name(r["example"]["dash_cmd"], "g%d" % k)),
                       "local rc = _rc",

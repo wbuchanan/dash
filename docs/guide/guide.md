@@ -237,9 +237,17 @@ Choose an origin in the filter and every graph is counted again from the cars le
 
 @example distribution 1200
 
+## Graphs from a fitted model
+
+The graphs Stata draws after a model are typed as for Stata with `dash` in front, after the model is fitted: `dash rvfplot`, `dash rvpplot`, `dash avplot`, `dash avplots`, `dash cprplot`, `dash acprplot` and `dash lvr2plot` after `regress`; `dash lroc` and `dash lsens` after `logistic`; `dash rocplot`, `dash rocregplot`, `dash npgraph`, `dash fracplot`, `dash fp plot`, `dash estat coefplot` and `dash estat waldplot` after their models; `dash marginsplot` after `margins`; and `dash roctab` and `dash roccomp` with `graph`, which need no model. Stata computes every number and `dash` draws it, so each option, each result and each error message is Stata's. The page below shows the residuals of a regression of price, its added-variable plots, the predicted price from `margins`, and the ROC curve of a logistic model.
+
+`dash` never fits a model. Choose a repair record in the filter: the points of the cars left out are hidden in the residual and added-variable plots, while their lines, the margins and the ROC curve stay as fitted, and a line by the filter says that those graphs do not change. Point at a margin to read its levels, its value and its interval.
+
+@example model 1100
+
 ## Jupyter notebooks
 
-In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar`, `graph dot`, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines are drawn by `dash` too, and so are the distribution commands (`qnorm`, `gladder` and the others); a cell's `histogram`, `kdensity`, `lowess` or `lpoly` line gives the Stata command's picture. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
+In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar`, `graph dot`, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines are drawn by `dash` too, and so are the distribution commands (`qnorm`, `gladder` and the others) and the graphs from a fitted model (`marginsplot` right after `margins`, `rvfplot` after `regress` and the others); a cell's `histogram`, `kdensity`, `lowess` or `lpoly` line gives the Stata command's picture. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
 
 - [The example notebook, run and saved as a page](docs/guide/examples/jupyter-notebook.html)
 - [Download the notebook](docs/guide/examples/jupyter-notebook.ipynb)

@@ -7,7 +7,10 @@ and dash graph dot), its graph box, graph hbox, graph pie and graph matrix
 (typed dash box, dash hbox, dash pie and dash matrix), its histogram,
 kdensity, lowess and lpoly commands and its distribution commands (qnorm,
 pnorm, qchi, pchi, qqplot, quantile, symplot, spikeplot, dotplot, grmeanby,
-gladder and qladder, each typed with dash in front), multi-graph layouts, linked brushing, filter widgets
+gladder and qladder, each typed with dash in front), the graphs Stata
+draws from a fitted model or from margins (rvfplot, avplots, lroc,
+marginsplot and fifteen more, typed with dash in front after the model),
+multi-graph layouts, linked brushing, filter widgets
 (dropdown/multi/slider/range) and KPI cards. Options are written as for
 twoway: what twoway refuses is refused, the options dash draws are drawn,
 and the few it does not draw are named in a note -- see `help dash`,

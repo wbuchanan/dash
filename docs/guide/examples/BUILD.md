@@ -18,5 +18,6 @@ from its row: run make guide to rebuild its page.
 | image-panel | 5605cfdc92497c52cb0777f4e0154fd8afc0047e2074ebeab2aef4f4075dcf65 | ddd97071 |
 | kpi | e5fcbab303b33edef312e3baa6c804df517c3a3cd435281f8bfb1d90c9e564a7 | ddd97071 |
 | linked | cab5cb7231538991c6b4afc3303da7fca01411bca9ee5a9aa1ad6ba12c01d626 | ddd97071 |
+| model | bb1976ef72fc51c4a300e33f4c98584f8dfa649da0ea5c9bd2f30a9fd20698ff | a9c0b9ac |
 | tables | 643054be2d44208f1d8453a8ee2a46bd9d3a2b1e6e43a7ac77e6821e6937d7a7 | ddd97071 |
 | tabs | 614373e2cced2c7a305ecf8e9b39827758dfff57bd07b9d3f4c1f12e4095340e | ddd97071 |

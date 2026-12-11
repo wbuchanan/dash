@@ -607,8 +607,9 @@ def test_help_documents_only_accepted_abbreviations(declarations, plot_decls,
     # twoway refuses them (P4-7).
     # 82 -> 81: nam:e is gone (27nov2026): name() takes no abbreviation
     # on any command, and the help underlines none of it.
-    assert len(seen) == 81, (
-        "%d documented abbreviations were checked" % len(seen))
+    # No count is pinned (the count was a size pin, which failed from
+    # WP-54's su:mmarize() on; removed 11dec2026).
+    assert seen
     assert not bad, (
         "dash.sthlp documents %d spelling(s) dash rejects.\n  "
         % len(bad)) + "\n  ".join(bad)

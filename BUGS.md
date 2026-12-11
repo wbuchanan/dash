@@ -7318,6 +7318,12 @@
   - Suggested fix: Draw the minor labels where the canvas does not clip them. Candidates: a second axis nearest the frame that holds the minor labels (its room given back by the labels' standoff), or one Label a text in the axis's side panel with its row taken back; the page's dash_minor_place must follow, and a headless picture test must read the painted text. A decision is needed before work: either changes the models every twoway page with minor labels holds.
   - Resolution: Open. dash matrix's own minor labels are fixed apart (texts at the annotation level on fixed ranges), which a twoway graph's moving ranges do not allow.
 
+- [ ] Title: marginsplot, bydimension(): the title's foot is covered by the panel headers when the graph is drawn narrow
+  - File Names and Line Numbers: dash_render_by.py (the title row of a by() graph on the panel grid); seen on docs/gallery/marginsplot.html, row 4
+  - Description: Found 11dec2026 on the gallery page (55-11), in headless Chrome. `margins foreign#rep78` then `dash marginsplot, bydimension(foreign)` in a cell about 590 px wide (half a page 1300 wide): the grey header strips of the panels cover the lowest 3 px or so of the title's letters ("Predictive margins of foreign#rep78 with 95% CIs": the g and p lose their tails). At the graph's own size the pair mp-by is "cannot be seen (D89)". Not checked: whether a twoway by() graph with a title does the same when narrow, and whether it began with the fix of by()'s title standing 9 px low (11a45af7).
+  - Suggested fix: Measure the title row at several widths against the header row; keep the title's row as tall as its font at every scale.
+  - Resolution: Open.
+
 - [x] Title: roccomp, separate was refused
   - File Names and Line Numbers: _dash_cmd.ado _dash_cmd_stata_points; dash_cmd.mata _dash_cmd_sp_panel; dash_render_by.py (the note row of a panel grid)
   - Description: Open since batch 55.2 (11dec2026): `dash roccomp ..., graph separate` stopped with "a graph for each curve (separate) is not drawn yet", where Stata draws a by() graph of a panel a curve.

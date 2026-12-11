@@ -281,3 +281,147 @@ gladder mpg in 1/50, percent kdensity fcolor(magenta)
 # qladder
 qladder mpg, mcolor(magenta)
 qladder price, grid mcolor(magenta)
+
+# WP-55 (55-11): the graphs Stata draws from a fitted model or from
+# margins, a page each.  Every command is the Stata command of a judged
+# image pair of scripts/corpus/model_pairs.jsonl, under that pair's model
+# (the fit: lines), key colours included.
+
+# rvfplot
+data: auto
+fit: quietly regress price mpg weight i.foreign
+rvfplot, mcolor(magenta) yline(0, lcolor(cyan))
+
+# rvpplot
+data: auto
+fit: quietly regress price mpg weight i.foreign
+rvpplot mpg, mcolor(magenta)
+
+# avplot
+data: auto
+fit: quietly regress price mpg weight i.foreign
+avplot mpg, mcolor(magenta) rlopts(lcolor(cyan))
+
+# avplots
+data: auto
+fit: quietly regress price mpg weight i.foreign
+avplots, mcolor(magenta) rlopts(lcolor(cyan))
+
+# cprplot
+data: auto
+fit: quietly regress price mpg weight i.foreign
+cprplot mpg, lowess mcolor(magenta) lsopts(lcolor(cyan))
+
+# acprplot
+data: auto
+fit: quietly regress price mpg weight i.foreign
+acprplot mpg, mspline mcolor(magenta) msopts(lcolor(cyan))
+
+# lvr2plot
+data: auto
+fit: quietly regress price mpg weight i.foreign
+lvr2plot, mcolor(magenta)
+
+# lroc
+data: auto
+fit: quietly logistic foreign mpg weight
+lroc, mcolor(magenta) lcolor(magenta) rlopts(lcolor(cyan))
+
+# lsens
+data: auto
+fit: quietly logistic foreign mpg weight
+lsens, mcolor(magenta cyan) lcolor(magenta cyan)
+
+# roctab
+data: auto
+roctab foreign mpg, graph plotopts(mcolor(magenta) lcolor(magenta)) rlopts(lcolor(cyan))
+
+# roccomp
+data: auto
+roccomp foreign mpg weight, graph plot1opts(mcolor(magenta) lcolor(magenta)) plot2opts(mcolor(cyan) lcolor(cyan))
+roccomp foreign mpg weight, graph separate plot1opts(mcolor(magenta) lcolor(magenta)) plot2opts(mcolor(magenta) lcolor(magenta)) rlopts(lcolor(cyan))
+
+# rocplot
+data: auto
+fit: clear
+fit: quietly set obs 10
+fit: generate byte disease = _n > 5
+fit: generate byte rating = mod(_n - 1, 5) + 1
+fit: generate int pop = real(word("33 6 6 11 2 3 2 2 11 33", _n))
+fit: quietly expand pop
+fit: quietly rocfit disease rating
+rocplot, confband plotopts(mcolor(magenta)) lineopts(lcolor(cyan))
+
+# rocregplot
+data: auto
+fit: quietly rocreg foreign mpg, probit ml
+rocregplot, plot1opts(mcolor(magenta)) line1opts(lcolor(cyan))
+
+# npgraph
+data: auto
+fit: quietly npregress kernel mpg weight
+npgraph, mcolor(magenta) lineopts(lcolor(cyan))
+
+# fracplot
+data: auto
+fit: quietly fracpoly: regress mpg weight foreign
+fracplot, mcolor(magenta) lineopts(lcolor(cyan))
+
+# fp plot
+data: auto
+fit: quietly fp <weight>: regress mpg <weight> foreign
+fp plot, residuals(none) lineopts(lcolor(magenta)) ciopts(color(cyan))
+
+# marginsplot
+data: auto
+fit: quietly regress price i.foreign##i.rep78 mpg
+fit: quietly margins foreign
+marginsplot, plotopts(lcolor(magenta) mcolor(magenta) msize(vlarge)) ciopts(lcolor(cyan))
+data: auto
+fit: quietly regress price i.foreign##i.rep78 mpg
+fit: quietly margins foreign#rep78
+marginsplot, plot1opts(lcolor(magenta) mcolor(magenta)) plot2opts(lcolor(cyan) mcolor(cyan))
+data: auto
+fit: quietly regress price i.foreign##i.rep78 mpg
+fit: quietly margins, at(mpg=(15(5)35))
+marginsplot, plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+data: auto
+fit: quietly regress price i.foreign##i.rep78 mpg
+fit: quietly margins foreign#rep78
+marginsplot, bydimension(foreign) plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+data: auto
+fit: quietly regress price i.foreign##i.rep78 mpg
+fit: quietly margins rep78
+marginsplot, horizontal plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+marginsplot, noci plotopts(lcolor(magenta) mcolor(magenta))
+data: auto
+fit: quietly regress price i.foreign##i.rep78 mpg
+fit: quietly margins, at(mpg=(15(5)35))
+marginsplot, recast(line) recastci(rarea) plotopts(lcolor(magenta)) ciopts(color(cyan))
+data: auto
+fit: quietly regress price i.foreign##i.rep78 mpg
+fit: quietly margins rep78
+marginsplot, recast(bar) plotopts(color(magenta)) ciopts(lcolor(cyan))
+data: auto
+fit: quietly regress price i.foreign##i.rep78 mpg
+fit: quietly margins, dydx(mpg) at(rep78=(1(1)5))
+marginsplot, plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+data: auto
+fit: quietly regress price i.foreign##i.rep78 mpg
+fit: quietly margins r.rep78, contrast
+marginsplot, plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+data: auto
+fit: quietly regress price i.foreign##i.rep78 mpg
+fit: quietly margins rep78, pwcompare
+marginsplot, plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+
+# estat coefplot
+data: auto
+fit: set seed 1
+fit: quietly sqreg price mpg weight, quantiles(.25 .5 .75) reps(20) nodots
+estat coefplot
+
+# estat waldplot
+data: auto
+fit: quietly ivqregress iqr price (mpg = trunk headroom turn), quantile(25 50 75)
+estat waldplot

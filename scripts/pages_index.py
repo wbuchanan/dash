@@ -76,7 +76,16 @@ FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "gra
                  "quantile": "quantile", "qnorm": "qnorm", "pnorm": "pnorm",
                  "qchi": "qchi", "pchi": "pchi", "qqplot": "qqplot",
                  "symplot": "symplot", "spikeplot": "spikeplot", "dotplot": "dotplot",
-                 "grmeanby": "grmeanby", "gladder": "gladder", "qladder": "qladder"}
+                 "grmeanby": "grmeanby", "gladder": "gladder", "qladder": "qladder",
+                 # WP-55: the graphs from a fitted model or from margins.
+                 "rvfplot": "rvfplot", "rvpplot": "rvpplot", "avplot": "avplot",
+                 "avplots": "avplots", "cprplot": "cprplot", "acprplot": "acprplot",
+                 "lvr2plot": "lvr2plot", "lroc": "lroc", "lsens": "lsens",
+                 "roctab": "roctab", "roccomp": "roccomp", "rocplot": "rocplot",
+                 "rocregplot": "rocregplot", "npgraph": "npgraph",
+                 "fracplot": "fracplot", "fpplot": "fp plot",
+                 "marginsplot": "marginsplot", "estatcoefplot": "estat coefplot",
+                 "estatwaldplot": "estat waldplot"}
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"
