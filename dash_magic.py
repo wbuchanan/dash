@@ -143,6 +143,12 @@ _FIRST_WORDS = (
     (("lsens",), (), "c_lsens", True),
     (("roctab",), (), "c_roctab", True),
     (("roccomp",), (), "c_roccomp", True),
+    (("rocplot",), (), "c_rocplot", True),
+    (("rocregplot",), (), "c_rocregplot", True),
+    (("npgraph",), (), "c_npgraph", True),
+    (("fracplot",), (), "c_fracplot", True),
+    (("fp",), ("plot",), "c_fp_plot", True),
+    (("avplots",), (), "c_avplots", True),
     # END table first_words
 )
 

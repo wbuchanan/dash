@@ -7459,3 +7459,13 @@
   - File Names and Line Numbers: _dash_cmd.ado (_dash_cmd_split)
   - Description: Measured 10dec2026 (WP-54 54-12): Stata's `lowess mpg weight, lineopts()` draws (rc 0); `dash lowess mpg weight, lineopts()` stops with twoway's "option lineopts() not allowed", r(198). The split reads each option with `syntax`, which does not take a required argument that is empty, so the token is handed to twoway. The same holds for the other options with a required argument (rlopts(), normopts(), kdenopts(), addlabopts(), ciopts()). Named in help dash, Differences from Stata's distribution commands, 1.
   - Suggested fix: In _dash_cmd_split take a token that is a declared name and an empty pair of parentheses as the command's own; a case in test_wp54_truth.cscript for each command.
+
+- [x] Title: The table under a graph of stored points failed to build when a point held a missing value
+  - File Names and Line Numbers: dash_render_cmd.py (_dash_cmd_points_layer)
+  - Description: Found 11dec2026 (WP-55 55-06): `dash rocplot, table` (a scatter of 306 stored rows, most of them missing) stopped with "failed to build figure: index 7 is out of bounds". The layer listed its table's rows by the count of stored points; twoway's scatter mapper draws only the rows that hold a point.
+  - Resolution: Fixed 11dec2026: the table's rows are the drawn source's rows. Regression test, seen to fail first: test/test_cmd_forms.py TestStoredPoints::test_the_layers_are_statas_points_and_are_marked[rocplot_confband].
+
+- [ ] Title: A title of two lines is drawn with its lines flush left of each other; twoway centres each line
+  - File Names and Line Numbers: dash_render_text.py (the title's text box)
+  - Description: Seen 11dec2026 (WP-55 55-07) in the whole image of the pair fracplot-fit: `title("Fractional polynomial (-2 -2)," "adjusted for covariates")` is drawn as a centred block whose two lines start at one place; Stata centres each line on the graph. Not fracplot's: `dash scatter mpg weight, title("a long first line," "short")` draws the same. Not measured with pairs.py (the pair's keys are the points and the line, which stand within D89).
+  - Suggested fix: Centre each line of a title, subtitle, note or caption placed at the centre (text-align of the box), with a pair whose key is the title's colour.

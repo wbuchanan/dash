@@ -32,7 +32,8 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_symplot", "c_spikeplot", "c_grmeanby", "c_dotplot",
                   "c_rvfplot", "c_rvpplot", "c_lvr2plot", "c_avplot",
                   "c_cprplot", "c_acprplot", "c_lroc", "c_lsens",
-                  "c_roctab", "c_roccomp")
+                  "c_roctab", "c_roccomp", "c_rocplot", "c_rocregplot",
+                  "c_npgraph", "c_fracplot", "c_fp_plot", "c_avplots")
 
 
 def _dash_cmd_data(key, frame, spec):
@@ -174,7 +175,10 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
         rends[0]._dash_shape_table = {
             "columns": [f for f, _t in fields],
             "titles": [t for _f, t in fields],
-            "rows": list(range(len(pts["x"])))}
+            # The drawn rows: the mapper leaves out a point with a
+            # missing value (rocplot's observed points).
+            "rows": list(range(len(next(iter(
+                rends[0].data_source.data.values()), ()))))}
     return out
 
 

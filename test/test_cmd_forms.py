@@ -686,6 +686,11 @@ class TestStoredPoints:
         ("avp", "c_avplot", ["Scatter", "Line"]),
         ("cpr_lowess", "c_cprplot", ["Scatter", "Line", "Line"]),
         ("acpr_mspline", "c_acprplot", ["Scatter", "Line", "Line"]),
+        ("npgraph", "c_npgraph", ["Scatter", "Line"]),
+        ("fracplot", "c_fracplot", ["VArea", "Scatter", "Line"]),
+        ("fpplot", "c_fp_plot", ["VArea", "Line"]),
+        ("rocplot_confband", "c_rocplot",
+         ["VArea", "Scatter", "Line", "Line"]),
     ])
     def test_the_layers_are_statas_points_and_are_marked(
             self, case, key, kinds, tmp_path):
@@ -697,20 +702,70 @@ class TestStoredPoints:
         figs, html, said = standalone(tmp_path, spec)
         rends = [r for r in figs[0].renderers
                  if getattr(r, "_dash_points_frozen", False)]
-        assert [type(r.glyph).__name__ for r in rends] == kinds
+        # A band is its area and its two edges.
+        assert [type(r.glyph).__name__ for r in rends] == [
+            k for kind in kinds
+            for k in ((kind, "Line", "Line") if kind == "VArea" else (kind,))]
+        rends = [r for i, r in enumerate(rends) if not any(
+            type(q.glyph).__name__ == "VArea" for q in rends[max(i - 2, 0):i])]
         for r, (_base, want) in zip(rends, layers):
-            for col, axis in ((r.glyph.x, "x"), (r.glyph.y, "y")):
-                assert np.array_equal(_floats(r.data_source.data[col]),
-                                      np.asarray(want[axis]),
-                                      equal_nan=True)
+            for col, axis in ((r.glyph.x, "x"),
+                              (getattr(r.glyph, "y", None), "y"),
+                              (getattr(r.glyph, "y1", None), "y"),
+                              (getattr(r.glyph, "y2", None), "y2")):
+                if col is None:
+                    continue
+                got = _floats(r.data_source.data[col])
+                full = np.asarray(want[axis])
+                if len(got) != len(full):
+                    # A band draws the rows that hold all its values.
+                    full = full[np.all(np.isfinite(np.asarray(
+                        [want[k] for k in sorted(want)])), axis=0)]
+                assert np.array_equal(got, full, equal_nan=True)
             assert getattr(r, "_dash_agg_config", None) is None
             assert [t for t, _f in r._dash_shape_hover] == [
-                "Residuals", "Fitted"]
+                "Residuals"] + ["Upper"] * ("y2" in want) + ["Fitted"]
             assert r._dash_frozen["kind"] == "model"
-        assert rends[0]._dash_shape_table["titles"] == ["Residuals",
-                                                        "Fitted"]
+        for r in rends:
+            if type(r.glyph).__name__ == "Scatter":
+                assert r._dash_shape_table["titles"] == ["Residuals",
+                                                         "Fitted"]
+                assert len(r._dash_shape_table["rows"]) == len(
+                    r.data_source.data[r.glyph.x])
         assert "it does not change when the page is filtered" in html
         assert "it does not change" in dr._DASH_MODEL_STATUS_HTML
+        assert not [s for s in said if "no glyph mapper" in s], said
+
+    def test_a_combined_graph_is_a_grid_of_its_panels(self, tmp_path):
+        """avplots (section 55-04): the layers name their panels, and
+        each panel is a figure of its own points, titles and note."""
+        plots, want = [], []
+        for p in (1, 2, 3):
+            layers = cf.model_points("avps", graph=p)
+            want.append(layers)
+            for q in cf.points_plots("c_avplots", layers):
+                cm = q["options"]["cm"]
+                cm["layer"] = len(plots) + 1
+                cm["panel"] = str(p)
+                if cm["base"] == "scatter":
+                    cm["g_xtitle"] = '"x of panel %d"' % p
+                    cm["g_note"] = '"note of panel %d"' % p
+                plots.append(q)
+        plots[0]["options"]["cm"]["pg_words"] = ""
+        figs, html, said = standalone(tmp_path, make_spec(
+            plots, graph_options={"legend": "off"}))
+        assert len(figs) == 3
+        for p, (f, layers) in enumerate(zip(figs, want), 1):
+            rends = [r for r in f.renderers
+                     if getattr(r, "_dash_points_frozen", False)]
+            assert [type(r.glyph).__name__ for r in rends] == ["Scatter",
+                                                               "Line"]
+            for r, (_base, pts) in zip(rends, layers):
+                assert np.array_equal(
+                    _floats(r.data_source.data[r.glyph.y]),
+                    np.asarray(pts["y"]), equal_nan=True)
+            assert f.xaxis[0].axis_label == "x of panel %d" % p
+            assert "note of panel %d" % p in html
         assert not [s for s in said if "no glyph mapper" in s], said
 
     def test_a_point_an_observation_carries_its_row(self, tmp_path):

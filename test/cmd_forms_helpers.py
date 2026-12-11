@@ -248,7 +248,9 @@ def model_points(case, graph=0):
     """The plots of *case* in test/fixtures/model_sersets_truth.json
     (scripts/extract_model_truth.do) as Stata drew them: a list, one a
     plot, of ``(type, {"x": [...], "y": [...]})`` -- the serset columns
-    the plot's xvar and yvar name, in the serset's row order."""
+    the plot's xvar and yvar name (and ``y2``, a range plot's y2var), in
+    the serset's row order.  *graph* is the graph's place in the case: a
+    combined graph's panels follow it (1, 2, ...)."""
     with open(os.path.join(_HERE, "fixtures", "model_sersets_truth.json"),
               encoding="utf-8") as fh:
         truth = json.load(fh)["cases"][case]
@@ -260,8 +262,8 @@ def model_points(case, graph=0):
         # The serset's own order: the file's keys are sorted.
         cols = [v["name"] for v in sers[p["serset"]]["variables"]]
         out.append((p["type"], {
-            k[0]: [hex_value(v) for v in hexes[cols[p["vars"][k] - 1]]]
-            for k in ("xvar", "yvar")}))
+            k[:-3]: [hex_value(v) for v in hexes[cols[p["vars"][k] - 1]]]
+            for k in ("xvar", "yvar", "y2var") if k in p["vars"]}))
     return out
 
 
@@ -274,5 +276,5 @@ def points_plots(key, layers, var="mpg", names=("Y", "X")):
     return [{"type": key, "yvar": var, "xvar": var, "options": {"cm": {
         "layer": i + 1, "base": base, "var": var,
         "points": {k: nulls(v) for k, v in pts.items()},
-        "yname": names[0], "xname": names[1]}}}
+        "yname": names[0], "xname": names[1], "y2name": "Upper"}}}
         for i, (base, pts) in enumerate(layers)]

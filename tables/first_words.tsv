@@ -28,3 +28,9 @@ lroc		lroc		c_lroc	_dash_cmd		1
 lsens		lsens		c_lsens	_dash_cmd		1	
 roctab		roctab		c_roctab	_dash_cmd		1	
 roccomp		roccomp		c_roccomp	_dash_cmd		1	
+rocplot		rocplot		c_rocplot	_dash_cmd		1	
+rocregplot		rocregplot		c_rocregplot	_dash_cmd		1	
+npgraph		npgraph		c_npgraph	_dash_cmd		1	
+fracplot		fracplot		c_fracplot	_dash_cmd		1	
+fp	plot	fp	plot	c_fp_plot	_dash_cmd		1	
+avplots		avplots		c_avplots	_dash_cmd		1	

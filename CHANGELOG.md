@@ -11,6 +11,9 @@ The graphs Stata draws from a fitted model or from margins (rvfplot, rvpplot, av
 - Where a graph drawn from a fitted model holds one point an observation (`rvfplot`, `rvpplot`, `lvr2plot`, `avplot`), a filter hides the points of the rows it leaves out; lines stay.  `cprplot`'s and `acprplot`'s points are stored in the order of the predictor and are not tied to rows.
 - `dash lroc` and `dash lsens` after `logistic`, `logit` or `probit`: Stata's curves; with `nograph` Stata's output and no graph.
 - `dash roctab` and `dash roccomp` (with `graph`): Stata's table and r(); the curves and the area written in the note or the legend are counted by the page, so a filter moves them.  `roccomp, binormal` is drawn from Stata's own points; `roccomp, separate` is refused; a `by()` group that holds one outcome only is refused before Stata is called.
+- `dash avplots` after `regress` or `anova`: one added-variable plot a regressor on a grid, each panel Stata's points, line, titles and note; `graph combine`'s options (`rows()`, `cols()`, `title()`, `ycommon` and the rest) are the grid's, and a filter hides the points of the rows it leaves out.
+- `dash rocplot` after `rocfit` (with `confband`, the band) and `dash rocregplot` after `rocreg`: Stata's curves, fitted lines, note and legend, by the same route; `roc()` and `invroc()` are refused by Stata after a nonparametric fit, as in Stata.
+- `dash npgraph` after `npregress kernel`, `dash fracplot` after `fracpoly` or `mfp`, and `dash fp plot, residuals(none)` after `fp`: Stata's points, bands and lines.  A band's hover names both its bounds.
 
 ## 0.4.0, 10dec2026
 

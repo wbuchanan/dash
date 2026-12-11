@@ -34,6 +34,7 @@
 *!   _dash_cmd_sp_part(rest), _dash_cmd_sp_layer(k, type, x, y, y2, yname,
 *!   xname), _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own, nobs)
 *!   _dash_cmd_sp_roc(n, line, tx, note)
+*!   _dash_cmd_sp_panel(p, off, n), _dash_cmd_sp_grid(pg, top)
 *!       a command whose points Stata computes (WP-55): what was typed
 *!       parted, a layer's stored points, the twoway command.
 
@@ -539,18 +540,25 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     external string matrix _dash_cmd_sp_pl
     string scalar q, m
     real matrix   D
+    real scalar   g
 
     q = char(34)
+    // A panel's layers are numbered on from the panels before it.
+    g = strtoreal(st_global("dash__sp_off"))
+    g = k + (g < . ? g : 0)
     D = st_nobs() ? st_data(., (x, y, (y2 < . ? y2 : y))) : J(0, 3, .)
-    m = q + "cm" + q + ":{" + q + "layer" + q + ":" + strofreal(k) + "," + q + "base" + q + ":" + q + type + q
+    m = q + "cm" + q + ":{" + q + "layer" + q + ":" + strofreal(g) + "," + q + "base" + q + ":" + q + type + q
     m = m + "," + q + "points" + q + ":{" + q + "x" + q + ":[" + invtokens(_dash_json_number17(D[., 1])', ",") + "]"
     m = m + "," + q + "y" + q + ":[" + invtokens(_dash_json_number17(D[., 2])', ",") + "]"
     if (y2 < .) m = m + "," + q + "y2" + q + ":[" + invtokens(_dash_json_number17(D[., 3])', ",") + "]"
     m = m + "}," + q + "yname" + q + ":" + q + _dash_json_escape(yname) + q
-    m = m + "," + q + "xname" + q + ":" + q + _dash_json_escape(xname) + q + "}"
-    st_global("dash__cm_b" + strofreal(k), type)
-    st_global("dash__cm_m" + strofreal(k), m)
-    st_global("dash__cm_o" + strofreal(k), "")
+    m = m + "," + q + "xname" + q + ":" + q + _dash_json_escape(xname) + q
+    // A range plot's second variable, by its label in the serset.
+    if (y2 < . & st_nvar() >= y2) m = m + "," + q + "y2name" + q + ":" + q + _dash_json_escape(st_varlabel(y2) != "" ? st_varlabel(y2) : st_varname(y2)) + q
+    m = m + "}"
+    st_global("dash__cm_b" + strofreal(g), type)
+    st_global("dash__cm_m" + strofreal(g), m)
+    st_global("dash__cm_o" + strofreal(g), "")
     _dash_cmd_sp_pl = _dash_cmd_sp_pl \ (type, yname, (y2 < . ? "3" : "2"), strofreal(rows(D)), xname, "")
 }
 
@@ -633,6 +641,98 @@ void _dash_cmd_sp_roc(real scalar n, string scalar line, string scalar tx, real 
     }
 }
 
+// _dash_cmd_sp_panel(p, off, n) -- one panel of a combined graph kept
+// (WP-55 55-04, avplots): the panel's twoway text is in _dash_cmd_ride
+// and its n layers stand at the members off+1..off+n.  Each member
+// gains its panel's number; the first gains the panel's own graph
+// options (g_<name>: its titles, note and axis rules), read from the
+// first plot's options and from the options after the plots.  The
+// first panel's text is kept whole in _dash_cmd_sp_acc; a later
+// panel adds its plots bare, since the first panel's layer options
+// stand on every panel's (_dash_ladder_panels).
+void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n)
+{
+    external string scalar _dash_cmd_ride
+    external string scalar _dash_cmd_sp_acc
+    external string matrix _dash_cmd_sp_pl
+    string scalar    t, in, opts, rest, add, m, qq, nm, var
+    string rowvector o, names, got, val, w
+    real rowvector   at, c
+    real scalar      i, k, pos
+
+    qq = char(34)
+    t = strtrim(_dash_cmd_ride)
+    at = _dash_cmd_sp_scan(t, 2, "p")
+    in = substr(t, 2, at[1] - 2)
+    c = _dash_cmd_sp_scan(in, 1, "c")
+    opts = c[2] == 1 ? substr(in, c[1] + 1, .) : ""
+    w = tokens(c[2] == 1 ? substr(in, 1, c[1] - 1) : in)
+    var = cols(w) > 1 ? w[2] : ""
+    pos = 1
+    while (substr(t, pos, 1) == "(") {
+        at = _dash_cmd_sp_scan(t, pos + 1, "p")
+        pos = at[1] + 1
+        while (substr(t, pos, 1) == " " | substr(t, pos, 2) == "||") pos = pos + 1 + (substr(t, pos, 2) == "||")
+    }
+    rest = strtrim(substr(t, pos, .))
+    if (substr(rest, 1, 1) == ",") opts = opts + " " + substr(rest, 2, .)
+    o = _dash_opt_tokens(opts)
+    names = ("title", "subtitle", "note", "caption", "ytitle", "xtitle", "ylabel", "xlabel", "yscale", "xscale", "yline", "xline", "aspectratio")
+    got = J(1, 0, "")
+    val = J(1, 0, "")
+    for (i = 1; i <= cols(o); i++) {
+        if (!ustrregexm(o[i], "^([a-z0-9]+)\((.*)\)$")) continue
+        nm = ustrregexs(1)
+        m = ustrregexs(2)
+        if (nm == "ylabels" | nm == "xlabels") nm = substr(nm, 1, 6)
+        if (!anyof(names, nm)) continue
+        k = 0
+        for (pos = 1; pos <= cols(got); pos++) if (got[pos] == nm) k = pos
+        if (!k) {
+            got = got, nm
+            val = val, m
+        }
+        // An axis rule given twice: the one that names values holds.
+        else if (substr(strtrim(val[k]), 1, 1) == ",") val[k] = m
+    }
+    add = ""
+    for (i = 1; i <= cols(got); i++) add = add + "," + qq + "g_" + got[i] + qq + ":" + qq + _dash_json_escape(val[i]) + qq
+    for (i = 1; i <= n; i++) {
+        m = st_global("dash__cm_m" + strofreal(off + i))
+        st_global("dash__cm_m" + strofreal(off + i), substr(m, 1, strlen(m) - 1) + "," + qq + "panel" + qq + ":" + qq + strofreal(p) + qq + (i == 1 ? add : "") + "}")
+    }
+    if (p == 1) {
+        _dash_cmd_sp_acc = t
+        return
+    }
+    for (i = 1; i <= n; i++) _dash_cmd_sp_acc = _dash_cmd_sp_acc + " (" + _dash_cmd_sp_pl[i, 1] + " " + (2 + (_dash_cmd_sp_pl[i, 3] == "3")) * (var + " ") + ")"
+}
+
+// _dash_cmd_sp_grid(pg, top) -- a combined graph's one twoway command
+// (WP-55 55-04): the kept panels' text becomes the ride, the whole
+// graph's options (top) beside the first layer, and the first member
+// gains the grid's pairs pg (pg_<key>, as a ladder's).
+void _dash_cmd_sp_grid(string rowvector pg, string scalar top)
+{
+    external string scalar _dash_cmd_ride
+    external string scalar _dash_cmd_sp_acc
+    string scalar  m, add, qq, t
+    real rowvector at
+    real scalar    i
+
+    qq = char(34)
+    add = ""
+    for (i = 1; i + 1 <= cols(pg); i = i + 2) add = add + "," + qq + pg[i] + qq + ":" + qq + _dash_json_escape(pg[i + 1]) + qq
+    m = st_global("dash__cm_m1")
+    st_global("dash__cm_m1", substr(m, 1, strlen(m) - 1) + add + "}")
+    t = _dash_cmd_sp_acc
+    if (strtrim(top) != "") {
+        at = _dash_cmd_sp_scan(t, 2, "p")
+        t = substr(t, 1, at[1] - 1) + " " + strtrim(top) + substr(t, at[1], .)
+    }
+    _dash_cmd_ride = t
+}
+
 // _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own, nobs) -- the twoway
 // command of a graph Stata's own command drew, into the Mata string
 // _dash_cmd_ride, from line, the command the graph object holds, and
@@ -665,8 +765,10 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
     string scalar    t, var, was, first, out, in, head, opts, typed, kept, m, tmp, labs
     string rowvector w, o, drops
     real rowvector   at, c
-    real scalar      i, j, k, n, pos, nv, sorted
+    real scalar      i, j, k, n, pos, nv, sorted, off
 
+    off = strtoreal(st_global("dash__sp_off"))
+    if (off >= .) off = 0
     var = ""
     for (i = 1; i <= st_nvar() & var == ""; i++) {
         if (st_isnumvar(i)) var = st_varname(i)
@@ -678,7 +780,9 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
     tmp = "(?<![A-Za-z0-9_])__[0-9A-Z]{6}(?![A-Za-z0-9_])"
     t = strtrim(line)
     if (substr(t, 1, 7) == "twoway ") t = strtrim(substr(t, 8, .))
-    t = subinstr(t, drop, "", 1)
+    // The route's own name() and nodraw, wherever Stata wrote them.
+    if (ustrregexm(drop, "(name\([^)]*\))")) t = subinstr(t, ustrregexs(1), "", 1)
+    t = ustrregexrf(t, "(?<![A-Za-z0-9_(])nodraw(?![A-Za-z0-9_(])", "")
     first = "ytitle(" + (strtrim(ty) == "" ? char(34) + char(34) : strtrim(ty)) + ") xtitle(" + (strtrim(tx) == "" ? char(34) + char(34) : strtrim(tx)) + ")"
     if (fy != "") first = first + " ylabel(, format(" + fy + "))"
     if (fx != "") first = first + " xlabel(, format(" + fx + "))"
@@ -745,8 +849,8 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
         out = out + kept + ")"
         for (i = j + 1; i <= j + k; i++) {
             if (_dash_cmd_sp_pl[i, 1] == "scatter" & !sorted & strtoreal(_dash_cmd_sp_pl[i, 4]) == nobs & nobs > 0) {
-                m = st_global("dash__cm_m" + strofreal(i))
-                st_global("dash__cm_m" + strofreal(i), substr(m, 1, strlen(m) - 1) + "," + char(34) + "rows" + char(34) + ":1}")
+                m = st_global("dash__cm_m" + strofreal(i + off))
+                st_global("dash__cm_m" + strofreal(i + off), substr(m, 1, strlen(m) - 1) + "," + char(34) + "rows" + char(34) + ":1}")
             }
         }
         j = j + k
