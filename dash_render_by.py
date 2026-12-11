@@ -1507,6 +1507,10 @@ _DASH_BY_SCALED_PROPS = {
     # width under by(), as twoway's (figure_geometry_truth.json P1: both
     # 4.90 of 3960).
     "plot": ("outline_line_width",),
+    # A panel's own legend (by(, ilegends); a panel of irf cgraph).
+    "legend": ("label_text_font_size", "title_text_font_size",
+               "glyph_width", "glyph_height", "padding", "margin",
+               "label_width", "label_height", "border_line_width"),
 }
 
 
@@ -1536,8 +1540,8 @@ def _dash_by_scale_panel(fig, m):
     P1.15b, TR-48.12, D-48f): its glyphs' marker sizes, line widths and
     text, its labels, titles (the panel label too), spans, arrows and
     their heads, axes and grids (``_DASH_BY_SCALED_PROPS``).  A field
-    spec (a per-row size or offset), the legend and a colour bar are
-    left alone (residual: per-row label offsets are not scaled).  Stamps
+    spec (a per-row size or offset), a legend that is not drawn on the
+    panel and a colour bar are left alone (residual: per-row label offsets are not scaled).  Stamps
     ``fig._dash_by_scaled``, so a panel laid out twice is scaled once.
     Returns *fig*."""
     if fig is None or getattr(fig, "_dash_by_scaled", None) is not None:
@@ -1593,6 +1597,11 @@ def _dash_by_scale_panel(fig, m):
             scale(a, "line")
             for end in ("start", "end"):
                 scale(getattr(a, end, None), "head")
+        elif kind == "Legend" and getattr(a, "visible", True) \
+                and getattr(a, "name", None) != _COLORVAR_LEGEND_NAME:
+            # Drawn on the panel itself: by() hid the others before
+            # the panels took their size (_dash_by_keys).
+            scale(a, "legend")
     for ax in list(fig.xaxis) + list(fig.yaxis) + \
             [a for a in models if type(a).__name__.endswith("Axis")]:
         scale(ax, "axis")
@@ -5954,7 +5963,8 @@ def _dash_ladder_panels(spec):
     (:func:`_dash_ladder_name`, listed under ``panel_grid["derive"]`` for
     :func:`_dash_ladder_columns`), its subtitle and the graph options its
     first layer names (``g_<key>``); the options typed for the first
-    panel's layers stand on every panel's.  ``panel_grid`` is read from
+    panel's layers stand on every panel's, but a panel's whose plots
+    hold their own (``cm.popts``).  ``panel_grid`` is read from
     the first layer's ``pg_<key>`` members: the left and bottom titles,
     the note's lines, graph combine's titles as typed (``raw``) and
     by()'s own words (``words``).  Any other graph, and a spec that is
@@ -6007,6 +6017,10 @@ def _dash_ladder_panels(spec):
             head = pans[order[0]]["plots"]
             for k in order[1:]:
                 for mine, first in zip(pans[k]["plots"], head):
+                    # A panel that is a graph of its own (graph combine,
+                    # ``cm.popts``) holds its own options.
+                    if (mine["options"].get("cm") or {}).get("popts"):
+                        continue
                     for key, val in first["options"].items():
                         if key != "cm" and key not in mine["options"]:
                             mine["options"][key] = copy.deepcopy(val)
@@ -6151,6 +6165,12 @@ def _dash_panel_grid_route(spec):
                 # graph combine draws no key of its own: a panel asked
                 # for one draws its own.
                 words.append("legend(off)")
+                # A panel that is a graph of its own and holds a legend
+                # (irf cgraph) draws it under itself, as by(, ilegends).
+                if any(str((p.get("graph_options") or {}).get("legend", "")
+                           or "").strip() not in ("", "off")
+                       for p in pans if isinstance(p, dict)):
+                    words.append("ilegends")
                 if not str(go.get("subtitle", "") or "").strip():
                     # graph combine's graphs: no box behind a subtitle.
                     go["subtitle"] = ", nobox"

@@ -34,7 +34,7 @@
 *!   _dash_cmd_sp_part(rest), _dash_cmd_sp_layer(k, type, x, y, y2, yname,
 *!   xname), _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own, nobs)
 *!   _dash_cmd_sp_roc(n, line, tx, note)
-*!   _dash_cmd_sp_panel(p, off, n, sub), _dash_cmd_sp_grid(pg, top),
+*!   _dash_cmd_sp_panel(p, off, n, sub, mode), _dash_cmd_sp_grid(pg, top),
 *!   _dash_cmd_sp_bars(line), _dash_cmd_sp_var(fmt)
 *!       a command whose points Stata computes (WP-55): what was typed
 *!       parted, a layer's stored points, the twoway command.
@@ -489,7 +489,9 @@ real rowvector _dash_cmd_sp_scan(string scalar s, real scalar from, string scala
 // addplot() and plot(), which stay in _sp_opts, joined by ||;
 // _sp_nograph, "1" when nograph is typed, and _sp_graph, "1" when
 // graph (g at the least) is (they stay in _sp_opts); _sp_byt, the
-// inside of by() (it stays too).  Read by value.
+// inside of by() (it stays too); _sp_indiv, "1" when individual (in at
+// the least: irf graph) is typed -- it stays, and iname() is dash's own
+// name().  Read by value.
 void _dash_cmd_sp_part(string scalar rest)
 {
     real rowvector   at
@@ -504,11 +506,18 @@ void _dash_cmd_sp_part(string scalar rest)
     st_local("_sp_nograph", "")
     st_local("_sp_graph", "")
     st_local("_sp_byt", "")
+    st_local("_sp_indiv", "")
     for (i = 1; i <= cols(toks); i++) {
         if (ustrregexm(toks[i], "^(nam|name|saving)[ ]*\(") | toks[i] == "nodraw") {
             own = own + (own == "" ? "" : " ") + toks[i]
             continue
         }
+        // iname(): the name of irf graph's individual graphs is dash's.
+        if (ustrregexm(toks[i], "^iname[ ]*(\(.*\))$")) {
+            own = own + (own == "" ? "" : " ") + "name" + ustrregexs(1)
+            continue
+        }
+        if (ustrregexm(toks[i], "^in(d(i(v(i(d(u(a(l)?)?)?)?)?)?)?)?$")) st_local("_sp_indiv", "1")
         if (toks[i] == "nograph") st_local("_sp_nograph", "1")
         if (ustrregexm(toks[i], "^g(r(a(p(h)?)?)?)?$")) st_local("_sp_graph", "1")
         if (ustrregexm(toks[i], "^by[ ]*\((.*)\)$")) st_local("_sp_byt", strtrim(ustrregexs(1)))
@@ -659,7 +668,7 @@ void _dash_cmd_sp_roc(real scalar n, string scalar line, string scalar tx, real 
     }
 }
 
-// _dash_cmd_sp_panel(p, off, n, sub) -- one panel of a combined graph
+// _dash_cmd_sp_panel(p, off, n, sub, mode) -- one panel of a combined graph
 // or of a by() graph kept, sub its subtitle (WP-55 55-04, avplots; 55-08,
 // marginsplot): the panel's twoway text is in _dash_cmd_ride
 // and its n layers stand at the members off+1..off+n.  Each member
@@ -669,15 +678,23 @@ void _dash_cmd_sp_roc(real scalar n, string scalar line, string scalar tx, real 
 // first panel's text is kept whole in _dash_cmd_sp_acc; a later
 // panel adds its plots bare, since the first panel's layer options
 // stand on every panel's (_dash_ladder_panels).
-void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string scalar sub)
+// mode "own" (graph combine: each panel a graph of its own, irf
+// cgraph): a later panel's plots are written with their own options
+// (none of the whole graph's) and marked "popts":1, so the first
+// panel's are not lent them; the panel's subtitle() is its heading
+// (sub) and is drawn once, the subtitle()'s own options kept on the
+// first panel for the headings' box; with "legend" too (the panel's legend is
+// drawn in Stata's graph) the first member gains g_legend, the
+// panel's legend() options joined, and "off" without.
+void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string scalar sub, string scalar mode)
 {
     external string scalar _dash_cmd_ride
     external string scalar _dash_cmd_sp_acc
     external string matrix _dash_cmd_sp_pl
-    string scalar    t, in, opts, rest, add, m, qq, nm, var
-    string rowvector o, names, got, val, w
+    string scalar    t, in, opts, rest, add, m, qq, nm, var, leg, plots
+    string rowvector o, names, got, val, w, glevel, lt
     real rowvector   at, c
-    real scalar      i, k, pos, cut
+    real scalar      i, k, pos, cut, own
 
     qq = char(34)
     t = strtrim(_dash_cmd_ride)
@@ -687,9 +704,28 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
     opts = c[2] == 1 ? substr(in, c[1] + 1, .) : ""
     w = tokens(c[2] == 1 ? substr(in, 1, c[1] - 1) : in)
     var = cols(w) > 1 ? w[2] : ""
+    own = strpos(mode, "own") > 0
+    names = ("title", "subtitle", "note", "caption", "ytitle", "xtitle", "ylabel", "xlabel", "yscale", "xscale", "yline", "xline", "aspectratio")
+    // The options of the whole graph a plot's parentheses may hold:
+    // never written on a later panel's plots.
+    glevel = names, ("ylabels", "xlabels", "legend", "scheme", "name", "nodraw", "saving", "xsize", "ysize", "graphregion", "plotregion", "by")
     pos = 1
+    leg = ""
+    plots = ""
     while (substr(t, pos, 1) == "(") {
         at = _dash_cmd_sp_scan(t, pos + 1, "p")
+        // A panel that is a graph of its own (graph combine): its plots
+        // with their own options, and its legend's.
+        in = substr(t, pos + 1, at[1] - pos - 1)
+        c = _dash_cmd_sp_scan(in, 1, "c")
+        o = _dash_opt_tokens(c[2] == 1 ? substr(in, c[1] + 1, .) : "")
+        m = ""
+        for (i = 1; i <= cols(o); i++) {
+            nm = ustrregexm(o[i], "^([a-z0-9]+)") ? ustrregexs(1) : ""
+            if (nm == "legend" & ustrregexm(o[i], "^legend\((.*)\)$")) leg = leg + " " + ustrregexs(1)
+            if (!anyof(glevel, nm)) m = m + " " + o[i]
+        }
+        plots = plots + " (" + strtrim(c[2] == 1 ? substr(in, 1, c[1] - 1) : in) + (strtrim(m) == "" ? "" : ", " + strtrim(m)) + ")"
         pos = at[1] + 1
         while (substr(t, pos, 1) == " " | substr(t, pos, 2) == "||") pos = pos + 1 + (substr(t, pos, 2) == "||")
     }
@@ -697,7 +733,10 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
     rest = strtrim(substr(t, pos, .))
     if (substr(rest, 1, 1) == ",") opts = opts + " " + substr(rest, 2, .)
     o = _dash_opt_tokens(opts)
-    names = ("title", "subtitle", "note", "caption", "ytitle", "xtitle", "ylabel", "xlabel", "yscale", "xscale", "yline", "xline", "aspectratio")
+    if (substr(rest, 1, 1) == ",") {
+        lt = _dash_opt_tokens(substr(rest, 2, .))
+        for (i = 1; i <= cols(lt); i++) if (ustrregexm(lt[i], "^legend\((.*)\)$")) leg = leg + " " + ustrregexs(1)
+    }
     got = J(1, 0, "")
     val = J(1, 0, "")
     for (i = 1; i <= cols(o); i++) {
@@ -706,6 +745,8 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
         m = ustrregexs(2)
         if (nm == "ylabels" | nm == "xlabels") nm = substr(nm, 1, 6)
         if (!anyof(names, nm)) continue
+        // Its subtitle is the panel's heading (sub): drawn once.
+        if (own & nm == "subtitle" & sub != "") continue
         k = 0
         for (pos = 1; pos <= cols(got); pos++) if (got[pos] == nm) k = pos
         if (!k) {
@@ -723,9 +764,32 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
     add = ""
     for (i = 1; i <= cols(got); i++) add = add + "," + qq + "g_" + got[i] + qq + ":" + qq + _dash_json_escape(val[i]) + qq
     if (sub != "") add = add + "," + qq + "sub" + qq + ":" + qq + _dash_json_escape(sub) + qq
+    // Its own legend, drawn where Stata's panel draws one.
+    if (own) add = add + "," + qq + "g_legend" + qq + ":" + qq + _dash_json_escape(strpos(mode, "legend") ? (strtrim(leg) == "" ? "on" : strtrim(leg)) : "off") + qq
     for (i = 1; i <= n; i++) {
         m = st_global("dash__cm_m" + strofreal(off + i))
-        st_global("dash__cm_m" + strofreal(off + i), substr(m, 1, strlen(m) - 1) + "," + qq + "panel" + qq + ":" + qq + strofreal(p) + qq + (i == 1 ? add : "") + "}")
+        st_global("dash__cm_m" + strofreal(off + i), substr(m, 1, strlen(m) - 1) + "," + qq + "panel" + qq + ":" + qq + strofreal(p) + qq + (own & p > 1 ? "," + qq + "popts" + qq + ":1" : "") + (i == 1 ? add : "") + "}")
+    }
+    if (own & sub != "") {
+        // The heading is drawn from sub: the subtitle() goes.
+        k = strpos(t, "subtitle(")
+        if (k > 1) {
+            if (strpos(" (,", substr(t, k - 1, 1))) {
+                at = _dash_cmd_sp_scan(t, k + 9, "p")
+                // Its own options stay, for the heading's box; a size
+                // by the scheme's entry (size(scheme heading)) is
+                // written as the size the graph holds (mode's size=),
+                // and bexpand, which every heading has, goes.
+                in = substr(t, k + 9, at[1] - k - 9)
+                c = _dash_cmd_sp_scan(in, 1, "c")
+                in = c[2] == 1 ? ustrregexra(substr(in, c[1] + 1, .), "size\(scheme [a-z_0-9]+\)", ustrregexm(mode, "size=([a-z_0-9.]+)") ? "size(" + ustrregexs(1) + ")" : "") : ""
+                in = strtrim(ustrregexra(in, "(?<![a-z])bexpand(?![a-z])", ""))
+                in = in == "" ? "" : "subtitle(, " + in + ")"
+                if (at[1] < cut) cut = cut - (at[1] + 1 - k) + strlen(in)
+                t = substr(t, 1, k - 1) + in + substr(t, at[1] + 1, .)
+                rest = strtrim(substr(t, cut, .))
+            }
+        }
     }
     if (p == 1) {
         // Options written after the plots go beside the first plot's:
@@ -735,6 +799,10 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
             t = substr(t, 1, at[1] - 1) + " " + strtrim(substr(rest, 2, .)) + strtrim(substr(t, at[1], cut - at[1]))
         }
         _dash_cmd_sp_acc = t
+        return
+    }
+    if (own) {
+        _dash_cmd_sp_acc = _dash_cmd_sp_acc + plots
         return
     }
     // (On the first plot's variables: y's, and x's, the head's last.)
@@ -759,6 +827,9 @@ void _dash_cmd_sp_grid(string rowvector pg, string scalar top)
     m = st_global("dash__cm_m1")
     st_global("dash__cm_m1", substr(m, 1, strlen(m) - 1) + add + "}")
     t = _dash_cmd_sp_acc
+    // twoway takes scheme() once: the panels' own stands (irf cgraph
+    // writes it on each panel and on the whole graph).
+    if (ustrregexm(t, "(?<![A-Za-z0-9_])scheme\(")) top = ustrregexra(top, "(?<![A-Za-z0-9_])scheme\([^)]*\)", "")
     if (strtrim(top) != "") {
         at = _dash_cmd_sp_scan(t, 2, "p")
         t = substr(t, 1, at[1] - 1) + " " + strtrim(top) + substr(t, at[1], .)
@@ -847,7 +918,8 @@ string scalar _dash_cmd_sp_var(string scalar fmt)
 // variables' formats (fx, fy) as label formats, each plot's legend
 // entry (its y variable's label, legend(label(# ...))) and dash's own
 // options (own); what was typed follows and stands.  The text after the
-// command's plots (addplot()'s plots, the graph's options) is kept, each
+// command's plots (addplot()'s plots, the graph's options) is kept, but
+// an if or in that follows the plots (after any ||), each
 // temporary variable (__ and six digits or capitals) written as v and
 // empty || runs closed up.
 // A scatter that is not sorted and whose serset has nobs rows, the
@@ -983,7 +1055,15 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
         }
         j = j + k
     }
-    t = ustrregexra(out + " " + substr(t, pos, .), tmp, var)
+    // The graph's own if and in after its plots, with or without ||
+    // before them (irf graph; estat sbcusum, fcast graph): the points are
+    // stored, and the condition is on Stata's working data.
+    in = substr(t, pos, .)
+    if (ustrregexm(in, "^([ ]*\|\|)*[ ]*(if|in)[ ]")) {
+        c = _dash_cmd_sp_scan(in, strlen(ustrregexs(0)), "cb")
+        in = c[2] ? " " + substr(in, c[1], .) : ""
+    }
+    t = ustrregexra(out + " " + in, tmp, var)
     do {
         was = t
         t = strtrim(ustrregexra(t, "\|\|[ ]*\|\|", "||"))

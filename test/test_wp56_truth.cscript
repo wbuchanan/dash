@@ -413,6 +413,182 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w56_run' {
 }
 * ==== end S02 ====
 
+* ==== S03 fcast graph, the irf graphs, estat sbcusum, aroots, acplot, varstable, vecstable, the Bayesian and lpirf forms (section 56-03) ====
+local only : env WP56_ONLY
+if inlist("`only'", "", "S03") & `: list posof "S03" in w56_run' {
+    display as text "S03 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w56_expect
+    quietly do "cert_points.do"
+    global w56_s03 "`w56_work'"
+
+    // The data and the model a case starts from.
+    capture program drop _w56_s03_data
+    program define _w56_s03_data
+        version 19
+        args which
+        capture irf set, clear
+        capture ereturn clear
+        if inlist("`which'", "arima", "sbc", "noest") {
+            sysuse gnp96, clear
+            quietly tsset date
+            if "`which'" == "arima" quietly arima D.gnp96, ar(1/2) ma(1) nolog
+            if "`which'" == "sbc" quietly regress gnp96 L.gnp96
+            exit
+        }
+        sysuse uslifeexp, clear
+        quietly tsset year
+        if inlist("`which'", "var", "fc", "irf") quietly var D.le_male D.le_female, lags(1/2)
+        if "`which'" == "fc" quietly fcast compute f_, step(8)
+        if "`which'" == "irf" {
+            quietly irf set "${w56_s03}/s03irf", replace
+            quietly irf create o1, step(8) replace
+            quietly irf create o2, step(8) order(D.le_female D.le_male) replace
+        }
+        if "`which'" == "vec" quietly vec le_wmale le_wfemale, lags(2)
+        if "`which'" == "lp" {
+            quietly lpirf D.le_male D.le_female, lags(1/2) step(6)
+            quietly irf set "${w56_s03}/s03lp", replace
+            quietly irf create lp1, replace
+        }
+        if "`which'" == "bay" {
+            quietly bayes, rseed(1) mcmcsize(300) burnin(200) saving("${w56_s03}/s03sim", replace): var D.le_male D.le_female, lags(1/1)
+            quietly bayesirf set "${w56_s03}/s03bay", replace
+            quietly bayesirf create b1, step(6) replace
+            quietly bayesfcast compute bf_, step(6)
+        }
+    end
+
+    // ------------------------------------------------------------
+    // Q5603-1: each command draws Stata's own plots with Stata's
+    // points (cert_stored: a twoway graph, by()'s panels, graph
+    // combine's panels; a command with a comma in its parentheses only
+    // is given an option, for cert_stored's name()); the data, the graphs and the frames in memory
+    // are as they were.  data @ command @ plots @ a text the stored
+    // graph holds.
+    // ------------------------------------------------------------
+    local s03_cases `""fc@fcast graph f_D_le_male@2@Forecast for D.le_male" "fc@fcast graph f_D_le_male f_D_le_female@4@yrescale" "fc@fcast graph f_D_le_male f_D_le_female, observed@6@Observed" "fc@fcast gr f_D_le_male f_D_le_female, noci@2@Forecast for D.le_female" "irf@irf graph oirf@16@o2, D.le_male, D.le_male" "irf@irf graph irf oirf, irf(o1) impulse(D.le_male) response(D.le_female)@4@95% CI for oirf" "irf@irf g fevd, irf(o1) noci lstep(2) ustep(6)@4@Graphs by irfname" "irf@irf graph oirf, irf(o1) byopts(yrescale)@8@yrescale" "irf@irf cgraph (o1 D.le_male D.le_female oirf) (o1 D.le_female D.le_male irf) (o2 D.le_male D.le_male fevd, noci), xsize(6)@5@o2: D.le_male -> D.le_male" "irf@irf ograph (o1 D.le_male D.le_female oirf, ci) (o2 D.le_male D.le_female irf), xsize(6)@3@o2: irf of D.le_male -> D.le_female" "lp@irf graph irf@8@lp1, D.le_male, D.le_female" "sbc@estat sbcusum@2@Recursive cusum plot of gnp96" "sbc@estat sbcusum, ols@2@OLS cusum plot" "arima@estat aroots@22@Inverse roots of ARMA polynomials" "arima@estat acplot, lags(10)@2@Parametric autocorrelations" "var@varstable, graph@21@Roots of the companion matrix" "var@varstable, graph modlabel@21@Roots of the companion matrix" "vec@vecstable, graph@21@Roots of the companion matrix" "bay@bayesfcast graph bf_D_le_male bf_D_le_female@4@Forecast for D.le_male" "bay@bayesirf graph irf@8@b1, D.le_male, D.le_female" "bay@bayesirf cgraph (b1 D.le_male D.le_female irf) (b1 D.le_female D.le_male irf)@4@b1: D.le_female -> D.le_male" "bay@bayesirf ograph (b1 D.le_male D.le_female irf) (b1 D.le_female D.le_male irf), xsize(6)@2@Posterior mean of""'
+    local s03_k 0
+    local s03_was ""
+    foreach c of local s03_cases {
+        local ++s03_k
+        mata: st_local("s03_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s03_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s03_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s03_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s03_data'" != "`s03_was'" {
+            _w56_s03_data `s03_data'
+            local s03_was `s03_data'
+        }
+        quietly datasignature
+        local s03_sig `r(datasignature)'
+        quietly frames dir
+        local s03_frames `r(frames)'
+        cert_stored Q5603-1 q5603a`s03_k' `s03_n' `"`s03_text'"' : `s03_cmd'
+        quietly datasignature
+        _w56_expect Q5603-1 `"("`r(datasignature)'" == "`s03_sig'")"' "dash `s03_cmd' changed the data"
+        quietly graph dir
+        local s03_now `r(list)'
+        _w56_expect Q5603-1 `"("`s03_now'" == "")"' "dash `s03_cmd' left a graph in memory: `s03_now'"
+        quietly frames dir
+        _w56_expect Q5603-1 `"("`r(frames)'" == "`s03_frames'")"' "dash `s03_cmd' left a frame: `r(frames)'"
+    }
+    // irf graph's r() is Stata's.
+    _w56_s03_data irf
+    quietly irf graph oirf, irf(o1) nodraw
+    local s03_stats `r(stats)'
+    local s03_kk = r(k)
+    capture graph drop _all
+    quietly dash irf graph oirf, irf(o1) name(q5603b)
+    _w56_expect Q5603-1 `"("`r(stats)'" == "`s03_stats'" & r(k) == `s03_kk')"' "dash irf graph's r() is not Stata's"
+    _w56_done Q5603-1 "the forecast, impulse-response, cusum and root graphs store Stata's own plots"
+
+    // ------------------------------------------------------------
+    // Q5603-2: the route's own rules this section adds.
+    // ------------------------------------------------------------
+    // (a) graph combine's panels are graphs of their own: a later
+    // panel holds its own options, never the first panel's, and its
+    // own legend; the heading is drawn once.
+    _w56_s03_data irf
+    capture noisily dash irf cgraph (o1 D.le_male D.le_female oirf, plot1opts(lcolor(magenta)) ci1opts(color(cyan))) (o1 D.le_female D.le_male irf) (o2 D.le_male D.le_male fevd, noci), name(q5603c)
+    _w56_expect Q5603-2 "(_rc == 0)" "dash irf cgraph with per-panel options rc `=_rc'"
+    mata: s03_j = st_global("dash_json_q5603c")
+    mata: st_local("s03_ok", strofreal(length(ustrsplit(s03_j, "magenta")) == 2 & length(ustrsplit(s03_j, char(34) + "popts" + char(34) + ":1")) == 4))
+    _w56_expect Q5603-2 "(`s03_ok' == 1)" "a later panel of irf cgraph is not marked as holding its own options, or holds the first panel's colour"
+    mata: st_local("s03_ok", strofreal(length(ustrsplit(s03_j, char(34) + "g_legend" + char(34) + ":" + char(34) + "label\(1 ")) == 4 & strpos(s03_j, "95% CI for irf") > 0 & strpos(s03_j, "g_subtitle") == 0))
+    _w56_expect Q5603-2 "(`s03_ok' == 1)" "a panel of irf cgraph has no legend of its own, or its heading is stored twice"
+    // (b) irf graph, individual: a graph a panel, named as Stata's
+    // iname() names them; iname() is dash's name().
+    capture noisily dash irf graph oirf, irf(o1) individual iname(q5603d)
+    _w56_expect Q5603-2 "(_rc == 0)" "dash irf graph, individual iname() rc `=_rc'"
+    _w56_expect Q5603-2 `"("$dash_json_q5603d1" != "" & "$dash_json_q5603d4" != "" & "$dash_json_q5603d" == "" & "$dash_json_q5603d5" == "")"' "irf graph, individual did not make the graphs q5603d1 to q5603d4"
+    capture noisily dash irf graph oirf, irf(o1) impulse(D.le_male) response(D.le_female) in name(q5603e)
+    _w56_expect Q5603-2 `"(_rc == 0 & "$dash_json_q5603e1" != "")"' "one individual graph is not named q5603e1 (rc `=_rc')"
+    // (c) irf graph needs no data in memory: none, and no numeric
+    // variable; the data are left as they were.
+    clear
+    capture noisily dash irf graph oirf, irf(o1) impulse(D.le_male) response(D.le_female) name(q5603f)
+    _w56_expect Q5603-2 "(_rc == 0 & c(k) == 0 & _N == 0)" "dash irf graph with no data in memory rc `=_rc', `c(k)' variables left"
+    sysuse auto, clear
+    keep make
+    capture noisily dash irf graph oirf, irf(o1) impulse(D.le_male) response(D.le_female) name(q5603g)
+    _w56_expect Q5603-2 "(_rc == 0 & c(k) == 1)" "dash irf graph on data with no numeric variable rc `=_rc', `c(k)' variables left"
+    // (d) without graph, and with nograph, Stata's table prints and
+    // nothing is drawn (D127, D117).
+    _w56_s03_data var
+    capture noisily dash varstable, name(q5603h)
+    _w56_expect Q5603-2 `"(_rc == 0 & "$dash_json_q5603h" == "")"' "dash varstable without graph drew a graph or failed (rc `=_rc')"
+    _w56_s03_data arima
+    capture noisily dash estat aroots, nograph name(q5603i)
+    _w56_expect Q5603-2 `"(_rc == 0 & "$dash_json_q5603i" == "")"' "dash estat aroots, nograph drew a graph or failed (rc `=_rc')"
+    _w56_done Q5603-2 "panels of their own, individual graphs, no data in memory, no graph asked"
+
+    // ------------------------------------------------------------
+    // Q5603-3: Stata's refusals are dash's, code for code; the words
+    // are taken as Stata takes them (T-56.9).  data @ command.
+    // ------------------------------------------------------------
+    local s03_cases `""noest@fcast graph gnp96" "var@fcast graph f_D_le_male" "fc@fcast graph f_D_le_male, differenced" "fc@fcast graph f_D_le_male, by(year)" "var@irf graph oirf" "irf@irf graph" "irf@irf graph nosuch" "irf@irf graph oirf, by(year)" "irf@irf graph oirf if step < 4" "irf@irf graph oirf, irf(nosuch)" "irf@irf cgraph" "irf@irf ograph (nosuch D.le_male D.le_female oirf)" "irf@irf graph oirf, irf(o1) || line le_male year" "noest@estat sbcusum" "sbc@estat sbcusum, by(date)" "sbc@estat sbcusum if date > 100" "noest@estat aroots" "sbc@estat aroots" "noest@estat acplot" "sbc@estat acplot" "noest@varstable, graph" "vec@varstable, graph" "var@varstable, gr" "var@vecstable, graph" "noest@vecstable, graph""'
+    local s03_was ""
+    foreach c of local s03_cases {
+        mata: st_local("s03_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s03_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s03_data'" != "`s03_was'" {
+            _w56_s03_data `s03_data'
+            local s03_was `s03_data'
+        }
+        local ++s03_k
+        local s03_sep = cond(strpos(`"`s03_cmd'"', ","), "", ",")
+        capture `s03_cmd'`s03_sep' nodraw
+        local s03_rc = _rc
+        capture graph drop _all
+        _w56_expect Q5603-3 "(`s03_rc' != 0)" "Stata takes `s03_cmd': not a refusal"
+        capture dash `s03_cmd'`s03_sep' name(q5603j`s03_k')
+        _w56_expect Q5603-3 "(_rc == `s03_rc')" "dash `s03_cmd' rc `=_rc', Stata's `s03_rc'"
+    }
+    _w56_s03_data irf
+    foreach w in "ir graph oirf" "irf c (o1 D.le_male D.le_female oirf)" "irf o (o1 D.le_male D.le_female oirf)" "estat sbc" "estat aro" "estat acp" "varstabl, graph" "bayesvarstable" {
+        capture dash `w', name(q5603k)
+        _w56_expect Q5603-3 "(_rc != 0)" "dash `w' is taken; Stata does not take it"
+    }
+    foreach w in "irf g oirf, irf(o1)" "irf cg (o1 D.le_male D.le_female oirf)," "irf og (o1 D.le_male D.le_female oirf)," {
+        local ++s03_k
+        capture dash `w' name(q5603l`s03_k')
+        _w56_expect Q5603-3 "(_rc == 0)" "dash `w' rc `=_rc'; Stata takes the short word"
+    }
+    _w56_done Q5603-3 "Stata's refusals and words are dash's"
+
+    capture irf set, clear
+    foreach f in s03irf.irf s03lp.irf s03bay.irf s03sim.dta {
+        capture erase "`w56_work'/`f'"
+    }
+    capture program drop _w56_s03_data
+    capture mata: mata drop s03_j
+    capture macro drop w56_s03
+    capture dash clear
+    capture graph drop _all
+    display as text "S03 end " c(current_date) " " c(current_time)
+}
+* ==== end S03 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

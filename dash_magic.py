@@ -159,6 +159,19 @@ _FIRST_WORDS = (
     (("cumsp",), (), "c_cumsp", True),
     (("wntestb",), (), "c_wntestb", True),
     (("xtline",), (), "c_xtline", True),
+    (("fcast",), ("g", "gr", "gra", "grap", "graph"), "c_fcast_graph", True),
+    (("irf",), ("g", "gr", "gra", "grap", "graph"), "c_irf_graph", True),
+    (("irf",), ("cg", "cgr", "cgra", "cgrap", "cgraph"), "c_irf_cgraph", True),
+    (("irf",), ("og", "ogr", "ogra", "ograp", "ograph"), "c_irf_ograph", True),
+    (("estat",), ("sbcusum",), "c_estat_sbcusum", True),
+    (("estat",), ("aroots",), "c_estat_aroots", True),
+    (("estat",), ("acplot",), "c_estat_acplot", True),
+    (("varstable",), (), "c_varstable", True),
+    (("vecstable",), (), "c_vecstable", True),
+    (("bayesfcast",), ("g", "gr", "gra", "grap", "graph"), "c_bayesfcast_graph", True),
+    (("bayesirf",), ("g", "gr", "gra", "grap", "graph"), "c_bayesirf_graph", True),
+    (("bayesirf",), ("cg", "cgr", "cgra", "cgrap", "cgraph"), "c_bayesirf_cgraph", True),
+    (("bayesirf",), ("og", "ogr", "ogra", "ograp", "ograph"), "c_bayesirf_ograph", True),
     # END table first_words
 )
 

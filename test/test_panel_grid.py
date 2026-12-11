@@ -241,7 +241,8 @@ def test_a_ladders_values_are_missing_where_it_has_none():
 def test_a_ladder_is_parted_into_its_panels():
     """The stored layers become the grid: each panel's plots on its own
     column and drawn by its command, a histogram's start, the first
-    panel's typed options on every panel, a panel's own graph options,
+    panel's typed options on every panel but one that holds its own
+    (with its own legend, drawn as by(, ilegends)), a panel's own graph options,
     the grid's titles, note and by() words; another graph is left as it
     is."""
     plots = cf.ladder_plots(
@@ -282,6 +283,22 @@ def test_a_ladder_is_parted_into_its_panels():
     by = dr._dash_panel_grid_route(out)["graphs"][0]["graph_options"]["by"]
     assert 'title("T", size(large))' in by and "cols(1)" in by
     assert 'note(`"N1"\' `"N2"\')' in by and "yrescale" not in by
+    # A panel that is a graph of its own (graph combine's: irf cgraph)
+    # holds its own plot options and draws its own legend.
+    plots = cf.ladder_plots("gladder", "mpg", _FACT["mpg"],
+                            codes=("cubic", "log"), grid={})
+    plots[0]["options"]["fcolor"] = "red"
+    for p in plots[2:]:
+        p["options"]["cm"]["popts"] = 1
+    plots[2]["options"]["cm"]["g_legend"] = "label(1 a)"
+    own = dr._dash_ladder_panels(
+        {"graphs": [{"plots": plots, "graph_options": {"name": "g"}}]})
+    go = own["graphs"][0]["graph_options"]
+    assert "fcolor" not in go["panels"][1]["plots"][0]["options"]
+    assert go["panels"][1]["graph_options"]["legend"] == "label(1 a)"
+    assert "ilegends" not in by
+    assert "ilegends" in dr._dash_panel_grid_route(own)["graphs"][0][
+        "graph_options"]["by"]
 
 
 def test_a_grids_title_row_is_graph_combines(tmp_path):

@@ -7555,3 +7555,33 @@
   - Description: Seen 11dec2026 (WP-56 56-02, pair xtline-plain): in a three-panel `xtline calories` Stata fits "01oct2002" and "01jan2003" side by side; in dash's panel the two labels touch. The ticks and the lines are in the same places (the pair measures as not seen). Not measured on a by() graph of twoway's own.
   - Resolution: Open.
 
+
+- [x] Title: A command whose graph Stata draws from data of its own was refused or drawn wrong (irf graph, fcast graph, estat sbcusum, irf cgraph)
+  - File Names and Line Numbers: dash_cmd.mata (_dash_cmd_sp_ride, _dash_cmd_sp_part, _dash_cmd_sp_panel, _dash_cmd_sp_grid), _dash_cmd.ado (_dash_cmd_stata_points), dash.ado (the first-word route), dash_render_by.py (_dash_ladder_panels, _dash_panel_grid_route, _dash_by_scale_panel)
+  - Description: Found 11dec2026 (WP-56 trial run and section 56-03). (1) A graph whose twoway line ends in an `if` or `in` on Stata's working data, after its plots or after `||` (`irf graph`: "step not found"; `estat sbcusum`, `fcast graph` of two variables), was refused. (2) `irf cgraph` was refused: its panels and the whole graph each carry scheme(), which twoway takes once. (3) A combined graph's later panels took the first panel's plot options (panel 1's colours on every panel of `irf cgraph`), no panel drew its own legend, and the panel's subtitle was drawn twice. (4) `irf graph, individual` refused the route's name(); one individual graph alone was given the route's temporary name. (5) Data with no numeric variable (`clear`, then `irf graph` from the active irf file) stopped with "the data hold no numeric variable". (6) A panel's own legend (by(, ilegends) too) was not drawn at the panel's size.
+  - Resolution: Fixed 11dec2026 (WP-56 56-03): the graph's own if and in after its plots are dropped (the points are stored); one scheme() is kept; a panel of graph combine holds its own plot options (cm.popts), its legend where Stata's panel draws one (g_legend, by(, ilegends)) and one heading, in the size the graph holds; `individual` is run with Stata's iname() and each graph named as D119 names several (iname() typed is dash's name()); data with no numeric variable are lent a temporary one for the length of the command; a legend drawn on a panel is scaled with it. Regression tests: test/test_wp56_truth.cscript Q5603-1 (22 cases), Q5603-2; each fault was seen in a probe run before its fix (return codes 198 and the pictures of pairs irf-cgraph, irf-individual). Pairs scripts/corpus/tsst_pairs.jsonl (27 new): 18 cannot be seen (D89); the nine that can are the three margin entries below (by() with an empty y title, aspectratio() with a legend, irf cgraph).
+
+- [ ] Title: The labels of dlabel and modlabel are not drawn (estat aroots, varstable, vecstable)
+  - File Names and Line Numbers: dash_cmd.mata (_dash_cmd_sp_layer, _dash_cmd_sp_ride: a scatteri plot is written as a scatter of its stored points), dash_render_cmd.py (_dash_cmd_points_layer)
+  - Description: Seen 11dec2026 (WP-56 56-03, pairs aroots-dlabel and varstable-modlabel): Stata writes each root's distance or modulus under its point ("0.773"); they are marker labels of its scatteri plots. dash draws the points and the note "Points labeled with their moduli." and no label, with no note of its own.
+  - Resolution: Open. Planned with the marker labels read from the serset (A-75, section 56-04).
+
+- [ ] Title: subtitle(, box bexpand) is drawn round the text, not across the plot (irf graph, individual)
+  - File Names and Line Numbers: dash_render_text.py (the subtitle's box)
+  - Description: Seen 11dec2026 (WP-56 56-03, pair irf-individual): Stata draws an individual irf graph's subtitle in a filled box as wide as the plot; dash draws the box round the text and prints "subtitle() sub-option(s) not implemented and ignored: bexpand". The curves measure as not seen.
+  - Resolution: Open.
+
+- [ ] Title: twoway by() with an empty y title: the panels start about 21 px left of Stata's
+  - File Names and Line Numbers: dash_render_by.py (the by() grid's left title cell)
+  - Description: Measured 11dec2026 (WP-56 56-03). Control pair of plain twoway, `line le_male year, xtitle("") ytitle(""), by(half, note("") yrescale)`: Stata's first panel's line starts at 66 px of 720, dash's at 44 (22 px; the tool's verdict is "cannot be seen", centre 1.2%). On the 576 px graphs of `fcast graph` (pairs fcast-two, fcast-observed, fcast-noci) and `bayesirf graph` the same 21 px is 3.6% and the pairs read "can be seen". Stata keeps room for the empty left title; dash keeps none.
+  - Resolution: Open.
+
+- [ ] Title: twoway aspectratio() with a legend at the side: the plot stands about 43 px right of Stata's
+  - File Names and Line Numbers: dash_render_layout.py, dash_render_axes.py (the frame under aspectratio())
+  - Description: Measured 11dec2026 (WP-56 56-03). Control pair of plain twoway, `(scatter mpg weight) (scatter turn weight), aspect(1)`: can be seen; without the second plot (no legend): cannot be seen. In `estat aroots` (pairs aroots, aroots-dlabel) the unit circle is 43 px right of Stata's (6.0% of the graph) and the legend 8.0%: Stata keeps the legend beside the square plot and centres the two; dash centres the plot in what the legend's column leaves and keeps the legend at the graph's edge. `varstable` and `vecstable`, which have no legend, measure as not seen.
+  - Resolution: Open.
+
+- [ ] Title: irf cgraph: the panels end about 25 px short of Stata's on the right
+  - File Names and Line Numbers: dash_render_by.py (the panel grid under graph combine's words imargin(vsmall))
+  - Description: Measured 11dec2026 (WP-56 56-03, pairs irf-cgraph, irf-cgraph-title, bayesirf-cgraph): the lines' box is [32..562] of 576 px in Stata and [25..537] in dash: 18 px (3.4%) narrower, its centre 2.8% left. Curves, bands, headings and panel legends are the same.
+  - Resolution: Open.

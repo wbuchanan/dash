@@ -2364,7 +2364,20 @@ string matrix _dash_first_words()
              "pergram", "", "pergram", "", "c_pergram", "_dash_cmd", "", "1", "" \
              "cumsp", "", "cumsp", "", "c_cumsp", "_dash_cmd", "", "1", "" \
              "wntestb", "", "wntestb", "", "c_wntestb", "_dash_cmd", "", "1", "" \
-             "xtline", "", "xtline", "", "c_xtline", "_dash_cmd", "", "1", "")
+             "xtline", "", "xtline", "", "c_xtline", "_dash_cmd", "", "1", "" \
+             "fcast", "graph", "fcast", "g", "c_fcast_graph", "_dash_cmd", "", "1", "" \
+             "irf", "graph", "irf", "g", "c_irf_graph", "_dash_cmd", "", "1", "" \
+             "irf", "cgraph", "irf", "cg", "c_irf_cgraph", "_dash_cmd", "", "1", "" \
+             "irf", "ograph", "irf", "og", "c_irf_ograph", "_dash_cmd", "", "1", "" \
+             "estat", "sbcusum", "estat", "sbcusum", "c_estat_sbcusum", "_dash_cmd", "", "1", "" \
+             "estat", "aroots", "estat", "aroots", "c_estat_aroots", "_dash_cmd", "", "1", "" \
+             "estat", "acplot", "estat", "acplot", "c_estat_acplot", "_dash_cmd", "", "1", "" \
+             "varstable", "", "varstable", "", "c_varstable", "_dash_cmd", "", "1", "" \
+             "vecstable", "", "vecstable", "", "c_vecstable", "_dash_cmd", "", "1", "" \
+             "bayesfcast", "graph", "bayesfcast", "g", "c_bayesfcast_graph", "_dash_cmd", "", "1", "" \
+             "bayesirf", "graph", "bayesirf", "g", "c_bayesirf_graph", "_dash_cmd", "", "1", "" \
+             "bayesirf", "cgraph", "bayesirf", "cg", "c_bayesirf_cgraph", "_dash_cmd", "", "1", "" \
+             "bayesirf", "ograph", "bayesirf", "og", "c_bayesirf_ograph", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

@@ -241,9 +241,10 @@ class TestTheSizes:
         sa, sb = snapshot(a), snapshot(b)
         kinds = {p for v in dr._DASH_BY_SCALED_PROPS.values() for p in v}
         # The models a panel draws; the figure's own border, the zoom
-        # overlays, a legend and a colour bar are not panel sizes.
+        # overlays and a colour bar are not panel sizes; a legend drawn
+        # on a panel (by(, ilegends), a combined graph's panel) is.
         unscaled = ("figure", "PolyAnnotation", "BoxAnnotation",
-                    "AreaVisuals", "Legend", "ColorBar")
+                    "AreaVisuals", "ColorBar")
         bad = []
         for k, va in sa.items():
             vb = sb.get(k)

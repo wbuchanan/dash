@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -261,6 +261,98 @@ program define _dash_cmd_k_c_xtline, rclass
     return add
 end
 
+// ================================================================
+// _dash_cmd_k_c_fcast_graph, _c_irf_graph, _c_irf_cgraph, _c_irf_ograph,
+// _c_estat_sbcusum, _c_estat_aroots, _c_estat_acplot, _c_varstable,
+// _c_vecstable, _c_bayesfcast_graph, _c_bayesirf_graph,
+// _c_bayesirf_cgraph, _c_bayesirf_ograph <rest>  --
+// the graphs after var, svar, vec, arima, lpirf and their Bayesian
+// twins (WP-56 section 56-03, A-74): forecasts, impulse-response
+// functions from the active irf file (D126: dash does not read the
+// file), the cusum plot, and the root plots, each Stata's own command
+// through _dash_cmd_stata_points.  varstable and vecstable draw with
+// graph only (D127; bayesvarstable draws nothing): without it Stata's table
+// prints and nothing is drawn.  irf graph, individual: a graph a
+// panel, named as D119 names several.
+// ================================================================
+program define _dash_cmd_k_c_fcast_graph, rclass
+    version 19
+    _dash_cmd_stata_points "fcast graph" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_irf_graph, rclass
+    version 19
+    _dash_cmd_stata_points "irf graph" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_irf_cgraph, rclass
+    version 19
+    _dash_cmd_stata_points "irf cgraph" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_irf_ograph, rclass
+    version 19
+    _dash_cmd_stata_points "irf ograph" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_sbcusum, rclass
+    version 19
+    _dash_cmd_stata_points "estat sbcusum" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_aroots, rclass
+    version 19
+    _dash_cmd_stata_points "estat aroots" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_acplot, rclass
+    version 19
+    _dash_cmd_stata_points "estat acplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_varstable, rclass
+    version 19
+    _dash_cmd_stata_points "varstable" "graph" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_vecstable, rclass
+    version 19
+    _dash_cmd_stata_points "vecstable" "graph" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_bayesfcast_graph, rclass
+    version 19
+    _dash_cmd_stata_points "bayesfcast graph" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_bayesirf_graph, rclass
+    version 19
+    _dash_cmd_stata_points "bayesirf graph" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_bayesirf_cgraph, rclass
+    version 19
+    _dash_cmd_stata_points "bayesirf cgraph" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_bayesirf_ograph, rclass
+    version 19
+    _dash_cmd_stata_points "bayesirf ograph" "" `macval(0)'
+    return add
+end
+
 program define _dash_cmd_k_c_avplots, rclass
     version 19
     _dash_cmd_stata_points "avplots" "rows" `macval(0)'
@@ -463,6 +555,8 @@ end
 // (_dash_cmd_roc_parse, D122); each curve is made a layer the page
 // counts (_dash_cmd_sp_roc), but a graph of panels (separate), which
 // is drawn from Stata's points on the panel grid.
+// "graph" for a command that draws with graph only (varstable): without
+// it Stata's command is run as typed and nothing is drawn.
 // ================================================================
 program define _dash_cmd_stata_points, rclass
     version 19
@@ -490,11 +584,13 @@ program define _dash_cmd_stata_points, rclass
         }
     }
     local _sp_roc : list posof "roc" in _sp_flags
+    if (`_sp_roc' | `: list posof "graph" in _sp_flags') & "`_sp_graph'" == "" & "`_sp_nograph'" == "" {
+        local _sp_nograph 1
+        local _sp_why without graph
+    }
+    // irf graph, individual: Stata names the graphs itself, by iname().
+    if "`_sp_indiv'" != "" local _sp_draw nodraw iname(`_sp_g')
     if `_sp_roc' {
-        if "`_sp_graph'" == "" & "`_sp_nograph'" == "" {
-            local _sp_nograph 1
-            local _sp_why without graph
-        }
         if `: length local _sp_byt' _dash_cmd_roc_parse `"`macval(_sp_byt)'"' `macval(_sp_head)'
     }
     if "`_sp_nograph'" != "" local _sp_draw ""
@@ -532,6 +628,7 @@ program define _dash_cmd_stata_points, rclass
             // $dash__sp_pick (the first when unset) and leaves the count
             // in $dash__sp_many: dash runs the command once a graph.
             local _sp_all `_sp_made'
+            local _sp_several 1
             local _sp_pick 1
             if "$dash__sp_pick" != "" local _sp_pick $dash__sp_pick
             global dash__sp_many : word count `_sp_made'
@@ -660,7 +757,7 @@ program define _dash_cmd_stata_points, rclass
                     mata: _dash_cmd_sp_roc(`_sp_n', st_local("_sp_line"), st_local("_sp_tx"), "`_sp_cmd'" == "roctab")
                 }
             }
-            if `"`_sp_fam'"' == "combine" | `: word count `_sp_all'' > 1 {
+            if `"`_sp_fam'"' == "combine" | "`_sp_several'" == "1" {
                 // A panel, and one graph of several, is named by Stata's
                 // command, not by this route.
                 mata: st_local("_sp_drop", "nodraw name(" + (ustrregexm(st_local("_sp_line"), "name\(([^)]*)\)") ? ustrregexs(1) : "") + ")")
@@ -669,7 +766,16 @@ program define _dash_cmd_stata_points, rclass
             if `_sp_grid' {
                 local _sp_sub ""
                 capture local _sp_sub `"``_sp_gp'.subtitle.text[1]'"'
-                mata: _dash_cmd_sp_panel(`_sp_q', `_sp_off', `_sp_n', st_local("_sp_sub"))
+                // graph combine's panels are graphs of their own: each
+                // its own options and, where Stata draws it, its legend.
+                local _sp_pm ""
+                if `"`_sp_fam'"' == "combine" {
+                    local _sp_pm own
+                    if `"``_sp_gp'.legend.draw_view.setting'"' == "yes" local _sp_pm own legend
+                    // (The heading's size, by its name in the graph.)
+                    capture local _sp_pm `_sp_pm' size=``_sp_gp'.subtitle.style.size.stylename'
+                }
+                mata: _dash_cmd_sp_panel(`_sp_q', `_sp_off', `_sp_n', st_local("_sp_sub"), "`_sp_pm'")
             }
             local _sp_off = `_sp_off' + `_sp_n'
         }

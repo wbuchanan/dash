@@ -321,6 +321,25 @@ program define dash, rclass
         capture macro drop dash__fw_none
         capture macro drop dash__sp_many
         capture macro drop dash__sp_pick
+        // A command whose points Stata computes is drawn from them and
+        // written on a numeric variable of the data that it never
+        // reads; irf graph needs no data in memory at all, so data
+        // that hold none are lent one for the length of this command.
+        if substr("`_fw_key'", 1, 2) == "c_" {
+            local _fw_num 0
+            capture unab _fw_all : _all
+            foreach _fw_v of local _fw_all {
+                capture confirm numeric variable `_fw_v'
+                if !_rc {
+                    local _fw_num 1
+                    continue, break
+                }
+            }
+            if !`_fw_num' {
+                tempvar _fw_lent
+                quietly generate byte `_fw_lent' = .
+            }
+        }
         capture noisily _dash_family `_fw_prog' `_fw_key'`macval(_fw_rest)'
         local _pn_rc = _rc
         // WP-55 D119: a command that made several graphs (marginsplot,

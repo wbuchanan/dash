@@ -36,7 +36,11 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_npgraph", "c_fracplot", "c_fp_plot", "c_avplots",
                   "c_marginsplot", "c_estat_coefplot", "c_estat_waldplot",
                   "c_ac", "c_pac", "c_xcorr", "c_pergram", "c_cumsp",
-                  "c_wntestb", "c_xtline")
+                  "c_wntestb", "c_xtline", "c_fcast_graph", "c_irf_graph",
+                  "c_irf_cgraph", "c_irf_ograph", "c_estat_sbcusum",
+                  "c_estat_aroots", "c_estat_acplot", "c_varstable",
+                  "c_vecstable", "c_bayesfcast_graph", "c_bayesirf_graph",
+                  "c_bayesirf_cgraph", "c_bayesirf_ograph")
 
 
 #: Those of them Stata computes from the data in memory, not from a
