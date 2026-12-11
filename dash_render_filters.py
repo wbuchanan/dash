@@ -3829,7 +3829,62 @@ function dash_c_lpoly(frame, spec) {
     out[P + "hi"] = S.map(() => null);
     return out;
 }
-const DASH_CMD = {c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
+// Stata's roctab and roccomp curves (WP-55 TR-55.8, A-72): the rows whose
+// reference (spec.var, 0 or not 0) and classification (spec.part) are
+// numbers, with every variable of spec.need (names, blank-separated) a
+// number and, with spec.wvar, a weight above 0; a row counts as its
+// weight.  spec.kind:
+//   "roc"     a point for each distinct classification value c: the
+//             share of the reference's 0 rows at or above c against the
+//             share of its 1 rows at or above c (1 - specificity,
+//             sensitivity), from (0, 0)
+//   "spec"    the same against specificity (1 less the first)
+//   "lorenz"  the shares at or below c, from (0, 0)
+// each plotted number held as a float.  The area under the "roc" points
+// by trapezoids is every row's P_area (NaN for a Lorenz curve).  No
+// point when the reference's 0 rows or its 1 rows are none.  Columns
+// P_y, P_x, P_area.
+function dash_c_roc(frame, spec) {
+    const P = spec.prefix + "_";
+    const d = frame[spec.var] || [], c = frame[spec.part] || [], rid = frame[spec.row_id] || [];
+    const need = String(spec.need || "").split(" ").filter(s => s).map(s => frame[s] || []);
+    const wc = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const ok = v => v !== null && v !== undefined && Number.isFinite(v);
+    const at = new Map();
+    let n0 = 0, n1 = 0;
+    for (let i = 0; i < d.length; i++) {
+        if (!ok(d[i]) || !ok(c[i])) continue;
+        if (keep && !keep.has(rid[i])) continue;
+        if (need.some(col => !ok(col[i]))) continue;
+        const w = wc ? wc[i] : 1;
+        if (!ok(w) || !(w > 0)) continue;
+        let e = at.get(c[i]);
+        if (!e) { e = [0, 0]; at.set(c[i], e); }
+        if (d[i] !== 0) { e[1] += w; n1 += w; } else { e[0] += w; n0 += w; }
+    }
+    const vals = Array.from(at.keys()).sort((a, b) => a - b);
+    if (spec.kind !== "lorenz") vals.reverse();
+    let x = [], y = [], area = NaN;
+    if (n0 > 0 && n1 > 0) {
+        let a0 = 0, a1 = 0;
+        x.push(0); y.push(0);
+        for (const v of vals) {
+            const e = at.get(v);
+            a0 += e[0]; a1 += e[1];
+            x.push(Math.fround(a0 / n0)); y.push(Math.fround(a1 / n1));
+        }
+        if (spec.kind !== "lorenz") {
+            area = 0;
+            for (let k = 1; k < x.length; k++) area += (x[k] - x[k - 1]) * (y[k] + y[k - 1]) / 2;
+        }
+        if (spec.kind === "spec") x = x.map(v => Math.fround(1 - v));
+    }
+    const out = {};
+    out[P + "y"] = y; out[P + "x"] = x; out[P + "area"] = x.map(() => area);
+    return out;
+}
+const DASH_CMD = {c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

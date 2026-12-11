@@ -7,6 +7,10 @@
 The graphs Stata draws from a fitted model or from margins (rvfplot, rvpplot, avplot, avplots, cprplot, acprplot, lvr2plot, lroc, lsens, roctab, roccomp, rocplot, rocregplot, npgraph, fracplot, fp plot, marginsplot, estat coefplot, estat waldplot), drawn by dash in saved pages and notebooks from Stata's own numbers.
 
 - `dash rvfplot` after `regress` or `anova`: Stata's own command computes the points, dash draws them, and Stata's refusals are Stata's.  A graph drawn from a fitted model does not change when the page is filtered; the page says so once a filter leaves out a row.
+- `dash rvpplot`, `dash lvr2plot`, `dash avplot`, `dash cprplot` and `dash acprplot` after `regress` or `anova`, by the same route: Stata's points, lines, notes and its `lowess` or `mspline` curve.
+- Where a graph drawn from a fitted model holds one point an observation (`rvfplot`, `rvpplot`, `lvr2plot`, `avplot`), a filter hides the points of the rows it leaves out; lines stay.  `cprplot`'s and `acprplot`'s points are stored in the order of the predictor and are not tied to rows.
+- `dash lroc` and `dash lsens` after `logistic`, `logit` or `probit`: Stata's curves; with `nograph` Stata's output and no graph.
+- `dash roctab` and `dash roccomp` (with `graph`): Stata's table and r(); the curves and the area written in the note or the legend are counted by the page, so a filter moves them.  `roccomp, binormal` is drawn from Stata's own points; `roccomp, separate` is refused; a `by()` group that holds one outcome only is refused before Stata is called.
 
 ## 0.4.0, 10dec2026
 

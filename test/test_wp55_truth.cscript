@@ -77,6 +77,44 @@ program define _w55_done
     global w55_ncase = ${w55_ncase} + 1
 end
 
+// _w55_points <id> <dash graph> : <Stata command>  -- Stata's own command
+// is run with nodraw and each of its plots' serset is read as it stands;
+// the graph dash stored under <dash graph> must hold, in the plots'
+// order, each plot's type and its points (x, y; a range plot's second y),
+// every number as dash writes numbers.  r(n) is the count of plots read.
+capture program drop _w55_points
+program define _w55_points, rclass
+    version 19
+    gettoken id 0 : 0
+    gettoken gname 0 : 0
+    gettoken colon 0 : 0, parse(":")
+    tempname g fr
+    local sep = cond(strpos(`"`0'"', ","), "", ",")
+    quietly `0'`sep' nodraw name(`g')
+    mata: st_local("rest", st_global("dash_json_`gname'"))
+    local np 0
+    frame create `fr'
+    forvalues p = 1/200 {
+        if `"`.`g'.plotregion1.plot`p'.isa'"' == "" continue, break
+        local np `p'
+        local type `"`.`g'.plotregion1.plot`p'.type.setting'"'
+        local sid = `.`g'.plotregion1.plot`p'.serset.id'
+        local x = `.`g'.plotregion1.plot`p'.xvar'
+        local y = `.`g'.plotregion1.plot`p'.yvar'
+        frame `fr' {
+            serset set `sid'
+            serset use, clear
+            mata: st_local("want", char(34) + "base" + char(34) + ":" + char(34) + st_local("type") + char(34) + "," + char(34) + "points" + char(34) + ":{" + char(34) + "x" + char(34) + ":[" + invtokens(_dash_json_number17(st_data(., `x'))', ",") + "]," + char(34) + "y" + char(34) + ":[" + invtokens(_dash_json_number17(st_data(., `y'))', ",") + "]")
+        }
+        mata: st_local("at", strofreal(strpos(st_local("rest"), st_local("want"))))
+        _w55_expect `id' "(`at' > 0)" "plot `p' (`type') of `0' is not stored with Stata's points, after the plots before it"
+        if `at' > 0 mata: st_local("rest", substr(st_local("rest"), `at' + strlen(st_local("want")), .))
+    }
+    frame drop `fr'
+    graph drop `g'
+    return scalar n = `np'
+end
+
 // A fresh directory for this run's files, never one that already exists:
 // a fixed name in a shared temp directory could be planted by another
 // account (rule 1), so a name Stata has not handed out before is made and
@@ -380,6 +418,220 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w55_run' {
     display as text "S02 end " c(current_date) " " c(current_time)
 }
 * ==== end S02 ====
+
+* ==== S03 regression diagnostics through the stata-points route (section 55-03) ====
+if inlist("`only'", "", "S03") & `: list posof "S03" in w55_run' {
+    display as text "S03 start " c(current_date) " " c(current_time)
+    global dash_nobrowser 1
+    capture dash clear
+    sysuse auto, clear
+    sort mpg make
+    quietly regress price mpg weight i.foreign
+    tempfile s03_log
+
+    // ------------------------------------------------------------
+    // Q5503-1: each command's layers are Stata's own plots, in order,
+    // with Stata's points; the count of layers; a point an observation
+    // is marked (D118) where the plot is not sorted and holds every
+    // row; nothing of the session is changed.  command @ layers @ rows
+    // marked on layer 1 (1/0) @ a text the stored graph holds.
+    // ------------------------------------------------------------
+    quietly datasignature
+    local s03_sig `r(datasignature)'
+    local s03_ll = e(ll)
+    quietly frames dir
+    local s03_frames `r(frames)'
+    local s03_cases `""rvpplot mpg@1@1@Mileage (mpg)" "lvr2plot@1@1@Normalized residual squared" "avplot mpg@2@1@coef = " "avplot 1.foreign@2@1@e( 1.foreign | X )" "cprplot mpg@2@0@Component plus residual" "cprplot mpg, lowess lsopts(bwidth(.5))@3@0@Lowess smooth" "cprplot mpg, mspline@3@0@Spline smooth" "acprplot mpg@2@0@Augmented component plus residual" "acprplot mpg, lowess@3@0@Lowess smooth" "acprplot mpg, mspline msopts(bands(5))@3@0@Spline smooth""'
+    local s03_k 0
+    foreach c of local s03_cases {
+        local ++s03_k
+        mata: st_local("s03_cmd", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s03_n", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s03_rows", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s03_text", ustrsplit(st_local("c"), "@")[4])
+        local s03_sep = cond(strpos(`"`s03_cmd'"', ","), "", ",")
+        capture noisily dash `s03_cmd'`s03_sep' name(q5503a`s03_k')
+        _w55_expect Q5503-1 "(_rc == 0)" "dash `s03_cmd' rc `=_rc'"
+        _w55_points Q5503-1 q5503a`s03_k' : `s03_cmd'
+        _w55_expect Q5503-1 "(r(n) == `s03_n')" "Stata's `s03_cmd' has `=r(n)' plots, expected `s03_n'"
+        mata: st_local("s03_j", st_global("dash_json_q5503a`s03_k'"))
+        mata: st_local("s03_ok", strofreal(length(ustrsplit(st_local("s03_j"), char(34) + "points" + char(34))) - 1 == `s03_n'))
+        _w55_expect Q5503-1 "(`s03_ok' == 1)" "dash `s03_cmd' did not store `s03_n' layers of points"
+        mata: st_local("s03_ok", strofreal((strpos(st_local("s03_j"), char(34) + "rows" + char(34) + ":1") > 0) == `s03_rows'))
+        _w55_expect Q5503-1 "(`s03_ok' == 1)" "dash `s03_cmd': the mark of a point an observation is not `s03_rows'"
+        mata: st_local("s03_ok", strofreal(strpos(st_local("s03_j"), st_local("s03_text")) > 0))
+        _w55_expect Q5503-1 "(`s03_ok' == 1)" "dash `s03_cmd' did not store the text `s03_text'"
+    }
+    _w55_expect Q5503-1 `"("`e(cmd)'" == "regress" & e(ll) == `s03_ll')"' "e() changed"
+    quietly datasignature
+    _w55_expect Q5503-1 `"("`r(datasignature)'" == "`s03_sig'")"' "the data changed"
+    local s03_now : sortedby
+    _w55_expect Q5503-1 `"("`s03_now'" == "mpg make")"' "the sort order changed: `s03_now'"
+    quietly graph dir
+    local s03_now `r(list)'
+    _w55_expect Q5503-1 `"("`s03_now'" == "")"' "a graph was left in memory: `s03_now'"
+    quietly frames dir
+    _w55_expect Q5503-1 `"("`r(frames)'" == "`s03_frames'")"' "a frame was left: `r(frames)'"
+    _w55_done Q5503-1 "the regression diagnostics store Stata's own plots"
+
+    // ------------------------------------------------------------
+    // Q5503-2: Stata's refusals, its code and its line (measured,
+    // test/fixtures/model_errors_truth.json).  rc @ line @ command; the
+    // rows from 301 on run with no estimates in memory.
+    // ------------------------------------------------------------
+    local s03_cases `""100@varlist required@rvpplot" "100@varlist required@cprplot" "101@varlist not allowed@lvr2plot mpg" "103@too many variables specified@avplot mpg weight" "191@option by() not allowed@acprplot mpg, by(foreign)" "301@last estimates not found@rvpplot mpg" "301@last estimates not found@lvr2plot" "301@last estimates not found@avplot mpg" "301@last estimates not found@cprplot mpg" "301@last estimates not found@acprplot mpg""'
+    foreach c of local s03_cases {
+        mata: st_local("s03_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s03_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s03_cmd", ustrsplit(st_local("c"), "@")[3])
+        if "`s03_rc'" == "301" ereturn clear
+        capture log close w55s03
+        quietly log using `"`s03_log'"', text replace name(w55s03)
+        capture noisily dash `s03_cmd'
+        local s03_got = _rc
+        quietly log close w55s03
+        _w55_expect Q5503-2 "(`s03_got' == `s03_rc')" "dash `s03_cmd' rc `s03_got', expected `s03_rc'"
+        cert_file_has "`s03_log'", needle(`"`s03_line'"')
+        _w55_expect Q5503-2 "(r(found) == 1)" "dash `s03_cmd' did not say: `s03_line'"
+    }
+    _w55_done Q5503-2 "the regression diagnostics' refusals are Stata's"
+
+    capture dash clear
+    display as text "S03 end " c(current_date) " " c(current_time)
+}
+* ==== end S03 ====
+
+* ==== S05 lroc, lsens, roctab, roccomp (section 55-05) ====
+if inlist("`only'", "", "S05") & `: list posof "S05" in w55_run' {
+    display as text "S05 start " c(current_date) " " c(current_time)
+    global dash_nobrowser 1
+    capture dash clear
+    sysuse auto, clear
+    generate byte hi = headroom > 3
+    generate byte one = cond(hi, foreign, 1)
+    sort mpg make
+    tempfile s05_log
+
+    // ------------------------------------------------------------
+    // Q5505-1: lroc and lsens store Stata's own plots; r() is Stata's;
+    // lsens leaves the rows in their order; nograph draws nothing and
+    // says so (D117).
+    // ------------------------------------------------------------
+    quietly logistic foreign mpg weight
+    quietly lroc, nograph
+    local s05_area = r(area)
+    capture noisily dash lroc, name(q5505a)
+    _w55_expect Q5505-1 "(_rc == 0 & r(area) == `s05_area' & r(N) == 74)" "dash lroc rc `=_rc', r(area) `=r(area)'"
+    _w55_points Q5505-1 q5505a : lroc
+    _w55_expect Q5505-1 "(r(n) == 2)" "Stata's lroc has `=r(n)' plots"
+    mata: st_local("s05_ok", strofreal(strpos(st_global("dash_json_q5505a"), "Area under ROC curve = 0.8934") > 0))
+    _w55_expect Q5505-1 "(`s05_ok' == 1)" "dash lroc did not store Stata's note"
+    capture noisily dash lsens, name(q5505b)
+    _w55_expect Q5505-1 "(_rc == 0)" "dash lsens rc `=_rc'"
+    local s05_now : sortedby
+    _w55_expect Q5505-1 `"("`s05_now'" == "mpg make" & make[1] == "Linc. Continental")"' "dash lsens left the rows in another order: `s05_now', `=make[1]'"
+    _w55_points Q5505-1 q5505b : lsens
+    _w55_expect Q5505-1 "(r(n) == 2)" "Stata's lsens has `=r(n)' plots"
+    sort mpg make
+    foreach c in lroc lsens {
+        capture log close w55s05
+        quietly log using `"`s05_log'"', text replace name(w55s05)
+        capture noisily dash `c', nograph name(q5505c)
+        local s05_got = _rc
+        quietly log close w55s05
+        _w55_expect Q5505-1 `"(`s05_got' == 0 & `"${dash_json_q5505c}"' == "")"' "dash `c', nograph rc `s05_got' or a graph was stored"
+        cert_file_has "`s05_log'", needle("dash `c' with nograph draws nothing")
+        _w55_expect Q5505-1 "(r(found) == 1)" "dash `c', nograph did not say that it draws nothing"
+    }
+    _w55_expect Q5505-1 `"("`e(cmd)'" == "logistic")"' "e() changed"
+    _w55_done Q5505-1 "lroc and lsens store Stata's own plots"
+
+    // ------------------------------------------------------------
+    // Q5505-2: roctab and roccomp.  r() is Stata's own; without graph
+    // nothing is drawn; with graph each curve is a layer the page
+    // counts (its kind, its variables, its rows, where its area is
+    // written) and the reference line is stored and not marked; a
+    // binormal graph stays Stata's points.  command @ r() scalar @
+    // texts the stored graph holds, |-separated.
+    // ------------------------------------------------------------
+    local s05_cases `""roctab foreign mpg, graph@area@~kind~:~roc~|~var~:~foreign~,~part~:~mpg~|~area~:~note~|~fixed~:1|Area under ROC curve = 0.7286" "roctab foreign mpg if rep78 < . [fw=rep78], graph summary@area@~wvar~:~rep78~|~if_expr~:~rep78 < .~|Area under ROC curve = 0.7562" "roctab foreign mpg, graph lorenz@gini@~kind~:~lorenz~|Lorenz curve" "roctab foreign mpg, graph specificity@area@~kind~:~spec~|~y~:[1,0]" "roccomp foreign mpg weight, graph@chi2@~part~:~mpg~|~part~:~weight~|~need~:~mpg weight~|~area~:~legend~|weight ROC area: 0.1246|~fixed~:1" "roccomp foreign mpg, by(hi) graph@chi2@~if_expr~:~hi == 0~|~if_expr~:~hi == 1~|1 ROC area: 0.5536" "roccomp foreign rep78 headroom, graph binormal@chi2@rep78 binormal fit|~base~:~line~,~points~""'
+    local s05_k 0
+    foreach c of local s05_cases {
+        local ++s05_k
+        mata: st_local("s05_cmd", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s05_r", ustrsplit(st_local("c"), "@")[2])
+        // (~ stands for a double quote.)
+        mata: st_local("s05_texts", subinstr(ustrsplit(st_local("c"), "@")[3], "~", char(34)))
+        // Stata's own run of the same command, not drawn.
+        quietly `s05_cmd' nodraw name(q5505own)
+        local s05_want = r(`s05_r')
+        graph drop q5505own
+        sort mpg make
+        capture noisily dash `s05_cmd' name(q5505d`s05_k')
+        _w55_expect Q5505-2 "(_rc == 0 & r(`s05_r') == `s05_want')" "dash `s05_cmd' rc `=_rc', r(`s05_r') `=r(`s05_r')' against `s05_want'"
+        mata: st_local("s05_n", strofreal(length(ustrsplit(st_local("s05_texts"), "\|"))))
+        forvalues i = 1/`s05_n' {
+            mata: st_local("s05_ok", strofreal(strpos(st_global("dash_json_q5505d`s05_k'"), ustrsplit(st_local("s05_texts"), "\|")[`i']) > 0))
+            mata: st_local("s05_t", ustrsplit(st_local("s05_texts"), "\|")[`i'])
+            _w55_expect Q5505-2 "(`s05_ok' == 1)" `"dash `s05_cmd' did not store text `i' of its row"'
+        }
+        if `s05_k' == 7 {
+            mata: st_local("s05_ok", strofreal(strpos(st_global("dash_json_q5505d7"), "kind") == 0))
+            _w55_expect Q5505-2 "(`s05_ok' == 1)" "a binormal graph's curves were made counted layers"
+        }
+    }
+    foreach c in "roctab foreign mpg" "roccomp foreign mpg weight" {
+        quietly `c'
+        local s05_want = r(area)
+        local s05_wchi = r(chi2)
+        sort mpg make
+        capture log close w55s05
+        quietly log using `"`s05_log'"', text replace name(w55s05)
+        capture noisily dash `c', name(q5505e)
+        local s05_got = _rc
+        local s05_area = r(area)
+        local s05_chi = r(chi2)
+        quietly log close w55s05
+        _w55_expect Q5505-2 `"(`s05_got' == 0 & `"${dash_json_q5505e}"' == "")"' "dash `c' rc `s05_got' or a graph was stored"
+        _w55_expect Q5505-2 "(`s05_area' == `s05_want' & `s05_chi' == `s05_wchi')" "dash `c': r() is not Stata's"
+        cert_file_has "`s05_log'", needle("without graph draws nothing")
+        _w55_expect Q5505-2 "(r(found) == 1)" "dash `c' did not say that it draws nothing"
+    }
+    local s05_now : sortedby
+    _w55_expect Q5505-2 `"("`s05_now'" == "mpg make")"' "the sort order changed: `s05_now'"
+    quietly graph dir
+    local s05_now `r(list)'
+    _w55_expect Q5505-2 `"("`s05_now'" == "")"' "a graph was left in memory: `s05_now'"
+    _w55_done Q5505-2 "roctab and roccomp: Stata's r(), curves the page counts"
+
+    // ------------------------------------------------------------
+    // Q5505-3: refusals.  A by() group of one outcome is dash's (D122:
+    // Stata's roccomp never returns on it), as is a graph of panels;
+    // the rest are Stata's.  rc @ line @ command.
+    // ------------------------------------------------------------
+    local s05_cases `""198@dash: roccomp: group 0 of hi holds one outcome only@roccomp one mpg, by(hi) graph" "198@dash: roccomp: group 0 of hi holds one outcome only@roccomp one mpg, by(hi)" "198@a graph for each curve (separate) is not drawn yet@roccomp foreign mpg weight, graph separate" "198@true status variable rep78 must be 0 or 1@roctab rep78 mpg, graph" "109@make is a string variable@roctab foreign make, graph" "191@option by() not allowed@roctab foreign mpg, graph by(hi)" "191@@roccomp foreign mpg weight, by(hi) graph" "301@last estimates not found@lroc" "301@last estimates not found@lsens""'
+    foreach c of local s05_cases {
+        mata: st_local("s05_rc", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s05_line", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s05_cmd", ustrsplit(st_local("c"), "@")[3])
+        if "`s05_rc'" == "301" ereturn clear
+        capture log close w55s05
+        quietly log using `"`s05_log'"', text replace name(w55s05)
+        capture noisily dash `s05_cmd'
+        local s05_got = _rc
+        quietly log close w55s05
+        _w55_expect Q5505-3 "(`s05_got' == `s05_rc')" "dash `s05_cmd' rc `s05_got', expected `s05_rc'"
+        if `"`s05_line'"' != "" {
+            cert_file_has "`s05_log'", needle(`"`s05_line'"')
+            _w55_expect Q5505-3 "(r(found) == 1)" "dash `s05_cmd' did not say: `s05_line'"
+        }
+    }
+    _w55_done Q5505-3 "the ROC commands' refusals"
+
+    capture dash clear
+    display as text "S05 end " c(current_date) " " c(current_time)
+}
+* ==== end S05 ====
 
 * ==== append new blocks above this line ====
 

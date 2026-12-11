@@ -134,6 +134,15 @@ _FIRST_WORDS = (
     (("gladder",), (), "c_gladder", True),
     (("qladder",), (), "c_qladder", True),
     (("rvfplot",), (), "c_rvfplot", True),
+    (("rvpplot",), (), "c_rvpplot", True),
+    (("lvr2plot",), (), "c_lvr2plot", True),
+    (("avplot",), (), "c_avplot", True),
+    (("cprplot",), (), "c_cprplot", True),
+    (("acprplot",), (), "c_acprplot", True),
+    (("lroc",), (), "c_lroc", True),
+    (("lsens",), (), "c_lsens", True),
+    (("roctab",), (), "c_roctab", True),
+    (("roccomp",), (), "c_roccomp", True),
     # END table first_words
 )
 

@@ -4954,6 +4954,12 @@ class DashRenderer:
                                            "zmlabel", "zmtick")}
         self.mapper.z_context = (_seen, _gkey)
         self.mapper._set_graph_n_obs(graph_spec)
+        # WP-55 D118: each page row's place in the data, for a layer whose
+        # stored points are one an observation (_dash_cmd_points_layer).
+        if getattr(self, "_dash_row_places", None) is None:
+            self._dash_row_places = (
+                {r: i for i, r in self._row_rank_map().items()}, len(self.df))
+        self.mapper._dash_row_places = self._dash_row_places
         # WP-47 DG-7: the layers the build's rows leave empty are marked for
         # their titles and keys (and only they: no mark survives a figure).
         _dash_mark_empty_layers(plots, self.df, self.qual_masks, graph_spec)

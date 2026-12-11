@@ -2340,6 +2340,15 @@ string matrix _dash_first_words()
          "gladder", "", "gladder", "", "c_gladder", "_dash_cmd", "", "1", "" \
          "qladder", "", "qladder", "", "c_qladder", "_dash_cmd", "", "1", "" \
          "rvfplot", "", "rvfplot", "", "c_rvfplot", "_dash_cmd", "", "1", "")
+    t = t \ ("rvpplot", "", "rvpplot", "", "c_rvpplot", "_dash_cmd", "", "1", "" \
+             "lvr2plot", "", "lvr2plot", "", "c_lvr2plot", "_dash_cmd", "", "1", "" \
+             "avplot", "", "avplot", "", "c_avplot", "_dash_cmd", "", "1", "" \
+             "cprplot", "", "cprplot", "", "c_cprplot", "_dash_cmd", "", "1", "" \
+             "acprplot", "", "acprplot", "", "c_acprplot", "_dash_cmd", "", "1", "" \
+             "lroc", "", "lroc", "", "c_lroc", "_dash_cmd", "", "1", "" \
+             "lsens", "", "lsens", "", "c_lsens", "_dash_cmd", "", "1", "" \
+             "roctab", "", "roctab", "", "c_roctab", "_dash_cmd", "", "1", "" \
+             "roccomp", "", "roccomp", "", "c_roccomp", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

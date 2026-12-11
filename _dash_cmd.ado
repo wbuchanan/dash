@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -158,12 +158,157 @@ end
 // ================================================================
 program define _dash_cmd_k_c_rvfplot, rclass
     version 19
-    _dash_cmd_stata_points "rvfplot" `macval(0)'
+    _dash_cmd_stata_points "rvfplot" "" `macval(0)'
     return add
 end
 
 // ================================================================
-// _dash_cmd_stata_points "<command>" <rest as typed>  -- a graph Stata's
+// _dash_cmd_k_c_rvpplot, _c_lvr2plot, _c_avplot, _c_cprplot,
+// _c_acprplot <rest>  -- the other diagnostics after regress or anova
+// (WP-55 section 55-03), each Stata's own command through
+// _dash_cmd_stata_points: rvpplot's and lvr2plot's points, avplot's
+// points, line and note, cprplot's and acprplot's points and line with
+// the lowess or mspline curve Stata computed.
+// ================================================================
+program define _dash_cmd_k_c_rvpplot, rclass
+    version 19
+    _dash_cmd_stata_points "rvpplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_lvr2plot, rclass
+    version 19
+    _dash_cmd_stata_points "lvr2plot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_avplot, rclass
+    version 19
+    _dash_cmd_stata_points "avplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_cprplot, rclass
+    version 19
+    _dash_cmd_stata_points "cprplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_acprplot, rclass
+    version 19
+    _dash_cmd_stata_points "acprplot" "" `macval(0)'
+    return add
+end
+
+// ================================================================
+// _dash_cmd_k_c_lroc, _dash_cmd_k_c_lsens <rest>  -- the ROC curve and
+// the sensitivity and specificity curves after logistic, logit, probit
+// or ivprobit (WP-55 section 55-05), each Stata's own command through
+// _dash_cmd_stata_points.  What Stata prints is Stata's (D120); with
+// nograph nothing is drawn (D117).  lsens's genprob(), gensens() and
+// genspec() create Stata's variables; Stata's lsens leaves the data in
+// another order, and the route puts the rows back.
+// ================================================================
+program define _dash_cmd_k_c_lroc, rclass
+    version 19
+    _dash_cmd_stata_points "lroc" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_lsens, rclass
+    version 19
+    _dash_cmd_stata_points "lsens" "sort" `macval(0)'
+    return add
+end
+
+// ================================================================
+// _dash_cmd_k_c_roctab, _dash_cmd_k_c_roccomp <rest>  -- the ROC curve of
+// a classification variable and the curves of several, or of one by
+// group (WP-55 section 55-05, A-72).  Stata's own command is run as
+// typed: its table, its refusals and its r() are Stata's.  Without
+// graph nothing is drawn (D117).  With graph the picture is Stata's
+// graph (_dash_cmd_stata_points) and each curve is counted by the
+// page, from the rows, so a filter moves it (_dash_cmd_sp_roc).
+// ================================================================
+program define _dash_cmd_k_c_roctab, rclass
+    version 19
+    _dash_cmd_stata_points "roctab" "roc" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_roccomp, rclass
+    version 19
+    _dash_cmd_stata_points "roccomp" "roc" `macval(0)'
+    return add
+end
+
+// ================================================================
+// _dash_cmd_roc_parse "<by>" <varlist [if] [in] [fweight]>  -- what
+// roctab or roccomp was typed on, into s(): ref, cls (the
+// classification variables), ifexp (the if expression), in, wvar (a
+// frequency weight that is a variable) or wbad (one that is not), and,
+// with <by> one variable, by, bystr (1 a string), byfloat (1 a float)
+// and levels (its values in the sample).  s() is empty when the text
+// is not such a command: Stata's own command refuses it.
+// D122: a group of <by> whose reference variable holds one outcome
+// only is refused here (198) -- Stata's roccomp never returns on it.
+// ================================================================
+program define _dash_cmd_roc_parse, sclass
+    version 19
+    gettoken _rp_by 0 : 0
+    sreturn clear
+    capture syntax varlist(min=2 numeric) [if] [in] [fweight]
+    if _rc exit
+    marksample _rp_touse
+    gettoken _rp_ref _rp_cls : varlist
+    local _rp_w ""
+    local _rp_bad ""
+    if "`weight'" != "" {
+        mata: st_local("_rp_w", strtrim(substr(strtrim(st_local("exp")), 2, .)))
+        capture confirm numeric variable `_rp_w'
+        if _rc local _rp_bad 1
+        else unab _rp_w : `_rp_w'
+    }
+    local _rp_lv ""
+    local _rp_str 0
+    local _rp_flt 0
+    if `"`_rp_by'"' != "" {
+        capture unab _rp_by : `_rp_by', max(1)
+        if _rc {
+            sreturn clear
+            exit
+        }
+        markout `_rp_touse' `_rp_by', strok
+        capture confirm numeric variable `_rp_by'
+        local _rp_str = _rc != 0
+        local _rp_flt = "`: type `_rp_by''" == "float"
+        quietly levelsof `_rp_by' if `_rp_touse', local(_rp_lv)
+        foreach _rp_l of local _rp_lv {
+            if `_rp_str' local _rp_c `_rp_by' == `"`_rp_l'"'
+            else if `_rp_flt' local _rp_c `_rp_by' == float(`_rp_l')
+            else local _rp_c `_rp_by' == `_rp_l'
+            quietly summarize `_rp_ref' if `_rp_touse' & `_rp_c', meanonly
+            if r(min) == r(max) {
+                mata: _dash_say("err", "dash: roccomp: group ", st_local("_rp_l"), " of `_rp_by' holds one outcome only")
+                exit 198
+            }
+        }
+    }
+    mata: st_local("_rp_if", strtrim(substr(strtrim(st_local("if")), 3, .)))
+    sreturn local ref `_rp_ref'
+    sreturn local cls `_rp_cls'
+    sreturn local ifexp `"`macval(_rp_if)'"'
+    sreturn local in `"`in'"'
+    sreturn local wvar `_rp_w'
+    sreturn local wbad `_rp_bad'
+    sreturn local by `_rp_by'
+    sreturn local bystr `_rp_str'
+    sreturn local byfloat `_rp_flt'
+    sreturn local levels `"`macval(_rp_lv)'"'
+end
+
+// ================================================================
+// _dash_cmd_stata_points "<command>" "<flags>" <rest as typed>  -- a graph Stata's
 // own command draws from a fitted model, read from that command's graph
 // (WP-55 TR-55.3, M8, A-68)
 // ================================================================
@@ -185,22 +330,63 @@ end
 // _dash_cmd_ride (_dash_cmd_sp_ride) and each of the command's layers in
 // dash__cm_* with its points (_dash_cmd_sp_layer).  r() is what Stata's
 // command returned.
+// With nograph typed Stata's command is run as typed, nothing is drawn
+// and one note says so (D117).  <flags>: "sort" for a command that
+// loses the data's order (lsens): the rows are put back as they were.
+// "roc" for roctab and roccomp: the same holds when graph is not typed;
+// a by() group of one outcome is refused before Stata is called
+// (_dash_cmd_roc_parse, D122); a graph of panels (separate) is refused;
+// and each curve is made a layer the page counts (_dash_cmd_sp_roc).
 // ================================================================
 program define _dash_cmd_stata_points, rclass
     version 19
     gettoken _sp_cmd 0 : 0, parse(" ,")
+    gettoken _sp_flags 0 : 0, parse(" ,")
     mata: _dash_cmd_sp_part(st_local("0"))
     tempname _sp_g _sp_g2 _sp_fr
+    local _sp_N = _N
+    if `: list posof "sort" in _sp_flags' {
+        // The rows' places, to put them back: a temporary variable, the
+        // last key of the data's own order.
+        local _sp_by : sortedby
+        tempvar _sp_at
+        quietly generate long `_sp_at' = _n
+    }
+    local _sp_draw nodraw name(`_sp_g')
+    local _sp_why with nograph
+    local _sp_roc : list posof "roc" in _sp_flags
+    if `_sp_roc' {
+        if "`_sp_graph'" == "" & "`_sp_nograph'" == "" {
+            local _sp_nograph 1
+            local _sp_why without graph
+        }
+        if `: length local _sp_byt' _dash_cmd_roc_parse `"`macval(_sp_byt)'"' `macval(_sp_head)'
+    }
+    if "`_sp_nograph'" != "" local _sp_draw ""
     capture _return restore _dash_r0, hold
-    capture noisily `_sp_cmd' `macval(_sp_head)', `macval(_sp_opts)' nodraw name(`_sp_g')
+    capture noisily `_sp_cmd' `macval(_sp_head)', `macval(_sp_opts)' `_sp_draw'
     local _sp_rc = _rc
+    // r() is Stata's command's: taken before the rows are put back
+    // (drop leaves its own r()).
+    if !`_sp_rc' return add
+    if "`_sp_at'" != "" {
+        sort `_sp_by' `_sp_at'
+        drop `_sp_at'
+    }
     if `_sp_rc' {
         capture graph drop `_sp_g'
         exit `_sp_rc'
     }
-    return add
+    if "`_sp_nograph'" != "" {
+        mata: _dash_say("txt", "(note: dash `_sp_cmd' `_sp_why' draws nothing; ", "Stata's results are in r()", ")")
+        exit
+    }
     capture noisily {
         local _sp_fam `"`.`_sp_g'.graphfamily'"'
+        if `_sp_roc' & `"`_sp_fam'"' == "by" {
+            display as error "dash: `_sp_cmd': a graph for each curve (separate) is not drawn yet"
+            exit 198
+        }
         if `"`_sp_fam'"' != "twoway" {
             display as error "dash: internal error: `_sp_cmd' drew a graph of the family `_sp_fam', which this route does not read."
             exit 198
@@ -235,6 +421,7 @@ program define _dash_cmd_stata_points, rclass
             }
         }
         capture macro drop dash__cm_*
+        mata: _dash_cmd_sp_pl = J(0, 6, "")
         frame create `_sp_fr'
         forvalues _sp_p = 1/`_sp_n' {
             local _sp_at .`_sp_g'.plotregion1.plot`_sp_p'
@@ -259,10 +446,17 @@ program define _dash_cmd_stata_points, rclass
             }
         }
         local _sp_line `"`.`_sp_g'.command'"'
-        mata: _dash_cmd_sp_ride(st_local("_sp_line"), "nodraw name(`_sp_g')", st_local("_sp_tx"), st_local("_sp_ty"), st_local("_sp_fx"), st_local("_sp_fy"), st_local("_sp_own"))
+        if `_sp_roc' {
+            _dash_cmd_roc_parse `"`macval(_sp_byt)'"' `macval(_sp_head)'
+            if "`s(ref)'" != "" & "`s(wbad)'" == "" & "`s(bystr)'" != "1" {
+                mata: _dash_cmd_sp_roc(`_sp_n', st_local("_sp_line"), st_local("_sp_tx"), "`_sp_cmd'" == "roctab")
+            }
+        }
+        mata: _dash_cmd_sp_ride(st_local("_sp_line"), "nodraw name(`_sp_g')", st_local("_sp_tx"), st_local("_sp_ty"), st_local("_sp_fx"), st_local("_sp_fy"), st_local("_sp_own"), `_sp_N')
         global dash__cm_n `_sp_n'
     }
     local _sp_rc = _rc
+    capture mata: mata drop _dash_cmd_sp_pl
     capture frame drop `_sp_fr'
     capture graph drop `_sp_g'
     capture graph drop `_sp_g2'
@@ -1613,7 +1807,7 @@ program _dash_require_cmd_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_ride
+    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_ride _dash_cmd_sp_roc
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

@@ -32,7 +32,8 @@
 *!   _dash_cmd_ride_two(v, ifin, defaults, names, options, ref, plot, addplot)
 *!       the twoway command of points and a reference line.
 *!   _dash_cmd_sp_part(rest), _dash_cmd_sp_layer(k, type, x, y, y2, yname,
-*!   xname), _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own)
+*!   xname), _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own, nobs)
+*!   _dash_cmd_sp_roc(n, line, tx, note)
 *!       a command whose points Stata computes (WP-55): what was typed
 *!       parted, a layer's stored points, the twoway command.
 
@@ -431,12 +432,13 @@ void _dash_cmd_ride_two(string scalar v, string scalar ifin, string scalar defau
     _dash_cmd_ride = t + whole
 }
 
-// _dash_cmd_sp_scan(s, from) -- the first place at or after byte from
-// where s, read at one level (outside parentheses, plain "quotes" and
-// compound quotes, which nest), holds a comma, closes a parenthesis it
-// did not open, or holds ||.  Returns (position, kind): kind 1 a comma,
-// 2 that parenthesis, 3 the ||, 0 the end (position strlen(s) + 1).
-real rowvector _dash_cmd_sp_scan(string scalar s, real scalar from)
+// _dash_cmd_sp_scan(s, from, stops) -- the first place at or after byte
+// from where s, read at one level (outside parentheses, plain "quotes"
+// and compound quotes, which nest), holds one of the stops: "c" a comma,
+// "p" the closing of a parenthesis it did not open, "b" a ||.  Returns
+// (position, kind): kind 1 a comma, 2 that parenthesis, 3 the ||, 0 the
+// end (position strlen(s) + 1).
+real rowvector _dash_cmd_sp_scan(string scalar s, real scalar from, string scalar stops)
 {
     real scalar   i, n, depth, cq, plain
     string scalar c, d
@@ -467,11 +469,11 @@ real rowvector _dash_cmd_sp_scan(string scalar s, real scalar from)
         if (c == char(34)) plain = 1
         else if (c == "(") depth++
         else if (c == ")") {
-            if (depth == 0) return((i, 2))
+            if (depth == 0 & strpos(stops, "p")) return((i, 2))
             depth--
         }
-        else if (depth == 0 & c == ",") return((i, 1))
-        else if (depth == 0 & c == "|" & d == "|") return((i, 3))
+        else if (depth == 0 & c == "," & strpos(stops, "c")) return((i, 1))
+        else if (depth == 0 & c == "|" & d == "|" & strpos(stops, "b")) return((i, 3))
     }
     return((n + 1, 0))
 }
@@ -482,8 +484,10 @@ real rowvector _dash_cmd_sp_scan(string scalar s, real scalar from)
 // _sp_opts, the options Stata's command is given, as typed; _sp_own,
 // dash's own, which Stata's command must not see (name(), saving() and
 // nodraw; nam() too, which dash refuses itself); _sp_add, the plots of
-// addplot() and plot(), which stay in _sp_opts, joined by ||.  Read by
-// value.
+// addplot() and plot(), which stay in _sp_opts, joined by ||;
+// _sp_nograph, "1" when nograph is typed, and _sp_graph, "1" when
+// graph (g at the least) is (they stay in _sp_opts); _sp_byt, the
+// inside of by() (it stays too).  Read by value.
 void _dash_cmd_sp_part(string scalar rest)
 {
     real rowvector   at
@@ -491,15 +495,21 @@ void _dash_cmd_sp_part(string scalar rest)
     string scalar    opts, own, add
     real scalar      i, p
 
-    at = _dash_cmd_sp_scan(rest, 1)
+    at = _dash_cmd_sp_scan(rest, 1, "c")
     st_local("_sp_head", at[2] == 1 ? substr(rest, 1, at[1] - 1) : rest)
     toks = at[2] == 1 ? _dash_opt_tokens(substr(rest, at[1] + 1, .)) : J(1, 0, "")
     opts = own = add = ""
+    st_local("_sp_nograph", "")
+    st_local("_sp_graph", "")
+    st_local("_sp_byt", "")
     for (i = 1; i <= cols(toks); i++) {
         if (ustrregexm(toks[i], "^(nam|name|saving)[ ]*\(") | toks[i] == "nodraw") {
             own = own + (own == "" ? "" : " ") + toks[i]
             continue
         }
+        if (toks[i] == "nograph") st_local("_sp_nograph", "1")
+        if (ustrregexm(toks[i], "^g(r(a(p(h)?)?)?)?$")) st_local("_sp_graph", "1")
+        if (ustrregexm(toks[i], "^by[ ]*\((.*)\)$")) st_local("_sp_byt", strtrim(ustrregexs(1)))
         opts = opts + (opts == "" ? "" : " ") + toks[i]
         if (ustrregexm(toks[i], "^(addplot|plot)[ ]*\(") & substr(toks[i], -1, 1) == ")") {
             p = strpos(toks[i], "(")
@@ -519,9 +529,14 @@ void _dash_cmd_sp_part(string scalar rest)
 //         [,"y2":[..]]},"yname":"..","xname":".."}
 // The points are the data in memory -- the plot's serset (serset use) --
 // at the variables' places x, y and y2 (missing for none), each number
-// as _dash_json_number17 writes it, a missing one null.
+// as _dash_json_number17 writes it, a missing one null.  A row of the
+// Mata matrix _dash_cmd_sp_pl is added for _dash_cmd_sp_ride: the type,
+// the y variable's label, the count of the plot's variables and of the
+// serset's rows; then the x variable's label and a blank, the place of
+// the plot's own if and in (_dash_cmd_sp_roc).
 void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real scalar y, real scalar y2, string scalar yname, string scalar xname)
 {
+    external string matrix _dash_cmd_sp_pl
     string scalar q, m
     real matrix   D
 
@@ -536,25 +551,121 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     st_global("dash__cm_b" + strofreal(k), type)
     st_global("dash__cm_m" + strofreal(k), m)
     st_global("dash__cm_o" + strofreal(k), "")
+    _dash_cmd_sp_pl = _dash_cmd_sp_pl \ (type, yname, (y2 < . ? "3" : "2"), strofreal(rows(D)), xname, "")
 }
 
-// _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own) -- the twoway
+// _dash_cmd_sp_roc(n, line, tx, note) -- the curves of roctab's or
+// roccomp's graph, each made a layer the page counts (WP-55 A-72,
+// dash_c_roc) in place of its stored points.  Read from s(), as
+// _dash_cmd_roc_parse left it: the reference variable, the
+// classification variables, the typed if and in, the weight and by()'s
+// variable and values.  n: the count of the command's own plots
+// (_dash_cmd_sp_pl); line: the graph's command; tx: its x title; note:
+// 1 when the area is written in the graph's note (roctab), 0 in the
+// legend (roccomp).
+// Nothing is changed -- the layers stay stored points, marked as a
+// fitted model's are -- unless the graph is one this reads: every plot a
+// connected curve or the reference line (a line of two points), as many
+// curves as classification variables (or, with by(), as groups), and
+// an x axis of "1 - specificity", "Specificity" or a Lorenz curve's.
+// Curve j is classification variable j or, with by(), group j: its
+// member becomes
+//   "cm":{"layer":k,"base":"connected","var":<reference>,"part":<its
+//         classification variable>,"also":..,"vars":..,"need":<the variables a
+//         counted row holds>,["wvar":..,]"kind":"roc"|"spec"|"lorenz",
+//         "y":"y","x":"x","yname":..,"xname":..[,"area":"note"|"legend"]}
+// and its rows are the typed if and in and its group, kept for
+// _dash_cmd_sp_ride in the plot's row.  The reference line's member
+// gets "fixed":1: no filter changes it.
+void _dash_cmd_sp_roc(real scalar n, string scalar line, string scalar tx, real scalar note)
+{
+    external string matrix _dash_cmd_sp_pl
+    string rowvector c, lv
+    string scalar    q, ref, by, kind, wvar, m, cond, part, g
+    real rowvector   curves
+    real scalar      k, j
+
+    q = char(34)
+    ref = st_global("s(ref)")
+    c = tokens(st_global("s(cls)"))
+    by = st_global("s(by)")
+    lv = tokens(st_global("s(levels)"))
+    wvar = st_global("s(wvar)")
+    kind = ""
+    if (strpos(line, "title(" + q + "Lorenz curve" + q + ")")) kind = "lorenz"
+    else if (strpos(tx, q + "1 - specificity" + q)) kind = "roc"
+    else if (strpos(tx, q + "Specificity" + q)) kind = "spec"
+    if (kind == "" | n > rows(_dash_cmd_sp_pl)) return
+    curves = J(1, 0, .)
+    for (k = 1; k <= n; k++) {
+        if (_dash_cmd_sp_pl[k, 1] == "connected") curves = curves, k
+        else if (!(_dash_cmd_sp_pl[k, 1] == "line" & _dash_cmd_sp_pl[k, 4] == "2")) return
+    }
+    if (cols(curves) != (by == "" ? cols(c) : cols(lv)) | cols(curves) == 0) return
+    for (k = 1; k <= n; k++) {
+        if (_dash_cmd_sp_pl[k, 1] != "line") continue
+        m = st_global("dash__cm_m" + strofreal(k))
+        st_global("dash__cm_m" + strofreal(k), substr(m, 1, strlen(m) - 1) + "," + q + "fixed" + q + ":1}")
+    }
+    for (j = 1; j <= cols(curves); j++) {
+        k = curves[j]
+        part = by == "" ? c[j] : c[1]
+        cond = st_global("s(ifexp)")
+        if (by != "") {
+            g = by + " == " + (st_global("s(byfloat)") == "1" ? "float(" + lv[j] + ")" : lv[j])
+            cond = cond == "" ? g : "(" + cond + ") & " + g
+        }
+        _dash_cmd_sp_pl[k, 6] = strtrim((cond == "" ? "" : "if " + cond) + " " + st_global("s(in)"))
+        m = q + "cm" + q + ":{" + q + "layer" + q + ":" + strofreal(k) + "," + q + "base" + q + ":" + q + "connected" + q
+        m = m + "," + q + "var" + q + ":" + q + ref + q + "," + q + "part" + q + ":" + q + part + q
+        // Every variable the page function reads -- the plot is written
+        // on none of them -- under "also" for the renderer and under
+        // "vars" for the data (_dash_extract_vars).
+        m = m + "," + q + "also" + q + ":" + q + strtrim(ref + " " + invtokens(c) + " " + wvar) + q
+        m = m + "," + q + "vars" + q + ":" + q + strtrim(ref + " " + invtokens(c) + " " + wvar) + q
+        m = m + "," + q + "need" + q + ":" + q + (by == "" ? invtokens(c) : c[1]) + q
+        if (wvar != "") m = m + "," + q + "wvar" + q + ":" + q + wvar + q
+        m = m + "," + q + "kind" + q + ":" + q + kind + q + "," + q + "y" + q + ":" + q + "y" + q + "," + q + "x" + q + ":" + q + "x" + q
+        m = m + "," + q + "yname" + q + ":" + q + _dash_json_escape(_dash_cmd_sp_pl[k, 2]) + q
+        m = m + "," + q + "xname" + q + ":" + q + _dash_json_escape(_dash_cmd_sp_pl[k, 5]) + q
+        if (kind != "lorenz") m = m + "," + q + "area" + q + ":" + q + (note ? "note" : "legend") + q
+        st_global("dash__cm_m" + strofreal(k), m + "}")
+    }
+}
+
+// _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own, nobs) -- the twoway
 // command of a graph Stata's own command drew, into the Mata string
-// _dash_cmd_ride: line, the command the graph object holds, with the
-// word twoway and the text drop (the nodraw and name() the route added)
-// taken out, every temporary variable (__ and six digits or capitals)
-// written as the first numeric variable of the data -- the layers draw
-// stored points and never read it -- and empty || runs closed up.  The
-// first plot's options begin with the graph's own axis titles (tx, ty:
-// each line quoted) and the first plot's variables' formats (fx, fy) as
-// label formats, then dash's own options (own); what was typed follows
-// and stands.
-void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx, string scalar ty, string scalar fx, string scalar fy, string scalar own)
+// _dash_cmd_ride, from line, the command the graph object holds, and
+// the object's plots (_dash_cmd_sp_pl, one row a plot of the command's
+// own).  The word twoway and the text drop (the nodraw and name() the
+// route added) are taken out.  Each of the command's plots is written
+// again, from the parenthesis group it was drawn by,
+//   (<the object's type> v v[ v], [<first>] <options>)
+// on v, the first numeric variable of the data -- the layers draw stored
+// points and never read it.  A group of several y variables (connected
+// a b x) is written with as many.  The group's if, in and weight are not
+// written (the serset holds its rows), nor sort and sort() (the serset
+// is in the drawn order), nor, where the object's type is not the typed
+// one (lowess, mspline and function are drawn as lines), the options
+// only the typed type takes.  <first>, on the first plot: the graph's
+// own axis titles (tx, ty: each line quoted), the first plot's
+// variables' formats (fx, fy) as label formats, each plot's legend
+// entry (its y variable's label, legend(label(# ...))) and dash's own
+// options (own); what was typed follows and stands.  The text after the
+// command's plots (addplot()'s plots, the graph's options) is kept, each
+// temporary variable (__ and six digits or capitals) written as v and
+// empty || runs closed up.
+// A scatter that is not sorted and whose serset has nobs rows, the
+// data's, is one point an observation in the data's order (T-55.7): its
+// member gets "rows":1 (D118).
+void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx, string scalar ty, string scalar fx, string scalar fy, string scalar own, real scalar nobs)
 {
     external string scalar _dash_cmd_ride
-    string scalar t, var, was, first
-    real rowvector at
-    real scalar   i, paren
+    external string matrix _dash_cmd_sp_pl
+    string scalar    t, var, was, first, out, in, head, opts, typed, kept, m, tmp, labs
+    string rowvector w, o, drops
+    real rowvector   at, c
+    real scalar      i, j, k, n, pos, nv, sorted
 
     var = ""
     for (i = 1; i <= st_nvar() & var == ""; i++) {
@@ -564,23 +675,88 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
         _dash_say("err", "", "dash: the data hold no numeric variable", "")
         exit(198)
     }
+    tmp = "(?<![A-Za-z0-9_])__[0-9A-Z]{6}(?![A-Za-z0-9_])"
     t = strtrim(line)
     if (substr(t, 1, 7) == "twoway ") t = strtrim(substr(t, 8, .))
     t = subinstr(t, drop, "", 1)
-    t = ustrregexra(t, "(?<![A-Za-z0-9_])__[0-9A-Z]{6}(?![A-Za-z0-9_])", var)
+    first = "ytitle(" + (strtrim(ty) == "" ? char(34) + char(34) : strtrim(ty)) + ") xtitle(" + (strtrim(tx) == "" ? char(34) + char(34) : strtrim(tx)) + ")"
+    if (fy != "") first = first + " ylabel(, format(" + fy + "))"
+    if (fx != "") first = first + " xlabel(, format(" + fx + "))"
+    if (strtrim(own) != "") first = first + " " + strtrim(own)
+    n = rows(_dash_cmd_sp_pl)
+    // Each plot's legend entry is its y variable's label, as twoway's
+    // is; the plots are written on one variable, so by number.
+    labs = ""
+    for (i = 1; i <= n; i++) {
+        if (_dash_cmd_sp_pl[i, 2] != "" & !ustrregexm(_dash_cmd_sp_pl[i, 2], "^__[0-9A-Z]{6}$")) labs = labs + " label(" + strofreal(i) + " " + _dash_cmd_cq(_dash_cmd_sp_pl[i, 2]) + ")"
+    }
+    if (labs != "") first = first + " legend(" + strtrim(labs) + ")"
+    out = ""
+    pos = 1
+    j = 0
+    while (j < n) {
+        while (substr(t, pos, 1) == " ") pos++
+        if (substr(t, pos, 1) != "(") {
+            _dash_say("err", "", "dash: internal error: the graph's command does not hold its plots in parentheses", "")
+            exit(198)
+        }
+        at = _dash_cmd_sp_scan(t, pos + 1, "p")
+        in = substr(t, pos + 1, at[1] - pos - 1)
+        pos = at[1] + 1
+        c = _dash_cmd_sp_scan(in, 1, "c")
+        head = c[2] == 1 ? substr(in, 1, c[1] - 1) : in
+        opts = c[2] == 1 ? substr(in, c[1] + 1, .) : ""
+        // The head: the type, then its variables up to if, in or a
+        // weight.
+        w = tokens(head)
+        typed = cols(w) ? w[1] : ""
+        nv = 0
+        for (i = 2; i <= cols(w); i++) {
+            if (w[i] == "if" | w[i] == "in" | substr(w[i], 1, 1) == "[") break
+            nv++
+        }
+        k = anyof(("scatter", "line", "connected", "area", "bar", "spike", "dropline", "dot"), typed) ? max((1, nv - 1)) : 1
+        if (j + k > n) k = n - j
+        o = _dash_opt_tokens(opts)
+        drops = J(1, 0, "")
+        if (typed != _dash_cmd_sp_pl[j + 1, 1]) {
+            if (typed == "lowess") drops = ("bwidth", "mean", "noweight", "logit", "adjust")
+            else if (typed == "mspline") drops = ("bands", "n")
+            else if (typed == "function") drops = ("range", "n", "droplines", "base")
+        }
+        sorted = 0
+        kept = ""
+        for (i = 1; i <= cols(o); i++) {
+            if (ustrregexm(o[i], "^sort([ ]*\(.*\))?$")) {
+                sorted = 1
+                continue
+            }
+            if (cols(drops)) {
+                if (anyof(drops, ustrregexm(o[i], "^([a-z]+)") ? ustrregexs(1) : "")) continue
+            }
+            kept = kept + " " + o[i]
+        }
+        // One group again, of the plots' count of y variables: a style
+        // list of the group is then its plots', as it is twoway's.
+        out = out + (j > 0 ? " " : "") + "(" + _dash_cmd_sp_pl[j + 1, 1] + " " + (k + 1 + (_dash_cmd_sp_pl[j + 1, 3] == "3")) * (var + " ")
+        // A counted curve's own rows (_dash_cmd_sp_roc).
+        out = strtrim(out) + (_dash_cmd_sp_pl[j + 1, 6] != "" ? " " + _dash_cmd_sp_pl[j + 1, 6] : "") + ", "
+        if (j == 0) out = out + first
+        out = out + kept + ")"
+        for (i = j + 1; i <= j + k; i++) {
+            if (_dash_cmd_sp_pl[i, 1] == "scatter" & !sorted & strtoreal(_dash_cmd_sp_pl[i, 4]) == nobs & nobs > 0) {
+                m = st_global("dash__cm_m" + strofreal(i))
+                st_global("dash__cm_m" + strofreal(i), substr(m, 1, strlen(m) - 1) + "," + char(34) + "rows" + char(34) + ":1}")
+            }
+        }
+        j = j + k
+    }
+    t = ustrregexra(out + " " + substr(t, pos, .), tmp, var)
     do {
         was = t
         t = strtrim(ustrregexra(t, "\|\|[ ]*\|\|", "||"))
         if (substr(t, -2, 2) == "||") t = strtrim(substr(t, 1, strlen(t) - 2))
     } while (t != was)
-    first = "ytitle(" + (strtrim(ty) == "" ? char(34) + char(34) : strtrim(ty)) + ") xtitle(" + (strtrim(tx) == "" ? char(34) + char(34) : strtrim(tx)) + ")"
-    if (fy != "") first = first + " ylabel(, format(" + fy + "))"
-    if (fx != "") first = first + " xlabel(, format(" + fx + "))"
-    if (strtrim(own) != "") first = first + " " + strtrim(own)
-    paren = substr(t, 1, 1) == "("
-    at = _dash_cmd_sp_scan(t, paren ? 2 : 1)
-    if (at[2] == 1) t = substr(t, 1, at[1]) + " " + first + " " + substr(t, at[1] + 1, .)
-    else t = substr(t, 1, at[1] - 1) + ", " + first + (at[2] == 0 ? "" : " ") + substr(t, at[1], .)
     _dash_cmd_ride = t
 }
 

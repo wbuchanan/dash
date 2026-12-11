@@ -253,9 +253,12 @@ def model_points(case, graph=0):
               encoding="utf-8") as fh:
         truth = json.load(fh)["cases"][case]
     out = []
+    # Stata's serset ids are not consecutive.
+    sers = {s["serset"]: s for s in truth["sersets"]}
     for p in truth["layers"][graph]["plots"]:
-        hexes = truth["sersets"][p["serset"]]["hex"]
-        cols = list(hexes)
+        hexes = sers[p["serset"]]["hex"]
+        # The serset's own order: the file's keys are sorted.
+        cols = [v["name"] for v in sers[p["serset"]]["variables"]]
         out.append((p["type"], {
             k[0]: [hex_value(v) for v in hexes[cols[p["vars"][k] - 1]]]
             for k in ("xvar", "yvar")}))

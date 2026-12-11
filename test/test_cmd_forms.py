@@ -675,33 +675,123 @@ class TestTheLayers:
 
 class TestStoredPoints:
     """A command whose points Stata computed from a fitted model (WP-55
-    section 55-02): the layer draws the stored points, never recounts
-    them, and is marked for the page's cue."""
+    sections 55-02, 55-03): each layer draws the stored points with
+    twoway's mapper for its type, never recounts them, and is marked for
+    the page's cue."""
 
-    def test_rvfplot_draws_statas_points_and_is_marked(self, tmp_path):
-        layers = cf.model_points("rvf")
-        assert [b for b, _p in layers] == ["scatter"]
-        want = layers[0][1]
+    @pytest.mark.parametrize("case,key,kinds", [
+        ("rvf", "c_rvfplot", ["Scatter"]),
+        ("rvp", "c_rvpplot", ["Scatter"]),
+        ("lvr", "c_lvr2plot", ["Scatter"]),
+        ("avp", "c_avplot", ["Scatter", "Line"]),
+        ("cpr_lowess", "c_cprplot", ["Scatter", "Line", "Line"]),
+        ("acpr_mspline", "c_acprplot", ["Scatter", "Line", "Line"]),
+    ])
+    def test_the_layers_are_statas_points_and_are_marked(
+            self, case, key, kinds, tmp_path):
+        layers = cf.model_points(case)
         spec = make_spec(
-            cf.points_plots("c_rvfplot", layers,
-                            names=("Residuals", "Fitted values")),
+            cf.points_plots(key, layers, names=("Residuals", "Fitted")),
             build_options={"filter": "foreign"},
             graph_options={"legend": "off", "table": "on"})
         figs, html, said = standalone(tmp_path, spec)
         rends = [r for r in figs[0].renderers
                  if getattr(r, "_dash_points_frozen", False)]
-        assert [type(r.glyph).__name__ for r in rends] == ["Scatter"]
-        r = rends[0]
-        for col, axis in ((r.glyph.x, "x"), (r.glyph.y, "y")):
-            assert np.array_equal(_floats(r.data_source.data[col]),
-                                  np.asarray(want[axis]), equal_nan=True)
-        assert len(want["x"]) == 74
-        assert getattr(r, "_dash_agg_config", None) is None
-        assert [t for t, _f in r._dash_shape_hover] == [
-            "Residuals", "Fitted values"]
-        assert r._dash_shape_table["titles"] == ["Residuals",
-                                                 "Fitted values"]
-        assert r._dash_frozen["kind"] == "model"
-        assert "it does not change" in dr._DASH_MODEL_STATUS_HTML
+        assert [type(r.glyph).__name__ for r in rends] == kinds
+        for r, (_base, want) in zip(rends, layers):
+            for col, axis in ((r.glyph.x, "x"), (r.glyph.y, "y")):
+                assert np.array_equal(_floats(r.data_source.data[col]),
+                                      np.asarray(want[axis]),
+                                      equal_nan=True)
+            assert getattr(r, "_dash_agg_config", None) is None
+            assert [t for t, _f in r._dash_shape_hover] == [
+                "Residuals", "Fitted"]
+            assert r._dash_frozen["kind"] == "model"
+        assert rends[0]._dash_shape_table["titles"] == ["Residuals",
+                                                        "Fitted"]
         assert "it does not change when the page is filtered" in html
+        assert "it does not change" in dr._DASH_MODEL_STATUS_HTML
         assert not [s for s in said if "no glyph mapper" in s], said
+
+    def test_a_point_an_observation_carries_its_row(self, tmp_path):
+        """D118: a layer marked ``rows`` whose points are as many as the
+        data's rows draws from a copy of the rows with their ids, less
+        the rows whose point is missing: the page's filter keeps the
+        points of the rows a move keeps."""
+        n = len(_DF)
+        y = [float(i) for i in range(n)]
+        y[3] = float("nan")
+        plots = cf.points_plots(
+            "c_rvfplot", [("scatter", {"x": [float(2 * i) for i in range(n)],
+                                       "y": y})])
+        plots[0]["options"]["cm"]["rows"] = 1
+        figs, _html, _said = standalone(tmp_path, make_spec(
+            plots, build_options={"filter": "foreign"}))
+        r = [r for r in figs[0].renderers
+             if getattr(r, "_dash_points_frozen", False)][0]
+        ids = list(r.data_source.data[_RID])
+        assert ids == [i for i in range(n) if i != 3]
+        assert list(r.data_source.data[r.glyph.y]) == [float(i) for i in ids]
+        assert list(r.data_source.data[r.glyph.x]) == [2.0 * i for i in ids]
+
+
+def _hanley():
+    """The 109 ratings of Hanley and McNeil (1982), as the extract makes
+    them (scripts/extract_model_truth.do, mx_data hanleyw): ten cells
+    and their counts."""
+    return {"disease": [float(i > 4) for i in range(10)],
+            "rating": [float(i % 5 + 1) for i in range(10)],
+            "pop": [33.0, 6, 6, 11, 2, 3, 2, 2, 11, 33]}
+
+
+def _auto_roc():
+    return {c: _FACT[c].to_numpy(float)
+            for c in ("foreign", "mpg", "weight", "headroom")}
+
+
+class TestRocCurve:
+    """roctab's and roccomp's curves (WP-55 section 55-05, A-72): the
+    page function's points are the points Stata plotted, and its area
+    the area Stata wrote, to the four decimals it writes."""
+
+    @pytest.mark.parametrize("case,plot,frame,spec,area", [
+        ("roctab", 0, _hanley,
+         {"var": "disease", "part": "rating", "wvar": "pop",
+          "kind": "roc"}, 0.8932),
+        ("roctab_lorenz", 0, _hanley,
+         {"var": "disease", "part": "rating", "wvar": "pop",
+          "kind": "lorenz"}, None),
+        ("roccomp", 0, _auto_roc,
+         {"var": "foreign", "part": "mpg", "need": "mpg weight",
+          "kind": "roc"}, 0.7286),
+        ("roccomp", 1, _auto_roc,
+         {"var": "foreign", "part": "weight", "need": "mpg weight",
+          "kind": "roc"}, 0.1246),
+        ("roccomp_by", 0, _auto_roc,
+         {"var": "foreign", "part": "mpg", "kind": "roc", "hi": 0}, 0.6031),
+        ("roccomp_by", 1, _auto_roc,
+         {"var": "foreign", "part": "mpg", "kind": "roc", "hi": 1}, 0.5536),
+    ])
+    def test_the_points_and_the_area_are_statas(self, case, plot, frame,
+                                                spec, area):
+        _base, want = cf.model_points(case)[plot]
+        pts = sorted({(round(x, 6), round(y, 6))
+                      for x, y in zip(want["x"], want["y"])
+                      if x == x and y == y})
+        cols = frame()
+        n = len(cols["foreign" if "foreign" in cols else "disease"])
+        spec = dict(spec)
+        rows = None
+        if "hi" in spec:
+            hi = spec.pop("hi")
+            rows = [i for i in range(n) if (cols["headroom"][i] > 3) == hi]
+        got = dr._dash_cmd_data(spec.pop("key", "c_roctab"),
+                                dict(cols, **{_RID: list(range(n))}),
+                                dict(spec, rows=rows))
+        mine = sorted({(round(x, 6), round(y, 6))
+                       for x, y in zip(got[_P + "x"], got[_P + "y"])})
+        assert mine == pts
+        if area is None:
+            assert all(a != a for a in got[_P + "area"])
+        else:
+            assert {round(a, 4) for a in got[_P + "area"]} == {area}

@@ -271,6 +271,15 @@ def _cmd_calls():
         for keep in (None, [0, 2, 3, 5, 8], []):
             spec = dict(base, rows=keep, **part)
             out.append(("dash_cmd_data", [key, tagged(wrows), tagged(spec)]))
+    # WP-55 55-05: the ROC curve of roctab and roccomp (d the reference,
+    # v the classification, a a second one a counted row must hold).
+    rrows = dict(wrows, d=[0, 1, 0, 1, 1, 0, 0, 1, _N, 0])
+    for part in ({"kind": "roc"}, {"kind": "spec", "need": "v a"},
+                 {"kind": "lorenz", "wvar": "w"},
+                 {"kind": "roc", "wvar": "w", "need": "a"}):
+        for keep in (None, [0, 1, 2, 3, 5, 7], []):
+            spec = dict(base, var="d", part="v", rows=keep, **part)
+            out.append(("dash_c_roc", [tagged(rrows), tagged(spec)]))
     return out
 
 

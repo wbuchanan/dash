@@ -336,7 +336,7 @@ def check_first_words(rows, types):
             raise ValueError("%s: the words are used twice" % where)
         keys.add(r["key"])
         words.add(pair)
-        if not re.match(r"^(g[a-z]+|c_[a-z_]+|[a-z]+)$", r["key"]):
+        if not re.match(r"^(g[a-z]+|c_[a-z][a-z0-9_]*|[a-z]+)$", r["key"]):
             raise ValueError("%s: the key %r is not a key" % (where, r["key"]))
         if not re.match(r"^_dash_[a-z_]+$", r["program"]):
             raise ValueError("%s: the program %r is not a dash program"

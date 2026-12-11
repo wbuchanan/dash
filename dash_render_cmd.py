@@ -30,7 +30,9 @@ def _dash_cmd_dispatch(mapper):
 _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_qnorm", "c_pnorm", "c_qchi", "c_pchi", "c_qqplot",
                   "c_symplot", "c_spikeplot", "c_grmeanby", "c_dotplot",
-                  "c_rvfplot")
+                  "c_rvfplot", "c_rvpplot", "c_lvr2plot", "c_avplot",
+                  "c_cprplot", "c_acprplot", "c_lroc", "c_lsens",
+                  "c_roctab", "c_roccomp")
 
 
 def _dash_cmd_data(key, frame, spec):
@@ -89,7 +91,35 @@ def _dash_cmd_points_of(cm):
     return out
 
 
-def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0):
+def _dash_cmd_points_rows(mapper, cm, pts, source):
+    """The stored points of a layer that is one point an observation
+    (the member's ``rows``, D118) as columns over *source*'s rows, with
+    their row ids, or None when the layer is not such a one or the data
+    no longer hold the rows the points were stored for.
+
+    Point k is observation k of the data at registration (T-55.7).  The
+    page's row ids are ranks among the rows it holds
+    (``mapper._dash_row_places``: ``({row id: place in the data}, the
+    data's rows)``); a source row whose place has a point gets it, and
+    one whose point is missing is left out, as twoway leaves it out.
+    The columns are a copy of rows with their identities, so the saved
+    page's filter keeps the points of the rows a move keeps
+    (``_collect_derived_sources``)."""
+    places, n = getattr(mapper, "_dash_row_places", None) or ({}, -1)
+    rid = None if source is None else source.data.get(_ROW_ID_COLUMN)
+    if not cm.get("rows") or rid is None or n != len(pts["x"]):
+        return None
+    at = [places.get(int(r), -1) for r in rid]
+    keep = [i for i, a in enumerate(at)
+            if 0 <= a < n and all(pts[k][a] == pts[k][a] for k in pts)]
+    out = {k: np.asarray([pts[k][at[i]] for i in keep], dtype=float)
+           for k in pts}
+    out[_ROW_ID_COLUMN] = [rid[i] for i in keep]
+    return out
+
+
+def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
+                           source=None):
     """Draw one layer of the command *key* from the points Stata computed
     from a fitted model (WP-55 TR-55.4, M8): twoway's own mapper for the
     layer's type (``cm["base"]``) draws a source of the stored points
@@ -97,7 +127,10 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0):
     empty, with a note).  Nothing is counted, at the build or on the
     page: each renderer is marked ``_dash_points_frozen`` and
     ``_dash_points_model`` (the figure builder tags the layer with the
-    cue's kind "model") and carries no recount config.  The hover rows
+    cue's kind "model") and carries no recount config (a layer whose member holds ``fixed`` is
+    not marked).  A layer that is
+    one point an observation (``_dash_cmd_points_rows``) draws from a
+    copy of *source*'s rows with their identities.  The hover rows
     are the layer's names for its columns; a layer of points also lists
     them (``_dash_shape_table``).  Returns what the mapper returned."""
     from bokeh.models import ColumnDataSource
@@ -114,8 +147,13 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0):
             cm.get("points") if isinstance(cm.get("points"), dict)
             else {}) else {}))
     held = fig.__dict__.setdefault("_dash_cmd_held", {})
+    byrow = _dash_cmd_points_rows(mapper, cm, pts, source)
+    if byrow is not None:
+        ids = byrow.pop(_ROW_ID_COLUMN)
+        pts = byrow
     src = held[(key, "points", cm.get("layer"))] = ColumnDataSource(
-        {P + k: v for k, v in pts.items()})
+        dict({P + k: v for k, v in pts.items()},
+             **({_ROW_ID_COLUMN: ids} if byrow is not None else {})))
     ycols = [P + c for c in ("y", "y2") if c in pts]
     out = getattr(mapper, "map_" + base)(
         fig, src, *ycols, P + "x",
@@ -126,8 +164,11 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0):
     fields = [(P + c, str(cm.get(c + "name") or c))
               for c in ("y", "y2", "x") if c in pts]
     for r in rends:
-        r._dash_points_frozen = True
-        r._dash_points_model = True
+        # ``fixed`` (a ROC graph's reference line): points no filter
+        # changes, so the layer is not marked.
+        if not cm.get("fixed"):
+            r._dash_points_frozen = True
+            r._dash_points_model = True
         r._dash_shape_hover = [(t, "@{%s}" % f) for f, t in fields]
     if base == "scatter" and rends:
         rends[0]._dash_shape_table = {
@@ -135,6 +176,48 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0):
             "titles": [t for _f, t in fields],
             "rows": list(range(len(pts["x"])))}
     return out
+
+
+_DASH_CMD_AREA_JS = """
+const a = src.data[col];
+if (!a || !a.length || !Number.isFinite(a[0])) return;
+const t = a[0].toFixed(4);
+const put = s => String(s).replace(/[0-9]*[.][0-9]+([^0-9]*)$/, t + "$1");
+const sides = ["above", "below", "left", "right", "center"];
+for (const side of sides) {
+    for (const m of (fig[side] || [])) {
+        if (where === "note" && Array.isArray(m.tags) && m.tags.includes("dash_textbox")
+                && m.tags.includes("note") && /Area under ROC curve = /.test(String(m.text))) {
+            m.text = put(m.text);
+        }
+        if (where === "legend" && Array.isArray(m.items)) {
+            let hit = false;
+            for (const it of m.items) {
+                if (!(it.renderers || []).some(r => rends.includes(r))) continue;
+                const old = it.label && it.label.value !== undefined ? it.label.value : it.label;
+                if (!/ROC area: /.test(String(old))) continue;
+                it.label = {value: put(old)};
+                hit = true;
+            }
+            if (hit) m.change.emit();
+        }
+    }
+}
+"""
+
+
+def _dash_cmd_area_follow(fig, src, rends, col, where):
+    """Keep the area a ROC graph writes in step with its curve (WP-55
+    A-72): when *src* (the curve's counted columns) changes on the page,
+    the last number of *fig*'s note "Area under ROC curve = #" (*where*
+    ``note``) or of the legend entry of *rends* "... ROC area: #"
+    (``legend``) is written again from the column *col*, to four
+    decimals as Stata writes it.  The texts are found on the page, so
+    the note and the legend may be made after the layer."""
+    from bokeh.models import CustomJS
+    src.js_on_change("data", CustomJS(
+        args={"src": src, "fig": fig, "rends": list(rends), "col": col,
+              "where": where}, code=_DASH_CMD_AREA_JS))
 
 
 def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
@@ -163,7 +246,7 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
     var, base = str(cm.get("var", "")), str(cm.get("base", ""))
     if "points" in cm:
         return _dash_cmd_points_layer(mapper, key, fig, cm, options,
-                                      color_idx)
+                                      color_idx, source)
     if var not in source.data:
         raise ValueError("dash: the layer's rows hold no variable " + var)
     P = _DASH_RP + "_"
@@ -173,7 +256,7 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
     # member lists under ``also``, and the row ids.
     spec = {k: v for k, v in cm.items()
             if k not in ("layer", "base", "y", "y2", "x", "yname",
-                         "y2name", "xname", "also", "vars")}
+                         "y2name", "xname", "also", "vars", "area")}
     spec.update({"var": var, "row_id": rid, "prefix": _DASH_RP})
     cols = [var] + [c for c in str(cm.get("also", "")).split()
                     if c in source.data and c != var] + [rid]
@@ -204,6 +287,8 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
               for c in ("y", "y2", "x") if cm.get(c)]
     for r in rends:
         r._dash_shape_hover = [(t, "@{%s}" % f) for f, t in fields]
+    if cm.get("area") in ("note", "legend") and rends:
+        _dash_cmd_area_follow(fig, src, rends, P + "area", cm["area"])
     # A layer of points that are data rows lists them and selects them;
     # one that is not (``pick`` "0": a histogram's labels) does neither.
     if base == "scatter" and rends and str(cm.get("pick", "")) != "0":

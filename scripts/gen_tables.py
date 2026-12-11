@@ -147,7 +147,12 @@ def _ado_blocks(opts, types):
 
 def _mata_blocks(opts, subs, types, first=()):
     b = {}
-    b["first_words"] = mata_rows(tables.first_words(first), "t = ")
+    # In parts: Mata takes no statement of more than some 500 tokens,
+    # which 28 rows of nine cells are.
+    rows = tables.first_words(first)
+    b["first_words"] = mata_rows(rows[:20], "t = ") + [
+        ln for i in range(20, len(rows), 20)
+        for ln in mata_rows(rows[i:i + 20], "t = t \\ ")]
     ab = tables.abbreviations(types)
     b["abbreviations"] = [("tbl = " if i == 0 else "    ") + '("%s","%s")' % r
                           + (" \\" if i < len(ab) - 1 else "") for i, r in enumerate(ab)]
