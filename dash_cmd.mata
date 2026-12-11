@@ -539,15 +539,31 @@ void _dash_cmd_sp_part(string scalar rest)
 void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real scalar y, real scalar y2, string scalar yname, string scalar xname)
 {
     external string matrix _dash_cmd_sp_pl
-    string scalar q, m
-    real matrix   D
-    real scalar   g
+    string scalar  q, m
+    real matrix    D, E
+    real colvector ids
+    real rowvector idx
+    real scalar    g, byrow
 
     q = char(34)
     // A panel's layers are numbered on from the panels before it.
     g = strtoreal(st_global("dash__sp_off"))
     g = k + (g < . ? g : 0)
     D = st_nobs() ? st_data(., (x, y, (y2 < . ? y2 : y))) : J(0, 3, .)
+    // The series of the points' observations and the data's count
+    // (dash__sp_idx): the points are put in the data's order, an
+    // observation with no point missing, and marked "rows" (D118).
+    idx = strtoreal(tokens(st_global("dash__sp_idx")))
+    byrow = 0
+    if (cols(idx) == 2 & st_nobs()) {
+        ids = st_data(., idx[1])
+        if (!hasmissing(ids) & min(ids) >= 1 & max(ids) <= idx[2] & rows(uniqrows(ids)) == rows(ids)) {
+            E = J(idx[2], 3, .)
+            E[ids, .] = D
+            D = E
+            byrow = 1
+        }
+    }
     m = q + "cm" + q + ":{" + q + "layer" + q + ":" + strofreal(g) + "," + q + "base" + q + ":" + q + type + q
     m = m + "," + q + "points" + q + ":{" + q + "x" + q + ":[" + invtokens(_dash_json_number17(D[., 1])', ",") + "]"
     m = m + "," + q + "y" + q + ":[" + invtokens(_dash_json_number17(D[., 2])', ",") + "]"
@@ -556,6 +572,7 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     m = m + "," + q + "xname" + q + ":" + q + _dash_json_escape(xname) + q
     // A range plot's second variable, by its label in the serset.
     if (y2 < . & st_nvar() >= y2) m = m + "," + q + "y2name" + q + ":" + q + _dash_json_escape(st_varlabel(y2) != "" ? st_varlabel(y2) : st_varname(y2)) + q
+    if (byrow) m = m + "," + q + "rows" + q + ":1"
     m = m + "}"
     st_global("dash__cm_b" + strofreal(g), type)
     st_global("dash__cm_m" + strofreal(g), m)
@@ -695,8 +712,13 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
             got = got, nm
             val = val, m
         }
-        // An axis rule given twice: the one that names values holds.
-        else if (substr(strtrim(val[k]), 1, 1) == ",") val[k] = m
+        // An axis rule given twice: the one that names values holds,
+        // with the suboptions of the one that names none (the labels'
+        // format, written on the first plot).
+        else if (substr(strtrim(val[k]), 1, 1) == ",") {
+            c = _dash_cmd_sp_scan(m, 1, "c")
+            val[k] = m + (c[2] == 1 ? " " : ", ") + strtrim(substr(strtrim(val[k]), 2, .))
+        }
     }
     add = ""
     for (i = 1; i <= cols(got); i++) add = add + "," + qq + "g_" + got[i] + qq + ":" + qq + _dash_json_escape(val[i]) + qq
@@ -913,7 +935,7 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
         for (i = j + 1; i <= j + k; i++) {
             if (_dash_cmd_sp_pl[i, 1] == "scatter" & !sorted & strtoreal(_dash_cmd_sp_pl[i, 4]) == nobs & nobs > 0) {
                 m = st_global("dash__cm_m" + strofreal(i + off))
-                st_global("dash__cm_m" + strofreal(i + off), substr(m, 1, strlen(m) - 1) + "," + char(34) + "rows" + char(34) + ":1}")
+                if (!strpos(m, char(34) + "rows" + char(34) + ":1")) st_global("dash__cm_m" + strofreal(i + off), substr(m, 1, strlen(m) - 1) + "," + char(34) + "rows" + char(34) + ":1}")
             }
         }
         j = j + k

@@ -1600,7 +1600,10 @@ string scalar _dash_gbar_subs(string scalar text, string scalar fam)
             if (strlen(nm) >= strlen(T[j, 2]) & substr(T[j, 1], 1, strlen(nm)) == nm) r = j
         }
         if (!r) {
-            _dash_gbar_fail(198, "option " + nm + " not allowed")
+            // graph matrix names a word typed with a value with its
+            // parentheses (measured: maxes(ytitle("a")) is "option
+            // ytitle() not allowed").
+            _dash_gbar_fail(198, "option " + nm + (has & strpos(fam, "gmatrix.") == 1 ? "()" : "") + " not allowed")
             return("[]")
         }
         if (T[r, 3] == "never" & has) {

@@ -672,6 +672,7 @@ FUNCTIONS = {
  '_gmatrix_diagonal': 'test/test_graph_matrix.py::TestOptions::test_diagonal_texts_and_box',
  '_gmatrix_jitter': 'test/test_graph_matrix.py::TestOptions::test_jitter_is_seeded_and_stays_in_its_cell',
  '_gmatrix_ticks': 'test/test_graph_matrix.py::TestTexts::test_tick_rules_are_statas',
+ '_gmatrix_tline_at': 'test/test_graph_matrix.py::TestOptions::test_axis_options_reach_their_axes',
  '_map_gmatrix': 'test/test_graph_matrix.py::TestGrid::test_cells_and_axes_are_statas',
  '_map_gmatrix.<locals>.rule': 'test/test_graph_matrix.py::TestOptions::test_axis_options_reach_their_axes',
  '_map_gmatrix.<locals>.where': 'test/test_graph_matrix.py::TestGrid::test_cells_and_axes_are_statas',

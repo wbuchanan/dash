@@ -2309,10 +2309,11 @@ set the first variable's.  {cmd:scale()} sizes everything,
 noise, the same each time with {cmd:jitterseed()}; Stata's own random
 draws cannot be repeated, so the points are not at Stata's places.
 {cmd:bmsymbol()} draws a second, black marker on every point, and
-{cmd:by()} one matrix a group.  {cmd:ttitle()} and the label
-suboptions that only move or restyle ticks ({cmd:labgap()},
-{cmd:alternate}, {cmd:tlength()} and the like) are taken, named in a
-note and not drawn; a minor label is drawn at a label's size.
+{cmd:by()} one matrix a group.  {cmd:ttitle()} is written under the
+first column, and the label suboptions that move or restyle ticks
+({cmd:labgap()}, {cmd:alternate}, {cmd:tlength()} and the like) are
+drawn as Stata draws them; a minor label is drawn at Stata's smaller
+size.
 
 {p 12 12 2}{cmd:. dash matrix price mpg weight}{p_end}
 {p 12 12 2}{cmd:. dash matrix price mpg weight length, half msymbol(Oh)}{p_end}
@@ -2433,17 +2434,7 @@ page, {cmd:name()}, fonts and the browser holds here too.
     {cmd:jitterseed()} they are the same in every page built.  A
     jittered point stays inside its cell.
 
-{phang2}9.  {ul:A matrix's ticks in one known case.}  A variable that
-    runs from 5 to 23 (as {cmd:trunk} in the auto data) has ticks at 0,
-    10 and 20 in a matrix of twelve variables, where Stata draws 0 and
-    20.  Every other axis measured has Stata's ticks.
-
-{phang2}10.  {ul:Legend keys of bars and pies.}  The colored key of a
-    bar graph's or a pie's legend is drawn about a fifth smaller than
-    Stata's; the key's text and the legend's box are in Stata's
-    place.
-
-{phang2}11.  {ul:by() with diagonal().}  Stata stops on
+{phang2}9.  {ul:by() with diagonal().}  Stata stops on
     {cmd:graph matrix} with {cmd:by()} and {cmd:diagonal()} together
     ({cmd:option plegend() not allowed}); {cmd:dash matrix} draws the
     graph.
@@ -9406,17 +9397,11 @@ thousandth of the graph's height, and {cmd:dash} draws none.
 {pstd}
 {ul:graph matrix.}  Every option is accepted.  These are taken, named
 in a note ({cmd:dash matrix: ... taken and not drawn}) and not drawn:
-{opt ttitle()}, which Stata writes under the first column; the label
-suboptions that only move or restyle ticks ({opt labgap()},
-{opt alternate}, {opt tlength()}, {opt tposition()}, {opt tstyle()},
-{opt noticks}); and the words of {opt yscale()} and {opt xscale()}
-other than {opt off} ({opt noline}, {opt lcolor()},
-{opt titlegap()}).  A minor label ({opt ymlabel()}, {opt xmlabel()},
-{opt tmlabel()}) is drawn at a label's size, where Stata's is
-smaller.  {opt tline()} at a value outside the first variable's range
-is not drawn.  An unknown suboption with a value is refused as
-{cmd:option ytitle not allowed} where Stata's line is
-{cmd:option ytitle() not allowed}.
+a suboption of {opt ttitle()}; a {opt tstyle()} other than
+{cmd:major} and {cmd:minor}; and the words of {opt yscale()} and
+{opt xscale()} other than {opt off}, {opt on}, {opt line},
+{opt noline}, {opt lcolor()}, {opt lwidth()}, {opt lpattern()} and
+{opt titlegap()}.
 
 
 {marker dependencies}

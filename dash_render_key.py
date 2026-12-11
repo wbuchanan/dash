@@ -4454,8 +4454,21 @@ def _dash_key_painter(fig, legend, ptypes=None):
                 out.append(done)
                 continue
             g = getattr(r, "glyph", None)
-            # A graph family's marker swatch (graph dot's keys, WP-52
-            # GD-3) is a marker key as a layer's own marker is.
+            if getattr(r, "_dash_key_box", False):
+                # A graph family's bar or slice swatch: a rect the key
+                # box's size, its outline inside its edge, as Stata
+                # draws it (pairs pie-over, pie-s2color: Bokeh draws an
+                # area's key a tenth of the box inside it on every side).
+                cb = CustomJS(code=_DASH_KEY_PAINT_JS, args={
+                    "real": r, "mk": "circle", "angle": 0.0,
+                    "shape": "rect", "legend": legend})
+                out.append(_dash_key_proxy(fig, r, Scatter(
+                    x=value(float("nan")), y=value(float("nan")),
+                    size=1.0, marker="@dash_key", defs={"@dash_key": cb},
+                    **_dash_key_props(g))))
+                painted += 1
+                item_markers = False
+                continue
             ok = (isinstance(g, Scatter)
                   and (getattr(r, "_dash_key_marker", False)
                        or (not getattr(r, "_dash_key_glyph", False)

@@ -218,13 +218,13 @@ end
 
 program define _dash_cmd_k_c_cprplot, rclass
     version 19
-    _dash_cmd_stata_points "cprplot" "" `macval(0)'
+    _dash_cmd_stata_points "cprplot" "ids" `macval(0)'
     return add
 end
 
 program define _dash_cmd_k_c_acprplot, rclass
     version 19
-    _dash_cmd_stata_points "acprplot" "" `macval(0)'
+    _dash_cmd_stata_points "acprplot" "ids" `macval(0)'
     return add
 end
 
@@ -292,13 +292,13 @@ end
 
 program define _dash_cmd_k_c_npgraph, rclass
     version 19
-    _dash_cmd_stata_points "npgraph" "" `macval(0)'
+    _dash_cmd_stata_points "npgraph" "ids" `macval(0)'
     return add
 end
 
 program define _dash_cmd_k_c_fracplot, rclass
     version 19
-    _dash_cmd_stata_points "fracplot" "" `macval(0)'
+    _dash_cmd_stata_points "fracplot" "ids" `macval(0)'
     return add
 end
 
@@ -401,10 +401,17 @@ end
 // loses the data's order (lsens): the rows are put back as they were.
 // "rows" for a command whose points are one an observation in the
 // data's order (measured, T-55.7): they are marked for D118.
+// "ids" for a command whose points Stata stores sorted (cprplot,
+// acprplot, npgraph, fracplot): Stata's command is given a marker label
+// of the observations' numbers, a temporary variable, so its graph
+// holds each point's observation; the points are stored in the data's
+// order and marked as "rows" marks them (D118), and the label is taken
+// out of the command dash draws.  Not when a marker label was typed.
 // "roc" for roctab and roccomp: the same holds when graph is not typed;
 // a by() group of one outcome is refused before Stata is called
-// (_dash_cmd_roc_parse, D122); a graph of panels (separate) is refused;
-// and each curve is made a layer the page counts (_dash_cmd_sp_roc).
+// (_dash_cmd_roc_parse, D122); each curve is made a layer the page
+// counts (_dash_cmd_sp_roc), but a graph of panels (separate), which
+// is drawn from Stata's points on the panel grid.
 // ================================================================
 program define _dash_cmd_stata_points, rclass
     version 19
@@ -422,6 +429,15 @@ program define _dash_cmd_stata_points, rclass
     }
     local _sp_draw nodraw name(`_sp_g')
     local _sp_why with nograph
+    local _sp_idv ""
+    if `: list posof "ids" in _sp_flags' {
+        mata: st_local("_sp_typed", strofreal(ustrregexm(st_local("_sp_opts"), "(^|[ ,])mlab(e|el)?[ ]*\(")))
+        if !`_sp_typed' {
+            tempvar _sp_idv
+            quietly generate long `_sp_idv' = _n
+            local _sp_draw `_sp_draw' mlabel(`_sp_idv')
+        }
+    }
     local _sp_roc : list posof "roc" in _sp_flags
     if `_sp_roc' {
         if "`_sp_graph'" == "" & "`_sp_nograph'" == "" {
@@ -476,10 +492,6 @@ program define _dash_cmd_stata_points, rclass
             mata: st_local("_sp_own", ustrregexrf(st_local("_sp_own"), "^(.*name[ ]*\([ ]*[A-Za-z_][A-Za-z0-9_]*)", "$1" + st_local("_sp_pick")))
         }
         local _sp_fam `"`.`_sp_g'.graphfamily'"'
-        if `_sp_roc' & `"`_sp_fam'"' == "by" {
-            display as error "dash: `_sp_cmd': a graph for each curve (separate) is not drawn yet"
-            exit 198
-        }
         // A combined graph (avplots): its panels are twoway graphs, read
         // one by one onto dash's panel grid.
         local _sp_nq 1
@@ -538,6 +550,15 @@ program define _dash_cmd_stata_points, rclass
                 local _sp_y = ``_sp_at'.yvar'
                 local _sp_y2 .
                 capture local _sp_y2 = ``_sp_at'.y2var'
+                // The series that holds each point's observation.
+                global dash__sp_idx ""
+                if "`_sp_idv'" != "" {
+                    local _sp_lv .
+                    capture local _sp_lv = ``_sp_at'.lvar'
+                    if `_sp_lv' < . {
+                        if `"``_sp_at'.serset.sers[`_sp_lv'].name'"' == "`_sp_idv'" global dash__sp_idx `_sp_lv' `_sp_N'
+                    }
+                }
                 local _sp_ny `"``_sp_at'.serset.sers[`_sp_y'].label'"'
                 if `"`macval(_sp_ny)'"' == "" local _sp_ny `"``_sp_at'.serset.sers[`_sp_y'].name'"'
                 local _sp_nx `"``_sp_at'.serset.sers[`_sp_x'].label'"'
@@ -552,8 +573,10 @@ program define _dash_cmd_stata_points, rclass
                     mata: _dash_cmd_sp_layer(`_sp_p', st_local("_sp_type"), `_sp_x', `_sp_y', `_sp_y2', st_local("_sp_ny"), st_local("_sp_nx"))
                 }
             }
+            global dash__sp_idx ""
             local _sp_line `"``_sp_gp'.command'"'
             if `"`_sp_fam'"' == "by" local _sp_line `"`.`_sp_g'.command'"'
+            if "`_sp_idv'" != "" local _sp_line : subinstr local _sp_line "mlabel(`_sp_idv')" "", all
             local _sp_drop nodraw name(`_sp_g')
             // xlabel(, valuelabels): the labels are the graph's, by the
             // ticks' values (the last plot's variables are the axes').
@@ -580,7 +603,9 @@ program define _dash_cmd_stata_points, rclass
             }
             if `_sp_roc' {
                 _dash_cmd_roc_parse `"`macval(_sp_byt)'"' `macval(_sp_head)'
-                if "`s(ref)'" != "" & "`s(wbad)'" == "" & "`s(bystr)'" != "1" {
+                // (separate: a panel a curve, each drawn from Stata's
+                // points as a fitted model's graph is.)
+                if "`s(ref)'" != "" & "`s(wbad)'" == "" & "`s(bystr)'" != "1" & `"`_sp_fam'"' != "by" {
                     mata: _dash_cmd_sp_roc(`_sp_n', st_local("_sp_line"), st_local("_sp_tx"), "`_sp_cmd'" == "roctab")
                 }
             }
@@ -623,12 +648,17 @@ program define _dash_cmd_stata_points, rclass
         }
         if `"`_sp_fam'"' == "by" {
             // by()'s own options, as Stata's command wrote them.
-            mata: _dash_cmd_sp_grid(("pg_by", "1", "pg_words", st_local("_sp_byo"), "pg_ycommon", "1", "pg_xcommon", "1", "pg_altshrink", "0"), "")
+            // The note is the graph's own: "Graphs by group" under
+            // roccomp's panels, none under marginsplot's.
+            local _sp_bn ""
+            capture local _sp_bn `"`.`_sp_g'.note.text[1]'"'
+            mata: _dash_cmd_sp_grid(("pg_by", "1", "pg_words", st_local("_sp_byo"), "pg_ycommon", "1", "pg_xcommon", "1", "pg_altshrink", "0", "pg_note", st_local("_sp_bn")), "")
         }
         global dash__cm_n `_sp_off'
     }
     local _sp_rc = _rc
     global dash__sp_off ""
+    global dash__sp_idx ""
     capture mata: mata drop _dash_cmd_sp_acc
     capture mata: mata drop _dash_cmd_pg
     capture mata: mata drop _sp_c

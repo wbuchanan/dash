@@ -1083,6 +1083,10 @@ if inlist("`only'", "", "S07M") {
     _gf_bar Q5307-1 198 option nohalf not allowed @ gmatrix price mpg, half nohalf
     _gf_bar Q5307-1 198 1price invalid name @ gmatrix 1price mpg
     _gf_bar Q5307-1 198 @ gmatrix price mpg, p21(msize(small))
+    // a word maxes() or diagopts() does not take, typed with a value
+    _gf_bar Q5307-1 198 option ytitle() not allowed @ gmatrix price mpg, maxes(ytitle(a))
+    _gf_bar Q5307-1 198 option fintensity() not allowed @ gmatrix price mpg, diagopts(fintensity(50))
+    _gf_bar Q5307-1 198 option junk not allowed @ gmatrix price mpg, maxes(junk)
     _gf_done Q5307-1 "dash matrix's errors carry Stata's codes and lines"
 
     // ------------------------------------------------------------

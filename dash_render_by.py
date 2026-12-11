@@ -2664,7 +2664,11 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
             for m in list(cell.above) + list(cell.below) + list(cell.center))
         out[part] = cell if texts else None
     _dash_note_place(panel=_place0)
-    if out.get("foot") is not None and _dash_panel_grid(graph_opts) is not None:
+    if out.get("foot") is not None \
+            and _dash_panel_grid(graph_opts) is not None \
+            and _dash_by_is_combine(go.get("by")):
+        # (a by() graph on the panel grid -- roccomp's separate -- keeps
+        # by()'s own note row)
         # WP-54 TR-54.9a: graph combine has no panel margin between its
         # bottom title and its note (gl_plain: the title at 0.907 of the
         # height, the note at 0.954), where the grid's row gap stood

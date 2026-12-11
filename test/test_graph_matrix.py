@@ -112,6 +112,14 @@ class TestGrid:
         gm = page[0].figures[mid]._dash_gm
         boxes = _grid(stata[mid])[0]
         n = len(gm["vars"])
+        # The cells fill the frame, whatever their number (pairs of
+        # nine and twelve variables: the frame ran on to the next tick
+        # of a hidden axis, 10 and 15 cells; BUGS.md 11dec2026).
+        for rng in (page[0].figures[mid].x_range,
+                    page[0].figures[mid].y_range):
+            # (the sliver is .3% of the frame on each side)
+            assert (rng.start, rng.end) == pytest.approx(
+                (-0.003 * n / 0.994, n + 0.003 * n / 0.994), abs=1e-6), mid
         assert len(gm["boxes"].data_source.data["left"]) == len(boxes)
         # Each edge once, as wide as Stata's against three variables'.
         x0 = min(b["x"] for b in boxes)
@@ -255,6 +263,19 @@ class TestTexts:
                 ((3291, 15906, "none"), []),
                 ((12, 41, "0(20)40"), [0, 20, 40])):
             assert dr._gmatrix_ticks(lo, hi, rule) == (want, {}), rule
+        # A page built in Stata takes Stata's own answer: trunk's 5 to
+        # 23 is ticked 0 and 20 (`_natscale 5 23 3`: min 0, max 23,
+        # delta 20), where the model of natscale answers 0, 10, 20.
+        st = dr._DASH_STATA_ORACLE
+        was = dict(st, cache=dict(st["cache"]))
+        try:
+            st["on"] = True
+            st["cache"][(5.0, 23.0, 3, "")] = [0.0, 20.0]
+            assert dr._gmatrix_ticks(5, 23, "") == ([0, 20], {})
+            assert dr._gmatrix_ticks(5, 23, "#3") == ([0, 20], {})
+        finally:
+            st.clear()
+            st.update(was)
         assert dr._gmatrix_ticks(0, 1, "##5", [5000, 10000, 15000])[0] == [
             6000, 7000, 8000, 9000, 11000, 12000, 13000, 14000]
         assert dr._gmatrix_ticks(0, 1, '5000 "five" 10000') == (
@@ -365,16 +386,102 @@ class TestOptions:
         # yvarlabel("a" "b") tline(5000) xscale(off), typed bare.
         g = figs["o_first"]._dash_gm
         first, second = g["ticks"][0], g["ticks"][1]
-        assert first["ytext"] == ["0", "top", "10,000"]
+        # ymlabel()'s label is a minor label: a text of its own, smaller
+        # than the labels (Stata's 54 units against 89.9), on a short tick.
+        assert first["ytext"] == ["0", "top"]
+        assert first["ymtext"] == ["10,000"] and first["yminor"]
+        # Drawn at the annotation level: BokehJS clips a Label of the
+        # figure's centre to the frame, and the text was never painted.
+        (mr, ax, side, _px), = g["mlabels"]
+        assert (side, mr.level) == ("right", "annotation")
+        assert list(mr.data_source.data["text"]) == ["10,000"]
+        assert list(mr.data_source.data["x"]) == [3.0]
+        assert mr.glyph.x_offset > 0
+        assert dr._dash_gbar_css_px(mr.glyph.text_font_size) == (
+            pytest.approx(0.6 * dr._dash_gbar_css_px(
+                ax.major_label_text_font_size), rel=0.05))
         assert first["text"] == ["3,291", "15,906"] and first["xoff"]
         assert second["ytext"] == second["text"] == ["10", "20", "30", "40"]
         assert not set(first["x"]) & set(g["axes"]["below"].ticker.ticks)
         assert g["diagonal"].data_source.data["text"] == [
             "a", "b", "Weight\n(lbs.)"]
-        assert [x for x in figs["o_first"].renderers
-                if "tline" in (x.tags or [])]
+        (tl,) = [x for x in figs["o_first"].renderers
+                 if "tline" in (x.tags or [])]
+        # tline() past the first variable's ends is drawn where the
+        # scale puts it (Stata's 17,000 is in the second column).
+        lo, hi = first["range"]
+        mx = g["margin"][0]
+        assert dr._gmatrix_tline_at([5000, 17000], lo, hi, mx) == (
+            pytest.approx([mx + (v - lo) / (hi - lo) * (1 - 2 * mx)
+                           for v in (5000, 17000)]))
+        assert list(tl.data_source.data["x0"]) == pytest.approx(
+            dr._gmatrix_tline_at([5000], lo, hi, mx))
         # maxes(xscale(off) ylabel(none)): no axis is left.
         assert figs["o_off"]._dash_gm["axes"] == {}
+
+    def test_the_rest_of_the_axis_options_are_drawn(self, samples):
+        """The label suboptions that move or restyle the ticks, yscale()'s
+        line and title gap, and ttitle() (measured 11dec2026 on Stata's
+        pictures, pairs mo-*: each moves the cells by what it adds;
+        BUGS.md, "dash matrix: the small remainder of its axis
+        options")."""
+        import copy
+        mine = copy.deepcopy(samples)
+        base = mine["samples"]["m3"]
+
+        def case(cid, maxes=(), ax=()):
+            c = copy.deepcopy(base)
+            c["graph"]["graph_options"]["name"] = cid
+            gm = c["graph"]["plots"][0]["options"]["gm"]
+            gm["maxes"] = [list(p) for p in maxes]
+            gm["ax"] = [list(p) for p in ax]
+            mine["samples"][cid] = c
+            return cid
+        ids = ["m3", case("ticks", [
+            ("ylabel", ", labgap(*5) tlength(*4) tposition(inside)"),
+            ("xlabel", ", alternate tposition(crossing) noticks")]),
+            case("sty", [("ylabel", ", tstyle(minor)"),
+                         ("yscale", "lcolor(red) titlegap(*10)"),
+                         ("xscale", "noline lcolor(red)")],
+                 [("ttitle", '"my title"')])]
+        notes = []
+        figs = gh.family_page(ids, samples=mine, notes=notes).figures
+        assert notes == []
+        plain = figs["m3"]._dash_gm["axes"]
+        g = figs["ticks"]._dash_gm["axes"]
+        for side in ("left", "right"):
+            ax, was = g[side], plain[side]
+            assert ax.major_label_standoff == pytest.approx(
+                5 * was.major_label_standoff, abs=1)
+            assert (ax.major_tick_in, ax.major_tick_out) == (
+                pytest.approx(4 * was.major_tick_out, abs=1), 0)
+        for side in ("below", "above"):
+            ax = g[side]
+            assert ax.major_tick_line_color is None
+            texts = [ax.major_label_overrides[t] for t in ax.ticker.ticks]
+            # every second label of a variable a line further out
+            assert [("\n" in t) for t in texts[:3]] == [False, True, False]
+        g = figs["sty"]._dash_gm["axes"]
+        px = lambda v: float(str(v).rstrip("ptx"))  # noqa: E731
+        for side in ("left", "right"):
+            assert px(g[side].major_label_text_font_size) == pytest.approx(
+                0.6 * px(plain[side].major_label_text_font_size), rel=0.05)
+            assert g[side].major_tick_out < plain[side].major_tick_out
+            assert g[side].axis_label_standoff > 20
+        lines = {x.tags[-1]: x for x in figs["sty"].renderers
+                 if "axisline" in (x.tags or [])}
+        # the y axes' lines alone: xscale() says noline
+        assert list(lines) == ["y"]
+        assert lines["y"].glyph.line_color == "#ff0000"
+        d = lines["y"].data_source.data
+        assert sorted(zip(d["x0"], d["y0"], d["y1"])) == [
+            (0.0, 1.0, 2.0), (3.0, 0.0, 1.0), (3.0, 2.0, 3.0)]
+        # titlegap(*10): nine tick lengths more room (Stata's 43 px)
+        assert g["left"].axis_label_standoff == pytest.approx(
+            9 * plain["left"].major_tick_out, abs=5)
+        tt = g["ttitle"]
+        assert tt.major_label_overrides == {0.5: "my title"}
+        assert figs["sty"].below.index(tt) == 1
 
     def test_diagonal_texts_and_box(self, page, stata):
         """diagonal()'s strings in order, ``.`` the default, and the

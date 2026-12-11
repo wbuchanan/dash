@@ -5543,9 +5543,12 @@ def _dash_layer_rows_vars(plot):
     t = str(plot.get("type", "") or "").strip().lower()
     if t in _DASH_ROWS_NONE or t in _DASH_ROWS_CC_TYPES:
         return out
-    if t.startswith("c_"):
+    if t.startswith("c_") or t == "gmatrix":
         # A command form's layer (WP-54) draws the page function's
         # columns; the variables its plot is written on are not drawn.
+        # Nor are a matrix's: each is placed in its cells, and the frame
+        # is the cells (a variable with missing values stretched the
+        # frame to its own values; BUGS.md 11dec2026).
         return out
     for letter in ("x", "y"):
         if letter == "y" and t in _DASH_ROWS_X_ONLY:

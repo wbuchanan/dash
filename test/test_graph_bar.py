@@ -121,6 +121,14 @@ class TestDraw:
                     for i in lg.items]
             assert keys == ([] if g["legend"] == "none"
                             else g["legend"]), cid
+            # A key's swatch fills its key box, as Stata's does (pairs
+            # pie-over, pie-s2color: Stata's 34 by 14 px, dash's 28 by
+            # 11 while Bokeh drew the quad a tenth inside the box).
+            for lg in fig.legend:
+                for i in (lg.items if lg.visible else ()):
+                    (sw,) = i.renderers
+                    assert sw.glyph.defs["@dash_key"].args["shape"] == \
+                        "rect", cid
             c = "y" if horiz else "x"
             for at, model in enumerate(layer._dash_shape_axes):
                 want = [lab["text"] for lab in sorted(
