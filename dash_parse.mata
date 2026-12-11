@@ -2354,7 +2354,10 @@ string matrix _dash_first_words()
              "npgraph", "", "npgraph", "", "c_npgraph", "_dash_cmd", "", "1", "" \
              "fracplot", "", "fracplot", "", "c_fracplot", "_dash_cmd", "", "1", "" \
              "fp", "plot", "fp", "plot", "c_fp_plot", "_dash_cmd", "", "1", "" \
-             "avplots", "", "avplots", "", "c_avplots", "_dash_cmd", "", "1", "")
+             "avplots", "", "avplots", "", "c_avplots", "_dash_cmd", "", "1", "" \
+             "marginsplot", "", "marginsplot", "", "c_marginsplot", "_dash_cmd", "", "1", "" \
+             "estat", "coefplot", "estat", "coefplot", "c_estat_coefplot", "_dash_cmd", "", "1", "" \
+             "estat", "waldplot", "estat", "waldplot", "c_estat_waldplot", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

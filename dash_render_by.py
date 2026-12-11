@@ -5868,7 +5868,9 @@ def _dash_ladder_panels(spec):
             for key in _DASH_PANEL_RAW:
                 if c0.get("pg_raw_" + key) not in (None, ""):
                     pg["raw"][key] = str(c0["pg_raw_" + key])
-            for key in ("ycommon", "xcommon", "altshrink"):
+            # ``by``: the panels of a by() graph Stata drew (marginsplot,
+            # WP-55 55-08), drawn as by() draws them.
+            for key in ("ycommon", "xcommon", "altshrink", "by"):
                 pg[key] = _dash_panel_flag(c0.get("pg_" + key))
             pg["words"] = str(c0.get("pg_words", "") or "")
             go["panels"] = [pans[k] for k in order]
@@ -5939,7 +5941,8 @@ def _dash_panel_grid_route(spec):
             pg = pg if isinstance(pg, dict) else {}
             yc = _dash_panel_flag(pg.get("ycommon"))
             xc = _dash_panel_flag(pg.get("xcommon"))
-            words = ["individual", "ixtitle", "iytitle"]
+            isby = _dash_panel_flag(pg.get("by"))
+            words = [] if isby else ["individual", "ixtitle", "iytitle"]
             words += [w for w, common in (("xrescale", xc), ("yrescale", yc))
                       if not common]
             try:
@@ -5962,7 +5965,7 @@ def _dash_panel_grid_route(spec):
                 words.append("iscale(%.6g)" % _dash_panel_grid_altshrink(
                     len(pans), own, pg, _dash_short_side_share(
                         go, SchemeParser.fallback())))
-            elif "iscale(" not in own:
+            elif "iscale(" not in own and not isby:
                 words.append("iscale(%.6g)"
                              % _dash_panel_grid_mult(len(pans)))
             if own:
@@ -5986,15 +5989,20 @@ def _dash_panel_grid_route(spec):
                         for t in [go] + [p.get("graph_options")
                                          for p in pans]
                         if isinstance(t, dict))
-            if not asked:
-                go["legend"] = "off"
-            # graph combine draws no key of its own: a panel asked for
-            # one draws its own.
-            words.append("legend(off)")
-            if not str(go.get("subtitle", "") or "").strip():
-                # graph combine's graphs: no box behind a subtitle.
-                go["subtitle"] = ", nobox"
-            words.append(_DASH_BY_COMBINE_WORD)
+            if isby:
+                # A by() graph: its legend, its subtitles and its regions
+                # are by()'s own, as its words say.
+                pass
+            else:
+                if not asked:
+                    go["legend"] = "off"
+                # graph combine draws no key of its own: a panel asked
+                # for one draws its own.
+                words.append("legend(off)")
+                if not str(go.get("subtitle", "") or "").strip():
+                    # graph combine's graphs: no box behind a subtitle.
+                    go["subtitle"] = ", nobox"
+                words.append(_DASH_BY_COMBINE_WORD)
             go["by"] = _DASH_PANEL_VAR + ", " + " ".join(words)
             if isinstance(g.get("options"), dict):
                 g["options"]["by"] = go["by"]

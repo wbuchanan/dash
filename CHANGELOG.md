@@ -14,6 +14,9 @@ The graphs Stata draws from a fitted model or from margins (rvfplot, rvpplot, av
 - `dash avplots` after `regress` or `anova`: one added-variable plot a regressor on a grid, each panel Stata's points, line, titles and note; `graph combine`'s options (`rows()`, `cols()`, `title()`, `ycommon` and the rest) are the grid's, and a filter hides the points of the rows it leaves out.
 - `dash rocplot` after `rocfit` (with `confband`, the band) and `dash rocregplot` after `rocreg`: Stata's curves, fitted lines, note and legend, by the same route; `roc()` and `invroc()` are refused by Stata after a nonparametric fit, as in Stata.
 - `dash npgraph` after `npregress kernel`, `dash fracplot` after `fracpoly` or `mfp`, and `dash fp plot, residuals(none)` after `fp`: Stata's points, bands and lines.  A band's hover names both its bounds.
+- `dash marginsplot` after `margins`: Stata's margins and intervals, its title, axis titles, value labels and legend; `xdimension()`, `plotdimension()` and `bydimension()` (a panel a level, as Stata's by() draws them) and the options that restyle the plots.  One `margins` serves every `dash marginsplot` after it.  `graphdimension()`, which makes several graphs, is refused until the next batch.
+- `dash estat coefplot` after `sqreg` or `ivqregress` and `dash estat waldplot` after `ivqregress`: Stata's coefficients, band, reference line and legend; after any other model the refusal is Stata's.
+- The results of the command before dash are kept over dash's own loading and after a refused command, as Stata keeps them.
 
 ## 0.4.0, 10dec2026
 

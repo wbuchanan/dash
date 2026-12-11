@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -185,6 +185,28 @@ end
 program define _dash_cmd_k_c_avplot, rclass
     version 19
     _dash_cmd_stata_points "avplot" "rows" `macval(0)'
+    return add
+end
+
+// _dash_cmd_k_c_marginsplot, _c_estat_coefplot, _c_estat_waldplot <rest>
+// -- the margins Stata computed (WP-55 55-08) and the coefficient and
+// convergence plots after sqreg and ivqregress (55-10, D121: Stata's
+// own estat chooses by e(cmd)), through _dash_cmd_stata_points.
+program define _dash_cmd_k_c_marginsplot, rclass
+    version 19
+    _dash_cmd_stata_points "marginsplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_coefplot, rclass
+    version 19
+    _dash_cmd_stata_points "estat coefplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_waldplot, rclass
+    version 19
+    _dash_cmd_stata_points "estat waldplot" "" `macval(0)'
     return add
 end
 
@@ -428,6 +450,15 @@ program define _dash_cmd_stata_points, rclass
         exit
     }
     capture noisily {
+        // Several graphs from one command (marginsplot, graphdimension()):
+        // Stata names them <name>1, <name>2, ... and none <name>.
+        quietly graph dir `_sp_g'*
+        local _sp_made `r(list)'
+        if "`_sp_made'" != "" & !`: list _sp_g in _sp_made' {
+            graph drop `_sp_made'
+            display as error "dash: `_sp_cmd': several graphs from one command (graphdimension()) are not drawn yet"
+            exit 198
+        }
         local _sp_fam `"`.`_sp_g'.graphfamily'"'
         if `_sp_roc' & `"`_sp_fam'"' == "by" {
             display as error "dash: `_sp_cmd': a graph for each curve (separate) is not drawn yet"
@@ -436,7 +467,10 @@ program define _dash_cmd_stata_points, rclass
         // A combined graph (avplots): its panels are twoway graphs, read
         // one by one onto dash's panel grid.
         local _sp_nq 1
-        if `"`_sp_fam'"' == "combine" local _sp_nq = `.`_sp_g'.n'
+        // A by() graph (marginsplot, bydimension()) holds its panels the
+        // same way; its command is the whole graph's.
+        local _sp_grid = inlist(`"`_sp_fam'"', "combine", "by")
+        if `_sp_grid' local _sp_nq = `.`_sp_g'.n'
         else if `"`_sp_fam'"' != "twoway" {
             display as error "dash: internal error: `_sp_cmd' drew a graph of the family `_sp_fam', which this route does not read."
             exit 198
@@ -457,7 +491,7 @@ program define _dash_cmd_stata_points, rclass
         local _sp_off 0
         forvalues _sp_q = 1/`_sp_nq' {
             local _sp_gp .`_sp_g'
-            if `"`_sp_fam'"' == "combine" local _sp_gp .`_sp_g'.graphs[`_sp_q']
+            if `_sp_grid' local _sp_gp .`_sp_g'.graphs[`_sp_q']
             local _sp_np 0
             forvalues _sp_p = 1/1000 {
                 if `"``_sp_gp'.plotregion1.plot`_sp_p'.isa'"' == "" continue, break
@@ -503,7 +537,31 @@ program define _dash_cmd_stata_points, rclass
                 }
             }
             local _sp_line `"``_sp_gp'.command'"'
+            if `"`_sp_fam'"' == "by" local _sp_line `"`.`_sp_g'.command'"'
             local _sp_drop nodraw name(`_sp_g')
+            // xlabel(, valuelabels): the labels are the graph's, by the
+            // ticks' values (the last plot's variables are the axes').
+            local _sp_vlx ""
+            local _sp_vly ""
+            mata: st_local("_sp_k", strofreal(strpos(st_local("_sp_line"), "valuelabels") > 0))
+            if `_sp_k' {
+                foreach _sp_a in x y {
+                    local _sp_k 0
+                    capture local _sp_k = ``_sp_gp'.`_sp_a'axis1.major.ticks.arrnels'
+                    local _sp_sv = ``_sp_gp'.plotregion1.plot`_sp_n'.`_sp_a'var'
+                    local _sp_any 0
+                    forvalues _sp_i = 1/`_sp_k' {
+                        local _sp_v = ``_sp_gp'.`_sp_a'axis1.major.ticks[`_sp_i'][1]'
+                        local _sp_one ""
+                        if `_sp_v' == int(`_sp_v') & `_sp_v' >= 0 {
+                            capture local _sp_one `"``_sp_gp'.plotregion1.plot`_sp_n'.serset.sers[`_sp_sv'].vlabs.__D_`_sp_v''"'
+                        }
+                        if `"`macval(_sp_one)'"' != "" local _sp_any 1
+                        mata: st_local("_sp_vl`_sp_a'", st_local("_sp_vl`_sp_a'") + " " + st_local("_sp_v") + (st_local("_sp_one") != "" ? " " + _dash_cmd_cq(st_local("_sp_one")) : ""))
+                    }
+                    if !`_sp_any' local _sp_vl`_sp_a' ""
+                }
+            }
             if `_sp_roc' {
                 _dash_cmd_roc_parse `"`macval(_sp_byt)'"' `macval(_sp_head)'
                 if "`s(ref)'" != "" & "`s(wbad)'" == "" & "`s(bystr)'" != "1" {
@@ -515,7 +573,11 @@ program define _dash_cmd_stata_points, rclass
                 mata: st_local("_sp_drop", "nodraw name(" + (ustrregexm(st_local("_sp_line"), "name\(([^)]*)\)") ? ustrregexs(1) : "") + ")")
             }
             mata: _dash_cmd_sp_ride(st_local("_sp_line"), st_local("_sp_drop"), st_local("_sp_tx"), st_local("_sp_ty"), st_local("_sp_fx"), st_local("_sp_fy"), st_local("_sp_own"), `_sp_rowsN')
-            if `"`_sp_fam'"' == "combine" mata: _dash_cmd_sp_panel(`_sp_q', `_sp_off', `_sp_n')
+            if `_sp_grid' {
+                local _sp_sub ""
+                capture local _sp_sub `"``_sp_gp'.subtitle.text[1]'"'
+                mata: _dash_cmd_sp_panel(`_sp_q', `_sp_off', `_sp_n', st_local("_sp_sub"))
+            }
             local _sp_off = `_sp_off' + `_sp_n'
         }
         global dash__sp_off ""
@@ -541,6 +603,10 @@ program define _dash_cmd_stata_points, rclass
                 if `_ct_n_`_sp_o'' mata: _dash_cmd_pg = _dash_cmd_pg, ("pg_raw_" + st_local("_sp_o"), st_local("_ct_" + st_local("_sp_o")))
             }
             mata: _dash_cmd_sp_grid(_dash_cmd_pg, st_local("_sp_top"))
+        }
+        if `"`_sp_fam'"' == "by" {
+            // by()'s own options, as Stata's command wrote them.
+            mata: _dash_cmd_sp_grid(("pg_by", "1", "pg_words", st_local("_sp_byo"), "pg_ycommon", "1", "pg_xcommon", "1", "pg_altshrink", "0"), "")
         }
         global dash__cm_n `_sp_off'
     }
@@ -1900,7 +1966,7 @@ program _dash_require_cmd_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_ride _dash_cmd_sp_roc _dash_cmd_sp_panel _dash_cmd_sp_grid
+    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_ride _dash_cmd_sp_roc _dash_cmd_sp_panel _dash_cmd_sp_grid _dash_cmd_sp_bars
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

@@ -34,7 +34,8 @@
 *!   _dash_cmd_sp_part(rest), _dash_cmd_sp_layer(k, type, x, y, y2, yname,
 *!   xname), _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own, nobs)
 *!   _dash_cmd_sp_roc(n, line, tx, note)
-*!   _dash_cmd_sp_panel(p, off, n), _dash_cmd_sp_grid(pg, top)
+*!   _dash_cmd_sp_panel(p, off, n, sub), _dash_cmd_sp_grid(pg, top),
+*!   _dash_cmd_sp_bars(line)
 *!       a command whose points Stata computes (WP-55): what was typed
 *!       parted, a layer's stored points, the twoway command.
 
@@ -641,8 +642,9 @@ void _dash_cmd_sp_roc(real scalar n, string scalar line, string scalar tx, real 
     }
 }
 
-// _dash_cmd_sp_panel(p, off, n) -- one panel of a combined graph kept
-// (WP-55 55-04, avplots): the panel's twoway text is in _dash_cmd_ride
+// _dash_cmd_sp_panel(p, off, n, sub) -- one panel of a combined graph
+// or of a by() graph kept, sub its subtitle (WP-55 55-04, avplots; 55-08,
+// marginsplot): the panel's twoway text is in _dash_cmd_ride
 // and its n layers stand at the members off+1..off+n.  Each member
 // gains its panel's number; the first gains the panel's own graph
 // options (g_<name>: its titles, note and axis rules), read from the
@@ -650,7 +652,7 @@ void _dash_cmd_sp_roc(real scalar n, string scalar line, string scalar tx, real 
 // first panel's text is kept whole in _dash_cmd_sp_acc; a later
 // panel adds its plots bare, since the first panel's layer options
 // stand on every panel's (_dash_ladder_panels).
-void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n)
+void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string scalar sub)
 {
     external string scalar _dash_cmd_ride
     external string scalar _dash_cmd_sp_acc
@@ -658,7 +660,7 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n)
     string scalar    t, in, opts, rest, add, m, qq, nm, var
     string rowvector o, names, got, val, w
     real rowvector   at, c
-    real scalar      i, k, pos
+    real scalar      i, k, pos, cut
 
     qq = char(34)
     t = strtrim(_dash_cmd_ride)
@@ -674,6 +676,7 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n)
         pos = at[1] + 1
         while (substr(t, pos, 1) == " " | substr(t, pos, 2) == "||") pos = pos + 1 + (substr(t, pos, 2) == "||")
     }
+    cut = pos
     rest = strtrim(substr(t, pos, .))
     if (substr(rest, 1, 1) == ",") opts = opts + " " + substr(rest, 2, .)
     o = _dash_opt_tokens(opts)
@@ -697,11 +700,18 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n)
     }
     add = ""
     for (i = 1; i <= cols(got); i++) add = add + "," + qq + "g_" + got[i] + qq + ":" + qq + _dash_json_escape(val[i]) + qq
+    if (sub != "") add = add + "," + qq + "sub" + qq + ":" + qq + _dash_json_escape(sub) + qq
     for (i = 1; i <= n; i++) {
         m = st_global("dash__cm_m" + strofreal(off + i))
         st_global("dash__cm_m" + strofreal(off + i), substr(m, 1, strlen(m) - 1) + "," + qq + "panel" + qq + ":" + qq + strofreal(p) + qq + (i == 1 ? add : "") + "}")
     }
     if (p == 1) {
+        // Options written after the plots go beside the first plot's:
+        // the later panels' plots follow.
+        if (substr(rest, 1, 1) == ",") {
+            at = _dash_cmd_sp_scan(t, 2, "p")
+            t = substr(t, 1, at[1] - 1) + " " + strtrim(substr(rest, 2, .)) + strtrim(substr(t, at[1], cut - at[1]))
+        }
         _dash_cmd_sp_acc = t
         return
     }
@@ -731,6 +741,43 @@ void _dash_cmd_sp_grid(string rowvector pg, string scalar top)
         t = substr(t, 1, at[1] - 1) + " " + strtrim(top) + substr(t, at[1], .)
     }
     _dash_cmd_ride = t
+}
+
+// _dash_cmd_sp_bars(line) -- a twoway command written with || between
+// its plots (marginsplot, estat waldplot) as the parenthesised form
+// the ride reads: each plot in parentheses, then the options of the
+// pieces that hold no plot (", options" and "if exp, options"; the
+// if goes, since the points are stored).  Any other line unchanged.
+string scalar _dash_cmd_sp_bars(string scalar line)
+{
+    string scalar  t, piece, out, tail
+    real rowvector at, c
+    real scalar    pos
+
+    t = strtrim(line)
+    if (substr(t, 1, 7) != "twoway ") return(line)
+    t = strtrim(substr(t, 8, .))
+    if (substr(t, 1, 1) == "(") return(line)
+    out = ""
+    tail = ""
+    pos = 1
+    while (pos <= strlen(t)) {
+        at = _dash_cmd_sp_scan(t, pos, "b")
+        piece = strtrim(substr(t, pos, at[1] - pos))
+        pos = at[1] + 2
+        if (piece == "") continue
+        if (substr(piece, 1, 1) == ",") {
+            tail = tail + " " + substr(piece, 2, .)
+            continue
+        }
+        if (ustrregexm(piece, "^(if|in)[ ]")) {
+            c = _dash_cmd_sp_scan(piece, 1, "c")
+            if (c[2] == 1) tail = tail + " " + substr(piece, c[1] + 1, .)
+            continue
+        }
+        out = out + " (" + piece + ")"
+    }
+    return("twoway" + out + (strtrim(tail) == "" ? "" : ", " + strtrim(tail)))
 }
 
 // _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own, nobs) -- the twoway
@@ -778,10 +825,26 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
         exit(198)
     }
     tmp = "(?<![A-Za-z0-9_])__[0-9A-Z]{6}(?![A-Za-z0-9_])"
-    t = strtrim(line)
+    t = strtrim(_dash_cmd_sp_bars(line))
     if (substr(t, 1, 7) == "twoway ") t = strtrim(substr(t, 8, .))
-    // The route's own name() and nodraw, wherever Stata wrote them.
+    // The route's own name() and nodraw, wherever Stata wrote them, an
+    // empty saving(), and by() (marginsplot): its own options go to the
+    // caller's local _sp_byo, for the grid.
     if (ustrregexm(drop, "(name\([^)]*\))")) t = subinstr(t, ustrregexs(1), "", 1)
+    t = ustrregexra(t, "(?<![A-Za-z0-9_])saving\([ ]*\)", "")
+    st_local("_sp_byo", "")
+    pos = strpos(t, " by(")
+    if (pos) {
+        at = _dash_cmd_sp_scan(t, pos + 4, "p")
+        in = substr(t, pos + 4, at[1] - pos - 4)
+        c = _dash_cmd_sp_scan(in, 1, "c")
+        st_local("_sp_byo", c[2] == 1 ? strtrim(substr(in, c[1] + 1, .)) : "")
+        t = substr(t, 1, pos) + substr(t, at[1] + 1, .)
+    }
+    // xlabel(, valuelabels): the ticks with the labels the graph holds
+    // (the caller's locals _sp_vlx and _sp_vly).
+    if (st_local("_sp_vlx") != "" & ustrregexm(t, "(xlabel\([ ]*,[ ]*valuelabels[ ]*\))")) t = subinstr(t, ustrregexs(1), "xlabel(" + strtrim(st_local("_sp_vlx")) + ")", 1)
+    if (st_local("_sp_vly") != "" & ustrregexm(t, "(ylabel\([ ]*,[ ]*valuelabels[ ]*\))")) t = subinstr(t, ustrregexs(1), "ylabel(" + strtrim(st_local("_sp_vly")) + ")", 1)
     t = ustrregexrf(t, "(?<![A-Za-z0-9_(])nodraw(?![A-Za-z0-9_(])", "")
     first = "ytitle(" + (strtrim(ty) == "" ? char(34) + char(34) : strtrim(ty)) + ") xtitle(" + (strtrim(tx) == "" ? char(34) + char(34) : strtrim(tx)) + ")"
     if (fy != "") first = first + " ylabel(, format(" + fy + "))"

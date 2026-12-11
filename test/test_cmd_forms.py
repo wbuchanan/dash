@@ -768,6 +768,50 @@ class TestStoredPoints:
             assert "note of panel %d" % p in html
         assert not [s for s in said if "no glyph mapper" in s], said
 
+    def test_a_by_graph_is_a_grid_of_stata_s_panels(self, tmp_path):
+        """marginsplot, bydimension() (section 55-08): the panels of
+        Stata's by() graph, each its own points under its subtitle."""
+        plots, want = [], []
+        for p, sub in ((1, "Domestic"), (2, "Foreign")):
+            layers = cf.model_points("mp_by", graph=p)
+            want.append(layers)
+            for q in cf.points_plots("c_marginsplot", layers):
+                cm = q["options"]["cm"]
+                cm["layer"] = len(plots) + 1
+                cm["panel"] = str(p)
+                cm["sub"] = sub
+                plots.append(q)
+        plots[0]["options"]["cm"].update(
+            pg_by="1", pg_words='note("") legend(off)', pg_ycommon="1",
+            pg_xcommon="1")
+        figs, html, said = standalone(tmp_path, make_spec(plots))
+        assert len(figs) == 2
+        for f, layers, sub in zip(figs, want, ("Domestic", "Foreign")):
+            lines = [r for r in f.renderers
+                     if getattr(r, "_dash_points_frozen", False)
+                     and type(r.glyph).__name__ == "Line"]
+            # (A level with no margin holds no point.)
+            full = np.asarray(layers[1][1]["y"])
+            assert np.array_equal(
+                _floats(lines[-1].data_source.data[lines[-1].glyph.y]),
+                full[np.isfinite(full)])
+            assert sub in html
+        assert not [s for s in said if "no glyph mapper" in s], said
+
+    def test_a_layer_s_key_is_its_own_type_s(self, tmp_path):
+        """BUGS.md 11dec2026: an interval and a line in one pstyle are
+        two keys, as twoway keeps rcap and connected apart; the legend's
+        order() finds the lines' keys."""
+        plots = cf.points_plots("c_marginsplot", cf.model_points("mp"))
+        for i, q in enumerate(plots):
+            q["options"]["pstyle"] = "p%d" % (i % 5 + 1)
+        texts = ["rep78=%d" % k for k in range(1, 6)]
+        figs, _html, _said = standalone(tmp_path, make_spec(
+            plots, graph_options={"legend": "order(%s)" % " ".join(
+                '%d "%s"' % (k + 6, t) for k, t in enumerate(texts))}))
+        assert [getattr(i.label, "value", i.label)
+                for i in figs[0].legend[0].items] == texts
+
     def test_a_point_an_observation_carries_its_row(self, tmp_path):
         """D118: a layer marked ``rows`` whose points are as many as the
         data's rows draws from a copy of the rows with their ids, less

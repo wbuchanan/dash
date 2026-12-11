@@ -44,6 +44,12 @@
 //   current directory or the package's PLUS/d/ directory is on the path).
 // Strategy 2: locate dash.ado via findfile to derive the package directory.
 // capture run handles the Mata compilation rc=3000 without aborting.
+// The caller's r() is set aside over this file's own loading (findfile
+// clears it) and put back before `dash' is defined below: a command
+// whose Stata original reads r() (dash marginsplot after margins) may
+// be the first dash command of a session (WP-55 55-08).
+capture _return drop _dash_rload
+_return hold _dash_rload
 capture findfile dash_parse.mata
 if _rc == 0 {
     local _dash_matalib "`r(fn)'"
@@ -132,6 +138,7 @@ if `"`_dash_cmatalib'"' != "" {
     capture quietly mata: mata describe _dash_cmd_only()
     if _rc capture quietly run "`_dash_cmatalib'"
 }
+capture _return restore _dash_rload
 
 program define dash, rclass
     // WP-30 P1.35: the Stata floor first, before `version', so an older
@@ -318,7 +325,16 @@ program define dash, rclass
         local _fw_none "$dash__fw_none"
         capture macro drop dash__fw_none
         mata: _dash_pn_flush(1)
-        if `_pn_rc' exit `_pn_rc'
+        if `_pn_rc' {
+            // A refused command form leaves the caller's r() as it
+            // found it, as Stata's own command does (measured: r() of
+            // margins after a refused marginsplot; WP-55 55-08).
+            if substr("`_fw_key'", 1, 2) == "c_" {
+                capture _return restore _dash_r0
+                if !_rc return add
+            }
+            exit `_pn_rc'
+        }
         if "`_fw_none'" != "" {
             // A command form that drew nothing by request (nograph)
             // still leaves its results (D115).

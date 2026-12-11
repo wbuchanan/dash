@@ -3962,6 +3962,11 @@ def _dash_key_style_id(plot, band, style_index):
     opts = plot.get("options") if isinstance(plot.get("options"),
                                              dict) else {}
     ptype = str(plot.get("type", "") or "").strip().lower()
+    # A layer of stored points (WP-55) is its own plot type's view: an
+    # interval and a line in one pstyle are two keys (marginsplot).
+    cm = opts.get("cm")
+    if isinstance(cm, dict) and isinstance(cm.get("points"), dict):
+        ptype = str(cm.get("base", "") or "").strip().lower() or ptype
     recast = str(opts.get("recast", "") or "").strip().lower()
     if band:
         view = str(opts.get("ciplot", "") or "").strip().lower() or "rarea"

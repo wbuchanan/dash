@@ -33,7 +33,8 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_rvfplot", "c_rvpplot", "c_lvr2plot", "c_avplot",
                   "c_cprplot", "c_acprplot", "c_lroc", "c_lsens",
                   "c_roctab", "c_roccomp", "c_rocplot", "c_rocregplot",
-                  "c_npgraph", "c_fracplot", "c_fp_plot", "c_avplots")
+                  "c_npgraph", "c_fracplot", "c_fp_plot", "c_avplots",
+                  "c_marginsplot", "c_estat_coefplot", "c_estat_waldplot")
 
 
 def _dash_cmd_data(key, frame, spec):

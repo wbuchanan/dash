@@ -94,12 +94,13 @@ program define _w55_points, rclass
     mata: st_local("rest", st_global("dash_json_`gname'"))
     local np 0
     frame create `fr'
-    // A combined graph (avplots): its panels in turn.
+    // A combined graph (avplots) or a by() graph (marginsplot): its
+    // panels in turn.
     local nq 1
-    if `"`.`g'.graphfamily'"' == "combine" local nq = `.`g'.n'
+    if inlist(`"`.`g'.graphfamily'"', "combine", "by") local nq = `.`g'.n'
     forvalues q = 1/`nq' {
     local gp .`g'
-    if `nq' > 1 local gp .`g'.graphs[`q']
+    if inlist(`"`.`g'.graphfamily'"', "combine", "by") local gp .`g'.graphs[`q']
     forvalues p = 1/200 {
         if `"``gp'.plotregion1.plot`p'.isa'"' == "" continue, break
         local ++np
@@ -857,6 +858,151 @@ if inlist("`only'", "", "S07") & `: list posof "S07" in w55_run' {
     display as text "S07 end " c(current_date) " " c(current_time)
 }
 * ==== end S07 ====
+
+* ==== S08 marginsplot (section 55-08) ====
+if inlist("`only'", "", "S08") & `: list posof "S08" in w55_run' {
+    display as text "S08 start " c(current_date) " " c(current_time)
+    global dash_nobrowser 1
+    capture dash clear
+    sysuse auto, clear
+    sort mpg make
+    quietly regress price i.foreign##i.rep78 mpg
+    tempfile s08_log
+
+    // ------------------------------------------------------------
+    // Q5508-1: the layers are Stata's own plots with Stata's points
+    // for the default and for each dimension option; the title, the
+    // value labels of the x axis and the legend's texts are stored; a
+    // by() graph's panels name their subtitles; e() and the data are
+    // unchanged.
+    // ------------------------------------------------------------
+    quietly datasignature
+    local s08_sig `r(datasignature)'
+    local s08_ll : display %21x e(ll)
+    quietly margins foreign
+    _w55_stored Q5508-1 q5508a 2 "Predictive margins of foreign with 95% CIs" : marginsplot
+    mata: st_local("s08_j", st_global("dash_json_q5508a"))
+    foreach s08_t in Domestic Foreign {
+        mata: st_local("s08_ok", strofreal(strpos(st_local("s08_j"), st_local("s08_t")) > 0))
+        _w55_expect Q5508-1 "(`s08_ok' == 1)" "the x axis label `s08_t' is not stored"
+    }
+    // (The helper's own r() replaces that of margins: each case runs
+    // its margins; Q5508-2 has one margins serve two graphs.)
+    quietly margins foreign
+    _w55_stored Q5508-1 q5508b 4 "No x dimension" : marginsplot, plotdimension(foreign)
+    quietly margins foreign#rep78
+    _w55_stored Q5508-1 q5508c 10 "rep78=5" : marginsplot
+    quietly margins foreign#rep78
+    _w55_stored Q5508-1 q5508d 4 "Domestic" : marginsplot, xdimension(rep78)
+    quietly margins foreign#rep78
+    _w55_stored Q5508-1 q5508e 10 "pg_by" : marginsplot, bydimension(rep78)
+    mata: st_local("s08_j", st_global("dash_json_q5508e"))
+    forvalues p = 1/5 {
+        mata: st_local("s08_ok", strofreal(length(ustrsplit(st_local("s08_j"), char(34) + "panel" + char(34) + ":" + char(34) + "`p'" + char(34))) - 1))
+        _w55_expect Q5508-1 "(`s08_ok' == 2)" "by() panel `p' holds `s08_ok' layers, expected 2"
+        mata: st_local("s08_ok", strofreal(strpos(st_local("s08_j"), char(34) + "sub" + char(34) + ":" + char(34) + "rep78=`p'" + char(34)) > 0))
+        _w55_expect Q5508-1 "(`s08_ok' == 1)" "by() panel `p' does not name its subtitle"
+    }
+    quietly margins, at(mpg=(15(5)35))
+    _w55_stored Q5508-1 q5508f 2 "Mileage (mpg)" : marginsplot
+    _w55_expect Q5508-1 `"("`e(cmd)'" == "regress" & e(ll) == `s08_ll')"' "e() changed"
+    quietly datasignature
+    _w55_expect Q5508-1 `"("`r(datasignature)'" == "`s08_sig'")"' "the data changed"
+    quietly graph dir
+    local s08_now `r(list)'
+    _w55_expect Q5508-1 `"("`s08_now'" == "")"' "a graph was left in memory: `s08_now'"
+    _w55_done Q5508-1 "marginsplot stores Stata's own plots, labels and panels"
+
+    // ------------------------------------------------------------
+    // Q5508-2: one margins serves every marginsplot after it; its
+    // results reach Stata's command when dash is not yet loaded (its file's own loading must not clear r()),
+    // and stay after a refused marginsplot, as Stata leaves them
+    // (BUGS.md 11dec2026).
+    // ------------------------------------------------------------
+    quietly margins foreign
+    capture program drop dash
+    capture noisily dash marginsplot, name(q5508g)
+    _w55_expect Q5508-2 "(_rc == 0)" "dash marginsplot as the first dash command after margins: rc `=_rc'"
+    quietly margins foreign
+    capture noisily dash marginsplot, w55nosuch name(q5508h)
+    _w55_expect Q5508-2 "(_rc == 198)" "an unknown option: rc `=_rc', expected 198"
+    _w55_expect Q5508-2 `"("`r(cmd)'" == "margins")"' "r() of margins is gone after a refused marginsplot"
+    capture noisily dash marginsplot, name(q5508h)
+    _w55_expect Q5508-2 "(_rc == 0)" "dash marginsplot after a refused one: rc `=_rc'"
+    capture noisily dash marginsplot, plotdimension(foreign) name(q5508i)
+    _w55_expect Q5508-2 "(_rc == 0)" "a second dash marginsplot after one margins: rc `=_rc'"
+    _w55_done Q5508-2 "the results of margins reach marginsplot and outlast a refusal"
+
+    // ------------------------------------------------------------
+    // Q5508-3: Stata's refusals (model_errors_truth.json); several
+    // graphs from one command are not drawn yet (section 55-09).
+    // ------------------------------------------------------------
+    quietly margins foreign
+    _w55_refused Q5508-3 101 "varlist not allowed" "`s08_log'" : marginsplot foreign
+    quietly margins foreign
+    _w55_refused Q5508-3 101 "if not allowed" "`s08_log'" : marginsplot if foreign
+    quietly margins foreign
+    _w55_refused Q5508-3 601 "file w55_none.dta not found" "`s08_log'" : marginsplot using w55_none
+    // (Opening a log clears r(): the log first, then margins.)
+    capture log close w55s08
+    quietly log using `"`s08_log'"', text replace name(w55s08)
+    quietly margins foreign#rep78
+    capture noisily dash marginsplot, graphdimension(rep78)
+    local s08_got = _rc
+    quietly log close w55s08
+    _w55_expect Q5508-3 "(`s08_got' == 198)" "graphdimension(): rc `s08_got', expected 198"
+    cert_file_has "`s08_log'", needle("several graphs from one command")
+    _w55_expect Q5508-3 "(r(found) == 1)" "graphdimension(): the refusal's words are not dash's"
+    quietly graph dir
+    local s08_now `r(list)'
+    _w55_expect Q5508-3 `"("`s08_now'" == "")"' "a graph was left in memory: `s08_now'"
+    quietly summarize mpg
+    _w55_refused Q5508-3 301 "previous command was not margins" "`s08_log'" : marginsplot
+    _w55_done Q5508-3 "marginsplot's refusals"
+
+    capture dash clear
+    display as text "S08 end " c(current_date) " " c(current_time)
+}
+* ==== end S08 ====
+
+* ==== S10 estat coefplot and estat waldplot (section 55-10) ====
+if inlist("`only'", "", "S10") & `: list posof "S10" in w55_run' {
+    display as text "S10 start " c(current_date) " " c(current_time)
+    global dash_nobrowser 1
+    capture dash clear
+    sysuse auto, clear
+    tempfile s10_log
+
+    // ------------------------------------------------------------
+    // Q5510-1: the layers are Stata's own plots after sqreg and after
+    // ivqregress (D121: Stata's estat chooses by e(cmd)); titles and
+    // legend texts are stored.
+    // ------------------------------------------------------------
+    set seed 1
+    quietly sqreg price mpg weight, quantiles(.25 .5 .75) reps(20) nodots
+    _w55_stored Q5510-1 q5510a 3 "Coefficient plot for mpg" : estat coefplot
+    _w55_stored Q5510-1 q5510b 3 "Coefficient plot for weight" : estat coefplot weight
+    _w55_refused Q5510-1 198 "option addplot() not allowed" "`s10_log'" : estat coefplot, addplot(function y = x)
+    quietly ivqregress iqr price (mpg = trunk headroom turn), quantile(25 50 75)
+    _w55_stored Q5510-1 q5510c 3 "2SLS" : estat coefplot
+    _w55_stored Q5510-1 q5510d 2 "Convergence diagnostic plot" : estat waldplot
+    _w55_done Q5510-1 "estat coefplot and estat waldplot store Stata's own plots"
+
+    // ------------------------------------------------------------
+    // Q5510-2: Stata's refusals (model_errors_truth.json).
+    // ------------------------------------------------------------
+    quietly regress price mpg weight
+    _w55_refused Q5510-2 321 "estat coefplot not valid" "`s10_log'" : estat coefplot
+    _w55_refused Q5510-2 321 "estat waldplot not valid" "`s10_log'" : estat waldplot
+    ereturn clear
+    _w55_refused Q5510-2 301 "last estimates not found" "`s10_log'" : estat coefplot
+    _w55_refused Q5510-2 301 "last estimates not found" "`s10_log'" : estat waldplot
+    _w55_done Q5510-2 "the refusals of estat coefplot and estat waldplot are Stata's"
+
+    capture dash clear
+    display as text "S10 end " c(current_date) " " c(current_time)
+}
+* ==== end S10 ====
 
 * ==== append new blocks above this line ====
 

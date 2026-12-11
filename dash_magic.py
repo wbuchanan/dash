@@ -149,6 +149,9 @@ _FIRST_WORDS = (
     (("fracplot",), (), "c_fracplot", True),
     (("fp",), ("plot",), "c_fp_plot", True),
     (("avplots",), (), "c_avplots", True),
+    (("marginsplot",), (), "c_marginsplot", True),
+    (("estat",), ("coefplot",), "c_estat_coefplot", True),
+    (("estat",), ("waldplot",), "c_estat_waldplot", True),
     # END table first_words
 )
 

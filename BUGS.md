@@ -7469,3 +7469,18 @@
   - File Names and Line Numbers: dash_render_text.py (the title's text box)
   - Description: Seen 11dec2026 (WP-55 55-07) in the whole image of the pair fracplot-fit: `title("Fractional polynomial (-2 -2)," "adjusted for covariates")` is drawn as a centred block whose two lines start at one place; Stata centres each line on the graph. Not fracplot's: `dash scatter mpg weight, title("a long first line," "short")` draws the same. Not measured with pairs.py (the pair's keys are the points and the line, which stand within D89).
   - Suggested fix: Centre each line of a title, subtitle, note or caption placed at the centre (text-align of the box), with a pair whose key is the title's colour.
+
+- [x] Title: The first dash command of a session lost the results of the command before it (dash marginsplot after margins: "previous command was not margins")
+  - File Names and Line Numbers: dash.ado (the Mata libraries' loading, above `program define dash`)
+  - Description: Found 11dec2026 (WP-55 55-08): after `margins foreign`, `dash marginsplot` as the first dash command of a session stopped with Stata's r(301). Loading dash.ado runs `findfile` for its Mata libraries, which clears r() before dash's first statement copies it; a second `dash marginsplot` after a new `margins` drew.
+  - Resolution: Fixed 11dec2026: the file sets the caller's r() aside before its loading and puts it back before `dash` is defined. Regression test, seen to fail first: test/test_wp55_truth.cscript Q5508-2.
+
+- [x] Title: A refused command form cleared the results of the command before it (a mistyped dash marginsplot needed margins run again)
+  - File Names and Line Numbers: dash.ado (dash, the command forms' exit)
+  - Description: Found 11dec2026 (WP-55 55-08): Stata's `marginsplot, badopt` leaves r() of margins, so the corrected command draws; after `dash marginsplot, badopt` r() was empty and the corrected command stopped with r(301).
+  - Resolution: Fixed 11dec2026: a refused command form puts back the r() dash copied at its first statement. Regression test, seen to fail first: test/test_wp55_truth.cscript Q5508-2.
+
+- [x] Title: The legend of a graph of stored points joined an interval's key and a line's key of one pstyle, and order() found no key
+  - File Names and Line Numbers: dash_render_key.py (_dash_key_style_id)
+  - Description: Found 11dec2026 (WP-55 55-08) in the pair mp-two: `dash marginsplot` after `margins foreign#rep78` drew no legend where Stata draws five keys. twoway joins two keys of one view type and one pstyle; every stored layer carried the command's type, so rcap in pstyle(p1) and connected in pstyle(p1) were one key, and `legend(order(6 ...))` named keys that were no longer there.
+  - Resolution: Fixed 11dec2026: a stored layer's view type is its own plot type. Regression test, seen to fail first: test/test_cmd_forms.py TestStoredPoints::test_a_layer_s_key_is_its_own_type_s.
