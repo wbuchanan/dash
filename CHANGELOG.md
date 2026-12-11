@@ -18,6 +18,14 @@ The graphs Stata draws from a fitted model or from margins (rvfplot, rvpplot, av
 - `dash marginsplot` takes `horizontal`, `noci`, `recast()`, `recastci()`, `plotopts()`, `plot#opts()`, `ciopts()`, `ci#opts()` and twoway's label and title options, and draws after `margins` with `dydx()`, `at()`, `contrast`, `pwcompare` and `post`.
 - `dash estat coefplot` after `sqreg` or `ivqregress` and `dash estat waldplot` after `ivqregress`: Stata's coefficients, band, reference line and legend; after any other model the refusal is Stata's.
 - The results of the command before dash are kept over dash's own loading and after a refused command, as Stata keeps them.
+- Fixed: a plot with no row to draw (every value missing) now has its key in the legend, with its line and marker, as twoway draws it.
+- Fixed: the legend's keys are centred under a legend title wider than they are, wherever `position()` puts the title.
+- Fixed: the lines of a title, subtitle, note or caption of several lines each stand where the text does (centred, left or right) and are spaced as twoway spaces them.
+- Fixed: an option of the command's own typed with nothing between its parentheses (`dash lowess mpg weight, lineopts()`) is taken, as Stata takes it.
+- `dash dotplot`'s `average()` takes egen's functions of one variable (count, iqr, kurt, mad, max, mdev, mean, median, min, mode, pc, pctile, rank, sd, skew, std, total), as Stata's unlisted option does.
+- Fixed: `by()`'s `title()` stood 9 of 432 px under twoway's.
+- Fixed: `dash gladder` and the other panel grids under `imargin(large)`: the panels ended 31 of 432 px above Stata's.
+- Fixed: in a panel grid `plotregion(color())` paints the band round the panels, as `graph combine` does, not the whole graph; under `plotregion(margin())` the outer titles and the note keep their places.
 
 ## 0.4.0, 10dec2026
 

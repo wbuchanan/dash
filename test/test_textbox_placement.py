@@ -368,6 +368,24 @@ class TestTextProps:
             # The box stays at the clock: twoway's text moved 46 of 3960
             # units (just_left), the box did not.
             assert m.align == "center"
+            # With none typed each line stands where the box does: twoway
+            # centres the lines of a title, sets them left at 11 o'clock
+            # and right at 5 (pairs t2-*, BUGS.md 11dec2026).
+            for key, opt, want in (
+                    ("title", '"long first line" "b"', "center"),
+                    ("subtitle", '"long first line" "b"', "center"),
+                    ("title", '"long first line" "b", position(11)',
+                     "left"),
+                    ("note", '"long first line" "b", position(5)', "right"),
+                    ("caption", '"long first line" "b", position(6)',
+                     "center")):
+                f, _c = _fig(mode, {key: opt})
+                m = f.title if key == "title" and f.title is not None \
+                    else _one(f, key)[2]
+                assert (m.align, m.text_align) == (want, want), (key, opt)
+                # ...and its lines step as twoway's do.
+                assert m.text_line_height == dr._DASH_TITLE_LINE_STEP, (
+                    key, opt)
         elif sub == "alignment_title":
             f, _c = _fig(mode, {"note": '"N", alignment(top)'})
             assert _one(f, "note")[2].vertical_align == "top"

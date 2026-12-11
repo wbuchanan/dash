@@ -1393,6 +1393,35 @@ def _dash_by_grid_foot_gap(by_raw, row="xtitle"):
     return (base + more) * unit, base * unit
 
 
+#: How tall a panel grid's bottom title row and note row are, in px at
+#: the width scale's 1 (measured in Chrome on ``dash gladder mpg``: 33.0
+#: and 25.0 px at a scale of 1.786).
+_DASH_BY_GRID_ROW_PX = (18.5, 14.0)
+
+
+def _dash_by_grid_foot_lost(by_raw):
+    """``(title, note)``: what a panel grid's bottom title row and note
+    row cannot take back of the row gap above them, in px at the width
+    scale's 1.  A row takes back by a negative margin
+    (:func:`_dash_by_grid_foot_gap`) and is no shorter than nothing, so
+    under a wide imargin() the rest stayed with the row and the panels
+    stood that much short (imargin(large): 31 of 432 px, pair
+    gl-imargin-large).  0.0 for a row the grid has not and for a row
+    taller than its take-back."""
+    t = _dash_by_text_options(by_raw)
+
+    def has(*keys):
+        return any(str(t.get(k, "") or "").strip() not in ("", '""')
+                   for k in keys)
+    out = []
+    for row, keys, tall in (
+            ("xtitle", ("b1title",), _DASH_BY_GRID_ROW_PX[0]),
+            ("foot", ("note", "caption"), _DASH_BY_GRID_ROW_PX[1])):
+        back = _dash_by_grid_foot_gap(by_raw, row)[0] if has(*keys) else 0.0
+        out.append(max(0.0, back - tall) if back > 0 else 0.0)
+    return tuple(out)
+
+
 def _dash_by_grid_edge_moves(by_raw):
     """``[left, right, bottom, top]``, in units: how far a panel grid's
     outer panels stand in from where nine panels at graph combine's own
@@ -2468,11 +2497,16 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
                 for _m in [head.title] + list(head.above):
                     if isinstance(_m, _HT) and _m.text == _tt:
                         _m.standoff = 0
+                # ...and its text stands 9 of 432 px higher than the
+                # cell's line box puts it (pair by-title-place, BUGS.md
+                # 10dec2026), as the panel grid's does below.
                 head.styles = {
                     **dict(head.styles or {}),
                     "margin-bottom": "calc(-8px * var(--dash-by-k, 1))",
                     "height": "calc(100% + 8px * var(--dash-by-k, 1))",
-                    "max-height": "none"}
+                    "max-height": "none",
+                    "position": "relative",
+                    "top": "calc(-8.40px * var(--dash-by-k, 1))"}
     # WP-41 BY-18: by()'s subtitle(), note() and caption() at 2-4 or 8-10
     # o'clock beside the panels too (by_text_truth.json bp66, bp67: the
     # note X at x 5236.5 and 163.5 of 5400, centred on the plot regions),
@@ -2642,7 +2676,13 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
             "margin-top": "calc(%.2fpx * var(--dash-by-k, 1))" % -_back,
             # the note itself keeps its place under the title
             "position": "relative",
-            "top": "calc(%.2fpx * var(--dash-by-k, 1))" % (0.75 * _gap)}
+            # ...less what the bottom title's row could not take back
+            # (_dash_by_grid_foot_lost: its row is then no row at all)
+            # and plotregion(margin()) is above it.
+            "top": "calc(%.2fpx * var(--dash-by-k, 1))" % (
+                0.75 * _gap - _dash_by_grid_foot_lost(go.get("by"))[0]
+                + ((_dash_by_grid_band(go.get("by"), scheme) or {}).get(
+                    "margin") or [0.0] * 3)[2])}
     if out.get("head") is not None and "margin-bottom" in dict(
             out["head"].styles or {}) \
             and _dash_panel_grid(graph_opts) is not None:
@@ -2666,8 +2706,51 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
             "margin-bottom": "calc(-%.2fpx * var(--dash-by-k, 1))" % _reach,
             "height": "calc(100%% + %.2fpx * var(--dash-by-k, 1))" % _reach,
             "position": "relative",
-            "top": "calc(-11.20px * var(--dash-by-k, 1))"}
+            # (plotregion(margin()) is under it)
+            "top": "calc(-%.2fpx * var(--dash-by-k, 1))" % (11.2 + ((
+                _dash_by_grid_band(go.get("by"), scheme) or {}).get(
+                    "margin") or [0.0] * 4)[3])}
     return out
+
+
+def _dash_by_band_sheet(grid, by_raw, scheme, inner_fill):
+    """Paint a panel grid's plotregion() band (:func:`_dash_by_grid_band`)
+    on *grid*: one box under the panels' cells, reaching past them by
+    each panel's own margin (in *inner_fill*, the panels' graph region)
+    and by the band's width (its border, in plotregion()'s colour), with
+    the width scale.  A stylesheet tagged ``dash_by_band``; only numbers
+    and colours dash resolved reach it.  Returns the sheet, or None."""
+    from bokeh.models import InlineStyleSheet
+    band = _dash_by_grid_band(by_raw, scheme)
+    if not band or not band["fill"]:
+        return None
+    cells = [tuple(c) for c in (grid.children or [])
+             if not str(getattr(c[0], "name", "") or "").startswith(
+                 "dash_by_")]
+    if not cells or not _DASH_HEX_RE.fullmatch(band["fill"]) \
+            or not _DASH_HEX_RE.fullmatch(str(inner_fill or "")):
+        return None
+    r0 = min(int(c[1]) for c in cells)
+    c0 = min(int(c[2]) for c in cells)
+    r1 = max(int(c[1]) + (int(c[3]) if len(c) >= 5 else 1) for c in cells)
+    c1 = max(int(c[2]) + (int(c[4]) if len(c) >= 5 else 1) for c in cells)
+
+    def k(v):
+        return "calc(%.2fpx * var(--dash-by-k, 1))" % v
+    m, i = band["margin"], band["inner"]
+    # sides are l r b t; CSS order top right bottom left
+    order = (3, 1, 2, 0)
+    css = (":host > .bk-GridBox::before{content:\"\";grid-row:%d / %d;"
+           "grid-column:%d / %d;pointer-events:none;border-style:solid;"
+           "border-color:%s;background-color:%s;border-width:%s;"
+           "margin:%s;}" % (
+               r0 + 1, r1 + 1, c0 + 1, c1 + 1, band["fill"],
+               str(inner_fill).lower(),
+               " ".join(k(m[j]) for j in order),
+               " ".join(k(-(m[j] + i[j])) for j in order)))
+    sheet = InlineStyleSheet(css=css, tags=["dash_by_band"])
+    grid.stylesheets = list(grid.stylesheets) + [sheet]
+    return sheet
 
 
 def _dash_by_frame_grid(grid, chrome, ncols):
@@ -4537,6 +4620,68 @@ def _dash_by_layout_options(graph_opts):
     return opts
 
 
+def _dash_by_region_margins(reg, gstart, sch):
+    """``(graph, plot)``: by()'s graphregion(margin()) over *gstart* and
+    its plotregion(margin()) (never below 0), each ``[left, right,
+    bottom, top]`` in units, from *reg*
+    (:func:`_dash_by_region_options`)."""
+    g, p = list(gstart), [0.0] * 4
+    for tok in reg["margin"]:
+        row, _, rest = tok.partition("(")
+        inner = rest[:-1] if rest.endswith(")") else rest
+        _n, _c, val = inner.partition("(")
+        val = val[:-1] if val.endswith(")") else val
+        if row == "graphregion":
+            g, _noted = _dash_margin_sides(val, g, sch)
+        else:
+            p, _noted = _dash_margin_sides(val, p, sch)
+
+    def _num(v):
+        if isinstance(v, tuple):
+            v = float(v[1]) / OptionTranslator.PT_PER_RS
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            return 0.0
+        return v if math.isfinite(v) else 0.0
+    return [_num(v) for v in g], [max(0.0, _num(v)) for v in p]
+
+
+def _dash_by_grid_band(by_raw, scheme=None):
+    """A panel grid's plotregion() as graph combine draws it (pair
+    gl-plotregion, BUGS.md 10dec2026): ``{"fill", "margin", "inner"}`` --
+    the colour of the band round the panels (None when plotregion()
+    gives no fill), its width a side in px at the width scale's 1
+    (plotregion(margin()), ``[left, right, bottom, top]``) and how far
+    each outer panel's own graph reaches past its box (imargin()).
+    graph combine's plot region lies inside the outer titles: they keep
+    their places, and each panel stays its own graph on its own region.
+    None when *by_raw* is no panel grid or gives neither."""
+    opts = _dash_by_grid_options(by_raw)
+    reg = _dash_by_region_options(by_raw)
+    if not opts.get("grid") or not (reg["plotregion"] or reg["margin"]):
+        return None
+    sch = scheme if scheme is not None else SchemeParser.fallback()
+    _g, p = _dash_by_region_margins(reg, [0.0] * 4, sch)
+    fill = None
+    if reg["plotregion"]:
+        try:
+            spec, _named = _dash_region_spec(
+                reg["plotregion"], "plotregion",
+                {"fill": None, "fill_alpha": None, "line": None,
+                 "line_alpha": None, "line_width": 1, "line_dash": []}, sch)
+            fill = spec.get("fill")
+        except Exception:  # noqa: BLE001 -- nothing painted
+            fill = None
+    if not fill and not any(p):
+        return None
+    unit = OptionTranslator.PT_PER_RS * OptionTranslator.PX_PER_PT
+    return {"fill": str(fill).lower() if fill else None,
+            "margin": [v * unit for v in p],
+            "inner": [float(v) * unit
+                      for v in _dash_by_combine_sides(opts)]}
+
+
 def _dash_by_array_styles(by_raw, scheme=None, graph_opts=None):
     """The CSS by()'s regions put on the panel array (WP-31 D10b): its
     margin() as padding and its plotregion() outline as a border, once
@@ -4566,27 +4711,8 @@ def _dash_by_array_styles(by_raw, scheme=None, graph_opts=None):
             gstart = [float(v) for v in sch.graph_margin_sides()]
         except Exception:  # noqa: BLE001 -- the shipped default
             gstart = [3.5] * 4
-        g, p = list(gstart), [0.0] * 4
-        for tok in reg["margin"]:
-            row, _, rest = tok.partition("(")
-            inner = rest[:-1] if rest.endswith(")") else rest
-            _n, _c, val = inner.partition("(")
-            val = val[:-1] if val.endswith(")") else val
-            if row == "graphregion":
-                g, _noted = _dash_margin_sides(val, g, sch)
-            else:
-                p, _noted = _dash_margin_sides(val, p, sch)
-
-        def _num(v):
-            if isinstance(v, tuple):
-                v = float(v[1]) / OptionTranslator.PT_PER_RS
-            try:
-                v = float(v)
-            except (TypeError, ValueError):
-                return 0.0
-            return v if math.isfinite(v) else 0.0
-        side = [_num(g[i]) - _num(gstart[i]) + max(0.0, _num(p[i]))
-                for i in range(4)]
+        g, p = _dash_by_region_margins(reg, gstart, sch)
+        side = [g[i] - gstart[i] + p[i] for i in range(4)]
         if combine:
             side = [v + _DASH_BY_COMBINE_INSET_RS
                     + _DASH_BY_COMBINE_PANEL_MARGIN_RS for v in side]
@@ -4692,6 +4818,8 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
     side = {"legend_at": keys["legend_at"], "clegend_at": keys["clegend_at"],
             "cells": [], "hook": None, "ring0": bool(keys.get("ring0")),
             "styles": _dash_by_array_styles(go.get("by", ""), scheme, go)}
+    if _dash_panel_grid(go) is not None:
+        side["lost"] = sum(_dash_by_grid_foot_lost(go.get("by")))
     tcells = []
     # WP-41 BY-12: by()'s l1title() and b1title() replace the shared y and
     # x titles, drawn even under noytitles/noxtitles, as twoway draws the
@@ -4741,6 +4869,10 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
                            - _dash_by_combine_margin(_bo)) \
                         * OptionTranslator.PT_PER_RS \
                         * OptionTranslator.PX_PER_PT
+                    # ...and under plotregion(margin()), which stands
+                    # between the title and the panels.
+                    _mv -= ((_dash_by_grid_band(go.get("by"), scheme)
+                             or {}).get("margin") or [0.0])[0]
                     if abs(_mv) > 1e-9:
                         cell.styles = {
                             **dict(cell.styles or {}),
@@ -4759,8 +4891,11 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
                         % -_back,
                         # the title itself at Stata's place (0.907)
                         "position": "relative",
+                        # (plotregion(margin()) is above it)
                         "top": "calc(%.2fpx * var(--dash-by-k, 1))"
-                        % (0.55 * _gap)}
+                        % (0.55 * _gap + ((_dash_by_grid_band(
+                            go.get("by"), scheme) or {}).get("margin")
+                            or [0.0] * 3)[2])}
             side["cells"].append((d + "title", cell, ""))
             tcells.append(cell)
     # WP-41 VF-6: a row whose first panel alone draws the shared y axis
@@ -5250,6 +5385,16 @@ def _dash_by_side_grid(grid, side, nrows, ncols):
         # WP-31 D10b: by()'s region margin() and outline, once around
         # the array.
         grid.styles = {**dict(grid.styles or {}), **side["styles"]}
+    if side and side.get("lost"):
+        # A panel grid's bottom rows gave back less of the row gap than
+        # graph combine's (_dash_by_grid_foot_lost): the array is that
+        # much taller, for its panels, and no taller in the page.
+        from bokeh.models import InlineStyleSheet
+        grid.stylesheets = list(grid.stylesheets) + [InlineStyleSheet(
+            css=":host > .bk-GridBox{height:calc(100%% + %.2fpx * "
+                "var(--dash-by-k, 1));margin-bottom:calc(-%.2fpx * "
+                "var(--dash-by-k, 1));}" % (side["lost"], side["lost"]),
+            tags=["dash_by_lost"])]
     if not side or not side.get("cells"):
         return ncols
     kids = [tuple(c) for c in (grid.children or [])]

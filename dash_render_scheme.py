@@ -5981,6 +5981,9 @@ class SchemeParser:
             side, align = _dash_textbox_place(self.text_clock["title"],
                                               self.text_just["heading"])
             fig.title.align = align
+            # Each line stands where the box does (BUGS.md 11dec2026).
+            fig.title.text_align = align
+            fig.title.text_line_height = _DASH_TITLE_LINE_STEP
             if side != "above":
                 fig.title_location = side
 

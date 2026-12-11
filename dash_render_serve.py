@@ -3297,6 +3297,7 @@ class ServerAppBuilder:
                          "_dash_legend_key", "_dash_key_style_id",
                          "_dash_key_painter", "_dash_spec_value",
                          "_dash_key_shape", "_dash_key_proxy",
+                         "_dash_key_empty_proxies", "_dash_key_no_range",
                          "_dash_key_props",
                          "_dash_legend_entries",
                          "_dash_layer_series", "_dash_function_yname",

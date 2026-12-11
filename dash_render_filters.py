@@ -3551,8 +3551,53 @@ function dash_c_dotplot(frame, spec) {
             for (const v of vals) sum += v;
             const mean = sum / vals.length;
             let mid = NaN, lo = NaN, hi = NaN;
-            if (spec.stat === "mean") mid = Math.fround(mean);
-            else if (spec.stat === "median") mid = Math.fround(dash_r_pctl(vals, 50));
+            // average()'s egen function of the column (measured against
+            // Stata's serset, dotplot_average_truth.json): one value a
+            // column, or for pc, rank and std one a dot (own).
+            const nv = vals.length;
+            let own = null;
+            const dev = (p) => { let t = 0; for (const v of vals) t += Math.pow(v - mean, p); return t; };
+            const sdv = nv > 1 ? Math.sqrt(dev(2) / (nv - 1)) : NaN;
+            const st = spec.stat;
+            if (st === "mean") mid = mean;
+            else if (st === "median" || st === "pctile") mid = dash_r_pctl(vals, 50);
+            else if (st === "max") mid = vals[nv - 1];
+            else if (st === "min") mid = vals[0];
+            else if (st === "count") mid = nv;
+            else if (st === "total") mid = sum;
+            else if (st === "sd") mid = sdv;
+            else if (st === "iqr") mid = dash_r_pctl(vals, 75) - dash_r_pctl(vals, 25);
+            else if (st === "mdev") { let t = 0; for (const v of vals) t += Math.abs(v - mean); mid = t / nv; }
+            else if (st === "mad") {
+                const md = dash_r_pctl(vals, 50);
+                mid = dash_r_pctl(vals.map(v => Math.abs(v - md)).sort((a, b) => a - b), 50);
+            }
+            else if (st === "skew") mid = (dev(3) / nv) * Math.pow(dev(2) / nv, -1.5);
+            else if (st === "kurt") mid = (dev(4) / nv) * Math.pow(dev(2) / nv, -2);
+            else if (st === "mode") {
+                // The value met most often; none when two share the most.
+                let best = 0, run = 0, tie = false;
+                for (let j = 0; j < nv; j++) {
+                    run = (j && vals[j] === vals[j - 1]) ? run + 1 : 1;
+                    if (j + 1 < nv && vals[j + 1] === vals[j]) continue;
+                    if (run > best) { best = run; mid = vals[j]; tie = false; }
+                    else if (run === best) tie = true;
+                }
+                if (tie) mid = NaN;
+            }
+            else if (st === "pc") own = (v) => 100 * v / sum;
+            else if (st === "std") own = (v) => (v - mean) / sdv;
+            else if (st === "rank") {
+                // A value's rank among the column's, the mean of the
+                // places equal values hold.
+                const at = new Map();
+                for (let j = 0; j < nv; j++) {
+                    const e = at.get(vals[j]);
+                    if (e) e[1] = j + 1; else at.set(vals[j], [j + 1, j + 1]);
+                }
+                own = (v) => { const e = at.get(v); return (e[0] + e[1]) / 2; };
+            }
+            mid = Math.fround(mid);
             if (spec.bar === "1" && spec.stat === "mean") {
                 let ss = 0;
                 for (const v of vals) ss += (v - mean) * (v - mean);
@@ -3562,7 +3607,7 @@ function dash_c_dotplot(frame, spec) {
             else if (spec.bar === "1") {
                 lo = Math.fround(dash_r_pctl(vals, 25)); hi = Math.fround(dash_r_pctl(vals, 75));
             }
-            for (const i of rows) { put(m, i, mid); put(b1, i, lo); put(b2, i, hi); }
+            for (const i of rows) { put(m, i, own ? Math.fround(own(ys[i])) : mid); put(b1, i, lo); put(b2, i, hi); }
         }
     }
     const out = {};

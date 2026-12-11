@@ -4178,6 +4178,24 @@ def _dash_key_props(glyph, keys=_DASH_KEY_PROPS):
     return props
 
 
+#: Where the one row of an empty plot's key stands: outside the 0-to-1
+#: ranges of its own (``_DASH_KEY_NO_RANGE``), which no axis shows and no
+#: axis plan reads (BokehJS draws no marker key from a row whose place is
+#: missing, and a row on the graph's ranges would stretch them).
+_DASH_KEY_NO_PLACE = -1.0
+_DASH_KEY_NO_RANGE = "__dash_key_none"
+
+
+def _dash_key_no_range(fig):
+    """The name of *fig*'s ranges for an empty plot's key row, made on
+    first use."""
+    from bokeh.models import Range1d
+    for extra in (fig.extra_x_ranges, fig.extra_y_ranges):
+        if _DASH_KEY_NO_RANGE not in extra:
+            extra[_DASH_KEY_NO_RANGE] = Range1d(0, 1)
+    return _DASH_KEY_NO_RANGE
+
+
 def _dash_key_proxy(fig, real, glyph, links=()):
     """*real*'s key proxy in 42-02's form (WP-43 LT-21, D-43-04.c) drawing
     *glyph*: 42-02's colorvar proxy with its glyph swapped, else a new
@@ -4207,6 +4225,44 @@ def _dash_key_proxy(fig, real, glyph, links=()):
             proxy.js_link("visible", other, "visible")
     proxy._dash_key_painted = True
     return proxy
+
+
+def _dash_key_empty_proxies(fig, rends):
+    """*rends* (one key's renderers), or their stand-ins when none of them
+    holds a row: BokehJS draws a key from a row of its renderer, so a
+    plot with no row to draw had a key of text alone where twoway draws
+    its line and marker (BUGS.md 11dec2026, pair t-emptykey).  Each
+    stand-in is a legend-only ``GlyphRenderer`` of the renderer's own
+    glyph on a source of one row whose every value is missing, named and
+    tagged as :func:`_dash_key_proxy`'s, its ``visible`` linked to the
+    renderer's."""
+    from bokeh.models import ColumnDataSource, GlyphRenderer
+
+    def rows(r):
+        data = getattr(getattr(r, "data_source", None), "data", None)
+        if not isinstance(data, dict) or not data:
+            return None
+        return max(len(v) for v in data.values())
+
+    rends = list(rends or ())
+    if not rends or any(rows(r) != 0 for r in rends):
+        return rends
+    out = []
+    for r in rends:
+        proxy = GlyphRenderer(
+            data_source=ColumnDataSource(
+                {k: [_DASH_KEY_NO_PLACE] for k in r.data_source.data}),
+            glyph=r.glyph, name=_DASH_RP + "_keyproxy",
+            x_range_name=_dash_key_no_range(fig),
+            y_range_name=_dash_key_no_range(fig),
+            tags=["dash_key_proxy", str(r.name or "")])
+        fig.renderers = list(fig.renderers) + [proxy]
+        proxy.js_link("visible", r, "visible")
+        # (Not ``_dash_key_for``: the key painter draws a marker only
+        # while the renderer it stands for keeps a row, and this one's
+        # own row is the row.)
+        out.append(proxy)
+    return out
 
 
 def _dash_key_shape(fig, legend, ptype, rends):

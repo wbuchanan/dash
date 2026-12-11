@@ -305,6 +305,17 @@ def test_a_grids_title_row_is_graph_combines(tmp_path):
     assert st["height"] == "calc(100%% + %.2fpx * var(--dash-by-k, 1))" % reach
     assert st["position"] == "relative"
     assert st["top"] == "calc(-11.20px * var(--dash-by-k, 1))"
+    # by()'s own title stood 9 of 432 px under twoway's (pair
+    # by-title-place, BUGS.md 10dec2026): its text is lifted too, by
+    # 8.4 px with the width scale, the head reaching down by()'s 8 px.
+    r = pg.built(tmp_path, sld.make_spec(
+        [{"type": "scatter", "yvar": "mpg", "xvar": "weight",
+          "options": {}}], graph_options={"by": "foreign, title(T)"},
+        build_options={"scheme": "stcolor"}))
+    st = pg.cells(r)[1]["dash_by_head"].styles
+    assert st["margin-bottom"] == "calc(-8px * var(--dash-by-k, 1))"
+    assert (st["position"], st["top"]) == (
+        "relative", "calc(-8.40px * var(--dash-by-k, 1))")
 
 
 def test_a_grids_panel_margin_is_imargin_at_its_scale():
@@ -349,6 +360,57 @@ def test_a_grids_panel_margin_is_imargin_at_its_scale():
         [0, 0, 0, 0], abs=1e-5)
     assert dr._dash_by_grid_edge_moves(typed) == pytest.approx(
         [-(8 - 3.5) * k, -(1 - 3.5) * k, 0, (5 - 3.5) * k], abs=1e-5)
+    # A row takes back no more than its own height: what a bottom row
+    # cannot take back (imargin(large): the panels ended 31 of 432 px
+    # high, pair gl-imargin-large, BUGS.md 10dec2026) is given to the
+    # panels by a taller grid, and the note keeps its place.
+    both = '__dash_panel, iscale(0.666667) %s b1title("X") note("N") ' \
+        '__dash_combine'
+    assert dr._dash_by_grid_foot_lost(both % "") == (0.0, 0.0)
+    assert dr._dash_by_grid_foot_lost(words % "imargin(large)")[0] == 0.0
+    lost = dr._dash_by_grid_foot_lost(both % "imargin(large)")
+    large = both % "imargin(large)"
+    assert lost == pytest.approx((
+        dr._dash_by_grid_foot_gap(large)[0] - dr._DASH_BY_GRID_ROW_PX[0],
+        dr._dash_by_grid_foot_gap(large, "foot")[0]
+        - dr._DASH_BY_GRID_ROW_PX[1]))
+    assert min(lost) > 0
+
+
+def test_a_grids_plot_region_is_a_band_round_the_panels(tmp_path):
+    """graph combine paints plotregion(color()) between the outer titles
+    and the panels, each panel staying its own white graph, and
+    plotregion(margin()) is the band's width (pairs gl-plotregion and
+    gb-*: the band's box 31-711 by 9-384 px of 720 by 432 in Stata,
+    46-689 by 13-379 here; BUGS.md 10dec2026).  dash painted the whole
+    graph and every panel's border."""
+    r = pg.built(tmp_path, pg.grid_spec(9, {
+        "words": "plotregion(margin(2 6 4 8) color(yellow))",
+        "b1title": "X", "l1title": "Y", "note": ["N"]}))
+    panels, chrome = pg.cells(r)
+    plain = pg.cells(pg.built(tmp_path, pg.grid_spec(9, {})))[0]
+    assert {f.border_fill_color for _r, _c, f in panels} == \
+        {f.border_fill_color for _r, _c, f in plain}
+    root = r._last_layout_root
+    (sheet,) = [ss for g in root.references()
+                for ss in (getattr(g, "stylesheets", None) or [])
+                if "dash_by_band" in (getattr(ss, "tags", None) or [])]
+    unit = dr.OptionTranslator.PT_PER_RS * dr.OptionTranslator.PX_PER_PT
+    assert "border-color:#ffff00" in sheet.css
+    # top right bottom left of margin(2 6 4 8) = left right bottom top
+    assert "border-width:" + " ".join(
+        "calc(%.2fpx * var(--dash-by-k, 1))" % (v * unit)
+        for v in (8, 6, 4, 2)) in sheet.css
+    rows = sorted({rw for rw, _c, _f in panels})
+    assert "grid-row:%d / %d;" % (rows[0] + 1, rows[-1] + 2) in sheet.css
+    # the outer titles keep their places: each moves back by the margin
+    st = chrome["dash_by_xtitle"].styles
+    plain_st = pg.cells(pg.built(tmp_path, pg.grid_spec(9, {
+        "b1title": "X", "l1title": "Y", "note": ["N"]})))[1][
+            "dash_by_xtitle"].styles
+    px = lambda t: float(t.split("calc(")[1].split("px")[0])  # noqa: E731
+    assert px(st["top"]) - px(plain_st["top"]) == pytest.approx(
+        4 * unit, abs=0.01)
 
 
 @pytest.mark.parametrize("n,words,want", [

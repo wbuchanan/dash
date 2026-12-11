@@ -1149,7 +1149,7 @@ end
 // dotplot.ado read line by line, traced d_*): varname [if] [in] [,
 // over(varname) ...] or varlist [if] [in] [, ...], with nx() ny() incr()
 // mean median bar bounded center nogroup, the unlisted exact_y ylog xlog
-// average(mean|median), and twoway's options.  Stata's own command runs
+// average(<egen function>), and twoway's options.  Stata's own command runs
 // first without drawing (its unlisted showgr): its refusals and r(nx),
 // r(ny) are Stata's.  The picture is dotplot.ado's one scatter of
 // several y variables, a layer each here, all of the page function
@@ -1185,8 +1185,11 @@ program define _dash_cmd_k_c_dotplot, rclass
     gettoken _cd_v : varlist
     local _cd_centre = `_ct_n_centre' | `_ct_n_center'
     local _cd_stat = cond(`_ct_n_mean', "mean", cond(`_ct_n_median', "median", strtrim(`"`_ct_average'"')))
-    if !inlist("`_cd_stat'", "", "mean", "median") {
-        display as error "dash: dotplot's average() takes mean or median."
+    local _cd_fns count iqr kurt mad max mdev mean median min mode pc pctile rank sd skew std total
+    // average() names an egen function of one variable (measured:
+    // dotplot_average_truth.json); the page function computes these.
+    if "`_cd_stat'" != "" & !`: list _cd_stat in _cd_fns' {
+        display as error "dash: dotplot's average() takes count, iqr, kurt, mad, max, mdev, mean, median, min, mode, pc, pctile, rank, sd, skew, std or total."
         exit 198
     }
     local _cd_incr = cond(`_ct_n_incr', real("`_ct_incr'"), 1)
@@ -1945,12 +1948,30 @@ program define _dash_cmd_split
             foreach _cs_o of local _cs_names {
                 if `: length local `_cs_o'' local _cs_hit "`_cs_o'"
             }
+            // A declared name with nothing between its parentheses is
+            // the command's own still, as Stata takes it (lowess mpg
+            // weight, lineopts() draws): `syntax' takes the token and
+            // fills nothing, so the name is read again with an argument;
+            // the token is counted and says nothing.
+            local _cs_bare 0
+            if "`_cs_hit'" == "" {
+                mata: st_local("_cs_bare", strofreal(ustrregexm(_dash_cmd_tok[`_cs_i'], "^[a-z_0-9]+\([ ]*\)$")))
+                if `_cs_bare' {
+                    mata: st_local("0", ", " + ustrregexrf(_dash_cmd_tok[`_cs_i'], "\([ ]*\)$", "(x)"))
+                    capture syntax [, `_cs_decl' ]
+                    if _rc == 0 {
+                        foreach _cs_o of local _cs_names {
+                            if `: length local `_cs_o'' local _cs_hit "`_cs_o'"
+                        }
+                    }
+                }
+            }
             if "`_cs_hit'" == "" {
                 // an empty token: nothing typed between two blanks
                 mata: _dash_cmd_rest = _dash_cmd_rest + " " + _dash_cmd_tok[`_cs_i']
                 continue
             }
-            mata: _dash_cmd_own = _dash_cmd_own + " " + _dash_cmd_tok[`_cs_i']
+            if !`_cs_bare' mata: _dash_cmd_own = _dash_cmd_own + " " + _dash_cmd_tok[`_cs_i']
             local ++_cs_own
             mata: st_local("_cs_sw", _dash_cmd_row(st_local("_cs_cmd"), st_local("_cs_hit"))[1])
             mata: st_local("_cs_ac", _dash_cmd_row(st_local("_cs_cmd"), st_local("_cs_hit"))[2])

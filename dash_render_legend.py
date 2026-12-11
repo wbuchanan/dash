@@ -1482,6 +1482,12 @@ def _dash_legend_title_block(legend, head, tail, colour, scheme, *,
             rules += ["margin-top:-%s" % em(dflt[3] + lw),
                       "margin-bottom:-%s" % em(dflt[2] + lw)]
     css = ".bk-title{%s;}" % ";".join(rules)
+    # twoway gives a title wider than the keys its whole width and centres
+    # the keys under it, wherever position() puts the title (pairs
+    # t-legtitle, at 12, 6 and 11 o'clock; BUGS.md 11dec2026); under a
+    # narrower title the keys' grid is the legend's width and the rule
+    # moves nothing.
+    css += " .bk-grid{justify-self:center;}"
     if head is not None and tail is not None:
         t_pt = T.css_to_pt(head[2]) or 0.0
         c = str(head[3] or "")
@@ -1764,9 +1770,10 @@ def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
             for k, lines in entries:
                 if k != "-" and k in texts and lines:
                     texts[k] = list(lines)
-            items_by_n = {n: LegendItem(label={"value": "\n".join(texts[n])},
-                                        renderers=rends)
-                          for n, _, rends in keys}
+            items_by_n = {n: LegendItem(
+                label={"value": "\n".join(texts[n])},
+                renderers=_dash_key_empty_proxies(fig, rends))
+                for n, _, rends in keys}
             for _n, _more in _folded.items():
                 items_by_n[_n].tags = ["dash_key_numbers"] + [
                     str(x) for x in [_n] + _more]

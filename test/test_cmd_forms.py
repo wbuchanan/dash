@@ -357,6 +357,30 @@ class TestDotplot:
             _HERE, "fixtures", "cmd_results_truth.json"))()
         assert got[_P + "nx"][0] == truth[case]["r_scalars"]["nx"]["value"]
 
+    @pytest.mark.parametrize("case", [
+        "count", "iqr", "kurt", "mad", "max", "mdev", "mean", "median",
+        "min", "mode", "pc", "pctile", "rank", "sd", "skew", "std",
+        "total", "max_bar", "sd_bar"])
+    def test_average_takes_egen_s_functions(self, case):
+        """average() names an egen function of one variable (an option
+        Stata's help does not list): the row is that function's value in
+        each column, float for float, and with bar the quartiles for any
+        function but mean (dotplot_average_truth.json, BUGS.md
+        10dec2026)."""
+        truth = json_once(os.path.join(
+            _HERE, "fixtures", "dotplot_average_truth.json"))()
+        stat, _, bar = case.partition("_")
+        spec = {"var": "mpg", "ny": "35", "rows": None, "over": "foreign",
+                "stat": stat}
+        if bar:
+            spec["bar"] = "1"
+        got = dr._dash_cmd_data("c_dotplot", _fact("mpg", "foreign"), spec)
+        want = [[cf.hex_value(x) for x in col] for col in truth[case]]
+        have = [got[_P + "y"]] + (
+            [got[_P + "b1"], got[_P + "b2"]] if bar else []) + [
+            got[_P + "m"], got[_P + "x"]]
+        assert _pairs(*have) == _pairs(*want)
+
     def test_a_text_over_variable_and_a_subset(self):
         """A text variable's columns stand at the build's codes; the rows
         asked for are stacked afresh, a missing value is no dot, each dot

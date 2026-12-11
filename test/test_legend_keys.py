@@ -1433,3 +1433,34 @@ class TestTheShapeScript:
         import js_runner
         js_runner.node()
         assert _paint_shape(shape, 2, count=0) == []
+
+
+class TestEmptyPlotKey:
+    """BUGS.md 11dec2026: a plot with no row to draw keeps its key's line
+    and marker, as twoway draws them (pair t-emptykey): BokehJS draws a
+    key from a row of its renderer, so the key stands on a proxy of one
+    row far off every axis."""
+
+    @pytest.mark.parametrize("ptype,kinds", [
+        ("connected", ["Line", "Scatter"]), ("scatter", ["Scatter"]),
+        ("line", ["Line"]), ("bar", ["VBar", "Quad"])])
+    def test_the_key_draws(self, ptype, kinds, tmp_path, monkeypatch):
+        import numpy as np
+        import server_layer_defects_helpers as h
+        monkeypatch.setattr(h, "_DF", h._DF.assign(none=np.nan))
+        figs, _html, _said = h.standalone(tmp_path, h.make_spec([
+            {"type": "scatter", "yvar": "mpg", "xvar": "weight",
+             "options": {}},
+            {"type": ptype, "yvar": "none", "xvar": "weight",
+             "options": {}}]))
+        item = figs[0].legend[0].items[1]
+        assert [type(r.glyph).__name__ for r in item.renderers] == kinds
+        for r in item.renderers:
+            data = r.data_source.data
+            assert all(len(v) == 1 for v in data.values())
+            g = r.glyph
+            for name in ("x", "y", "top", "left"):
+                col = getattr(g, name, None)
+                if isinstance(col, str) and col in data:
+                    assert float(data[col][0]) == dr._DASH_KEY_NO_PLACE
+

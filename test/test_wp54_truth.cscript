@@ -831,6 +831,18 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w54_run' {
     // ------------------------------------------------------------
     capture noisily dash lowess mpg weight, lineopts(lcolor(red)) name(q54063a)
     _w54_expect Q5406-3 "(_rc == 0)" "dash lowess, lineopts() rc `=_rc'"
+    // An option of the command's own with nothing between its
+    // parentheses is the command's still, as Stata takes it (BUGS.md
+    // 10dec2026): the command's picture, the option saying nothing.
+    foreach s06_c in "lowess mpg weight, lineopts()" "lowess mpg weight, rlopts( )" "lpoly mpg weight, ciopts()" "histogram mpg, normopts()" "kdensity mpg, normopts()" {
+        capture noisily `s06_c' nodraw
+        local s06_src = _rc
+        capture noisily dash `s06_c' name(q54063z, replace)
+        _w54_expect Q5406-3 "(_rc == 0 & `s06_src' == 0)" "dash `s06_c': rc `=_rc', Stata's `s06_src'"
+    }
+    capture noisily dash lowess mpg weight, lineopts() name(q54063z, replace)
+    mata: st_local("s06_ok", strofreal(strpos(st_global("dash_json_q54063z"), `""type":"scatter","yvar":"mpg","xvar":"weight""') > 0))
+    _w54_expect Q5406-3 "(`s06_ok' == 1)" "dash lowess, lineopts(): not the command's picture"
     mata: st_local("s06_j", st_global("dash_json_q54063a"))
     foreach needle in `""type":"scatter","yvar":"mpg","xvar":"weight","options":{}"' `""type":"lowess","yvar":"mpg","xvar":"weight","options":{"lcolor":"red","bwidth":".8","pstyle":"p2"}"' `"off"' {
         mata: st_local("s06_ok", strofreal(strpos(st_local("s06_j"), st_local("needle")) > 0))
@@ -1146,6 +1158,10 @@ if inlist("`only'", "", "S10") & `: list posof "S10" in w54_run' {
     }
     mata: st_local("s10_ok", strofreal(length(ustrsplit(st_local("s10_j"), "c_dotplot")) == 5))
     _w54_expect Q5410-2 "(`s10_ok' == 1)" "dotplot, mean bar is not four layers"
+    // average() with an egen function other than mean and median.
+    capture noisily dash dotplot mpg, over(foreign) average(max) bar name(q54102m)
+    mata: st_local("s10_ok", strofreal(strpos(st_global("dash_json_q54102m"), `""stat":"max""') > 0))
+    _w54_expect Q5410-2 "(_rc == 0 & `s10_ok' == 1)" "dash dotplot, average(max) rc `=_rc'"
     // A text over() variable: its codes; msymbol() typed takes dotplot's
     // own symbols from every layer; nx() typed is kept.
     capture noisily dash dotplot mpg, over(org) med ce nx(30) ny(10) msymbol(Oh) mcolor(red) name(q54102b)

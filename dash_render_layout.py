@@ -2038,6 +2038,9 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         # by()'s overall text above and below the panels (WP-30 P1.15a).
         _dash_by_frame_grid(grid, getattr(figs[0], "_dash_by_chrome", None),
                             cn)
+        _dash_by_band_sheet(grid, go.get("by"),
+                            getattr(figs[0], "_dash_scheme", None),
+                            figs[0].border_fill_color)
         if not _comb:
             _dash_by_row_gaps(grid.children, _rows_px)
         # WP-42 CV-3: by(, ilegends)'s panels each keep their key cell

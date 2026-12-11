@@ -2099,6 +2099,12 @@ def _dash_by_apply_regions(figs, cells, graph_opts, scheme, seen=None,
     # scheme's region); only by()'s copy colours the array.
     graph = reg["graphregion"]
     panel = " ".join(v for v in (graph, reg["plotregion"]) if v)
+    if _dash_by_grid_options(go.get("by", "")).get("grid"):
+        # A panel grid's panels are whole graphs: graph combine paints
+        # its plot region round them (_dash_by_grid_band), not on them.
+        panel = graph
+        if not graph and not outer:
+            return
     for fig in figs or ():
         if outer and not panel:
             # The scheme's graph region again, over the outer copy the

@@ -235,6 +235,9 @@ class TestTitleSubopts:
         want = {"center": ("auto", "auto"), "right": ("auto", "0")}[side]
         assert (_rule(css, ".bk-title", "margin-left"),
                 _rule(css, ".bk-title", "margin-right")) == want
+        # twoway centres the keys under a title wider than they are,
+        # wherever the title stands (pairs t-legtitle, BUGS.md 11dec2026).
+        assert _rule(css, ".bk-grid", "justify-self") == "center"
         assert not _named(msgs, "title"), msgs
 
     @pytest.mark.parametrize("k,side", [(0, ("auto", "auto")),

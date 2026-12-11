@@ -2751,6 +2751,11 @@ def _dash_textbox_position(opts, default_clock, default_ring, just,
             "sy": None, "anchor": None, "ring": ring, "clock": clock}
 
 
+#: The step between the lines of a title, subtitle, note or caption, as a
+#: share of the font's own line (measured, pairs t2-*; BUGS.md 11dec2026).
+_DASH_TITLE_LINE_STEP = 0.875
+
+
 def _dash_textbox_place_align(opts, align):
     """The align of a box outside the plot region under placement()
     (WP-43 LT-16): west, northwest and southwest put it at the left of its
@@ -3086,6 +3091,17 @@ def _dash_textbox_style(model, opts, fig, scheme, option, *, base_size=None,
     model.text_color = colour if colour is not None else base_color
     if alpha is not None:
         model.text_alpha = alpha
+    if getattr(model, "align", None) in ("left", "center", "right"):
+        # With no justification() each line of the text stands where its
+        # box does: twoway centres the lines of a centred title and sets
+        # them left at 11 o'clock, right at 5 (pairs t2-*, BUGS.md
+        # 11dec2026).
+        model.text_align = model.align
+        # ...and steps its lines 21 px apart at a title's 20.5 px, where
+        # Bokeh's own step drew them 24 apart (two lines 37 of 432 px
+        # tall in twoway, 38 here; pairs t2-*).  linegap() sets its own
+        # step below; a text of one line is not moved by it.
+        model.text_line_height = _DASH_TITLE_LINE_STEP
     if o.get("justification") in ("left", "center", "right"):
         model.text_align = o["justification"]
     elif str(o.get("justification") or "").strip() not in ("", "default"):

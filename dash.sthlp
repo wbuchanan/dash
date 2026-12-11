@@ -2545,9 +2545,7 @@ the titles, {cmd:rows()}, {cmd:cols()}, {cmd:holes()}, {cmd:colfirst},
     {cmd:dash kdensity}, {cmd:dash lowess} and {cmd:dash lpoly} without
     an option of the command's own are {cmd:twoway}'s plot types, not
     Stata's commands; see
-    {help dash##cmdforms:Stata's distribution commands}.  One of those
-    options typed with nothing between its parentheses, as
-    {cmd:lineopts()}, is refused, r(198), where Stata takes it.
+    {help dash##cmdforms:Stata's distribution commands}.
 
 {phang2}2.  {ul:What a filter does not write again.}  These are
     computed when the page is built and stay as built after a filter
@@ -2562,9 +2560,12 @@ the titles, {cmd:rows()}, {cmd:cols()}, {cmd:holes()}, {cmd:colfirst},
 
 {phang2}3.  {ul:dotplot's average().}  Stata's {cmd:dotplot} takes an
     option its help does not list, {cmd:average()}, with the name of any
-    {cmd:egen} function.  {cmd:dash dotplot} takes {cmd:average(mean)}
-    and {cmd:average(median)}, which are {cmd:mean} and {cmd:median},
-    and stops on any other, r(198).
+    {cmd:egen} function.  {cmd:dash dotplot} takes {cmd:egen}'s
+    functions of one variable -- {cmd:count}, {cmd:iqr}, {cmd:kurt},
+    {cmd:mad}, {cmd:max}, {cmd:mdev}, {cmd:mean}, {cmd:median},
+    {cmd:min}, {cmd:mode}, {cmd:pc}, {cmd:pctile}, {cmd:rank}, {cmd:sd},
+    {cmd:skew}, {cmd:std} and {cmd:total} -- and stops on any other,
+    r(198).
 
 {phang2}4.  {ul:kdensity's stopts() alone.}  {cmd:stopts()} without
     {cmd:student()} does not ask for the command's picture; it is then
