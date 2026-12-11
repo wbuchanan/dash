@@ -5676,6 +5676,61 @@ Together 39.2 MB.
 
 - **Gate (10dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close, on 69eda564; the output record was not re-taken, and pages with a histogram `start()`, a by() title, a filter or a ladder differ from it.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's, packaging and layout Python tests, the notebook end-to-end file under pystata (46 passed), the whole of `test_wp54_truth.cscript` in Stata (eleven blocks, all checks passed on 69eda564), and the image pairs above.
 
+## WP-55 · Graphs from a fitted model — DONE
+
+As a Stata user with existing code, I want `regress` followed by `rvfplot` or `avplots`, and `margins` followed by `marginsplot`, drawn by dash with dash in front, so that my model's graphs join my twoway graphs on one interactive dashboard, in saved pages and notebooks.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/index.md, which holds them in full:
+- the rulings M1-M26 and the outline's BR-55.1..9;
+- the trial-run amendments A-68 to A-73;
+- the rulings D117 to D123;
+- the sections 55-01 to 55-11.
+
+- **Trial run (55-01).**  What each of the nineteen commands holds and leaves behind when Stata runs it without its graph was measured before any code was written; the record is `.archplan/wp55-trial-run.md`.
+- **Stata computes, dash draws (55-02).**  One route, `_dash_cmd_stata_points`: dash runs Stata's own command without its graph and reads the plots, titles, notes, axis rules and legend from the graph Stata made (A-68).  Every option, result, printed line and refusal is Stata's; e(), the data, the sort order and the graphs in memory are as before; dash never fits a model.  `dash rvfplot` was the first.
+- **Regression diagnostics (55-03, 55-04).**  `rvpplot`, `lvr2plot`, `avplot`, `cprplot`, `acprplot`, and `avplots` on the panel grid with graph combine's options.
+- **ROC curves (55-05, 55-06).**  `lroc` and `lsens`; `roctab` and `roccomp`, whose curve and area the page counts again under a filter (A-72); `rocplot` and `rocregplot`.  Without `graph` (or with `nograph`) Stata's output is left and nothing is drawn (D117).
+- **npgraph, fracplot, fp plot (55-07); estat coefplot and estat waldplot (55-10).**  The estat words choose by the model in memory (D121).
+- **marginsplot (55-08, 55-09).**  The dimension options, `bydimension()` as panels, `graphdimension()` as graphs named `<name>1`, `<name>2`, ... (D119), `horizontal`, `noci`, the recast and style options, after `margins` with `dydx()`, `at()`, `contrast`, `pwcompare` and `post`.
+- **Filters.**  A graph drawn from a fitted model stays as drawn, with a status line and a mark (A-71, D123); where it holds one point an observation, the points of the rows a filter leaves out are hidden (D118).
+- **Help, notebooks, gallery and guide (55-11).**  In a dash cell a line of these commands is rewritten to dash where Stata would draw from it (measured: `test/fixtures/wp55_command_words_truth.json`); the help has a section on the nineteen commands and their differences; the gallery has a page for each command and the guide an example (`model.do`); the version is 0.5.0.
+
+### Image pairs
+
+Each command was laid beside Stata's own picture with `scripts/corpus/pairs.py` (D90): 32 pairs in `scripts/corpus/model_pairs.jsonl`, the verdict "cannot be seen" (D89) for every one.  `graphdimension()` has no pair (the tool takes one graph a command).  Open in BUGS.md at the close: the texts of twoway's `xmlabel()` and `ymlabel()` are not painted (left open on the maintainer's word, 11dec2026); the title of `marginsplot, bydimension()` loses its foot under the panel headers when the graph is drawn narrow (found on the gallery page).
+
+### Gallery pages
+
+One gallery page a command, 32 examples, each the Stata command of a judged pair, under that pair's model, beside dash's live graph; sizes and the time to open in headless Chrome as the build measured them on 11dec2026 (Bokeh 3.9).  No test holds these numbers.
+
+| Command | Page | Examples | File | Opens in |
+| --- | --- | --- | --- | --- |
+| rvfplot | `rvfplot.html` | 1 | 1.83 MB | 0.13 s |
+| rvpplot | `rvpplot.html` | 1 | 1.87 MB | 0.15 s |
+| avplot | `avplot.html` | 1 | 1.84 MB | 0.15 s |
+| avplots | `avplots.html` | 1 | 1.95 MB | 0.25 s |
+| cprplot | `cprplot.html` | 1 | 1.88 MB | 0.15 s |
+| acprplot | `acprplot.html` | 1 | 1.87 MB | 0.15 s |
+| lvr2plot | `lvr2plot.html` | 1 | 1.83 MB | 0.15 s |
+| lroc | `lroc.html` | 1 | 1.75 MB | 0.15 s |
+| lsens | `lsens.html` | 1 | 1.79 MB | 0.15 s |
+| roctab | `roctab.html` | 1 | 1.74 MB | 0.15 s |
+| roccomp | `roccomp.html` | 2 | 2.08 MB | 0.28 s |
+| rocplot | `rocplot.html` | 1 | 1.83 MB | 0.18 s |
+| rocregplot | `rocregplot.html` | 1 | 1.76 MB | 0.15 s |
+| npgraph | `npgraph.html` | 1 | 1.86 MB | 0.15 s |
+| fracplot | `fracplot.html` | 1 | 1.93 MB | 0.16 s |
+| fp plot | `fpplot.html` | 1 | 1.92 MB | 0.17 s |
+| marginsplot | `marginsplot.html` | 11 | 3.53 MB | 0.67 s |
+| estat coefplot | `estatcoefplot.html` | 1 | 1.87 MB | 0.17 s |
+| estat waldplot | `estatwaldplot.html` | 1 | 1.92 MB | 0.17 s |
+
+Together 37.0 MB.
+
+- **Gate (11dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the output record was not re-taken, and pages with a matrix, a by() title or one of the four sorted model plots differ from it.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's and packaging Python tests, the notebook end-to-end file under pystata (46 passed, with a `margins` and `marginsplot` cell), the whole of `test_wp55_truth.cscript` in Stata at 0.5.0 (all checks passed), the guide page under a filter in headless Chrome, and the image pairs above.
+
 ## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
 
 Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0, unreleased
+## 0.5.0, 11dec2026
 
 ### New in WP-55
 
@@ -29,6 +29,8 @@ The graphs Stata draws from a fitted model or from margins (rvfplot, rvpplot, av
 - Fixed: `by()`'s `title()` stood 9 of 432 px under twoway's.
 - Fixed: `dash gladder` and the other panel grids under `imargin(large)`: the panels ended 31 of 432 px above Stata's.
 - Fixed: in a panel grid `plotregion(color())` paints the band round the panels, as `graph combine` does, not the whole graph; under `plotregion(margin())` the outer titles and the note keep their places.
+- Help, gallery and guide: a help section on the nineteen commands and their differences from Stata's, a gallery page for each command (32 examples) and a guide example (`model.do`).
+- Version 0.5.0; the package description names the commands (WP-55, 55-11 DC-5).
 
 ## 0.4.0, 10dec2026
 

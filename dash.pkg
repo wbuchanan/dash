@@ -8,8 +8,10 @@ d dash hbar and dash graph dot), its graph box, graph hbox, graph pie
 d and graph matrix (typed dash box, dash hbox, dash pie and dash
 d matrix), its histogram, kdensity, lowess and lpoly commands and its
 d distribution commands (qnorm, pnorm, qchi, pchi, qqplot, quantile,
-d symplot, spikeplot, dotplot, grmeanby, gladder and qladder), multi-graph
-d layouts, linked brushing, filter widgets
+d symplot, spikeplot, dotplot, grmeanby, gladder and qladder), the graphs
+d Stata draws from a fitted model or from margins (rvfplot, avplots, lroc,
+d roctab, marginsplot and the others, from Stata's own numbers),
+d multi-graph layouts, linked brushing, filter widgets
 d (dropdown/multi/slider/range) and KPI cards.  Options are written as
 d for twoway: what twoway refuses is refused, the options dash draws are
 d drawn, and the few it does not draw are named in a note -- see
@@ -34,8 +36,8 @@ d dependencies and installs the missing Python packages; where the
 d Python refuses pip installs (PEP 668), -dash_setup, venv(path)-
 d sets up a private environment instead.
 d
-d Version: 0.4.0  10dec2026
-d Distribution-Date: 20261210
+d Version: 0.5.0  11dec2026
+d Distribution-Date: 20261211
 d Author: Billy Buchanan
 d Support: william@williambuchanan.net
 d KW: twoway
@@ -47,6 +49,10 @@ d KW: histogram
 d KW: qnorm
 d KW: dotplot
 d KW: gladder
+d KW: marginsplot
+d KW: rvfplot
+d KW: avplots
+d KW: lroc
 d KW: dashboard
 d KW: bokeh
 d KW: interactive graphics
