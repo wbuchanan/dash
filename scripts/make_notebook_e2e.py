@@ -152,6 +152,11 @@ E2E = [S1, S2,
        ("code", "cgladder", [
            "%%stata",
            'gladder mpg, title("Ladder of powers")']),
+       ("code", "cmargins", [
+           "%%stata",
+           "quietly regress price i.foreign mpg",
+           "quietly margins foreign",
+           'marginsplot, title("Margins plot")']),
        ("code", "off", ["%dash off"]),
        ("code", "after-off", [
            "%%stata",

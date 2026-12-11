@@ -139,3 +139,30 @@ family54-21	family54	auto	-	histogram	=	-
 family54-22	family54	auto	-	kdens mpg	=	-
 family54-23	family54	auto	-	lowe mpg weight	=	-
 family54-24	family54	auto	-	gr gladder mpg	=	-
+family55-1	family55	auto	-	rvfplot	dash rvfplot	1:rewritten:rvfplot
+family55-2	family55	auto	-	rvpplot mpg	dash rvpplot mpg	1:rewritten:rvpplot
+family55-3	family55	auto	-	avplots, rows(1)	dash avplots, rows(1)	1:rewritten:avplots
+family55-4	family55	auto	-	cprplot mpg, lowess	dash cprplot mpg, lowess	1:rewritten:cprplot
+family55-5	family55	auto	-	lroc	dash lroc	1:rewritten:lroc
+family55-6	family55	auto	-	lsens, nograph	=	-
+family55-7	family55	auto	-	lroc, nog	=	-
+family55-8	family55	auto	-	roctab foreign mpg, graph	dash roctab foreign mpg, graph	1:rewritten:roctab
+family55-9	family55	auto	-	roctab foreign mpg, summary g	dash roctab foreign mpg, summary g	1:rewritten:roctab
+family55-10	family55	auto	-	roctab foreign mpg	=	-
+family55-11	family55	auto	-	roccomp foreign mpg weight, plot1opts(graph)	=	-
+family55-12	family55	auto	-	roccomp foreign mpg weight, graph separate	dash roccomp foreign mpg weight, graph separate	1:rewritten:roccomp
+family55-13	family55	auto	-	rocplot, confband	dash rocplot, confband	1:rewritten:rocplot
+family55-14	family55	auto	-	rocregplot	dash rocregplot	1:rewritten:rocregplot
+family55-15	family55	auto	-	npgraph	dash npgraph	1:rewritten:npgraph
+family55-16	family55	auto	-	fracplot weight	dash fracplot weight	1:rewritten:fracplot
+family55-17	family55	auto	-	fp plot, residuals(none)	dash fp plot, residuals(none)	1:rewritten:fp
+family55-18	family55	auto	-	fp plot	=	-
+family55-19	family55	auto	-	fp <weight>: regress mpg <weight>	=	-
+family55-20	family55	auto	-	marginsplot	dash marginsplot	1:rewritten:marginsplot
+family55-21	family55	auto	-	marginsplot, noci	dash marginsplot, noci	1:rewritten:marginsplot
+family55-22	family55	auto	-	estat coefplot	dash estat coefplot	1:rewritten:estat
+family55-23	family55	auto	-	estat waldplot, level(90)	dash estat waldplot, level(90)	1:rewritten:estat
+family55-24	family55	auto	-	estat coef	=	-
+family55-25	family55	auto	-	estat summarize	=	-
+family55-26	family55	auto	-	avplot	=	-
+family55-27	family55	auto	-	graph marginsplot	=	-

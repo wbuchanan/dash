@@ -30,7 +30,7 @@ _FRAME_TITLES = ["Switch one", "Loop 3", "Rule build", "Rule build two",
                  "BS build", "Quiet one", "Qui one", "Skip one",
                  "Program one", "Program one", "Before error",
                  "Mean mileage", "Repair shares",
-                 "Normal quantiles", "Ladder of powers"]
+                 "Normal quantiles", "Ladder of powers", "Margins plot"]
 #: The frames whose page dash build named, as {title: file in the run
 #: folder}: their lines name it.
 _SAVED_FRAMES = {"Rule build": "rule_build.html",

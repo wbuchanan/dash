@@ -2178,6 +2178,8 @@ DASH_MAGIC_FUNCTIONS = {
     "_is_end": _M + "TestHelpers::test_is_end",
     "_line_of": _M + "TestHelpers::test_scanning_helpers",
     "_match": _M + "TestHelpers::test_match",
+    "_top_options": _M + "TestHelpers::test_match",
+    "_draws": _M + "TestHelpers::test_match",
     "_operand_end": _M + "TestHelpers::test_scanning_helpers",
     "_program_name": _M + "TestHelpers::test_program_name",
     "_skip": _M + "TestHelpers::test_scanning_helpers",

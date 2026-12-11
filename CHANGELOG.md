@@ -6,6 +6,7 @@
 
 The graphs Stata draws from a fitted model or from margins (rvfplot, rvpplot, avplot, avplots, cprplot, acprplot, lvr2plot, lroc, lsens, roctab, roccomp, rocplot, rocregplot, npgraph, fracplot, fp plot, marginsplot, estat coefplot, estat waldplot), drawn by dash in saved pages and notebooks from Stata's own numbers.
 
+- In a notebook cell under `%dash on`, a line of one of these commands is drawn by dash where Stata would draw from it: the word alone where a fitted model or `margins` is all it reads (`marginsplot`, `rvfplot`, `avplots`, `lroc`, ...), `roctab` and `roccomp` with `graph`, `lroc` and `lsens` without `nograph`, and `fp plot`, `estat coefplot` and `estat waldplot`.  A line Stata draws nothing from is left to Stata.
 - `dash rvfplot` after `regress` or `anova`: Stata's own command computes the points, dash draws them, and Stata's refusals are Stata's.  A graph drawn from a fitted model does not change when the page is filtered; the page says so once a filter leaves out a row.
 - `dash rvpplot`, `dash lvr2plot`, `dash avplot`, `dash cprplot` and `dash acprplot` after `regress` or `anova`, by the same route: Stata's points, lines, notes and its `lowess` or `mspline` curve.
 - Where a graph drawn from a fitted model holds one point an observation (`rvfplot`, `rvpplot`, `lvr2plot`, `avplot`), a filter hides the points of the rows it leaves out; lines stay.  `cprplot`, `acprplot`, `npgraph` and `fracplot`, whose points Stata stores sorted, are tied to their rows too, unless a marker label is typed.

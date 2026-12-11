@@ -186,6 +186,25 @@ _BARE_COMMAND_WORDS = frozenset({"histogram", "hist", "kdensity", "lowess",
                                  "lpoly"})
 #: The marker.
 _COMMAND_MARK = "__command"
+#: The commands of WP-55 Stata draws from with nothing after the word
+#: (a fitted model or margins' results are what they read; measured:
+#: test/fixtures/wp55_command_words_truth.json, group "alone").
+_ALONE_COMMAND_WORDS = frozenset({
+    "rvfplot", "lvr2plot", "avplots", "lroc", "lsens", "rocplot",
+    "rocregplot", "npgraph", "fracplot", "marginsplot"})
+#: The two-word commands: `fp plot' with something after it, `estat
+#: coefplot' and `estat waldplot' alone too.  Stata takes no shorter
+#: spelling of the second word (measured, group "short").
+_TWO_WORD_COMMANDS = frozenset(
+    (a, b) for first, two, k, on in _FIRST_WORDS
+    if on and two and k.startswith("c_") for a in first for b in two)
+_TWO_WORD_ALONE = frozenset({("estat", "coefplot"), ("estat", "waldplot")})
+#: roctab and roccomp draw only with the option graph, which Stata takes
+#: from `g'; lroc and lsens draw unless nograph is typed, taken from
+#: `nog' (measured, groups "graph" and "nograph").  A line that draws
+#: nothing is left to Stata (D-55-11.a).
+_GRAPH_OPTION_WORDS = frozenset({"roctab", "roccomp"})
+_NOGRAPH_OPTION_WORDS = frozenset({"lroc", "lsens"})
 #: graph's family words dash draws: insert `dash ' (bar, dot; WP-52 DC-1)
 #: or replace the graph word with `dash' (hbar, and box, hbox, pie and
 #: matrix with its short spellings: every word of _FAMILY_FIRST_WORDS;
@@ -424,6 +443,42 @@ def _bounded(masked, end):
     return end >= len(masked) or masked[end] in _BOUNDARY
 
 
+def _top_options(masked, pos):
+    """The option words of the statement *masked* typed outside every
+    parenthesis after its first comma outside one, from *pos* on."""
+    depth, seen, out, p = 0, False, [], pos
+    while p < len(masked):
+        ch = masked[p]
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif ch == "," and not depth:
+            seen = True
+        elif seen and not depth:
+            m = _NAME.match(masked, p)
+            if m:
+                out.append(m.group(0))
+                p = m.end()
+                continue
+        p += 1
+    return out
+
+
+def _draws(word, masked, end):
+    """Whether Stata draws from the line of the command *word* that ends
+    at *end* of *masked*, as far as its graph and nograph options say:
+    roctab and roccomp with graph (from `g'), lroc and lsens without
+    nograph (from `nog')."""
+    opts = _top_options(masked, end)
+    if word in _GRAPH_OPTION_WORDS:
+        return any("graph".startswith(o) for o in opts)
+    if word in _NOGRAPH_OPTION_WORDS:
+        return not any(len(o) >= 3 and "nograph".startswith(o)
+                       for o in opts)
+    return True
+
+
 def _match(masked, pos):
     """The edit for the statement *masked* whose command is at *pos*:
     (start, end, new_text, kind), offsets relative to the statement and
@@ -439,7 +494,10 @@ def _match(masked, pos):
     WP-53 DC-1); graph export, combine, save and display are skipped; a
     shortcut plot type or one of WP-54's commands with something after
     it gains `dash ', and histogram, kdensity, lowess and lpoly gain `dash
-    __command ' (P4-7); a do-file line is reported."""
+    __command ' (P4-7); a command of WP-55 gains `dash ' where Stata
+    draws from the line -- alone where its word is enough, roctab and
+    roccomp with graph, lroc and lsens without nograph, and the two-word
+    commands (55-11 DC-1); a do-file line is reported."""
     w1, e1 = _word(masked, pos)
     if not w1 or not _bounded(masked, e1):
         return None
@@ -474,7 +532,13 @@ def _match(masked, pos):
         new = "dash" if masked[end] in " \t\r\n" else "dash "
         return pos, end, new, "rewritten"
     if w1 in _SHORTCUT_WORDS or w1 in _COMMAND_WORDS:
-        if masked[e1:].strip(" \t\r\n"):
+        if (masked[e1:].strip(" \t\r\n") or w1 in _ALONE_COMMAND_WORDS) \
+                and _draws(w1, masked, e1):
+            return pos, pos, "dash ", "rewritten"
+        return None
+    w2, e2 = _word(masked, _skip(masked, e1))
+    if (w1, w2) in _TWO_WORD_COMMANDS and _bounded(masked, e2):
+        if masked[e2:].strip(" \t\r\n") or (w1, w2) in _TWO_WORD_ALONE:
             return pos, pos, "dash ", "rewritten"
         return None
     if w1 in _BARE_COMMAND_WORDS:

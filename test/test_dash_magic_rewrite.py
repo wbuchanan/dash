@@ -299,8 +299,27 @@ class TestTheTableFollowsStata:
                 assert v["cmd"].count("\n") == 3, k
 
     @pytest.mark.parametrize("group", _GROUPS + _FAMILY_GROUPS
-                             + _COMMAND_GROUPS)
+                             + _COMMAND_GROUPS + ("wp55",))
     def test_group(self, group):
+        if group == "wp55":
+            # The commands that draw from a fitted model or from margins:
+            # a line is rewritten if and only if Stata drew from it (with
+            # the model it needs in memory: the same line after another
+            # model is the same line).
+            with open(os.path.join(_HERE, "fixtures",
+                                   "wp55_command_words_truth.json"),
+                      encoding="utf-8") as fh:
+                cases = json.load(fh)["cases"]
+            drew = {}
+            for c in cases:
+                drew[c["typed"]] = drew.get(c["typed"], False) or (
+                    c["rc"] == 0 and c["graphs"] >= 1)
+            assert len(drew) > 80 and sum(drew.values()) > 30
+            for line, want in drew.items():
+                assert (dm.rewrite_line(line).text != line) is want, line
+                if want:
+                    assert dm.rewrite_line(line).text == "dash " + line
+            return
         if group in _COMMAND_GROUPS:
             # A command's spelling is rewritten if and only if Stata drew
             # the command's graph with it.
@@ -660,6 +679,25 @@ class TestHelpers:
         assert m("hist mpg", 0) == (0, 0, "dash __command ", "rewritten")
         assert m("lpoly a b, degree(1)", 0) == (0, 0, "dash __command ",
                                                 "rewritten")
+        # The graphs from a fitted model (55-11): a word that is enough
+        # alone, the two-word commands, and graph / nograph.
+        assert m("marginsplot", 0) == (0, 0, "dash ", "rewritten")
+        assert m("qui estat coefplot", 4) == (4, 4, "dash ", "rewritten")
+        assert m("fp plot, residuals(none)", 0) == (0, 0, "dash ",
+                                                    "rewritten")
+        assert m("roctab a b, summary gr", 0) == (0, 0, "dash ", "rewritten")
+        for masked in ("avplot", "fp plot", "fp plo, x", "estat coef",
+                       "roctab a b", "roccomp a b, plot1opts(graph)",
+                       "lroc, nograph", "lsens, title(x) nog"):
+            assert m(masked, 0) is None, masked
+        assert dm._top_options("a b (c, d) if e, f(g, h) ij  k", 0) == [
+            "f", "ij", "k"]
+        assert dm._top_options("a b", 0) == []
+        assert dm._draws("roctab", "roctab a b, g", 6)
+        assert not dm._draws("roctab", "roctab a b, gx", 6)
+        assert dm._draws("lroc", "lroc, no", 4)
+        assert not dm._draws("lsens", "lsens, nogra", 5)
+        assert dm._draws("rvfplot", "rvfplot", 7)
         for masked in ("graph expo x.png", "graph comb g1", "graph sav g1",
                        "graph d g1", "graph dir", "gra export x",
                        "graph exportx x", "Graph export x"):

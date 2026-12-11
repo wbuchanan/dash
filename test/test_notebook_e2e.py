@@ -300,12 +300,14 @@ class TestTheDisplayRule:
     def test_a_graph_family_line_is_one_dash_frame(self, runs):
         """graph bar and graph pie with over() in a dash cell are dash's
         graphs, not Stata's pictures (WP-52 DC-1, WP-53 DC-1); so are
-        qnorm and gladder, the ladder as one frame (WP-54 54-12)."""
+        qnorm and gladder, the ladder as one frame (WP-54 54-12), and
+        marginsplot right after margins in its cell (WP-55 55-11)."""
         nb = _nb(runs)
         for tag, title in (("gbar", "Mean mileage"),
                            ("gpie", "Repair shares"),
                            ("cqnorm", "Normal quantiles"),
-                           ("cgladder", "Ladder of powers")):
+                           ("cgladder", "Ladder of powers"),
+                           ("cmargins", "Margins plot")):
             assert _titles(nb, tag) == [title]
             assert _svgs(nb, tag) == []
 
