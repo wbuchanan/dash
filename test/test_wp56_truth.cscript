@@ -275,6 +275,144 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w56_run' {
 }
 * ==== end S00 ====
 
+* ==== S02 the route free of the data in memory; ac, pac, xcorr, pergram, cumsp, wntestb, xtline (section 56-02) ====
+local only : env WP56_ONLY
+if inlist("`only'", "", "S02") & `: list posof "S02" in w56_run' {
+    display as text "S02 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w56_expect
+    quietly do "cert_points.do"
+
+    // ------------------------------------------------------------
+    // Q5602-1 (BUGS.md 11dec2026): a stored plot is written on
+    // variables whose formats are of its own axes' kinds -- the page
+    // labels an axis by that format.  gnp96.dta's first numeric
+    // variable is a quarterly date: rvfplot's axes are numbers, so
+    // neither is written on it; xtline's x axis is a daily date and
+    // is written on the data's daily date.
+    // ------------------------------------------------------------
+    sysuse gnp96, clear
+    tsset date
+    quietly regress gnp96 L.gnp96
+    capture noisily dash rvfplot, name(q5602a)
+    _w56_expect Q5602-1 "(_rc == 0)" "dash rvfplot on tsset data rc `=_rc'"
+    mata: st_local("s02_ok", strofreal(!strpos(st_global("dash_json_q5602a"), char(34) + "var" + char(34) + ":" + char(34) + "date" + char(34)) & strpos(st_global("dash_json_q5602a"), char(34) + "xvar" + char(34) + ":" + char(34) + "gnp96" + char(34)) > 0))
+    _w56_expect Q5602-1 "(`s02_ok' == 1)" "rvfplot's plot is written on the date variable"
+    sysuse xtline1, clear
+    xtset person day
+    capture noisily dash xtline calories, overlay name(q5602b)
+    _w56_expect Q5602-1 "(_rc == 0)" "dash xtline, overlay rc `=_rc'"
+    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5602b"), char(34) + "xvar" + char(34) + ":" + char(34) + "day" + char(34)) > 0 & !strpos(st_global("dash_json_q5602b"), char(34) + "yvar" + char(34) + ":" + char(34) + "day" + char(34))))
+    _w56_expect Q5602-1 "(`s02_ok' == 1)" "xtline's x is not written on the daily date, or its y is"
+    _w56_done Q5602-1 "a stored plot is written on variables of its axes' kinds"
+
+    // ------------------------------------------------------------
+    // Q5602-2: each command draws Stata's own plots with Stata's
+    // points (cert_stored); r() is Stata's; nothing of the session is
+    // changed.  data @ command @ plots @ a text the stored graph holds.
+    // ------------------------------------------------------------
+    local s02_cases `""ts@ac D.gnp96@2@Autocorrelations of D.gnp96" "ts@ac D.gnp96, lags(10) level(90)@2@90% confidence bands" "gap@ac gnp96@2@Autocorrelations of gnp96" "ts@pac D.gnp96@2@Partial autocorrelations of D.gnp96" "ts@pac D.gnp96, srv@3@Standardized variances" "ts@pac D.gnp96, yw lags(12)@2@Partial autocorrelations" "us@xcorr D.le_male D.le_female@1@Cross-correlogram" "us@xcorr D.le_male D.le_female, lags(5)@1@Cross-correlogram" "ts@pergram D.gnp96@1@Sample spectral density function" "ts@cumsp D.gnp96@1@Sample spectral distribution function" "ts@wntestb D.gnp96@4@Cumulative periodogram white-noise test" "ts@wntestb D.gnp96, level(90)@4@Cumulative periodogram white-noise test" "xt@xtline calories@3@Calories consumed" "xt@xtline calories, overlay@3@Calories consumed" "xt@xtline calories, i(person) t(day)@3@Calories consumed""'
+    local s02_k 0
+    local s02_was ""
+    foreach c of local s02_cases {
+        local ++s02_k
+        mata: st_local("s02_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s02_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s02_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s02_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s02_data'" != "`s02_was'" {
+            if inlist("`s02_data'", "ts", "gap") {
+                sysuse gnp96, clear
+                if "`s02_data'" == "gap" quietly drop in 20/22
+                tsset date
+            }
+            if "`s02_data'" == "us" {
+                sysuse uslifeexp, clear
+                tsset year
+            }
+            if "`s02_data'" == "xt" {
+                sysuse xtline1, clear
+                xtset person day
+            }
+            local s02_was `s02_data'
+        }
+        quietly datasignature
+        local s02_sig `r(datasignature)'
+        quietly frames dir
+        local s02_frames `r(frames)'
+        cert_stored Q5602-2 q5602c`s02_k' `s02_n' `"`s02_text'"' : `s02_cmd'
+        quietly datasignature
+        _w56_expect Q5602-2 `"("`r(datasignature)'" == "`s02_sig'")"' "dash `s02_cmd' changed the data"
+        quietly graph dir
+        local s02_now `r(list)'
+        _w56_expect Q5602-2 `"("`s02_now'" == "")"' "dash `s02_cmd' left a graph in memory: `s02_now'"
+        quietly frames dir
+        _w56_expect Q5602-2 `"("`r(frames)'" == "`s02_frames'")"' "dash `s02_cmd' left a frame: `r(frames)'"
+    }
+    // wntestb's r() is Stata's; generate() makes Stata's variable.
+    sysuse gnp96, clear
+    tsset date
+    quietly wntestb D.gnp96, nodraw
+    local s02_stat = r(stat)
+    local s02_p = r(p)
+    quietly dash wntestb D.gnp96, name(q5602d)
+    _w56_expect Q5602-2 "(r(stat) == `s02_stat' & r(p) == `s02_p')" "dash wntestb's r() is not Stata's"
+    quietly ac D.gnp96, generate(s02_a) nodraw
+    quietly dash ac D.gnp96, generate(s02_b) name(q5602e)
+    capture assert s02_a == s02_b
+    _w56_expect Q5602-2 "(_rc == 0)" "dash ac, generate() did not make Stata's variable"
+    _w56_done Q5602-2 "the correlograms, the spectral plots and xtline store Stata's own plots"
+
+    // ------------------------------------------------------------
+    // Q5602-3: Stata's refusals are dash's, code for code: data that
+    // are not tsset, several panels, a gap, by(), a second command
+    // after ||, a shortened command word.  data @ command.
+    // ------------------------------------------------------------
+    local s02_cases `""raw@ac gnp96" "raw@pac gnp96" "raw@xcorr gnp96 date" "raw@pergram gnp96" "raw@cumsp gnp96" "raw@wntestb gnp96" "raw@xtline gnp96" "xt@ac calories" "xt@pergram calories" "gap@pergram gnp96" "gap@cumsp gnp96" "gap@wntestb gnp96" "ts@ac D.gnp96, by(date)" "ts@ac D.gnp96 || line gnp96 date" "ts@ac" "ts@xcorr" "ts@ac D.gnp96, lags(0)" "us@xtline le_male le_female""'
+    local s02_was ""
+    foreach c of local s02_cases {
+        mata: st_local("s02_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s02_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s02_data'" != "`s02_was'" {
+            if inlist("`s02_data'", "ts", "gap", "raw") {
+                sysuse gnp96, clear
+                if "`s02_data'" == "gap" quietly drop in 20/22
+                // (gnp96.dta arrives tsset.)
+                if "`s02_data'" == "raw" quietly tsset, clear
+                else tsset date
+            }
+            if "`s02_data'" == "us" {
+                sysuse uslifeexp, clear
+                tsset year
+            }
+            if "`s02_data'" == "xt" {
+                sysuse xtline1, clear
+                xtset person day
+            }
+            local s02_was `s02_data'
+        }
+        local ++s02_k
+        local s02_sep = cond(strpos(`"`s02_cmd'"', ","), "", ",")
+        capture `s02_cmd'`s02_sep' nodraw
+        local s02_rc = _rc
+        capture graph drop _all
+        _w56_expect Q5602-3 "(`s02_rc' != 0)" "Stata takes `s02_cmd': not a refusal"
+        capture dash `s02_cmd'`s02_sep' name(q5602f`s02_k')
+        _w56_expect Q5602-3 "(_rc == `s02_rc')" "dash `s02_cmd' rc `=_rc', Stata's `s02_rc'"
+    }
+    sysuse gnp96, clear
+    tsset date
+    foreach w in a pa xcor pergra cums wntest xtlin {
+        capture dash `w' D.gnp96, name(q5602g)
+        _w56_expect Q5602-3 "(_rc != 0)" "dash `w' is taken; Stata takes the whole word only"
+    }
+    _w56_done Q5602-3 "Stata's refusals are dash's"
+
+    capture dash clear
+    capture graph drop _all
+    display as text "S02 end " c(current_date) " " c(current_time)
+}
+* ==== end S02 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

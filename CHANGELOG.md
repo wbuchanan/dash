@@ -6,6 +6,12 @@
 
 Stata's time-series, survival and epidemiology graphs (ac, pac, xcorr, pergram, cumsp, wntestb, xtline, fcast graph, the irf graphs, sts graph, ltable, stcurve, stphplot, stcoxkm, tabodds, strate, stci, pkexamine and the graphs of their models), drawn by dash in saved pages and notebooks.
 
+- `dash ac`, `dash pac`, `dash xcorr`, `dash pergram`, `dash cumsp`, `dash wntestb` and `dash xtline` run Stata's own command and draw its graph from Stata's numbers: Stata's refusals, its printed results, r() and `generate()` are unchanged.  After a filter these graphs are kept as built and marked ("This graph was computed by Stata when the page was built").
+
+### Fixed
+
+- A graph of stored points (the graphs from a fitted model too) on data whose first numeric variable is a date no longer draws on a date axis; a graph whose own axis is a date is ticked as twoway ticks dates.
+
 ## 0.5.0, 11dec2026
 
 ### New in WP-55

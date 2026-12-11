@@ -2357,7 +2357,14 @@ string matrix _dash_first_words()
              "avplots", "", "avplots", "", "c_avplots", "_dash_cmd", "", "1", "" \
              "marginsplot", "", "marginsplot", "", "c_marginsplot", "_dash_cmd", "", "1", "" \
              "estat", "coefplot", "estat", "coefplot", "c_estat_coefplot", "_dash_cmd", "", "1", "" \
-             "estat", "waldplot", "estat", "waldplot", "c_estat_waldplot", "_dash_cmd", "", "1", "")
+             "estat", "waldplot", "estat", "waldplot", "c_estat_waldplot", "_dash_cmd", "", "1", "" \
+             "ac", "", "ac", "", "c_ac", "_dash_cmd", "", "1", "" \
+             "pac", "", "pac", "", "c_pac", "_dash_cmd", "", "1", "")
+    t = t \ ("xcorr", "", "xcorr", "", "c_xcorr", "_dash_cmd", "", "1", "" \
+             "pergram", "", "pergram", "", "c_pergram", "_dash_cmd", "", "1", "" \
+             "cumsp", "", "cumsp", "", "c_cumsp", "_dash_cmd", "", "1", "" \
+             "wntestb", "", "wntestb", "", "c_wntestb", "_dash_cmd", "", "1", "" \
+             "xtline", "", "xtline", "", "c_xtline", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

@@ -34,7 +34,17 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_cprplot", "c_acprplot", "c_lroc", "c_lsens",
                   "c_roctab", "c_roccomp", "c_rocplot", "c_rocregplot",
                   "c_npgraph", "c_fracplot", "c_fp_plot", "c_avplots",
-                  "c_marginsplot", "c_estat_coefplot", "c_estat_waldplot")
+                  "c_marginsplot", "c_estat_coefplot", "c_estat_waldplot",
+                  "c_ac", "c_pac", "c_xcorr", "c_pergram", "c_cumsp",
+                  "c_wntestb", "c_xtline")
+
+
+#: Those of them Stata computes from the data in memory, not from a
+#: fitted model (WP-56): the page's line for a graph that is kept as
+#: built under a filter says so (``_DASH_STATA_STATUS_HTML``).
+_DASH_CMD_DATA_KEYS = frozenset((
+    "c_ac", "c_pac", "c_xcorr", "c_pergram", "c_cumsp", "c_wntestb",
+    "c_xtline"))
 
 
 def _dash_cmd_data(key, frame, spec):
@@ -121,7 +131,7 @@ def _dash_cmd_points_rows(mapper, cm, pts, source):
 
 
 def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
-                           source=None):
+                           source=None, yvar="", xvar=""):
     """Draw one layer of the command *key* from the points Stata computed
     from a fitted model (WP-55 TR-55.4, M8): twoway's own mapper for the
     layer's type (``cm["base"]``) draws a source of the stored points
@@ -134,11 +144,22 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
     one point an observation (``_dash_cmd_points_rows``) draws from a
     copy of *source*'s rows with their identities.  The hover rows
     are the layer's names for its columns; a layer of points also lists
-    them (``_dash_shape_table``).  Returns what the mapper returned."""
+    them (``_dash_shape_table``).  A plot written on a date variable
+    (*xvar*, *yvar*: ``_dash_cmd_sp_var`` writes it on one when the
+    graph's own axis is a date of that unit, as xtline's is) has that
+    axis's stored values placed as a literal's are on a date axis
+    (``_dash_literal_to_ms``).  Returns what the mapper returned."""
     from bokeh.models import ColumnDataSource
     P = _DASH_RP + "_"
     base = str(cm.get("base", ""))
     pts = _dash_cmd_points_of(cm)
+    if pts is not None:
+        kinds = getattr(mapper, "date_vars", None) or {}
+        for cols, name in ((("x",), xvar), (("y", "y2"), yvar)):
+            kind = kinds.get(name)
+            if kind in _STATA_DATE_KINDS:
+                pts = dict(pts, **{c: _dash_literal_to_ms(pts[c], kind)
+                                   for c in cols if c in pts})
     if pts is None:
         _dash_warn_once(
             ("cmd-points-bad", key, str(cm.get("layer", ""))),
@@ -260,7 +281,7 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
     var, base = str(cm.get("var", "")), str(cm.get("base", ""))
     if "points" in cm:
         return _dash_cmd_points_layer(mapper, key, fig, cm, options,
-                                      color_idx, source)
+                                      color_idx, source, yvar, xvar)
     if var not in source.data:
         raise ValueError("dash: the layer's rows hold no variable " + var)
     P = _DASH_RP + "_"

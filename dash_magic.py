@@ -152,6 +152,13 @@ _FIRST_WORDS = (
     (("marginsplot",), (), "c_marginsplot", True),
     (("estat",), ("coefplot",), "c_estat_coefplot", True),
     (("estat",), ("waldplot",), "c_estat_waldplot", True),
+    (("ac",), (), "c_ac", True),
+    (("pac",), (), "c_pac", True),
+    (("xcorr",), (), "c_xcorr", True),
+    (("pergram",), (), "c_pergram", True),
+    (("cumsp",), (), "c_cumsp", True),
+    (("wntestb",), (), "c_wntestb", True),
+    (("xtline",), (), "c_xtline", True),
     # END table first_words
 )
 

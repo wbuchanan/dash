@@ -235,6 +235,14 @@ _DASH_MODEL_STATUS_HTML = (
     'style="margin:0;padding:2px 6px;background:#fff4ce;color:#3d2f00;'
     'font-size:12px">This graph was drawn from a fitted model; it does '
     'not change when the page is filtered.</p>')
+#: WP-56 (Q-56.8): the same line for a graph Stata computed from the data
+#: (ac, pergram, xtline ...: ``_DASH_CMD_DATA_KEYS``), which no fitted
+#: model stands behind.
+_DASH_STATA_STATUS_HTML = (
+    '<p role="status" aria-live="polite" aria-atomic="true" '
+    'style="margin:0;padding:2px 6px;background:#fff4ce;color:#3d2f00;'
+    'font-size:12px">This graph was computed by Stata when the page was '
+    'built; it does not change when the page is filtered.</p>')
 _DASH_TABLE_CAP_NOTE = "The table lists at most {cap:,} rows of those drawn."
 _DASH_TABLE_TOGGLE_JS = (
     "dt.visible = cb_obj.active; note.visible = cb_obj.active && capped; "
@@ -7784,6 +7792,7 @@ class DashRenderer:
                 legends.extend(m for m in side
                                if isinstance(m, _BkLegend))
         configs, rend_lists, titles, items, members = [], [], [], [], []
+        from_data = False
         item_index: dict = {}
         member_index: dict = {}
         for fig_key, entries in getattr(self, "frozen_layer_registry",
@@ -7837,6 +7846,8 @@ class DashRenderer:
                 if tag["kind"] == "model":
                     # WP-55 A-71: its own status line, and no suffix.
                     configs[-1]["model"] = 1
+                    if tag["type"] in _DASH_CMD_DATA_KEYS:
+                        from_data = True
                 if "cond" in tag:
                     # WP-31 C11b: marked only when the refit kept the
                     # build (the agg configs' mark).
@@ -7854,7 +7865,8 @@ class DashRenderer:
                 "stale_status": status,
                 "stale_text_json": json.dumps(dict(
                     {"status_html": _DASH_STALE_STATUS_HTML},
-                    **({"model_html": _DASH_MODEL_STATUS_HTML}
+                    **({"model_html": _DASH_STATA_STATUS_HTML if from_data
+                        else _DASH_MODEL_STATUS_HTML}
                        if any(c.get("model") for c in configs) else {})))}
 
     def _csv_button(self, snapshot, filter_specs):

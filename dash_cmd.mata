@@ -35,7 +35,7 @@
 *!   xname), _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own, nobs)
 *!   _dash_cmd_sp_roc(n, line, tx, note)
 *!   _dash_cmd_sp_panel(p, off, n, sub), _dash_cmd_sp_grid(pg, top),
-*!   _dash_cmd_sp_bars(line)
+*!   _dash_cmd_sp_bars(line), _dash_cmd_sp_var(fmt)
 *!       a command whose points Stata computes (WP-55): what was typed
 *!       parted, a layer's stored points, the twoway command.
 
@@ -737,7 +737,8 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
         _dash_cmd_sp_acc = t
         return
     }
-    for (i = 1; i <= n; i++) _dash_cmd_sp_acc = _dash_cmd_sp_acc + " (" + _dash_cmd_sp_pl[i, 1] + " " + (2 + (_dash_cmd_sp_pl[i, 3] == "3")) * (var + " ") + ")"
+    // (On the first plot's variables: y's, and x's, the head's last.)
+    for (i = 1; i <= n; i++) _dash_cmd_sp_acc = _dash_cmd_sp_acc + " (" + _dash_cmd_sp_pl[i, 1] + " " + (1 + (_dash_cmd_sp_pl[i, 3] == "3")) * (var + " ") + (cols(w) > 2 ? w[cols(w)] : var) + " )"
 }
 
 // _dash_cmd_sp_grid(pg, top) -- a combined graph's one twoway command
@@ -802,6 +803,31 @@ string scalar _dash_cmd_sp_bars(string scalar line)
     return("twoway" + out + (strtrim(tail) == "" ? "" : ", " + strtrim(tail)))
 }
 
+// _dash_cmd_sp_var(fmt) -- the variable of the data in memory a stored
+// plot is written on for an axis whose own format is fmt: the first
+// numeric variable whose format is of fmt's kind (a date of the same
+// unit -- %d is %td -- or a number); with none, the first that is no
+// date; with none, the first numeric variable; "" when the data hold
+// none.  The layers draw stored points and never read it.
+string scalar _dash_cmd_sp_var(string scalar fmt)
+{
+    string scalar want, k, plain, any
+    real scalar   i
+
+    want = ustrregexm(fmt, "^%-?(t[a-zA-Z]|d)") ? ustrregexs(1) : ""
+    if (want == "d") want = "td"
+    plain = any = ""
+    for (i = 1; i <= st_nvar(); i++) {
+        if (!st_isnumvar(i)) continue
+        k = ustrregexm(st_varformat(i), "^%-?(t[a-zA-Z]|d)") ? ustrregexs(1) : ""
+        if (k == "d") k = "td"
+        if (k == want) return(st_varname(i))
+        if (k == "" & plain == "") plain = st_varname(i)
+        if (any == "") any = st_varname(i)
+    }
+    return(plain != "" ? plain : any)
+}
+
 // _dash_cmd_sp_ride(line, drop, tx, ty, fx, fy, own, nobs) -- the twoway
 // command of a graph Stata's own command drew, into the Mata string
 // _dash_cmd_ride, from line, the command the graph object holds, and
@@ -810,8 +836,8 @@ string scalar _dash_cmd_sp_bars(string scalar line)
 // route added) are taken out.  Each of the command's plots is written
 // again, from the parenthesis group it was drawn by,
 //   (<the object's type> v v[ v], [<first>] <options>)
-// on v, the first numeric variable of the data -- the layers draw stored
-// points and never read it.  A group of several y variables (connected
+// on v, a numeric variable of the data (_dash_cmd_sp_var: one for y and
+// one for x) -- the layers draw stored points and never read it.  A group of several y variables (connected
 // a b x) is written with as many.  The group's if, in and weight are not
 // written (the serset holds its rows), nor sort and sort() (the serset
 // is in the drawn order), nor, where the object's type is not the typed
@@ -831,17 +857,22 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
 {
     external string scalar _dash_cmd_ride
     external string matrix _dash_cmd_sp_pl
-    string scalar    t, var, was, first, out, in, head, opts, typed, kept, m, tmp, labs
+    string scalar    t, var, vx, was, first, out, in, head, opts, typed, kept, m, tmp, labs, ax
+    string rowvector axn
     string rowvector w, o, drops
     real rowvector   at, c
     real scalar      i, j, k, n, pos, nv, sorted, off
 
     off = strtoreal(st_global("dash__sp_off"))
     if (off >= .) off = 0
-    var = ""
-    for (i = 1; i <= st_nvar() & var == ""; i++) {
-        if (st_isnumvar(i)) var = st_varname(i)
-    }
+    // The variables the plots are written on: the page labels an axis
+    // by the format of the variable its first plot is written on, so x
+    // and y each take the first numeric variable whose format is of the
+    // kind the graph's own axis has -- a date of that unit, or a number
+    // (BUGS.md 11dec2026: ac on tsset data drew its lags on a date
+    // axis); with none, a number; with none, any.
+    var = _dash_cmd_sp_var(fy)
+    vx = _dash_cmd_sp_var(fx)
     if (var == "") {
         _dash_say("err", "", "dash: the data hold no numeric variable", "")
         exit(198)
@@ -927,10 +958,22 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
         }
         // One group again, of the plots' count of y variables: a style
         // list of the group is then its plots', as it is twoway's.
-        out = out + (j > 0 ? " " : "") + "(" + _dash_cmd_sp_pl[j + 1, 1] + " " + (k + 1 + (_dash_cmd_sp_pl[j + 1, 3] == "3")) * (var + " ")
+        out = out + (j > 0 ? " " : "") + "(" + _dash_cmd_sp_pl[j + 1, 1] + " " + (k + (_dash_cmd_sp_pl[j + 1, 3] == "3")) * (var + " ") + vx + " "
         // A counted curve's own rows (_dash_cmd_sp_roc).
         out = strtrim(out) + (_dash_cmd_sp_pl[j + 1, 6] != "" ? " " + _dash_cmd_sp_pl[j + 1, 6] : "") + ", "
-        if (j == 0) out = out + first
+        if (j == 0) {
+            out = out + first
+            // An axis the first plot is also on (yaxis(1 2)) is labelled
+            // in its format too, as twoway labels it.
+            for (i = 1; i <= 2; i++) {
+                ax = i == 1 ? "y" : "x"
+                if ((i == 1 ? fy : fx) == "" | !ustrregexm(kept, "(?<![a-z])" + ax + "axis\(([0-9 ]+)\)")) continue
+                axn = tokens(ustrregexs(1))
+                for (nv = 1; nv <= cols(axn); nv++) {
+                    if (axn[nv] != "1") out = out + " " + ax + "label(, format(" + (i == 1 ? fy : fx) + ") axis(" + axn[nv] + "))"
+                }
+            }
+        }
         out = out + kept + ")"
         for (i = j + 1; i <= j + k; i++) {
             if (_dash_cmd_sp_pl[i, 1] == "scatter" & !sorted & strtoreal(_dash_cmd_sp_pl[i, 4]) == nobs & nobs > 0) {

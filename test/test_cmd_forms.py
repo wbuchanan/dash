@@ -760,6 +760,36 @@ class TestStoredPoints:
         assert "it does not change" in dr._DASH_MODEL_STATUS_HTML
         assert not [s for s in said if "no glyph mapper" in s], said
 
+    def test_points_on_a_date_axis_stand_at_their_dates(self, tmp_path,
+                                                        monkeypatch):
+        """BUGS.md 11dec2026 (xtline): a plot whose own x axis is a date
+        is written on a date variable of the data, and its stored x
+        values are placed as dates; a graph Stata computed from the
+        data, not from a fitted model, says so when it is filtered."""
+        df = _DF.copy()
+        df["day"] = 15341.0 + np.arange(len(df))
+        monkeypatch.setattr(sld, "_DF", df)
+        days = [15341.0, 15400.0, 15706.0]
+        plots = [{"type": "c_xtline", "yvar": "mpg", "xvar": "day",
+                  "options": {"cm": {
+                      "layer": 1, "base": "line", "yname": "Calories",
+                      "xname": "Date",
+                      "points": {"x": days, "y": [1.0, 2.0, 3.0]}}}}]
+        figs, html, said = standalone(tmp_path, make_spec(
+            plots, build_options={"filter": "foreign",
+                                  "formats": {"day": "%td"}}))
+        line = [r for r in figs[0].renderers
+                if getattr(r, "_dash_points_frozen", False)][0]
+        assert type(figs[0].xaxis[0]).__name__ == "DatetimeAxis"
+        assert np.array_equal(
+            _floats(line.data_source.data[line.glyph.x]),
+            np.asarray(days) * 86400000.0 - 315619200000.0)
+        assert np.array_equal(_floats(line.data_source.data[line.glyph.y]),
+                              [1.0, 2.0, 3.0])
+        assert "computed by Stata when the page was built" in html
+        assert "was drawn from a fitted model" not in html
+        assert not [s for s in said if "no glyph mapper" in s], said
+
     def test_a_combined_graph_is_a_grid_of_its_panels(self, tmp_path):
         """avplots (section 55-04): the layers name their panels, and
         each panel is a figure of its own points, titles and note."""

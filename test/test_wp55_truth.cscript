@@ -77,129 +77,9 @@ program define _w55_done
     global w55_ncase = ${w55_ncase} + 1
 end
 
-// _w55_points <id> <dash graph> : <Stata command>  -- Stata's own command
-// is run with nodraw and each of its plots' serset is read as it stands;
-// the graph dash stored under <dash graph> must hold, in the plots'
-// order, each plot's type and its points (x, y; a range plot's second y),
-// every number as dash writes numbers.  r(n) is the count of plots read.
-capture program drop _w55_points
-program define _w55_points, rclass
-    version 19
-    gettoken id 0 : 0
-    gettoken gname 0 : 0
-    gettoken colon 0 : 0, parse(":")
-    tempname g fr
-    local sep = cond(strpos(`"`0'"', ","), "", ",")
-    quietly `0'`sep' nodraw name(`g')
-    // One graph of several (marginsplot, graphdimension()): Stata's
-    // <name>$w55_pick.
-    local gall `g'
-    if "$w55_pick" != "" {
-        quietly graph dir `g'*
-        local gall `r(list)'
-        local g `g'$w55_pick
-    }
-    mata: st_local("rest", st_global("dash_json_`gname'"))
-    local np 0
-    frame create `fr'
-    // A combined graph (avplots) or a by() graph (marginsplot): its
-    // panels in turn.
-    local nq 1
-    if inlist(`"`.`g'.graphfamily'"', "combine", "by") local nq = `.`g'.n'
-    forvalues q = 1/`nq' {
-    local gp .`g'
-    if inlist(`"`.`g'.graphfamily'"', "combine", "by") local gp .`g'.graphs[`q']
-    forvalues p = 1/200 {
-        if `"``gp'.plotregion1.plot`p'.isa'"' == "" continue, break
-        local ++np
-        local type `"``gp'.plotregion1.plot`p'.type.setting'"'
-        local sid = ``gp'.plotregion1.plot`p'.serset.id'
-        local x = ``gp'.plotregion1.plot`p'.xvar'
-        local y = ``gp'.plotregion1.plot`p'.yvar'
-        frame `fr' {
-            serset set `sid'
-            serset use, clear
-            mata: st_local("want", char(34) + "base" + char(34) + ":" + char(34) + st_local("type") + char(34) + "," + char(34) + "points" + char(34) + ":{" + char(34) + "x" + char(34) + ":[" + invtokens(_dash_json_number17(st_data(., `x'))', ",") + "]," + char(34) + "y" + char(34) + ":[" + invtokens(_dash_json_number17(st_data(., `y'))', ",") + "]")
-        }
-        if "$w55_rowvar" != "" & "`type'" == "scatter" {
-            // A plot Stata stores sorted, stored a point an observation:
-            // point k is observation k's (its x is the variable
-            // $w55_rowvar's), an observation with no point is missing,
-            // and the points are Stata's.
-            mata: w55_head = char(34) + "base" + char(34) + ":" + char(34) + st_local("type") + char(34) + "," + char(34) + "points" + char(34) + ":{" + char(34) + "x" + char(34) + ":["
-            mata: w55_at = strpos(st_local("rest"), w55_head)
-            mata: w55_t = substr(st_local("rest"), w55_at + strlen(w55_head), .)
-            mata: w55_xs = strtoreal(tokens(subinstr(substr(w55_t, 1, strpos(w55_t, "]") - 1), ",", " ")))'
-            mata: w55_t = substr(w55_t, strpos(w55_t, "[") + 1, .)
-            mata: w55_ys = strtoreal(tokens(subinstr(substr(w55_t, 1, strpos(w55_t, "]") - 1), ",", " ")))'
-            frame `fr': mata: w55_S = sort(st_data(., (`x', `y')), (1, 2))
-            mata: w55_v = st_data(., "$w55_rowvar")
-            mata: w55_keep = selectindex(w55_xs :< .)
-            mata: st_local("at", strofreal(w55_at > 0 & rows(w55_xs) == st_nobs() & rows(w55_ys) == st_nobs()))
-            if `at' mata: st_local("at", strofreal(w55_xs[w55_keep] == w55_v[w55_keep] & sort((w55_xs, w55_ys)[w55_keep, .], (1, 2)) == w55_S))
-            _w55_expect `id' "(`at' == 1)" "plot `p' (`type') of `0' is not stored a point an observation, in the data's order, with Stata's points"
-            mata: st_local("rest", w55_t)
-            continue
-        }
-        mata: st_local("at", strofreal(strpos(st_local("rest"), st_local("want"))))
-        _w55_expect `id' "(`at' > 0)" "plot `p' (`type') of `0' is not stored with Stata's points, after the plots before it"
-        if `at' > 0 mata: st_local("rest", substr(st_local("rest"), `at' + strlen(st_local("want")), .))
-    }
-    }
-    frame drop `fr'
-    graph drop `gall'
-    return scalar n = `np'
-end
-
-// _w55_stored <id> <dash graph> <layers> "<text>" : <Stata command>  --
-// dash's <command> draws, its layers are Stata's plots with Stata's
-// points (_w55_points), as many as <layers>, and the stored graph holds
-// <text>.
-capture program drop _w55_stored
-program define _w55_stored
-    version 19
-    gettoken id 0 : 0
-    gettoken gname 0 : 0
-    gettoken n 0 : 0
-    gettoken text 0 : 0
-    gettoken colon 0 : 0, parse(":")
-    local sep = cond(strpos(`"`0'"', ","), "", ",")
-    // A sorted plot's tied rows fall in an order the sort seed sets
-    // (rocplot's line holds two rows at x = 0): the same for both runs.
-    set sortseed 55
-    capture noisily dash `0'`sep' name(`gname')
-    _w55_expect `id' "(_rc == 0)" "dash `0' rc `=_rc'"
-    set sortseed 55
-    _w55_points `id' `gname' : `0'
-    _w55_expect `id' "(r(n) == `n')" "Stata's `0' has `=r(n)' plots, expected `n'"
-    mata: st_local("j", st_global("dash_json_`gname'"))
-    mata: st_local("ok", strofreal(length(ustrsplit(st_local("j"), char(34) + "points" + char(34))) - 1 == `n'))
-    _w55_expect `id' "(`ok' == 1)" "dash `0' did not store `n' layers of points"
-    mata: st_local("ok", strofreal(strpos(st_local("j"), st_local("text")) > 0))
-    _w55_expect `id' "(`ok' == 1)" "dash `0' did not store the text `text'"
-end
-
-// _w55_refused <id> <rc> "<line>" <log file> : <dash command>  -- dash
-// refuses the command with Stata's code and Stata's line.
-capture program drop _w55_refused
-program define _w55_refused
-    version 19
-    gettoken id 0 : 0
-    gettoken rc 0 : 0
-    gettoken line 0 : 0
-    gettoken log 0 : 0
-    gettoken colon 0 : 0, parse(":")
-    capture log close w55ref
-    quietly log using `"`log'"', text replace name(w55ref)
-    capture noisily dash `0'
-    local got = _rc
-    quietly log close w55ref
-    _w55_expect `id' "(`got' == `rc')" "dash `0' rc `got', expected `rc'"
-    if `"`line'"' != "" {
-        cert_file_has "`log'", needle(`"`line'"')
-        _w55_expect `id' "(r(found) == 1)" "dash `0' did not say: `line'"
-    }
-end
+// The stored-points checks (cert_points, cert_stored, cert_refused).
+global cert_pt_expect _w55_expect
+quietly do "cert_points.do"
 
 // A fresh directory for this run's files, never one that already exists:
 // a fixed name in a shared temp directory could be planted by another
@@ -540,10 +420,10 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w55_run' {
         local s03_sep = cond(strpos(`"`s03_cmd'"', ","), "", ",")
         capture noisily dash `s03_cmd'`s03_sep' name(q5503a`s03_k')
         _w55_expect Q5503-1 "(_rc == 0)" "dash `s03_cmd' rc `=_rc'"
-        global w55_rowvar ""
-        if `s03_rows' & strpos(`"`s03_cmd'"', "cprplot") global w55_rowvar mpg
-        _w55_points Q5503-1 q5503a`s03_k' : `s03_cmd'
-        global w55_rowvar ""
+        global cert_pt_rowvar ""
+        if `s03_rows' & strpos(`"`s03_cmd'"', "cprplot") global cert_pt_rowvar mpg
+        cert_points Q5503-1 q5503a`s03_k' : `s03_cmd'
+        global cert_pt_rowvar ""
         _w55_expect Q5503-1 "(r(n) == `s03_n')" "Stata's `s03_cmd' has `=r(n)' plots, expected `s03_n'"
         mata: st_local("s03_j", st_global("dash_json_q5503a`s03_k'"))
         mata: st_local("s03_ok", strofreal(length(ustrsplit(st_local("s03_j"), char(34) + "points" + char(34))) - 1 == `s03_n'))
@@ -614,7 +494,7 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w55_run' {
     local s04_ll = e(ll)
     quietly frames dir
     local s04_frames `r(frames)'
-    _w55_stored Q5504-1 q5504a 6 "e( 1.foreign | X )" : avplots
+    cert_stored Q5504-1 q5504a 6 "e( 1.foreign | X )" : avplots
     mata: st_local("s04_j", st_global("dash_json_q5504a"))
     forvalues p = 1/3 {
         mata: st_local("s04_ok", strofreal(length(ustrsplit(st_local("s04_j"), char(34) + "panel" + char(34) + ":" + char(34) + "`p'" + char(34))) - 1))
@@ -628,7 +508,7 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w55_run' {
         mata: st_local("s04_ok", strofreal(strpos(st_local("s04_j"), st_local("s04_t")) > 0))
         _w55_expect Q5504-1 "(`s04_ok' == 1)" "the note `s04_t' is not stored"
     }
-    _w55_stored Q5504-1 q5504b 6 "pg_raw_title" : avplots, rows(1) title(All three) ycommon
+    cert_stored Q5504-1 q5504b 6 "pg_raw_title" : avplots, rows(1) title(All three) ycommon
     mata: st_local("s04_j", st_global("dash_json_q5504b"))
     foreach s04_t in "pg_words~:~rows(1)~" "pg_ycommon~:~1~" "pg_xcommon~:~0~" {
         mata: st_local("s04_ok", strofreal(strpos(st_local("s04_j"), subinstr(st_local("s04_t"), "~", char(34))) > 0))
@@ -649,11 +529,11 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w55_run' {
     // ------------------------------------------------------------
     // Q5504-2: Stata's refusals (model_errors_truth.json).
     // ------------------------------------------------------------
-    _w55_refused Q5504-2 101 "varlist not allowed" "`s04_log'" : avplots mpg
+    cert_refused Q5504-2 101 "varlist not allowed" "`s04_log'" : avplots mpg
     quietly logit foreign mpg weight
-    _w55_refused Q5504-2 301 "last estimates not found" "`s04_log'" : avplots
+    cert_refused Q5504-2 301 "last estimates not found" "`s04_log'" : avplots
     ereturn clear
-    _w55_refused Q5504-2 301 "last estimates not found" "`s04_log'" : avplots
+    cert_refused Q5504-2 301 "last estimates not found" "`s04_log'" : avplots
     _w55_done Q5504-2 "avplots' refusals are Stata's"
 
     capture dash clear
@@ -682,7 +562,7 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w55_run' {
     local s05_area = r(area)
     capture noisily dash lroc, name(q5505a)
     _w55_expect Q5505-1 "(_rc == 0 & r(area) == `s05_area' & r(N) == 74)" "dash lroc rc `=_rc', r(area) `=r(area)'"
-    _w55_points Q5505-1 q5505a : lroc
+    cert_points Q5505-1 q5505a : lroc
     _w55_expect Q5505-1 "(r(n) == 2)" "Stata's lroc has `=r(n)' plots"
     mata: st_local("s05_ok", strofreal(strpos(st_global("dash_json_q5505a"), "Area under ROC curve = 0.8934") > 0))
     _w55_expect Q5505-1 "(`s05_ok' == 1)" "dash lroc did not store Stata's note"
@@ -690,7 +570,7 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w55_run' {
     _w55_expect Q5505-1 "(_rc == 0)" "dash lsens rc `=_rc'"
     local s05_now : sortedby
     _w55_expect Q5505-1 `"("`s05_now'" == "mpg make" & make[1] == "Linc. Continental")"' "dash lsens left the rows in another order: `s05_now', `=make[1]'"
-    _w55_points Q5505-1 q5505b : lsens
+    cert_points Q5505-1 q5505b : lsens
     _w55_expect Q5505-1 "(r(n) == 2)" "Stata's lsens has `=r(n)' plots"
     sort mpg make
     foreach c in lroc lsens {
@@ -764,7 +644,7 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w55_run' {
     _w55_expect Q5505-2 `"("`s05_now'" == "")"' "a graph was left in memory: `s05_now'"
     // separate: Stata's graph of a panel a curve, on the panel grid from
     // Stata's points, with its note and its labels' format (a by() graph).
-    _w55_stored Q5505-2 q5505s 6 "Graphs by group" : roccomp foreign mpg weight, graph separate
+    cert_stored Q5505-2 q5505s 6 "Graphs by group" : roccomp foreign mpg weight, graph separate
     mata: st_local("s05_j", st_global("dash_json_q5505s"))
     mata: st_local("s05_ok", strofreal(strpos(st_local("s05_j"), char(34) + "pg_by" + char(34)) > 0 & strpos(st_local("s05_j"), char(34) + "g_ylabel" + char(34) + ":" + char(34) + "0(.25)1, pgmgrid format(%4.2f)" + char(34)) > 0))
     _w55_expect Q5505-2 "(`s05_ok' == 1)" "roccomp, separate: the panels do not hold by()'s grid or the labels' format"
@@ -819,8 +699,8 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w55_run' {
     quietly expand pop
     quietly rocfit disease rating
     local s06_ll : display %21x e(ll)
-    _w55_stored Q5506-1 q5506a 3 "Area under curve = 0.9113  se(area) = 0.0295" : rocplot
-    _w55_stored Q5506-1 q5506b 4 "y2name" : rocplot, confband
+    cert_stored Q5506-1 q5506a 3 "Area under curve = 0.9113  se(area) = 0.0295" : rocplot
+    cert_stored Q5506-1 q5506b 4 "y2name" : rocplot, confband
     _w55_expect Q5506-1 `"("`e(cmd)'" == "rocfit" & e(ll) == `s06_ll')"' "e() changed"
     _w55_done Q5506-1 "rocplot stores Stata's own plots"
 
@@ -831,24 +711,24 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w55_run' {
     // ------------------------------------------------------------
     sysuse auto, clear
     quietly rocreg foreign mpg, probit ml
-    _w55_stored Q5506-2 q5506c 3 "Mileage (mpg) fit" : rocregplot
+    cert_stored Q5506-2 q5506c 3 "Mileage (mpg) fit" : rocregplot
     set seed 1
     quietly rocreg foreign mpg weight, breps(20) nodots
-    _w55_stored Q5506-2 q5506d 3 "Weight (lbs.)" : rocregplot
-    _w55_stored Q5506-2 q5506e 2 "Weight (lbs.)" : rocregplot, classvars(weight)
+    cert_stored Q5506-2 q5506d 3 "Weight (lbs.)" : rocregplot
+    cert_stored Q5506-2 q5506e 2 "Weight (lbs.)" : rocregplot, classvars(weight)
     _w55_done Q5506-2 "rocregplot stores Stata's own plots"
 
     // ------------------------------------------------------------
     // Q5506-3: Stata's refusals (model_errors_truth.json; A-73).
     // ------------------------------------------------------------
-    _w55_refused Q5506-3 198 "last estimates are nonparametric" "`s06_log'" : rocregplot, roc(.3 .6)
-    _w55_refused Q5506-3 198 "last estimates are nonparametric" "`s06_log'" : rocregplot, invroc(.5)
+    cert_refused Q5506-3 198 "last estimates are nonparametric" "`s06_log'" : rocregplot, roc(.3 .6)
+    cert_refused Q5506-3 198 "last estimates are nonparametric" "`s06_log'" : rocregplot, invroc(.5)
     quietly regress price mpg weight
-    _w55_refused Q5506-3 198 "rocregplot only used after rocreg" "`s06_log'" : rocregplot
-    _w55_refused Q5506-3 301 "last estimates not found" "`s06_log'" : rocplot
+    cert_refused Q5506-3 198 "rocregplot only used after rocreg" "`s06_log'" : rocregplot
+    cert_refused Q5506-3 301 "last estimates not found" "`s06_log'" : rocplot
     ereturn clear
-    _w55_refused Q5506-3 301 "last estimates not found" "`s06_log'" : rocplot
-    _w55_refused Q5506-3 198 "rocregplot only used after rocreg" "`s06_log'" : rocregplot
+    cert_refused Q5506-3 301 "last estimates not found" "`s06_log'" : rocplot
+    cert_refused Q5506-3 198 "rocregplot only used after rocreg" "`s06_log'" : rocregplot
     _w55_done Q5506-3 "rocplot's and rocregplot's refusals are Stata's"
 
     capture dash clear
@@ -871,34 +751,34 @@ if inlist("`only'", "", "S07") & `: list posof "S07" in w55_run' {
     quietly npregress kernel mpg weight
     // (npgraph's and fracplot's points: one an observation, in the
     // data's order, marked as D118 marks them.)
-    global w55_rowvar weight
-    _w55_stored Q5507-1 q5507a 2 "Mean function of mpg" : npgraph
+    global cert_pt_rowvar weight
+    cert_stored Q5507-1 q5507a 2 "Mean function of mpg" : npgraph
     _w55_expect Q5507-1 `"(strpos(`"${dash_json_q5507a}"', `""rows":1"') > 0)"' "npgraph's points are not marked a point an observation"
-    global w55_rowvar ""
-    _w55_refused Q5507-1 198 "option plot() not allowed" "`s07_log'" : npgraph, plot(function y = x)
+    global cert_pt_rowvar ""
+    cert_refused Q5507-1 198 "option plot() not allowed" "`s07_log'" : npgraph, plot(function y = x)
     quietly fracpoly: regress mpg weight foreign
-    global w55_rowvar weight
-    _w55_stored Q5507-1 q5507b 3 "Fractional polynomial (-2 -2)," : fracplot
+    global cert_pt_rowvar weight
+    cert_stored Q5507-1 q5507b 3 "Fractional polynomial (-2 -2)," : fracplot
     _w55_expect Q5507-1 `"(strpos(`"${dash_json_q5507b}"', `""rows":1"') > 0)"' "fracplot's points are not marked a point an observation"
     quietly mfp: regress mpg weight foreign
-    _w55_stored Q5507-1 q5507c 3 "Fractional polynomial (1)," : fracplot weight
-    global w55_rowvar ""
+    cert_stored Q5507-1 q5507c 3 "Fractional polynomial (1)," : fracplot weight
+    global cert_pt_rowvar ""
     quietly fp <weight>: regress mpg <weight> foreign
-    _w55_stored Q5507-1 q5507d 2 "Component" : fp plot, residuals(none)
+    cert_stored Q5507-1 q5507d 2 "Component" : fp plot, residuals(none)
     _w55_done Q5507-1 "npgraph, fracplot and fp plot store Stata's own plots"
 
     // ------------------------------------------------------------
     // Q5507-2: Stata's refusals (model_errors_truth.json; A-73:
     // fracplot is not after fp).
     // ------------------------------------------------------------
-    _w55_refused Q5507-2 198 "option partial not allowed" "`s07_log'" : fp plot, residuals(partial)
-    _w55_refused Q5507-2 301 "last estimates not found" "`s07_log'" : fracplot
+    cert_refused Q5507-2 198 "option partial not allowed" "`s07_log'" : fp plot, residuals(partial)
+    cert_refused Q5507-2 301 "last estimates not found" "`s07_log'" : fracplot
     quietly regress price mpg weight
-    _w55_refused Q5507-2 198 "npgraph valid only after npregress" "`s07_log'" : npgraph
-    _w55_refused Q5507-2 301 "" "`s07_log'" : fp plot, residuals(none)
+    cert_refused Q5507-2 198 "npgraph valid only after npregress" "`s07_log'" : npgraph
+    cert_refused Q5507-2 301 "" "`s07_log'" : fp plot, residuals(none)
     ereturn clear
-    _w55_refused Q5507-2 198 "npgraph valid only after npregress" "`s07_log'" : npgraph
-    _w55_refused Q5507-2 301 "last estimates not found" "`s07_log'" : fracplot
+    cert_refused Q5507-2 198 "npgraph valid only after npregress" "`s07_log'" : npgraph
+    cert_refused Q5507-2 301 "last estimates not found" "`s07_log'" : fracplot
     _w55_done Q5507-2 "the refusals of npgraph, fracplot and fp plot are Stata's"
 
     capture dash clear
@@ -927,7 +807,7 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w55_run' {
     local s08_sig `r(datasignature)'
     local s08_ll : display %21x e(ll)
     quietly margins foreign
-    _w55_stored Q5508-1 q5508a 2 "Predictive margins of foreign with 95% CIs" : marginsplot
+    cert_stored Q5508-1 q5508a 2 "Predictive margins of foreign with 95% CIs" : marginsplot
     mata: st_local("s08_j", st_global("dash_json_q5508a"))
     foreach s08_t in Domestic Foreign {
         mata: st_local("s08_ok", strofreal(strpos(st_local("s08_j"), st_local("s08_t")) > 0))
@@ -936,13 +816,13 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w55_run' {
     // (The helper's own r() replaces that of margins: each case runs
     // its margins; Q5508-2 has one margins serve two graphs.)
     quietly margins foreign
-    _w55_stored Q5508-1 q5508b 4 "No x dimension" : marginsplot, plotdimension(foreign)
+    cert_stored Q5508-1 q5508b 4 "No x dimension" : marginsplot, plotdimension(foreign)
     quietly margins foreign#rep78
-    _w55_stored Q5508-1 q5508c 10 "rep78=5" : marginsplot
+    cert_stored Q5508-1 q5508c 10 "rep78=5" : marginsplot
     quietly margins foreign#rep78
-    _w55_stored Q5508-1 q5508d 4 "Domestic" : marginsplot, xdimension(rep78)
+    cert_stored Q5508-1 q5508d 4 "Domestic" : marginsplot, xdimension(rep78)
     quietly margins foreign#rep78
-    _w55_stored Q5508-1 q5508e 10 "pg_by" : marginsplot, bydimension(rep78)
+    cert_stored Q5508-1 q5508e 10 "pg_by" : marginsplot, bydimension(rep78)
     mata: st_local("s08_j", st_global("dash_json_q5508e"))
     forvalues p = 1/5 {
         mata: st_local("s08_ok", strofreal(length(ustrsplit(st_local("s08_j"), char(34) + "panel" + char(34) + ":" + char(34) + "`p'" + char(34))) - 1))
@@ -951,7 +831,7 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w55_run' {
         _w55_expect Q5508-1 "(`s08_ok' == 1)" "by() panel `p' does not name its subtitle"
     }
     quietly margins, at(mpg=(15(5)35))
-    _w55_stored Q5508-1 q5508f 2 "Mileage (mpg)" : marginsplot
+    cert_stored Q5508-1 q5508f 2 "Mileage (mpg)" : marginsplot
     _w55_expect Q5508-1 `"("`e(cmd)'" == "regress" & e(ll) == `s08_ll')"' "e() changed"
     quietly datasignature
     _w55_expect Q5508-1 `"("`r(datasignature)'" == "`s08_sig'")"' "the data changed"
@@ -984,16 +864,16 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w55_run' {
     // Q5508-3: Stata's refusals (model_errors_truth.json).
     // ------------------------------------------------------------
     quietly margins foreign
-    _w55_refused Q5508-3 101 "varlist not allowed" "`s08_log'" : marginsplot foreign
+    cert_refused Q5508-3 101 "varlist not allowed" "`s08_log'" : marginsplot foreign
     quietly margins foreign
-    _w55_refused Q5508-3 101 "if not allowed" "`s08_log'" : marginsplot if foreign
+    cert_refused Q5508-3 101 "if not allowed" "`s08_log'" : marginsplot if foreign
     quietly margins foreign
-    _w55_refused Q5508-3 601 "file w55_none.dta not found" "`s08_log'" : marginsplot using w55_none
+    cert_refused Q5508-3 601 "file w55_none.dta not found" "`s08_log'" : marginsplot using w55_none
     quietly graph dir
     local s08_now `r(list)'
     _w55_expect Q5508-3 `"("`s08_now'" == "")"' "a graph was left in memory: `s08_now'"
     quietly summarize mpg
-    _w55_refused Q5508-3 301 "previous command was not margins" "`s08_log'" : marginsplot
+    cert_refused Q5508-3 301 "previous command was not margins" "`s08_log'" : marginsplot
     _w55_done Q5508-3 "marginsplot's refusals"
 
     capture dash clear
@@ -1020,12 +900,12 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w55_run' {
     capture noisily dash marginsplot, graphdimension(foreign) name(q5509a)
     _w55_expect Q5509-1 "(_rc == 0)" "dash marginsplot, graphdimension(foreign): rc `=_rc'"
     forvalues k = 1/2 {
-        global w55_pick `k'
+        global cert_pt_pick `k'
         quietly margins foreign#rep78
-        _w55_points Q5509-1 q5509a`k' : marginsplot, graphdimension(foreign)
+        cert_points Q5509-1 q5509a`k' : marginsplot, graphdimension(foreign)
         _w55_expect Q5509-1 "(r(n) == 2)" "graph `k' of graphdimension(foreign) has `=r(n)' plots, expected 2"
     }
-    global w55_pick
+    global cert_pt_pick
     mata: st_local("s09_ok", strofreal(st_global("dash_json_q5509a") == "" & st_global("dash_json_q5509a3") == ""))
     _w55_expect Q5509-1 "(`s09_ok' == 1)" "a graph was registered under the bare name or a third number"
     mata: st_local("s09_ok", strofreal(strpos(st_global("dash_json_q5509a1"), "Domestic") > 0 & strpos(st_global("dash_json_q5509a2"), "Foreign") > 0))
@@ -1039,30 +919,30 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w55_run' {
     // Q5509-2: each option's layers are Stata's plots and points.
     // ------------------------------------------------------------
     quietly margins rep78
-    _w55_stored Q5509-2 q5509b 2 "horizontal" : marginsplot, horizontal
+    cert_stored Q5509-2 q5509b 2 "horizontal" : marginsplot, horizontal
     quietly margins foreign#rep78
-    _w55_stored Q5509-2 q5509c 5 "rep78=5" : marginsplot, noci
+    cert_stored Q5509-2 q5509c 5 "rep78=5" : marginsplot, noci
     quietly margins, at(mpg=(15(5)35))
-    _w55_stored Q5509-2 q5509d 2 "rarea" : marginsplot, recast(line) recastci(rarea)
+    cert_stored Q5509-2 q5509d 2 "rarea" : marginsplot, recast(line) recastci(rarea)
     quietly margins rep78
-    _w55_stored Q5509-2 q5509e 2 "bar" : marginsplot, recast(bar)
+    cert_stored Q5509-2 q5509e 2 "bar" : marginsplot, recast(bar)
     quietly margins foreign#rep78
-    _w55_stored Q5509-2 q5509f 10 "msymbol" : marginsplot, plotopts(msymbol(D)) plot2opts(lpattern(dash)) ciopts(lwidth(thick)) ci1opts(lcolor(red))
+    cert_stored Q5509-2 q5509f 10 "msymbol" : marginsplot, plotopts(msymbol(D)) plot2opts(lpattern(dash)) ciopts(lwidth(thick)) ci1opts(lcolor(red))
     quietly margins foreign#rep78
-    _w55_stored Q5509-2 q5509g 10 "my title" : marginsplot, title("my title") ytitle("y") xlabel(0 "D" 1 "F") legend(off)
+    cert_stored Q5509-2 q5509g 10 "my title" : marginsplot, title("my title") ytitle("y") xlabel(0 "D" 1 "F") legend(off)
     _w55_done Q5509-2 "marginsplot's options store Stata's own plots"
 
     // ------------------------------------------------------------
     // Q5509-3: margins with dydx(), contrast, pwcompare and post.
     // ------------------------------------------------------------
     quietly margins, dydx(mpg) at(rep78=(1(1)5))
-    _w55_stored Q5509-3 q5509h 2 "marginal effects" : marginsplot
+    cert_stored Q5509-3 q5509h 2 "marginal effects" : marginsplot
     quietly margins r.rep78, contrast
-    _w55_stored Q5509-3 q5509i 2 "Contrasts" : marginsplot
+    cert_stored Q5509-3 q5509i 2 "Contrasts" : marginsplot
     quietly margins rep78, pwcompare
-    _w55_stored Q5509-3 q5509j 10 "Reference category" : marginsplot
+    cert_stored Q5509-3 q5509j 10 "Reference category" : marginsplot
     quietly margins foreign, post
-    _w55_stored Q5509-3 q5509k 2 "Predictive margins" : marginsplot
+    cert_stored Q5509-3 q5509k 2 "Predictive margins" : marginsplot
     _w55_expect Q5509-3 `"("`e(cmd)'" == "margins")"' "e() after margins, post is not that of margins"
     _w55_done Q5509-3 "marginsplot after dydx(), contrast, pwcompare and post"
 
@@ -1108,23 +988,23 @@ if inlist("`only'", "", "S10") & `: list posof "S10" in w55_run' {
     // ------------------------------------------------------------
     set seed 1
     quietly sqreg price mpg weight, quantiles(.25 .5 .75) reps(20) nodots
-    _w55_stored Q5510-1 q5510a 3 "Coefficient plot for mpg" : estat coefplot
-    _w55_stored Q5510-1 q5510b 3 "Coefficient plot for weight" : estat coefplot weight
-    _w55_refused Q5510-1 198 "option addplot() not allowed" "`s10_log'" : estat coefplot, addplot(function y = x)
+    cert_stored Q5510-1 q5510a 3 "Coefficient plot for mpg" : estat coefplot
+    cert_stored Q5510-1 q5510b 3 "Coefficient plot for weight" : estat coefplot weight
+    cert_refused Q5510-1 198 "option addplot() not allowed" "`s10_log'" : estat coefplot, addplot(function y = x)
     quietly ivqregress iqr price (mpg = trunk headroom turn), quantile(25 50 75)
-    _w55_stored Q5510-1 q5510c 3 "2SLS" : estat coefplot
-    _w55_stored Q5510-1 q5510d 2 "Convergence diagnostic plot" : estat waldplot
+    cert_stored Q5510-1 q5510c 3 "2SLS" : estat coefplot
+    cert_stored Q5510-1 q5510d 2 "Convergence diagnostic plot" : estat waldplot
     _w55_done Q5510-1 "estat coefplot and estat waldplot store Stata's own plots"
 
     // ------------------------------------------------------------
     // Q5510-2: Stata's refusals (model_errors_truth.json).
     // ------------------------------------------------------------
     quietly regress price mpg weight
-    _w55_refused Q5510-2 321 "estat coefplot not valid" "`s10_log'" : estat coefplot
-    _w55_refused Q5510-2 321 "estat waldplot not valid" "`s10_log'" : estat waldplot
+    cert_refused Q5510-2 321 "estat coefplot not valid" "`s10_log'" : estat coefplot
+    cert_refused Q5510-2 321 "estat waldplot not valid" "`s10_log'" : estat waldplot
     ereturn clear
-    _w55_refused Q5510-2 301 "last estimates not found" "`s10_log'" : estat coefplot
-    _w55_refused Q5510-2 301 "last estimates not found" "`s10_log'" : estat waldplot
+    cert_refused Q5510-2 301 "last estimates not found" "`s10_log'" : estat coefplot
+    cert_refused Q5510-2 301 "last estimates not found" "`s10_log'" : estat waldplot
     _w55_done Q5510-2 "the refusals of estat coefplot and estat waldplot are Stata's"
 
     capture dash clear

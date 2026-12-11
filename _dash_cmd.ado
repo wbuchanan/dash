@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -207,6 +207,57 @@ end
 program define _dash_cmd_k_c_estat_waldplot, rclass
     version 19
     _dash_cmd_stata_points "estat waldplot" "" `macval(0)'
+    return add
+end
+
+// ================================================================
+// _dash_cmd_k_c_ac, _c_pac, _c_xcorr, _c_pergram, _c_cumsp, _c_wntestb,
+// _c_xtline <rest>  -- the correlograms, the periodogram, the cumulative
+// spectral distribution, the white-noise test's plot and the panel
+// lines of tsset or xtset data (WP-56 section 56-02, A-74), each
+// Stata's own command through _dash_cmd_stata_points: its refusals
+// (data not tsset, gaps, several panels), its table and its r() are
+// Stata's; generate() makes Stata's variable.
+// ================================================================
+program define _dash_cmd_k_c_ac, rclass
+    version 19
+    _dash_cmd_stata_points "ac" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_pac, rclass
+    version 19
+    _dash_cmd_stata_points "pac" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_xcorr, rclass
+    version 19
+    _dash_cmd_stata_points "xcorr" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_pergram, rclass
+    version 19
+    _dash_cmd_stata_points "pergram" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_cumsp, rclass
+    version 19
+    _dash_cmd_stata_points "cumsp" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_wntestb, rclass
+    version 19
+    _dash_cmd_stata_points "wntestb" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_xtline, rclass
+    version 19
+    _dash_cmd_stata_points "xtline" "" `macval(0)'
     return add
 end
 
@@ -2034,7 +2085,7 @@ program _dash_require_cmd_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_ride _dash_cmd_sp_roc _dash_cmd_sp_panel _dash_cmd_sp_grid _dash_cmd_sp_bars
+    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_ride _dash_cmd_sp_roc _dash_cmd_sp_panel _dash_cmd_sp_grid _dash_cmd_sp_bars _dash_cmd_sp_var
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'
