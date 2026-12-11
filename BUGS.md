@@ -7484,3 +7484,23 @@
   - File Names and Line Numbers: dash_render_key.py (_dash_key_style_id)
   - Description: Found 11dec2026 (WP-55 55-08) in the pair mp-two: `dash marginsplot` after `margins foreign#rep78` drew no legend where Stata draws five keys. twoway joins two keys of one view type and one pstyle; every stored layer carried the command's type, so rcap in pstyle(p1) and connected in pstyle(p1) were one key, and `legend(order(6 ...))` named keys that were no longer there.
   - Resolution: Fixed 11dec2026: a stored layer's view type is its own plot type. Regression test, seen to fail first: test/test_cmd_forms.py TestStoredPoints::test_a_layer_s_key_is_its_own_type_s.
+
+- [x] Title: A horizontal layer of stored points was drawn upright (dash marginsplot, horizontal)
+  - File Names and Line Numbers: dash_render_core.py (_dash_is_horizontal)
+  - Description: Found 11dec2026 (WP-55 55-09) in the pair mp-horizontal: Stata's `rcap ..., horizontal` was stored with the option and drawn as upright intervals, because the turn asks the plot's type and a stored layer carried the command's.
+  - Resolution: Fixed 11dec2026: a stored layer is turned as its own plot type is. Regression test, seen to fail first: test/test_cmd_forms.py TestStoredPoints::test_a_horizontal_layer_is_turned.
+
+- [x] Title: A stored bar with no value did not widen the x scale (dash marginsplot, recast(bar))
+  - File Names and Line Numbers: dash_render_cmd.py (_dash_cmd_points_layer)
+  - Description: Found 11dec2026 (WP-55 55-09) in the pair mp-bar (edges moved 40 px): twoway's scale runs half a bar past every row's x, a row whose y is missing included; the stored layer spanned only the bars it drew.
+  - Resolution: Fixed 11dec2026: the bar's renderer carries the stored rows' x and the bar's half width for the axis (_dash_rows_hull). Regression test, seen to fail first: test/test_cmd_forms.py TestStoredPoints::test_a_bar_with_no_value_still_spans_its_place.
+
+- [ ] Title: A plot with no row to draw has no key in the legend; twoway draws its key
+  - File Names and Line Numbers: dash_render_legend.py (the legend's keys)
+  - Description: Measured 11dec2026 (WP-55 55-09; pair t-emptykey, whole image looked at): `twoway (connected p2 rep78) (connected p3 rep78)` with p3 missing in every row draws both keys, each with its line and marker; dash writes the second key's text with no line or marker. Not marginsplot's alone: `dash marginsplot` after `margins rep78, pwcompare` on data where two levels have no margin shows it for those levels.
+  - Suggested fix: Draw the key of a layer that drew nothing from the layer's own style (a key proxy), with a pair whose key is the empty plot's colour in the legend.
+
+- [ ] Title: A legend title wider than the keys widens the legend and narrows the plot; twoway lets the title run over
+  - File Names and Line Numbers: dash_render_legend.py (_dash_legend_title_block)
+  - Description: Measured 11dec2026 (WP-55 55-09; pair t-legtitle): `twoway (connected p2 rep78) (connected m2 rep78), legend(order(1 "1" 2 "2") title("Reference category"))`: Stata sizes the legend by its keys and lets the title run to the left over the plot; dash sizes the legend by the title, so the plot region is 56 px narrower (the lines' boxes move up to 56 px, 3.6% and 4.7% of the graph). Seen on `dash marginsplot` after `margins, pwcompare`, whose legend Stata titles "Reference category".
+  - Suggested fix: Size the legend's column by the keys and let the title overflow toward the plot, as Stata places it; the pair above as the measure.

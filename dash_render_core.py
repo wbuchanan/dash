@@ -5374,6 +5374,11 @@ def _dash_is_horizontal(plot):
             or not str(opts.get("horizontal", "") or "").strip():
         return False
     ptype = str(plot.get("type", "") or "").lower()
+    # A layer of stored points (WP-55) is turned as its own plot type is
+    # (marginsplot, horizontal: Stata's rcap with ``horizontal``).
+    cm = opts.get("cm")
+    if isinstance(cm, dict) and isinstance(cm.get("points"), dict):
+        ptype = str(cm.get("base", "") or "").strip().lower() or ptype
     # A range layer drawn as a yx type (WP-46 RH-1): turned for a line,
     # scatter or connected target only.
     rf = str(plot.get("recast_from", "") or "").strip().lower()

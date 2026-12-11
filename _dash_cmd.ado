@@ -432,7 +432,10 @@ program define _dash_cmd_stata_points, rclass
     }
     if "`_sp_nograph'" != "" local _sp_draw ""
     capture _return restore _dash_r0, hold
-    capture noisily `_sp_cmd' `macval(_sp_head)', `macval(_sp_opts)' `_sp_draw'
+    // (A later graph of several: Stata printed with the first.)
+    local _sp_say noisily
+    if "$dash__sp_pick" != "" local _sp_say quietly
+    capture `_sp_say' `_sp_cmd' `macval(_sp_head)', `macval(_sp_opts)' `_sp_draw'
     local _sp_rc = _rc
     // r() is Stata's command's: taken before the rows are put back
     // (drop leaves its own r()).
@@ -443,6 +446,7 @@ program define _dash_cmd_stata_points, rclass
     }
     if `_sp_rc' {
         capture graph drop `_sp_g'
+        capture graph drop `_sp_g'*
         exit `_sp_rc'
     }
     if "`_sp_nograph'" != "" {
@@ -454,10 +458,22 @@ program define _dash_cmd_stata_points, rclass
         // Stata names them <name>1, <name>2, ... and none <name>.
         quietly graph dir `_sp_g'*
         local _sp_made `r(list)'
+        local _sp_all `_sp_g'
         if "`_sp_made'" != "" & !`: list _sp_g in _sp_made' {
-            graph drop `_sp_made'
-            display as error "dash: `_sp_cmd': several graphs from one command (graphdimension()) are not drawn yet"
-            exit 198
+            // D119: each is a graph of dash's under Stata's name, the
+            // name typed and its number.  This run reads the graph
+            // $dash__sp_pick (the first when unset) and leaves the count
+            // in $dash__sp_many: dash runs the command once a graph.
+            local _sp_all `_sp_made'
+            local _sp_pick 1
+            if "$dash__sp_pick" != "" local _sp_pick $dash__sp_pick
+            global dash__sp_many : word count `_sp_made'
+            if `_sp_pick' > $dash__sp_many {
+                display as error "dash: internal error: `_sp_cmd' made $dash__sp_many graphs; graph `_sp_pick' was asked for."
+                exit 198
+            }
+            local _sp_g `_sp_g'`_sp_pick'
+            mata: st_local("_sp_own", ustrregexrf(st_local("_sp_own"), "^(.*name[ ]*\([ ]*[A-Za-z_][A-Za-z0-9_]*)", "$1" + st_local("_sp_pick")))
         }
         local _sp_fam `"`.`_sp_g'.graphfamily'"'
         if `_sp_roc' & `"`_sp_fam'"' == "by" {
@@ -568,8 +584,9 @@ program define _dash_cmd_stata_points, rclass
                     mata: _dash_cmd_sp_roc(`_sp_n', st_local("_sp_line"), st_local("_sp_tx"), "`_sp_cmd'" == "roctab")
                 }
             }
-            if `"`_sp_fam'"' == "combine" {
-                // A panel is named by Stata's command, not by this route.
+            if `"`_sp_fam'"' == "combine" | `: word count `_sp_all'' > 1 {
+                // A panel, and one graph of several, is named by Stata's
+                // command, not by this route.
                 mata: st_local("_sp_drop", "nodraw name(" + (ustrregexm(st_local("_sp_line"), "name\(([^)]*)\)") ? ustrregexs(1) : "") + ")")
             }
             mata: _dash_cmd_sp_ride(st_local("_sp_line"), st_local("_sp_drop"), st_local("_sp_tx"), st_local("_sp_ty"), st_local("_sp_fx"), st_local("_sp_fy"), st_local("_sp_own"), `_sp_rowsN')
@@ -617,7 +634,7 @@ program define _dash_cmd_stata_points, rclass
     capture mata: mata drop _sp_c
     capture mata: mata drop _dash_cmd_sp_pl
     capture frame drop `_sp_fr'
-    capture graph drop `_sp_g'
+    capture graph drop `_sp_all'
     capture graph drop `_sp_g2'
     exit `_sp_rc'
 end

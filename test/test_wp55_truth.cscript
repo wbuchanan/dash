@@ -91,6 +91,14 @@ program define _w55_points, rclass
     tempname g fr
     local sep = cond(strpos(`"`0'"', ","), "", ",")
     quietly `0'`sep' nodraw name(`g')
+    // One graph of several (marginsplot, graphdimension()): Stata's
+    // <name>$w55_pick.
+    local gall `g'
+    if "$w55_pick" != "" {
+        quietly graph dir `g'*
+        local gall `r(list)'
+        local g `g'$w55_pick
+    }
     mata: st_local("rest", st_global("dash_json_`gname'"))
     local np 0
     frame create `fr'
@@ -119,7 +127,7 @@ program define _w55_points, rclass
     }
     }
     frame drop `fr'
-    graph drop `g'
+    graph drop `gall'
     return scalar n = `np'
 end
 
@@ -934,8 +942,7 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w55_run' {
     _w55_done Q5508-2 "the results of margins reach marginsplot and outlast a refusal"
 
     // ------------------------------------------------------------
-    // Q5508-3: Stata's refusals (model_errors_truth.json); several
-    // graphs from one command are not drawn yet (section 55-09).
+    // Q5508-3: Stata's refusals (model_errors_truth.json).
     // ------------------------------------------------------------
     quietly margins foreign
     _w55_refused Q5508-3 101 "varlist not allowed" "`s08_log'" : marginsplot foreign
@@ -943,16 +950,6 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w55_run' {
     _w55_refused Q5508-3 101 "if not allowed" "`s08_log'" : marginsplot if foreign
     quietly margins foreign
     _w55_refused Q5508-3 601 "file w55_none.dta not found" "`s08_log'" : marginsplot using w55_none
-    // (Opening a log clears r(): the log first, then margins.)
-    capture log close w55s08
-    quietly log using `"`s08_log'"', text replace name(w55s08)
-    quietly margins foreign#rep78
-    capture noisily dash marginsplot, graphdimension(rep78)
-    local s08_got = _rc
-    quietly log close w55s08
-    _w55_expect Q5508-3 "(`s08_got' == 198)" "graphdimension(): rc `s08_got', expected 198"
-    cert_file_has "`s08_log'", needle("several graphs from one command")
-    _w55_expect Q5508-3 "(r(found) == 1)" "graphdimension(): the refusal's words are not dash's"
     quietly graph dir
     local s08_now `r(list)'
     _w55_expect Q5508-3 `"("`s08_now'" == "")"' "a graph was left in memory: `s08_now'"
@@ -964,6 +961,98 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w55_run' {
     display as text "S08 end " c(current_date) " " c(current_time)
 }
 * ==== end S08 ====
+
+* ==== S09 marginsplot's options (section 55-09) ====
+if inlist("`only'", "", "S09") & `: list posof "S09" in w55_run' {
+    display as text "S09 start " c(current_date) " " c(current_time)
+    global dash_nobrowser 1
+    capture dash clear
+    sysuse auto, clear
+    sort mpg make
+    quietly regress price i.foreign##i.rep78 mpg
+    tempfile s09_log
+
+    // ------------------------------------------------------------
+    // Q5509-1 (D119): graphdimension() makes a graph a level, each
+    // registered under the name typed and its number with Stata's
+    // points of that graph; none under the bare name.
+    // ------------------------------------------------------------
+    quietly margins foreign#rep78
+    capture noisily dash marginsplot, graphdimension(foreign) name(q5509a)
+    _w55_expect Q5509-1 "(_rc == 0)" "dash marginsplot, graphdimension(foreign): rc `=_rc'"
+    forvalues k = 1/2 {
+        global w55_pick `k'
+        quietly margins foreign#rep78
+        _w55_points Q5509-1 q5509a`k' : marginsplot, graphdimension(foreign)
+        _w55_expect Q5509-1 "(r(n) == 2)" "graph `k' of graphdimension(foreign) has `=r(n)' plots, expected 2"
+    }
+    global w55_pick
+    mata: st_local("s09_ok", strofreal(st_global("dash_json_q5509a") == "" & st_global("dash_json_q5509a3") == ""))
+    _w55_expect Q5509-1 "(`s09_ok' == 1)" "a graph was registered under the bare name or a third number"
+    mata: st_local("s09_ok", strofreal(strpos(st_global("dash_json_q5509a1"), "Domestic") > 0 & strpos(st_global("dash_json_q5509a2"), "Foreign") > 0))
+    _w55_expect Q5509-1 "(`s09_ok' == 1)" "the graphs do not hold their levels' subtitles"
+    quietly graph dir
+    local s09_now `r(list)'
+    _w55_expect Q5509-1 `"("`s09_now'" == "")"' "a graph was left in memory: `s09_now'"
+    _w55_done Q5509-1 "graphdimension() registers a graph a level under Stata's names"
+
+    // ------------------------------------------------------------
+    // Q5509-2: each option's layers are Stata's plots and points.
+    // ------------------------------------------------------------
+    quietly margins rep78
+    _w55_stored Q5509-2 q5509b 2 "horizontal" : marginsplot, horizontal
+    quietly margins foreign#rep78
+    _w55_stored Q5509-2 q5509c 5 "rep78=5" : marginsplot, noci
+    quietly margins, at(mpg=(15(5)35))
+    _w55_stored Q5509-2 q5509d 2 "rarea" : marginsplot, recast(line) recastci(rarea)
+    quietly margins rep78
+    _w55_stored Q5509-2 q5509e 2 "bar" : marginsplot, recast(bar)
+    quietly margins foreign#rep78
+    _w55_stored Q5509-2 q5509f 10 "msymbol" : marginsplot, plotopts(msymbol(D)) plot2opts(lpattern(dash)) ciopts(lwidth(thick)) ci1opts(lcolor(red))
+    quietly margins foreign#rep78
+    _w55_stored Q5509-2 q5509g 10 "my title" : marginsplot, title("my title") ytitle("y") xlabel(0 "D" 1 "F") legend(off)
+    _w55_done Q5509-2 "marginsplot's options store Stata's own plots"
+
+    // ------------------------------------------------------------
+    // Q5509-3: margins with dydx(), contrast, pwcompare and post.
+    // ------------------------------------------------------------
+    quietly margins, dydx(mpg) at(rep78=(1(1)5))
+    _w55_stored Q5509-3 q5509h 2 "marginal effects" : marginsplot
+    quietly margins r.rep78, contrast
+    _w55_stored Q5509-3 q5509i 2 "Contrasts" : marginsplot
+    quietly margins rep78, pwcompare
+    _w55_stored Q5509-3 q5509j 10 "Reference category" : marginsplot
+    quietly margins foreign, post
+    _w55_stored Q5509-3 q5509k 2 "Predictive margins" : marginsplot
+    _w55_expect Q5509-3 `"("`e(cmd)'" == "margins")"' "e() after margins, post is not that of margins"
+    _w55_done Q5509-3 "marginsplot after dydx(), contrast, pwcompare and post"
+
+    // ------------------------------------------------------------
+    // Q5509-4: Stata's refusals; nothing is left behind.
+    // ------------------------------------------------------------
+    quietly regress price i.foreign##i.rep78 mpg
+    foreach s09_c in `"322 "nosuch not a dimension in margins results" graphdimension(nosuch)"' `"198 "option recast(nosuch) not allowed" recast(nosuch)"' `"198 "option recastci(nosuch) not allowed" recastci(nosuch)"' {
+        gettoken s09_rc s09_c : s09_c
+        gettoken s09_line s09_o : s09_c
+        capture log close w55s09
+        quietly log using `"`s09_log'"', text replace name(w55s09)
+        quietly margins foreign#rep78
+        capture noisily dash marginsplot, `s09_o'
+        local s09_got = _rc
+        quietly log close w55s09
+        _w55_expect Q5509-4 "(`s09_got' == `s09_rc')" "`s09_o': rc `s09_got', expected `s09_rc'"
+        cert_file_has "`s09_log'", needle("`s09_line'")
+        _w55_expect Q5509-4 "(r(found) == 1)" "`s09_o' did not say: `s09_line'"
+    }
+    quietly graph dir
+    local s09_now `r(list)'
+    _w55_expect Q5509-4 `"("`s09_now'" == "")"' "a graph was left in memory: `s09_now'"
+    _w55_done Q5509-4 "the refusals of marginsplot's options are Stata's"
+
+    capture dash clear
+    display as text "S09 end " c(current_date) " " c(current_time)
+}
+* ==== end S09 ====
 
 * ==== S10 estat coefplot and estat waldplot (section 55-10) ====
 if inlist("`only'", "", "S10") & `: list posof "S10" in w55_run' {

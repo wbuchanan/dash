@@ -172,6 +172,15 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
             r._dash_points_frozen = True
             r._dash_points_model = True
         r._dash_shape_hover = [(t, "@{%s}" % f) for f, t in fields]
+    half = next((dict(r._dash_bar_half) for r in rends if isinstance(
+        getattr(r, "_dash_bar_half", None), dict)), None)
+    if half and rends:
+        # A bar's scale runs half a bar past every stored row's x, a row
+        # with no value included, as twoway's does (marginsplot,
+        # recast(bar)); the stored rows never move.
+        rends[0]._dash_rows_hull = {
+            "source": src, "view": None, "x": [P + "x"], "y": [],
+            "peers": list(rends), "static": True, "half": half}
     if base == "scatter" and rends:
         rends[0]._dash_shape_table = {
             "columns": [f for f, _t in fields],

@@ -319,8 +319,23 @@ program define dash, rclass
         _dash_nbdisplay_check
         mata: st_global("dash__fw_words", st_local("_fw_words"))
         capture macro drop dash__fw_none
+        capture macro drop dash__sp_many
+        capture macro drop dash__sp_pick
         capture noisily _dash_family `_fw_prog' `_fw_key'`macval(_fw_rest)'
         local _pn_rc = _rc
+        // WP-55 D119: a command that made several graphs (marginsplot,
+        // graphdimension()) is run once a graph; each is registered
+        // under Stata's name, the name typed and its number.
+        local _fw_many 1
+        if "$dash__sp_many" != "" local _fw_many $dash__sp_many
+        forvalues _fw_k = 2/`_fw_many' {
+            if `_pn_rc' continue, break
+            global dash__sp_pick `_fw_k'
+            capture noisily _dash_family `_fw_prog' `_fw_key'`macval(_fw_rest)'
+            local _pn_rc = _rc
+        }
+        capture macro drop dash__sp_many
+        capture macro drop dash__sp_pick
         capture macro drop dash__fw_words
         local _fw_none "$dash__fw_none"
         capture macro drop dash__fw_none

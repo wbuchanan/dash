@@ -812,6 +812,38 @@ class TestStoredPoints:
         assert [getattr(i.label, "value", i.label)
                 for i in figs[0].legend[0].items] == texts
 
+    def test_a_horizontal_layer_is_turned(self, tmp_path):
+        """BUGS.md 11dec2026: marginsplot, horizontal: the interval is
+        Stata's rcap with ``horizontal``, drawn along x at its level."""
+        layers = cf.model_points("mp_horizontal")
+        plots = cf.points_plots("c_marginsplot", layers)
+        for q, (base, _pts) in zip(plots, layers):
+            if base == "rcap":
+                q["options"]["horizontal"] = "horizontal"
+        figs, _html, _said = standalone(tmp_path, make_spec(
+            plots, graph_options={"legend": "off"}))
+        seg = [r for r in figs[0].renderers
+               if type(r.glyph).__name__ == "Segment"][0]
+        pts = layers[0][1]
+        d, g = seg.data_source.data, seg.glyph
+        assert np.array_equal(_floats(d[g.y0]), _floats(d[g.y1]))
+        for col, axis in ((g.y0, "x"), (g.x0, "y"), (g.x1, "y2")):
+            assert np.array_equal(_floats(d[col]), np.asarray(pts[axis]),
+                                  equal_nan=True)
+
+    def test_a_bar_with_no_value_still_spans_its_place(self, tmp_path):
+        """BUGS.md 11dec2026: marginsplot, recast(bar): twoway's x scale
+        runs half a bar past every row's x, a row with no margin
+        included."""
+        nan = float("nan")
+        plots = cf.points_plots("c_marginsplot", [
+            ("bar", {"x": [1.0, 2.0, 3.0, 4.0, 5.0],
+                     "y": [nan, nan, 5759.0, 5718.0, 7670.0]})])
+        figs, _html, _said = standalone(tmp_path, make_spec(
+            plots, graph_options={"legend": "off"}))
+        assert figs[0].x_range.start <= 0.5
+        assert figs[0].x_range.end >= 5.5
+
     def test_a_point_an_observation_carries_its_row(self, tmp_path):
         """D118: a layer marked ``rows`` whose points are as many as the
         data's rows draws from a copy of the rows with their ids, less
