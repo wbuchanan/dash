@@ -98,6 +98,7 @@ Not measured: whether the current graph changes (the cases start with no graph i
 | D120 (Q-55.6) | Stata's printed text is let print |
 | D121 (Q-55.7) | `estat coefplot`'s chooser reads `e(cmd)`; any other model gets Stata's own refusal |
 | D122 (Q-55.8) | dash refuses, in its own words, a `roccomp, by()` group holding one outcome only, before calling Stata |
+| D123 (batch 55.1, 11dec2026) | After a filter, a graph drawn from a fitted model keeps all three marks: the status line of A-71, the caption over the graph ("Marked layers were computed before the filter") and its layers faded.  Built so at `97b27efa`; nothing to change. |
 
 ## Files
 
