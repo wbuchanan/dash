@@ -5699,7 +5699,7 @@ Summarised from .ultraplan/sections/index.md, which holds them in full:
 
 ### Image pairs
 
-Each command was laid beside Stata's own picture with `scripts/corpus/pairs.py` (D90): 32 pairs in `scripts/corpus/model_pairs.jsonl`, the verdict "cannot be seen" (D89) for every one.  `graphdimension()` has no pair (the tool takes one graph a command).  Open in BUGS.md at the close: the texts of twoway's `xmlabel()` and `ymlabel()` are not painted (left open on the maintainer's word, 11dec2026); the title of `marginsplot, bydimension()` loses its foot under the panel headers when the graph is drawn narrow (found on the gallery page).
+Each command was laid beside Stata's own picture with `scripts/corpus/pairs.py` (D90): 32 pairs in `scripts/corpus/model_pairs.jsonl`, the verdict "cannot be seen" (D89) for every one.  `graphdimension()` has no pair (the tool takes one graph a command).  Open in BUGS.md at the close: the texts of twoway's `xmlabel()` and `ymlabel()` are not painted (left open on the maintainer's word, 11dec2026).  The title of `marginsplot, bydimension()`, which lost its foot under the panel headers on the gallery page, was fixed after the close (11dec2026).
 
 ### Gallery pages
 

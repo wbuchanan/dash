@@ -807,9 +807,16 @@ class TestStoredPoints:
                 plots.append(q)
         plots[0]["options"]["cm"].update(
             pg_by="1", pg_words='note("") legend(off)', pg_ycommon="1",
-            pg_xcommon="1")
+            pg_xcommon="1", pg_raw_title='"Margins"')
         figs, html, said = standalone(tmp_path, make_spec(plots))
         assert len(figs) == 2
+        # BUGS.md 11dec2026: the title's row is by()'s own (its text
+        # lifted 8.4 px), not graph combine's on top of it (11.2 px and
+        # a longer reach), under which the panel headers covered the
+        # title's foot at every size but the graph's own.
+        assert "Margins" in html
+        assert "calc(-8.40px * var(--dash-by-k, 1))" in html
+        assert "calc(-11.20px" not in html
         for f, layers, sub in zip(figs, want, ("Domestic", "Foreign")):
             lines = [r for r in f.renderers
                      if getattr(r, "_dash_points_frozen", False)

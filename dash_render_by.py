@@ -2689,7 +2689,10 @@ def _dash_by_chrome(graph_opts, by_vars, var_labels, scheme=None, seen=None,
                     "margin") or [0.0] * 3)[2])}
     if out.get("head") is not None and "margin-bottom" in dict(
             out["head"].styles or {}) \
-            and _dash_panel_grid(graph_opts) is not None:
+            and _dash_panel_grid(graph_opts) is not None \
+            and _dash_by_is_combine(go.get("by")):
+        # (a by() graph on the panel grid -- marginsplot's bydimension()
+        # -- keeps by()'s own title row, set above)
         # WP-54 54-11: graph combine's title row has no panel margin
         # under it either (``gladder mpg, title(Ladder)`` moves the
         # panels 196.3 of 3240 down, as by()'s title moves its panels):
