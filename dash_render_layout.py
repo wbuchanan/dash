@@ -2090,8 +2090,14 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         # Hosted, the strip follows twoway's unrounded margin past the
         # title's box (Y12: 339.36 of 5400); the labels' place, measured
         # with the whole px (D86), keeps them.
-        _dash_by_ytitle_room(grid.children, _half if _hosted else _lb, m,
-                             hosted=_hosted)
+        _ytc = _dash_by_ytitle_room(grid.children,
+                                    _half if _hosted else _lb, m,
+                                    hosted=_hosted)
+        if not _comb:
+            # twoway's room before the y labels with no y title, and
+            # round a panel that draws its own y axis.
+            _dash_by_axis_room(grid.children, _half, m, _ytc is not None,
+                               hosted=_hosted)
         # D80 batch 9: the outer y axis's labels twoway's room from the
         # plot regions.
         _dash_by_yaxis_span(grid.children)

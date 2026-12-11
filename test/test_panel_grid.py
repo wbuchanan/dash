@@ -286,7 +286,8 @@ def test_a_ladder_is_parted_into_its_panels():
     # A panel that is a graph of its own (graph combine's: irf cgraph)
     # holds its own plot options and draws its own legend.
     plots = cf.ladder_plots("gladder", "mpg", _FACT["mpg"],
-                            codes=("cubic", "log"), grid={})
+                            codes=("cubic", "log"),
+                            grid={"pg_words": "iscale(*.75)"})
     plots[0]["options"]["fcolor"] = "red"
     for p in plots[2:]:
         p["options"]["cm"]["popts"] = 1
@@ -297,8 +298,11 @@ def test_a_ladder_is_parted_into_its_panels():
     assert "fcolor" not in go["panels"][1]["plots"][0]["options"]
     assert go["panels"][1]["graph_options"]["legend"] == "label(1 a)"
     assert "ilegends" not in by
-    assert "ilegends" in dr._dash_panel_grid_route(own)["graphs"][0][
-        "graph_options"]["by"]
+    by = dr._dash_panel_grid_route(own)["graphs"][0]["graph_options"]["by"]
+    assert "ilegends" in by
+    # iscale(*#) multiplies graph combine's size for two graphs (0.75),
+    # not by()'s (irf cgraph).
+    assert "iscale(0.5625)" in by and "*" not in by
 
 
 def test_a_grids_title_row_is_graph_combines(tmp_path):

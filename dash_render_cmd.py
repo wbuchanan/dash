@@ -182,9 +182,26 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
         dict({P + k: v for k, v in pts.items()},
              **({_ROW_ID_COLUMN: ids} if byrow is not None else {})))
     ycols = [P + c for c in ("y", "y2") if c in pts]
+    opts = {k: v for k, v in options.items() if k != "cm"}
+    # The labels Stata's graph holds for the points (a scatteri's texts:
+    # estat aroots, dlabel; varstable, modlabel): the layer's marker
+    # labels, at the clock position the graph gives them.
+    labs = (cm.get("points") or {}).get("labels") \
+        if isinstance(cm.get("points"), dict) else None
+    if base == "scatter" and byrow is None and isinstance(labs, list) \
+            and len(labs) == len(pts["x"]) and not opts.get("mlabel"):
+        src.data[P + "lab"] = ["" if v is None else str(v)[:2045]
+                               for v in labs]
+        opts["mlabel"] = P + "lab"
+        try:
+            pos = int(cm.get("labpos"))
+        except (TypeError, ValueError):
+            pos = None
+        if pos is not None and 0 <= pos <= 12 \
+                and not opts.get("mlabposition"):
+            opts["mlabposition"] = str(pos)
     out = getattr(mapper, "map_" + base)(
-        fig, src, *ycols, P + "x",
-        {k: v for k, v in options.items() if k != "cm"},
+        fig, src, *ycols, P + "x", opts,
         view=None, color_idx=color_idx)
     rends = [r for r in (out if isinstance(out, (list, tuple)) else [out])
              if r is not None and hasattr(r, "data_source")]

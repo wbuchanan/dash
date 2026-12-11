@@ -216,6 +216,65 @@ def _shape_probe(page, widths):
         mp.undo()
 
 
+#: The figure's frame and each side legend's box, in the figure's px.
+_LEGEND_JS = r"""
+<script>
+addEventListener('load', () => setTimeout(() => {
+  const out = [];
+  const visit = (v) => {
+    if (!v) return;
+    if (v.model && v.model.type === 'Figure' && v.frame) {
+      for (const [m, rv] of (v.renderer_views || [])) {
+        if (m.type === 'Legend' && rv.bbox) {
+          out.push({w: v.model.outer_width, h: v.model.outer_height,
+                    frame: [v.frame.bbox.left, v.frame.bbox.right,
+                            v.frame.bbox.top, v.frame.bbox.bottom],
+                    axis: [v.layout.left_panel.bbox.width,
+                           v.layout.bottom_panel.bbox.height],
+                    legend: [rv.bbox.left, rv.bbox.right, rv.bbox.top,
+                             rv.bbox.bottom]});
+        }
+      }
+    }
+    for (const c of (v.child_views || [])) visit(c);
+  };
+  for (const v of Object.values(Bokeh.index)) visit(v);
+  parent.postMessage('DASHPROBE' + JSON.stringify({W: innerWidth, out}),
+                     '*');
+}, 3000));
+</script>
+"""
+
+
+def test_an_aspect_plot_and_its_side_legend_are_centred_together(tmp_path):
+    """twoway places aspectratio()'s plot region in the room its axes
+    and legend leave, the legend beside it (BUGS.md "twoway aspectratio()
+    with a legend at the side", 11dec2026: the plot stood 70 px of 720
+    right of twoway's, the room all on its left).  At 3 o'clock the room
+    left of the y axis is the room right of the legend, and the legend
+    is within 40 px of the frame; at 6 o'clock the legend is under the x
+    axis, not at the figure's foot."""
+    import by_axes_keys_helpers as tbk_h  # noqa: E402
+    plots = [tbk_h._p("scatter"), tbk_h._p("scatter", y="turn")]
+
+    def probe(go):
+        html = TestTheThreeCasesInChrome._page("saved", go, tmp_path, plots)
+        mp = pytest.MonkeyPatch()
+        mp.setattr(responsive_probe, "PROBE_JS", _LEGEND_JS)
+        try:
+            (rec,) = responsive_probe.measure_many(html, (1200,))[1200]["out"]
+        finally:
+            mp.undo()
+        return rec
+    r = probe({"aspectratio": "1", "legend": "on"})
+    left = r["frame"][0] - r["axis"][0]
+    right = r["w"] - r["legend"][1]
+    assert abs(left - right) <= 24, r
+    assert 0 <= r["legend"][0] - r["frame"][1] <= 40, r
+    r = probe({"aspectratio": ".4", "legend": "on position(6) rows(1)"})
+    assert 80 <= r["legend"][2] - r["frame"][3] <= 125, r
+
+
 @pytest.mark.parametrize("mode", ("saved", "served"))
 class TestTheThreeCasesInChrome:
     """WP-45 VF-4 (DECISIONS A-1): a graph keeps twoway's shape at any
@@ -224,14 +283,16 @@ class TestTheThreeCasesInChrome:
     plot region; by(foreign) xsize(8) ysize(4) is 768 x 384."""
 
     @staticmethod
-    def _page(mode, go, tmp_path):
-        """*mode*'s page of ``scatter mpg weight, <go>`` under stcolor."""
+    def _page(mode, go, tmp_path, plots=None):
+        """*mode*'s page of ``scatter mpg weight, <go>`` under stcolor
+        (or of *plots*)."""
         import by_grid_helpers as tg  # noqa: E402
         import by_axes_keys_helpers as tbk_h  # noqa: E402
         from bokeh.document import Document
         from bokeh.embed import file_html
         from bokeh.resources import INLINE
-        spec = tbk_h._spec([tbk_h._graph("g1", tbk_h._ONE, go, title=False)],
+        spec = tbk_h._spec([tbk_h._graph("g1", plots or tbk_h._ONE, go,
+                                         title=False)],
                          scheme="stcolor")
         tag = next(ts_h._SEQ)
         sp = os.path.join(str(tmp_path), "s%d.json" % tag)

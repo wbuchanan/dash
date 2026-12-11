@@ -5207,12 +5207,63 @@ if (s != null && s.ar > 0) {
     iw = Math.min(iw, fb.width + s.added[0] + s.added[1]);
     ih = Math.min(ih, fb.height + s.added[2] + s.added[3]);
   }
+  // What each side draws (its axes, a legend, titles) where that is more
+  // than its border: twoway places the plot region in the room they
+  // leave, so a legend at the side and the plot are centred together
+  // (BUGS.md "twoway aspectratio() with a legend at the side").
+  const lay = view != null ? view.layout : null;
+  const D = ["left_panel", "right_panel", "top_panel", "bottom_panel"].map(
+    (n, i) => {
+      const q = lay != null ? lay[n] : null;
+      const d = (q != null && q.bbox != null)
+        ? (i < 2 ? q.bbox.width : q.bbox.height) : 0;
+      return isFinite(d) ? d : 0;
+    });
+  const C = D.map((d, i) => Math.max(B[i], d));
+  iw = Math.min(iw, Math.max(1, w - C[0] - C[1]));
+  ih = Math.min(ih, Math.max(1, h - C[2] - C[3]));
   const fw = Math.min(iw, ih / s.ar), fh = fw * s.ar;
-  const sx = Math.max(0, iw - fw), sy = Math.max(0, ih - fh);
+  const sx = Math.max(0, w - C[0] - C[1] - fw);
+  const sy = Math.max(0, h - C[2] - C[3] - fh);
   const p = String(s.place || "c");
   const xl = p.includes("e") ? sx : (p.includes("w") ? 0 : sx / 2);
   const yt = p.includes("s") ? sy : (p.includes("n") ? 0 : sy / 2);
-  shift(s, [xl, sx - xl, yt, sy - yt]);
+  const tot = [C[0] + xl, C[1] + sx - xl, C[2] + yt, C[3] + sy - yt];
+  shift(s, tot.map((t, i) => t - B[i]));
+  // BokehJS centres a side's drawings in its border: a legend there is
+  // moved back beside the plot region, the room left outside it.
+  const sides = [fig.left, fig.right, fig.above, fig.below];
+  if (s.loc == null) { s.loc = {}; }
+  for (const [m, rv] of (view != null ? view.renderer_views : [])) {
+    if (m.type !== "Legend" || rv == null || rv.layout == null
+        || rv.layout.bbox == null || rv.bbox == null) { continue; }
+    const i = sides.findIndex((q) => (q || []).includes(m));
+    if (i < 0) { continue; }
+    if (!(m.id in s.loc)) { s.loc[m.id] = m.location; }
+    const o = s.loc[m.id];
+    if (typeof o !== "string") { continue; }
+    const pb = rv.layout.bbox, lw = rv.bbox.width, lh = rv.bbox.height;
+    const g = m.margin == null ? 0 : m.margin;
+    if (!(lw > 0) || !(lh > 0)) { continue; }
+    // The legend's box runs along the plot region, whose size this
+    // step has just set (fw x fh): beside it the legend is placed along
+    // its height, above or below along its width, as twoway centres a
+    // legend on the plot region (estat aroots).
+    const along = i < 2 ? fh : pb.height, across = i < 2 ? pb.width : fw;
+    let vx = o.includes("left") ? g
+      : (o.includes("right") ? across - g - lw : (across - lw) / 2);
+    let vy = o.includes("bottom") ? g
+      : (o.includes("top") ? along - g - lh : (along - lh) / 2);
+    // Where BokehJS keeps the legend's own box in a widened border,
+    // measured 11dec2026 (ctl-aspect-leg* pairs): beside the frame on
+    // the right and above, at the figure's edge on the left, half way
+    // below.
+    const free = Math.max(0, tot[i] - D[i]) / 2;
+    if (i === 0) { vx += 2 * free; } else if (i === 3) { vy += free; }
+    const was = m.location;
+    if (!Array.isArray(was) || Math.abs(was[0] - vx) > 0.5
+        || Math.abs(was[1] - vy) > 0.5) { m.location = [vx, vy]; }
+  }
 }
 const x = item.fxy;
 if (x != null) {

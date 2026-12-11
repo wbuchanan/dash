@@ -87,8 +87,15 @@ def _write(spec, which="auto"):
     vln = d["auto_value_label_names"] if which == "auto" else {}
     with open(sp, "w") as fh:
         json.dump(spec, fh)
+    data = make_data_json(_frame(which), vl, vln, _LABELS)
+    # A date variable is numeric in Stata; its values arrive as its
+    # format writes them, and are no string variable's.
+    for v in (spec.get("build_options") or {}).get("formats") or {}:
+        for k in ("variableTypeIsString", "variableIsString"):
+            if v in data["StataJSON"][k]:
+                data["StataJSON"][k][v] = False
     with open(dp, "w") as fh:
-        json.dump(make_data_json(_frame(which), vl, vln, _LABELS), fh)
+        json.dump(data, fh)
     return tag, sp, dp
 
 

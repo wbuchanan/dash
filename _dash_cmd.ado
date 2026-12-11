@@ -707,6 +707,16 @@ program define _dash_cmd_stata_points, rclass
                         if `"``_sp_at'.serset.sers[`_sp_lv'].name'"' == "`_sp_idv'" global dash__sp_idx `_sp_lv' `_sp_N'
                     }
                 }
+                // The series of the plot's own marker labels (a
+                // scatteri's texts: estat aroots, dlabel).
+                global dash__sp_lab ""
+                if "${dash__sp_idx}" == "" {
+                    local _sp_lv .
+                    capture local _sp_lv = ``_sp_at'.lvar'
+                    if `_sp_lv' < . {
+                        if "`_sp_idv'" == "" | `"``_sp_at'.serset.sers[`_sp_lv'].name'"' != "`_sp_idv'" global dash__sp_lab `_sp_lv'
+                    }
+                }
                 local _sp_ny `"``_sp_at'.serset.sers[`_sp_y'].label'"'
                 if `"`macval(_sp_ny)'"' == "" local _sp_ny `"``_sp_at'.serset.sers[`_sp_y'].name'"'
                 local _sp_nx `"``_sp_at'.serset.sers[`_sp_x'].label'"'
@@ -722,6 +732,7 @@ program define _dash_cmd_stata_points, rclass
                 }
             }
             global dash__sp_idx ""
+            global dash__sp_lab ""
             local _sp_line `"``_sp_gp'.command'"'
             if `"`_sp_fam'"' == "by" local _sp_line `"`.`_sp_g'.command'"'
             if "`_sp_idv'" != "" local _sp_line : subinstr local _sp_line "mlabel(`_sp_idv')" "", all

@@ -549,10 +549,11 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
 {
     external string matrix _dash_cmd_sp_pl
     string scalar  q, m
+    string colvector L
     real matrix    D, E
     real colvector ids
     real rowvector idx
-    real scalar    g, byrow
+    real scalar    g, byrow, lab, pos, i
 
     q = char(34)
     // A panel's layers are numbered on from the panels before it.
@@ -577,7 +578,23 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     m = m + "," + q + "points" + q + ":{" + q + "x" + q + ":[" + invtokens(_dash_json_number17(D[., 1])', ",") + "]"
     m = m + "," + q + "y" + q + ":[" + invtokens(_dash_json_number17(D[., 2])', ",") + "]"
     if (y2 < .) m = m + "," + q + "y2" + q + ":[" + invtokens(_dash_json_number17(D[., 3])', ",") + "]"
+    // The plot's own marker labels (dash__sp_lab: their series), and
+    // the clock position a scatteri keeps in the series before them.
+    lab = strtoreal(st_global("dash__sp_lab"))
+    pos = .
+    if (!byrow & lab < . & lab >= 1 & lab <= st_nvar() & st_nobs() & st_nobs() <= 1000) {
+        L = st_isstrvar(lab) ? st_sdata(., lab) : strofreal(st_data(., lab), st_varformat(lab))
+        for (i = 1; i <= rows(L); i++) L[i] = q + _dash_json_escape(L[i]) + q
+        m = m + "," + q + "labels" + q + ":[" + invtokens(L', ",") + "]"
+        if (lab > 1 & lab - 1 != x & lab - 1 != y) {
+            if (!st_isstrvar(lab - 1)) {
+                pos = st_data(1, lab - 1)
+                if (!(pos >= 0 & pos <= 12 & pos == floor(pos))) pos = .
+            }
+        }
+    }
     m = m + "}," + q + "yname" + q + ":" + q + _dash_json_escape(yname) + q
+    if (pos < .) m = m + "," + q + "labpos" + q + ":" + strofreal(pos)
     m = m + "," + q + "xname" + q + ":" + q + _dash_json_escape(xname) + q
     // A range plot's second variable, by its label in the serset.
     if (y2 < . & st_nvar() >= y2) m = m + "," + q + "y2name" + q + ":" + q + _dash_json_escape(st_varlabel(y2) != "" ? st_varlabel(y2) : st_varname(y2)) + q

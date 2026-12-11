@@ -790,6 +790,26 @@ class TestStoredPoints:
         assert "was drawn from a fitted model" not in html
         assert not [s for s in said if "no glyph mapper" in s], said
 
+    def test_a_layer_s_marker_labels_are_statas(self, tmp_path):
+        """The labels Stata's graph holds for a plot's points (a scatteri's
+        texts: estat aroots, dlabel; varstable, modlabel) are drawn at the
+        points, at the clock position the graph gives them (BUGS.md "The
+        labels of dlabel and modlabel are not drawn", 11dec2026)."""
+        plots = cf.points_plots("c_estat_aroots", [
+            ("scatter", {"x": [-0.227, 0.622], "y": [0.0, 0.0]})])
+        cm = plots[0]["options"]["cm"]
+        cm["points"]["labels"] = ["0.773", "0.378"]
+        cm["labpos"] = 6
+        figs, _html, _said = standalone(tmp_path, make_spec(
+            plots, graph_options={"legend": "off"}))
+        texts = [r for r in figs[0].renderers
+                 if type(r.glyph).__name__ == "Text"]
+        assert len(texts) == 1
+        col = texts[0].glyph.text
+        col = col if isinstance(col, str) else col.field
+        assert list(texts[0].data_source.data[col]) == ["0.773", "0.378"]
+        assert texts[0].glyph.text_baseline == "top"
+
     def test_a_combined_graph_is_a_grid_of_its_panels(self, tmp_path):
         """avplots (section 55-04): the layers name their panels, and
         each panel is a figure of its own points, titles and note."""
@@ -847,6 +867,9 @@ class TestStoredPoints:
         assert "Margins" in html
         assert "calc(-8.40px * var(--dash-by-k, 1))" in html
         assert "calc(-11.20px" not in html
+        # BUGS.md 11dec2026 (xtline): the row's y axis stands in a cell
+        # of its own, as by()'s does, so the columns are one width.
+        assert "dash_by_yaxis_0" in html
         for f, layers, sub in zip(figs, want, ("Domestic", "Foreign")):
             lines = [r for r in f.renderers
                      if getattr(r, "_dash_points_frozen", False)

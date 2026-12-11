@@ -4928,8 +4928,13 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
                                                       "y_range_name")
                         if a.visible and _dash_by_axis_side(fig, a) == "left"]
               for fig in figs}
-    # WP-54 TR-54.9a: a panel grid shares no axis; each panel keeps its own.
-    for r in () if _dash_panel_grid(go) is not None else sorted(_rows):
+    # WP-54 TR-54.9a: a panel grid shares no axis; each panel keeps its
+    # own.  One that is Stata's by() graph (xtline, fcast graph) shares
+    # them as by() does.
+    _pgo = go.get("panel_grid") if isinstance(go, dict) else None
+    _own = _dash_panel_grid(go) is not None and not _dash_panel_flag(
+        (_pgo if isinstance(_pgo, dict) else {}).get("by"))
+    for r in () if _own else sorted(_rows):
         row = sorted(_rows[r], key=lambda t: t[0])
         first = _lefts[id(row[0][1])]
         if not first or any(_lefts[id(f)] for _c, f in row[1:]):
@@ -5169,6 +5174,74 @@ def _dash_by_ytitle_room(children, left_px, m, hosted=False):
     return cell
 
 
+def _dash_by_axis_room(children, left_px, m, titled, hosted=False):
+    """twoway's room left of a by() graph's y labels where no shared y
+    title's cell holds it (BUGS.md "twoway by() with an empty y title",
+    11dec2026).  twoway keeps each panel's margin *left_px* and its room
+    before the labels (``_DASH_BY_YLABEL_ROOM``) whether or not a title
+    is drawn (by_layout_truth.json Y24, noytitles: the labels the title's
+    box further left, no more), and round every panel that draws its own
+    y axis (yrescale, iyaxes: 59 px of 720 between two panels' heading
+    bars, 30 with a shared axis).  (1) Not *titled* (``ytitle("")``,
+    noytitles): each row's outer y axis cell among *children* stands that
+    far from the graph's edge.  (2) A panel that draws its own labelled
+    left y axis takes a spacer (``dash_by_label_room``) outside it, less
+    BokehJS's padding after the labels; its border held the margin
+    alone, which the axis filled.  Lengths are nominal px at the width
+    scale.  Returns the models changed."""
+    from bokeh.models import ColorBar, FixedTicker, LinearColorMapper
+    T = OptionTranslator
+    out = []
+    for c in children or ():
+        cell = c[0]
+        nm = str(getattr(cell, "name", "") or "")
+        outer = nm.startswith("dash_by_yaxis_")
+        if not outer and type(cell).__name__ != "figure":
+            continue
+        if outer and (titled or hosted):
+            continue
+        if not outer and (nm.startswith("dash_by_") or any(
+                getattr(x, "name", None) == "dash_by_label_room"
+                for x in (cell.left or ()))):
+            continue
+        axes = [a for a in (cell.left or ())
+                if not isinstance(a, ColorBar)
+                and hasattr(a, "major_label_text_font_size")
+                and a.visible]
+        if not axes:
+            continue
+        try:
+            lab = T.css_to_pt(axes[0].major_label_text_font_size)
+        except Exception:  # noqa: BLE001
+            lab = None
+        if not lab:
+            continue
+        # Measured 11dec2026 at 720 px (ctl-by-* pairs): with the whole
+        # room the plot regions stood 3 px right of twoway's.
+        room = max(0.0, float(left_px) + _dash_by_ylabel_room(lab, m)
+                   - _DASH_BOKEH_AXIS_PAD_PX)
+        if outer:
+            cell.styles = {**dict(cell.styles or {}),
+                           "margin-left":
+                           "calc(%.4gpx * var(--dash-by-k, 1))" % room}
+            out.append(cell)
+            continue
+        spacer = ColorBar(
+            name="dash_by_label_room", orientation="vertical", padding=0,
+            margin=0, width=max(1, int(round(room))),
+            color_mapper=LinearColorMapper(palette=["#ffffff"], low=0,
+                                           high=1),
+            scale_alpha=0.0, bar_line_color=None, border_line_color=None,
+            background_fill_alpha=0, major_tick_line_color=None,
+            minor_tick_line_color=None, ticker=FixedTicker(ticks=[]),
+            label_standoff=0)
+        spacer._dash_ws_exact = {"width": (room, _DASH_BOKEH_AXIS_PAD_PX)}
+        setattr(spacer, _DASH_GRAPH_TEXT_DONE, True)
+        cell.add_layout(spacer, "left")
+        out.append(cell)
+    return out
+
+
 def _dash_by_left_strips(children, hook, left_px, m):
     """The first column's panel label strips at 8-10 o'clock where twoway
     draws them, left of the outer y axis (D80 batch 9; by_layout_truth.json
@@ -5357,6 +5430,26 @@ def _dash_by_row_gaps(children, rows_px):
         c[0].styles = {**dict(c[0].styles or {}),
                        "margin-top": "calc(-%.4gpx * var(--dash-by-k, 1))"
                        % px}
+    # With no row under the panels (xtitle(""), note("") and no legend
+    # below) twoway still keeps the last row's bottom margin (BUGS.md
+    # "twoway by() with an empty y title", 11dec2026: the x labels' foot
+    # at 405 of 432, dash's at 416).
+    kids = [c for c in children or () if len(c) >= 3]
+    if kids and rows_px > 0:
+        def _end(c):
+            return int(c[1]) + (int(c[3]) if len(c) >= 5 else 1)
+        def _panel(x):
+            return type(x).__name__ == "figure" and not str(
+                getattr(x, "name", "") or "").startswith("dash_by_")
+        ends = [_end(c) for c in kids if _panel(c[0])]
+        last = max(ends) if ends else None
+        if last is not None and not any(int(c[1]) >= last for c in kids):
+            for c in kids:
+                if _panel(c[0]) and _end(c) == last:
+                    c[0].styles = {**dict(c[0].styles or {}),
+                                   "margin-bottom":
+                                   "calc(%.4gpx * var(--dash-by-k, 1))"
+                                   % (rows_px / 2.0)}
 
 
 def _dash_by_ruler_column(children, ruler):
@@ -6134,6 +6227,18 @@ def _dash_panel_grid_route(spec):
             elif "iscale(" not in own and not isby:
                 words.append("iscale(%.6g)"
                              % _dash_panel_grid_mult(len(pans)))
+            elif not isby:
+                # iscale(*#) multiplies graph combine's own size, not
+                # by()'s (irf cgraph draws at iscale(*.75): three graphs
+                # at 0.5625, where by()'s curve gave 0.6375).
+                _star = re.search(
+                    r"\bisc\w*\(\s*\*\s*([0-9]*\.?[0-9]+)\s*\)", own)
+                if _star:
+                    own = (own[:_star.start()] + " "
+                           + own[_star.end():]).strip()
+                    words.append("iscale(%.6g)" % (
+                        _dash_panel_grid_mult(len(pans))
+                        * float(_star.group(1))))
             if own:
                 words.append(own)
             for key in _DASH_PANEL_RAW:

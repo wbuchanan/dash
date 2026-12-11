@@ -300,6 +300,48 @@ class TestCombine:
         assert [n for n in notes if "style(combine)" in n] == []
 
 
+def test_room_before_the_y_labels_without_a_title_cell():
+    """twoway keeps a panel's margin and the room before its y labels
+    with no shared y title, and round each panel that draws its own
+    y axis (BUGS.md "twoway by() with an empty y title", 11dec2026:
+    the plot regions 17 to 24 px of 720 left of twoway's)."""
+    from bokeh.models import ColorBar
+
+    def rooms(by):
+        grid, _r, _n = _built("saved", {"by": by})
+        cells = [c[0] for c in grid.children if str(getattr(
+            c[0], "name", "")).startswith("dash_by_yaxis_")]
+        own = [[x for x in p.left if isinstance(x, ColorBar)
+                and x.name == "dash_by_label_room"]
+               for p in tk._panels(grid)]
+        return grid, cells, own
+    grid, cells, own = rooms("foreign")
+    assert cells and "margin-left" not in cells[0].styles
+    assert own == [[], []]
+    grid, cells, own = rooms("foreign, noytitles")
+    lab = dr.OptionTranslator.css_to_pt(
+        cells[0].left[0].major_label_text_font_size)
+    half = dr._dash_by_spacing(tk._panels(grid)[0], {},
+                               exact=True)[1] / 2.0
+    room = half + dr._dash_by_ylabel_room(lab, float(lab) / 10.0) \
+        - dr._DASH_BOKEH_AXIS_PAD_PX
+    assert cells[0].styles["margin-left"] == \
+        "calc(%.4gpx * var(--dash-by-k, 1))" % room
+    assert own == [[], []]
+    grid, cells, own = rooms("foreign, yrescale")
+    assert not cells and [len(o) for o in own] == [1, 1]
+    assert own[0][0]._dash_ws_exact == {"width": (
+        pytest.approx(room), dr._DASH_BOKEH_AXIS_PAD_PX)}
+    # With no row under the panels the last row keeps its bottom margin
+    # (the x labels' foot at 405 of 432 px, dash's was at 416).
+    assert all("margin-bottom" not in (p.styles or {})
+               for p in tk._panels(grid))
+    grid, _r, _n = _built("saved", {
+        "by": 'foreign, note("") noxtitles', "xtitle": '""'})
+    foot = [(p.styles or {}).get("margin-bottom") for p in tk._panels(grid)]
+    assert foot[0] and foot[0] == foot[1] and foot[0].startswith("calc(")
+
+
 def _strip(fig):
     from bokeh.models import ColorBar
     for side in ("left", "right", "above", "below"):
