@@ -844,6 +844,83 @@ class TestStoredPoints:
                     if getattr(r, "_dash_rows_hull", None))
         assert max(hull["source"].data[hull["x"][0]]) == 40.0
 
+    #: The options Stata's sts graph, by() risktable gives its extra x
+    #: axes (two rows of the three, the header on axis 10), as stored.
+    RISK = [
+        'xlabel(0 "20" 10 "8" 20 "2" , axis(11))',
+        'xlabel(0 "14" 10 "10" 20 "4" , axis(12))',
+        'xtitle("", axis(11))',
+        'xscale(style(scheme sts_risktable) axis(11))',
+        'xlabel(0 "20" 10 "(11)" 20 "2" , labcolor(red) axis(11) )',
+        'xlabel(-2 `"Number at risk"\', custom norescale '
+        'labjustification(right) labstyle(sts_risktitle) axis(10))',
+        'xlabel(-2 `"drug = Placebo"\', add custom norescale '
+        'labjustification(right) labstyle(sts_risktitle) '
+        'labcolor(blue) labsize(small) axis(11))',
+        'xlabel(15 `"Other"\', add custom norescale '
+        'labjustification(right) labstyle(sts_risktitle) axis(12))',
+    ]
+
+    def test_the_risk_tables_rows_are_statas_axes(self):
+        """sts graph, risktable (section 56-05): a row is the numbers
+        Stata labels an extra x axis with, the later rule standing, its
+        colour and size, and its title with the place of its right end."""
+        rows = dr._dash_cmd_risk_rows(self.RISK)
+        assert [r["axis"] for r in rows] == [10, 11, 12]
+        assert rows[0]["title"] == "Number at risk" and not rows[0]["labels"]
+        assert rows[1]["labels"] == [(0.0, "20"), (10.0, "(11)"), (20.0, "2")]
+        assert (rows[1]["color"], rows[1]["title"], rows[1]["at"],
+                rows[1]["tcolor"], rows[1]["tsize"]) == (
+            "red", "drug = Placebo", -2.0, "blue", "small")
+        assert rows[2]["labels"][1] == (10.0, "10") and rows[2]["at"] == 15.0
+        assert dr._dash_cmd_risk_rows(None) == []
+        assert dr._dash_cmd_risk_rows(["xlabel(1 2", 7, "xlabel(, axis(x))"]) == []
+
+    def test_the_risk_table_is_drawn_under_the_x_axis(self, tmp_path):
+        """... drawn as Stata builds it: under the x axis a line a row,
+        its title a text and its numbers the labels of an axis with no
+        line or ticks at their times (so they move with the axis), both
+        on one line; a title left of the range keeps its place and has
+        its room on the left, one inside the range is on the axis."""
+        from bokeh.models import Axis, FixedTicker, Label
+        plots = cf.points_plots("c_sts_graph", [
+            ("line", {"x": [0.0, 10.0, 20.0], "y": [1.0, 0.8, 0.6]})])
+        plain, _h, _s = standalone(tmp_path, make_spec(
+            plots, graph_options={"legend": "off"}))
+        plots[0]["options"]["cm"]["risk"] = self.RISK
+        figs, _html, said = standalone(tmp_path, make_spec(
+            plots, graph_options={"legend": "off"}))
+        fig = figs[0]
+        assert not said, said
+        below = list(fig.below)
+        main = next(i for i, m in enumerate(below) if isinstance(m, Axis))
+        titles = [m for m in below[main + 1:] if isinstance(m, Label)]
+        axes = [m for m in below[main + 1:] if isinstance(m, Axis)]
+        assert [m.text for m in titles] == [
+            "Number at risk", "drug = Placebo", "Other"]
+        # The titles come first, each a line; the header has no numbers.
+        assert below[main + 1:main + 4] == titles and len(axes) == 2
+        for ax, want in zip(axes, ({0: "20", 10: "(11)", 20: "2"},
+                                   {0: "14", 10: "10", 20: "4"})):
+            assert isinstance(ax.ticker, FixedTicker)
+            assert list(ax.ticker.ticks) == [0.0, 10.0, 20.0]
+            assert dict(ax.major_label_overrides) == want
+            assert ax.axis_line_color is None is ax.major_tick_line_color
+        assert axes[0].major_label_text_color == "#ff0000"
+        assert titles[1].text_color == "#0000ff"
+        # A row's numbers stand off up to its own title's line: the
+        # first row's by one line more than the second's.
+        lines = [-a.major_label_standoff for a in axes]
+        assert lines[0] > lines[1] > 0
+        px = dr.OptionTranslator.css_to_pt(
+            axes[1].major_label_text_font_size) * 4.0 / 3.0
+        assert lines[1] == pytest.approx(dr._DASH_RISK_LINE * px, abs=1)
+        # Left of the range: a fixed place and room for the widest title.
+        assert titles[0].x_units == "screen" and titles[0].x_offset < 0
+        assert fig.min_border_left > (plain[0].min_border_left or 0) + 60
+        # Inside the range: on the axis, at Stata's place.
+        assert (titles[2].x_units, titles[2].x) == ("data", 15.0)
+
     def test_a_combined_graph_is_a_grid_of_its_panels(self, tmp_path):
         """avplots (section 55-04): the layers name their panels, and
         each panel is a figure of its own points, titles and note."""

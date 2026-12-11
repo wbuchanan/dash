@@ -5651,6 +5651,8 @@ class DashRenderer:
             _hover_extra_str.split() if _hover_extra_str else [],
             list(self.df.columns))
 
+        # WP-56 56-05: sts graph's risk table, rows under the x axis.
+        _dash_cmd_risk_table(fig, self.scheme)
         # WP-31 D5: scale() over everything drawn, then the overhangs'
         # borders and the figure's box and plot region (WP-45 VF-4), last.
         _dash_title_standoffs(fig)
@@ -5674,6 +5676,8 @@ class DashRenderer:
             getattr(self.scheme, "graphsize_y", None))
         # WP-43: a legend wider than twoway's limit kept inside the graph.
         _dash_legend_fit(fig, graph_opts)
+        # WP-56 56-05: the risk table's row titles and their room.
+        _dash_cmd_risk_place(fig, graph_opts)
         # A legend beside the plot under a title wider than the plot.
         _dash_side_legend_fit(fig, graph_opts)
         return fig

@@ -1211,6 +1211,10 @@ def _dash_side_legend_fit(fig, graph_opts=None):
     box = sum(tr) + (len(tr) - 1) * sp + pw + bw
     mg = lg.margin if isinstance(lg.margin, (int, float)) else 0
     sides = _dash_span_sides(fig)
+    # A left border asked for (a risk table's row titles) is the left
+    # column's width, inside the graph region's margin.
+    room["left"] = max(room["left"], float(fig.min_border_left or 0)
+                       - float(sides[0]) * rs)
     f = _dash_column_share(
         room["left"], room["right"] + box + 2.0 * float(mg), need,
         W / unit - (float(sides[0]) + float(sides[1])) * rs)

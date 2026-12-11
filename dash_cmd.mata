@@ -946,7 +946,7 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
 {
     external string scalar _dash_cmd_ride
     external string matrix _dash_cmd_sp_pl
-    string scalar    t, var, vx, was, first, out, in, head, opts, typed, kept, m, tmp, labs, ax
+    string scalar    t, var, vx, was, first, out, in, head, opts, typed, kept, m, tmp, labs, ax, risk
     string rowvector axn
     string rowvector w, o, drops
     real rowvector   at, c
@@ -973,6 +973,10 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
     // empty saving(), and by() (marginsplot): its own options go to the
     // caller's local _sp_byo, for the grid.
     if (ustrregexm(drop, "(name\([^)]*\))")) t = subinstr(t, ustrregexs(1), "", 1)
+    // (sts graph, risktable writes it name(<name>, replace).)
+    if (ustrregexm(drop, "name\(([^)]*)\)")) {
+        if (strtrim(ustrregexs(1)) != "") t = subinstr(t, "name(" + strtrim(ustrregexs(1)) + ", replace)", "", 1)
+    }
     t = ustrregexra(t, "(?<![A-Za-z0-9_])saving\([ ]*\)", "")
     st_local("_sp_byo", "")
     pos = strpos(t, " by(")
@@ -1035,10 +1039,32 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
         }
         sorted = 0
         kept = ""
+        risk = ""
         for (i = 1; i <= cols(o); i++) {
             if (ustrregexm(o[i], "^sort([ ]*\(.*\))?$")) {
                 sorted = 1
                 continue
+            }
+            // sts graph's risk table (WP-56 56-05): Stata builds it as
+            // x axes 10 and up whose tick labels are the numbers and
+            // the row titles.  Their options go to the plot's member
+            // as they are ("risk": [..]) for the renderer, and the plot
+            // keeps the axes dash's twoway has.
+            if (ustrregexm(o[i], "^x(label|title|scale|tick|mlabel|mtick)[ ]*\(.*axis\([ ]*[1-9][0-9]+[ ]*\).*\)$")) {
+                risk = risk + (risk == "" ? "" : ",") + char(34) + _dash_json_escape(o[i]) + char(34)
+                continue
+            }
+            if (ustrregexm(o[i], "^maxaxes[ ]*\(.*\)$") | o[i] == "xoverhang") continue
+            if (ustrregexm(o[i], "^xaxis[ ]*\(([0-9 ]+)\)$")) {
+                axn = tokens(ustrregexs(1))
+                ax = ""
+                for (nv = 1; nv <= cols(axn); nv++) {
+                    if (strtoreal(axn[nv]) <= 2) ax = ax + " " + axn[nv]
+                }
+                if (cols(tokens(ax)) < cols(axn)) {
+                    if (strtrim(ax) != "" & strtrim(ax) != "1") kept = kept + " xaxis(" + strtrim(ax) + ")"
+                    continue
+                }
             }
             if (cols(drops)) {
                 if (anyof(drops, ustrregexm(o[i], "^([a-z]+)") ? ustrregexs(1) : "")) continue
@@ -1064,6 +1090,10 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
             }
         }
         out = out + kept + ")"
+        if (risk != "") {
+            m = st_global("dash__cm_m" + strofreal(j + 1 + off))
+            if (m != "") st_global("dash__cm_m" + strofreal(j + 1 + off), substr(m, 1, strlen(m) - 1) + "," + char(34) + "risk" + char(34) + ":[" + risk + "]}")
+        }
         for (i = j + 1; i <= j + k; i++) {
             if (_dash_cmd_sp_pl[i, 1] == "scatter" & !sorted & strtoreal(_dash_cmd_sp_pl[i, 4]) == nobs & nobs > 0) {
                 m = st_global("dash__cm_m" + strofreal(i + off))

@@ -150,6 +150,243 @@ def _dash_cmd_scheme_colour(mapper, value):
         m.group(2) or "")
 
 
+_DASH_RISK_RULE_RE = re.compile(
+    r"\s*(-?[0-9.]+(?:[eE][-+]?[0-9]+)?)\s*(?:`\"(.*?)\"'|\"(.*?)\")")
+_DASH_RISK_SUB_RE = re.compile(r"([a-z]+)\(\s*([^()]*?)\s*\)")
+
+#: sts graph's risk table, measured on twoway's pictures under each of
+#: the 26 schemes dash ships (11dec2026): its texts are 3.4722 relative
+#: units (gsize medsmall) whatever the scheme's tick labels are, in the
+#: tick labels' colour; the rows' baselines are 1.133 of the text's size
+#: apart, the first 1.2 of it under the x title's.
+_DASH_RISK_SIZE = "medsmall"
+_DASH_RISK_PITCH = 1.133
+_DASH_RISK_FIRST = 1.2
+#: BokehJS's row for a text under the plot and the text's descent, in
+#: the text's size.
+_DASH_RISK_LINE = 1.15
+_DASH_RISK_DESCENT = 0.25
+
+
+def _dash_cmd_risk_rows(tokens):
+    """The rows of sts graph's risk table, from the options Stata's own
+    graph command gives x axes 10 and up (``cm["risk"]``, WP-56 56-05):
+    ``xlabel(# "text" ..., [labcolor() labsize()] axis(N))`` holds row N's
+    numbers at their times (a later one for the same axis replaces them;
+    one with no rule styles them), and ``xlabel(# "title", [add] custom
+    ... axis(N))`` its title, whose right end is at x = #.  Returns a
+    list of ``{"axis", "title", "at", "labels": [(x, text), ..],
+    "color", "size", "tcolor", "tsize"}`` in the axes' order, [] for
+    anything unreadable; never raises."""
+    rows = {}
+    for tok in tokens if isinstance(tokens, (list, tuple)) else ():
+        if not isinstance(tok, str) or not tok.startswith("xlabel("):
+            continue
+        body = tok[len("xlabel("):-1]
+        # The first comma outside quotes and parentheses.
+        depth, quote, cut = 0, False, None
+        for i, ch in enumerate(body):
+            if ch == '"':
+                quote = not quote
+            elif not quote and ch == "(":
+                depth += 1
+            elif not quote and ch == ")":
+                depth -= 1
+            elif not quote and depth == 0 and ch == ",":
+                cut = i
+                break
+        rules, subs = (body, "") if cut is None else (body[:cut],
+                                                      body[cut + 1:])
+        sub = dict(_DASH_RISK_SUB_RE.findall(subs))
+        try:
+            n = int(sub.get("axis", ""))
+        except ValueError:
+            continue
+        row = rows.setdefault(n, {"axis": n, "title": "", "at": None,
+                                  "labels": [], "color": "", "size": "",
+                                  "tcolor": "", "tsize": ""})
+        pairs = []
+        for m in _DASH_RISK_RULE_RE.finditer(rules):
+            try:
+                x = float(m.group(1))
+            except ValueError:
+                continue
+            if math.isfinite(x):
+                pairs.append((x, m.group(2) if m.group(2) is not None
+                              else m.group(3)))
+        custom = re.search(r"(?<![a-z])custom(?![a-z(])", subs) is not None
+        if custom:
+            if pairs:
+                row["at"], row["title"] = pairs[0]
+            row["tcolor"] = sub.get("labcolor", row["tcolor"])
+            row["tsize"] = sub.get("labsize", row["tsize"])
+        else:
+            if pairs:
+                row["labels"] = pairs
+            row["color"] = sub.get("labcolor", row["color"])
+            row["size"] = sub.get("labsize", row["size"])
+    return [rows[n] for n in sorted(rows)]
+
+
+def _dash_cmd_risk_table(fig, scheme=None):
+    """Draw sts graph's risk table under *fig*'s x axis as Stata builds
+    it (WP-56 56-05, A-76): each row (``fig._dash_risk_rows``,
+    :func:`_dash_cmd_risk_rows`) an x axis of its own under the x axis
+    and its title, its line and ticks unseen, its tick labels the row's
+    numbers at their times -- so the numbers stay under their times when
+    the reader zooms or pans (ruling Q-56.6) -- and the row's title a
+    text whose right end is where Stata puts it, left of the plot (at
+    the graph's first drawn range), kept there.  The figure's left
+    border is made wide enough for the widest title.  The texts'
+    size, colour and gaps are the measured ones (``_DASH_RISK_SIZE``),
+    risktable()'s own colour and size over them.  Returns the axes
+    added ([] for none); a figure with no rows is left as it is."""
+    from bokeh.models import Axis, FixedTicker, Label, LinearAxis, LogAxis
+    rows = getattr(fig, "_dash_risk_rows", None) or []
+    if not rows or getattr(fig, "_dash_risk_axes", None):
+        return []
+    T = OptionTranslator
+    sch = scheme if scheme is not None else getattr(fig, "_dash_scheme",
+                                                    None)
+    ref = T.size_ref_of(fig)
+    base_pt = T.resolve_size(_DASH_RISK_SIZE, "text", 10.0, ref)
+    ink = getattr(sch, "tick_label_color", None) or "#000000"
+    main = next((m for m in fig.below if isinstance(m, Axis)), None)
+    kind = LogAxis if isinstance(main, LogAxis) else LinearAxis
+    at = (fig.below.index(main) + 1) if main is not None else 0
+
+    def pt_of(text, dflt):
+        try:
+            return max(0.0, T.resolve_size(text, "text", dflt, ref)) \
+                if str(text or "").strip() else dflt
+        except ValueError:
+            return dflt
+
+    def colour(text, dflt):
+        try:
+            return T.parse_color_alpha(text)[0] \
+                if str(text or "").strip() else dflt
+        except ValueError:
+            return dflt
+
+    axes = []
+    ticks = sorted({x for r in rows for x, _t in r["labels"]})
+    # BokehJS gives a text under the plot a row of its own, its font's
+    # height (measured: 17 px at 15 px, twoway's pitch), and draws it at
+    # the row's lower edge; an axis after it whose labels stand off by
+    # minus that height or more takes no room and draws its numbers that
+    # far up.  So the rows' titles come first (a blank for none), each
+    # its row's room, then the rows' axes, each standing off up to its
+    # own title's row.
+    line = []
+    for r in rows:
+        pt = pt_of(r["size"], base_pt)
+        title = str(r["title"] or "")
+        tpt = pt_of(r["tsize"], pt) if title.strip() else pt
+        tpx = tpt * T.PX_PER_PT
+        lab = Label(
+            x=0, y=0, x_units="screen", y_units="screen",
+            text=title if title.strip() else "\u00a0",
+            text_align="right", text_baseline="bottom",
+            text_font_size="%.4gpt" % tpt, text_line_height=1.0,
+            text_color=colour(r["tcolor"], colour(r["color"], ink)),
+            # (The text's descent is under the numbers' line.)
+            x_offset=0, y_offset=_DASH_RISK_DESCENT * tpx,
+            tags=["dash_risk_title"])
+        fig.below.insert(at, lab)
+        at += 1
+        axes.append(lab)
+        line.append(int(round(_DASH_RISK_LINE * tpx)))
+        # The title's estimated width and its place on the x axis.
+        lab._dash_risk_title = (
+            _dash_tw_text_em(title) * tpx if title.strip() else 0.0,
+            float(r["at"]) if r["at"] is not None else None)
+    for k, r in enumerate(rows):
+        labs = dict(r["labels"])
+        if not labs:
+            continue
+        pt = pt_of(r["size"], base_pt)
+        ax = kind(
+            ticker=FixedTicker(ticks=list(ticks)),
+            major_label_overrides={
+                (int(x) if float(x).is_integer() else x):
+                (labs.get(x) or "\u00a0") for x in ticks},
+            axis_line_color=None, major_tick_line_color=None,
+            minor_tick_line_color=None, major_tick_in=0, major_tick_out=0,
+            major_label_standoff=-sum(line[k:]),
+            major_label_text_font_size="%.4gpt" % pt,
+            major_label_text_color=colour(r["color"], ink),
+            axis_label=None, tags=["dash_risk_row"])
+        fig.below.insert(at, ax)
+        at += 1
+        axes.append(ax)
+    fig._dash_risk_axes = axes
+    return axes
+
+
+def _dash_cmd_risk_place(fig, graph_opts=None):
+    """Place the risk table's row titles and make room for them
+    (:func:`_dash_cmd_risk_table`), once *fig*'s box is known
+    (``_dash_nominal_px``).  Stata puts each title's right end at a
+    place on the x axis (``xlabel(-2 ...)`` on a range from -1: measured
+    9.6 px left of the plot region in a 720-px graph) and widens the
+    left of the graph until the widest title is inside the graph
+    region's margin (the plot region's left edge 133 px where it is 68
+    without the table; 111 px with the titles at 3, inside the range).
+    A place left of the range is kept as that many px left of the plot
+    region, so the titles stay when the reader zooms; a place inside the
+    range is on the axis, in its units, and moves with the numbers.  The
+    plot region's width is estimated from the graph's width less the
+    left border asked for and the right side's panels (a legend by
+    ``_dash_legend_tracks``).  Nothing without a table."""
+    from bokeh.models import Label, Legend
+    nom = getattr(fig, "_dash_nominal_px", None)
+    labs = [m for m in fig.below if isinstance(m, Label)
+            and getattr(m, "_dash_risk_title", None) is not None]
+    if not labs or not nom:
+        return
+    T = OptionTranslator
+    unit = T.size_ref_of(fig) / 4.0
+    W, H = float(nom[0]) / unit, float(nom[1]) / unit
+    rs = min(W, H) / 100.0
+    sides = _dash_span_sides(fig)
+    try:
+        lo, hi = float(fig.x_range.start), float(fig.x_range.end)
+    except (TypeError, ValueError, AttributeError):
+        lo = hi = float("nan")
+    ok = math.isfinite(lo) and math.isfinite(hi) and hi > lo
+    right = float(sides[1]) * rs
+    for m in list(fig.right or ()):
+        if isinstance(m, Legend):
+            fs = (T.css_to_pt(m.label_text_font_size) or 0.0) * T.PX_PER_PT
+            if m.visible and m.items and fs > 0:
+                tr, sp, pw, bw = _dash_legend_tracks(
+                    m, fs, _dash_scale_factor(graph_opts or {}) or 1.0)
+                mg = m.margin if isinstance(m.margin, (int, float)) else 0
+                right += sum(tr) + max(0, len(tr) - 1) * sp + pw + bw \
+                    + 2.0 * float(mg)
+        else:
+            right += _dash_panel_room(m) or 0.0
+    room = float(sides[0]) * rs
+    need = 0.0
+    for m in labs:
+        wide, at = m._dash_risk_title
+        share = (lo - at) / (hi - lo) if ok and at is not None else 0.0
+        # The plot region's width with this title's room on the left.
+        frame = max(1.0, (W - wide - room - right) / (1.0 + share)) \
+            if share > -1.0 else 1.0
+        gap = share * frame
+        if share < 0.0:
+            m.x, m.x_units, m.x_offset = at, "data", 0
+        else:
+            m.x, m.x_units, m.x_offset = 0, "screen", -gap
+        if wide > 0:
+            need = max(need, wide + gap + room)
+    if need > 0:
+        fig.min_border_left = int(round(max(
+            float(fig.min_border_left or 0), need)))
+
+
 def _dash_cmd_scheme_colours(spec, mapper):
     """*spec* with ``scheme p#`` colours of its stored-points plots
     (those whose options hold ``cm``) written as the page scheme's
@@ -208,6 +445,9 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
             cm.get("points") if isinstance(cm.get("points"), dict)
             else {}) else {}))
     held = fig.__dict__.setdefault("_dash_cmd_held", {})
+    if cm.get("risk"):
+        # sts graph's risk table, drawn once the axes are finished.
+        fig._dash_risk_rows = _dash_cmd_risk_rows(cm.get("risk"))
     byrow = _dash_cmd_points_rows(mapper, cm, pts, source)
     if byrow is not None:
         ids = byrow.pop(_ROW_ID_COLUMN)
