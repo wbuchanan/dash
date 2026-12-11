@@ -5674,6 +5674,8 @@ class DashRenderer:
             getattr(self.scheme, "graphsize_y", None))
         # WP-43: a legend wider than twoway's limit kept inside the graph.
         _dash_legend_fit(fig, graph_opts)
+        # A legend beside the plot under a title wider than the plot.
+        _dash_side_legend_fit(fig, graph_opts)
         return fig
 
     def _add_glyph(

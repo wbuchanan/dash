@@ -212,6 +212,71 @@ class TestDrawn:
         assert w is not None and abs(w - (x1 - x0) / 7.5) < 6, w
 
 
+def _side_fit(go):
+    """``(share, figure)``: the width a side legend's own stylesheet
+    (``dash_legend_sidefit``) gives it over its natural box's, None when
+    it has no such sheet -- three lines on auto's data (two-digit y labels, as measured) under stcolor,
+    the legend in one row beside the plot, with graph options *go*."""
+    from bokeh.models import Legend, Plot
+    plots = [bk._p("line", y=y, sort="") for y in ("mpg", "headroom", "g10")]
+    go = dict({"legend": 'rows(1) label(1 "drug = Placebo") '
+                         'label(2 "drug = Other") label(3 "drug = NA")',
+               "xtitle": '"Weight (lbs.)"'}, **go)
+    spec = bk._spec([bk._graph("g1", plots, go, title=False)])
+    roots, _notes, _o = bk._build("saved", spec)
+    fig = [m for r in roots for m in r.references()
+           if isinstance(m, Plot) and m.renderers][0]
+    lg = [m for m in fig.right if isinstance(m, Legend)][0]
+    T = dr.OptionTranslator
+    fs = T.css_to_pt(lg.label_text_font_size) * T.PX_PER_PT
+    gw, lg.glyph_width = lg.glyph_width, getattr(lg, "_dash_gw0",
+                                                 lg.glyph_width)
+    tr, sp, pw, bw = dr._dash_legend_tracks(lg, fs)
+    lg.glyph_width = gw
+    for ss in lg.stylesheets:
+        if "dash_legend_sidefit" in (getattr(ss, "tags", None) or []):
+            m = re.search(r"width:calc\(([0-9.e+]+)px", ss.css)
+            return float(m.group(1)) / (sum(tr) + 2 * sp + pw + bw), fig
+    return None, fig
+
+
+class TestASideLegendUnderAWideTitle:
+    """BUGS.md "A title wider than the plot does not narrow a legend
+    beside it" (11dec2026).  Measured on twoway's pictures 720 px wide
+    (stcolor; three lines of auto's data, the legend in one row at 3
+    o'clock, its keys labelled drug = Placebo, drug = Other, drug = NA):
+    a title, subtitle or note that is not spanned needs the plot's column
+    its estimated width plus 1.2 relative units a side, and when that and
+    the side columns' natural widths are more than the graph, every
+    column is drawn the same share of its natural width, each key text
+    whole from its column's start.  The first two keys start 168.5 px
+    apart under title("Kaplan") (the plot's right edge at 248 px), 142.5
+    px under "Kaplan Meier survival estimates" (313.5 px), and 133.5 px
+    under "Kaplan Meier survival estimates and more" (355.5 px); the
+    last title with span, 168.5 px."""
+
+    @pytest.mark.parametrize("go, share", [
+        ({"title": '"Kaplan"'}, None),
+        ({"title": '"Kaplan Meier survival estimates"'}, 142.5 / 168.5),
+        ({"title": '"Kaplan Meier survival estimates and more"'},
+         133.5 / 168.5),
+        ({"subtitle": '"Kaplan Meier survival estimates and more words"'},
+         135.0 / 168.5),
+        ({"note": '"Kaplan Meier survival estimates and more words than '
+                  'fit in a small place"'}, 133.5 / 168.5),
+        ({"title": '"Kaplan Meier survival estimates and more", span'},
+         None)])
+    def test_the_columns_take_twoways_share(self, go, share):
+        got, fig = _side_fit(go)
+        if share is None:
+            assert got is None
+            return
+        assert got is not None and abs(got - share) < 0.04, (got, share)
+        # The keys are drawn the share of their length too.
+        lg = [m for m in fig.right if type(m).__name__ == "Legend"][0]
+        assert abs(lg.glyph_width / lg._dash_gw0 - share) < 0.06
+
+
 #: stcolor's graph (7.5 x 4.5 inches) and its graph region margin, 3.5
 #: relative units of 32.4 SVG units (the 4.5-inch side).
 _ST_W, _ST_M = 5400.0, 3.5 * 32.4

@@ -1094,15 +1094,7 @@ def _dash_legend_fit(fig, graph_opts=None):
             inner = sum(tr) + (nc - 1) * sp
             if (nc and avail > 0 and math.isfinite(avail)
                     and pw + bw + inner > avail + 0.5):
-                s = max(0.0, avail - pw - bw) / inner if inner > 0 else 0.0
-                share = [max(0.0, s * t + (s - 1.0) * sp) for t in tr[:-1]]
-                share.append(s * tr[-1])
-                css = (":host{box-sizing:border-box;"
-                       "width:calc(%.4gpx * var(--dash-k, 1));}"
-                       ":host .bk-grid{width:auto;grid-template-columns:%s;}"
-                       % (min(avail, 1e5), " ".join(
-                           "minmax(0,%.4gfr)" % max(1e-4, v / fs)
-                           for v in share)))
+                css = _dash_legend_fit_css(tr, sp, pw, bw, avail, fs)
         lg.stylesheets = [ss for ss in lg.stylesheets
                           if "dash_legend_fit" not in (
                               getattr(ss, "tags", None) or [])] + (
@@ -1110,6 +1102,127 @@ def _dash_legend_fit(fig, graph_opts=None):
             if css else [])
         out += css
     return out
+
+
+def _dash_legend_fit_css(tr, sp, pw, bw, avail, fs):
+    """The CSS that draws a legend's box *avail* px wide (times the width
+    scale's factor ``--dash-k``) with its columns *tr* (px, *sp* between
+    them, inside padding *pw* and border *bw*) moved together in
+    proportion, each text whole from its column's start
+    (:func:`_dash_legend_fit`, :func:`_dash_side_legend_fit`); *fs* is
+    the key text's size in px.  Only numbers reach the CSS."""
+    inner = sum(tr) + (len(tr) - 1) * sp
+    s = max(0.0, avail - pw - bw) / inner if inner > 0 else 0.0
+    share = [max(0.0, s * t + (s - 1.0) * sp) for t in tr[:-1]]
+    share.append(s * tr[-1])
+    return (":host{box-sizing:border-box;"
+            "width:calc(%.4gpx * var(--dash-k, 1));}"
+            ":host .bk-grid{width:auto;grid-template-columns:%s;}"
+            % (min(avail, 1e5), " ".join(
+                "minmax(0,%.4gfr)" % max(1e-4, v / fs) for v in share)))
+
+
+def _dash_side_legend_fit(fig, graph_opts=None):
+    """A legend beside the plot under a title wider than the plot, as
+    twoway draws it (BUGS.md "A title wider than the plot does not narrow
+    a legend beside it", 11dec2026; sts graph, by() ci): a title,
+    subtitle, note or caption that is not spanned needs the plot's column
+    its estimated width (``_dash_tw_text_em``) plus
+    ``_DASH_LEGEND_FIT_RS`` times scale() a side, and when that, the side
+    panels (``_dash_panel_room``) and the legend's estimate
+    (``_dash_legend_tracks``, its margins with it) are more than the
+    graph less its region's margin, twoway draws every column the share
+    ``_dash_column_share`` of its natural width: the legend's box that
+    share of its width with its columns moved together, each text whole
+    from its column's start, its keys that share of their length, and the
+    left side narrowed by its part (``_dash_side_shrink``).  Measured on
+    twoway's pictures (test_legend_column.py
+    TestASideLegendUnderAWideTitle).  The Legend's own stylesheet tagged
+    ``dash_legend_sidefit`` holds the box; the keys' first length is kept
+    (``_dash_gw0``), so a second call starts from it.  One legend beside
+    the plot only; a legend with holes, a width() or key columns of its
+    own, a by() graph and a side that holds anything but axes, titles and
+    the legend are left as they are.  Run after the figure's box is
+    known.  Returns the CSS ('' for none)."""
+    from bokeh.models import InlineStyleSheet, Legend, Title
+    T = OptionTranslator
+    legs = [(side, lg) for side in ("left", "right")
+            for lg in list(getattr(fig, side, None) or ())
+            if isinstance(lg, Legend)
+            and str(lg.name or "") != "dash_colorvar_legend"]
+    for _side, lg in legs:
+        lg.stylesheets = [ss for ss in lg.stylesheets
+                          if "dash_legend_sidefit" not in (
+                              getattr(ss, "tags", None) or [])]
+        gw0 = getattr(lg, "_dash_gw0", None)
+        if gw0 is not None:
+            lg.glyph_width = gw0
+    nom = getattr(fig, "_dash_nominal_px", None)
+    if (not nom or len(legs) != 1 or getattr(fig, "_dash_by_graph", False)
+            or str(getattr(fig, "name", "") or "").startswith("dash_by")):
+        return ""
+    lg = legs[0][1]
+    fs = (T.css_to_pt(lg.label_text_font_size) or 0.0) * T.PX_PER_PT
+    gw = lg.glyph_width
+    if (not lg.visible or not lg.items or fs <= 0
+            or not isinstance(gw, int) or gw <= 0
+            or getattr(lg, "_dash_hole_tracks", None)
+            or any(k is not None
+                   for k in (getattr(lg, "_dash_key_cols", None) or ()))
+            or any("min-width" in str(getattr(ss, "css", ""))
+                   for ss in lg.stylesheets if "dash_legend_layout" in (
+                       getattr(ss, "tags", None) or []))):
+        return ""
+    unit = T.size_ref_of(fig) / 4.0
+    scale = _dash_scale_factor(graph_opts or {}) or 1.0
+    W, H = float(nom[0]), float(nom[1])
+    rs = min(W, H) / 100.0 / unit
+    bm = _DASH_LEGEND_FIT_RS * scale * rs
+    # The texts in the plot's column: those the span hook does not place.
+    spanned = {id(it[0]) for c in fig.js_property_callbacks.get(
+        "change:" + _DASH_SPAN_KEYS[0], [])
+        if getattr(c, "code", None) == _DASH_SPAN_JS
+        for it in c.args.get("items", [])}
+    texts = [fig.title] + [m for side in ("above", "below")
+                           for m in list(getattr(fig, side, None) or ())
+                           if isinstance(m, Title)]
+    need = 0.0
+    for t in texts:
+        text = str(getattr(t, "text", "") or "")
+        if (t is None or not t.visible or not text.strip()
+                or id(t) in spanned):
+            continue
+        ft = (T.css_to_pt(t.text_font_size) or 0.0) * T.PX_PER_PT
+        need = max(need, _dash_tw_text_em(text) * ft + 2.0 * bm)
+    if need <= 0:
+        return ""
+    room = {}
+    for side in ("left", "right"):
+        tot = 0.0
+        for m in list(getattr(fig, side, None) or ()):
+            px = 0.0 if m is lg else _dash_panel_room(m)
+            if px is None:
+                return ""
+            tot += px
+        room[side] = tot
+    tr, sp, pw, bw = _dash_legend_tracks(lg, fs, scale)
+    if not tr:
+        return ""
+    box = sum(tr) + (len(tr) - 1) * sp + pw + bw
+    mg = lg.margin if isinstance(lg.margin, (int, float)) else 0
+    sides = _dash_span_sides(fig)
+    f = _dash_column_share(
+        room["left"], room["right"] + box + 2.0 * float(mg), need,
+        W / unit - (float(sides[0]) + float(sides[1])) * rs)
+    if f >= 1.0:
+        return ""
+    css = _dash_legend_fit_css(tr, sp, pw, bw, f * box, fs)
+    lg._dash_gw0 = gw
+    lg.glyph_width = max(1, int(round(gw * f)))
+    lg.stylesheets = list(lg.stylesheets) + [
+        InlineStyleSheet(css=css, tags=["dash_legend_sidefit"])]
+    _dash_side_shrink(fig, "left", room["left"] * (1.0 - f))
+    return css
 
 
 #: alignment() of the key texts -> how far twoway moves each text, in its

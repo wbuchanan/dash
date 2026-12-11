@@ -12,6 +12,7 @@ Stata's time-series, survival and epidemiology graphs (ac, pac, xcorr, pergram, 
 
 ### Fixed
 
+- A title, subtitle, note or caption wider than the plot now narrows a legend beside the plot as twoway does: the legend's columns and keys move together, each key text drawn whole, and the plot takes the room (`sts graph, by() ci`, `marginsplot` and any graph with a long title and a legend at the side).  The title is no longer cut at the left.
 - A graph of stored points (the graphs from a fitted model too) on data whose first numeric variable is a date no longer draws on a date axis; a graph whose own axis is a date is ticked as twoway ticks dates.
 - A graph of several panels that are graphs of their own (`avplots`, `irf cgraph`) gives each panel its own plot options and, where Stata's panel has one, its own legend; a legend drawn on a panel (`by(, ilegends)` too) is drawn at the panel's size.
 - `by()` with no y title keeps the room twoway keeps before the y labels, round each panel that draws its own y axis too, and the last row's bottom margin when nothing stands under the panels.
