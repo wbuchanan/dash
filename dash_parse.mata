@@ -2377,7 +2377,9 @@ string matrix _dash_first_words()
              "bayesfcast", "graph", "bayesfcast", "g", "c_bayesfcast_graph", "_dash_cmd", "", "1", "" \
              "bayesirf", "graph", "bayesirf", "g", "c_bayesirf_graph", "_dash_cmd", "", "1", "" \
              "bayesirf", "cgraph", "bayesirf", "cg", "c_bayesirf_cgraph", "_dash_cmd", "", "1", "" \
-             "bayesirf", "ograph", "bayesirf", "og", "c_bayesirf_ograph", "_dash_cmd", "", "1", "")
+             "bayesirf", "ograph", "bayesirf", "og", "c_bayesirf_ograph", "_dash_cmd", "", "1", "" \
+             "sts", "graph", "sts", "g", "c_sts_graph", "_dash_cmd", "", "1", "" \
+             "sts", "", "sts", "", "c_sts", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

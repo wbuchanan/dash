@@ -80,6 +80,8 @@ FUNCTIONS = {
  'GlyphMapper._fit_agg_config.<locals>._axis': 'test/test_js_fit_refit.py::TestTheConfig::test_date_kinds',
  'GlyphMapper._contour_parts': 'test/test_noted_drawn.py::TestContourParts::test_alpattern_and_sort_dash_a_hairline',
  'GlyphMapper._colorvar_key_cell': 'test/test_colorvar_key.py::TestTheAxisKey::test_probe',
+ '_dash_cmd_scheme_colours': 'test/test_cmd_forms.py::TestStoredPoints::test_sts_graph_s_band_colour_and_scale_are_statas',
+ '_dash_cmd_scheme_colour': 'test/test_cmd_forms.py::TestStoredPoints::test_sts_graph_s_band_colour_and_scale_are_statas',
  '_dash_by_axis_room': 'test/test_by_layout.py::test_room_before_the_y_labels_without_a_title_cell',
  '_dash_by_row_gaps.<locals>._end': 'test/test_by_layout.py::test_room_before_the_y_labels_without_a_title_cell',
  '_dash_by_row_gaps.<locals>._panel': 'test/test_by_layout.py::test_room_before_the_y_labels_without_a_title_cell',

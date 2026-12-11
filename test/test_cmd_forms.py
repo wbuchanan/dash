@@ -795,20 +795,54 @@ class TestStoredPoints:
         texts: estat aroots, dlabel; varstable, modlabel) are drawn at the
         points, at the clock position the graph gives them (BUGS.md "The
         labels of dlabel and modlabel are not drawn", 11dec2026)."""
-        plots = cf.points_plots("c_estat_aroots", [
-            ("scatter", {"x": [-0.227, 0.622], "y": [0.0, 0.0]})])
-        cm = plots[0]["options"]["cm"]
-        cm["points"]["labels"] = ["0.773", "0.378"]
-        cm["labpos"] = 6
-        figs, _html, _said = standalone(tmp_path, make_spec(
+        # (sts graph, atrisk: an unseen connected plot's labels.)
+        for key, base in (("c_estat_aroots", "scatter"),
+                          ("c_sts_graph", "connected")):
+            plots = cf.points_plots(key, [
+                (base, {"x": [-0.227, 0.622], "y": [0.0, 0.0]})])
+            cm = plots[0]["options"]["cm"]
+            cm["points"]["labels"] = ["0.773", "0.378"]
+            cm["labpos"] = 6
+            if base == "connected":
+                # Stata's own option names a variable of its working data.
+                plots[0]["options"].update(mlabel="__000006", msymbol="none")
+            figs, _html, _said = standalone(tmp_path, make_spec(
+                plots, graph_options={"legend": "off"}))
+            texts = [r for r in figs[0].renderers
+                     if type(r.glyph).__name__ == "Text"]
+            assert len(texts) == 1, base
+            col = texts[0].glyph.text
+            col = col if isinstance(col, str) else col.field
+            assert list(texts[0].data_source.data[col]) == ["0.773", "0.378"]
+            assert texts[0].glyph.text_baseline == "top"
+
+    def test_sts_graph_s_band_colour_and_scale_are_statas(self, tmp_path):
+        """sts graph (section 56-04): a band in Stata's ``scheme p2*.15``
+        is the scheme's second colour at that intensity, and the x scale
+        covers every stored row, one with no estimate included (hazard:
+        the times before the first estimate)."""
+        plots = cf.points_plots("c_sts_graph", [
+            ("rarea", {"x": [0.0, 10.0, 20.0], "y": [0.9, 0.7, 0.5],
+                       "y2": [1.0, 0.9, 0.8]}),
+            ("line", {"x": [0.0, 10.0, 20.0, 40.0],
+                      "y": [1.0, 0.8, 0.6, float("nan")]})])
+        plots[0]["options"]["color"] = '"scheme p2*.15"'
+        figs, _html, said = standalone(tmp_path, make_spec(
             plots, graph_options={"legend": "off"}))
-        texts = [r for r in figs[0].renderers
-                 if type(r.glyph).__name__ == "Text"]
-        assert len(texts) == 1
-        col = texts[0].glyph.text
-        col = col if isinstance(col, str) else col.field
-        assert list(texts[0].data_source.data[col]) == ["0.773", "0.378"]
-        assert texts[0].glyph.text_baseline == "top"
+        area = next(r for r in figs[0].renderers
+                    if type(r.glyph).__name__ == "VArea")
+        # ... as the same colour typed by its number draws.
+        plots[0]["options"]["color"] = dr.SchemeParser.fallback(
+            ).default_color(1, "spike") + "*.15"
+        typed, _h, _s = standalone(tmp_path, make_spec(
+            plots, graph_options={"legend": "off"}))
+        want = next(r for r in typed[0].renderers
+                    if type(r.glyph).__name__ == "VArea").glyph.fill_color
+        assert area.glyph.fill_color == want != "#000000"
+        assert not [x for x in said if "named style" in x], said
+        hull = next(r._dash_rows_hull for r in figs[0].renderers
+                    if getattr(r, "_dash_rows_hull", None))
+        assert max(hull["source"].data[hull["x"][0]]) == 40.0
 
     def test_a_combined_graph_is_a_grid_of_its_panels(self, tmp_path):
         """avplots (section 55-04): the layers name their panels, and

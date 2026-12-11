@@ -3681,6 +3681,9 @@ class DashRenderer:
                                   default_level=self.default_level)
         # The soft caps a graph family's layer reads (WP-52 GB-3).
         self.mapper.build_options = self.master_spec.get("build_options")
+        # WP-56 56-04: Stata's "scheme p#" colours (sts graph's bands)
+        # as the page scheme's, before any pass reads the options.
+        _dash_cmd_scheme_colours(self.master_spec, self.mapper)
 
         # Populated during _load_data()
         self.df: pd.DataFrame = pd.DataFrame()

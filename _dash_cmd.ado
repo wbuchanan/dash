@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -275,6 +275,25 @@ end
 // prints and nothing is drawn.  irf graph, individual: a graph a
 // panel, named as D119 names several.
 // ================================================================
+program define _dash_cmd_k_c_sts_graph, rclass
+    version 19
+    _dash_cmd_stata_points "sts graph" "" `macval(0)'
+    return add
+end
+
+// sts alone draws as sts graph does (T-56.9); another subcommand of
+// sts (list, test, generate) draws no graph.
+program define _dash_cmd_k_c_sts, rclass
+    version 19
+    gettoken _ds_w : 0, parse(" ,")
+    if !inlist(`"`macval(_ds_w)'"', "", ",", "if", "in") {
+        display as error "dash: sts `macval(_ds_w)' draws no graph; dash takes sts and sts graph."
+        exit 198
+    }
+    _dash_cmd_stata_points "sts graph" "" `macval(0)'
+    return add
+end
+
 program define _dash_cmd_k_c_fcast_graph, rclass
     version 19
     _dash_cmd_stata_points "fcast graph" "" `macval(0)'
@@ -640,6 +659,14 @@ program define _dash_cmd_stata_points, rclass
             mata: st_local("_sp_own", ustrregexrf(st_local("_sp_own"), "^(.*name[ ]*\([ ]*[A-Za-z_][A-Za-z0-9_]*)", "$1" + st_local("_sp_pick")))
         }
         local _sp_fam `"`.`_sp_g'.graphfamily'"'
+        // A graph of panels is graph combine's when its own command
+        // says so, and by()'s otherwise: after a combined graph has been
+        // drawn Stata can report a by() graph's family as combine (sts
+        // graph, separate after irf cgraph, 11dec2026).
+        if inlist(`"`_sp_fam'"', "combine", "by") {
+            local _sp_fam by
+            if word(`"`.`_sp_g'.command'"', 1) == "combine" local _sp_fam combine
+        }
         // A combined graph (avplots): its panels are twoway graphs, read
         // one by one onto dash's panel grid.
         local _sp_nq 1
@@ -736,6 +763,11 @@ program define _dash_cmd_stata_points, rclass
             local _sp_line `"``_sp_gp'.command'"'
             if `"`_sp_fam'"' == "by" local _sp_line `"`.`_sp_g'.command'"'
             if "`_sp_idv'" != "" local _sp_line : subinstr local _sp_line "mlabel(`_sp_idv')" "", all
+            // Stata's own titles write a dash as a character code
+            // (sts graph: "Kaplan{ch_endash}Meier"), which a graph draws
+            // as the character.
+            local _sp_line : subinstr local _sp_line "{ch_endash}" "`=ustrunescape("\u2013")'", all
+            local _sp_line : subinstr local _sp_line "{ch_emdash}" "`=ustrunescape("\u2014")'", all
             local _sp_drop nodraw name(`_sp_g')
             // xlabel(, valuelabels): the labels are the graph's, by the
             // ticks' values (the last plot's variables are the axes').

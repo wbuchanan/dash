@@ -589,6 +589,93 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w56_run' {
 }
 * ==== end S03 ====
 
+* ==== S04 sts graph with bands and marks (section 56-04) ====
+* Stata's sts graph through the stored-points route (A-75).
+if inlist("`only'", "", "S04") & `: list posof "S04" in w56_run' {
+    display as text "S04 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w56_expect
+    quietly do "cert_points.do"
+    capture graph drop _all
+    capture dash clear
+    sysuse cancer, clear
+
+    // ------------------------------------------------------------
+    // Q5604-1: each form draws Stata's own plots with Stata's points;
+    // the data and the graphs in memory are as they were.
+    // command @ plots @ a text the stored graph holds.
+    // ------------------------------------------------------------
+    local s04_cases `""sts graph@1@Meier survival estimate" "sts@1@Analysis time" "sts, by(drug)@3@drug = Placebo" "sts graph, failure@1@Meier failure estimate" "sts graph, cumhaz by(drug) ci@9@Aalen cumulative hazard estimates" "sts graph, hazard by(drug)@3@Smoothed hazard estimates" "sts graph, hazard ci@3@95% CI" "sts graph, by(drug) ci ciopts(recast(rline))@6@rline" "sts graph, by(drug) atrisk@4@labpos" "sts graph, lost@2@labpos" "sts graph, censored(number)@3@labpos" "sts graph, by(drug) censored(multiple)@4@rspike" "sts graph, tmax(30) noorigin@1@Analysis time" "sts graph, strata(drug) adjustfor(age)@3@adjusted for age" "sts graph, by(drug) separate@3@Placebo" "sts graph if age > 50, by(drug)@3@drug = NA""'
+    local s04_k 0
+    // (The titles' dash is a character in the stored graph, never
+    // Stata's code for it.)
+    foreach c of local s04_cases {
+        local ++s04_k
+        mata: st_local("s04_cmd", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s04_n", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s04_text", ustrsplit(st_local("c"), "@")[3])
+        quietly datasignature
+        local s04_sig `r(datasignature)'
+        cert_stored Q5604-1 q5604a`s04_k' `s04_n' `"`s04_text'"' : `s04_cmd'
+        quietly datasignature
+        _w56_expect Q5604-1 `"("`r(datasignature)'" == "`s04_sig'")"' "dash `s04_cmd' changed the data"
+        quietly graph dir
+        local s04_now `r(list)'
+        _w56_expect Q5604-1 `"("`s04_now'" == "")"' "dash `s04_cmd' left a graph in memory: `s04_now'"
+        mata: st_local("s04_ok", strofreal(strpos(st_global("dash_json_q5604a`s04_k'"), "{ch_") == 0))
+        _w56_expect Q5604-1 "(`s04_ok' == 1)" "dash `s04_cmd' stores a character code in a title"
+    }
+    // The numbers at risk are the labels of their points, as Stata's.
+    quietly dash sts graph, atrisk name(q5604b)
+    mata: st_local("s04_ok", strofreal(strpos(st_global("dash_json_q5604b"), char(34) + "48" + char(34) + "," + char(34) + "0" + char(34) + "," + char(34) + "46" + char(34)) > 0))
+    _w56_expect Q5604-1 "(`s04_ok' == 1)" "sts graph, atrisk does not label its points 48, 46, ..."
+    // The hazard's r() is Stata's.
+    quietly sts graph, hazard nodraw
+    local s04_bw = r(bwidth)
+    capture graph drop _all
+    quietly dash sts graph, hazard name(q5604c)
+    _w56_expect Q5604-1 "(reldif(r(bwidth), `s04_bw') < 1e-12)" "dash sts graph, hazard's r(bwidth) is not Stata's"
+    _w56_done Q5604-1 "sts graph's curves, bands, marks and numbers are Stata's own plots"
+
+    // ------------------------------------------------------------
+    // Q5604-2: Stata's refusals are dash's, code for code; the words
+    // are taken as Stata takes them (T-56.9); another subcommand of
+    // sts draws no graph.
+    // ------------------------------------------------------------
+    foreach c in "sts graph age" "sts graph [fweight = age]" "sts graph, by(drug) strata(drug)" "sts graph, hazard atrisk" "sts graph, cumhaz per(100)" "sts graph, lo" "sts graph, noor" "sts graph, cum" "sts graph, s" "sts graph, risk" "sts graph, nosuchoption" "sts graph, plot1opts(lcolor(red))" {
+        local ++s04_k
+        local s04_sep = cond(strpos(`"`c'"', ","), "", ",")
+        capture `c'`s04_sep' nodraw
+        local s04_rc = _rc
+        capture graph drop _all
+        _w56_expect Q5604-2 "(`s04_rc' != 0)" "Stata takes `c': not a refusal"
+        capture dash `c'`s04_sep' name(q5604d`s04_k')
+        _w56_expect Q5604-2 "(_rc == `s04_rc')" "dash `c' rc `=_rc', Stata's `s04_rc'"
+    }
+    foreach w in "sts g" "sts gr" "sts grap, f" "sts graph, cumh" "sts graph, ha" "sts graph, atr" "sts graph, cen(single)" "sts graph, surv" "sts graph, by(drug) sep" "sts graph, tma(30)" {
+        local ++s04_k
+        local s04_sep = cond(strpos(`"`w'"', ","), "", ",")
+        capture dash `w'`s04_sep' name(q5604e`s04_k')
+        _w56_expect Q5604-2 "(_rc == 0)" "dash `w' rc `=_rc'; Stata takes the short word"
+    }
+    foreach w in "sts list" "sts test drug" "sts generate s = s" {
+        capture dash `w', name(q5604f)
+        _w56_expect Q5604-2 "(_rc == 198)" "dash `w' rc `=_rc'; it draws no graph"
+    }
+    capture confirm variable s, exact
+    _w56_expect Q5604-2 "(_rc != 0)" "dash sts generate made a variable"
+    preserve
+    stset, clear
+    capture dash sts graph, name(q5604g)
+    _w56_expect Q5604-2 "(_rc == 119)" "dash sts graph on data not st rc `=_rc', Stata's 119"
+    restore
+    _w56_done Q5604-2 "Stata's refusals and words are dash's"
+
+    capture dash clear
+    capture graph drop _all
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

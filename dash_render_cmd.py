@@ -40,7 +40,8 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_irf_cgraph", "c_irf_ograph", "c_estat_sbcusum",
                   "c_estat_aroots", "c_estat_acplot", "c_varstable",
                   "c_vecstable", "c_bayesfcast_graph", "c_bayesirf_graph",
-                  "c_bayesirf_cgraph", "c_bayesirf_ograph")
+                  "c_bayesirf_cgraph", "c_bayesirf_ograph", "c_sts_graph",
+                  "c_sts")
 
 
 #: Those of them Stata computes from the data in memory, not from a
@@ -48,7 +49,7 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
 #: built under a filter says so (``_DASH_STATA_STATUS_HTML``).
 _DASH_CMD_DATA_KEYS = frozenset((
     "c_ac", "c_pac", "c_xcorr", "c_pergram", "c_cumsp", "c_wntestb",
-    "c_xtline"))
+    "c_xtline", "c_sts_graph", "c_sts"))
 
 
 def _dash_cmd_data(key, frame, spec):
@@ -134,6 +135,39 @@ def _dash_cmd_points_rows(mapper, cm, pts, source):
     return out
 
 
+def _dash_cmd_scheme_colour(mapper, value):
+    """An option's value with Stata's ``scheme p#`` colour (the colour
+    sts graph gives its bands: ``"scheme p1*.15"``) written as the
+    scheme's colour of plot #, its ``*#`` and ``%#`` kept; any other
+    value as it is."""
+    if not isinstance(value, str) or "scheme p" not in value:
+        return value
+    m = re.fullmatch(r'\s*"?\s*scheme p([0-9]{1,2})([*%][^"]*)?"?\s*', value)
+    scheme = getattr(mapper, "scheme", None)
+    if not m or scheme is None or not 1 <= int(m.group(1)) <= 15:
+        return value
+    return scheme.default_color(int(m.group(1)) - 1, "spike") + (
+        m.group(2) or "")
+
+
+def _dash_cmd_scheme_colours(spec, mapper):
+    """*spec* with ``scheme p#`` colours of its stored-points plots
+    (those whose options hold ``cm``) written as the page scheme's
+    (:func:`_dash_cmd_scheme_colour`), before any pass reads them.  The
+    spec is changed in place and returned; never raises."""
+    try:
+        for g in spec.get("graphs") or ():
+            for plot in (g.get("plots") or ()) if isinstance(g, dict) else ():
+                o = plot.get("options") if isinstance(plot, dict) else None
+                if isinstance(o, dict) and isinstance(o.get("cm"), dict):
+                    for k in list(o):
+                        if k != "cm":
+                            o[k] = _dash_cmd_scheme_colour(mapper, o[k])
+    except Exception:  # noqa: BLE001 -- a spec of any shape
+        pass
+    return spec
+
+
 def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
                            source=None, yvar="", xvar=""):
     """Draw one layer of the command *key* from the points Stata computed
@@ -188,8 +222,10 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
     # labels, at the clock position the graph gives them.
     labs = (cm.get("points") or {}).get("labels") \
         if isinstance(cm.get("points"), dict) else None
-    if base == "scatter" and byrow is None and isinstance(labs, list) \
-            and len(labs) == len(pts["x"]) and not opts.get("mlabel"):
+    if base in ("scatter", "connected") and byrow is None \
+            and isinstance(labs, list) \
+            and len(labs) == len(pts["x"]):
+        # (Stata's own mlabel() names a variable of its working data.)
         src.data[P + "lab"] = ["" if v is None else str(v)[:2045]
                                for v in labs]
         opts["mlabel"] = P + "lab"
@@ -223,6 +259,19 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
         rends[0]._dash_rows_hull = {
             "source": src, "view": None, "x": [P + "x"], "y": [],
             "peers": list(rends), "static": True, "half": half}
+    if not half and rends and byrow is None:
+        # twoway's scale covers every stored row's x, a row with no
+        # value included (sts graph, hazard: 101 times, 71 of them with
+        # an estimate).
+        _x = np.asarray(pts["x"], dtype=float)
+        _gone = np.zeros(len(_x), dtype=bool)
+        for _c in ("y", "y2"):
+            if _c in pts:
+                _gone |= ~np.isfinite(np.asarray(pts[_c], dtype=float))
+        if bool((np.isfinite(_x) & _gone).any()):
+            rends[0]._dash_rows_hull = {
+                "source": src, "view": None, "x": [P + "x"], "y": [],
+                "peers": list(rends), "static": True}
     if base == "scatter" and rends:
         rends[0]._dash_shape_table = {
             "columns": [f for f, _t in fields],

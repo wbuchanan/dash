@@ -172,6 +172,8 @@ _FIRST_WORDS = (
     (("bayesirf",), ("g", "gr", "gra", "grap", "graph"), "c_bayesirf_graph", True),
     (("bayesirf",), ("cg", "cgr", "cgra", "cgrap", "cgraph"), "c_bayesirf_cgraph", True),
     (("bayesirf",), ("og", "ogr", "ogra", "ograp", "ograph"), "c_bayesirf_ograph", True),
+    (("sts",), ("g", "gr", "gra", "grap", "graph"), "c_sts_graph", True),
+    (("sts",), (), "c_sts", True),
     # END table first_words
 )
 
