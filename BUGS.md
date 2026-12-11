@@ -7566,10 +7566,10 @@
   - Description: Seen 11dec2026 (WP-56 56-03, pairs aroots-dlabel and varstable-modlabel): Stata writes each root's distance or modulus under its point ("0.773"); they are marker labels of its scatteri plots. dash draws the points and the note "Points labeled with their moduli." and no label, with no note of its own.
   - Resolution: Fixed 11dec2026. A plot's own marker labels (the label series of its serset, when it is not the route's observation series) are stored with its points ("labels") with the clock position the scatteri keeps before them ("labpos"), and the stored-points layer draws them as its marker labels (_dash_cmd.ado dash__sp_lab; dash_cmd.mata _dash_cmd_sp_layer; dash_render_cmd.py _dash_cmd_points_layer). Regression tests: test/test_cmd_forms.py::TestStoredPoints::test_a_layer_s_marker_labels_are_statas (seen failing first); test/test_wp56_truth.cscript Q5603-1 (estat aroots, dlabel; varstable, graph modlabel). Pairs aroots-dlabel and varstable-modlabel: the labels stand under their points as Stata's; cannot be seen (D89).
 
-- [ ] Title: subtitle(, box bexpand) is drawn round the text, not across the plot (irf graph, individual)
+- [x] Title: subtitle(, box bexpand) is drawn round the text, not across the plot (irf graph, individual)
   - File Names and Line Numbers: dash_render_text.py (the subtitle's box)
   - Description: Seen 11dec2026 (WP-56 56-03, pair irf-individual): Stata draws an individual irf graph's subtitle in a filled box as wide as the plot; dash draws the box round the text and prints "subtitle() sub-option(s) not implemented and ignored: bexpand". The curves measure as not seen.
-  - Resolution: Open, awaiting the maintainer's word (11dec2026): bexpand on a title is a documented difference by ruling D72 (05nov2026; no box to the plot region's width without a layout callback), and the note printed is the one that ruling asks for.
+  - Resolution: Will not be fixed (D72). The maintainer kept ruling D72 on 11dec2026: bexpand on a title stays a documented difference (no box to the plot region's width without a layout callback), and the note printed is the one that ruling asks for.
 
 - [x] Title: twoway by() with an empty y title: the panels start about 21 px left of Stata's
   - File Names and Line Numbers: dash_render_by.py (the by() grid's left title cell)
