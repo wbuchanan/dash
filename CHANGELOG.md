@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0, unreleased
+
+### New in WP-56
+
+Stata's time-series, survival and epidemiology graphs (ac, pac, xcorr, pergram, cumsp, wntestb, xtline, fcast graph, the irf graphs, sts graph, ltable, stcurve, stphplot, stcoxkm, tabodds, strate, stci, pkexamine and the graphs of their models), drawn by dash in saved pages and notebooks.
+
 ## 0.5.0, 11dec2026
 
 ### New in WP-55
