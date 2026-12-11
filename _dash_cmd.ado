@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -372,6 +372,88 @@ program define _dash_cmd_k_c_bayesirf_ograph, rclass
     return add
 end
 
+// ================================================================
+// _dash_cmd_k_c_ltable, _c_stcurve, _c_stphplot, _c_stcoxkm,
+// _c_stintphplot, _c_stintcoxnp, _c_estat_gofplot, _c_estat_phtest,
+// _c_tabodds, _c_strate, _c_stci, _c_pkexamine <rest>  -- the other
+// survival and epidemiology graphs (WP-56 section 56-06, A-74, D128):
+// each Stata's own command through _dash_cmd_stata_points.  ltable,
+// strate, stci and pkexamine draw with graph only, tabodds with graph
+// or ciplot, estat phtest with plot() only (D127): without it Stata's
+// output prints and nothing is drawn.
+// ================================================================
+program define _dash_cmd_k_c_ltable, rclass
+    version 19
+    _dash_cmd_stata_points "ltable" "graph" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_stcurve, rclass
+    version 19
+    _dash_cmd_stata_points "stcurve" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_stphplot, rclass
+    version 19
+    _dash_cmd_stata_points "stphplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_stcoxkm, rclass
+    version 19
+    _dash_cmd_stata_points "stcoxkm" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_stintphplot, rclass
+    version 19
+    _dash_cmd_stata_points "stintphplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_stintcoxnp, rclass
+    version 19
+    _dash_cmd_stata_points "stintcoxnp" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_gofplot, rclass
+    version 19
+    _dash_cmd_stata_points "estat gofplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_phtest, rclass
+    version 19
+    _dash_cmd_stata_points "estat phtest" "plotvar" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_tabodds, rclass
+    version 19
+    _dash_cmd_stata_points "tabodds" "graph ciplot" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_strate, rclass
+    version 19
+    _dash_cmd_stata_points "strate" "graph" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_stci, rclass
+    version 19
+    _dash_cmd_stata_points "stci" "graph" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_pkexamine, rclass
+    version 19
+    _dash_cmd_stata_points "pkexamine" "graph" `macval(0)'
+    return add
+end
+
 program define _dash_cmd_k_c_avplots, rclass
     version 19
     _dash_cmd_stata_points "avplots" "rows" `macval(0)'
@@ -576,6 +658,9 @@ end
 // is drawn from Stata's points on the panel grid.
 // "graph" for a command that draws with graph only (varstable): without
 // it Stata's command is run as typed and nothing is drawn.
+// "ciplot" beside it for tabodds, which draws with ciplot too;
+// "plotvar" for estat phtest, which draws with plot(<variable>) only
+// (its plot() names a variable, never a plot to add).
 // ================================================================
 program define _dash_cmd_stata_points, rclass
     version 19
@@ -606,6 +691,11 @@ program define _dash_cmd_stata_points, rclass
     if (`_sp_roc' | `: list posof "graph" in _sp_flags') & "`_sp_graph'" == "" & "`_sp_nograph'" == "" {
         local _sp_nograph 1
         local _sp_why without graph
+        if `: list posof "ciplot" in _sp_flags' local _sp_why without graph or ciplot
+    }
+    if `: list posof "plotvar" in _sp_flags' & "`_sp_graph'" == "" & "`_sp_nograph'" == "" {
+        local _sp_nograph 1
+        local _sp_why without plot()
     }
     // irf graph, individual: Stata names the graphs itself, by iname().
     if "`_sp_indiv'" != "" local _sp_draw nodraw iname(`_sp_g')

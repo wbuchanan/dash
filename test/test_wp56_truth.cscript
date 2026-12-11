@@ -742,6 +742,147 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w56_run' {
 }
 * ==== end S05 ====
 
+* ==== S06 the other survival and epidemiology graphs (section 56-06) ====
+* ltable, stcurve, stphplot, stcoxkm, stintphplot, stintcoxnp, estat
+* gofplot, estat phtest, tabodds, strate, stci, pkexamine: Stata's own
+* command through the stored-points route (A-74, D127, D128).
+if inlist("`only'", "", "S06") & `: list posof "S06" in w56_run' {
+    display as text "S06 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w56_expect
+    quietly do "cert_points.do"
+    capture graph drop _all
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q5606-1: each form draws Stata's own plots with Stata's points;
+    // the data and the graphs in memory are as they were.  Q5606-2:
+    // Stata's refusals are dash's, code for code; without its graph
+    // option a command prints Stata's output, draws nothing and leaves
+    // Stata's r() (D127); the short words are Stata's (T-56.9).
+    // Seven sets of data: command @ plots @ a text the stored graph
+    // holds; refusals; forms that draw nothing @ an r() scalar (none for a command
+    // that returns none).
+    // ------------------------------------------------------------
+    local s06_k 0
+    forvalues s06_g = 1/7 {
+        local s06_cases
+        local s06_refused
+        local s06_plain
+        local s06_words
+        if `s06_g' == 1 {
+            sysuse cancer, clear
+            local s06_cases `""ltable studytime died, graph@1@c_ltable" "ltable studytime died, graph failure@1@c_ltable" "ltable studytime died, graph by(drug)@3@c_ltable" "ltable studytime died, graph by(drug) overlay@3@c_ltable" "ltable studytime died, graph ci@2@c_ltable" "ltable studytime died, graph intervals(5) noconf@1@c_ltable" "stphplot, by(drug)@3@c_stphplot" "stphplot, by(drug) adjust(age)@3@c_stphplot" "stphplot, strata(drug) adjust(age) zero@3@c_stphplot" "stphplot, by(drug) nolntime nonegative@3@c_stphplot" "stcoxkm, by(drug)@6@c_stcoxkm" "stcoxkm, by(drug) ties(efron)@6@c_stcoxkm" "strate drug, graph@2@c_strate" "strate drug, graph per(100)@2@c_strate" "stci, emean graph@2@c_stci""'
+            local s06_refused `""ltable studytime died, graph hazard" "ltable studytime died, graph overlay" "ltable studytime died, graph || line age studytime" "stphplot" "stcoxkm" "stci, graph" "stci, rmean graph" "strate nosuchvar, graph" "stcurve, survival""'
+            local s06_plain `""ltable studytime died@" "strate drug@" "stci, by(drug)@p50""'
+            local s06_words `""ltable studytime died, g" "strate drug, gr""'
+        }
+        if `s06_g' == 2 {
+            sysuse cancer, clear
+            quietly stcox age i.drug
+            local s06_cases `""stcurve, survival@1@c_stcurve" "stcurve, hazard@1@c_stcurve" "stcurve, cumhaz@1@c_stcurve" "stcurve, survival at1(drug = 1) at2(drug = 2) at3(drug = 3)@3@c_stcurve" "stcurve, hazard kernel(gaussian) width(4)@1@c_stcurve" "stcurve, survival range(0 30)@1@c_stcurve" "estat phtest, plot(age)@2@c_estat_phtest" "estat phtest, plot(age) bwidth(.6) yline(0)@2@c_estat_phtest" "estat gofplot@2@c_estat_gofplot""'
+            local s06_refused `""stcurve" "stcurve, cif" "estat phtest, plot(nosuchvar)""'
+            local s06_plain `""estat phtest@chi2""'
+            local s06_words `""estat pht, plot(age)""'
+        }
+        if `s06_g' == 3 {
+            sysuse cancer, clear
+            quietly streg age i.drug, distribution(weibull)
+            local s06_cases `""stcurve, hazard at1(drug = 1) at2(drug = 3)@2@c_stcurve" "estat gofplot@2@c_estat_gofplot""'
+            local s06_refused `""estat phtest, plot(age)""'
+        }
+        if `s06_g' == 4 {
+            sysuse cancer, clear
+            generate byte ev = cond(died, 1 + (age > 56), 0)
+            quietly stset studytime, failure(ev == 1)
+            quietly stcrreg age, compete(ev == 2)
+            local s06_cases `""stcurve, cif@1@c_stcurve""'
+        }
+        if `s06_g' == 5 {
+            sysuse cancer, clear
+            generate double ltime = cond(died, max(studytime - 3, .5), studytime)
+            generate double rtime = cond(died, studytime, .)
+            local s06_cases `""stintphplot, interval(ltime rtime) by(drug)@3@c_stintphplot" "stintphplot, interval(ltime rtime) by(drug) adjustfor(age)@3@c_stintphplot" "stintcoxnp, interval(ltime rtime) by(drug)@6@c_stintcoxnp""'
+            local s06_refused `""stintphplot, by(drug)" "stintcoxnp, interval(ltime rtime)""'
+        }
+        if `s06_g' == 6 {
+            sysuse auto, clear
+            local s06_cases `""tabodds foreign rep78, graph@1@c_tabodds" "tabodds foreign rep78, ciplot@2@c_tabodds""'
+            local s06_refused `""tabodds foreign rep78, or graph""'
+            local s06_plain `""tabodds foreign rep78@chi2_hom""'
+            local s06_words `""tabodds foreign rep78, g" "tabodds foreign rep78, cip""'
+        }
+        if `s06_g' == 7 {
+            clear
+            quietly set obs 12
+            generate double time = real(word("0 .5 1 1.5 2 3 4 6 8 12 16 24", _n))
+            generate double conc = real(word("0 3.5 5.9 6.8 7 6.2 5.1 3.6 2.4 1.1 .5 .1", _n))
+            local s06_cases `""pkexamine time conc, graph@1@c_pkexamine" "pkexamine time conc, graph log@1@c_pkexamine" "pkexamine time conc, graph line@1@c_pkexamine" "pkexamine time conc, graph fit(4)@1@c_pkexamine""'
+            local s06_refused `""pkexamine time, graph""'
+            local s06_plain `""pkexamine time conc@auc""'
+            local s06_words `""pkexamine time conc, gr""'
+        }
+        foreach c of local s06_cases {
+            local ++s06_k
+            mata: st_local("s06_cmd", ustrsplit(st_local("c"), "@")[1])
+            mata: st_local("s06_n", ustrsplit(st_local("c"), "@")[2])
+            mata: st_local("s06_text", ustrsplit(st_local("c"), "@")[3])
+            quietly datasignature
+            local s06_sig `r(datasignature)'
+            cert_stored Q5606-1 q5606a`s06_k' `s06_n' `"`s06_text'"' : `s06_cmd'
+            quietly datasignature
+            _w56_expect Q5606-1 `"("`r(datasignature)'" == "`s06_sig'")"' "dash `s06_cmd' changed the data"
+            quietly graph dir
+            local s06_now `r(list)'
+            _w56_expect Q5606-1 `"("`s06_now'" == "")"' "dash `s06_cmd' left a graph in memory: `s06_now'"
+        }
+        foreach c of local s06_refused {
+            local ++s06_k
+            local s06_sep = cond(strpos(`"`c'"', ","), "", ",")
+            capture `c'`s06_sep' nodraw
+            local s06_rc = _rc
+            capture graph drop _all
+            _w56_expect Q5606-2 "(`s06_rc' != 0)" "Stata takes `c': not a refusal"
+            capture dash `c'`s06_sep' name(q5606b`s06_k')
+            _w56_expect Q5606-2 "(_rc == `s06_rc')" "dash `c' rc `=_rc', Stata's `s06_rc'"
+        }
+        foreach c of local s06_plain {
+            local ++s06_k
+            mata: st_local("s06_cmd", ustrsplit(st_local("c"), "@")[1])
+            mata: st_local("s06_r", ustrsplit(st_local("c"), "@")[2])
+            // (A command that returns nothing: its output only.)
+            quietly `s06_cmd'
+            scalar s06_want = 1
+            if "`s06_r'" != "" scalar s06_want = r(`s06_r')
+            local s06_sep = cond(strpos(`"`s06_cmd'"', ","), "", ",")
+            capture dash `s06_cmd'`s06_sep' name(q5606p`s06_k')
+            _w56_expect Q5606-2 "(_rc == 0)" "dash `s06_cmd' rc `=_rc'"
+            if "`s06_r'" != "" _w56_expect Q5606-2 "(r(`s06_r') == s06_want & s06_want < .)" "dash `s06_cmd' leaves r(`s06_r') `=r(`s06_r')', Stata's `=s06_want'"
+            _w56_expect Q5606-2 `"("${dash_json_q5606p`s06_k'}" == "")"' "dash `s06_cmd' without its graph option drew a graph"
+        }
+        foreach w of local s06_words {
+            local ++s06_k
+            capture dash `w' name(q5606c`s06_k')
+            _w56_expect Q5606-2 "(_rc == 0)" "dash `w' rc `=_rc'; Stata takes the short word"
+        }
+        capture dash clear
+        capture graph drop _all
+    }
+    // Data not st: Stata's 119.
+    sysuse cancer, clear
+    stset, clear
+    foreach c in "stphplot, by(drug)" "stcoxkm, by(drug)" "strate drug, graph" "stci, emean graph" {
+        capture dash `c' name(q5606d)
+        _w56_expect Q5606-2 "(_rc == 119)" "dash `c' on data not st rc `=_rc', Stata's 119"
+    }
+    _w56_done Q5606-1 "the survival and epidemiology graphs are Stata's own plots"
+    _w56_done Q5606-2 "Stata's refusals, output without the graph and words are dash's"
+
+    capture dash clear
+    capture graph drop _all
+    display as text "S06 end " c(current_date) " " c(current_time)
+}
+* ==== end S06 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

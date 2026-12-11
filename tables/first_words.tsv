@@ -59,3 +59,15 @@ bayesirf	cgraph	bayesirf	cg	c_bayesirf_cgraph	_dash_cmd		1
 bayesirf	ograph	bayesirf	og	c_bayesirf_ograph	_dash_cmd		1	
 sts	graph	sts	g	c_sts_graph	_dash_cmd		1	
 sts		sts		c_sts	_dash_cmd		1	
+ltable		ltable		c_ltable	_dash_cmd		1	
+stcurve		stcurve		c_stcurve	_dash_cmd		1	
+stphplot		stphplot		c_stphplot	_dash_cmd		1	
+stcoxkm		stcoxkm		c_stcoxkm	_dash_cmd		1	
+stintphplot		stintphplot		c_stintphplot	_dash_cmd		1	
+stintcoxnp		stintcoxnp		c_stintcoxnp	_dash_cmd		1	
+estat	gofplot	estat	gofplot	c_estat_gofplot	_dash_cmd		1	
+estat	phtest	estat	pht	c_estat_phtest	_dash_cmd		1	
+tabodds		tabodds		c_tabodds	_dash_cmd		1	
+strate		strate		c_strate	_dash_cmd		1	
+stci		stci		c_stci	_dash_cmd		1	
+pkexamine		pkexamine		c_pkexamine	_dash_cmd		1	

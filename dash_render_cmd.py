@@ -41,7 +41,10 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_estat_aroots", "c_estat_acplot", "c_varstable",
                   "c_vecstable", "c_bayesfcast_graph", "c_bayesirf_graph",
                   "c_bayesirf_cgraph", "c_bayesirf_ograph", "c_sts_graph",
-                  "c_sts")
+                  "c_sts", "c_ltable", "c_stcurve", "c_stphplot",
+                  "c_stcoxkm", "c_stintphplot", "c_stintcoxnp",
+                  "c_estat_gofplot", "c_estat_phtest", "c_tabodds",
+                  "c_strate", "c_stci", "c_pkexamine")
 
 
 #: Those of them Stata computes from the data in memory, not from a
@@ -49,7 +52,9 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
 #: built under a filter says so (``_DASH_STATA_STATUS_HTML``).
 _DASH_CMD_DATA_KEYS = frozenset((
     "c_ac", "c_pac", "c_xcorr", "c_pergram", "c_cumsp", "c_wntestb",
-    "c_xtline", "c_sts_graph", "c_sts"))
+    "c_xtline", "c_sts_graph", "c_sts", "c_ltable", "c_stphplot",
+    "c_stcoxkm", "c_stintphplot", "c_stintcoxnp", "c_tabodds", "c_strate",
+    "c_stci", "c_pkexamine"))
 
 
 def _dash_cmd_data(key, frame, spec):

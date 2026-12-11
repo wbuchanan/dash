@@ -174,6 +174,18 @@ _FIRST_WORDS = (
     (("bayesirf",), ("og", "ogr", "ogra", "ograp", "ograph"), "c_bayesirf_ograph", True),
     (("sts",), ("g", "gr", "gra", "grap", "graph"), "c_sts_graph", True),
     (("sts",), (), "c_sts", True),
+    (("ltable",), (), "c_ltable", True),
+    (("stcurve",), (), "c_stcurve", True),
+    (("stphplot",), (), "c_stphplot", True),
+    (("stcoxkm",), (), "c_stcoxkm", True),
+    (("stintphplot",), (), "c_stintphplot", True),
+    (("stintcoxnp",), (), "c_stintcoxnp", True),
+    (("estat",), ("gofplot",), "c_estat_gofplot", True),
+    (("estat",), ("pht", "phte", "phtes", "phtest"), "c_estat_phtest", True),
+    (("tabodds",), (), "c_tabodds", True),
+    (("strate",), (), "c_strate", True),
+    (("stci",), (), "c_stci", True),
+    (("pkexamine",), (), "c_pkexamine", True),
     # END table first_words
 )
 

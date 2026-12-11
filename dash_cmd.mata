@@ -497,8 +497,11 @@ void _dash_cmd_sp_part(string scalar rest)
     real rowvector   at
     string rowvector toks
     string scalar    opts, own, add
-    real scalar      i, p
+    real scalar      i, p, ciplot, plotvar
 
+    // (The command's flags, as _dash_cmd_stata_points holds them.)
+    ciplot = anyof(tokens(st_local("_sp_flags")), "ciplot")
+    plotvar = anyof(tokens(st_local("_sp_flags")), "plotvar")
     at = _dash_cmd_sp_scan(rest, 1, "c")
     st_local("_sp_head", at[2] == 1 ? substr(rest, 1, at[1] - 1) : rest)
     toks = at[2] == 1 ? _dash_opt_tokens(substr(rest, at[1] + 1, .)) : J(1, 0, "")
@@ -520,9 +523,13 @@ void _dash_cmd_sp_part(string scalar rest)
         if (ustrregexm(toks[i], "^in(d(i(v(i(d(u(a(l)?)?)?)?)?)?)?)?$")) st_local("_sp_indiv", "1")
         if (toks[i] == "nograph") st_local("_sp_nograph", "1")
         if (ustrregexm(toks[i], "^g(r(a(p(h)?)?)?)?$")) st_local("_sp_graph", "1")
+        // tabodds draws with ciplot too; estat phtest with plot(), which
+        // names a variable of the model, never a plot to add.
+        if (ciplot & ustrregexm(toks[i], "^cip(l(o(t)?)?)?$")) st_local("_sp_graph", "1")
+        if (plotvar & ustrregexm(toks[i], "^plot[ ]*\(")) st_local("_sp_graph", "1")
         if (ustrregexm(toks[i], "^by[ ]*\((.*)\)$")) st_local("_sp_byt", strtrim(ustrregexs(1)))
         opts = opts + (opts == "" ? "" : " ") + toks[i]
-        if (ustrregexm(toks[i], "^(addplot|plot)[ ]*\(") & substr(toks[i], -1, 1) == ")") {
+        if (ustrregexm(toks[i], plotvar ? "^addplot[ ]*\(" : "^(addplot|plot)[ ]*\(") & substr(toks[i], -1, 1) == ")") {
             p = strpos(toks[i], "(")
             add = add + (add == "" ? "" : " || ") + substr(toks[i], p + 1, strlen(toks[i]) - p - 1)
         }
