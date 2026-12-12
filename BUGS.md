@@ -7631,10 +7631,35 @@
   - Description: Found 12dec2026 (WP-57 57-02). `dash biplot price mpg weight`: Stata writes each variable's name beyond its arrow's head (headlabel, at mlabvposition()'s clock place) and keys the arrows with an arrow; dash writes the name over the arrow and keys it with a line. The plot region is within 2 px (pair fix-biplot).
   - Resolution: Fixed 12dec2026. Each label's clock place (Stata's mlabvposition() on a variable of its working data) is stored with the points (`labvpos`, `_dash_cmd_sp_layer`) and drawn (`_dash_cmd_points_layer`); an arrow's label stands at its head. Regression test: test/test_cmd_forms.py `test_a_layer_s_labels_stand_at_statas_clock_places` (seen failing). The arrow's legend key is the entry below.
 
-- [ ] Title: An arrow plot's legend key is a plain line; twoway's key is an arrow (pcarrow, pcbarrow; seen in dash biplot)
+- [x] Title: A tick label of two quoted strings is drawn with its quote marks, on one line
+  - File Names and Line Numbers: dash_render_axes.py (_dash_parse_axis_label_opt)
+  - Description: Found 12dec2026 (WP-57 57-03, pair dendro-cutnumber). `xlabel(1 `"`"G1"' `"n=8"'"')` (cluster dendrogram, showcount writes it) and `xlabel(2000 `""G1" "n=8""')`: twoway draws G1 over n=8; dash drew the quoted strings on one line, quote marks and all.
+  - Resolution: Fixed 12dec2026. A label's text that is two or more quoted strings is its lines (`_dash_quoted_lines`, by()'s rule for a value label). Test: test_axis_label_grammar.py::TestLabelledTicks::test_a_label_of_quoted_parts_is_its_lines.
+
+- [ ] Title: A marker or arrow label that runs past the plot region's edge is cut there; twoway draws it whole
+  - File Names and Line Numbers: dash_render_glyphs.py (the label renderers); BokehJS clips a glyph to the frame
+  - Description: Found 12dec2026 (WP-57 57-03, pairs biplot-separate, biplot-rowlabel). `dash biplot ..., std separate`: the label "mpg" at the right arrow's head is drawn "m", the rest cut at the frame's edge, where Stata's text runs into the graph region. Plain `dash scatter ..., mlabel()` has the same cut.
+  - Resolution: Open.
+
+- [x] Title: A y axis's tick labels turned upright end (left axis) or begin (right axis) at their tick; twoway centres each on its tick
+  - File Names and Line Numbers: dash_render_axes.py (_dash_axis_label_mid_hook, _DASH_AXIS_LABEL_MID_JS), dash_render_renderer.py (the page's document_ready scripts)
+  - Description: Found 12dec2026 (WP-57 57-03, pair shewhart-plain; plain `dash (scatter mpg weight, yaxis(1 2)), ylabel(, angle(vertical)) ylabel(15.123456 25.5 35, axis(2) angle(vertical))` draws the same, pair ctl-y2-vertical). twoway centres an upright label on its tick. BokehJS anchors a label at a numeric angle by one end (SidePanel.get_label_text_heuristics: left axis "right", right axis "left"), so a label lay half its length below its tick on the left axis and above it on the right: 20 px for shewhart's eight-character limits, whose top two overlapped.
+  - Resolution: Fixed 12dec2026. The page's document_ready script `dash_axis_label_mid` (`_DASH_AXIS_LABEL_MID_JS`, added by `_dash_axis_label_mid_hook` to a saved page that holds such an axis) wraps AxisView's paint of the oriented labels: for a quarter turn on a left or right axis the panel answers "center" for that paint. Tests: test_y2_title_place.py::TestUprightTickLabels (the hook, the BokehJS names, and in headless Chrome the upright ink's middle against the flat label's: 27.5 px off before, under 1.5 px now). Pairs ctl-y2-vertical, shewhart-plain, shewhart-mean.
+
+- [x] Title: biplot, separate: the two panels are drawn a third of Stata's size
+  - File Names and Line Numbers: dash_render_by.py (_dash_panel_grid_route)
+  - Description: Found 12dec2026 (WP-57 57-03, pair biplot-separate). Stata's graph is a graph combine of two graphs, each with aspectratio(1); dash drew each panel's frame 132 x 120 px in a 488 x 206 px cell where Stata's is the cell's width square. The first panel's aspectratio(1) also stood as the whole grid's, so each frame was shaped twice: in the whole graph's box, then in its cell.
+  - Resolution: Fixed 12dec2026. `_dash_panel_grid_route`: where every panel of a grid of graphs holds its own aspectratio(), the grid keeps none. Test: test_panel_grid.py::test_a_grid_of_shaped_graphs_has_no_shape_of_its_own. Pair biplot-separate.
+
+- [x] Title: pstyle(p1arrow): the plot's marker labels are drawn in the layer's own p#
+  - File Names and Line Numbers: dash_render_legend.py (_dash_plot_style_indices)
+  - Description: Found 12dec2026 (WP-57 57-03, pairs biplot-negcol and ctl-p1arrow). `(pcarrow ...) (pcarrow ..., pstyle(p1arrow) mlabel(make) headlabel)`: twoway draws the second plot's arrows and labels in p1's blue; dash drew the labels in p2's red, since only p1-p15 named a plot's style number.
+  - Resolution: Fixed 12dec2026. `_dash_plot_style_indices` reads p#arrow as p#. Test: test_ci_plot_index.py::TestTheIndexAgainstStata::test_an_arrow_pstyle_is_its_p_number. Pairs ctl-p1arrow, biplot-negcol.
+
+- [x] Title: An arrow plot's legend key is a plain line; twoway's key is an arrow (pcarrow, pcbarrow; seen in dash biplot)
   - File Names and Line Numbers: dash_render_glyphs.py (_map_pc_arrow, _add_arrow_heads), dash_render_legend.py
   - Description: Found 12dec2026 (WP-57 57-02, pair fix-biplot). Stata keys a pcarrow plot with a short arrow; dash's key is a line with no head. The plot's heads are one Arrow annotation, which a BokehJS legend does not draw, and a marker in a legend key is drawn only at the key's middle, not at its end.
-  - Resolution: Open. Plain twoway's `dash pcarrow` has the same key.
+  - Resolution: Fixed 12dec2026. Plain `dash pcarrow` already keyed an arrow (`_dash_key_shape`); a stored layer (a command's graph read from Stata) was keyed by its command's name, so no shape was found. `_dash_apply_legend`'s type map now gives a stored layer its own type (cm.base), so its key has the head and the line's pattern. Test: test_cmd_forms.py::TestStoredPoints::test_a_stored_arrow_plot_is_keyed_with_an_arrow. Pairs biplot-negcol, biplot-std, fix-biplot.
 
 - [x] Title: cluster dendrogram: an x axis line where Stata's graph has none
   - File Names and Line Numbers: dash_cmd.mata (_dash_cmd_sp_ride); the renderer's plotregion(margin())

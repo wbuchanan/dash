@@ -2548,7 +2548,8 @@ def _dash_parse_axis_label_opt(raw, unsupported=None):
     A run of bare tokens between strings is expanded by
     :func:`_dash_expand_numlist`; a ``str`` token labels the last value
     that run produced, and a further consecutive ``str`` token joins it
-    with ``"\\n"``; a string before any value is dropped and reported
+    with ``"\\n"``, as do the quoted strings one label holds
+    (``_dash_quoted_lines``); a string before any value is dropped and reported
     through *unsupported* (the caller's, e.g. :func:`_dash_parse_axis_spec`'s
     -- this function's own return stays ``(ticks, labels)``, so a caller
     that does not pass one, as the pinned unit tests do, sees only that).
@@ -2590,6 +2591,9 @@ def _dash_parse_axis_label_opt(raw, unsupported=None):
                 unsupported.append(text)
                 continue
             key = str(ticks[-1])
+            # One label of several quoted strings: a line a string
+            # (cluster dendrogram, showcount: "G1" over "n=8").
+            text = _dash_quoted_lines(text)
             labels[key] = (labels[key] + "\n" + text) if key in labels else text
             continue
         run.append(text)
@@ -11198,6 +11202,87 @@ def _dash_axis_title_up_hook(models):
                         and ax.face in ("auto", "back")):
                     return [CustomJS(name="dash_axis_title_up",
                                      code=_DASH_AXIS_TITLE_UP_JS)]
+    return []
+#: BUGS.md "A y axis's tick labels turned upright end or begin at their
+#: tick" (12dec2026): BokehJS anchors a tick label at a numeric angle by
+#: one end (SidePanel.get_label_text_heuristics); twoway centres an
+#: upright label on its tick.  The script wraps AxisView's paint of the
+#: oriented labels: for a quarter turn on a left or right axis the panel
+#: answers "center" for that one paint.
+_DASH_AXIS_LABEL_MID_JS = r"""
+const A = (typeof Bokeh !== "undefined" && Bokeh.Models) ? Bokeh.Models.LinearAxis : null;
+const V = A != null && A.prototype ? A.prototype.default_view : null;
+let P = null;
+for (let p = V != null ? V.prototype : null; p != null; p = Object.getPrototypeOf(p)) {
+  if (Object.prototype.hasOwnProperty.call(p, "_draw_oriented_labels")) { P = p; break; }
+}
+if (P != null && typeof P._draw_oriented_labels === "function" && P.dash_label_mid !== true) {
+  const own = P._draw_oriented_labels;
+  P._draw_oriented_labels = function (ctx, labels, coords, orient, standoff, visuals) {
+    const panel = this.panel;
+    const turn = typeof orient === "number"
+      && Math.abs(Math.abs(orient) - Math.PI / 2) < 1e-9
+      && panel != null && (panel.side === "left" || panel.side === "right")
+      && typeof panel.get_label_text_heuristics === "function"
+      && !Object.prototype.hasOwnProperty.call(panel, "get_label_text_heuristics");
+    if (!turn) {
+      return own.call(this, ctx, labels, coords, orient, standoff, visuals);
+    }
+    const ask = panel.get_label_text_heuristics;
+    panel.get_label_text_heuristics = function (o) {
+      const r = ask.call(this, o);
+      return {vertical_align: r.vertical_align, align: "center"};
+    };
+    try {
+      return own.call(this, ctx, labels, coords, orient, standoff, visuals);
+    } finally {
+      delete panel.get_label_text_heuristics;
+    }
+  };
+  P.dash_label_mid = true;
+}
+const seen = new Set();
+const walk = (v) => {
+  if (v == null || typeof v !== "object" || seen.has(v)) return;
+  seen.add(v);
+  if (v.frame != null && typeof v.request_paint === "function") {
+    try { v.request_paint(); } catch (e) { /* its next paint */ }
+  }
+  for (const k of ["child_views", "renderer_views"]) {
+    const c = v[k];
+    if (c == null) continue;
+    const xs = typeof c.values === "function" ? [...c.values()]
+      : (Array.isArray(c) ? c : []);
+    for (const x of xs) walk(x);
+  }
+};
+if (typeof Bokeh !== "undefined" && Bokeh.index != null) {
+  for (const v of Object.values(Bokeh.index)) walk(v);
+}
+"""
+
+
+def _dash_axis_label_mid_hook(models):
+    """``document_ready`` hooks: one ``CustomJS`` named
+    ``dash_axis_label_mid`` running the fixed ``_DASH_AXIS_LABEL_MID_JS``
+    when a plot under *models* has a visible axis on its left or right
+    whose tick labels stand at a quarter turn (``angle(vertical)``,
+    ``angle(90)``); ``[]`` otherwise, so a page without one is as
+    before."""
+    from bokeh.models import Axis, CustomJS, Plot
+    for root in models or ():
+        refs = root.references() if hasattr(root, "references") else ()
+        for m in refs:
+            if not isinstance(m, Plot):
+                continue
+            for ax in list(m.left or ()) + list(m.right or ()):
+                o = getattr(ax, "major_label_orientation", None)
+                if (isinstance(ax, Axis) and ax.visible
+                        and isinstance(o, (int, float))
+                        and not isinstance(o, bool)
+                        and abs(abs(float(o)) - math.pi / 2) < 1e-9):
+                    return [CustomJS(name="dash_axis_label_mid",
+                                     code=_DASH_AXIS_LABEL_MID_JS)]
     return []
 #: Any working column of the four Stata-made families or a split column,
 #: under any prefix dash.ado writes; for a reader with no spec at hand.

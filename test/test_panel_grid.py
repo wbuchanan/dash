@@ -474,3 +474,24 @@ def test_a_grid_keeps_its_columns_however_narrow(tmp_path):
     assert len(grids) == 1
     css = " ".join(getattr(s, "css", s) for s in grids[0].stylesheets)
     assert "flex-direction: column" not in css
+
+
+def test_a_grid_of_shaped_graphs_has_no_shape_of_its_own():
+    """BUGS.md "biplot, separate: the two panels are drawn a third of
+    Stata's size" (12dec2026): where every panel is a graph with its own
+    aspectratio(), the grid keeps none (each frame was shaped twice: in
+    the whole graph's box and in its cell); a grid whose panels hold
+    none, and a by() graph, keep the graph's."""
+    def go_of(panel_ar, isby=False):
+        spec = pg.grid_spec(2, {"by": True} if isby else {})
+        go = spec["graphs"][0]["graph_options"]
+        go["aspectratio"] = "1"
+        for pan, ar in zip(go["panels"], panel_ar):
+            if ar:
+                pan.setdefault("graph_options", {})["aspectratio"] = ar
+        return dr._dash_panel_grid_route(spec)["graphs"][0]["graph_options"]
+    assert "aspectratio" not in go_of(("1", "1"))
+    assert go_of(("1", ""))["aspectratio"] == "1"
+    assert go_of(("", ""))["aspectratio"] == "1"
+    assert go_of(("1", "1"), isby=True)["aspectratio"] == "1"
+

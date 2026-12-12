@@ -190,6 +190,7 @@ _FIRST_WORDS = (
     (("pchart",), (), "c_pchart", True),
     (("rchart",), (), "c_rchart", True),
     (("xchart",), (), "c_xchart", True),
+    (("shewhart",), (), "c_shewhart", True),
     (("serrbar",), (), "c_serrbar", True),
     (("cusum",), (), "c_cusum", True),
     (("screeplot",), (), "c_screeplot", True),

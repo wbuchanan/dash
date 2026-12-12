@@ -119,6 +119,17 @@ class TestTheIndexAgainstStata:
             assert dr._dash_plot_style_indices(
                 [{"type": t.upper()}, {"type": "line"}]) == [0, 2]
 
+    def test_an_arrow_pstyle_is_its_p_number(self):
+        """BUGS.md "pstyle(p1arrow): the plot's marker labels are drawn
+        in the layer's own p#" (12dec2026): twoway draws a second plot
+        with pstyle(p1arrow) wholly in p1 (pair ctl-p1arrow: biplot,
+        negcol writes it)."""
+        plots = [{"type": "pcarrow"},
+                 {"type": "pcarrow", "options": {"pstyle": "p1arrow"}},
+                 {"type": "pcbarrow", "options": {"pstyle": "p12arrow"}},
+                 {"type": "scatter"}]
+        assert dr._dash_plot_style_indices(plots) == [0, 0, 11, 3]
+
     def test_no_ci_is_the_layer_index(self):
         plots = [{"type": "scatter"}] * 40
         assert dr._dash_plot_style_indices(plots) == [

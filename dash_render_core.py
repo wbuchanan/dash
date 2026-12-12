@@ -272,6 +272,17 @@ _DASH_BOKEH_INTERNALS = (
      "_dash_axis_title_up_hook (runs _DASH_AXIS_TITLE_UP_JS; browser test)",
      "test/test_y2_title_place.py::TestTheHook"
      "::test_the_draw_exists_in_the_bundle"),
+    # A y axis's upright tick labels are centred on their ticks: the
+    # paint of the oriented labels asks the panel for "center".
+    ("BokehJS Bokeh.Models.LinearAxis default_view: AxisView."
+     "_draw_oriented_labels(ctx, labels, coords, orient, standoff, "
+     "visuals), panel (side, get_label_text_heuristics: vertical_align, "
+     "align); PlotView frame and request_paint; Bokeh.index, child_views "
+     "and renderer_views",
+     "_dash_axis_label_mid_hook (runs _DASH_AXIS_LABEL_MID_JS; browser "
+     "test)",
+     "test/test_y2_title_place.py::TestUprightTickLabels"
+     "::test_the_draw_exists_in_the_bundle"),
 )
 
 

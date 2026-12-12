@@ -6013,6 +6013,8 @@ class DashRenderer:
         _hooks += _dash_by_png_hook(_walk)
         # S3 batch 17: a right-hand y title read upward, twoway's place.
         _hooks += _dash_axis_title_up_hook(_walk)
+        # A y axis's upright tick labels, centred on their ticks.
+        _hooks += _dash_axis_label_mid_hook(_walk)
         if _hooks:
             from bokeh.document import Document as _HookDoc
             # file_html() left the models in _dummy_col's document.
@@ -8146,6 +8148,8 @@ class DashRenderer:
         _hooks += _dash_by_png_hook(_walk)
         # S3 batch 17: a right-hand y title read upward, twoway's place.
         _hooks += _dash_axis_title_up_hook(_walk)
+        # A y axis's upright tick labels, centred on their ticks.
+        _hooks += _dash_axis_label_mid_hook(_walk)
         if _hooks:
             from bokeh.document import Document as _HookDoc
             _hook_doc = _HookDoc()

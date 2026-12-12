@@ -45,8 +45,9 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_stcoxkm", "c_stintphplot", "c_stintcoxnp",
                   "c_estat_gofplot", "c_estat_phtest", "c_tabodds",
                   "c_strate", "c_stci", "c_pkexamine", "c_cchart",
-                  "c_pchart", "c_rchart", "c_xchart", "c_serrbar",
-                  "c_cusum", "c_screeplot", "c_scree", "c_biplot",
+                  "c_pchart", "c_rchart", "c_xchart", "c_shewhart",
+                  "c_serrbar", "c_cusum", "c_screeplot", "c_scree",
+                  "c_biplot",
                   "c_cluster_dendrogram", "c_cluster_tree",
                   "c_meta_funnelplot", "c_power", "c_ciwidth", "c_gsdesign",
                   "c_gsbounds", "c_coefpath", "c_cvplot", "c_bicplot",
@@ -61,7 +62,7 @@ _DASH_CMD_DATA_KEYS = frozenset((
     "c_xtline", "c_sts_graph", "c_sts", "c_ltable", "c_stphplot",
     "c_stcoxkm", "c_stintphplot", "c_stintcoxnp", "c_tabodds", "c_strate",
     "c_stci", "c_pkexamine", "c_cchart", "c_pchart", "c_rchart",
-    "c_xchart", "c_serrbar", "c_cusum", "c_biplot",
+    "c_xchart", "c_shewhart", "c_serrbar", "c_cusum", "c_biplot",
     "c_cluster_dendrogram", "c_cluster_tree", "c_meta_funnelplot"))
 
 

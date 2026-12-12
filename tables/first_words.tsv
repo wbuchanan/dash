@@ -75,6 +75,7 @@ cchart		cchart		c_cchart	_dash_cmd		1
 pchart		pchart		c_pchart	_dash_cmd		1	
 rchart		rchart		c_rchart	_dash_cmd		1	
 xchart		xchart		c_xchart	_dash_cmd		1	
+shewhart		shewhart		c_shewhart	_dash_cmd		1	
 serrbar		serrbar		c_serrbar	_dash_cmd		1	
 cusum		cusum		c_cusum	_dash_cmd		1	
 screeplot		screeplot		c_screeplot	_dash_cmd		1	

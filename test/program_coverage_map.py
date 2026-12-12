@@ -799,6 +799,7 @@ COVERAGE = {
             "test_wp57_truth.cscript:Q5702-3"),
         "_dash_cmd_k_c_scree": ("test_wp57_truth.cscript:Q5702-2",
             "test_wp57_truth.cscript:Q5702-3"),
+        "_dash_cmd_k_c_shewhart": ("test_wp57_truth.cscript:Q5703-1",),
         "_dash_cmd_k_c_biplot": ("test_wp57_truth.cscript:Q5702-4",),
         "_dash_cmd_k_c_cluster_dendrogram": ("test_wp57_truth.cscript:Q5702-4",),
         "_dash_cmd_k_c_cluster_tree": ("test_wp57_truth.cscript:Q5702-4",),

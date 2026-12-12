@@ -878,8 +878,11 @@ class TestTheFrozenTag:
         df = _wdf()
         df.loc[3, "w"] = -1.0
         r2 = _render(_spec([_stand_in(_AW)]), df)
+        # (Not the legend-only key renderer an empty plot has had since
+        # 11dec2026, _dash_key_empty_proxies: every row here is dropped.)
         [t2] = {id(x._dash_frozen): x._dash_frozen
-                for x in r2.figures["g1"].renderers}.values()
+                for x in r2.figures["g1"].renderers
+                if "dash_key_proxy" not in (x.tags or [])}.values()
         assert (t2["wvar"], t2["wrule"]) == ("w", "any")
 
         r3 = _render(_spec([plot_for("scatter"), _stand_in()],

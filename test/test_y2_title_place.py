@@ -226,3 +226,65 @@ class TestTheTitleInChrome:
             assert abs((ink[1] + ink[3]) / 2.0 - mid) < 1.5, (legend, got)
             assert ink[0] > fr[2], (legend, got)
             assert abs(ink[2] - fr[2] - want) <= off_px, (legend, want, got)
+
+
+def _label_figure(go):
+    return lc._figure("saved", go, lc._Y2P)
+
+
+class TestUprightTickLabels:
+    """BUGS.md "A y axis's tick labels turned upright end or begin at
+    their tick" (12dec2026): the page's document_ready script
+    ``dash_axis_label_mid`` (``_DASH_AXIS_LABEL_MID_JS``, added by
+    ``_dash_axis_label_mid_hook``) centres each such label on its tick,
+    as twoway does (pairs ctl-y2-vertical, shewhart-plain)."""
+
+    def test_the_hook(self):
+        # (s2color, the fixture's scheme, turns both y axes' labels
+        # upright itself: the flat cases say so on both.)
+        flat = ", angle(horizontal)"
+        for go, n in (({}, 1),
+                      ({"ylabel": flat, "ylabel2": ", angle(vertical)"}, 1),
+                      ({"ylabel": ", angle(90)", "ylabel2": flat}, 1),
+                      ({"ylabel": flat, "ylabel2": flat,
+                        "xlabel": ", angle(vertical)"}, 0),
+                      ({"ylabel": ", angle(45)", "ylabel2": flat}, 0),
+                      ({"ylabel": flat, "ylabel2": flat}, 0)):
+            hooks = dr._dash_axis_label_mid_hook([_label_figure(go)])
+            assert len(hooks) == n, go
+            for h in hooks:
+                assert h.name == "dash_axis_label_mid"
+                assert h.code == dr._DASH_AXIS_LABEL_MID_JS
+                assert not h.args
+        assert dr._dash_axis_label_mid_hook([]) == []
+
+    def test_the_draw_exists_in_the_bundle(self):
+        import bokeh
+        path = os.path.join(os.path.dirname(bokeh.__file__), "server",
+                            "static", "js", "bokeh.min.js")
+        with open(path, encoding="utf-8") as fh:
+            js = fh.read()
+        for name in ("_draw_oriented_labels(", "get_label_text_heuristics(",
+                     "vertical_align", "default_view", "request_paint("):
+            assert name in js, name
+        rows = [r for r in dr._DASH_BOKEH_INTERNALS
+                if r[1].startswith("_dash_axis_label_mid_hook")]
+        assert len(rows) == 1 and rows[0][2].endswith(
+            "TestUprightTickLabels::test_the_draw_exists_in_the_bundle")
+
+    @pytest.mark.release
+    @pytest.mark.skipif(lc._chrome() is None, reason="headless Chrome is "
+                        "not installed (set DASH_CHROME); a skip is not a "
+                        "pass")
+    @pytest.mark.parametrize("opt", ("ylabel", "ylabel2"))
+    def test_a_label_is_centred_on_its_tick(self, opt, tmp_path):
+        """One magenta label on each axis in turn, flat and upright: the
+        upright ink's middle is the flat ink's (BokehJS centres a flat
+        label on its tick) within 1.5 px; it lay 20 px off."""
+        mid = {}
+        for word in ("horizontal", "vertical"):
+            go = {opt: '20.123456, angle(%s) labcolor("255 0 255")' % word}
+            got = _measure(lc._chrome_page(
+                "saved", go, str(tmp_path), "ylm_%s_%s" % (opt, word)), 528)
+            mid[word] = (got["ink"][1] + got["ink"][3]) / 2.0
+        assert abs(mid["vertical"] - mid["horizontal"]) < 1.5, mid

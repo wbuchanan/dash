@@ -53,6 +53,17 @@ class TestLabelledTicks:
                                                   3.0: "2021"}
         assert not [w for w in rec if "xlabel" in w], rec
 
+    @pytest.mark.parametrize("text", [
+        '2000 `"`"G1"\' `"n=8"\'"\' 3000 "G2"',
+        '2000 `""G1" "n=8""\' 3000 "G2"'])
+    def test_a_label_of_quoted_parts_is_its_lines(self, text):
+        """One label that holds two or more quoted strings is drawn a
+        line a string, as twoway draws it (measured 12dec2026, rc 0:
+        cluster dendrogram, showcount writes "G1" over "n=8"; BUGS.md)."""
+        t, lab = dr._dash_parse_axis_label_opt(text)
+        assert t == [2000.0, 3000.0]
+        assert lab == {"2000.0": "G1\nn=8", "3000.0": "G2"}
+
     def test_a_second_string_is_a_second_line(self):
         t, lab = dr._dash_parse_axis_label_opt('2000 "low" "end" 4000 "high"')
         assert t == [2000.0, 4000.0]

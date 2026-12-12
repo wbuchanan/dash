@@ -492,6 +492,101 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w57_run' {
 }
 * ==== end S02 ====
 
+* ==== S03 shewhart, cluster dendrogram, biplot (section 57-03) ====
+local only : env WP57_ONLY
+if inlist("`only'", "", "S03") & `: list posof "S03" in w57_run' {
+    display as text "S03 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57_expect
+    quietly do "cert_points.do"
+    quietly do "cert_mvqc_data.do"
+
+    // ------------------------------------------------------------
+    // Q5703-1: every measured form of the three commands draws
+    // Stata's own plots with Stata's points (cert_stored).  data @
+    // command @ plots @ a text the stored graph holds
+    // (test/fixtures/mvqc_cases_truth.json, the S cases).
+    // ------------------------------------------------------------
+    local s03_cases `""qcx@shewhart x1-x5@4@units are out of control." "qcx@shewhart x1-x5, mean(10) std(1)@4@Range" "clus@cluster dendrogram w@1@Dendrogram for w cluster analysis" "clus@cluster dendrogram w, cutnumber(5)@1@G5" "clus@cluster dendrogram w, cutvalue(2000000)@1@Dendrogram" "clus@cluster dendrogram w, horizontal@1@Dendrogram" "clus@cluster dendrogram w if foreign == 0@1@Dendrogram" "clus@cluster dendrogram w, labels(make) xlabel(, angle(90))@1@AMC Concord" "clus@cluster dendrogram w, quick@1@Dendrogram" "clus@cluster dendrogram w, cutnumber(5) showcount@1@n=8" "clus@cluster tree w@1@Dendrogram" "clus@cluster dend w@1@Dendrogram" "clus@cluster tr w@1@Dendrogram" "small@biplot mpg weight length turn@2@Biplot" "small@biplot mpg weight length turn, std@2@Biplot" "small@biplot mpg weight length turn, std alpha(0)@2@Biplot" "small@biplot mpg weight length turn, std dim(3 1)@2@Dimension 3" "small@biplot mpg weight length turn, mahalanobis@2@Biplot" "small@biplot mpg weight length turn, std negcol@3@Biplot" "small@biplot mpg weight length turn, std rowlabel(make)@2@Biplot" "small@biplot mpg weight length turn, std rowover(foreign)@2@Biplot" "small@biplot mpg weight length turn, std separate@2@Two panel biplot" "small@biplot mpg weight length turn, std stretch(2)@2@Biplot" "small@biplot mpg weight length turn, std table@2@Biplot""'
+    local s03_k 0
+    local s03_was ""
+    foreach c of local s03_cases {
+        local ++s03_k
+        mata: st_local("s03_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s03_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s03_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s03_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s03_data'" != "`s03_was'" {
+            quietly mq_data `s03_data'
+            local s03_was `s03_data'
+        }
+        cert_stored Q5703-1 q5703a`s03_k' `s03_n' `"`s03_text'"' : `s03_cmd'
+    }
+    // biplot's labels are stored with the clock place Stata gives each.
+    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q5703a14"), char(34) + "labvpos" + char(34) + ":[") > 0))
+    _w57_expect Q5703-1 "(`s03_ok' == 1)" "biplot's labels are stored without their clock places"
+    // shewhart's panels keep the rules of their second y axis (the
+    // limits' labels, upright) apart from the first axis's.
+    mata: st_local("s03_ok", strofreal(ustrregexm(st_global("dash_json_q5703a1"), char(34) + "g_ylabel2" + char(34) + ":" + char(34) + "[0-9. ]+, [^" + char(34) + "]*angle\(vertical\)") & strpos(st_global("dash_json_q5703a1"), char(34) + "g_ytick2" + char(34)) > 0 & ustrregexm(st_global("dash_json_q5703a1"), char(34) + "g_ylabel" + char(34) + ":" + char(34) + ",[^" + char(34) + "]*angle\(vertical\)")))
+    _w57_expect Q5703-1 "(`s03_ok' == 1)" "shewhart's second-axis rules are not kept as the panel's own"
+    _w57_done Q5703-1 "shewhart, cluster dendrogram and biplot draw Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q5703-2: r() is Stata's (shewhart's limits, biplot's rho and
+    // matrices), and nograph draws nothing and leaves r().
+    // ------------------------------------------------------------
+    quietly mq_data qcx
+    quietly shewhart x1-x5, nodraw
+    local s03_x = r(xbar)
+    local s03_u = r(ucl_x)
+    local s03_l = r(lcl_r)
+    capture noisily dash shewhart x1-x5, name(q5703b)
+    _w57_expect Q5703-2 "(_rc == 0 & reldif(r(xbar), `s03_x') < 1e-12 & reldif(r(ucl_x), `s03_u') < 1e-12 & reldif(r(lcl_r), `s03_l') < 1e-12 & r(N) < .)" "dash shewhart's r() is not Stata's (rc `=_rc')"
+    quietly mq_data small
+    quietly biplot mpg weight length turn, std nograph
+    local s03_x = r(rho)
+    matrix s03_V = r(V)
+    capture noisily dash biplot mpg weight length turn, std name(q5703c)
+    matrix s03_W = r(V)
+    _w57_expect Q5703-2 "(_rc == 0 & reldif(r(rho), `s03_x') < 1e-12 & mreldif(s03_V, s03_W) < 1e-12)" "dash biplot's r() is not Stata's (rc `=_rc')"
+    capture dash describe q5703d
+    capture noisily dash biplot mpg weight length turn, std table nograph name(q5703d)
+    _w57_expect Q5703-2 "(_rc == 0 & reldif(r(rho), `s03_x') < 1e-12)" "dash biplot, nograph rc `=_rc' or r() lost"
+    mata: st_local("s03_ok", strofreal(st_global("dash_json_q5703d") == ""))
+    _w57_expect Q5703-2 "(`s03_ok' == 1)" "dash biplot, nograph registered a graph"
+    _w57_done Q5703-2 "r() is Stata's; nograph draws nothing"
+
+    // ------------------------------------------------------------
+    // Q5703-3: Stata's refusals are dash's, code for code; a shortened
+    // word Stata refuses is refused.  data @ command.
+    // ------------------------------------------------------------
+    local s03_cases `""small@biplot mpg weight length, addplot(scatter mpg weight)" "small@biplot mpg weight length, by(foreign)" "small@biplot mpg" "auto@cluster dendrogram" "qcx@shewhart x1" "qcx@shewhart x1-x5, by(x1)""'
+    local s03_was ""
+    foreach c of local s03_cases {
+        mata: st_local("s03_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s03_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s03_data'" != "`s03_was'" {
+            quietly mq_data `s03_data'
+            local s03_was `s03_data'
+        }
+        local ++s03_k
+        local s03_sep = cond(strpos(`"`s03_cmd'"', ","), "", ",")
+        capture `s03_cmd'`s03_sep' nodraw
+        local s03_rc = _rc
+        capture graph drop _all
+        _w57_expect Q5703-3 "(`s03_rc' != 0)" "Stata takes `s03_cmd': not a refusal"
+        capture dash `s03_cmd'`s03_sep' name(q5703e`s03_k')
+        _w57_expect Q5703-3 "(_rc == `s03_rc')" "dash `s03_cmd' rc `=_rc', Stata's `s03_rc'"
+    }
+    quietly mq_data clus
+    foreach w in "shewhar x1-x5" "biplo mpg weight length" "cluster den w" "clus dendrogram w" "cl dendrogram w" "cluster t w" {
+        capture dash `w', name(q5703f)
+        _w57_expect Q5703-3 "(_rc != 0)" "dash `w' is taken; Stata refuses the word"
+    }
+    _w57_done Q5703-3 "Stata's refusals are dash's"
+    display as text "S03 end " c(current_date) " " c(current_time)
+}
+* ==== end S03 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

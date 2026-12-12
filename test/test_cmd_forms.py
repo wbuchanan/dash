@@ -874,6 +874,26 @@ class TestStoredPoints:
                 else text.glyph.x.field
             assert list(_floats(data[xf])) == [-9.0, 3.0]
 
+    def test_a_stored_arrow_plot_is_keyed_with_an_arrow(self, tmp_path):
+        """BUGS.md "An arrow plot's legend key is a plain line" (12dec2026,
+        pair biplot-negcol): a stored pcarrow layer is keyed as twoway
+        keys pcarrow, a line with its head, painted by the key's script;
+        the key was the layer's plain segment, for the legend asked the
+        command's name and not the layer's type."""
+        seg = {"x": [0.0, 0.0], "y": [0.0, 0.0],
+               "y2": [5.0, -4.0], "x2": [-9.0, 3.0]}
+        plots = cf.points_plots("c_biplot", [("pcarrow", seg),
+                                             ("pcarrow", dict(seg))])
+        figs, _html, _said = standalone(tmp_path, make_spec(plots))
+        legend = figs[0].legend[0] if figs[0].legend else next(
+            m for m in figs[0].references()
+            if type(m).__name__ == "Legend")
+        assert len(legend.items) == 2
+        for it in legend.items:
+            assert any("dash_key_proxy" in (r.tags or [])
+                       and type(r.glyph).__name__ == "Scatter"
+                       for r in it.renderers), it.renderers
+
     def test_a_stored_matrix_is_drawn_as_dash_matrix_draws(self, tmp_path):
         """loadingplot and scoreplot of three components (WP-57
         TR-57.2.6; BUGS.md 12dec2026): Stata draws a graph matrix, whose

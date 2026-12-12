@@ -988,8 +988,9 @@ void _dash_cmd_sp_count_ts(string scalar cmd, real scalar n, string scalar sv, s
 // marginsplot): the panel's twoway text is in _dash_cmd_ride
 // and its n layers stand at the members off+1..off+n.  Each member
 // gains its panel's number; the first gains the panel's own graph
-// options (g_<name>: its titles, note and axis rules), read from the
-// first plot's options and from the options after the plots.  The
+// options (g_<name>: its titles, note and axis rules; g_<name>2 a
+// rule of the second axis), read from the plots' options and from the
+// options after the plots.  The
 // first panel's text is kept whole in _dash_cmd_sp_acc; a later
 // panel adds its plots bare, since the first panel's layer options
 // stand on every panel's (_dash_ladder_panels).
@@ -1020,10 +1021,10 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
     w = tokens(c[2] == 1 ? substr(in, 1, c[1] - 1) : in)
     var = cols(w) > 1 ? w[2] : ""
     own = strpos(mode, "own") > 0
-    names = ("title", "subtitle", "note", "caption", "ytitle", "xtitle", "ylabel", "xlabel", "yscale", "xscale", "yline", "xline", "aspectratio")
+    names = ("title", "subtitle", "note", "caption", "ytitle", "xtitle", "ylabel", "xlabel", "yscale", "xscale", "yline", "xline", "aspectratio", "ytick", "xtick", "ymlabel", "xmlabel", "ymtick", "xmtick")
     // The options of the whole graph a plot's parentheses may hold:
     // never written on a later panel's plots.
-    glevel = names, ("ylabels", "xlabels", "legend", "scheme", "name", "nodraw", "saving", "xsize", "ysize", "graphregion", "plotregion", "by")
+    glevel = names, ("ylabels", "xlabels", "yticks", "xticks", "legend", "scheme", "name", "nodraw", "saving", "xsize", "ysize", "graphregion", "plotregion", "by")
     pos = 1
     leg = ""
     plots = ""
@@ -1039,6 +1040,9 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
             nm = ustrregexm(o[i], "^([a-z0-9]+)") ? ustrregexs(1) : ""
             if (nm == "legend" & ustrregexm(o[i], "^legend\((.*)\)$")) leg = leg + " " + ustrregexs(1)
             if (!anyof(glevel, nm)) m = m + " " + o[i]
+            // (A later plot's parentheses may hold the graph's options
+            // too: shewhart writes ylabel(, angle(vertical)) there.)
+            else if (plots != "" & nm != "legend") opts = opts + " " + o[i]
         }
         plots = plots + " (" + strtrim(c[2] == 1 ? substr(in, 1, c[1] - 1) : in) + (strtrim(m) == "" ? "" : ", " + strtrim(m)) + ")"
         pos = at[1] + 1
@@ -1058,8 +1062,17 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
         if (!ustrregexm(o[i], "^([a-z0-9]+)\((.*)\)$")) continue
         nm = ustrregexs(1)
         m = ustrregexs(2)
-        if (nm == "ylabels" | nm == "xlabels") nm = substr(nm, 1, 6)
+        if (nm == "ylabels" | nm == "xlabels" | nm == "yticks" | nm == "xticks") nm = substr(nm, 1, strlen(nm) - 1)
         if (!anyof(names, nm)) continue
+        // A rule of the second axis (shewhart's and the control
+        // charts' limits: ylabels(..., axis(2))) is the panel's
+        // g_<name>2, as dash's own twoway keeps it.
+        c = _dash_cmd_sp_scan(m, 1, "c")
+        if (c[2] == 1 & ustrregexm(substr(m, c[1], .), "(?<![a-z])axis\([ ]*2[ ]*\)") & anyof(("ytitle", "xtitle", "ylabel", "xlabel", "yscale", "xscale", "ytick", "xtick", "ymlabel", "xmlabel", "ymtick", "xmtick"), nm)) {
+            m = substr(m, 1, c[1]) + ustrregexra(substr(m, c[1] + 1, .), "(?<![a-z])axis\([ ]*2[ ]*\)", "")
+            if (strtrim(substr(m, c[1] + 1, .)) == "") m = substr(m, 1, c[1] - 1)
+            nm = nm + "2"
+        }
         // Its subtitle is the panel's heading (sub): drawn once.
         if (own & nm == "subtitle" & sub != "") continue
         k = 0
@@ -1074,6 +1087,11 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
         else if (substr(strtrim(val[k]), 1, 1) == ",") {
             c = _dash_cmd_sp_scan(m, 1, "c")
             val[k] = m + (c[2] == 1 ? " " : ", ") + strtrim(substr(strtrim(val[k]), 2, .))
+        }
+        // ... and a later copy that names none adds its suboptions.
+        else if (substr(strtrim(m), 1, 1) == "," & anyof(("ylabel", "xlabel", "ytick", "xtick", "ymlabel", "xmlabel", "ymtick", "xmtick"), subinstr(nm, "2", ""))) {
+            c = _dash_cmd_sp_scan(val[k], 1, "c")
+            val[k] = val[k] + (c[2] == 1 ? " " : ", ") + strtrim(substr(strtrim(m), 2, .))
         }
     }
     add = ""

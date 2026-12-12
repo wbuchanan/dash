@@ -6280,6 +6280,15 @@ def _dash_panel_grid_route(spec):
                     # graph combine's graphs: no box behind a subtitle.
                     go["subtitle"] = ", nobox"
                 words.append(_DASH_BY_COMBINE_WORD)
+            if not isby and pans and all(
+                    str((p.get("graph_options") or {}).get(
+                        "aspectratio", "") or "").strip()
+                    for p in pans if isinstance(p, dict)):
+                # Each panel is a graph with its own aspectratio()
+                # (biplot, separate): the grid has none of its own, or
+                # every panel's frame is shaped twice, in the whole
+                # graph's box and in its cell (BUGS.md, 12dec2026).
+                go.pop("aspectratio", None)
             go["by"] = _DASH_PANEL_VAR + ", " + " ".join(words)
             if isinstance(g.get("options"), dict):
                 g["options"]["by"] = go["by"]

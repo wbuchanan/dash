@@ -2057,6 +2057,12 @@ def _dash_apply_legend(fig, plot_renderers, legend_opt, var_labels=None,
         for _pl, _rs in plot_renderers or ():
             _o = (_pl or {}).get("options") or {}
             _t = str(_o.get("recast") or (_pl or {}).get("type") or "")
+            # A stored layer (a command's graph read from Stata) is keyed
+            # by its own type, not its command's name.
+            _cm = _o.get("cm")
+            if isinstance(_cm, dict) and _cm.get("base") \
+                    and isinstance(_cm.get("points"), dict):
+                _t = str(_cm["base"])
             for _r in _rs or ():
                 _ptypes[id(_r)] = _t
         _dash_key_painter(fig, legend, _ptypes)
@@ -2757,7 +2763,7 @@ def _dash_plot_style_indices(plots, pcycle=None):
     (lfit)`` draws the scatter p2 and the lfit p3).
 
     A layer whose ``p()``, else ``pstyle()``, is exactly ``p1``-``p15``
-    draws in that p# instead, and only it: the plots after it keep their
+    (or ``p1arrow``-``p15arrow``) draws in that p# instead, and only it: the plots after it keep their
     numbers (WP-30 P1.14a; measured 03oct2026: ``(scatter, pstyle(p3))
     (scatter)`` draws p3 then p2).
 
@@ -2794,7 +2800,8 @@ def _dash_plot_style_indices(plots, pcycle=None):
             for _k in ("p", "pstyle"):
                 _v = str(_o.get(_k, "") or "").strip()
                 if _v:
-                    _m = re.fullmatch(r"p([1-9]|1[0-5])", _v)
+                    # (p#arrow, an arrow plot's own style name, is p#.)
+                    _m = re.fullmatch(r"p([1-9]|1[0-5])(?:arrow)?", _v)
                     if _m is not None:
                         out[-1] = int(_m.group(1)) - 1
                     break
