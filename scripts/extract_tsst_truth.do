@@ -167,42 +167,9 @@ end
 * tx_case <id> <data> : <line>.  The id's first letter is its part.
 capture program drop tx_case
 program tx_case
-    gettoken id 0 : 0
-    gettoken data 0 : 0
-    gettoken colon 0 : 0
-    if !strpos("${TX_ONLY}", substr("`id'", 1, 1)) exit
-    capture graph drop _all
-    capture serset clear
-    capture quietly tx_data `data'
-    if _rc {
-        display "##P `id'"
-        display "##SETUPRC " _rc
-        display "##END"
-        exit
-    }
-    display "##P `id'"
-    display `"##L `macval(0)'"'
-    display "##D `data'"
-    mx_state before
-    display "##RUN"
-    timer clear 77
-    timer on 77
-    capture noisily `macval(0)'
-    local rc = _rc
-    timer off 77
-    display "##RC `rc'"
-    mx_rdump
-    quietly timer list 77
-    display "##TIME " r(t77)
-    mx_objects `id'
-    capture graph dir, memory
-    foreach g in `r(list)' {
-        capture noisily mx_kinds `g' `g'
-    }
-    mx_ser `id'
-    capture graph drop _all
-    mx_state after
-    display "##END"
+    global MX_ONLY "${TX_ONLY}"
+    global MX_DATAPROG tx_data
+    mx_case `macval(0)'
 end
 
 capture log close tx

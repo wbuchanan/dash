@@ -1,6 +1,11 @@
 """Read the logs of scripts/extract_tsst_truth.do and write the fixtures.
 
     <python> scripts/tsst_truth.py <working directory> [--no-write]
+    <python> scripts/tsst_truth.py <working directory> --prefix mvqc
+
+With --prefix <name> the logs read are <name>_<parts>.log and the cases
+are written to test/fixtures/<name>_cases_truth.json (the measuring
+script of another work package: mvqc is scripts/extract_mvqc_truth.do).
 
 The working directory holds tsst_<parts>.log (one a run), svg/ and num/.
 A case met in several logs is taken from the log written last.  Written:
@@ -23,6 +28,9 @@ sys.path.insert(0, HERE)
 import svg_truth  # noqa: E402
 
 FIX = os.path.join(os.path.dirname(HERE), "test", "fixtures")
+#: The data each measuring script runs on.
+DATA = {"tsst": "sysuse gnp96, uslifeexp, xtline1, cancer, auto; twelve typed rows (pkexamine); nothing fetched",
+        "mvqc": "sysuse auto; typed and seeded rows (control charts, meta-analysis); nothing fetched"}
 
 
 def sections(path):
@@ -175,7 +183,8 @@ def shape(c):
 def main(argv):
     work = argv[1]
     write = "--no-write" not in argv
-    logs = sorted(glob.glob(os.path.join(work, "tsst_*.log")), key=os.path.getmtime)
+    prefix = argv[argv.index("--prefix") + 1] if "--prefix" in argv else "tsst"
+    logs = sorted(glob.glob(os.path.join(work, prefix + "_*.log")), key=os.path.getmtime)
     cases, meta, zlines, nlines = {}, "", [], []
     for lg in logs:
         for cid, ls in sections(lg).items():
@@ -191,10 +200,10 @@ def main(argv):
     hf = os.path.join(work, "git_head.txt")
     if os.path.exists(hf):
         head = open(hf).read().strip()
-    info = {"source": "scripts/extract_tsst_truth.do, read by scripts/tsst_truth.py", "extracted_and_stata": meta, "dash_commit": head,
-            "data": "sysuse gnp96, uslifeexp, xtline1, cancer, auto; twelve typed rows (pkexamine); nothing fetched"}
+    info = {"source": "scripts/extract_%s_truth.do, read by scripts/tsst_truth.py" % prefix, "extracted_and_stata": meta, "dash_commit": head,
+            "data": DATA.get(prefix, "nothing fetched")}
     if write:
-        with open(os.path.join(FIX, "tsst_cases_truth.json"), "w") as f:
+        with open(os.path.join(FIX, prefix + "_cases_truth.json"), "w") as f:
             json.dump({"_meta": dict(info, note=(
                 "per case: typed (the line), data (the setup of tx_data), rc, seconds, printed (what Stata printed), r (names), "
                 "graphs (family, panels, the twoway line, titles, per plot its type, serset, connect, axes), sersets (variables, rows), "
@@ -202,7 +211,7 @@ def main(argv):
             f.write("\n")
         nums = {os.path.basename(fn)[:-4]: read_csv(fn) for fn in sorted(glob.glob(os.path.join(work, "num", "*.csv")))}
         sers = {os.path.basename(fn)[:-4]: read_csv(fn) for fn in sorted(glob.glob(os.path.join(work, "ser", "N-*.csv")))}
-        if nums or zlines:
+        if prefix == "tsst" and (nums or zlines):
             with open(os.path.join(FIX, "tsst_numbers_truth.json"), "w") as f:
                 json.dump({"_meta": dict(info, note="tables: part N's variables as %21x text; plotted: the sersets of part N's graphs; "
                                          "lines: wntestb's r() and the twoway lines; speed: part Z"),
