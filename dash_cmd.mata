@@ -576,7 +576,7 @@ void _dash_cmd_sp_part(string scalar rest)
     st_local("_sp_add", add)
 }
 
-// _dash_cmd_sp_layer(k, type, x, y, y2, yname, xname[, x2]) -- layer k of a
+// _dash_cmd_sp_layer(k, type, x, y, y2, yname, xname[, x2, wv]) -- layer k of a
 // command whose points Stata computed, recorded for _dash_cm_tag as
 // _dash_cmd_layer records a counted one: the twoway type Stata drew it
 // as in dash__cm_b<k> and its member in dash__cm_m<k>,
@@ -586,12 +586,14 @@ void _dash_cmd_sp_part(string scalar rest)
 // at the variables' places x, y and y2 (missing for none), each number
 // as _dash_json_number17 writes it, a missing one null.  A plot of
 // paired coordinates (pcspike, pcarrow: x2, the place of its second x)
-// also holds "x2":[..], and is written (type v vx v vx).  A row of the
+// also holds "x2":[..], and is written (type v vx v vx).  A scatter
+// drawn by weight (wv, the place of its weight series: meta labbeplot,
+// estat bubbleplot) also holds "w":[..].  A row of the
 // Mata matrix _dash_cmd_sp_pl is added for _dash_cmd_sp_ride: the type,
 // the y variable's label, the count of the plot's variables and of the
 // serset's rows; then the x variable's label and a blank, the place of
 // the plot's own if and in (_dash_cmd_sp_roc).
-void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real scalar y, real scalar y2, string scalar yname, string scalar xname, | real scalar x2)
+void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real scalar y, real scalar y2, string scalar yname, string scalar xname, | real scalar x2, real scalar wv)
 {
     external string matrix _dash_cmd_sp_pl
     string scalar  q, m
@@ -607,7 +609,10 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     g = k + (g < . ? g : 0)
     // (A paired-coordinate plot -- pcspike, pcarrow -- has a second x.)
     if (args() < 8) x2 = .
-    D = st_nobs() ? st_data(., (x, y, (y2 < . ? y2 : y), (x2 < . ? x2 : x))) : J(0, 4, .)
+    // (A scatter drawn by weight -- [aweight=] -- has a weight series.)
+    if (args() < 9) wv = .
+    if (!(wv >= 1 & wv <= st_nvar())) wv = .
+    D = st_nobs() ? st_data(., (x, y, (y2 < . ? y2 : y), (x2 < . ? x2 : x), (wv < . ? wv : x))) : J(0, 5, .)
     // The series of the points' observations and the data's count
     // (dash__sp_idx): the points are put in the data's order, an
     // observation with no point missing, and marked "rows" (D118).
@@ -616,7 +621,7 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     if (cols(idx) == 2 & st_nobs()) {
         ids = st_data(., idx[1])
         if (!hasmissing(ids) & min(ids) >= 1 & max(ids) <= idx[2] & rows(uniqrows(ids)) == rows(ids)) {
-            E = J(idx[2], 4, .)
+            E = J(idx[2], 5, .)
             E[ids, .] = D
             D = E
             byrow = 1
@@ -627,6 +632,7 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     m = m + "," + q + "y" + q + ":[" + invtokens(_dash_json_number17(D[., 2])', ",") + "]"
     if (y2 < .) m = m + "," + q + "y2" + q + ":[" + invtokens(_dash_json_number17(D[., 3])', ",") + "]"
     if (x2 < .) m = m + "," + q + "x2" + q + ":[" + invtokens(_dash_json_number17(D[., 4])', ",") + "]"
+    if (wv < .) m = m + "," + q + "w" + q + ":[" + invtokens(_dash_json_number17(D[., 5])', ",") + "]"
     // The plot's own marker labels (dash__sp_lab: their series), and
     // the clock position a scatteri keeps in the series before them.
     lab = strtoreal(st_global("dash__sp_lab"))
@@ -1381,7 +1387,7 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
             // (meta funnelplot's own plot types.)
             // (So is horizontal, but of the range line the limits
             // are drawn as.)
-            else if (substr(typed, 1, 5) == "meta_") drops = substr(_dash_cmd_sp_pl[j + 1, 1], 1, 1) == "r" ? ("metric", "method", "level", "contours") : ("metric", "method", "level", "contours", "horizontal")
+            else if (substr(typed, 1, 5) == "meta_") drops = substr(_dash_cmd_sp_pl[j + 1, 1], 1, 1) == "r" ? ("metric", "method", "level", "contours", "range", "n") : ("metric", "method", "level", "contours", "range", "n", "horizontal")
         }
         sorted = 0
         kept = ""

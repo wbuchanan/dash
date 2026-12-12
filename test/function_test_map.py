@@ -88,6 +88,7 @@ FUNCTIONS = {
  '_dash_cmd_risk_place': 'test/test_cmd_forms.py::TestStoredPoints::test_the_risk_table_is_drawn_under_the_x_axis',
  '_dash_cmd_risk_table.<locals>.colour': 'test/test_cmd_forms.py::TestStoredPoints::test_the_risk_table_is_drawn_under_the_x_axis',
  '_dash_cmd_risk_table.<locals>.pt_of': 'test/test_cmd_forms.py::TestStoredPoints::test_the_risk_table_is_drawn_under_the_x_axis',
+ '_dash_cmd_scheme_size': 'test/test_cmd_forms.py::TestStoredPoints::test_a_layer_s_markers_are_sized_by_statas_weights',
  '_dash_cmd_scheme_colour': 'test/test_cmd_forms.py::TestStoredPoints::test_sts_graph_s_band_colour_and_scale_are_statas',
  '_dash_by_axis_room': 'test/test_by_layout.py::test_room_before_the_y_labels_without_a_title_cell',
  '_dash_by_row_gaps.<locals>._end': 'test/test_by_layout.py::test_room_before_the_y_labels_without_a_title_cell',

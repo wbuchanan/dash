@@ -49,7 +49,9 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_serrbar", "c_cusum", "c_screeplot", "c_scree",
                   "c_biplot",
                   "c_cluster_dendrogram", "c_cluster_tree",
-                  "c_meta_funnelplot", "c_power", "c_ciwidth", "c_gsdesign",
+                  "c_meta_funnelplot", "c_meta_labbeplot",
+                  "c_meta_galbraithplot", "c_estat_bubbleplot",
+                  "c_power", "c_ciwidth", "c_gsdesign",
                   "c_gsbounds", "c_coefpath", "c_cvplot", "c_bicplot",
                   "c_loadingplot", "c_scoreplot", "c_cabiplot",
                   "c_caprojection", "c_mcaplot", "c_mcaprojection",
@@ -65,7 +67,8 @@ _DASH_CMD_DATA_KEYS = frozenset((
     "c_stcoxkm", "c_stintphplot", "c_stintcoxnp", "c_tabodds", "c_strate",
     "c_stci", "c_pkexamine", "c_cchart", "c_pchart", "c_rchart",
     "c_xchart", "c_shewhart", "c_serrbar", "c_cusum", "c_biplot",
-    "c_cluster_dendrogram", "c_cluster_tree", "c_meta_funnelplot"))
+    "c_cluster_dendrogram", "c_cluster_tree", "c_meta_funnelplot",
+    "c_meta_labbeplot", "c_meta_galbraithplot"))
 
 
 def _dash_cmd_data(key, frame, spec):
@@ -131,6 +134,16 @@ def _dash_cmd_points_of(cm):
         if len(x2) != len(out["x"]) or "y2" not in out:
             return None
         out["x2"] = x2
+    if "w" in pts:
+        # A weighted scatter's weights (meta labbeplot, estat bubbleplot;
+        # WP-57 TR-57.5.2).  A series that is not the points' is left out.
+        try:
+            w = np.asarray([np.nan if v is None else float(v)
+                            for v in pts["w"]], dtype=float)
+        except (TypeError, ValueError):
+            w = None
+        if w is not None and len(w) == len(out["x"]):
+            out["w"] = w
     return out
 
 
@@ -174,6 +187,31 @@ def _dash_cmd_scheme_colour(mapper, value):
         return value
     return scheme.default_color(int(m.group(1)) - 1, "spike") + (
         m.group(2) or "")
+
+
+#: Stata's scheme sizes for the meta plots' markers, measured on twoway
+#: 12dec2026: msize("scheme labbe") and msize("scheme bubble") draw at
+#: msize(vsmall)'s radii (weighted: 46.41 of 5400 units at the largest of
+#: twelve weights for all three; unweighted 8.44).
+_DASH_CMD_SCHEME_SIZES = {"labbe": "vsmall", "bubble": "vsmall"}
+
+
+def _dash_cmd_scheme_size(mapper, value):
+    """msize()'s value with Stata's ``scheme <name>`` size (the size
+    meta labbeplot and estat bubbleplot give their markers: ``"scheme
+    labbe"``, ``"scheme bubble"``; WP-57 TR-57.5.2) written as the
+    scheme's ``symbolsize <name>`` entry, else the measured one
+    (:data:`_DASH_CMD_SCHEME_SIZES`); any other value, and a name
+    neither holds, as it is."""
+    if not isinstance(value, str) or "scheme " not in value:
+        return value
+    m = re.fullmatch(r'\s*"?\s*scheme ([a-z][a-z0-9_]{0,31})\s*"?\s*', value)
+    props = getattr(getattr(mapper, "scheme", None), "_props", None)
+    if not m:
+        return value
+    got = str((props if isinstance(props, dict) else {}).get(
+        "symbolsize " + m.group(1), "") or "").strip()
+    return got or _DASH_CMD_SCHEME_SIZES.get(m.group(1), value)
 
 
 _DASH_RISK_RULE_RE = re.compile(
@@ -453,7 +491,9 @@ def _dash_cmd_scheme_colours(spec, mapper):
                 o = plot.get("options") if isinstance(plot, dict) else None
                 if isinstance(o, dict) and isinstance(o.get("cm"), dict):
                     for k in list(o):
-                        if k != "cm":
+                        if k == "msize":
+                            o[k] = _dash_cmd_scheme_size(mapper, o[k])
+                        elif k != "cm":
                             o[k] = _dash_cmd_scheme_colour(mapper, o[k])
     except Exception:  # noqa: BLE001 -- a spec of any shape
         pass
@@ -512,6 +552,14 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
              **({_ROW_ID_COLUMN: ids} if byrow is not None else {})))
     ycols = [P + c for c in ("y", "y2") if c in pts]
     opts = {k: v for k, v in options.items() if k != "cm"}
+    if "w" in pts and base == "scatter":
+        # Stata drew the markers by weight ([aweight=] on a variable of
+        # its working data): the stored weights size them as dash
+        # scatter's own weight clause does.
+        opts["weight"], opts["wexp"] = "aweight", P + "w"
+    else:
+        opts.pop("weight", None)
+        opts.pop("wexp", None)
     # The labels Stata's graph holds for the points (a scatteri's texts:
     # estat aroots, dlabel; varstable, modlabel): the layer's marker
     # labels, at the clock position the graph gives them.

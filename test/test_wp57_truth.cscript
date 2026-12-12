@@ -671,6 +671,97 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w57_run' {
 }
 * ==== end S04 ====
 
+* ==== S05 the meta-analysis plots (section 57-05) ====
+
+if inlist("`only'", "", "S05") & `: list posof "S05" in w57_run' {
+    display as text "S05 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57_expect
+    quietly do "cert_points.do"
+    quietly do "cert_mvqc_data.do"
+
+    // ------------------------------------------------------------
+    // Q5705-1: every measured form of meta funnelplot, meta
+    // galbraithplot, meta labbeplot and estat bubbleplot draws Stata's
+    // own plots with Stata's points (cert_stored), the shortest words
+    // Stata takes among them (meta funnel, meta galbraith, meta labbe,
+    // estat bubble).  data @ command @ plots @ a text the
+    // stored graph holds.  (meta funnelplot plain and with contours():
+    // Q5702-4.)
+    // ------------------------------------------------------------
+    local s05_cases `""meta@meta funnelplot, by(grp)@6@Funnel plot" "meta@meta funnelplot, level(90)@3@Pseudo 90% CI" "meta@meta funnelplot, metric(invse)@3@Inverse standard error" "meta@meta funnelplot, n(50)@3@Funnel plot" "meta@meta funnelplot, random@3@Funnel plot" "meta@meta funnel@3@Funnel plot" "meta@meta galbraithplot@4@Galbraith plot" "meta@meta galbraithplot, noci@3@Galbraith plot" "meta@meta galbraithplot, noregline@2@Galbraith plot" "meta@meta galbraith@4@Galbraith plot" "metabin@meta labbeplot@3@Log odds (control group)" "metabin@meta labbeplot, noreweighted@3@Log odds (control group)" "metabin@meta labbeplot, random@3@Log odds (control group)" "metabin@meta labbe@3@Log odds (control group)" "metareg@estat bubbleplot@3@Bubble plot" "metareg@estat bubbleplot, noci@2@Bubble plot" "metareg@estat bubbleplot, reweighted@3@Bubble plot" "metareg@estat bubble@3@Bubble plot""'
+    local s05_k 0
+    local s05_was ""
+    foreach c of local s05_cases {
+        local ++s05_k
+        mata: st_local("s05_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s05_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s05_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s05_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s05_data'" != "`s05_was'" {
+            quietly mq_data `s05_data'
+            local s05_was `s05_data'
+        }
+        cert_stored Q5705-1 q5705a`s05_k' `s05_n' `"`s05_text'"' : `s05_cmd'
+    }
+    _w57_done Q5705-1 "the four meta-analysis plot commands draw Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q5705-2: a scatter Stata drew by weight is stored with its
+    // weights, one a study (meta labbeplot: 10; estat bubbleplot: 12),
+    // and with the scheme's size by name; a plot drawn without weights
+    // holds none (meta galbraithplot).
+    // ------------------------------------------------------------
+    foreach s05_c in "11 10" "15 12" {
+        local s05_g : word 1 of `s05_c'
+        local s05_w : word 2 of `s05_c'
+        mata: st_local("s05_ok", strofreal(ustrregexm(st_global("dash_json_q5705a`s05_g'"), char(34) + "w" + char(34) + ":\[([^\]]*)\]") ? cols(tokens(subinstr(subinstr(ustrregexs(1), "null", ""), ",", " "))) : 0))
+        _w57_expect Q5705-2 "(`s05_ok' == `s05_w')" "graph `s05_g' holds `s05_ok' weights, not `s05_w'"
+        mata: st_local("s05_ok", strofreal(ustrregexm(st_global("dash_json_q5705a`s05_g'"), "scheme (labbe|bubble)")))
+        _w57_expect Q5705-2 "(`s05_ok' == 1)" "graph `s05_g' lost the scheme's marker size"
+    }
+    mata: st_local("s05_ok", strofreal(ustrregexm(st_global("dash_json_q5705a7"), char(34) + "w" + char(34) + ":\[")))
+    _w57_expect Q5705-2 "(`s05_ok' == 0)" "meta galbraithplot's scatter holds weights"
+    _w57_done Q5705-2 "a weighted scatter is stored with its weights"
+
+    // ------------------------------------------------------------
+    // Q5705-3: Stata's refusals are dash's, code for code; a shortened
+    // word Stata refuses is refused.  data @ command.
+    // ------------------------------------------------------------
+    local s05_cases `""small@meta funnelplot" "small@meta galbraithplot" "small@meta labbeplot" "small@estat bubbleplot" "meta@meta labbeplot" "meta@meta funnelplot, bogus" "meta@meta galbraithplot, bogus" "metabin@meta labbeplot, bogus" "pca@estat bubbleplot" "metareg@estat bubbleplot, noweight" "metareg@estat bubbleplot, bogus""'
+    local s05_was ""
+    foreach c of local s05_cases {
+        mata: st_local("s05_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s05_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s05_data'" != "`s05_was'" {
+            quietly mq_data `s05_data'
+            local s05_was `s05_data'
+        }
+        local ++s05_k
+        local s05_sep = cond(strpos(`"`s05_cmd'"', ","), "", ",")
+        capture `s05_cmd'`s05_sep' nodraw
+        local s05_rc = _rc
+        capture graph drop _all
+        _w57_expect Q5705-3 "(`s05_rc' != 0)" "Stata takes `s05_cmd': not a refusal"
+        capture dash `s05_cmd'`s05_sep' name(q5705e`s05_k')
+        _w57_expect Q5705-3 "(_rc == `s05_rc')" "dash `s05_cmd' rc `=_rc', Stata's `s05_rc'"
+    }
+    quietly mq_data metabin
+    foreach w in "meta funn" "meta galb" "meta labb" {
+        capture `w', nodraw
+        _w57_expect Q5705-3 "(_rc != 0)" "Stata takes the words `w'"
+        capture dash `w', name(q5705f)
+        _w57_expect Q5705-3 "(_rc != 0)" "dash `w' is taken; Stata refuses the words"
+    }
+    quietly mq_data metareg
+    capture estat bubbl, nodraw
+    _w57_expect Q5705-3 "(_rc != 0)" "Stata takes the words estat bubbl"
+    capture dash estat bubbl, name(q5705f)
+    _w57_expect Q5705-3 "(_rc != 0)" "dash estat bubbl is taken; Stata refuses the words"
+    _w57_done Q5705-3 "Stata's refusals are dash's"
+    display as text "S05 end " c(current_date) " " c(current_time)
+}
+* ==== end S05 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

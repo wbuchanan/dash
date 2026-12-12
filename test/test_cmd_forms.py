@@ -840,6 +840,50 @@ class TestStoredPoints:
             assert list(texts[0].data_source.data[col]) == ["0.773", "0.378"]
             assert texts[0].glyph.text_baseline == "top"
 
+    def test_a_layer_s_markers_are_sized_by_statas_weights(self, tmp_path):
+        """A scatter Stata drew with weights (meta labbeplot, estat
+        bubbleplot: ``scatter y x [aw=w], msize("scheme labbe")``; WP-57
+        57-05, TR-57.5.2) is stored with them and its markers are sized
+        as ``dash scatter y x [aw=w]`` sizes them: by the square root of
+        each weight's share of the largest."""
+        w = [1.0, 4.0, 16.0]
+        sizes = {}
+        for name, weights in (("with", w), ("without", None)):
+            plots = cf.points_plots("c_meta_labbeplot", [
+                ("scatter", {"x": [1.0, 2.0, 3.0], "y": [1.0, 2.0, 3.0]})])
+            if weights is not None:
+                plots[0]["options"]["cm"]["points"]["w"] = weights
+            plots[0]["options"].update(msymbol="Oh",
+                                       msize='"scheme labbe"')
+            figs, _html, said = standalone(tmp_path, make_spec(plots))
+            # (Stata's scheme size: msize(vsmall)'s, measured.)
+            assert not [t for t in said if "symbolsize" in t], said
+            sc = [r for r in figs[0].renderers
+                  if getattr(r, "_dash_points_frozen", False)
+                  and type(r.glyph).__name__ == "Scatter"]
+            assert len(sc) == 1, name
+            size = sc[0].glyph.size
+            sizes[name] = size if isinstance(size, (int, float)) else list(
+                _floats(sc[0].data_source.data[size.field]))
+            assert not [t for t in said if "cannot be read" in t], said
+        assert isinstance(sizes["without"], (int, float))
+        small = dr.SchemeParser("stcolor")._markersize_px("vsmall")
+        assert sizes["without"] == pytest.approx(small, rel=0.35)
+        assert dr._dash_cmd_scheme_size(None, "scheme bubble") == "vsmall"
+        assert dr._dash_cmd_scheme_size(None, "scheme p") == "scheme p"
+        assert dr._dash_cmd_scheme_size(None, "large") == "large"
+        got = sizes["with"]
+        assert got[2] > got[1] > got[0] > 0
+        assert got[1] / got[2] == pytest.approx(0.5, rel=0.01)
+        assert got[0] / got[2] == pytest.approx(0.25, rel=0.01)
+        # A weight series of another length is not Stata's: left out.
+        plots = cf.points_plots("c_meta_labbeplot", [
+            ("scatter", {"x": [1.0, 2.0], "y": [1.0, 2.0], "w": [1.0]})])
+        figs, _html, _said = standalone(tmp_path, make_spec(plots))
+        sc = [r for r in figs[0].renderers
+              if type(r.glyph).__name__ == "Scatter"]
+        assert isinstance(sc[0].glyph.size, (int, float))
+
     @pytest.mark.parametrize("base", ["scatter", "pcarrow"])
     def test_a_layer_s_labels_stand_at_statas_clock_places(self, base,
                                                            tmp_path):

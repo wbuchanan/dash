@@ -2405,6 +2405,9 @@ string matrix _dash_first_words()
              "cluster", "dendrogram", "cluster", "dend", "c_cluster_dendrogram", "_dash_cmd", "", "1", "" \
              "cluster", "tree", "cluster", "tr", "c_cluster_tree", "_dash_cmd", "", "1", "" \
              "meta", "funnelplot", "meta", "funnel", "c_meta_funnelplot", "_dash_cmd", "", "1", "" \
+             "meta", "labbeplot", "meta", "labbe", "c_meta_labbeplot", "_dash_cmd", "", "1", "" \
+             "meta", "galbraithplot", "meta", "galbraith", "c_meta_galbraithplot", "_dash_cmd", "", "1", "" \
+             "estat", "bubbleplot", "estat", "bubble", "c_estat_bubbleplot", "_dash_cmd", "", "1", "" \
              "power", "", "power", "", "c_power", "_dash_cmd", "", "1", "" \
              "ciwidth", "", "ciwidth", "", "c_ciwidth", "_dash_cmd", "", "1", "" \
              "gsdesign", "", "gsdesign", "", "c_gsdesign", "_dash_cmd", "", "1", "" \
@@ -2416,11 +2419,11 @@ string matrix _dash_first_words()
              "scoreplot", "", "scoreplot", "", "c_scoreplot", "_dash_cmd", "", "1", "" \
              "cabiplot", "", "cabiplot", "", "c_cabiplot", "_dash_cmd", "", "1", "" \
              "caprojection", "", "caprojection", "", "c_caprojection", "_dash_cmd", "", "1", "" \
-             "mcaplot", "", "mcaplot", "", "c_mcaplot", "_dash_cmd", "", "1", "" \
-             "mcaprojection", "", "mcaprojection", "", "c_mcaprojection", "_dash_cmd", "", "1", "" \
+             "mcaplot", "", "mcaplot", "", "c_mcaplot", "_dash_cmd", "", "1", "")
+    t = t \ ("mcaprojection", "", "mcaprojection", "", "c_mcaprojection", "_dash_cmd", "", "1", "" \
              "mdsconfig", "", "mdsconfig", "", "c_mdsconfig", "_dash_cmd", "", "1", "" \
-             "mdsshepard", "", "mdsshepard", "", "c_mdsshepard", "_dash_cmd", "", "1", "")
-    t = t \ ("procoverlay", "", "procoverlay", "", "c_procoverlay", "_dash_cmd", "", "1", "")
+             "mdsshepard", "", "mdsshepard", "", "c_mdsshepard", "_dash_cmd", "", "1", "" \
+             "procoverlay", "", "procoverlay", "", "c_procoverlay", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

@@ -7646,6 +7646,21 @@
   - Description: Found 12dec2026 (WP-57 57-04, pair mdsshepard-separate, after the two fixes above). Twenty square panels under by(, compact): dash's plot regions are 8.5% smaller than Stata's and the array's centre stands 5.6% of the graph away (edges up to 32 px at 576 px), because dash's rows keep a few px between a panel and the next row's label where Stata's touch. The plain twoway control (ctl-by-compact-ar, five panels) cannot be seen (D89).
   - Resolution: Fixed 12dec2026. Cause: the array's box has the graph's height and spreads the height its rows do not need over all of them alike, so the fit, which measured the rows by their drawn extent, saw a full box and stopped with the squares too small and each row 13 px apart. The fit now takes each row's share out of the measure and widens the array until the rows' own height is the box's. Pair mdsshepard-separate: plot regions 115 px before, 133 px after at 1200 px; picture looked at, the arrays lie on each other. Test: test_by_layout.py::TestFrameAspectInChrome::test_compact_rows_of_squares_touch guards the behaviour (it passes without the fix: the fault needed mdsshepard's own page).
 
+- [x] Title: meta labbeplot, estat bubbleplot: the markers are not sized by the studies' weights
+  - File Names and Line Numbers: dash_cmd.mata (_dash_cmd_sp_layer), _dash_cmd.ado (_dash_cmd_stata_points), dash_render_cmd.py (_dash_cmd_points_of, _dash_cmd_points_layer, _dash_cmd_scheme_size)
+  - Description: Found in the WP-57 trial run (T-57.4), measured 12dec2026 (WP-57 57-05, pairs labbe-plain, bubble-plain). Stata draws `scatter y x [aw=w], msymbol(Oh) msize("scheme labbe")` (or "scheme bubble"): circles sized by the square root of each study's weight. dash's stored plot held no weights and noted "named style scheme not found in class symbolsize": every circle one size.
+  - Resolution: Fixed 12dec2026. The route reads the plot's weight series (the graph object's wvar) and stores it with the points ("w"); the renderer sizes the markers as `dash scatter ... [aw=]` does. msize("scheme labbe") and msize("scheme bubble") are msize(vsmall): measured on twoway, the three draw the same radii (46.41 of 5400 units at the largest of twelve weights; 8.44 unweighted). Test: test_cmd_forms.py::TestStoredPoints::test_a_layer_s_markers_are_sized_by_statas_weights (seen failing first); truth Q5705-2. Pairs labbe-plain, labbe-noweights, labbe-random, bubble-plain, bubble-noci, bubble-reweighted: cannot be seen (D89); pictures looked at.
+
+- [x] Title: dash meta funnelplot, by() and dash meta funnelplot, n() are refused: "option range() not allowed", "option n() not allowed"
+  - File Names and Line Numbers: dash_cmd.mata (the stored plot types' own options)
+  - Description: Found 12dec2026 (WP-57 57-05, pairs funnel-by, funnel-n). Stata writes range() and n() into its funnel plot types' parentheses; the route passed them on to twoway's plots, which refuse them (r(198)). Stata draws both graphs.
+  - Resolution: Fixed 12dec2026. range() and n() are dropped with the funnel plot types' other own options (the points are stored). Truth Q5705-1 (cases 1 and 4). Pairs: cannot be seen (D89); pictures looked at.
+
+- [ ] Title: A by() panel's label stands low in its grey strip and touches the plot region's top edge
+  - File Names and Line Numbers: dash_render_by.py (_dash_by_label, _dash_by_label_box)
+  - Description: Found 12dec2026 (WP-57 57-05, pair funnel-by; the same on plain `dash scatter mpg weight, by(foreign)` and at commit 2b71448c, so not of this batch). Stata centres the label in the strip above the panel; dash draws it about 8 px lower at a 720 px graph (1.9% of the graph's height), its digits crossing the plot region's top line. No key colour measures it, so the pair tool does not report it.
+  - Resolution: Open.
+
 - [x] Title: procoverlay, autoaspect: the plot region is 18 px wide where Stata's is 27
   - File Names and Line Numbers: dash_render_core.py (_DASH_GRAPH_MARGIN_JS, the slack under aspectratio())
   - Description: Found 12dec2026 (WP-57 57-04, pair procoverlay-autoaspect). On the measured data Stata's command writes aspectratio(500): Stata draws a strip 27 x 368 px, dash one 18 x 355 px (neither is 500 to 1). Edges move up to 12 px.

@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -406,6 +406,24 @@ end
 program define _dash_cmd_k_c_meta_funnelplot, rclass
     version 19
     _dash_cmd_stata_points "meta funnelplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_meta_labbeplot, rclass
+    version 19
+    _dash_cmd_stata_points "meta labbeplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_meta_galbraithplot, rclass
+    version 19
+    _dash_cmd_stata_points "meta galbraithplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_bubbleplot, rclass
+    version 19
+    _dash_cmd_stata_points "estat bubbleplot" "" `macval(0)'
     return add
 end
 
@@ -1099,6 +1117,10 @@ program define _dash_cmd_stata_points, rclass
                 // A paired-coordinate plot's second x.
                 local _sp_x2 .
                 if substr(`"`_sp_type'"', 1, 2) == "pc" capture local _sp_x2 = ``_sp_at'.x2var'
+                // A scatter drawn by weight: the place of its weights.
+                local _sp_wv .
+                if `"`_sp_type'"' == "scatter" capture local _sp_wv = ``_sp_at'.wvar'
+                if "`_sp_wv'" == "" local _sp_wv .
                 // The series that holds each point's observation.
                 global dash__sp_idx ""
                 if "`_sp_idv'" != "" {
@@ -1136,7 +1158,7 @@ program define _dash_cmd_stata_points, rclass
                 frame `_sp_fr' {
                     serset set `_sp_id'
                     serset use, clear
-                    mata: _dash_cmd_sp_layer(`_sp_p', st_local("_sp_type"), `_sp_x', `_sp_y', `_sp_y2', st_local("_sp_ny"), st_local("_sp_nx"), `_sp_x2')
+                    mata: _dash_cmd_sp_layer(`_sp_p', st_local("_sp_type"), `_sp_x', `_sp_y', `_sp_y2', st_local("_sp_ny"), st_local("_sp_nx"), `_sp_x2', `_sp_wv')
                 }
             }
             global dash__sp_idx ""
