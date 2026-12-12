@@ -3900,6 +3900,23 @@ def _dash_frame_aspect(graph_opts):
     return v if math.isfinite(v) and v > 0 else None
 
 
+def _dash_frame_ratio(fig, ar):
+    """The frame's height/width under aspectratio(*ar*): twoway's ratio
+    is of the plot region inside its margins, which dash draws as shares
+    of the frame (``fig._dash_margin``, :func:`_dash_plot_margin`), so
+    the frame's own is ar (1 - x margins) / (1 - y margins).  *ar* for a
+    figure with no margins recorded."""
+    m = getattr(fig, "_dash_margin", None)
+    try:
+        fx = float(m["x"][0]) + float(m["x"][1])
+        fy = float(m["y"][0]) + float(m["y"][1])
+    except (TypeError, KeyError, IndexError, ValueError):
+        return ar
+    if not (0 <= fx < 1 and 0 <= fy < 1):
+        return ar
+    return ar * (1.0 - fx) / (1.0 - fy)
+
+
 def _dash_frame_borders(fig):
     """The px each side of *fig*'s frame is estimated to need, as
     ``{"left", "right", "above", "below"}``: an axis 45 px, a title its
@@ -4006,8 +4023,8 @@ def _dash_apply_frame_aspect(fig, graph_opts, scheme_x=None, scheme_y=None):
     height = float(int(round(height - mt - mb)))
     fig._dash_box_margin = [ml, bw - ml - width, bh - mt - height, mt]
     fig._dash_frame_box = (int(width), int(height))
-    _dash_frame_sizes(fig, ar, go.get("aspectplacement", "") or "c",
-                      width, height)
+    _dash_frame_sizes(fig, _dash_frame_ratio(fig, ar),
+                      go.get("aspectplacement", "") or "c", width, height)
 
 
 def _dash_box_margin_px(fig, width_px):
@@ -4120,10 +4137,20 @@ def _dash_frame_slack(fig, ar, placement, width, height):
     xl = sx if "e" in p else (0.0 if "w" in p else sx / 2.0)
     yt = sy if "s" in p else (0.0 if "n" in p else sy / 2.0)
     adds = [int(round(v)) for v in (xl, sx - xl, yt, sy - yt)]
+    # What the estimate of a side's room adds to its own border counts
+    # as added here: the follow then places the frame by what the side
+    # draws (an x axis with no title takes 33 px, not the 45 estimated,
+    # and twoway gives the plot region the rest; BUGS.md 12dec2026).
+    own = fig.min_border if isinstance(fig.min_border, (int, float)) else 5
+    first = []
     for side, v, a in zip(("left", "right", "top", "bottom"), base, adds):
-        setattr(fig, "min_border_" + side, int(round(v + a)))
+        cur = getattr(fig, "min_border_" + side, None)
+        cur = cur if isinstance(cur, (int, float)) else own
+        new = int(round(v + a))
+        setattr(fig, "min_border_" + side, new)
+        first.append(new - int(round(cur)))
     _dash_graph_follow(fig, "slack", {"ar": float(ar), "place": p,
-                                      "added": adds})
+                                      "added": first})
 
 
 def _dash_apply_figure_size(fig, graph_opts, scheme_x=None, scheme_y=None):
@@ -4167,8 +4194,8 @@ def _dash_apply_figure_size(fig, graph_opts, scheme_x=None, scheme_y=None):
     w, h = int(round(float(gx) * 96.0)), int(round(float(gy) * 96.0))
     fig._dash_nominal_px = (w, h)
     if ar is not None and not _dash_panel_by_shaped(go):
-        _dash_frame_slack(fig, ar, go.get("aspectplacement", "") or "c",
-                          w, h)
+        _dash_frame_slack(fig, _dash_frame_ratio(fig, ar),
+                          go.get("aspectplacement", "") or "c", w, h)
 
 
 def _dash_overhangs(fig, graph_opts):
@@ -5033,8 +5060,8 @@ def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None, plots=None,
     plotregion(margin(b+10))`` draws (2.2 + 10)% x .85).  W and H are
     xsize()/ysize(), else the scheme's graphsize, else 5.5 x 4.  As
     fractions of the frame, x sides are r min(W,H)/W and y sides
-    r min(W,H)/H, each clamped to [-0.45, 0.45] with an axis's two sides
-    summing to at most 0.9 (D-47b): fixed at build, so a page drawn at
+    r min(W,H)/H, each clamped to [-0.49, 0.49] with an axis's two sides
+    summing to at most 0.98 (D-47b; 0.45 and 0.9 until 12dec2026): fixed at build, so a page drawn at
     another size is off twoway's by up to about 0.8% of its width (A6).
     Pure apart from the note: it reads no figure.
 
@@ -5135,6 +5162,18 @@ def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None, plots=None,
         share["y"] = (1.0 - (gm[2] + gm[3]) / 100.0 * w / h - room / h
                       - (ry + dgm[2] + dgm[3]) / 100.0 * short / h)
         share = {k: max(0.2, min(1.0, v)) for k, v in share.items()}
+        # aspectratio(#) is the shape of what the margins leave (twoway
+        # measured 12dec2026: aspectratio(5) draws 86 x 353 px with 9.5 px
+        # a side, 67 x 334 inside), so the plot region is that and the
+        # margins round it: narrower, and its margins a larger share.
+        ar = _dash_frame_aspect(go)
+        mx = sum(sides[0:2]) / 100.0 * f * short
+        my = sum(sides[2:4]) / 100.0 * f * short
+        if ar is not None and mx >= 0 and my >= 0:
+            pw, ph = w * share["x"], h * share["y"]
+            wi = min(pw - mx, (ph - my) / ar)
+            if wi > 0:
+                share = {"x": (wi + mx) / w, "y": (wi * ar + my) / h}
     out = {}
     for letter, extent, pair in (("x", w, sides[0:2]), ("y", h, sides[2:4])):
         vs = []
@@ -5142,10 +5181,10 @@ def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None, plots=None,
             v = rs / 100.0 * f * short / (extent * share[letter])
             if math.isnan(v):
                 v = 0.0
-            vs.append(max(-0.45, min(0.45, v)))
+            vs.append(max(-0.49, min(0.49, v)))
         tot = vs[0] + vs[1]
-        if tot > 0.9:
-            vs = [v * 0.9 / tot for v in vs]
+        if tot > 0.98:
+            vs = [v * 0.98 / tot for v in vs]
         out[letter] = (vs[0], vs[1])
     return out
 

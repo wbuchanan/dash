@@ -296,10 +296,14 @@ class TestTheHelpers:
         assert not bad, bad[:3]
 
     def test_bounds(self):
-        assert dr._dash_margin_pair((0.9, -0.9)) == (0.45, -0.45)
-        a, b = dr._dash_margin_pair((0.45, 0.45))
-        assert a + b == pytest.approx(0.9)
-        assert dr._dash_margin_pair((0.6, 0.4)) == (0.45, 0.4)
+        # Flipped (BUGS.md 12dec2026, procoverlay autoaspect): a side
+        # was held to 45% and the two to 90%; twoway's aspectratio(500)
+        # draws a plot region 20 px wide, 19 of them its margins, so a
+        # side is held to 49% and the two to 98%.
+        assert dr._dash_margin_pair((0.9, -0.9)) == (0.49, -0.49)
+        a, b = dr._dash_margin_pair((0.49, 0.49))
+        assert a + b == pytest.approx(0.98)
+        assert dr._dash_margin_pair((0.6, 0.4)) == (0.49, 0.4)
         assert dr._dash_margin_pair(0.1) == (0.1, 0.1)
         assert dr._dash_margin_pair(float("nan")) is None
 
@@ -316,8 +320,8 @@ class TestHostileMargins:
                 m = dr._dash_plot_margin(sch, {_P: "margin(%s)" % text})
             assert time.perf_counter() - t0 < 0.1, text[:20]
             for pair in m.values():
-                assert all(math.isfinite(v) and -0.45 <= v <= 0.45
-                           for v in pair) and sum(pair) <= 0.9 + 1e-12
+                assert all(math.isfinite(v) and -0.49 <= v <= 0.49
+                           for v in pair) and sum(pair) <= 0.98 + 1e-12
 
 
 class _no_warning:

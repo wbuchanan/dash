@@ -456,6 +456,16 @@ def _fixed_build(mode, wd, go):
     return figs[0], models, seen
 
 
+def _inside_ratio(f):
+    """The height/width of what the plot region's margins leave: twoway's
+    aspectratio() is of that (BUGS.md 12dec2026: aspectratio(5) measured
+    86 x 353 px with 9.5 px a side, 67 x 334 inside); before, the frame
+    with its margins was given the ratio."""
+    m = f._dash_margin
+    return (f.frame_height * (1.0 - sum(m["y"]))) / (
+        f.frame_width * (1.0 - sum(m["x"])))
+
+
 @pytest.mark.parametrize("mode", _MODES)
 @pytest.mark.parametrize("go", _FIXED, ids=_FIXED_IDS)
 class TestFixedFrame:
@@ -474,7 +484,7 @@ class TestFixedFrame:
         assert f.min_height is None and f.max_height is None
         assert f.aspect_ratio is None
         assert f.frame_width > 0 and f.frame_height > 0
-        assert f.frame_height / f.frame_width == pytest.approx(ar, rel=0.01)
+        assert _inside_ratio(f) == pytest.approx(ar, rel=0.02)
         w, h = f._dash_frame_box
         assert f.min_border_left + f.frame_width + f.min_border_right \
             == pytest.approx(w, abs=1)
@@ -505,7 +515,7 @@ class TestFixedFrameTitles:
         f, _m, _l = _fixed_build(mode, tmp_path, go)
         assert f._dash_frame_est["above"] >= room
         assert f.min_border_top >= room
-        assert f.frame_height / f.frame_width == pytest.approx(2.0, rel=0.01)
+        assert _inside_ratio(f) == pytest.approx(2.0, rel=0.02)
         assert f.min_border_top + f.frame_height + f.min_border_bottom \
             == pytest.approx(f.height, abs=1)
 

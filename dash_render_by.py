@@ -3451,7 +3451,25 @@ if (frame_ar != null && frame_ar > 0) {
   // Narrowed by padding the array's box each side: its own width, which
   // the text's scale follows (D66), stays the graph's.
   const pad0 = px(a.el.dataset.dashPad);
-  const tall = b0 - t0, wide = g.width - 2 * pad0;
+  // The array's box spreads the height its rows do not need over all
+  // of them alike: each row's share is what the first row of panels
+  // stands taller than its panels, and the rows' own height is the
+  // box's less every row's share (BUGS.md 12dec2026, mdsshepard).
+  const tops = [...new Set(rects.map((q) => Math.round(q.top)))].sort(
+    (x, y) => x - y);
+  let spare = 0;
+  if (tops.length > 1) {
+    let h0 = 0;
+    rects.forEach((q) => {
+      if (Math.round(q.top) === tops[0]) { h0 = Math.max(h0, q.height); }
+    });
+    const gcs = getComputedStyle(a.el);
+    const ntr = String(gcs.gridTemplateRows || "")
+      .split(" ").filter((t) => t.endsWith("px")).length;
+    const share = (tops[1] - tops[0]) - h0 - px(gcs.rowGap);
+    if (share > 0.5 && ntr > 0) { spare = share * ntr; }
+  }
+  const tall = b0 - t0 - spare, wide = g.width - 2 * pad0;
   if (!(tall > 0) || !(avail > 0) || !(wide > 0) || !(want > 0)) { return; }
   let to = null;
   if (tall > want + 1) {

@@ -1076,6 +1076,24 @@ class TestFrameAspectInChrome:
         assert abs(mid - width / 2.0) <= 0.06 * width, mid
 
 
+    @pytest.mark.release
+    def test_compact_rows_of_squares_touch(self):
+        """BUGS.md "mdsshepard, separate: the array of panels is about 8%
+        smaller than Stata's" (12dec2026): the array's box spreads spare
+        height over its rows, which the fit took for the rows' own, so
+        it stopped with the squares too small and the rows apart."""
+        width = 1000
+        figs2 = _panels_of(_measure("saved", {
+            "by": "mpg, compact cols(7) title(A title, span) note(A note)", "aspectratio": "1"},
+            tk._TWO, widths=(width,))[width])
+        rows = sorted({(round(f["el"][1]), round(f["el"][3])) for f in figs2})
+        assert len(rows) >= 3, rows
+        for (t0, b0), (t1, b1) in zip(rows, rows[1:]):
+            assert abs(t1 - b0) <= 4, rows
+        # ... and the rows fill the graph's height (not stopped short).
+        assert rows[-1][1] - rows[0][0] >= 0.80 * width / 1.6667, rows
+
+
 @pytest.mark.release
 @pytest.mark.parametrize("mode", _MODES)
 class TestSmallMargin:

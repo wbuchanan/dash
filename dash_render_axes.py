@@ -5428,9 +5428,9 @@ function dash_axis_margin_pair(margin) {
         a = Number(margin); b = a;
     }
     if (!isFinite(a) || !isFinite(b)) return null;
-    a = Math.max(-0.45, Math.min(0.45, a));
-    b = Math.max(-0.45, Math.min(0.45, b));
-    if (a + b > 0.9) { const t = a + b; a = a * 0.9 / t; b = b * 0.9 / t; }
+    a = Math.max(-0.49, Math.min(0.49, a));
+    b = Math.max(-0.49, Math.min(0.49, b));
+    if (a + b > 0.98) { const t = a + b; a = a * 0.98 / t; b = b * 0.98 / t; }
     return [a, b];
 }
 function dash_axis_pad(lo, hi, kind, reverse, margin) {
@@ -9321,7 +9321,7 @@ def _dash_padded_range(lo, hi, kind=None, reverse=False, margin=None):
     """A Range1d over *lo* to *hi* with twoway's plot-region margin.
 
     WP-30 P1.3a: *margin* is a fraction f of the frame (from
-    :func:`_dash_plot_margin`, 0 <= f < 0.45); the hull is padded by
+    :func:`_dash_plot_margin`, 0 <= f < 0.49); the hull is padded by
     f / (1 - 2f) of its span a side, so it fills 1 - 2f of the frame, as
     twoway's scale fills its plot region (in log10 space when *kind* is
     ``"log"``).  With *margin* None the pad is 5% of the span a side, the
@@ -9350,8 +9350,8 @@ def _dash_padded_range(lo, hi, kind=None, reverse=False, margin=None):
 
 def _dash_margin_pair(margin):
     """*margin* as ``(start, end)`` frame fractions (WP-30 P1.20b, D-47a):
-    a number f is ``(f, f)``; each side is clamped to [-0.45, 0.45] and the
-    two to a sum of at most 0.9 (D-47b).  None, or anything not finite,
+    a number f is ``(f, f)``; each side is clamped to [-0.49, 0.49] and the
+    two to a sum of at most 0.98 (D-47b).  None, or anything not finite,
     is None (the legacy 5% rule).  The page's own
     ``dash_axis_margin_pair`` (ARCH-4 option B), as a tuple."""
     f = _dash_js_memo("dash_axis_margin_pair",

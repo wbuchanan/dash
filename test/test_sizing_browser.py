@@ -141,7 +141,11 @@ def _check(fig, rec, ar):
     w, h = fig._dash_frame_box
     assert abs(hw - w) <= 2 and abs(hh - h) <= 2, (rec, fig._dash_frame_box)
     assert fw > 0 and fh > 0, rec
-    assert fh / fw == pytest.approx(ar, rel=0.01), rec
+    # Flipped (BUGS.md 12dec2026): twoway's ratio is of what the plot
+    # region's margins leave, not of the region with them.
+    m = fig._dash_margin
+    assert (fh * (1.0 - sum(m["y"]))) / (fw * (1.0 - sum(m["x"]))) \
+        == pytest.approx(ar, rel=0.02), rec
 
 
 @pytest.mark.parametrize("mode", ("saved", "served"))

@@ -238,8 +238,14 @@ def _frame_ratio(fig):
     """The plot region's height/width at the figure's nominal box (WP-45
     VF-4: aspectratio() shapes the frame inside it)."""
     w, h = fig._dash_nominal_px
-    return (h - fig.min_border_top - fig.min_border_bottom) / float(
-        w - fig.min_border_left - fig.min_border_right)
+    # Flipped (BUGS.md 12dec2026): twoway's ratio is of the plot region
+    # inside its margins (aspectratio(5) measured 86 x 353 px with 9.5 px
+    # a side: 67 x 334 inside), not of the region with them.
+    m = fig._dash_margin
+    return ((h - fig.min_border_top - fig.min_border_bottom)
+            * (1.0 - sum(m["y"]))) / float(
+        (w - fig.min_border_left - fig.min_border_right)
+        * (1.0 - sum(m["x"])))
 
 
 class TestAspectRatio:
@@ -272,6 +278,34 @@ class TestAspectRatio:
         # plot region's width/height is 1/# inside the scheme's shape.
         assert 1.0 / _frame_ratio(dr.figures["g1"]) == pytest.approx(
             bokeh_ratio, rel=0.03)
+
+    def test_the_ratio_is_of_what_the_margins_leave(self):
+        """BUGS.md "procoverlay, autoaspect: the plot region is 18 px
+        wide where Stata's is 27" (12dec2026, pairs ar-5, ar-20, ar-100):
+        twoway's aspectratio(5) under stcolor draws a plot region 86 x
+        353 px, its 9.5 px margins round a 67 x 334 inside; dash drew
+        the region with its margins 1 to 5."""
+        dr, _ = _render({"aspectratio": "5"}, build={"scheme": "stcolor"})
+        fig = dr.figures["g1"]
+        w, h = fig._dash_nominal_px
+        outer = (h - fig.min_border_top - fig.min_border_bottom) / float(
+            w - fig.min_border_left - fig.min_border_right)
+        assert outer == pytest.approx(353.0 / 86.0, rel=0.04)
+        import dash_render as _dr
+        assert _dr._dash_frame_ratio(fig, 5.0) == pytest.approx(
+            outer, rel=0.02)
+        assert _dr._dash_frame_ratio(object(), 5.0) == 5.0
+
+    def test_the_follow_places_the_frame_by_the_drawn_sides(self):
+        """BUGS.md, the same entry: the estimate of a side's room (45 px
+        for an axis) is counted as added, so the page's follow places
+        the frame by what the side draws (an untitled x axis: 33 px)."""
+        dr, _ = _render({"aspectratio": "5", "xtitle": '""'})
+        fig = dr.figures["g1"]
+        item = fig._dash_gm_item["slack"]
+        own = fig.min_border if isinstance(fig.min_border, (int, float)) else 5
+        assert item["added"][3] >= fig.min_border_bottom - own - 1
+        assert item["added"][3] > 20
 
     def test_aspectratio_beats_the_scheme(self):
         dr, _ = _render({"aspectratio": "1"}, build={"scheme": "stcolor"})

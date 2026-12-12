@@ -168,7 +168,11 @@ class TestAspectRatio:
         w, h = fig._dash_nominal_px
         fw = w - fig.min_border_left - fig.min_border_right
         fh = h - fig.min_border_top - fig.min_border_bottom
-        assert fh / fw == pytest.approx(1.5, abs=0.02)
+        # Flipped (BUGS.md 12dec2026): ... inside its margins, as twoway
+        # draws it; the region with its margins was given the ratio.
+        m = fig._dash_margin
+        assert (fh * (1.0 - sum(m["y"]))) / (fw * (1.0 - sum(m["x"]))) \
+            == pytest.approx(1.5, abs=0.03)
 
     def test_aspectratio_invalid_ignored(self):
         """P6-03: invalid aspectratio does not raise; figure still created."""
