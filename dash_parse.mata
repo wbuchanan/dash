@@ -2381,7 +2381,7 @@ string matrix _dash_first_words()
              "sts", "graph", "sts", "g", "c_sts_graph", "_dash_cmd", "", "1", "" \
              "sts", "", "sts", "", "c_sts", "_dash_cmd", "", "1", "")
     t = t \ ("ltable", "", "ltable", "", "c_ltable", "_dash_cmd", "", "1", "" \
-             "stcurve", "", "stcurve", "", "c_stcurve", "_dash_cmd", "", "1", "" \
+             "stcurve", "", "stcurv", "", "c_stcurve", "_dash_cmd", "", "1", "" \
              "stphplot", "", "stphplot", "", "c_stphplot", "_dash_cmd", "", "1", "" \
              "stcoxkm", "", "stcoxkm", "", "c_stcoxkm", "_dash_cmd", "", "1", "" \
              "stintphplot", "", "stintphplot", "", "c_stintphplot", "_dash_cmd", "", "1", "" \

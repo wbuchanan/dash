@@ -299,15 +299,16 @@ class TestTheTableFollowsStata:
                 assert v["cmd"].count("\n") == 3, k
 
     @pytest.mark.parametrize("group", _GROUPS + _FAMILY_GROUPS
-                             + _COMMAND_GROUPS + ("wp55",))
+                             + _COMMAND_GROUPS + ("wp55", "wp56"))
     def test_group(self, group):
-        if group == "wp55":
-            # The commands that draw from a fitted model or from margins:
-            # a line is rewritten if and only if Stata drew from it (with
-            # the model it needs in memory: the same line after another
-            # model is the same line).
+        if group in ("wp55", "wp56"):
+            # The commands that draw from a fitted model or from margins
+            # (WP-55) and the time-series, survival and epidemiology
+            # graphs (WP-56): a line is rewritten if and only if Stata
+            # drew from it (with the model it needs in memory: the same
+            # line after another model is the same line).
             with open(os.path.join(_HERE, "fixtures",
-                                   "wp55_command_words_truth.json"),
+                                   "%s_command_words_truth.json" % group),
                       encoding="utf-8") as fh:
                 cases = json.load(fh)["cases"]
             drew = {}
@@ -693,11 +694,15 @@ class TestHelpers:
         assert dm._top_options("a b (c, d) if e, f(g, h) ij  k", 0) == [
             "f", "ij", "k"]
         assert dm._top_options("a b", 0) == []
-        assert dm._draws("roctab", "roctab a b, g", 6)
-        assert not dm._draws("roctab", "roctab a b, gx", 6)
-        assert dm._draws("lroc", "lroc, no", 4)
-        assert not dm._draws("lsens", "lsens, nogra", 5)
-        assert dm._draws("rvfplot", "rvfplot", 7)
+        assert dm._draws("c_roctab", "roctab a b, g", 6)
+        assert not dm._draws("c_roctab", "roctab a b, gx", 6)
+        assert dm._draws("c_lroc", "lroc, no", 4)
+        assert not dm._draws("c_lsens", "lsens, nogra", 5)
+        assert dm._draws("c_rvfplot", "rvfplot", 7)
+        assert dm._draws("c_tabodds", "tabodds a b, ci", 7)
+        assert not dm._draws("c_varstable", "varstable, gr", 9)
+        assert not dm._draws("c_estat_phtest", "estat pht, detail", 9)
+        assert not dm._draws("c_xcorr", "xcorr a b, t", 5)
         for masked in ("graph expo x.png", "graph comb g1", "graph sav g1",
                        "graph d g1", "graph dir", "gra export x",
                        "graph exportx x", "Graph export x"):

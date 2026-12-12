@@ -166,3 +166,45 @@ family55-24	family55	auto	-	estat coef	=	-
 family55-25	family55	auto	-	estat summarize	=	-
 family55-26	family55	auto	-	avplot	=	-
 family55-27	family55	auto	-	graph marginsplot	=	-
+family56-1	family56	auto	-	sts graph, by(drug) ci risktable	dash sts graph, by(drug) ci risktable	1:rewritten:sts
+family56-2	family56	auto	-	sts	dash sts	1:rewritten:sts
+family56-3	family56	auto	-	sts, by(drug)	dash sts, by(drug)	1:rewritten:sts
+family56-4	family56	auto	-	sts gr if age > 50	dash sts gr if age > 50	1:rewritten:sts
+family56-5	family56	auto	-	sts list	=	-
+family56-6	family56	auto	-	sts test drug	=	-
+family56-7	family56	auto	-	sts generate s = s	=	-
+family56-8	family56	auto	-	ac D.gnp96, lags(10)	dash ac D.gnp96, lags(10)	1:rewritten:ac
+family56-9	family56	auto	-	pac D.gnp96, srv	dash pac D.gnp96, srv	1:rewritten:pac
+family56-10	family56	auto	-	xcorr x y	dash xcorr x y	1:rewritten:xcorr
+family56-11	family56	auto	-	xcorr x y, table	=	-
+family56-12	family56	auto	-	pergram D.gnp96, nograph	=	-
+family56-13	family56	auto	-	wntestb D.gnp96, tab	=	-
+family56-14	family56	auto	-	xtline calories, overlay	dash xtline calories, overlay	1:rewritten:xtline
+family56-15	family56	auto	-	fcast graph f_y	dash fcast graph f_y	1:rewritten:fcast
+family56-16	family56	auto	-	fcast compute f_, step(8)	=	-
+family56-17	family56	auto	-	irf graph oirf	dash irf graph oirf	1:rewritten:irf
+family56-18	family56	auto	-	irf cg (m a b oirf)	dash irf cg (m a b oirf)	1:rewritten:irf
+family56-19	family56	auto	-	irf table oirf	=	-
+family56-20	family56	auto	-	varstable, graph	dash varstable, graph	1:rewritten:varstable
+family56-21	family56	auto	-	varstable	=	-
+family56-22	family56	auto	-	estat aroots	dash estat aroots	1:rewritten:estat
+family56-23	family56	auto	-	estat aroots, nograph	=	-
+family56-24	family56	auto	-	estat sbcusum	dash estat sbcusum	1:rewritten:estat
+family56-25	family56	auto	-	bayesirf og (m a b oirf)	dash bayesirf og (m a b oirf)	1:rewritten:bayesirf
+family56-26	family56	auto	-	ltable t d, graph by(g)	dash ltable t d, graph by(g)	1:rewritten:ltable
+family56-27	family56	auto	-	ltable t d	=	-
+family56-28	family56	auto	-	stcurve, survival	dash stcurve, survival	1:rewritten:stcurve
+family56-29	family56	auto	-	stcurv, hazard	dash stcurv, hazard	1:rewritten:stcurv
+family56-30	family56	auto	-	stphplot, by(drug)	dash stphplot, by(drug)	1:rewritten:stphplot
+family56-31	family56	auto	-	stcoxkm, by(drug)	dash stcoxkm, by(drug)	1:rewritten:stcoxkm
+family56-32	family56	auto	-	estat gofplot	dash estat gofplot	1:rewritten:estat
+family56-33	family56	auto	-	estat phtest, plot(age)	dash estat phtest, plot(age)	1:rewritten:estat
+family56-34	family56	auto	-	estat phtest, detail	=	-
+family56-35	family56	auto	-	tabodds d x, ciplot	dash tabodds d x, ciplot	1:rewritten:tabodds
+family56-36	family56	auto	-	tabodds d x	=	-
+family56-37	family56	auto	-	strate drug, graph	dash strate drug, graph	1:rewritten:strate
+family56-38	family56	auto	-	stci, emean graph	dash stci, emean graph	1:rewritten:stci
+family56-39	family56	auto	-	stci, by(drug)	=	-
+family56-40	family56	auto	-	pkexamine time conc, graph log	dash pkexamine time conc, graph log	1:rewritten:pkexamine
+family56-41	family56	auto	-	quietly sts graph	quietly dash sts graph	1:rewritten:sts
+family56-42	family56	auto	-	ac	=	-

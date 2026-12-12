@@ -2201,6 +2201,7 @@ DASH_MAGIC_FUNCTIONS = {
     "_match": _M + "TestHelpers::test_match",
     "_top_options": _M + "TestHelpers::test_match",
     "_draws": _M + "TestHelpers::test_match",
+    "_draws.<locals>.typed": _M + "TestHelpers::test_match",
     "_operand_end": _M + "TestHelpers::test_scanning_helpers",
     "_program_name": _M + "TestHelpers::test_program_name",
     "_skip": _M + "TestHelpers::test_scanning_helpers",

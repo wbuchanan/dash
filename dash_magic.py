@@ -175,7 +175,7 @@ _FIRST_WORDS = (
     (("sts",), ("g", "gr", "gra", "grap", "graph"), "c_sts_graph", True),
     (("sts",), (), "c_sts", True),
     (("ltable",), (), "c_ltable", True),
-    (("stcurve",), (), "c_stcurve", True),
+    (("stcurv", "stcurve"), (), "c_stcurve", True),
     (("stphplot",), (), "c_stphplot", True),
     (("stcoxkm",), (), "c_stcoxkm", True),
     (("stintphplot",), (), "c_stintphplot", True),
@@ -220,25 +220,54 @@ _BARE_COMMAND_WORDS = frozenset({"histogram", "hist", "kdensity", "lowess",
                                  "lpoly"})
 #: The marker.
 _COMMAND_MARK = "__command"
-#: The commands of WP-55 Stata draws from with nothing after the word
-#: (a fitted model or margins' results are what they read; measured:
-#: test/fixtures/wp55_command_words_truth.json, group "alone").
+#: The commands Stata draws from with nothing after the word: a fitted
+#: model or margins' results are what WP-55's read, the st settings what
+#: `sts' reads (measured: test/fixtures/wp55_command_words_truth.json
+#: and wp56_command_words_truth.json, group "alone").
 _ALONE_COMMAND_WORDS = frozenset({
     "rvfplot", "lvr2plot", "avplots", "lroc", "lsens", "rocplot",
-    "rocregplot", "npgraph", "fracplot", "marginsplot"})
-#: The two-word commands: `fp plot' with something after it, `estat
-#: coefplot' and `estat waldplot' alone too.  Stata takes no shorter
-#: spelling of the second word (measured, group "short").
+    "rocregplot", "npgraph", "fracplot", "marginsplot", "sts"})
+#: The two-word commands, in the spellings Stata takes for the second
+#: word (the first-words table's), and each line's key in that table.
 _TWO_WORD_COMMANDS = frozenset(
     (a, b) for first, two, k, on in _FIRST_WORDS
     if on and two and k.startswith("c_") for a in first for b in two)
-_TWO_WORD_ALONE = frozenset({("estat", "coefplot"), ("estat", "waldplot")})
-#: roctab and roccomp draw only with the option graph, which Stata takes
-#: from `g'; lroc and lsens draw unless nograph is typed, taken from
-#: `nog' (measured, groups "graph" and "nograph").  A line that draws
-#: nothing is left to Stata (D-55-11.a).
-_GRAPH_OPTION_WORDS = frozenset({"roctab", "roccomp"})
-_NOGRAPH_OPTION_WORDS = frozenset({"lroc", "lsens"})
+_KEY_OF = dict(
+    [((a,), k) for first, two, k, on in _FIRST_WORDS
+     if on and not two for a in first]
+    + [((a, b), k) for first, two, k, on in _FIRST_WORDS
+       if on and two for a in first for b in two])
+#: The two-word commands Stata draws from with nothing after them.
+_TWO_WORD_ALONE_KEYS = frozenset({
+    "c_estat_coefplot", "c_estat_waldplot", "c_sts_graph",
+    "c_estat_aroots", "c_estat_acplot", "c_estat_sbcusum",
+    "c_estat_gofplot"})
+#: The commands that draw only with an option, and those that do not
+#: draw with one: ``{table key: ((option, the letters Stata needs of
+#: it), ...)}``, as measured (groups "graph", "nograph", "opt",
+#: "noopt").  In ``_DRAWS_WITHOUT`` the letters are those from which
+#: Stata no longer draws: it takes table from `tab' (xcorr) or `ta'
+#: (wntestb) and estat aroots's nograph from `nogra', and refuses the
+#: shorter spellings, as it refuses nograph on ac and pac.  A line that
+#: draws nothing is left to Stata (D-55-11.a).
+_DRAWS_WITH = {
+    "c_roctab": (("graph", 1),), "c_roccomp": (("graph", 1),),
+    "c_ltable": (("graph", 1),), "c_strate": (("graph", 1),),
+    "c_stci": (("graph", 1),), "c_pkexamine": (("graph", 1),),
+    "c_tabodds": (("graph", 1), ("ciplot", 2)),
+    "c_varstable": (("graph", 3),), "c_vecstable": (("graph", 3),),
+    "c_estat_phtest": (("plot", 4),)}
+_DRAWS_WITHOUT = {
+    "c_lroc": (("nograph", 3),), "c_lsens": (("nograph", 3),),
+    "c_ac": (("nograph", 7),), "c_pac": (("nograph", 7),),
+    "c_pergram": (("nograph", 7),), "c_xcorr": (("table", 1),),
+    "c_wntestb": (("table", 1),), "c_estat_aroots": (("nograph", 2),),
+    "c_estat_sbcusum": (("nograph", 7),)}
+#: What may follow `sts' on a line that draws: sts's other subcommands
+#: (list, test, generate) draw nothing (measured, group "sub").
+_STS_GRAPH_WORDS = frozenset(
+    b for first, two, k, on in _FIRST_WORDS if on and k == "c_sts_graph"
+    for b in two) | {"if", "in"}
 #: graph's family words dash draws: insert `dash ' (bar, dot; WP-52 DC-1)
 #: or replace the graph word with `dash' (hbar, and box, hbox, pie and
 #: matrix with its short spellings: every word of _FAMILY_FIRST_WORDS;
@@ -499,18 +528,21 @@ def _top_options(masked, pos):
     return out
 
 
-def _draws(word, masked, end):
-    """Whether Stata draws from the line of the command *word* that ends
-    at *end* of *masked*, as far as its graph and nograph options say:
-    roctab and roccomp with graph (from `g'), lroc and lsens without
-    nograph (from `nog')."""
+def _draws(key, masked, end):
+    """Whether Stata draws from the line of the command of the table key
+    *key* whose words end at *end* of *masked*, as far as its options
+    say: a command of ``_DRAWS_WITH`` with one of its options, one of
+    ``_DRAWS_WITHOUT`` with none of its, each option from the letters
+    Stata needs of it."""
     opts = _top_options(masked, end)
-    if word in _GRAPH_OPTION_WORDS:
-        return any("graph".startswith(o) for o in opts)
-    if word in _NOGRAPH_OPTION_WORDS:
-        return not any(len(o) >= 3 and "nograph".startswith(o)
-                       for o in opts)
-    return True
+
+    def typed(pairs):
+        return any(len(o) >= least and name.startswith(o)
+                   for name, least in pairs for o in opts)
+
+    if key in _DRAWS_WITH:
+        return typed(_DRAWS_WITH[key])
+    return not typed(_DRAWS_WITHOUT.get(key, ()))
 
 
 def _match(masked, pos):
@@ -528,10 +560,12 @@ def _match(masked, pos):
     WP-53 DC-1); graph export, combine, save and display are skipped; a
     shortcut plot type or one of WP-54's commands with something after
     it gains `dash ', and histogram, kdensity, lowess and lpoly gain `dash
-    __command ' (P4-7); a command of WP-55 gains `dash ' where Stata
-    draws from the line -- alone where its word is enough, roctab and
-    roccomp with graph, lroc and lsens without nograph, and the two-word
-    commands (55-11 DC-1); a do-file line is reported."""
+    __command ' (P4-7); a command of WP-55 or WP-56 gains `dash ' where
+    Stata draws from the line -- alone where its words are enough, with
+    the option it draws with (roctab, ltable, tabodds, estat phtest
+    ...), without the one that stops its graph (lroc, xcorr, estat
+    aroots ...), `sts' not before another subcommand, and the two-word
+    commands (55-11 DC-1, 56-08 DC-1); a do-file line is reported."""
     w1, e1 = _word(masked, pos)
     if not w1 or not _bounded(masked, e1):
         return None
@@ -565,14 +599,18 @@ def _match(masked, pos):
             return None
         new = "dash" if masked[end] in " \t\r\n" else "dash "
         return pos, end, new, "rewritten"
-    if w1 in _SHORTCUT_WORDS or w1 in _COMMAND_WORDS:
-        if (masked[e1:].strip(" \t\r\n") or w1 in _ALONE_COMMAND_WORDS) \
-                and _draws(w1, masked, e1):
-            return pos, pos, "dash ", "rewritten"
-        return None
     w2, e2 = _word(masked, _skip(masked, e1))
     if (w1, w2) in _TWO_WORD_COMMANDS and _bounded(masked, e2):
-        if masked[e2:].strip(" \t\r\n") or (w1, w2) in _TWO_WORD_ALONE:
+        key = _KEY_OF[(w1, w2)]
+        if (masked[e2:].strip(" \t\r\n") or key in _TWO_WORD_ALONE_KEYS) \
+                and _draws(key, masked, e2):
+            return pos, pos, "dash ", "rewritten"
+        return None
+    if w1 in _SHORTCUT_WORDS or w1 in _COMMAND_WORDS:
+        if w1 == "sts" and w2 and w2 not in _STS_GRAPH_WORDS:
+            return None
+        if (masked[e1:].strip(" \t\r\n") or w1 in _ALONE_COMMAND_WORDS) \
+                and _draws(_KEY_OF.get((w1,)), masked, e1):
             return pos, pos, "dash ", "rewritten"
         return None
     if w1 in _BARE_COMMAND_WORDS:
