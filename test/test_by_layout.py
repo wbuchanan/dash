@@ -1053,6 +1053,29 @@ class TestFrameAspectInChrome:
             assert abs((fr[2] - fr[0]) - (fr[3] - fr[1])) <= 1, fr
 
 
+    @pytest.mark.release
+    def test_the_squares_shrink_to_the_graphs_height(self):
+        """BUGS.md "by() with aspectratio(): the array grows past the
+        graph's height" (12dec2026, pairs ctl-byar-a, mdsshepard-separate):
+        twoway keeps the graph's size and draws the plot regions as large
+        as fit both ways; two rows of full-width squares made the array
+        twice the graph's height."""
+        width = 1000
+        figs = _panels_of(_measure("saved", {"by": "foreign, cols(1)",
+                                             "aspectratio": "1"},
+                                   widths=(width,))[width])
+        assert len(figs) == 2
+        for f in figs:
+            fr = f["frame"]
+            assert abs((fr[2] - fr[0]) - (fr[3] - fr[1])) <= 1.5, fr
+        top = min(f["frame"][1] for f in figs)
+        bottom = max(f["frame"][3] for f in figs)
+        assert bottom - top <= width / 1.375, (top, bottom)
+        # ... and the array stands in the graph's middle.
+        mid = (figs[0]["frame"][0] + figs[0]["frame"][2]) / 2.0
+        assert abs(mid - width / 2.0) <= 0.06 * width, mid
+
+
 @pytest.mark.release
 @pytest.mark.parametrize("mode", _MODES)
 class TestSmallMargin:

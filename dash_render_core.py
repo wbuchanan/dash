@@ -4166,7 +4166,7 @@ def _dash_apply_figure_size(fig, graph_opts, scheme_x=None, scheme_y=None):
         return
     w, h = int(round(float(gx) * 96.0)), int(round(float(gy) * 96.0))
     fig._dash_nominal_px = (w, h)
-    if ar is not None:
+    if ar is not None and not _dash_panel_by_shaped(go):
         _dash_frame_slack(fig, ar, go.get("aspectplacement", "") or "c",
                           w, h)
 

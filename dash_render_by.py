@@ -3410,6 +3410,7 @@ if (vs.length > 1 && lefts.size === 1 && ncols > 1) {
 // takes of it is the same for every panel of that height.
 const mid = (h) => Math.floor(h) + 0.5;
 if (frame_ar != null && frame_ar > 0) {
+  let moved = false;
   vs.forEach(([p, v], i) => {
     if (v.frame == null || v.frame.bbox == null || v.bbox == null) { return; }
     const fw = v.frame.bbox.width, fh = v.frame.bbox.height;
@@ -3417,8 +3418,54 @@ if (frame_ar != null && frame_ar > 0) {
     const h = mid(fw * frame_ar + (v.bbox.height - fh));
     if (Math.abs(rects[i].height - h) < 0.05) { return; }
     const ar = rects[i].width / h;
-    if (ar > 0 && p.aspect_ratio !== ar) { p.aspect_ratio = ar; }
+    if (ar > 0 && p.aspect_ratio !== ar) { p.aspect_ratio = ar; moved = true; }
   });
+  // twoway keeps the graph's size: where the plot regions, as wide as
+  // their columns, make the array taller than the graph's box holds, the
+  // array is narrowed (in the box's middle) until it fits, and widened
+  // again when there is room (BUGS.md 12dec2026).  The box is the
+  // graph region where the page gives it the graph's shape (its
+  // aspect-ratio), else the width the array has over the graph's ratio.
+  const top_v = a.parent;
+  if (moved || top_v == null || top_v.el == null) { return; }
+  // Only once every plot region is drawn at its shape (a frame is laid
+  // out after its panel's element).
+  const drawn = vs.every(([p, v]) => v.frame != null && v.frame.bbox != null
+    && v.frame.bbox.width > 0
+    && Math.abs(v.frame.bbox.width * frame_ar - v.frame.bbox.height) <= 1.5);
+  if (!drawn) { return; }
+  const cs = getComputedStyle(top_v.el);
+  const px = (t) => { const n = parseFloat(t); return isFinite(n) ? n : 0; };
+  const tb = top_v.el.getBoundingClientRect();
+  const avail = tb.width - px(cs.paddingLeft) - px(cs.paddingRight);
+  const shaped = cs.aspectRatio != null && cs.aspectRatio !== "auto";
+  const want = shaped
+    ? tb.height - px(cs.paddingTop) - px(cs.paddingBottom) : avail / ratio;
+  let t0 = Infinity, b0 = -Infinity;
+  const kids = (a.child_views != null) ? [...a.child_views] : [];
+  kids.forEach((c) => {
+    if (c == null || c.el == null) { return; }
+    const q = c.el.getBoundingClientRect();
+    if (q.height > 0) { t0 = Math.min(t0, q.top); b0 = Math.max(b0, q.bottom); }
+  });
+  // Narrowed by padding the array's box each side: its own width, which
+  // the text's scale follows (D66), stays the graph's.
+  const pad0 = px(a.el.dataset.dashPad);
+  const tall = b0 - t0, wide = g.width - 2 * pad0;
+  if (!(tall > 0) || !(avail > 0) || !(wide > 0) || !(want > 0)) { return; }
+  let to = null;
+  if (tall > want + 1) {
+    to = Math.max(120, Math.floor(wide * want / tall));
+  } else if (tall < want - 8 && pad0 > 0) {
+    to = Math.ceil(wide * want / tall);
+  }
+  if (to == null) { return; }
+  const pad = Math.max(0, Math.floor((g.width - to) / 2));
+  if (pad === pad0) { return; }
+  a.el.dataset.dashPad = String(pad);
+  a.el.style.boxSizing = "border-box";
+  a.el.style.paddingLeft = pad + "px";
+  a.el.style.paddingRight = pad + "px";
   return;
 }
 const ph = rects[0].height, pw = rects[0].width;
@@ -6204,6 +6251,12 @@ def _dash_panel_grid_route(spec):
             words = [] if isby else ["individual", "ixtitle", "iytitle"]
             words += [w for w, common in (("xrescale", xc), ("yrescale", yc))
                       if not common]
+            if not isby:
+                # graph combine's xcommon/ycommon give the graphs one
+                # scale; each graph keeps its own axis (caprojection,
+                # mcaplot: every panel's ticks and labels are drawn).
+                words += [w for w, common in (("ixaxes", xc), ("iyaxes", yc))
+                          if common]
             try:
                 cols = int(pg.get("cols") or 0)
             except (TypeError, ValueError):
@@ -6310,6 +6363,28 @@ def _dash_panel_groups(df, panels, limit=None):
         frame.attrs["_dash_by_group"] = True
         out.append((str(pan.get("subtitle", "") or ""), frame))
     return out
+
+
+def _dash_panel_by_shaped(graph_opts):
+    """Whether *graph_opts* is a panel of a by() graph Stata drew, read
+    onto the panel grid (``panel_grid["by"]``, not graph combine's): its
+    plot region is shaped by the array's fit (:data:`_DASH_BY_FIT_JS`),
+    as a by() panel's is, so it takes no shaping of its own (mdsshepard,
+    separate: both at once never settled; BUGS.md 12dec2026)."""
+    by = str((graph_opts or {}).get("by", "") or "")
+    return by.lstrip().startswith(_DASH_PANEL_VAR) \
+        and not _dash_by_is_combine(by)
+
+
+def _dash_panel_own_range(graph_opts):
+    """Whether *graph_opts* is a panel of a grid of graphs (Stata's graph
+    combine, routed by :func:`_dash_panel_grid_route`), whose
+    xscale(range())/yscale(range()) is its own and is drawn (caprojection:
+    range(.5 2.5) round the two dimensions); a by() panel on its own
+    scale drops it, as twoway does."""
+    by = str((graph_opts or {}).get("by", "") or "")
+    return by.lstrip().startswith(_DASH_PANEL_VAR) \
+        and _dash_by_is_combine(by)
 
 
 def _dash_panel_spec(g, idx):

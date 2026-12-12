@@ -8924,9 +8924,10 @@ def _dash_finish_secondary_axes(fig, graph_opts, seen=None, key="",
             _on("scale"), [t for t, nm in zip(toks, names)
                            if nm not in _DASH_SCALE2_SUBOPTS], seen, key)
         want = _parse_scale_range(scale_raw, _on("scale"))
-        if n in (getattr(fig, "_dash_rescaled", None) or ()):
+        if n in (getattr(fig, "_dash_rescaled", None) or ()) \
+                and not getattr(fig, "_dash_own_range", False):
             # A by() panel on its own scale: range() is not applied, as in
-            # twoway (WP-29 P0.2).
+            # twoway (WP-29 P0.2); a graph combine's graph keeps its own.
             want = []
         is_log = isinstance(ax, LogAxis)
         kind = _dash_axis_date_kind(fig, name)
@@ -10877,7 +10878,7 @@ def _dash_scale_look(raw):
 
 
 def _dash_apply_scale_ranges(fig, xspec, yspec, frame, xvar, yvar,
-                             rescale=frozenset()):
+                             rescale=frozenset(), own_range=False):
     """Record xscale(range())/yscale(range()) and reverse on the figure.
 
     twoway decides an axis's extent once its layers are drawn: the hull of
@@ -10899,7 +10900,9 @@ def _dash_apply_scale_ranges(fig, xspec, yspec, frame, xvar, yvar,
     *rescale* holds the letters a by() panel draws on its own scale
     (``_dash_by_rescale``, WP-29 P0.2): twoway does not apply range() on
     such an axis, so its values are dropped; reverse is kept.  The set is
-    recorded as ``fig._dash_rescaled``.
+    recorded as ``fig._dash_rescaled``.  *own_range* (a panel that is a
+    graph of its own, graph combine's: :func:`_dash_panel_own_range`)
+    keeps them, and is recorded as ``fig._dash_own_range``.
     """
     from bokeh.models import DataRange1d
     vals, rev = {}, {}
@@ -10924,8 +10927,9 @@ def _dash_apply_scale_ranges(fig, xspec, yspec, frame, xvar, yvar,
         rev[axis] = bool(spec.get("reverse"))
         if rev[axis] and isinstance(getattr(fig, attr), DataRange1d):
             getattr(fig, attr).flipped = True
-    for letter in frozenset(rescale or ()):
+    for letter in (() if own_range else frozenset(rescale or ())):
         vals[letter] = []
+    fig._dash_own_range = bool(own_range)
     fig._dash_scale_values = vals
     fig._dash_scale_reverse = rev
     fig._dash_rescaled = frozenset(rescale or ())

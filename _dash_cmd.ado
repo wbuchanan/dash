@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -460,6 +460,56 @@ end
 program define _dash_cmd_k_c_scoreplot, rclass
     version 19
     _dash_cmd_stata_points "scoreplot" "" `macval(0)'
+    return add
+end
+
+// ----------------------------------------------------------------
+// _dash_cmd_k_c_cabiplot, _c_caprojection, _c_mcaplot, _c_mcaprojection,
+// _c_mdsconfig, _c_mdsshepard, _c_procoverlay <rest>  (WP-57 57-04):
+// the plots after ca, mca, mds and procrustes, each Stata's own command
+// read on the stored-points route: labelled scatters, alone, as a graph
+// combine of panels (caprojection, mcaplot, mcaprojection) or as a by()
+// graph (mdsshepard, separate).
+// ----------------------------------------------------------------
+program define _dash_cmd_k_c_cabiplot, rclass
+    version 19
+    _dash_cmd_stata_points "cabiplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_caprojection, rclass
+    version 19
+    _dash_cmd_stata_points "caprojection" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_mcaplot, rclass
+    version 19
+    _dash_cmd_stata_points "mcaplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_mcaprojection, rclass
+    version 19
+    _dash_cmd_stata_points "mcaprojection" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_mdsconfig, rclass
+    version 19
+    _dash_cmd_stata_points "mdsconfig" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_mdsshepard, rclass
+    version 19
+    _dash_cmd_stata_points "mdsshepard" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_procoverlay, rclass
+    version 19
+    _dash_cmd_stata_points "procoverlay" "" `macval(0)'
     return add
 end
 

@@ -208,6 +208,13 @@ _FIRST_WORDS = (
     (("bicplot",), (), "c_bicplot", True),
     (("loadingplot",), (), "c_loadingplot", True),
     (("scoreplot",), (), "c_scoreplot", True),
+    (("cabiplot",), (), "c_cabiplot", True),
+    (("caprojection",), (), "c_caprojection", True),
+    (("mcaplot",), (), "c_mcaplot", True),
+    (("mcaprojection",), (), "c_mcaprojection", True),
+    (("mdsconfig",), (), "c_mdsconfig", True),
+    (("mdsshepard",), (), "c_mdsshepard", True),
+    (("procoverlay",), (), "c_procoverlay", True),
     # END table first_words
 )
 

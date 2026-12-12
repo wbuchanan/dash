@@ -495,3 +495,67 @@ def test_a_grid_of_shaped_graphs_has_no_shape_of_its_own():
     assert go_of(("", ""))["aspectratio"] == "1"
     assert go_of(("1", "1"), isby=True)["aspectratio"] == "1"
 
+
+def _scatter_grid(grid, go):
+    """Two panels, each a scatter that is a graph of its own with the
+    options *go* (graph combine's graphs)."""
+    spec = pg.grid_spec(2, grid)
+    for pan in spec["graphs"][0]["graph_options"]["panels"]:
+        pan["plots"] = [{"type": "scatter", "yvar": "mpg", "xvar": "weight",
+                         "options": {}}]
+        pan["graph_options"] = dict(go)
+    return spec
+
+
+def test_a_combined_graph_keeps_its_own_scale_range(tmp_path):
+    """BUGS.md "A graph combine's graph loses its xscale(range())"
+    (12dec2026, pair caprojection-plain): each graph of a graph combine
+    draws its own range(); a by() panel on its own scale drops it, as
+    twoway does (WP-29 P0.2)."""
+    assert dr._dash_panel_own_range({"by": "foreign, xrescale"}) is False
+    assert dr._dash_panel_own_range({}) is False
+    spec = _scatter_grid({}, {"xscale": "range(0 9000)"})
+    panels, _chrome = pg.cells(pg.built(tmp_path, spec))
+    for _r, _c, f in panels:
+        assert f.x_range.start <= 0 and f.x_range.end >= 9000
+
+
+def test_common_scales_keep_each_graphs_axes(tmp_path):
+    """BUGS.md "graph combine, xcommon ycommon: the graphs are drawn
+    with no axes" (12dec2026, pairs mcaplot-plain, caprojection-plain):
+    the graphs share a scale and each keeps its ticks and labels."""
+    from bokeh.models import LinearAxis
+    spec = _scatter_grid({"xcommon": True, "ycommon": True}, {})
+    by = dr._dash_panel_grid_route(
+        _scatter_grid({"xcommon": True, "ycommon": True}, {})
+    )["graphs"][0]["graph_options"]["by"]
+    assert " ixaxes " in by + " " and " iyaxes " in by + " "
+    panels, _chrome = pg.cells(pg.built(tmp_path, spec))
+    panels = [f for _r, _c, f in panels]
+    assert len(panels) == 2
+    for f in panels:
+        for side in (f.left, f.below):
+            ax = [a for a in side if isinstance(a, LinearAxis)]
+            assert ax and ax[0].visible \
+                and ax[0].major_label_text_font_size != "0px", side
+    assert panels[0].y_range.start == panels[1].y_range.start
+
+
+def test_a_by_grids_panels_are_shaped_once(tmp_path):
+    """BUGS.md "mdsshepard, separate: the panels are tall and narrow"
+    (12dec2026): the panels of a by() graph Stata drew are shaped by the
+    array's fit alone; a graph combine's graphs shape their own."""
+    assert dr._dash_panel_by_shaped({"by": dr._DASH_PANEL_VAR + ", compact"})
+    assert not dr._dash_panel_by_shaped(
+        {"by": dr._DASH_PANEL_VAR + ", " + dr._DASH_BY_COMBINE_WORD})
+    assert not dr._dash_panel_by_shaped({"by": "foreign"})
+    for by, want in ((True, 0), (False, 2)):
+        spec = _scatter_grid({"by": by}, {"aspectratio": "1"})
+        spec["graphs"][0]["graph_options"]["aspectratio"] = "1"
+        panels, _chrome = pg.cells(pg.built(tmp_path, spec))
+        own = [f for _r, _c, f in panels
+               if any(c.code == dr._DASH_GRAPH_MARGIN_JS
+                      and (c.args.get("item") or {}).get("slack")
+                      for c in f.js_property_callbacks.get(
+                          "change:outer_width", []))]
+        assert len(own) == want, by

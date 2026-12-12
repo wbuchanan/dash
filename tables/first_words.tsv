@@ -93,3 +93,10 @@ cvplot		cvplot		c_cvplot	_dash_cmd		1
 bicplot		bicplot		c_bicplot	_dash_cmd		1	
 loadingplot		loadingplot		c_loadingplot	_dash_cmd		1	
 scoreplot		scoreplot		c_scoreplot	_dash_cmd		1	
+cabiplot		cabiplot		c_cabiplot	_dash_cmd		1	
+caprojection		caprojection		c_caprojection	_dash_cmd		1	
+mcaplot		mcaplot		c_mcaplot	_dash_cmd		1	
+mcaprojection		mcaprojection		c_mcaprojection	_dash_cmd		1	
+mdsconfig		mdsconfig		c_mdsconfig	_dash_cmd		1	
+mdsshepard		mdsshepard		c_mdsshepard	_dash_cmd		1	
+procoverlay		procoverlay		c_procoverlay	_dash_cmd		1	

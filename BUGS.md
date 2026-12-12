@@ -7631,6 +7631,41 @@
   - Description: Found 12dec2026 (WP-57 57-02). `dash biplot price mpg weight`: Stata writes each variable's name beyond its arrow's head (headlabel, at mlabvposition()'s clock place) and keys the arrows with an arrow; dash writes the name over the arrow and keys it with a line. The plot region is within 2 px (pair fix-biplot).
   - Resolution: Fixed 12dec2026. Each label's clock place (Stata's mlabvposition() on a variable of its working data) is stored with the points (`labvpos`, `_dash_cmd_sp_layer`) and drawn (`_dash_cmd_points_layer`); an arrow's label stands at its head. Regression test: test/test_cmd_forms.py `test_a_layer_s_labels_stand_at_statas_clock_places` (seen failing). The arrow's legend key is the entry below.
 
+- [x] Title: by() with aspectratio(): the array grows past the graph's height where twoway shrinks the plot regions
+  - File Names and Line Numbers: dash_render_by.py (_DASH_BY_FIT_JS, the frame_ar branch)
+  - Description: Found 12dec2026 (WP-57 57-04, pairs ctl-byar-a, ctl-by-compact-ar, mdsshepard-separate). `scatter mpg weight, by(rep78) aspectratio(1)`: twoway keeps the graph's size and draws each plot region as large a square as its cell holds both ways, the array narrower than the graph and in its middle. dash drew every square as wide as its column, so two rows were taller than the graph's box, which cut them: the second row's lower half, the x axis, the x title and the note were not drawn. One row of panels (by_layout_truth.json Y14) was right.
+  - Resolution: Fixed 12dec2026. The fit, once every plot region is drawn at its shape, pads the array's box each side until its rows are the height the graph's box holds, and takes the padding back when there is room; the array's own width, which the text's scale follows, stays the graph's. Test: test_by_layout.py::TestFrameAspectInChrome::test_the_squares_shrink_to_the_graphs_height (seen failing first). Pairs ctl-byar-a, ctl-byar-c, ctl-by-compact-ar: cannot be seen (D89); pictures looked at.
+
+- [x] Title: A by() graph Stata drew with aspectratio() never settles: its panels are tall and narrow (mdsshepard, separate)
+  - File Names and Line Numbers: dash_render_core.py (_dash_apply_figure_size), dash_render_by.py (_dash_panel_by_shaped)
+  - Description: Found 12dec2026 (WP-57 57-04, pair mdsshepard-separate). The panels of a stored by() graph are drawn on the panel grid, whose by() variable the by() parser does not name, so each panel was also shaped as a graph of its own (borders each side) while the array's fit shaped it by its proportion: the two wrote in turn for ever, the frames 89 x 203 px then 203 x 89.
+  - Resolution: Fixed 12dec2026. A panel of a stored by() graph takes no shaping of its own (graph combine's graphs still do). Test: test_panel_grid.py::test_a_by_grids_panels_are_shaped_once (seen failing first). Picture looked at: square panels, compact, inside the graph.
+
+- [ ] Title: mdsshepard, separate: the array of panels is about 8% smaller than Stata's
+  - File Names and Line Numbers: dash_render_by.py (_DASH_BY_FIT_JS; by(, compact)'s rows)
+  - Description: Found 12dec2026 (WP-57 57-04, pair mdsshepard-separate, after the two fixes above). Twenty square panels under by(, compact): dash's plot regions are 8.5% smaller than Stata's and the array's centre stands 5.6% of the graph away (edges up to 32 px at 576 px), because dash's rows keep a few px between a panel and the next row's label where Stata's touch. The plain twoway control (ctl-by-compact-ar, five panels) cannot be seen (D89).
+  - Resolution: Open.
+
+- [ ] Title: procoverlay, autoaspect: the plot region is 18 px wide where Stata's is 27
+  - File Names and Line Numbers: dash_render_core.py (_DASH_GRAPH_MARGIN_JS, the slack under aspectratio())
+  - Description: Found 12dec2026 (WP-57 57-04, pair procoverlay-autoaspect). On the measured data Stata's command writes aspectratio(500): Stata draws a strip 27 x 368 px, dash one 18 x 355 px (neither is 500 to 1). Edges move up to 12 px.
+  - Resolution: Open.
+
+- [x] Title: graph combine, xcommon ycommon: the graphs are drawn with no axes (mcaplot, caprojection, mcaprojection)
+  - File Names and Line Numbers: dash_render_by.py (_dash_panel_grid_route)
+  - Description: Found 12dec2026 (WP-57 57-04, pairs mcaplot-plain, caprojection-plain, mcaprojection-plain). A grid of graphs with a common scale was routed as by() with shared axes, which draws ticks and labels on the outer panels only; Stata's graph combine gives the graphs one scale and each keeps its own axes.
+  - Resolution: Fixed 12dec2026. The route adds by()'s ixaxes and iyaxes for a common scale of a graph combine. Test: test_panel_grid.py::test_common_scales_keep_each_graphs_axes (seen failing first). Pairs: cannot be seen (D89) for caprojection; mcaplot and mcaprojection differ only in the empty cell's outline; pictures looked at.
+
+- [x] Title: A graph combine's graph loses its xscale(range()) (caprojection, mcaprojection)
+  - File Names and Line Numbers: dash_render_axes.py (_dash_apply_scale_ranges, the label pass), dash_render_by.py (_dash_panel_own_range), dash_render_renderer.py
+  - Description: Found 12dec2026 (WP-57 57-04, pair caprojection-plain). Each graph of caprojection holds xscale(range(.5 2.5)); routed as by() on its own x scale, dash dropped the range as twoway does for by(, xrescale), so the x axis ran 1 to 2 and the labels left of dimension 1 were cut at the frame.
+  - Resolution: Fixed 12dec2026. A panel that is a graph of its own keeps its range(); a by() panel on its own scale still drops it. Test: test_panel_grid.py::test_a_combined_graph_keeps_its_own_scale_range (seen failing first).
+
+- [x] Title: A stored panel keeps only the first of two xline() options and loses a y title's size (caprojection, mcaprojection)
+  - File Names and Line Numbers: dash_cmd.mata (_dash_cmd_sp_panel)
+  - Description: Found 12dec2026 (WP-57 57-04, pair caprojection-plain). Stata's command writes xline(1, ...) in the first plot's parentheses and xline(2, ...) in the second's, and ytitle("Score", size(large)) in both: the panel held one line and the title's text alone.
+  - Resolution: Fixed 12dec2026. A reference line given again is a line more; an axis title given again holds with its suboptions. Test: test_wp57_truth.cscript Q5704-2 (written with the fix; the pair showed the fault first).
+
 - [x] Title: A tick label of two quoted strings is drawn with its quote marks, on one line
   - File Names and Line Numbers: dash_render_axes.py (_dash_parse_axis_label_opt)
   - Description: Found 12dec2026 (WP-57 57-03, pair dendro-cutnumber). `xlabel(1 `"`"G1"' `"n=8"'"')` (cluster dendrogram, showcount writes it) and `xlabel(2000 `""G1" "n=8""')`: twoway draws G1 over n=8; dash drew the quoted strings on one line, quote marks and all.

@@ -587,6 +587,90 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w57_run' {
 }
 * ==== end S03 ====
 
+* ==== S04 the other multivariate plots (section 57-04) ====
+
+if inlist("`only'", "", "S04") & `: list posof "S04" in w57_run' {
+    display as text "S04 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57_expect
+    quietly do "cert_points.do"
+    quietly do "cert_mvqc_data.do"
+
+    // ------------------------------------------------------------
+    // Q5704-1: every measured form of cabiplot, caprojection,
+    // loadingplot, scoreplot, mcaplot, mcaprojection, mdsconfig,
+    // mdsshepard and procoverlay draws Stata's own plots with Stata's
+    // points (cert_stored).  data @ command @ plots @ a text the
+    // stored graph holds.  (loadingplot and scoreplot of three
+    // components, a graph matrix: Q5702-7.)
+    // ------------------------------------------------------------
+    local s04_cases `""ca@cabiplot@2@Correspondence analysis biplot" "ca@cabiplot, norow@1@Correspondence analysis biplot" "ca@cabiplot, origin@2@Correspondence analysis biplot" "ca@cabiplot, rowopts(mcolor(red)) colopts(mcolor(blue))@2@Correspondence analysis biplot" "ca@caprojection@4@CA dimension projection plot" "ca@caprojection, norow@2@CA dimension projection plot" "pca@loadingplot@1@Component 2" "pca@loadingplot, maxlength(3)@1@Component 2" "pca@loadingplot, components(3) combined@3@Component 2" "pca@scoreplot@1@Scores for component 2" "pca@scoreplot, mlabel(make)@1@Scores for component 2" "pca@scoreplot, components(3) combined@3@Scores for component 2" "factor@loadingplot@1@Factor 2" "mca@mcaplot@3@MCA coordinate plot" "mca@mcaplot foreign rep78@2@MCA coordinate plot" "mca@mcaplot, overlay@3@MCA coordinate plot" "mca@mcaplot, overlay origin@3@MCA coordinate plot" "mca@mcaprojection@6@MCA dimension projection plot" "mca@mcaprojection, normalize(principal)@6@MCA dimension projection plot" "mds@mdsconfig@1@MDS configuration" "mds@mdsconfig, autoaspect@1@MDS configuration" "mds@mdsconfig, dimensions(2 1)@1@MDS configuration" "mds@mdsshepard@2@Shepard diagram" "mds@mdsshepard, notransform@2@Shepard diagram" "mds@mdsshepard, separate@40@Shepard diagrams" "proc@procoverlay@2@Target" "proc@procoverlay, autoaspect@2@Target" "proc@procoverlay, targetopts(mcolor(red)) sourceopts(mcolor(blue))@2@Target""'
+    local s04_k 0
+    local s04_was ""
+    foreach c of local s04_cases {
+        local ++s04_k
+        mata: st_local("s04_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s04_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s04_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s04_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s04_data'" != "`s04_was'" {
+            quietly mq_data `s04_data'
+            local s04_was `s04_data'
+        }
+        cert_stored Q5704-1 q5704a`s04_k' `s04_n' `"`s04_text'"' : `s04_cmd'
+    }
+    _w57_done Q5704-1 "the nine multivariate plot commands draw Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q5704-2: a combined graph's panel keeps what Stata's command
+    // wrote in its plots' parentheses (BUGS.md 12dec2026):
+    // caprojection's two reference lines, its y title's size and its
+    // x range; mdsshepard, separate is by()'s array (case 25).
+    // ------------------------------------------------------------
+    mata: st_local("s04_j", st_global("dash_json_q5704a5"))
+    mata: st_local("s04_ok", strofreal(ustrregexm(st_local("s04_j"), char(34) + "g_xline" + char(34) + ":" + char(34) + "1,[^" + char(34) + "]*, 2,")))
+    _w57_expect Q5704-2 "(`s04_ok' == 1)" "caprojection's panel does not hold both of its reference lines"
+    mata: st_local("s04_ok", strofreal(ustrregexm(st_local("s04_j"), char(34) + "g_ytitle" + char(34) + ":" + char(34) + "[^}]*Score[^}]*size\(large\)")))
+    _w57_expect Q5704-2 "(`s04_ok' == 1)" "caprojection's y title lost its size"
+    mata: st_local("s04_ok", strofreal(strpos(st_local("s04_j"), char(34) + "g_xscale" + char(34) + ":" + char(34) + "range(.5 2.5)") > 0))
+    _w57_expect Q5704-2 "(`s04_ok' == 1)" "caprojection's panel lost its x range"
+    mata: st_local("s04_ok", strofreal(strpos(st_global("dash_json_q5704a25"), char(34) + "pg_by" + char(34)) > 0 & ustrregexm(st_global("dash_json_q5704a25"), char(34) + "pg_words" + char(34) + ":" + char(34) + "[^}]*compact")))
+    _w57_expect Q5704-2 "(`s04_ok' == 1)" "mdsshepard, separate is not read as by()'s compact array"
+    _w57_done Q5704-2 "a panel keeps its lines, title size and range"
+
+    // ------------------------------------------------------------
+    // Q5704-3: Stata's refusals are dash's, code for code; a shortened
+    // word Stata refuses is refused.  data @ command.
+    // ------------------------------------------------------------
+    local s04_cases `""small@cabiplot" "small@caprojection" "small@mcaplot" "small@mcaprojection" "small@mdsconfig" "small@mdsshepard" "small@procoverlay" "pca@cabiplot" "pca@mdsconfig" "mds@mcaplot" "mds@mdsconfig, addplot(scatter mpg weight)" "mds@mdsshepard, bogus" "proc@procoverlay, bogus""'
+    local s04_was ""
+    foreach c of local s04_cases {
+        mata: st_local("s04_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s04_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s04_data'" != "`s04_was'" {
+            quietly mq_data `s04_data'
+            local s04_was `s04_data'
+        }
+        local ++s04_k
+        local s04_sep = cond(strpos(`"`s04_cmd'"', ","), "", ",")
+        capture `s04_cmd'`s04_sep' nodraw
+        local s04_rc = _rc
+        capture graph drop _all
+        _w57_expect Q5704-3 "(`s04_rc' != 0)" "Stata takes `s04_cmd': not a refusal"
+        capture dash `s04_cmd'`s04_sep' name(q5704e`s04_k')
+        _w57_expect Q5704-3 "(_rc == `s04_rc')" "dash `s04_cmd' rc `=_rc', Stata's `s04_rc'"
+    }
+    quietly mq_data mds
+    foreach w in cabiplo caprojectio mcaplo mcaprojectio mdsconfi mdsshepar procoverla {
+        capture `w', nodraw
+        _w57_expect Q5704-3 "(_rc != 0)" "Stata takes the word `w'"
+        capture dash `w', name(q5704f)
+        _w57_expect Q5704-3 "(_rc != 0)" "dash `w' is taken; Stata refuses the word"
+    }
+    _w57_done Q5704-3 "Stata's refusals are dash's"
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

@@ -519,6 +519,8 @@ FUNCTIONS = {
  '_dash_by_png_hook': 'test/test_toolbar.py::TestTheByPng::test_the_hook',
  '_dash_axis_title_up_hook': 'test/test_y2_title_place.py::TestTheHook::test_the_hook',
  '_dash_axis_label_mid_hook': 'test/test_y2_title_place.py::TestUprightTickLabels::test_the_hook',
+ '_dash_panel_by_shaped': 'test/test_panel_grid.py::test_a_by_grids_panels_are_shaped_once',
+ '_dash_panel_own_range': 'test/test_panel_grid.py::test_a_combined_graph_keeps_its_own_scale_range',
  'SchemeParser._legend_text_style': 'test/test_legend_title_style.py::TestSchemeStyles::test_each_scheme',
  '_dash_apply_legend.<locals>._px_units': 'test/test_legend_geometry.py::TestDefaultGeometry::test_scheme_sizes',
  '_dash_move_legend.<locals>._inside': 'test/test_legend_geometry.py::TestRingTags::test_ring_tags_order_the_legend',

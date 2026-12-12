@@ -1081,6 +1081,20 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
             got = got, nm
             val = val, m
         }
+        // A reference line given again is a line more (caprojection's
+        // xline(1, ...) and xline(2, ...)): the copies joined as the
+        // graph's own are (_dash_refline_instances).
+        else if (nm == "xline" | nm == "yline") val[k] = val[k] + ", " + m
+        // An axis title given again: the later text holds with its
+        // suboptions (caprojection's ytitle("Score", size(large)) in a
+        // plot's parentheses), and a copy with no text adds its own.
+        else if (anyof(("ytitle", "xtitle"), subinstr(nm, "2", ""))) {
+            if (substr(strtrim(m), 1, 1) != ",") val[k] = m
+            else {
+                c = _dash_cmd_sp_scan(val[k], 1, "c")
+                val[k] = val[k] + (c[2] == 1 ? " " : ", ") + strtrim(substr(strtrim(m), 2, .))
+            }
+        }
         // An axis rule given twice: the one that names values holds,
         // with the suboptions of the one that names none (the labels'
         // format, written on the first plot).

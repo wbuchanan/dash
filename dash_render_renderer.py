@@ -5130,7 +5130,8 @@ class DashRenderer:
         # the generated app runs as well: it read xrange/yrange keys
         # dash.ado never writes, so a served range() was dropped.
         _dash_apply_scale_ranges(fig, _xsc, _ysc, _source_frame(source, self.df),
-                                 xvar, yvar, rescale=rescale)
+                                 xvar, yvar, rescale=rescale,
+                                 own_range=_dash_panel_own_range(graph_opts))
 
         # xline()/yline(), through the helper the generated app runs as well.
         _dash_reference_lines(fig, graph_opts, _seen, _gkey, self.scheme)

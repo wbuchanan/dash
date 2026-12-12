@@ -51,7 +51,9 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_cluster_dendrogram", "c_cluster_tree",
                   "c_meta_funnelplot", "c_power", "c_ciwidth", "c_gsdesign",
                   "c_gsbounds", "c_coefpath", "c_cvplot", "c_bicplot",
-                  "c_loadingplot", "c_scoreplot")
+                  "c_loadingplot", "c_scoreplot", "c_cabiplot",
+                  "c_caprojection", "c_mcaplot", "c_mcaprojection",
+                  "c_mdsconfig", "c_mdsshepard", "c_procoverlay")
 
 
 #: Those of them Stata computes from the data in memory, not from a
