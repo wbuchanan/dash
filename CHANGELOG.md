@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0, unreleased
+
+### New in WP-57
+
+Stata's control charts, multivariate plots, meta-analysis plots, power and precision graphs and lasso plots (cchart, pchart, rchart, xchart, shewhart, serrbar, cusum, cluster dendrogram, biplot, screeplot, loadingplot, scoreplot, the ca, mca, mds and procrustes plots, meta funnelplot, labbeplot and galbraithplot, estat bubbleplot, power and ciwidth graphs, gsdesign and gsbounds graphs, coefpath, cvplot and bicplot), drawn by dash in saved pages and notebooks.
+
 ## 0.6.0, 11dec2026
 
 ### New in WP-56
