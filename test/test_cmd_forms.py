@@ -1121,3 +1121,47 @@ class TestRocCurve:
             assert all(a != a for a in got[_P + "area"])
         else:
             assert {round(a, 4) for a in got[_P + "area"]} == {area}
+
+
+#: The cases of the counted fixture that keep layers as Stata's points:
+#: ``(renderers counted, renderers kept)``.  The smoothed hazard (D131)
+#: and adjustfor() have no page rule; lost's numbers are kept beside its
+#: counted curve; Stata's ``pac ... if, yw`` reads every row whatever
+#: ``if`` says, so its numbers are not the function's and stay Stata's.
+_KEPT = {"adjust": (0, 3), "hazard_ci": (0, 6), "lost": (1, 2),
+         "pac_yw_if": (3, 2)}
+
+
+class TestCountedAgain:
+    """sts graph, ac, pac and xcorr (WP-56 section 56-07, D124): a plot
+    is drawn from the page function's numbers, and counted again under a
+    filter, only where they are the numbers Stata plotted; every other
+    plot keeps Stata's points and is marked."""
+
+    @pytest.mark.parametrize("case", sorted(cf.counted_truth()["cases"]))
+    def test_a_plot_is_counted_where_the_function_gives_statas_points(
+            self, tmp_path, case):
+        fig, _html = cf.counted_build(tmp_path, case)
+        counted, kept = cf.counted_layers(fig)
+        if case in _KEPT:
+            assert (len(counted), len(kept)) == _KEPT[case]
+        else:
+            assert counted and not kept
+
+    def test_same_points_reads_stairs_as_a_step_function(self):
+        # Stata's rows hold a time twice and times with no step; the x
+        # column is the last.
+        got = [[1.0, 0.8, 0.5], [0.0, 2.0, 5.0]]
+        want = [[1.0, 1.0, 0.8, 0.8, 0.5, 0.5],
+                [0.0, 1.0, 2.0, 2.0, 5.0, 5.0]]
+        assert dr._dash_cmd_same_points(got, want, step=True)
+        assert not dr._dash_cmd_same_points(got, want)
+        assert not dr._dash_cmd_same_points(
+            got, [[1.0, 1.0, 0.8, 0.8, 0.4, 0.4], want[1]], step=True)
+
+    def test_the_columns_a_mapper_adds_are_written_again(self):
+        # A dropline's base is one value; a band's outline copies a limit.
+        data = {"__dash_x": [1.0, 2.0], "__dash_y": [0.3, 0.1],
+                "y0": [0.0, 0.0], "top": [0.3, 0.1], "odd": [5.0, 6.0]}
+        assert dr._dash_cmd_derived(data, ["__dash_x", "__dash_y"]) == {
+            "y0": ["value", 0.0], "top": ["col", "__dash_y"]}

@@ -326,6 +326,26 @@ def _dash_cmd_risk_table(fig, scheme=None):
         at += 1
         axes.append(ax)
     fig._dash_risk_axes = axes
+    # A row whose numbers a counted curve holds follows the curve (BR-56.8):
+    # the row whose texts are the curve's, each curve one row.
+    free = list(getattr(fig, "_dash_risk_counted", []))
+    for ax in axes:
+        texts = getattr(ax, "major_label_overrides", None)
+        if not isinstance(texts, dict) or not free:
+            continue
+        for one in free:
+            src, col, at, fail = one
+            mine = (src.data.get(col) or [None])[0]
+            if mine is not None and len(mine) == len(at) and all(
+                    (texts.get(int(x) if float(x).is_integer() else x)
+                     or "\u00a0").strip() == str(t).strip()
+                    for x, t in zip(at, mine)):
+                from bokeh.models import CustomJS
+                src.js_on_change("data", CustomJS(
+                    args={"src": src, "ax": ax, "col": col, "at": at,
+                          "fail": fail}, code=_DASH_CMD_RISK_JS))
+                free.remove(one)
+                break
     return axes
 
 
@@ -556,6 +576,21 @@ for (const side of sides) {
 """
 
 
+#: The page's follow of one risk-table row: the axis's tick texts are
+#: written again from the curve's counted column (every row holds the
+#: row's texts); a curve with no rows left counts none.
+_DASH_CMD_RISK_JS = """
+const rows = src.data[col] || [];
+const texts = rows.length ? rows[0] : null;
+const m = new Map();
+for (const t of ax.ticker.ticks) m.set(t, String.fromCharCode(160));
+for (let i = 0; i < at.length; i++) {
+    m.set(at[i], texts ? String(texts[i]) : (fail[i] ? "(0)" : "0"));
+}
+ax.major_label_overrides = m;
+"""
+
+
 def _dash_cmd_area_follow(fig, src, rends, col, where):
     """Keep the area a ROC graph writes in step with its curve (WP-55
     A-72): when *src* (the curve's counted columns) changes on the page,
@@ -568,6 +603,211 @@ def _dash_cmd_area_follow(fig, src, rends, col, where):
     src.js_on_change("data", CustomJS(
         args={"src": src, "fig": fig, "rends": list(rends), "col": col,
               "where": where}, code=_DASH_CMD_AREA_JS))
+
+
+#: The keys of a layer's ``cm`` member that are the renderer's own: every
+#: other key is the page function's (its spec).
+_DASH_CMD_OWN_KEYS = frozenset((
+    "layer", "base", "y", "y2", "x", "yname", "y2name", "xname", "also",
+    "vars", "area", "points", "ser", "count", "labpos", "risk", "step"))
+
+
+def _dash_cmd_held_source(key, fig, source, view, cm):
+    """The counted columns of one layer of the command form *key*: the
+    page function's source for the layer's ``var`` and ``part`` over
+    *source*'s rows (those *view* selects), counted once a figure and
+    held on *fig* (``_dash_cmd_held``).  Returns ``(the source, the page
+    function's spec, the columns of *source* it reads)``: the spec is
+    the member's keys that are not the renderer's own
+    (``_DASH_CMD_OWN_KEYS``); the columns are the variable, those the
+    member lists under ``also`` and the row ids."""
+    from bokeh.models import ColumnDataSource
+    var, rid = str(cm.get("var", "")), _ROW_ID_COLUMN
+    spec = {k: v for k, v in cm.items() if k not in _DASH_CMD_OWN_KEYS}
+    spec.update({"var": var, "row_id": rid, "prefix": _DASH_RP})
+    cols = [var] + [c for c in str(cm.get("also", "")).split()
+                    if c in source.data and c != var] + [rid]
+    members = (GlyphMapper._agg_member_ids(source, view)
+               if view is not None else None)
+    held = fig.__dict__.setdefault("_dash_cmd_held", {})
+    at = (key, var, str(cm.get("part", "")), id(source), id(view))
+    if at not in held:
+        held[at] = ColumnDataSource(_dash_cmd_data(
+            key, {c: source.data[c] for c in cols},
+            dict(spec, rows=members)))
+        # (The function's own columns: a mapper may add others.)
+        held[at]._dash_cmd_cols = list(held[at].data)
+    return held[at], spec, cols
+
+
+def _dash_cmd_same_points(got, want, step=False, tol=2e-6):
+    """Whether two layers are one drawing: *got* and *want* are lists
+    of equal-length columns, the x column last (a row with a missing
+    value in any is no point).  Points: the same rows, in x's order,
+    each number within *tol* (relative above 1).  With *step* (a stairs
+    line or band): the same step function -- each row of either has the
+    other's values at its x (those of the other's last row at or before
+    it), so a row that repeats the step before it changes nothing."""
+    def rows(cols):
+        out = []
+        for r in zip(cols[-1], *cols[:-1]):
+            try:
+                r = tuple(float(v) for v in r)
+            except (TypeError, ValueError):
+                return None
+            if all(v == v for v in r):
+                out.append(r)
+        return sorted(out)
+
+    def near(a, b):
+        return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
+
+    g, w = rows(got), rows(want)
+    if g is None or w is None or bool(g) != bool(w):
+        return False
+    if not step:
+        return len(g) == len(w) and all(
+            near(a, b) for p, q in zip(g, w) for a, b in zip(p, q))
+    for one, other in ((g, w), (w, g)):
+        k, last = 0, None
+        for r in one:
+            while k < len(other) and other[k][0] <= r[0] + tol * max(
+                    1.0, abs(r[0])):
+                last = other[k]
+                k += 1
+            if last is None or not all(
+                    near(a, b) for a, b in zip(r[1:], last[1:])):
+                return False
+    return True
+
+
+def _dash_cmd_counted(mapper, key, fig, source, view, cm):
+    """A stored layer of the command *key* as a counted one (WP-56
+    56-07, D124), or None when it stays Stata's stored points.
+
+    The member holds both: Stata's ``points`` and the page function's
+    keys (``count``, ``var``, ``kind`` ...).  A series the page cannot
+    read from the data (``ser``: ``{member key: one value an
+    observation}`` -- a time-series operator's values, the time index)
+    becomes a column of *source*, placed by the rows' places in the data
+    (``mapper._dash_row_places``), and the key names it.  The layer is
+    counted only when the page function's columns over *source*'s rows
+    draw what Stata's points draw (``_dash_cmd_same_points``; marker
+    labels too): an option this route reads otherwise than Stata does,
+    or a calculation the page does not have, leaves the layer stored
+    and marked.  Returns the member without the points."""
+    import hashlib
+    if source is None or key not in _dash_cmd_page_keys():
+        return None
+    P = _DASH_RP + "_"
+    pts = _dash_cmd_points_of(cm)
+    if pts is None:
+        return None
+    out = {k: v for k, v in cm.items()
+           if k not in ("points", "ser", "count")}
+    also = str(out.get("also", "")).split()
+    ser = cm.get("ser")
+    if isinstance(ser, dict):
+        places, n = getattr(mapper, "_dash_row_places", None) or ({}, -1)
+        rid = source.data.get(_ROW_ID_COLUMN)
+        if rid is None:
+            return None
+        at = [places.get(int(r), -1) for r in rid]
+        for role, vals in ser.items():
+            if not isinstance(vals, list) or len(vals) != n:
+                return None
+            name = P + "ser_" + hashlib.md5(
+                repr(vals).encode("utf-8")).hexdigest()[:12]
+            if name not in source.data:
+                source.data[name] = np.asarray(
+                    [np.nan if not 0 <= a < n or vals[a] is None
+                     else vals[a] for a in at], dtype=float)
+            # The page's own rows hold it too, for the filter's recount.
+            add = getattr(mapper, "_dash_page_column", None)
+            if callable(add):
+                add(name, [np.nan if v is None else v for v in vals])
+            out[role] = name
+            also.append(name)
+    out["also"] = " ".join(dict.fromkeys(also))
+    if any(c not in source.data
+           for c in [str(out.get("var", ""))] + also):
+        return None
+    # (A band the page function writes as stairs is compared as the
+    # rows it is counted from.)
+    plain = dict(out)
+    if plain.pop("stairs", None):
+        plain["part"] = str(out.get("part", "")) + "-rows"
+    try:
+        src, _spec, _cols = _dash_cmd_held_source(
+            key, fig, source, view, plain)
+    except Exception:
+        return None
+    names = [c for c in ("y", "y2", "x") if out.get(c)]
+    if any(P + str(out[c]) not in src.data for c in names) \
+            or [c for c in ("y", "y2", "x") if c in pts] != names:
+        return None
+    got = [list(src.data[P + str(out[c])]) for c in names]
+    want = [list(pts[c]) for c in names]
+    if out.get("lab"):
+        labs = (cm.get("points") or {}).get("labels")
+        mine = src.data.get(P + str(out["lab"]))
+        if not isinstance(labs, list) or mine is None \
+                or len(labs) != len(want[0]):
+            return None
+        # (A label is a number here: sts graph's at-risk count.)
+        def num(v):
+            try:
+                return float(v)
+            except (TypeError, ValueError):
+                return float("nan")
+        got.insert(0, [num(v) for v in mine])
+        want.insert(0, [num(v) for v in labs])
+    if not _dash_cmd_same_points(got, want, step=bool(out.get("step"))):
+        return None
+    return out
+
+
+def _dash_cmd_derived(data, names):
+    """The columns of a counted layer's source that the type's mapper
+    added beside the page function's own (*names*) -- a dropline's
+    base, a band's outline -- each as the page writes it again after a
+    recount: ``{column: ["col", the function's column it copies] or
+    ["value", the one number it holds]}``.  A column that is neither is
+    left out (the page then leaves it)."""
+    own = {}
+    for c in names:
+        try:
+            own[c] = np.asarray(data[c], dtype=float)
+        except (KeyError, TypeError, ValueError):
+            pass
+    out = {}
+    for c, v in data.items():
+        if c in names or c == _ROW_ID_COLUMN:
+            continue
+        try:
+            a = np.asarray(v, dtype=float)
+        except (TypeError, ValueError):
+            continue
+        same = next((k for k, w in own.items() if w.shape == a.shape
+                     and np.array_equal(w, a, equal_nan=True)), None)
+        if same is not None and a.size:
+            out[str(c)] = ["col", same]
+        elif a.size and np.all(a == a[0]):
+            out[str(c)] = ["value", float(a[0])]
+    return out
+
+
+def _dash_cmd_page_keys():
+    """The command keys the page script has a function for (its
+    ``DASH_CMD`` table), read once from the script."""
+    keys = _dash_cmd_page_keys.__dict__.get("keys")
+    if keys is None:
+        m = re.search(r"const DASH_CMD = \{([^}]*)\}", _FILTER_JS)
+        keys = frozenset(
+            p.split(":")[0].strip() for p in (m.group(1) if m else "")
+            .split(",") if ":" in p)
+        _dash_cmd_page_keys.keys = keys
+    return keys
 
 
 def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
@@ -595,8 +835,15 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
     cm = options.get("cm") if isinstance(options.get("cm"), dict) else {}
     var, base = str(cm.get("var", "")), str(cm.get("base", ""))
     if "points" in cm:
-        return _dash_cmd_points_layer(mapper, key, fig, cm, options,
-                                      color_idx, source, yvar, xvar)
+        # A layer Stata computed that the page can count again (D124):
+        # counted when the page's numbers are Stata's, kept otherwise.
+        counted = (_dash_cmd_counted(mapper, key, fig, source, view, cm)
+                   if cm.get("count") else None)
+        if counted is None:
+            return _dash_cmd_points_layer(mapper, key, fig, cm, options,
+                                          color_idx, source, yvar, xvar)
+        cm = counted
+        var = str(cm.get("var", ""))
     if var not in source.data:
         raise ValueError("dash: the layer's rows hold no variable " + var)
     P = _DASH_RP + "_"
@@ -604,34 +851,47 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
     # The page function's spec: the member's own keys (a part, a range,
     # a weight ...), each a text; its columns: the variable, those the
     # member lists under ``also``, and the row ids.
-    spec = {k: v for k, v in cm.items()
-            if k not in ("layer", "base", "y", "y2", "x", "yname",
-                         "y2name", "xname", "also", "vars", "area")}
-    spec.update({"var": var, "row_id": rid, "prefix": _DASH_RP})
-    cols = [var] + [c for c in str(cm.get("also", "")).split()
-                    if c in source.data and c != var] + [rid]
-    members = (GlyphMapper._agg_member_ids(source, view)
-               if view is not None else None)
-    held = fig.__dict__.setdefault("_dash_cmd_held", {})
-    at = (key, var, str(cm.get("part", "")), id(source), id(view))
-    if at not in held:
-        held[at] = ColumnDataSource(_dash_cmd_data(
-            key, {c: source.data[c] for c in cols},
-            dict(spec, rows=members)))
-    src = held[at]
+    src, spec, cols = _dash_cmd_held_source(key, fig, source, view, cm)
     fn = getattr(mapper, "map_" + base)
     # A range type (``y2``: a band's upper column) is drawn from three.
     ycols = [P + str(cm.get(c, "")) for c in ("y", "y2") if cm.get(c)]
-    out = fn(fig, src, *ycols, P + str(cm.get("x", "")),
-             {k: v for k, v in options.items() if k != "cm"},
+    opts = {k: v for k, v in options.items() if k != "cm"}
+    if cm.get("lab"):
+        # The layer's marker labels are a counted column (sts graph's
+        # at-risk numbers), at the clock position Stata's graph holds.
+        opts["mlabel"] = P + str(cm["lab"])
+        try:
+            pos = int(cm.get("labpos"))
+        except (TypeError, ValueError):
+            pos = None
+        if pos is not None and 0 <= pos <= 12 \
+                and not opts.get("mlabposition"):
+            opts["mlabposition"] = str(pos)
+    if cm.get("risk"):
+        # sts graph's risk table, drawn once the axes are finished.
+        fig._dash_risk_rows = _dash_cmd_risk_rows(cm.get("risk"))
+    if cm.get("stairs"):
+        # The page function wrote the steps' corners: straight lines.
+        opts.pop("connect", None)
+    out = fn(fig, src, *ycols, P + str(cm.get("x", "")), opts,
              view=None, color_idx=color_idx)
     rends = [r for r in (out if isinstance(out, (list, tuple)) else [out])
              if r is not None and hasattr(r, "data_source")]
+    if isinstance(cm.get("rt"), list) and not cm.get("y2") and rends:
+        # A curve whose columns hold its row of the risk table (the
+        # source the page counts again: the renderer's own).
+        fig.__dict__.setdefault("_dash_risk_counted", []).append(
+            (rends[0].data_source, P + "risk", [r[0] for r in cm["rt"]],
+             [bool(r[1]) for r in cm["rt"]]))
     rows = GlyphMapper._agg_member_ids(source, view)
     for r in rends:
         r._dash_agg_source = r.data_source
         r._dash_agg_config = {"type": "cmd", "key": key, "spec": spec,
                               "cols": cols}
+        derive = _dash_cmd_derived(r.data_source.data, getattr(
+            src, "_dash_cmd_cols", list(src.data)))
+        if derive:
+            r._dash_agg_config["derive"] = derive
         r._dash_agg_rows = rows
     fields = [(P + str(cm.get(c, "")), str(cm.get(c + "name") or c))
               for c in ("y", "y2", "x") if cm.get(c)]

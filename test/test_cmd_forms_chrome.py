@@ -262,3 +262,84 @@ def test_a_ladders_panels_are_counted_again(tmp_path, command, col):
         assert len(read) == len(codes)
         for got, exp in zip(read, want(frame)):
             assert got[at] == pytest.approx(list(exp), rel=1e-12)
+
+
+#: Every layer the page counts (its ``__dash_`` columns) and each axis's
+#: own tick texts (a risk table's rows).
+_READ_COUNTED = r"""
+(() => { const all = [...Bokeh.documents[0]._all_models.values()];
+ const f = all.filter(m => m.type === 'Plot' || m.type === 'Figure')[0];
+ const cell = (v) => (typeof v === 'number' && !Number.isFinite(v)) ? null : v;
+ const layers = f.renderers.filter(r => r.data_source.data['%(P)sx'] !== undefined)
+   .map(r => { const o = {};
+     for (const k of Object.keys(r.data_source.data))
+       if (k.startsWith('%(P)s') && k !== '%(P)srisk')
+         o[k] = Array.from(r.data_source.data[k]).map(cell);
+     return o; });
+ const texts = f.below.filter(a => a.major_label_overrides && a.major_label_overrides.size)
+   .map(a => [...a.major_label_overrides.values()]);
+ return JSON.stringify({layers: layers, texts: texts}); })()
+""" % {"P": _P}
+
+#: Page JavaScript: keep the rows from %r up, as a drag of the range
+#: filter's lower handle does.
+_KEEP_FROM = r"""
+(() => { const all = [...Bokeh.documents[0]._all_models.values()];
+ const w = all.find(m => m.type === 'RangeSlider');
+ w.value = [%r, w.end]; w.value_throttled = [%r, w.end]; return w.type; })()
+"""
+
+
+def _same(a, b):
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(a - b) <= 1e-9 * max(1.0, abs(a), abs(b))
+    return a == b
+
+
+@pytest.mark.parametrize("case,rows_of,var,low", [
+    # curves, bands and the risk table's numbers
+    ("by_ci_risk", "if_by_ci_risk", "age", 51.0),
+    # the at-risk numbers along the curve
+    ("ci_atrisk", "if_ci_atrisk", "age", 51.0),
+    # tq(1975q1) is 60
+    ("ac", "ac_if", "date", 61.0),
+    ("pac_srv", "pac_srv_if", "date", 61.0),
+    ("xcorr", "xcorr_if", "year", 1951.0),
+])
+def test_a_counted_stata_graph_follows_the_filter(tmp_path, case, rows_of,
+                                                  var, low):
+    """sts graph, ac, pac and xcorr after a filter move (WP-56 56-07,
+    D124): every counted layer, and the risk table, holds what the same
+    command draws from the kept rows -- *rows_of*, the command with the
+    filter's condition as its ``if``, whose numbers are Stata's
+    (TestCountedAgain)."""
+    _fig, html = cf.counted_build(tmp_path, case,
+                                  filter=var + ", type(range)")
+    kept_fig, kept_html = cf.counted_build(tmp_path, rows_of,
+                                           filter=var + ", type(range)")
+    reads = []
+    for name, text, move in (("a.html", html, _KEEP_FROM % (low, low)),
+                             ("b.html", kept_html, None)):
+        page = tmp_path / name
+        page.write_text(text, encoding="utf-8")
+        with RangeProbe(str(page)) as p:
+            p.wait_settled(3)
+            before = json.loads(p._eval(_READ_COUNTED))
+            if move:
+                p._eval(move)
+                p.wait_settled(3)
+            reads.append((before, json.loads(p._eval(_READ_COUNTED))))
+            assert not p.js_errors()
+    (before, after), (_b, want) = reads
+    assert before["layers"] != after["layers"]
+    # (A layer's helper renderers share its source.)
+    assert len(after["layers"]) == len(want["layers"]) >= len(
+        cf.counted_layers(kept_fig)[0]) > 0
+    for got, exp in zip(after["layers"], want["layers"]):
+        assert sorted(got) == sorted(exp)
+        for col in exp:
+            assert len(got[col]) == len(exp[col]), col
+            assert all(_same(a, b) for a, b in zip(got[col], exp[col])), col
+    assert after["texts"] == want["texts"]
+    if case.endswith("_risk"):
+        assert want["texts"] and before["texts"] != after["texts"]

@@ -3929,7 +3929,302 @@ function dash_c_roc(frame, spec) {
     out[P + "y"] = y; out[P + "x"] = x; out[P + "area"] = x.map(() => area);
     return out;
 }
-const DASH_CMD = {c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
+// Stata's sts graph, counted from the st variables (WP-56 56-07, D124):
+// the Kaplan-Meier survivor ("s") or failure ("f") function or the
+// Nelson-Aalen cumulative hazard ("na", spec.kind) of the rows that are
+// st's (spec.st not 0, an analysis time spec.var, a weight above 0 with
+// spec.wvar), a row counted as its weight and at risk from its entry
+// (spec.t0) to its time.  With spec.by (names, blank-separated) the
+// groups are the rows whose by values are spec.gv (this layer's) or one
+// of spec.gall (every group's).  At each distinct time t of a group:
+// n = the weight with t0 < t <= time, d = that of the failures (spec.d
+// not 0) at t; S = prod(1 - d/n), with Greenwood's sum d/(n(n-d)) the
+// limits S^exp(+-z sqrt(sum)/|ln S|); H = sum d/n with the limits
+// H exp(-+z sqrt(sum d/n^2)/H); z from spec.level.
+// spec.part "atrisk": the at-risk numbers of every group, one between
+// each two of 0, the failure times and the last time: at the middle,
+// under the curve by a thirtieth of the curves' range, the weight still
+// at risk after the first of the two (columns P_x, P_y, P_lab).
+// Any other part: the group's curve, a row a distinct time from
+// spec.tmin to spec.tmax, after the origin (0: S = 1) unless
+// spec.noorigin or the cumulative hazard is drawn (columns P_x, P_y,
+// P_lo, P_hi; with spec.stairs the rows of the steps, their corners
+// too, to be joined by straight lines) and, with spec.rt (the risk table's places, [x, 1 for a
+// count of failures]), every row's P_risk: the table's texts, the
+// weight at risk at each place and, in parentheses, that of the
+// failures from the place before to the place after.
+function dash_c_sts(frame, spec) {
+    const P = spec.prefix + "_";
+    const ok = v => v !== null && v !== undefined && Number.isFinite(v);
+    const T = frame[spec.var] || [], T0 = frame[spec.t0] || [], D = frame[spec.d] || [];
+    const ST = spec.st ? (frame[spec.st] || []) : null, rid = frame[spec.row_id] || [];
+    const W = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const by = String(spec.by || "").split(" ").filter(s => s).map(s => frame[s] || []);
+    const kind = String(spec.kind || "s");
+    const lev = ok(Number(spec.level)) ? Number(spec.level) : 95;
+    const z = dash_invnormal(1 - (1 - lev / 100) / 2);
+    const tmin = ok(spec.tmin) ? spec.tmin : -Infinity, tmax = ok(spec.tmax) ? spec.tmax : Infinity;
+    const same = (a, b) => (typeof a === "number" && typeof b === "number") ? a === b : String(a) === String(b);
+    const base = [];
+    for (let i = 0; i < T.length; i++) {
+        if (!ok(T[i])) continue;
+        if (ST && !(ok(ST[i]) && ST[i] !== 0)) continue;
+        if (keep && !keep.has(rid[i])) continue;
+        if (W && !(ok(W[i]) && W[i] > 0)) continue;
+        if (by.some(c => c[i] === null || c[i] === undefined || (typeof c[i] === "number" && !Number.isFinite(c[i])))) continue;
+        base.push(i);
+    }
+    // One group's rows and its estimates at each distinct time.
+    function group(gv) {
+        const idx = (gv && by.length) ? base.filter(i => by.every((c, k) => same(c[i], gv[k]))) : base.slice();
+        const t = idx.map(i => T[i]), t0 = idx.map(i => ok(T0[i]) ? T0[i] : 0);
+        const d = idx.map(i => (ok(D[i]) && D[i] !== 0) ? 1 : 0), w = idx.map(i => W ? W[i] : 1);
+        const o = t.map((_v, i) => i).sort((a, b) => t[a] - t[b]);
+        const e = t0.map((_v, i) => i).sort((a, b) => t0[a] - t0[b]);
+        const out = {t: t, t0: t0, d: d, w: w, x: [], s: [], lo: [], hi: [], H: [], hlo: [], hhi: [], fail: []};
+        let s = 1, g = 0, H = 0, V = 0, gone = 0, come = 0, a = 0, b = 0;
+        while (a < o.length) {
+            const tt = t[o[a]];
+            while (b < e.length && t0[e[b]] < tt) { come += w[e[b]]; b++; }
+            const n = come - gone;
+            let dd = 0;
+            while (a < o.length && t[o[a]] === tt) { if (d[o[a]]) dd += w[o[a]]; gone += w[o[a]]; a++; }
+            if (n > 0) {
+                s *= 1 - dd / n;
+                if (dd > 0) g = (n - dd > 0) ? g + dd / (n * (n - dd)) : NaN;
+                H += dd / n; V += dd / (n * n);
+            }
+            let lo = NaN, hi = NaN, hlo = NaN, hhi = NaN;
+            if (s > 0 && s < 1 && Number.isFinite(g)) {
+                const q = z * Math.sqrt(g) / Math.abs(Math.log(s));
+                lo = Math.pow(s, Math.exp(q)); hi = Math.pow(s, Math.exp(-q));
+            }
+            if (H > 0) { const f = Math.exp(z * Math.sqrt(V) / H); hlo = H / f; hhi = H * f; }
+            out.x.push(tt); out.s.push(s); out.lo.push(lo); out.hi.push(hi);
+            out.H.push(H); out.hlo.push(hlo); out.hhi.push(hhi); out.fail.push(dd > 0);
+        }
+        return out;
+    }
+    const val = (G, k) => kind === "na" ? G.H[k] : (kind === "f" ? 1 - G.s[k] : G.s[k]);
+    const start = kind === "s" ? 1 : 0;
+    const out = {};
+    if (spec.part === "atrisk") {
+        const all = (Array.isArray(spec.gall) && spec.gall.length && by.length) ? spec.gall.map(group) : [group(null)];
+        let lo = start, hi = start;
+        for (const G of all) for (let k = 0; k < G.x.length; k++) { const v = val(G, k); if (v < lo) lo = v; if (v > hi) hi = v; }
+        const off = (hi - lo) / 30;
+        const x = [], y = [], lab = [];
+        for (const G of all) {
+            if (!G.x.length) continue;
+            const at = [0], here = [start];
+            for (let k = 0; k < G.x.length; k++) if (G.fail[k]) { at.push(G.x[k]); here.push(val(G, k)); }
+            const last = G.x[G.x.length - 1];
+            if (last > at[at.length - 1]) at.push(last);
+            for (let k = 0; k + 1 < at.length; k++) {
+                let n = 0;
+                for (let i = 0; i < G.t.length; i++) if (G.t0[i] <= at[k] && G.t[i] > at[k]) n += G.w[i];
+                x.push((at[k] + at[k + 1]) / 2); y.push(here[k] - off); lab.push(String(n));
+            }
+        }
+        out[P + "x"] = x; out[P + "y"] = y; out[P + "lab"] = lab;
+        return out;
+    }
+    const G = group(Array.isArray(spec.gv) ? spec.gv : null);
+    const x = [], y = [], lo = [], hi = [];
+    if (G.x.length && kind !== "na" && !spec.noorigin && tmin === -Infinity) { x.push(0); y.push(start); lo.push(NaN); hi.push(NaN); }
+    let before = -1;
+    for (let k = 0; k < G.x.length; k++) {
+        if (G.x[k] < tmin) { before = k; continue; }
+        if (G.x[k] > tmax) break;
+        x.push(G.x[k]); y.push(val(G, k));
+        lo.push(kind === "na" ? G.hlo[k] : (kind === "f" ? 1 - G.hi[k] : G.lo[k]));
+        hi.push(kind === "na" ? G.hhi[k] : (kind === "f" ? 1 - G.lo[k] : G.hi[k]));
+    }
+    if (x.length && tmax < Infinity && x[x.length - 1] < tmax && G.x[G.x.length - 1] > tmax) {
+        x.push(tmax); y.push(y[y.length - 1]); lo.push(lo[lo.length - 1]); hi.push(hi[hi.length - 1]);
+    }
+    if (spec.stairs) {
+        // Drawn as stairs: the rows (a band's: those with both limits;
+        // "line": every row), each after the first behind a row at its
+        // time with the values before it.
+        const sx = [], sy = [], sl = [], sh = [];
+        for (let k = 0; k < x.length; k++) {
+            if (spec.stairs !== "line" && !(Number.isFinite(lo[k]) && Number.isFinite(hi[k]))) continue;
+            if (sx.length) { sx.push(x[k]); sy.push(sy[sy.length - 1]); sl.push(sl[sl.length - 1]); sh.push(sh[sh.length - 1]); }
+            sx.push(x[k]); sy.push(y[k]); sl.push(lo[k]); sh.push(hi[k]);
+        }
+        x.length = 0; y.length = 0; lo.length = 0; hi.length = 0;
+        for (let k = 0; k < sx.length; k++) { x.push(sx[k]); y.push(sy[k]); lo.push(sl[k]); hi.push(sh[k]); }
+    }
+    out[P + "x"] = x; out[P + "y"] = y; out[P + "lo"] = lo; out[P + "hi"] = hi;
+    if (Array.isArray(spec.rt)) {
+        const rt = spec.rt, first = G.t0.length ? Math.min.apply(null, G.t0) : 0;
+        const texts = rt.map((r, j) => {
+            let n = 0;
+            if (!r[1]) {
+                for (let i = 0; i < G.t.length; i++) {
+                    if (G.t[i] >= r[0] && (G.t0[i] < r[0] || (G.t0[i] === r[0] && r[0] === first))) n += G.w[i];
+                }
+                return String(n);
+            }
+            let a = -Infinity, b = Infinity;
+            for (let k = j - 1; k >= 0; k--) if (!rt[k][1]) { a = rt[k][0]; break; }
+            for (let k = j + 1; k < rt.length; k++) if (!rt[k][1]) { b = rt[k][0]; break; }
+            for (let i = 0; i < G.t.length; i++) if (G.d[i] && G.t[i] >= a && G.t[i] < b) n += G.w[i];
+            return "(" + String(n) + ")";
+        });
+        out[P + "risk"] = x.map(() => texts);
+    }
+    return out;
+}
+// Stata's ac, pac and xcorr, counted from a series (WP-56 56-07, D124):
+// spec.var's values (and, for xcorr, spec.part's) by their time
+// (spec.tvar, in steps of spec.delta), the rows with a number in each;
+// n their count.  The lags are spec.lags or min(floor(n/2) - 2, 40),
+// 20 for xcorr.  spec.kind:
+//   "ac"     r_j = sum (x_t - m)(x_t+j - m) / sum (x_t - m)^2 over the
+//            pairs both present, with Bartlett's limits
+//            z sqrt((1 + 2 sum_{i<j} r_i^2)/n)
+//   "pac"    the last coefficient of the regression of x_t on its j
+//            lags over the rows with every lag present, the limits
+//            z/sqrt(n), and P_srv: the regression's residual variance
+//            over the series' sum of squares, each by its degrees
+//   "yw"     the same from the autocorrelations (Durbin-Levinson)
+//   "xcorr"  for lags -L to L, sum (a_t - ma)(b_t+j - mb) over
+//            sqrt(sum (a - ma)^2 sum (b - mb)^2)
+// Columns P_x (the lag), P_y, P_lo, P_hi (-P_hi), P_srv.
+function dash_c_corr(frame, spec) {
+    const P = spec.prefix + "_";
+    const ok = v => v !== null && v !== undefined && Number.isFinite(v);
+    const A = frame[spec.var] || [], B = spec.part ? (frame[spec.part] || []) : null;
+    const TV = frame[spec.tvar] || [], rid = frame[spec.row_id] || [];
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const delta = (ok(Number(spec.delta)) && Number(spec.delta) > 0) ? Number(spec.delta) : 1;
+    const kind = String(spec.kind || "ac");
+    const lev = ok(Number(spec.level)) ? Number(spec.level) : 95;
+    const z = dash_invnormal(1 - (1 - lev / 100) / 2);
+    const idx = [];
+    let t0 = Infinity, t1 = -Infinity;
+    for (let i = 0; i < A.length; i++) {
+        if (!ok(A[i]) || !ok(TV[i]) || (B && !ok(B[i]))) continue;
+        if (keep && !keep.has(rid[i])) continue;
+        idx.push(i);
+        if (TV[i] < t0) t0 = TV[i];
+        if (TV[i] > t1) t1 = TV[i];
+    }
+    const n = idx.length;
+    const out = {};
+    const x = [], y = [], hi = [], srv = [];
+    const done = () => {
+        out[P + "x"] = x; out[P + "y"] = y; out[P + "lo"] = hi.map(v => -v); out[P + "hi"] = hi;
+        out[P + "srv"] = x.map((_v, i) => i < srv.length ? srv[i] : NaN);
+        return out;
+    };
+    const given = (spec.lags !== null && spec.lags !== undefined && spec.lags !== "") ? Number(spec.lags) : NaN;
+    const L = ok(given) ? Math.floor(given) : Math.min(Math.floor(n / 2) - 2, kind === "xcorr" ? 20 : 40);
+    if (n < 2 || !(L >= 1)) return done();
+    const span = Math.round((t1 - t0) / delta) + 1;
+    if (!(span >= n) || span > 50 * n + 1000) return done();
+    const a = new Array(span).fill(NaN), b = B ? new Array(span).fill(NaN) : null;
+    let ma = 0, mb = 0;
+    for (const i of idx) {
+        const k = Math.round((TV[i] - t0) / delta);
+        a[k] = A[i]; ma += A[i];
+        if (B) { b[k] = B[i]; mb += B[i]; }
+    }
+    ma /= n; mb /= n;
+    let sa = 0, sb = 0;
+    for (let k = 0; k < span; k++) {
+        if (a[k] === a[k]) { a[k] -= ma; sa += a[k] * a[k]; }
+        if (B && b[k] === b[k]) { b[k] -= mb; sb += b[k] * b[k]; }
+    }
+    // sum u_t v_t+j over the pairs both present.
+    const cross = (u, v, j) => {
+        let s = 0;
+        for (let k = Math.max(0, -j); k < span && k + j < span; k++) {
+            const p = u[k] * v[k + j];
+            if (p === p) s += p;
+        }
+        return s;
+    };
+    if (kind === "xcorr") {
+        const den = Math.sqrt(sa * sb);
+        for (let j = -L; j <= L; j++) { x.push(j); y.push(cross(a, b, j) / den); hi.push(NaN); }
+        return done();
+    }
+    const r = [];
+    for (let j = 1; j <= L; j++) r.push(cross(a, a, j) / sa);
+    if (kind === "ac") {
+        let s2 = 0;
+        for (let j = 1; j <= L; j++) {
+            x.push(j); y.push(r[j - 1]); hi.push(z * Math.sqrt((1 + 2 * s2) / n));
+            s2 += r[j - 1] * r[j - 1];
+        }
+        return done();
+    }
+    if (kind === "yw") {
+        let prev = [];
+        for (let j = 1; j <= L; j++) {
+            let num = r[j - 1], den = 1;
+            for (let i = 1; i < j; i++) { num -= prev[i - 1] * r[j - i - 1]; den -= prev[i - 1] * r[i - 1]; }
+            const f = num / den, cur = [];
+            for (let i = 1; i < j; i++) cur.push(prev[i - 1] - f * prev[j - i - 1]);
+            cur.push(f); prev = cur;
+            x.push(j); y.push(f); hi.push(z / Math.sqrt(n));
+        }
+        return done();
+    }
+    for (let j = 1; j <= L; j++) {
+        // The regression on the constant and j lags, by its normal
+        // equations (the series is centred, so they are well scaled).
+        const m = j + 1, M = [];
+        for (let p = 0; p < m; p++) M.push(new Array(m + 1).fill(0));
+        let N = 0, yy = 0;
+        for (let t = j; t < span; t++) {
+            let all = a[t] === a[t];
+            for (let i = 1; all && i <= j; i++) all = a[t - i] === a[t - i];
+            if (!all) continue;
+            N++; yy += a[t] * a[t];
+            for (let p = 0; p < m; p++) {
+                const vp = p === 0 ? 1 : a[t - p];
+                for (let q = p; q < m; q++) M[p][q] += vp * (q === 0 ? 1 : a[t - q]);
+                M[p][m] += vp * a[t];
+            }
+        }
+        let coef = NaN, sse = NaN;
+        if (N >= j + 2) {
+            const rhs = M.map(row => row[m]);
+            for (let p = 0; p < m; p++) for (let q = 0; q < p; q++) M[p][q] = M[q][p];
+            let fine = true;
+            for (let c = 0; c < m && fine; c++) {
+                let piv = c;
+                for (let p = c + 1; p < m; p++) if (Math.abs(M[p][c]) > Math.abs(M[piv][c])) piv = p;
+                if (!(Math.abs(M[piv][c]) > 1e-12 * Math.max(1, Math.abs(M[c][c])))) { fine = false; break; }
+                const tmp = M[c]; M[c] = M[piv]; M[piv] = tmp;
+                for (let p = c + 1; p < m; p++) {
+                    const f = M[p][c] / M[c][c];
+                    if (f !== 0) for (let q = c; q <= m; q++) M[p][q] -= f * M[c][q];
+                }
+            }
+            if (fine) {
+                const beta = new Array(m).fill(0);
+                for (let p = m - 1; p >= 0; p--) {
+                    let s = M[p][m];
+                    for (let q = p + 1; q < m; q++) s -= M[p][q] * beta[q];
+                    beta[p] = s / M[p][p];
+                }
+                coef = beta[m - 1];
+                sse = yy;
+                for (let p = 0; p < m; p++) sse -= beta[p] * rhs[p];
+            }
+        }
+        x.push(j); y.push(coef); hi.push(z / Math.sqrt(n));
+        srv.push(N > j + 1 ? sse / (N - j - 1) * (N - 1) / sa : NaN);
+    }
+    return done();
+}
+const DASH_CMD = {c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,
@@ -7596,7 +7891,18 @@ for (let ai = 0; ai < agg_configs.length; ai++) {
         // again over the kept rows by the function the build ran.
         const _cfr = {};
         for (const c of ac.cols) _cfr[c] = _pick(_ac_data[c]) || [];
-        src.data = dash_cmd_data(ac.key, _cfr, Object.assign({}, ac.spec, {rows: null}));
+        const _cd = dash_cmd_data(ac.key, _cfr, Object.assign({}, ac.spec, {rows: null}));
+        // The columns the layer's glyphs read beside the function's own
+        // (a dropline's base, a band's outline): a copy of one of the
+        // function's or one value, as the build found them (ac.derive).
+        if (ac.derive) {
+            const _cn = ((Object.values(_cd)[0]) || []).length;
+            for (const c of Object.keys(ac.derive)) {
+                const dv = ac.derive[c];
+                _cd[c] = dv[0] === "col" ? (_cd[dv[1]] || []).slice() : new Array(_cn).fill(dv[1]);
+            }
+        }
+        src.data = _cd;
         continue;
     }
     // Two shapes (WP-31 F1, D-10.b): a histogram or a density reads one

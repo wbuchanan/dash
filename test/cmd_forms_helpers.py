@@ -278,3 +278,42 @@ def points_plots(key, layers, var="mpg", names=("Y", "X")):
         "points": {k: nulls(v) for k, v in pts.items()},
         "yname": names[0], "xname": names[1], "y2name": "Upper"}}}
         for i, (base, pts) in enumerate(layers)]
+
+
+def counted_truth():
+    """test/fixtures/cmd_counted_truth.json (scripts/
+    extract_counted_truth.do): the graphs dash stored for the commands
+    whose plots the page counts again under a filter (WP-56 56-07), and
+    the data they were drawn from."""
+    with open(os.path.join(_HERE, "fixtures", "cmd_counted_truth.json"),
+              encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def counted_build(tmp_path, case, filter=""):
+    """``(figure, html)``: *case* of :func:`counted_truth` drawn by the
+    saved-page renderer from the case's own data, with *filter* the
+    page's filter."""
+    import pandas as pd
+    import server_layer_defects_helpers as sld
+    truth = counted_truth()
+    one = truth["cases"][case]
+    was = sld._DF
+    sld._DF = pd.DataFrame(truth["data"][one["data"]])
+    try:
+        figs, html, _said = sld.standalone(tmp_path, sld.make_spec(
+            one["plots"], build_options={"filter": filter},
+            graph_options=one["graph_options"]))
+    finally:
+        sld._DF = was
+    return figs[0], html
+
+
+def counted_layers(fig):
+    """``(counted, kept)``: the figure's renderers the page counts again
+    under a filter, and those that hold Stata's points and are marked."""
+    counted = [r for r in fig.renderers if getattr(
+        r, "_dash_agg_config", {}).get("type") == "cmd"]
+    kept = [r for r in fig.renderers
+            if getattr(r, "_dash_points_frozen", False)]
+    return counted, kept

@@ -221,19 +221,19 @@ end
 // ================================================================
 program define _dash_cmd_k_c_ac, rclass
     version 19
-    _dash_cmd_stata_points "ac" "" `macval(0)'
+    _dash_cmd_stata_points "ac" "count" `macval(0)'
     return add
 end
 
 program define _dash_cmd_k_c_pac, rclass
     version 19
-    _dash_cmd_stata_points "pac" "" `macval(0)'
+    _dash_cmd_stata_points "pac" "count" `macval(0)'
     return add
 end
 
 program define _dash_cmd_k_c_xcorr, rclass
     version 19
-    _dash_cmd_stata_points "xcorr" "" `macval(0)'
+    _dash_cmd_stata_points "xcorr" "count" `macval(0)'
     return add
 end
 
@@ -277,7 +277,7 @@ end
 // ================================================================
 program define _dash_cmd_k_c_sts_graph, rclass
     version 19
-    _dash_cmd_stata_points "sts graph" "" `macval(0)'
+    _dash_cmd_stata_points "sts graph" "count" `macval(0)'
     return add
 end
 
@@ -290,7 +290,7 @@ program define _dash_cmd_k_c_sts, rclass
         display as error "dash: sts `macval(_ds_w)' draws no graph; dash takes sts and sts graph."
         exit 198
     }
-    _dash_cmd_stata_points "sts graph" "" `macval(0)'
+    _dash_cmd_stata_points "sts graph" "count" `macval(0)'
     return add
 end
 
@@ -662,6 +662,46 @@ end
 // "plotvar" for estat phtest, which draws with plot(<variable>) only
 // (its plot() names a variable, never a plot to add).
 // ================================================================
+// _dash_cmd_count "<command>" <n> <the command's own text>  -- mark the
+// plots of sts graph, ac, pac or xcorr that the page can count again
+// under a filter (WP-56 56-07, D124), for _dash_cmd_stata_points: n is
+// the count of the command's own plots, read into _dash_cmd_sp_pl, and
+// $dash__sp_line the graph's command.  The text is read as the command
+// reads it: the rows (st's; the series' own), by()'s groups, the level,
+// the lags.  An error here leaves every plot Stata's stored points.
+program define _dash_cmd_count
+    version 19
+    gettoken _cc_cmd 0 : 0
+    gettoken _cc_n 0 : 0
+    if `"`_cc_cmd'"' == "sts graph" {
+        syntax [if] [in] [, by(varlist numeric) LEVel(cilevel) TMIn(real -1e300) TMAx(real 1e300) noORIgin *]
+        marksample _cc_use
+        quietly replace `_cc_use' = 0 if _st != 1
+        if "`by'" != "" markout `_cc_use' `by'
+        local _cc_w : char _dta[st_wv]
+        mata: st_local("_cc_if", strtrim(st_local("if") + " " + st_local("in")))
+        mata: _dash_cmd_sp_count_sts(`_cc_n', st_global("dash__sp_line"), "`_cc_use'", "`by'", "`_cc_w'", `level', `tmin', `tmax', "`origin'" != "", st_local("_cc_if"))
+        exit
+    }
+    syntax varlist(ts numeric min=1 max=2) [if] [in] [, LAGs(integer -1) LEVel(cilevel) yw *]
+    marksample _cc_use
+    quietly tsset
+    if "`r(panelvar)'" != "" exit
+    local _cc_tv `r(timevar)'
+    local _cc_d = r(tdelta)
+    if `lags' < 1 local lags .
+    tempvar _cc_a _cc_b _cc_t
+    gettoken _cc_one _cc_two : varlist
+    quietly generate double `_cc_a' = `_cc_one' if `_cc_use'
+    local _cc_sv `_cc_a'
+    if "`_cc_two'" != "" {
+        quietly generate double `_cc_b' = `_cc_two' if `_cc_use'
+        local _cc_sv `_cc_a' `_cc_b'
+    }
+    quietly generate double `_cc_t' = `_cc_tv'
+    mata: _dash_cmd_sp_count_ts("`_cc_cmd'", `_cc_n', "`_cc_sv'", "`_cc_t'", `_cc_d', `lags', `level', "`yw'" != "")
+end
+
 program define _dash_cmd_stata_points, rclass
     version 19
     gettoken _sp_cmd 0 : 0, parse(" ,")
@@ -889,6 +929,15 @@ program define _dash_cmd_stata_points, rclass
                 if "`s(ref)'" != "" & "`s(wbad)'" == "" & "`s(bystr)'" != "1" & `"`_sp_fam'"' != "by" {
                     mata: _dash_cmd_sp_roc(`_sp_n', st_local("_sp_line"), st_local("_sp_tx"), "`_sp_cmd'" == "roctab")
                 }
+            }
+            // D124: sts graph's curves, bands and at-risk numbers and
+            // the correlograms are counted again under a filter.
+            if `: list posof "count" in _sp_flags' & `"`_sp_fam'"' == "twoway" & "`_sp_several'" != "1" {
+                mata: st_global("dash__sp_line", st_local("_sp_line"))
+                capture _return hold _dash_r1
+                capture _dash_cmd_count "`_sp_cmd'" `_sp_n' `macval(_sp_head)', `macval(_sp_opts)'
+                capture _return restore _dash_r1
+                macro drop dash__sp_line
             }
             if `"`_sp_fam'"' == "combine" | "`_sp_several'" == "1" {
                 // A panel, and one graph of several, is named by Stata's

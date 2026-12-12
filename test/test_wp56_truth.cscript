@@ -883,6 +883,67 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w56_run' {
 }
 * ==== end S06 ====
 
+capture program drop _w56_ncount
+program define _w56_ncount
+    // _w56_ncount <graph>: local w56_n in the caller, the number of the
+    // stored graph's plots that carry the page function's keys.
+    version 19
+    args name
+    mata: st_local("n", strofreal(cols(ustrsplit(st_global("dash_json_`name'"), char(34) + "count" + char(34) + ":1")) - 1))
+    c_local w56_n `n'
+end
+
+* ==== S07 counting again under a filter (section 56-07) ====
+* sts graph's survivor, failure and cumulative-hazard curves with their
+* bands, at-risk numbers and risk table, and ac, pac and xcorr carry the
+* page function's keys beside Stata's points (D124); the smoothed
+* hazard and adjustfor() carry Stata's points only (D131).  That the
+* function's numbers are Stata's: test_cmd_forms.py's TestCountedAgain
+* on scripts/extract_counted_truth.do's fixture.
+if inlist("`only'", "", "S07") & `: list posof "S07" in w56_run' {
+    display as text "S07 start " c(current_date) " " c(current_time)
+    capture graph drop _all
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q5607-1: command @ the plots that carry the keys.
+    // ------------------------------------------------------------
+    local s07_k 0
+    forvalues s07_g = 1/3 {
+        if `s07_g' == 1 {
+            sysuse cancer, clear
+            quietly stset studytime, failure(died)
+            local s07_cases `""sts graph@1" "sts graph, by(drug) ci risktable@9" "sts graph if age > 50, failure ci atrisk@4" "sts graph, cumhaz by(drug) ci level(90)@9" "sts graph, tmax(30) noorigin@1" "sts graph, hazard ci@0" "sts graph, by(drug) adjustfor(age)@0""'
+        }
+        if `s07_g' == 2 {
+            sysuse gnp96, clear
+            local s07_cases `""ac D.gnp96@2" "ac gnp96, lags(10) level(90)@2" "pac D.gnp96, srv@3" "pac D.gnp96 if date > tq(1975q1), yw@2""'
+        }
+        if `s07_g' == 3 {
+            sysuse uslifeexp, clear
+            quietly tsset year
+            local s07_cases `""xcorr D.le_male D.le_female@1" "xcorr le_male le_female if year > 1950, lags(6)@1""'
+        }
+        foreach s07_c of local s07_cases {
+            local ++s07_k
+            gettoken s07_cmd s07_n : s07_c, parse("@")
+            local s07_n = substr("`s07_n'", 2, .)
+            local s07_sep = cond(strpos(`"`s07_cmd'"', ","), "", ",")
+            capture dash `s07_cmd'`s07_sep' name(q5607_`s07_k')
+            _w56_expect Q5607-1 "(_rc == 0)" "dash `s07_cmd' rc `=_rc'"
+            local w56_n -1
+            capture _w56_ncount q5607_`s07_k'
+            _w56_expect Q5607-1 "(`w56_n' == `s07_n')" "dash `s07_cmd': `w56_n' plots carry the keys, `s07_n' wanted"
+        }
+        capture dash clear
+        capture graph drop _all
+    }
+    _w56_done Q5607-1 "the plots counted again under a filter carry the page function's keys"
+
+    display as text "S07 end " c(current_date) " " c(current_time)
+}
+* ==== end S07 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

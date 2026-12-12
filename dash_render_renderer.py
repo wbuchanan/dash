@@ -4523,6 +4523,20 @@ class DashRenderer:
                 _dash_csv_wanted(spec.get("build_options", {}) or {})))
         return self._embed
 
+    def _dash_page_column(self, name, values):
+        """Give the page a column that is no variable of the data (WP-56
+        56-07: the series ac, pac and xcorr read, a time-series
+        operator's values): *values*, one a row of ``self.df`` in its
+        order, under *name*.  The page keeps every row of it
+        (``_dash_embed_frame``), so a function the filter callback runs
+        reads it as it reads a variable.  A name the data hold is left."""
+        if name in self.df.columns or len(values) != len(self.df):
+            return
+        self.df[name] = np.asarray(values, dtype=float)
+        plan = getattr(self, "_embed", None)
+        if isinstance(plan, dict) and isinstance(plan.get("need"), dict):
+            plan["need"][str(name)] = pd.Series(True, index=self.df.index)
+
     def _row_rank_map(self):
         """``{label: row id}``: the page ranks once a plan is set, else
         positions in ``self.df`` (a renderer a test built no plan for)."""
@@ -4971,6 +4985,7 @@ class DashRenderer:
             self._dash_row_places = (
                 {r: i for i, r in self._row_rank_map().items()}, len(self.df))
         self.mapper._dash_row_places = self._dash_row_places
+        self.mapper._dash_page_column = self._dash_page_column
         # WP-47 DG-7: the layers the build's rows leave empty are marked for
         # their titles and keys (and only they: no mark survives a figure).
         _dash_mark_empty_layers(plots, self.df, self.qual_masks, graph_spec)

@@ -280,6 +280,48 @@ def _cmd_calls():
         for keep in (None, [0, 1, 2, 3, 5, 7], []):
             spec = dict(base, var="d", part="v", rows=keep, **part)
             out.append(("dash_c_roc", [tagged(rrows), tagged(spec)]))
+    # WP-56 56-07: sts graph's curves, bands, at-risk numbers and risk
+    # table (t the time, t0 the entry, d the failure, s the sample, g a
+    # group, w a weight).
+    srows = {"t": [3, 5, 5, 8, 12, 12, 15, 20, 20, 26],
+             "t0": [0, 0, 0, 2, 0, 0, 4, 0, 0, 0],
+             "d": [1, 0, 1, 1, 1, 0, 1, 1, 0, 1],
+             "s": [1, 1, 1, 1, 1, 1, 1, 1, 0, 1],
+             "g": [1, 1, 2, 2, 1, 2, 1, 2, 1, 2],
+             "w": [1, 2, 1, 1, 3, 1, 1, 2, 1, 1],
+             "_rid": list(range(10))}
+    sbase = dict(base, var="t", t0="t0", d="d", st="s", level=95)
+    two = {"by": "g", "gv": [2], "gall": [[1], [2]]}
+    for part in ({"kind": "s"}, {"kind": "f", "stairs": "line"},
+                 {"kind": "na", "level": 90, "stairs": "band"},
+                 dict(two, kind="s", stairs="band"),
+                 dict(two, kind="s", part="atrisk"),
+                 {"kind": "f", "part": "atrisk", "wvar": "w"},
+                 dict(two, kind="s", rt=[[0, 0], [10, 0], [20, 0], [30, 0]]),
+                 {"kind": "s", "wvar": "w",
+                  "rt": [[0, 1], [10, 1], [20, 1], [30, 1]]},
+                 {"kind": "s", "tmin": 5}, {"kind": "na", "tmax": 15},
+                 {"kind": "s", "noorigin": 1}):
+        for keep in (None, [0, 2, 3, 4, 6, 9], []):
+            spec = dict(sbase, rows=keep, **part)
+            out.append(("dash_c_sts", [tagged(srows), tagged(spec)]))
+    # WP-56 56-07: ac, pac and xcorr (v a series with a gap in its time
+    # index and a missing value, u a second series).
+    crows = {"t": [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+             "v": [2.1, 2.9, 1.7, 3.4, 4.0, 2.2, _N, 3.9, 4.4, 2.8, 3.1,
+                   5.0, 4.2, 3.3, 4.8, 5.5],
+             "u": [1.0, 1.4, 2.2, 1.1, 2.9, 3.3, 2.0, 2.4, 3.8, 3.0, 2.1,
+                   3.6, 4.4, 3.9, 3.2, 4.7],
+             "_rid": list(range(16))}
+    cbase = dict(base, var="v", tvar="t", delta=1, level=95)
+    for part in ({"kind": "ac"}, {"kind": "ac", "lags": 3, "level": 90},
+                 {"kind": "pac"}, {"kind": "pac", "lags": 4},
+                 {"kind": "yw", "lags": 4},
+                 {"kind": "xcorr", "part": "u"},
+                 {"kind": "xcorr", "part": "u", "lags": 3}):
+        for keep in (None, [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13], []):
+            spec = dict(cbase, rows=keep, **part)
+            out.append(("dash_c_corr", [tagged(crows), tagged(spec)]))
     return out
 
 

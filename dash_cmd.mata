@@ -692,6 +692,156 @@ void _dash_cmd_sp_roc(real scalar n, string scalar line, string scalar tx, real 
     }
 }
 
+// _dash_cmd_sp_count_add(k, add) -- plot k's member gains the members
+// `add' (JSON, no braces): the page function's keys of a layer that can
+// be counted again (WP-56 56-07, D124).  Stata's points stay in the
+// member: the renderer counts the layer only when the page function's
+// numbers are those points (_dash_cmd_counted).
+void _dash_cmd_sp_count_add(real scalar k, string scalar add)
+{
+    string scalar m
+
+    m = st_global("dash__cm_m" + strofreal(k))
+    st_global("dash__cm_m" + strofreal(k), substr(m, 1, strlen(m) - 1) + "," + add + "}")
+}
+
+// _dash_cmd_sp_count_sts(n, line, touse, by, wvar, level, tmin, tmax,
+// noorigin, ifin) -- sts graph's curves, bands and at-risk numbers as
+// layers the page counts again (dash_c_sts).  n: the count of the
+// command's own plots (_dash_cmd_sp_pl); line: the graph's command;
+// touse: the marker of the rows the command read (st's, the typed if
+// and in, by()'s variables not missing); by: by()'s variables (numeric);
+// wvar: stset's weight variable; ifin: the typed if and in, kept as
+// each counted plot's rows.
+// The function is read from the title Stata wrote (the survivor or the
+// failure function or the cumulative hazard; any other graph is left
+// as it is).  The lines are the groups' curves in by()'s order (as many
+// as groups, or nothing is changed), the range plots their bands (one
+// or two a group), a scatter with labels the at-risk numbers; any other
+// plot stays stored.  The risk table's places are read from the first
+// row's xlabel() ("rt": [place, 1 for a count of failures]).
+void _dash_cmd_sp_count_sts(real scalar n, string scalar line, string scalar touse, string scalar by,
+    string scalar wvar, real scalar level, real scalar tmin, real scalar tmax, real scalar noorigin, string scalar ifin)
+{
+    external string matrix _dash_cmd_sp_pl
+    string scalar    q, kind, common, vars, gall, rt, t, lab, hit, add
+    string rowvector w
+    real matrix      G
+    real rowvector   curves, bands, labs
+    real scalar      k, j, i, ng, per, okrt
+
+    q = char(34)
+    kind = ""
+    if (strpos(line, "Meier survival estimate")) kind = "s"
+    else if (strpos(line, "Meier failure estimate")) kind = "f"
+    else if (strpos(line, "Aalen cumulative hazard estimate")) kind = "na"
+    if (kind == "" | n > rows(_dash_cmd_sp_pl)) return
+    G = J(1, 0, .)
+    if (by != "") G = uniqrows(st_data(., tokens(by), touse))
+    ng = by == "" ? 1 : rows(G)
+    if (ng < 1 | ng > 50) return
+    curves = bands = labs = J(1, 0, .)
+    for (k = 1; k <= n; k++) {
+        if (_dash_cmd_sp_pl[k, 3] == "3") bands = bands, k
+        else if (_dash_cmd_sp_pl[k, 1] == "line") curves = curves, k
+        else if (strpos(st_global("dash__cm_m" + strofreal(k)), q + "labels" + q + ":[")) labs = labs, k
+    }
+    if (cols(curves) != ng) return
+    if (cols(bands) != 0 & cols(bands) != ng & cols(bands) != 2 * ng) bands = J(1, 0, .)
+    if (cols(labs) != 1) labs = J(1, 0, .)
+    vars = invtokens(tokens("_t _t0 _d _st " + wvar + " " + by))
+    common = q + "count" + q + ":1," + q + "var" + q + ":" + q + "_t" + q + "," + q + "t0" + q + ":" + q + "_t0" + q
+    common = common + "," + q + "d" + q + ":" + q + "_d" + q + "," + q + "st" + q + ":" + q + "_st" + q
+    if (wvar != "") common = common + "," + q + "wvar" + q + ":" + q + wvar + q
+    common = common + "," + q + "kind" + q + ":" + q + kind + q + "," + q + "level" + q + ":" + strofreal(level, "%21.0g")
+    if (tmin > -1e299) common = common + "," + q + "tmin" + q + ":" + strofreal(tmin, "%21.0g")
+    if (tmax < 1e299) common = common + "," + q + "tmax" + q + ":" + strofreal(tmax, "%21.0g")
+    if (noorigin) common = common + "," + q + "noorigin" + q + ":1"
+    common = common + "," + q + "also" + q + ":" + q + vars + q + "," + q + "vars" + q + ":" + q + vars + q
+    if (by != "") {
+        gall = ""
+        for (j = 1; j <= ng; j++) gall = gall + (j > 1 ? "," : "") + "[" + invtokens(_dash_json_number17(G[j, .]')', ",") + "]"
+        common = common + "," + q + "by" + q + ":" + q + by + q + "," + q + "gall" + q + ":[" + gall + "]"
+    }
+    // The risk table's places: the first row's last xlabel() rule that
+    // is not its title's.
+    rt = ""
+    t = line
+    lab = ""
+    while (ustrregexm(t, "xlabel\(([^,]*),[^,]*axis\(11\)")) {
+        hit = ustrregexs(0)
+        if (!strpos(hit, "custom")) lab = ustrregexs(1)
+        t = substr(t, strpos(t, hit) + strlen(hit), .)
+    }
+    w = tokens(lab)
+    okrt = cols(w) >= 2 & mod(cols(w), 2) == 0
+    for (i = 1; okrt & i < cols(w); i = i + 2) {
+        if (strtoreal(w[i]) >= .) okrt = 0
+        else rt = rt + (rt == "" ? "" : ",") + "[" + _dash_json_number17(strtoreal(w[i]))[1] + "," + (substr(w[i + 1], 2, 1) == "(" ? "1" : "0") + "]"
+    }
+    if (okrt) common = common + "," + q + "rt" + q + ":[" + rt + "]"
+    per = cols(bands) / ng
+    for (i = 1; i <= cols(curves) + cols(bands); i++) {
+        k = i <= cols(curves) ? curves[i] : bands[i - cols(curves)]
+        j = i <= cols(curves) ? i : ceil((i - cols(curves)) / per)
+        // The steps' corners are the page function's ("stairs": a
+        // band's rows with both limits, a line's every row).
+        add = common + "," + q + "part" + q + ":" + q + "g" + strofreal(j) + (i <= cols(curves) ? "c" : "s") + q + "," + q + "step" + q + ":1"
+        add = add + "," + q + "stairs" + q + ":" + q + (i <= cols(curves) ? "line" : "band") + q
+        if (by != "") add = add + "," + q + "gv" + q + ":[" + invtokens(_dash_json_number17(G[j, .]')', ",") + "]"
+        if (i <= cols(curves)) add = add + "," + q + "y" + q + ":" + q + "y" + q
+        else add = add + "," + q + "y" + q + ":" + q + "lo" + q + "," + q + "y2" + q + ":" + q + "hi" + q
+        _dash_cmd_sp_count_add(k, add + "," + q + "x" + q + ":" + q + "x" + q)
+        _dash_cmd_sp_pl[k, 6] = ifin
+    }
+    if (cols(labs)) {
+        k = labs[1]
+        add = common + "," + q + "part" + q + ":" + q + "atrisk" + q + "," + q + "y" + q + ":" + q + "y" + q
+        add = add + "," + q + "x" + q + ":" + q + "x" + q + "," + q + "lab" + q + ":" + q + "lab" + q + "," + q + "pick" + q + ":" + q + "0" + q
+        _dash_cmd_sp_count_add(k, add)
+        _dash_cmd_sp_pl[k, 6] = ifin
+    }
+}
+
+// _dash_cmd_sp_count_ts(cmd, n, sv, tv, delta, lags, level, yw) -- the
+// plots of ac, pac and xcorr as layers the page counts again
+// (dash_c_corr).  sv: the series' variables (one, two for xcorr), each
+// a value an observation the command read and missing elsewhere; tv:
+// the time variable; delta: its step; lags: lags() or missing; yw:
+// pac's yw.  The series and the times go in the member as they are
+// ("ser": a time-series operator's values are no variable of the
+// data), one value an observation, for the renderer to put beside the
+// rows.  The range plot is the band, the dropline the correlations, a
+// scatter of pac's its standardized residual variances; any other
+// plot stays stored.
+void _dash_cmd_sp_count_ts(string scalar cmd, real scalar n, string scalar sv, string scalar tv, real scalar delta,
+    real scalar lags, real scalar level, real scalar yw)
+{
+    external string matrix _dash_cmd_sp_pl
+    string scalar    q, kind, common, add
+    string rowvector v
+    real scalar      k
+
+    q = char(34)
+    v = tokens(sv)
+    if (st_nobs() > 50000 | n > rows(_dash_cmd_sp_pl) | cols(v) < 1) return
+    kind = cmd == "ac" ? "ac" : (cmd == "xcorr" ? "xcorr" : (yw ? "yw" : "pac"))
+    if (kind == "xcorr" & cols(v) != 2) return
+    common = q + "count" + q + ":1," + q + "kind" + q + ":" + q + kind + q + "," + q + "delta" + q + ":" + strofreal(delta, "%21.0g")
+    common = common + "," + q + "level" + q + ":" + strofreal(level, "%21.0g")
+    if (lags < .) common = common + "," + q + "lags" + q + ":" + strofreal(lags, "%21.0g")
+    common = common + "," + q + "ser" + q + ":{" + q + "var" + q + ":[" + invtokens(_dash_json_number17(st_data(., v[1]))', ",") + "]"
+    if (cols(v) > 1) common = common + "," + q + "part" + q + ":[" + invtokens(_dash_json_number17(st_data(., v[2]))', ",") + "]"
+    common = common + "," + q + "tvar" + q + ":[" + invtokens(_dash_json_number17(st_data(., tv))', ",") + "]}"
+    for (k = 1; k <= n; k++) {
+        if (_dash_cmd_sp_pl[k, 3] == "3") add = q + "y" + q + ":" + q + "lo" + q + "," + q + "y2" + q + ":" + q + "hi" + q
+        else if (_dash_cmd_sp_pl[k, 1] == "dropline") add = q + "y" + q + ":" + q + "y" + q
+        else if (_dash_cmd_sp_pl[k, 1] == "scatter" & kind == "pac") add = q + "y" + q + ":" + q + "srv" + q + "," + q + "pick" + q + ":" + q + "0" + q
+        else continue
+        _dash_cmd_sp_count_add(k, common + "," + add + "," + q + "x" + q + ":" + q + "x" + q)
+    }
+}
+
 // _dash_cmd_sp_panel(p, off, n, sub, mode) -- one panel of a combined graph
 // or of a by() graph kept, sub its subtitle (WP-55 55-04, avplots; 55-08,
 // marginsplot): the panel's twoway text is in _dash_cmd_ride
