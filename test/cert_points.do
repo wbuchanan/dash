@@ -6,7 +6,9 @@
 *! global cert_pt_expect (_w55_expect, _w56_expect: <id> "<condition>"
 *! "<message>") before a call.  Globals read: cert_pt_pick (one graph of
 *! several: Stata's <name><pick>), cert_pt_rowvar (a plot Stata stores
-*! sorted, stored a point an observation: the variable its x is).
+*! sorted, stored a point an observation: the variable its x is),
+*! cert_pt_inside (the command's own option that takes the graph's
+*! options, as typed: graph, gr, graphbounds ...).
 
 // cert_points <id> <dash graph> : <Stata command>  -- Stata's own command
 // is run with nodraw and each of its plots' serset is read as it stands;
@@ -21,7 +23,20 @@ program define cert_points, rclass
     gettoken colon 0 : 0, parse(":")
     tempname g fr
     local sep = cond(strpos(`"`0'"', ","), "", ",")
-    quietly `0'`sep' nodraw name(`g')
+    local stcmd `"`0'`sep' nodraw name(`g')"'
+    if "$cert_pt_inside" != "" {
+        // A command that takes the graph's options inside an option of
+        // its own (power, ciwidth: graph(); gsdesign, gsbounds:
+        // graphbounds()): nodraw and name() go inside the word
+        // $cert_pt_inside, as typed in the command.
+        mata: cpt_c = st_local("0")
+        mata: cpt_w = " " + st_global("cert_pt_inside")
+        mata: cpt_i = strpos(cpt_c, cpt_w) + strlen(cpt_w)
+        mata: cpt_a = substr(cpt_c, cpt_i, .)
+        mata: cpt_n = "(nodraw name(" + st_local("g") + ")"
+        mata: st_local("stcmd", substr(cpt_c, 1, cpt_i - 1) + (substr(cpt_a, 1, 1) == "(" ? cpt_n + " " + substr(cpt_a, 2, .) : cpt_n + ")" + cpt_a))
+    }
+    quietly `stcmd'
     // One graph of several (marginsplot, graphdimension()): Stata's
     // <name>$cert_pt_pick.
     local gall `g'

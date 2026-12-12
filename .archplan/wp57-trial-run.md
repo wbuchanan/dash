@@ -100,3 +100,5 @@ Keyed pair measurements (the 134 pairs carry no key colour: 18 pictures were loo
 - `scripts/extract_mvqc_truth.do` (parts S, E, W), `scripts/tsst_truth.py --prefix mvqc` (reads the log, writes the fixture), `scripts/graph_probe_helpers.do` (`mx_case`).
 - `test/fixtures/mvqc_cases_truth.json` (247 cases).
 - In `<T>`: `m1/` (the log, sersets, SVGs), `route/` (the scratch copy `tree/`, `spec.jsonl`, `pairs/` with 134 pictures, the contact sheets `sh1.png` to `sh3.png`).
+
+Q-57.3 ruled 12dec2026 (D134, the maintainer's words: "Marked like other kept graphs"): under a filter the power, precision and group-sequential graphs (`power`, `ciwidth`, `gsdesign`, `gsbounds`) are kept as drawn with the status line and the mark every kept graph has (D123); the proposal of no line and no mark is not taken.

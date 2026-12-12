@@ -762,6 +762,94 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w57_run' {
 }
 * ==== end S05 ====
 
+* ==== S06 the power, precision and group-sequential graphs (section 57-06) ====
+
+if inlist("`only'", "", "S06") & `: list posof "S06" in w57_run' {
+    display as text "S06 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57_expect
+    quietly do "cert_points.do"
+    quietly do "cert_mvqc_data.do"
+    quietly mq_data none
+    // The blocks before this one leave their graphs in the registry,
+    // which holds 100: this block's 40 start from an empty one.
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q5706-1: every measured form of power and ciwidth with graph and
+    // of gsdesign and gsbounds with graphbounds draws Stata's own plots
+    // with Stata's points (cert_stored; Stata's command is run with
+    // nodraw and name() inside its own option, cert_pt_inside), the
+    // shortened option words Stata takes among them (gr, grap, graphb,
+    // graphbound).  the option's word as typed @ command @ plots @ a
+    // text the stored graph holds.
+    // ------------------------------------------------------------
+    local s06_cases `""graph@power twomeans 0 1, n(20(10)60) graph@1@Estimated power for a two-sample means test" "graph@power twomeans 0, n(20(10)60) power(0.8) graph@1@Estimated experimental-group mean" "graph@power twomeans 0 (0.5 1), n(20(10)60) graph@2@Estimated power" "graph@power twomeans 0 (0.5 1), n(20(10)60) sd(1 2) graph@4@Estimated power" "graph@power twomeans 0 (0.5 1), n(20(10)60) sd(1 2) alpha(0.01 0.05) graph@8@Estimated power" "graph@power twomeans 0 (0.5 1), n(20(10)60) sd(1 2) graph(bydimension(sd))@4@Estimated power" "graph@power twomeans 0 (0.5 1), n(20(10)60) graph(horizontal)@2@Total sample size" "graph@power twomeans 0 (0.5 1), n(20(10)60) graph(xdimension(delta))@5@Estimated power" "graph@power twomeans 0 (0.5 1), n(20(10)60) graph(ydimension(beta))@2@Type-II-error probability" "graph@power twomeans 0 (0.5 1), n(20(10)60) graph(title(Typed) recast(line) legend(off))@2@Typed" "graph@power onemean 0 0.5, n(10(10)50) graph@1@Estimated power for a one-sample mean test" "graph@power oneproportion 0.5 0.6, n(50(50)300) graph@1@one-sample proportion test" "graph@power twomeans 0 1, power(0.7(0.05)0.9) graph@1@Estimated total sample size" "graph@power twomeans 0 1, n(20(10)60) table graph@1@Estimated power" "gr@power twomeans 0 1, n(20(10)60) gr@1@Estimated power" "grap@power twomeans 0 1, n(20(10)60) grap@1@Estimated power" "graph@ciwidth onemean, n(10(10)50) probwidth(0.9) graph@1@Estimated width for a one-mean CI" "graph@ciwidth onemean, n(10(10)50) probwidth(0.8 0.9) graph@2@Estimated width" "gr@ciwidth onemean, n(10(10)50) probwidth(0.9) gr@1@Estimated width" "graphbounds@gsdesign onemean 0 0.5, graphbounds@7@Sample size" "graphbounds@gsdesign onemean 0 0.5, nlooks(4) graphbounds@7@Sample size" "graphbounds@gsdesign onemean 0 0.5, nlooks(3) futility(obfleming) graphbounds@10@Futility" "graphbounds@gsdesign onemean 0 0.5, nlooks(3) graphbounds(title(Typed) legend(off))@7@Typed" "graphbounds@gsdesign twomeans 0 0.5, graphbounds@7@Sample size" "graphb@gsdesign onemean 0 0.5, graphb@7@Sample size" "graphbound@gsdesign onemean 0 0.5, graphbound@7@Sample size" "graphbounds@gsbounds, graphbounds@7@Information fraction" "graphbounds@gsbounds, nlooks(4) graphbounds@7@Information fraction" "graphbounds@gsbounds, nlooks(3) futility(obfleming) graphbounds@10@Futility" "graphb@gsbounds, graphb@7@Information fraction""'
+    local s06_k 0
+    foreach c of local s06_cases {
+        local ++s06_k
+        mata: st_global("cert_pt_inside", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s06_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s06_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s06_text", ustrsplit(st_local("c"), "@")[4])
+        cert_stored Q5706-1 q5706a`s06_k' `s06_n' `"`s06_text'"' : `s06_cmd'
+    }
+    _w57_done Q5706-1 "power, ciwidth, gsdesign and gsbounds draw Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q5706-2: graph(graphdimension()) gives the graphs <name>1,
+    // <name>2 (D119's rule), each Stata's; name() inside the command's
+    // own option names the graph; without the graph option nothing is
+    // drawn and Stata's results are left (D117).
+    // ------------------------------------------------------------
+    global cert_pt_inside graph
+    capture noisily dash power twomeans 0 (0.5 1), n(20(10)60) graph(graphdimension(delta)) name(q5706g)
+    _w57_expect Q5706-2 "(_rc == 0)" "dash power, graph(graphdimension()) rc `=_rc'"
+    forvalues s06_i = 1/2 {
+        global cert_pt_pick `s06_i'
+        cert_points Q5706-2 q5706g`s06_i' : power twomeans 0 (0.5 1), n(20(10)60) graph(graphdimension(delta))
+        _w57_expect Q5706-2 "(r(n) == 1)" "graph `s06_i' of graphdimension() has `=r(n)' plots, not 1"
+    }
+    global cert_pt_pick
+    _w57_expect Q5706-2 `"(`"${dash_json_q5706g3}"' == "")"' "graphdimension() of two values made a third graph"
+    capture noisily dash power twomeans 0 1, n(20(10)60) graph(name(q5706h))
+    mata: st_local("s06_ok", strofreal(length(ustrsplit(st_global("dash_json_q5706h"), char(34) + "points" + char(34))) - 1 == 1))
+    _w57_expect Q5706-2 "(_rc == 0 & `s06_ok' == 1)" "dash power, graph(name()) did not draw the named graph (rc `=_rc')"
+    capture noisily dash gsdesign onemean 0 0.5, graphbounds(name(q5706i))
+    mata: st_local("s06_ok", strofreal(length(ustrsplit(st_global("dash_json_q5706i"), char(34) + "points" + char(34))) - 1 == 7))
+    _w57_expect Q5706-2 "(_rc == 0 & `s06_ok' == 1)" "dash gsdesign, graphbounds(name()) did not draw the named graph (rc `=_rc')"
+    quietly power twomeans 0 1, n(20)
+    local s06_p = r(power)
+    foreach s06_c in "power twomeans 0 1, n(20)" "ciwidth onemean, n(20) probwidth(0.9)" "gsdesign onemean 0 0.5" "gsbounds" {
+        local ++s06_k
+        local s06_sep = cond(strpos("`s06_c'", ","), "", ",")
+        capture dash `s06_c'`s06_sep' name(q5706n`s06_k')
+        _w57_expect Q5706-2 `"(_rc == 0 & `"${dash_json_q5706n`s06_k'}"' == "")"' "dash `s06_c' without its graph option drew a graph or failed (rc `=_rc')"
+    }
+    capture dash power twomeans 0 1, n(20)
+    _w57_expect Q5706-2 "(_rc == 0 & reldif(r(power), `s06_p') < 1e-12)" "dash power without graph did not leave Stata's r(power)"
+    _w57_done Q5706-2 "graphdimension(), name() inside the option, and no graph without the option"
+
+    // ------------------------------------------------------------
+    // Q5706-3: Stata's refusals are dash's, code for code (g, graph on
+    // gsdesign and gsbounds, || after the command, an option Stata does
+    // not know).
+    // ------------------------------------------------------------
+    local s06_cases `""power twomeans 0 1, n(20(10)60) g" "gsdesign onemean 0 0.5, graph" "gsbounds, graph" "power twomeans 0 1, n(20(10)60) graph || scatter mpg weight" "power twomeans 0 1, n(20(10)60) graph(bogus)" "ciwidth onemean, n(10(10)50) probwidth(0.9) graph(bogus)" "gsdesign onemean 0 0.5, graphbounds(bogus)" "gsbounds, graphbounds(bogus)" "power twomeans 0 1, bogus graph""'
+    foreach c of local s06_cases {
+        local ++s06_k
+        capture `c'
+        local s06_rc = _rc
+        capture graph drop _all
+        _w57_expect Q5706-3 "(`s06_rc' != 0)" "Stata takes `c': not a refusal"
+        capture dash `c'
+        _w57_expect Q5706-3 "(_rc == `s06_rc')" "dash `c' rc `=_rc', Stata's `s06_rc'"
+    }
+    _w57_done Q5706-3 "Stata's refusals are dash's"
+    global cert_pt_inside
+    display as text "S06 end " c(current_date) " " c(current_time)
+}
+* ==== end S06 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

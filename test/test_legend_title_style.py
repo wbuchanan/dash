@@ -393,6 +393,35 @@ def _css_px(value, font):
     return eval(expr, {"__builtins__": {}}, {"max": max, "min": min})
 
 
+class TestTitleSideRoom:
+    """BUGS.md "A legend title wider than the keys leaves the plot too
+    wide" (12dec2026, WP-57 57-06, power's graph(bydimension())): twoway
+    gives a legend's title 2.2 relative units of room on each side,
+    times scale(), so a title wider than the keys makes the legend's box
+    that much wider than its text and the plot narrower.  Measured on
+    twoway's SVGs with and without the title, in plain and by() graphs:
+    the box 71.2 of 3240 units a side wider than the text, nothing under
+    title(, margin(zero)), 10 units under margin(l=10 r=10), 1.5 times
+    under scale(1.5), the same at 8 x 6 inches."""
+
+    def test_a_plain_title_has_its_side_room(self):
+        lg, _ = _legend("saved", 'title("A long title of the legend")')
+        css = _css(lg)
+        font = float(dr.OptionTranslator.css_to_pt(
+            lg.title_text_font_size)) * dr.OptionTranslator.PX_PER_PT
+        want = 2.2 * 2.88 * 4 / 3 / font
+        for side in ("padding-left", "padding-right"):
+            v = _rule(css, ".bk-title", side)
+            assert v and v.endswith("em"), css
+            assert abs(float(v[:-2]) - want) < 0.005, (side, v, want)
+
+    def test_a_margin_given_is_the_room(self):
+        lg, _ = _legend("saved", 'title("A long title", margin(zero))')
+        css = _css(lg)
+        assert _rule(css, ".bk-title", "padding-left") is None
+        assert _rule(css, ".bk-title", "padding") is not None
+
+
 class TestTitleGapRules:
     """S3 batch 7 (D80): ``_dash_legend_title_gap`` keeps a boxed title's
     frame twoway's 0.3 units (legend_title_truth.json title_box: 8.71 SVG

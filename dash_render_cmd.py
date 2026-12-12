@@ -58,9 +58,10 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_mdsconfig", "c_mdsshepard", "c_procoverlay")
 
 
-#: Those of them Stata computes from the data in memory, not from a
-#: fitted model (WP-56): the page's line for a graph that is kept as
-#: built under a filter says so (``_DASH_STATA_STATUS_HTML``).
+#: Those of them Stata computes from the data in memory, or from the
+#: numbers typed (power, ciwidth, gsdesign, gsbounds: D134, 12dec2026),
+#: not from a fitted model (WP-56): the page's line for a graph that is
+#: kept as built under a filter says so (``_DASH_STATA_STATUS_HTML``).
 _DASH_CMD_DATA_KEYS = frozenset((
     "c_ac", "c_pac", "c_xcorr", "c_pergram", "c_cumsp", "c_wntestb",
     "c_xtline", "c_sts_graph", "c_sts", "c_ltable", "c_stphplot",
@@ -68,7 +69,8 @@ _DASH_CMD_DATA_KEYS = frozenset((
     "c_stci", "c_pkexamine", "c_cchart", "c_pchart", "c_rchart",
     "c_xchart", "c_shewhart", "c_serrbar", "c_cusum", "c_biplot",
     "c_cluster_dendrogram", "c_cluster_tree", "c_meta_funnelplot",
-    "c_meta_labbeplot", "c_meta_galbraithplot"))
+    "c_meta_labbeplot", "c_meta_galbraithplot", "c_power", "c_ciwidth",
+    "c_gsdesign", "c_gsbounds"))
 
 
 def _dash_cmd_data(key, frame, spec):

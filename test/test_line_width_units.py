@@ -260,6 +260,43 @@ class TestVvvthinAndNone:
             assert not _width_notes(ws), (site, ws)
 
 
+class TestAZeroWidthLineIsNotPainted:
+    """BUGS.md "A line of width zero is painted as a hairline" (12dec2026,
+    WP-57 57-06: gsdesign's regions, rarea ..., lwidth(0)): a browser's
+    canvas ignores a line width of 0 and strokes at the width before it,
+    and BokehJS strokes a Line glyph of width 0 (measured in headless
+    Chrome: line, connected and rarea's outline; a marker, bar, band,
+    cap, reference line and region of width 0 are not painted).  So a
+    Line glyph of width 0 is written with no opacity."""
+
+    @staticmethod
+    def _lines(fig):
+        return [r for r in fig.renderers
+                if type(getattr(r, "glyph", None)).__name__ == "Line"]
+
+    @pytest.mark.parametrize("plot", [
+        ("line", {"lwidth": "none"}),
+        ("line", {"lwidth": "0"}),
+        ("connected", {"clwidth": "none"}),
+        ("rarea", {"lwidth": "0"}),
+        ("rarea", {"alwidth": "none"}),
+    ])
+    def test_a_line_glyph_of_width_zero_has_no_opacity(self, plot):
+        fig, _ = _figure("saved", [plot_for(plot[0], dict(plot[1]))])
+        rs = self._lines(fig)
+        assert rs, plot
+        for r in rs:
+            assert r.glyph.line_width == 0.0, plot
+            for g in (r.glyph, r.nonselection_glyph, r.hover_glyph,
+                      r.selection_glyph, r.muted_glyph):
+                if hasattr(g, "line_alpha"):
+                    assert g.line_alpha == 0.0, (plot, g)
+
+    def test_a_drawn_line_keeps_its_opacity(self):
+        fig, _ = _figure("saved", [plot_for("line", {"lwidth": "vvthin"})])
+        assert [r.glyph.line_alpha for r in self._lines(fig)] == [1.0]
+
+
 class TestTheHairlineFloor:
     @pytest.mark.parametrize("mode", _MODES)
     def test_a_width_below_0_3pt_is_drawn_at_it(self, mode):

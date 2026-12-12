@@ -36,6 +36,37 @@ def _tooltip_precision(values) -> str:
     return "0" if decimals == 0 else "0." + "0" * decimals
 
 
+def _dash_unpaint_zero_lines(figures):
+    """A Line glyph of width zero is written with no opacity (BUGS.md "A
+    line of width zero is painted as a hairline", 12dec2026): a browser's
+    canvas ignores a line width of 0 and keeps the width before it, and
+    BokehJS strokes a Line glyph whatever its width, so lwidth(none),
+    lwidth(0), clwidth(none) and a range area's outline under lwidth(0)
+    were drawn as hairlines (measured in headless Chrome; markers, bars,
+    bands, caps, reference lines and regions of width 0 are not painted).
+    The glyph and its selection, hover and muted copies; the width stays
+    0, which is what every rule that asks the width reads.  Returns the
+    number of renderers changed."""
+    n = 0
+    for fig in (figures or {}).values():
+        for r in list(getattr(fig, "renderers", None) or ()):
+            g = getattr(r, "glyph", None)
+            if type(g).__name__ != "Line":
+                continue
+            w = g.line_width
+            if isinstance(w, bool) or not isinstance(w, (int, float)) \
+                    or w != 0:
+                continue
+            for gg in (g, getattr(r, "nonselection_glyph", None),
+                       getattr(r, "selection_glyph", None),
+                       getattr(r, "hover_glyph", None),
+                       getattr(r, "muted_glyph", None)):
+                if type(gg).__name__ == "Line":
+                    gg.line_alpha = 0.0
+            n += 1
+    return n
+
+
 def _dash_columns_frame(sj):
     """The frame of a column-layout data file (WP-32, G3b), or ``None`` for
     the row layout, which each loader reads as before.
@@ -6962,6 +6993,8 @@ class DashRenderer:
         _dash_finish_graph_text(self.figures, _gtf)
         _dash_finish_graph_text(
             _dash_by_chrome_figures(self.figures, self._facet_map), _gtf)
+        # A line of width zero is not painted (BUGS.md, 12dec2026).
+        _dash_unpaint_zero_lines(self.figures)
 
         # ---- 3f. by()'s shared axes and keys (WP-30 P1.15c) ----
         # After the text pass, so the titles, keys and panel labels the

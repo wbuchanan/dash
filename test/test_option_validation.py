@@ -1322,7 +1322,13 @@ class TestGraphSizeOptionsAgreeAcrossModes:
         w, h = std._dash_nominal_px
         fw = w - std.min_border_left - std.min_border_right
         fh = h - std.min_border_top - std.min_border_bottom
-        assert fh / fw == pytest.approx(2.0, abs=0.03)
+        # Flipped (12dec2026, BUGS.md "aspectratio() ... inside the plot
+        # region's margins"): the ratio is of what the plot region's
+        # margins leave, as twoway draws it, so the frame, which holds
+        # the margins, is that shape with them added.
+        assert fh / fw == pytest.approx(dr._dash_frame_ratio(std, 2.0),
+                                        abs=0.03)
+        assert 1.8 < fh / fw < 2.0
 
     def test_a_zero_is_named_once(self):
         _, std_w = _saved([plot_for("scatter")], {"aspectratio": "0"})

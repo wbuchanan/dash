@@ -790,6 +790,31 @@ class TestStoredPoints:
         assert "was drawn from a fitted model" not in html
         assert not [s for s in said if "no glyph mapper" in s], said
 
+    @pytest.mark.parametrize("key", ["c_power", "c_ciwidth", "c_gsdesign",
+                                     "c_gsbounds"])
+    def test_a_power_or_design_graph_is_kept_and_marked(self, key,
+                                                        tmp_path):
+        """D134 (Q-57.3, 12dec2026): under a filter the power, precision
+        and group-sequential graphs are kept as drawn with the status
+        line and the mark every kept graph has; no fitted model stands
+        behind them, so the line is the one of a graph Stata computed
+        when the page was built."""
+        plots = [{"type": key, "yvar": "mpg", "xvar": "weight",
+                  "options": {"cm": {
+                      "layer": 1, "base": "connected", "yname": "Power",
+                      "xname": "N",
+                      "points": {"x": [20.0, 30.0, 40.0],
+                                 "y": [0.5, 0.7, 0.8]}}}}]
+        figs, html, said = standalone(tmp_path, make_spec(
+            plots, build_options={"filter": "foreign"}))
+        rends = [r for r in figs[0].renderers
+                 if getattr(r, "_dash_points_frozen", False)]
+        assert rends and all(r._dash_frozen["kind"] == "model"
+                             for r in rends)
+        assert "computed by Stata when the page was built" in html
+        assert "was drawn from a fitted model" not in html
+        assert not [s for s in said if "no glyph mapper" in s], said
+
     @pytest.mark.parametrize("key,base", [
         ("c_cluster_dendrogram", "pcspike"), ("c_biplot", "pcarrow")])
     def test_a_paired_coordinate_layer_draws_both_ends(self, key, base,

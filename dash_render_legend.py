@@ -1475,6 +1475,16 @@ def _dash_legend_title_gap(legend, pad, dflt, lw, base_px, side):
             far, em(-(other + lw)), em(lw + d + gap - p), stand)]
 
 
+#: The room twoway gives a legend's title on each side, in relative units
+#: times scale(), when the title has no margin() of its own (BUGS.md
+#: 12dec2026; measured on twoway's SVGs with and without the title, plain
+#: and by() graphs: the legend's box 71.2 of 3240 units a side wider than
+#: the title's text, 0 under title(, margin(zero)), 10 units under
+#: margin(l=10 r=10), 1.5 times under scale(1.5), the same share at
+#: 8 x 6 inches).
+_DASH_LEGEND_TITLE_SIDE_RS = 2.2
+
+
 def _dash_legend_title_block(legend, head, tail, colour, scheme, *,
                              seen=None, key="", ref=None):
     """Draw legend(title()) and legend(subtitle())'s place, box and the
@@ -1601,6 +1611,14 @@ def _dash_legend_title_block(legend, head, tail, colour, scheme, *,
         else:
             rules += ["margin-top:-%s" % em(dflt[3] + lw),
                       "margin-bottom:-%s" % em(dflt[2] + lw)]
+    elif base_px > 0:
+        # No margin() and no frame: twoway gives the title its side room
+        # (_DASH_LEGEND_TITLE_SIDE_RS), so a title wider than the keys
+        # makes the legend that much wider than its text and the plot
+        # narrower (BUGS.md 12dec2026; in em of the title, so scale()
+        # carries it, as twoway's does).
+        _side = em(_DASH_LEGEND_TITLE_SIDE_RS * T.PT_PER_RS * T.PX_PER_PT)
+        rules += ["padding-left:%s" % _side, "padding-right:%s" % _side]
     css = ".bk-title{%s;}" % ";".join(rules)
     # twoway gives a title wider than the keys its whole width and centres
     # the keys under it, wherever position() puts the title (pairs
