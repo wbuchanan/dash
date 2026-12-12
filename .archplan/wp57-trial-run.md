@@ -80,6 +80,17 @@ So 63 of 134 cases draw today and 71 are refused for seven causes, none of which
 | Q-57.4 biplot and dendrogram under a filter | both on the route | kept as drawn and marked |
 | Q-57.5 Costly parity | none of the differences seen needs a new kind of drawing | no ruling needed now; each is fixed or measured in its section |
 
+## Rulings (12dec2026)
+
+The maintainer's words: "All graphs Stata produces should be produced by dash whenever it is possible to generate the graph using Bokeh." and "Accept A-81 to A-86 and count again for Q-57.6".
+
+| D | Ruling | From |
+|---|---|---|
+| D132 | Under a filter the page counts again `cchart`, `pchart`, `rchart`, `xchart`, `shewhart`'s two panels, `serrbar` and `cusum`, each only where the page's numbers equal Stata's (as D124).  Every other WP-57a graph is kept as drawn and marked (D123), `biplot` and `cluster dendrogram` included. | Q-57.6, Q-57.4 |
+| D133 | Every graph Stata produces is produced by dash wherever Bokeh can draw it.  No form is left out for its cost, and a difference seen is fixed in its section, not accepted (D88 and D89 kept). | the maintainer's rule |
+
+A-81 to A-86 are accepted.  Q-57.1 is settled by A-86 (WP-57a closes at 0.7.0), Q-57.2 by D117 (a command without its graph option draws nothing), Q-57.5 needs no ruling.  **Q-57.3 is not ruled** (no status line and no mark for the power, precision and group-sequential graphs, which have no data rows): it is asked before section 57-06.
+
 ## Not done in this trial
 
 Keyed pair measurements (the 134 pairs carry no key colour: 18 pictures were looked at, the verdicts in `pairs.json` are not evidence); the cause of the `coefpath` and `cvplot` refusal; T-57.5 to T-57.7 (biplot's arithmetic, the dendrogram's segments, the control charts' constants: not needed for a first build on the route, needed for Q-57.6 if ruled as proposed); T-57.14 (the pixel rule of weight-sized markers); T-57.17 (trial page functions and their timing); sizes and speed; the option tables of T-57.3 (on the route every option is Stata's); everything of WP-57b, the first pair of `bayesgraph diagnostics` included.
