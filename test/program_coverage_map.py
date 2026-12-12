@@ -875,6 +875,7 @@ COVERAGE = {
         "_dash_cmd_sp_part": ("test_wp55_truth.cscript:Q5502-1",
                               "test_wp55_truth.cscript:Q5502-3"),
         "_dash_cmd_sp_layer": ("test_wp55_truth.cscript:Q5502-1",),
+        "_dash_cmd_sp_mx": ("test_wp57_truth.cscript:Q5702-7",),
         "_dash_cmd_sp_ride": ("test_wp55_truth.cscript:Q5502-1",
                               "test_wp55_truth.cscript:Q5503-1"),
         "_dash_cmd_sp_roc": ("test_wp55_truth.cscript:Q5505-2",),

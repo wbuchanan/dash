@@ -1193,7 +1193,10 @@ def _dash_side_legend_fit(fig, graph_opts=None):
                 or id(t) in spanned):
             continue
         ft = (T.css_to_pt(t.text_font_size) or 0.0) * T.PX_PER_PT
-        need = max(need, _dash_tw_text_em(text) * ft + 2.0 * bm)
+        # (As drawn: the text's tags take no room.)
+        need = max(need, max(
+            _dash_tw_text_em(_dash_graph_text_plain(ln))
+            for ln in text.split("\n")) * ft + 2.0 * bm)
     if need <= 0:
         return ""
     room = {}

@@ -840,6 +840,68 @@ class TestStoredPoints:
             assert list(texts[0].data_source.data[col]) == ["0.773", "0.378"]
             assert texts[0].glyph.text_baseline == "top"
 
+    @pytest.mark.parametrize("base", ["scatter", "pcarrow"])
+    def test_a_layer_s_labels_stand_at_statas_clock_places(self, base,
+                                                           tmp_path):
+        """biplot (WP-57 57-03; BUGS.md 12dec2026): Stata gives each
+        label a clock position of its own (mlabvposition() on a variable
+        of its working data), stored with the points, and writes an
+        arrow's label at its head (headlabel)."""
+        pts = {"x": [0.0, 0.0], "y": [0.0, 0.0]}
+        if base == "pcarrow":
+            pts.update(y2=[5.0, -4.0], x2=[-9.0, 3.0])
+        plots = cf.points_plots("c_biplot", [(base, pts)])
+        plots[0]["options"]["cm"]["points"].update(
+            labels=["price", "weight"], labvpos=[9, 6])
+        # (Stata's own options name variables of its working data.)
+        plots[0]["options"].update(mlabel="mpg", mlabvposition="mpg",
+                                   headlabel="headlabel")
+        figs, _html, said = standalone(tmp_path, make_spec(
+            plots, graph_options={"legend": "off"}))
+        assert not [s for s in said if "mlabvposition" in s], said
+        text = next(r for r in figs[0].renderers
+                    if type(r.glyph).__name__ == "Text")
+        data = text.data_source.data
+        col = text.glyph.text if isinstance(text.glyph.text, str) \
+            else text.glyph.text.field
+        assert list(data[col]) == ["price", "weight"]
+        # Nine o'clock is left of the point, six below it.
+        xo, yo = (data[getattr(text.glyph, a).field]
+                  for a in ("x_offset", "y_offset"))
+        assert xo[0] < 0 and xo[1] == 0 and yo[1] > 0 and yo[0] == 0
+        if base == "pcarrow":
+            xf = text.glyph.x if isinstance(text.glyph.x, str) \
+                else text.glyph.x.field
+            assert list(_floats(data[xf])) == [-9.0, 3.0]
+
+    def test_a_stored_matrix_is_drawn_as_dash_matrix_draws(self, tmp_path):
+        """loadingplot and scoreplot of three components (WP-57
+        TR-57.2.6; BUGS.md 12dec2026): Stata draws a graph matrix, whose
+        stored series are drawn as dash matrix draws variables, each
+        under its label, the labels Stata holds at the points."""
+        plots = cf.points_plots("c_loadingplot", [
+            ("scatter", {"x": [0.3, -0.4, 0.5], "y": [0.9, 0.0, -0.1]})])
+        cm = plots[0]["options"]["cm"]
+        cm["points"]["labels"] = ["price", "mpg", "weight"]
+        cm["mx"] = {"cols": [[0.3, -0.4, 0.5], [0.9, 0.0, -0.1],
+                             [0.1, 0.8, 0.2]],
+                    "names": ["Component 1", "Component 2", "Component 3"]}
+        cm["gm"] = {"half": 0}
+        figs, _html, _said = standalone(tmp_path, make_spec(
+            plots, graph_options={"title": "Component loadings"}))
+        gm = figs[0]._dash_gm
+        assert len(gm["vars"]) == 3 and not gm["half"]
+        texts = [list(r.data_source.data[
+            r.glyph.text if isinstance(r.glyph.text, str)
+            else r.glyph.text.field]) for r in figs[0].renderers
+            if type(r.glyph).__name__ == "Text"]
+        shown = {str(t) for col in texts for t in col}
+        assert {"price", "mpg", "weight"} <= shown
+        # Six cells of markers, and the diagonal's three labels.
+        assert sum(type(r.glyph).__name__ == "Scatter"
+                   for r in figs[0].renderers) == 6
+        assert "Component" in _html
+
     def test_sts_graph_s_band_colour_and_scale_are_statas(self, tmp_path):
         """sts graph (section 56-04): a band in Stata's ``scheme p2*.15``
         is the scheme's second colour at that intensity, and the x scale

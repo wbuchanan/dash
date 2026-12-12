@@ -961,6 +961,9 @@ program define _dash_cmd_stata_points, rclass
         // same way; its command is the whole graph's.
         local _sp_grid = inlist(`"`_sp_fam'"', "combine", "by")
         if `_sp_grid' local _sp_nq = `.`_sp_g'.n'
+        // A graph matrix (loadingplot, scoreplot of three or more
+        // components): read below as dash matrix is, from its serset.
+        else if `"`_sp_fam'"' == "matrix" local _sp_nq 0
         else if `"`_sp_fam'"' != "twoway" {
             display as error "dash: internal error: `_sp_cmd' drew a graph of the family `_sp_fam', which this route does not read."
             exit 198
@@ -979,6 +982,29 @@ program define _dash_cmd_stata_points, rclass
         local _sp_rowsN 0
         if `: list posof "rows" in _sp_flags' local _sp_rowsN `_sp_N'
         local _sp_off 0
+        if `"`_sp_fam'"' == "matrix" {
+            local _sp_line `"`.`_sp_g'.command'"'
+            local _sp_id = `.`_sp_g'.sersets[1].id'
+            // (dash_graph.mata is in memory: _dash_graph loaded it.)
+            // The serset's series, by name and label, in its order.
+            local _sp_sn ""
+            forvalues _sp_i = 1/`.`_sp_g'.sersets[1].sers.arrnels' {
+                local _sp_sn `_sp_sn' `.`_sp_g'.sersets[1].sers[`_sp_i'].name'
+                local _sp_sl`_sp_i' `"`.`_sp_g'.sersets[1].sers[`_sp_i'].label'"'
+            }
+            mata: _dash_cmd_sp_pl = J(0, 6, "")
+            frame `_sp_fr' {
+                serset set `_sp_id'
+                serset use, clear
+                mata: _dash_cmd_sp_mx(st_local("_sp_line"), "`_sp_g'")
+            }
+            if "`_gb_rc'" != "" & "`_gb_rc'" != "0" {
+                mata: _dash_say("err", "", st_local("_gb_msg"), "")
+                exit `_gb_rc'
+            }
+            mata: _dash_cmd_sp_ride(st_local("_sp_line"), "", "", "", "", "", st_local("_sp_own"), 0)
+            local _sp_off 1
+        }
         forvalues _sp_q = 1/`_sp_nq' {
             local _sp_gp .`_sp_g'
             if `_sp_grid' local _sp_gp .`_sp_g'.graphs[`_sp_q']
@@ -1034,6 +1060,13 @@ program define _dash_cmd_stata_points, rclass
                         if "`_sp_idv'" == "" | `"``_sp_at'.serset.sers[`_sp_lv'].name'"' != "`_sp_idv'" global dash__sp_lab `_sp_lv'
                     }
                 }
+                // The series of each label's clock position.
+                global dash__sp_pos ""
+                if "${dash__sp_lab}" != "" {
+                    local _sp_pv .
+                    capture local _sp_pv = ``_sp_at'.pvar'
+                    if `_sp_pv' < . global dash__sp_pos `_sp_pv'
+                }
                 local _sp_ny `"``_sp_at'.serset.sers[`_sp_y'].label'"'
                 if `"`macval(_sp_ny)'"' == "" local _sp_ny `"``_sp_at'.serset.sers[`_sp_y'].name'"'
                 local _sp_nx `"``_sp_at'.serset.sers[`_sp_x'].label'"'
@@ -1050,6 +1083,7 @@ program define _dash_cmd_stata_points, rclass
             }
             global dash__sp_idx ""
             global dash__sp_lab ""
+            global dash__sp_pos ""
             local _sp_line `"``_sp_gp'.command'"'
             if `"`_sp_fam'"' == "by" local _sp_line `"`.`_sp_g'.command'"'
             if "`_sp_idv'" != "" local _sp_line : subinstr local _sp_line "mlabel(`_sp_idv')" "", all
@@ -1158,6 +1192,7 @@ program define _dash_cmd_stata_points, rclass
     local _sp_rc = _rc
     global dash__sp_off ""
     global dash__sp_idx ""
+    global dash__sp_pos ""
     capture mata: mata drop _dash_cmd_sp_acc
     capture mata: mata drop _dash_cmd_pg
     capture mata: mata drop _sp_c
@@ -2533,7 +2568,7 @@ program _dash_require_cmd_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_ride _dash_cmd_sp_roc _dash_cmd_sp_panel _dash_cmd_sp_grid _dash_cmd_sp_bars _dash_cmd_sp_var
+    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_mx _dash_cmd_sp_ride _dash_cmd_sp_roc _dash_cmd_sp_panel _dash_cmd_sp_grid _dash_cmd_sp_bars _dash_cmd_sp_var
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

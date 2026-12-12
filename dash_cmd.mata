@@ -599,7 +599,7 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     real matrix    D, E
     real colvector ids
     real rowvector idx
-    real scalar    g, byrow, lab, pos, i
+    real scalar    g, byrow, lab, pos, i, pv
 
     q = char(34)
     // A panel's layers are numbered on from the panels before it.
@@ -635,6 +635,12 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
         L = st_isstrvar(lab) ? st_sdata(., lab) : strofreal(st_data(., lab), st_varformat(lab))
         for (i = 1; i <= rows(L); i++) L[i] = q + _dash_json_escape(L[i]) + q
         m = m + "," + q + "labels" + q + ":[" + invtokens(L', ",") + "]"
+        // Each label's own clock position (dash__sp_pos: its series;
+        // biplot's mlabvposition()).
+        pv = strtoreal(st_global("dash__sp_pos"))
+        if (pv < . & pv >= 1 & pv <= st_nvar()) {
+            if (!st_isstrvar(pv)) m = m + "," + q + "labvpos" + q + ":[" + invtokens(_dash_json_number17(st_data(., pv))', ",") + "]"
+        }
         if (lab > 1 & lab - 1 != x & lab - 1 != y & x2 >= .) {
             if (!st_isstrvar(lab - 1)) {
                 pos = st_data(1, lab - 1)
@@ -732,6 +738,99 @@ void _dash_cmd_sp_roc(real scalar n, string scalar line, string scalar tx, real 
         if (kind != "lorenz") m = m + "," + q + "area" + q + ":" + q + (note ? "note" : "legend") + q
         st_global("dash__cm_m" + strofreal(k), m + "}")
     }
+}
+
+// _dash_cmd_sp_mx(line, gname) -- a graph matrix Stata's own command
+// drew (loadingplot and scoreplot of three or more components; WP-57
+// TR-57.2.6), read as dash matrix is: line is the graph's command,
+//   matrix <variables>, <options>
+// and the data in memory its serset, whose series are those variables:
+// series i is variable i, named by the i-th word of the caller's local
+// _sp_sn and labelled by its local _sp_sl<i>.
+// The matrix's own options are sorted as dash matrix's are
+// (_dash_gbar_options, _dash_gm_options), and the plot is written as
+// the scatter of the first two variables, layer 1, whose member holds
+// every variable's stored values and its label, and the matrix's facts:
+//   "mx":{"cols":[[..],..],"names":[..]}, "gm":{"half":#, ...}
+// mlabel() on a series of the serset is the layer's stored labels.  The
+// route's nodraw and name(gname) are taken out.  Returns, in the
+// caller's local _sp_line, the twoway command _dash_cmd_sp_ride reads;
+// "" with _gb_rc and _gb_msg set when an option is refused.
+void _dash_cmd_sp_mx(string scalar line, string scalar gname)
+{
+    string scalar    q, t, opts, pass, nm, tx, m, cols, names, lab
+    string rowvector v, o, sn
+    real rowvector   c, at
+    real scalar      i, k, half, n
+
+    q = char(34)
+    sn = tokens(st_local("_sp_sn"))
+    st_local("_sp_line", "")
+    t = strtrim(line)
+    if (substr(t, 1, 7) == "matrix ") t = strtrim(substr(t, 8, .))
+    c = _dash_cmd_sp_scan(t, 1, "c")
+    v = tokens(c[2] == 1 ? substr(t, 1, c[1] - 1) : t)
+    opts = c[2] == 1 ? substr(t, c[1] + 1, .) : ""
+    o = _dash_opt_tokens(opts)
+    opts = ""
+    st_global("dash__sp_lab", "")
+    for (i = 1; i <= cols(o); i++) {
+        if (o[i] == "nodraw") continue
+        if (ustrregexm(o[i], "^name[ ]*\([ ]*" + gname + "[ ]*(,.*)?\)$")) continue
+        if (ustrregexm(o[i], "^mlab(e(l(s)?)?)?[ ]*\([ ]*([A-Za-z_][A-Za-z0-9_]*)[ ]*\)$")) {
+            at = selectindex(sn :== ustrregexs(4))
+            if (cols(at) & cols(sn) <= st_nvar()) {
+                st_global("dash__sp_lab", strofreal(at[1]))
+                continue
+            }
+        }
+        opts = opts + " " + o[i]
+    }
+    // (An if, in or weight follows the variables: the serset holds
+    // the rows drawn.)
+    for (i = 1; i <= cols(v); i++) {
+        if (v[i] == "if" | v[i] == "in" | substr(v[i], 1, 1) == "[") {
+            v = i > 1 ? v[1..i - 1] : J(1, 0, "")
+            break
+        }
+    }
+    n = cols(v)
+    at = J(1, n, .)
+    for (i = 1; i <= n; i++) {
+        if (anyof(sn, v[i])) at[i] = selectindex(sn :== v[i])[1]
+    }
+    if (n < 2 | hasmissing(at) | cols(sn) > st_nvar()) {
+        _dash_say("err", "", "dash: internal error: the matrix graph's variables are not in its stored series", "")
+        exit(198)
+    }
+    _dash_gbar_options(strtrim(opts), "gmatrix")
+    if (strtoreal(st_local("_gb_rc"))) return
+    pass = st_local("_gb_pass")
+    half = anyof(tokens(st_local("_gb_flags")), "half")
+    k = strtoreal(st_local("_gb_nval"))
+    for (i = 1; i <= k; i++) {
+        nm = st_local("_gb_vname" + strofreal(i))
+        tx = st_local("_gb_vtext" + strofreal(i))
+        // (Other names of a scatter's options, and the first plot's.)
+        if (nm == "symbol") pass = pass + " msymbol(" + tx + ")"
+        else if (nm == "msymangle") pass = pass + " msangle(" + tx + ")"
+        else if (nm == "mlabels") pass = pass + " mlabel(" + tx + ")"
+        else if (nm == "p1") pass = pass + " " + tx
+    }
+    _dash_gm_options()
+    if (strtoreal(st_local("_gb_rc"))) return
+    _dash_cmd_sp_layer(1, "scatter", at[1], at[2], ., "", "")
+    cols = names = ""
+    for (i = 1; i <= n; i++) {
+        k = at[i]
+        lab = st_local("_sp_sl" + strofreal(k)) != "" ? st_local("_sp_sl" + strofreal(k)) : v[i]
+        cols = cols + (i > 1 ? "," : "") + "[" + invtokens(_dash_json_number17(st_nobs() ? st_data(., k) : J(0, 1, .))', ",") + "]"
+        names = names + (i > 1 ? "," : "") + q + _dash_json_escape(lab) + q
+    }
+    m = st_global("dash__cm_m1")
+    st_global("dash__cm_m1", substr(m, 1, strlen(m) - 1) + "," + q + "mx" + q + ":{" + q + "cols" + q + ":[" + cols + "]," + q + "names" + q + ":[" + names + "]}," + q + "gm" + q + ":{" + q + "half" + q + ":" + strofreal(half) + st_local("_gm_more") + "}}")
+    st_global("dash__sp_lab", "")
+    st_local("_sp_line", "(scatter " + v[1] + " " + v[2] + (strtrim(pass) != "" ? ", " + strtrim(pass) : "") + ")")
 }
 
 // _dash_cmd_sp_count_add(k, add) -- plot k's member gains the members

@@ -422,6 +422,70 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w57_run' {
     _w57_expect Q5702-4 `"("`s02_now'" == "")"' "a graph was left in memory: `s02_now'"
     _w57_done Q5702-4 "the forms the route refused are drawn from Stata's plots"
 
+    // ------------------------------------------------------------
+    // Q5702-5 (BUGS.md 12dec2026): a label rule that is one empty text
+    // is taken, as twoway takes it (rc 0, measured): alone it is none
+    // -- no tick, no label -- and with add it adds nothing.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    foreach o in xlabel ylabel xmlabel {
+        capture twoway scatter mpg weight, `o'("") nodraw
+        _w57_expect Q5702-5 "(_rc == 0)" "twoway refuses `o'(empty text): rc `=_rc'"
+        capture noisily dash scatter mpg weight, `o'("") name(q5702p`o')
+        _w57_expect Q5702-5 "(_rc == 0)" "dash scatter, `o'(empty text) rc `=_rc'"
+        mata: st_local("s02_ok", strofreal(ustrregexm(st_global("dash_json_q5702p`o'"), char(34) + "`o'" + char(34) + ":[ ]*" + char(34) + "none" + char(34))))
+        _w57_expect Q5702-5 "(`s02_ok' == 1)" "dash scatter, `o'(empty text) is not stored as none"
+    }
+    capture noisily dash scatter mpg weight, xlabel(2000 "a" 4000) xlabel("", add) name(q5702q)
+    _w57_expect Q5702-5 "(_rc == 0)" "dash scatter, xlabel(empty text, add) rc `=_rc'"
+    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702q"), "2000") > 0 & strpos(st_global("dash_json_q5702q"), "4000") > 0))
+    _w57_expect Q5702-5 "(`s02_ok' == 1)" "xlabel(empty text, add) lost the labels before it"
+    _w57_done Q5702-5 "a label rule of one empty text is none, and adds nothing"
+
+    // ------------------------------------------------------------
+    // Q5702-6 (BUGS.md 12dec2026): gsdesign's graph.  A later
+    // legend(order()) with nothing in it leaves the order before it
+    // (Stata's graph draws five keys of seven plots: measured, the pair
+    // fix-gsdesign), and the graph's plots keep the five.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    capture noisily dash line mpg price weight, legend(order(2 1)) legend(order()) name(q5702r)
+    _w57_expect Q5702-6 "(_rc == 0)" "dash line, legend(order(2 1)) legend(order()) rc `=_rc'"
+    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702r"), "order(2 1)") > 0))
+    _w57_expect Q5702-6 "(`s02_ok' == 1)" "an empty order() replaced the order before it"
+    quietly mq_data none
+    capture noisily dash gsdesign onemean 0 1, graphbounds name(q5702s)
+    _w57_expect Q5702-6 "(_rc == 0)" "dash gsdesign, graphbounds rc `=_rc'"
+    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702s"), "order(1 3 4 5 7)") > 0))
+    _w57_expect Q5702-6 "(`s02_ok' == 1)" "gsdesign's legend lost its order"
+    _w57_done Q5702-6 "an empty legend order() changes nothing"
+
+    // ------------------------------------------------------------
+    // Q5702-7 (TR-57.2.6; BUGS.md 12dec2026): loadingplot and
+    // scoreplot of three components draw a graph matrix, read from its
+    // stored series: the loadings are e(L)'s (Stata's graph holds them as
+    // floats), a column a component.
+    // ------------------------------------------------------------
+    quietly mq_data pca
+    foreach c in loadingplot scoreplot {
+        capture noisily dash `c', components(3) name(q5702m`c')
+        _w57_expect Q5702-7 "(_rc == 0)" "dash `c', components(3) rc `=_rc'"
+        mata: st_local("s02_ok", strofreal(ustrregexm(st_global("dash_json_q5702m`c'"), char(34) + "mx" + char(34) + ":[{]" + char(34) + "cols" + char(34) + ":\[\[[^\]]*\],\[[^\]]*\],\[[^\]]*\]\]")))
+        _w57_expect Q5702-7 "(`s02_ok' == 1)" "dash `c', components(3) holds no three stored series"
+    }
+    matrix s02_L = e(L)
+    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702mloadingplot"), char(34) + "cols" + char(34) + ":[[" + invtokens(_dash_json_number17(floatround(st_matrix("s02_L")[., 1]))', ",")) > 0))
+    _w57_expect Q5702-7 "(`s02_ok' == 1)" "the stored loadings are not e(L)'s first column"
+    capture noisily dash loadingplot, components(3) half name(q5702mh)
+    _w57_expect Q5702-7 "(_rc == 0)" "dash loadingplot, components(3) half rc `=_rc'"
+    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702mh"), char(34) + "half" + char(34) + ":1") > 0))
+    _w57_expect Q5702-7 "(`s02_ok' == 1)" "half is not in the matrix's member"
+    capture noisily dash loadingplot, components(3) bogus
+    local s02_d = _rc
+    capture loadingplot, components(3) bogus nodraw
+    _w57_expect Q5702-7 "(`s02_d' == _rc & _rc != 0)" "loadingplot, components(3) bogus: dash `s02_d', Stata `=_rc'"
+    _w57_done Q5702-7 "a matrix graph Stata's command draws is read from its series"
+
     capture dash clear
     capture graph drop _all
     display as text "S02 end " c(current_date) " " c(current_time)

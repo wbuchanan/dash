@@ -57,7 +57,7 @@
     "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow",
     "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband",
     "rscatter function rpcap rpspike contour contourline",
-    "Also: hbar, graph bar, graph dot"
+    "Also: hbar, graph bar, graph dot, pie, box, hbox, matrix, qnorm, pnorm, qchi, pchi, qqplot, quantile, symplot, spikeplot, dotplot, grmeanby, gladder, qladder, rvfplot, rvpplot, lvr2plot, avplot, cprplot, acprplot, lroc, lsens, roctab, roccomp, rocplot, rocregplot, npgraph, fracplot, fp plot, avplots, marginsplot, estat coefplot, estat waldplot, ac, pac, xcorr, pergram, cumsp, wntestb, xtline, fcast graph, irf graph, irf cgraph, irf ograph, estat sbcusum, estat aroots, estat acplot, varstable, vecstable, bayesfcast graph, bayesirf graph, bayesirf cgraph, bayesirf ograph, sts graph, sts, ltable, stcurve, stphplot, stcoxkm, stintphplot, stintcoxnp, estat gofplot, estat phtest, tabodds, strate, stci, pkexamine, cchart, pchart, rchart, xchart, serrbar, cusum, screeplot, scree, biplot, cluster dendrogram, cluster tree, meta funnelplot, power, ciwidth, gsdesign, gsbounds, coefpath, cvplot, bicplot, loadingplot, scoreplot"
    ],
    "dash_rc": 198,
    "twoway_lines": [
@@ -401,7 +401,7 @@
     "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow",
     "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband",
     "rscatter function rpcap rpspike contour contourline",
-    "Also: hbar, graph bar, graph dot"
+    "Also: hbar, graph bar, graph dot, pie, box, hbox, matrix, qnorm, pnorm, qchi, pchi, qqplot, quantile, symplot, spikeplot, dotplot, grmeanby, gladder, qladder, rvfplot, rvpplot, lvr2plot, avplot, cprplot, acprplot, lroc, lsens, roctab, roccomp, rocplot, rocregplot, npgraph, fracplot, fp plot, avplots, marginsplot, estat coefplot, estat waldplot, ac, pac, xcorr, pergram, cumsp, wntestb, xtline, fcast graph, irf graph, irf cgraph, irf ograph, estat sbcusum, estat aroots, estat acplot, varstable, vecstable, bayesfcast graph, bayesirf graph, bayesirf cgraph, bayesirf ograph, sts graph, sts, ltable, stcurve, stphplot, stcoxkm, stintphplot, stintcoxnp, estat gofplot, estat phtest, tabodds, strate, stci, pkexamine, cchart, pchart, rchart, xchart, serrbar, cusum, screeplot, scree, biplot, cluster dendrogram, cluster tree, meta funnelplot, power, ciwidth, gsdesign, gsbounds, coefpath, cvplot, bicplot, loadingplot, scoreplot"
    ],
    "dash_rc": 198,
    "twoway_lines": [
@@ -419,7 +419,7 @@
     "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow",
     "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband",
     "rscatter function rpcap rpspike contour contourline",
-    "Also: hbar, graph bar, graph dot"
+    "Also: hbar, graph bar, graph dot, pie, box, hbox, matrix, qnorm, pnorm, qchi, pchi, qqplot, quantile, symplot, spikeplot, dotplot, grmeanby, gladder, qladder, rvfplot, rvpplot, lvr2plot, avplot, cprplot, acprplot, lroc, lsens, roctab, roccomp, rocplot, rocregplot, npgraph, fracplot, fp plot, avplots, marginsplot, estat coefplot, estat waldplot, ac, pac, xcorr, pergram, cumsp, wntestb, xtline, fcast graph, irf graph, irf cgraph, irf ograph, estat sbcusum, estat aroots, estat acplot, varstable, vecstable, bayesfcast graph, bayesirf graph, bayesirf cgraph, bayesirf ograph, sts graph, sts, ltable, stcurve, stphplot, stcoxkm, stintphplot, stintcoxnp, estat gofplot, estat phtest, tabodds, strate, stci, pkexamine, cchart, pchart, rchart, xchart, serrbar, cusum, screeplot, scree, biplot, cluster dendrogram, cluster tree, meta funnelplot, power, ciwidth, gsdesign, gsbounds, coefpath, cvplot, bicplot, loadingplot, scoreplot"
    ],
    "dash_rc": 198,
    "twoway_lines": [
@@ -437,7 +437,7 @@
     "dot dropline rcapsym scatteri pcspike pcarrow pcbarrow",
     "pccapsym pci pcarrowi pcscatter tsline tsrline mspline mband",
     "rscatter function rpcap rpspike contour contourline",
-    "Also: hbar, graph bar, graph dot"
+    "Also: hbar, graph bar, graph dot, pie, box, hbox, matrix, qnorm, pnorm, qchi, pchi, qqplot, quantile, symplot, spikeplot, dotplot, grmeanby, gladder, qladder, rvfplot, rvpplot, lvr2plot, avplot, cprplot, acprplot, lroc, lsens, roctab, roccomp, rocplot, rocregplot, npgraph, fracplot, fp plot, avplots, marginsplot, estat coefplot, estat waldplot, ac, pac, xcorr, pergram, cumsp, wntestb, xtline, fcast graph, irf graph, irf cgraph, irf ograph, estat sbcusum, estat aroots, estat acplot, varstable, vecstable, bayesfcast graph, bayesirf graph, bayesirf cgraph, bayesirf ograph, sts graph, sts, ltable, stcurve, stphplot, stcoxkm, stintphplot, stintcoxnp, estat gofplot, estat phtest, tabodds, strate, stci, pkexamine, cchart, pchart, rchart, xchart, serrbar, cusum, screeplot, scree, biplot, cluster dendrogram, cluster tree, meta funnelplot, power, ciwidth, gsdesign, gsbounds, coefpath, cvplot, bicplot, loadingplot, scoreplot"
    ],
    "dash_rc": 198,
    "twoway_lines": [

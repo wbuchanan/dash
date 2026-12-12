@@ -15482,6 +15482,21 @@ string scalar _dash_rep_subs(string scalar s1, string scalar s2,
             }
         }
     }
+    // A legend's order() with nothing in it sets nothing: the order
+    // written before it stands (twoway, measured 12dec2026: gsdesign
+    // writes legend(... order(1 3 4 5 7)) legend(order())).
+    if (fam == "legend") {
+        for (i = 1; i <= cols(w); i++) {
+            if (full[i] != "order" | !strpos(w[i], "(")) continue
+            if (strtrim(_dash_rep_value(w[i])) != "") continue
+            for (j = 1; j <= cols(w); j++) {
+                if (j != i & alive[j] & full[j] == "order") {
+                    alive[i] = 0
+                    break
+                }
+            }
+        }
+    }
     for (i = 1; i <= cols(w); i++) keys[i] = _dash_rep_subkey(w[i], cat, full[i])
     lo  = .
     hi  = .
@@ -15705,6 +15720,9 @@ string scalar _dash_rep_merge(string scalar key, string scalar v1,
     c2 = _dash_rep_split(v2, b2, s2)
     w2   = strlower(_dash_rep_toks(s2, 1))
     has2 = (strtrim(b2) != "")
+    // A label copy that is one empty text adds nothing (twoway,
+    // measured 12dec2026: bicplot writes xlabel("", axis(2) add)).
+    if (cat == "L" & anyof(w2, "add") & anyof((char(34) + char(34), char(96) + char(34) + char(34) + char(39)), strtrim(b2))) has2 = 0
     suf  = (cat == "T" & anyof(w2, "suffix"))
     pre  = (cat == "T" & anyof(w2, "prefix"))
     add  = (cat == "L" & anyof(w2, "add"))

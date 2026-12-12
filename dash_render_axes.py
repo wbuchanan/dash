@@ -4908,6 +4908,10 @@ def _dash_apply_scale_look(fig, axis_obj, look, option, number=1,
             axis_obj.axis_line_width = b["line_width"]
         if b.get("line_dash") is not None:
             axis_obj.axis_line_dash = list(b["line_dash"])
+        if str(v).strip() == "none":
+            # The style none is no line (measured 12dec2026: cluster
+            # dendrogram's xscale(lstyle(none))).
+            axis_obj.axis_line_color = None
     if look.get("noextend") is not None:
         # WP-31 D7: the line from the first tick to the last, set by the
         # finish (_dash_axis_bounds) once the ticks are final.

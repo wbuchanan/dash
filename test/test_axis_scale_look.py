@@ -144,6 +144,15 @@ class TestLstyle:
         assert ax.axis_line_width == pytest.approx(8.64 / 10 * T.PX_PER_PT)
         assert not _noted(msgs), msgs
 
+    def test_none_draws_no_line(self, mode="saved"):
+        """lstyle(none): no axis line, its ticks and labels kept (cluster
+        dendrogram writes xscale(lstyle(none)): measured 12dec2026, the
+        pair fix-dendrogram; BUGS.md)."""
+        f, msgs = _figs(mode, {"xscale": "lstyle(none)"})
+        ax = tal._axis(f, "x")
+        assert ax.visible and ax.axis_line_color is None
+        assert not _noted(msgs), msgs
+
     @pytest.mark.parametrize("mode", _MODES)
     def test_lcolor_wins(self, mode):
         f, _m = _figs(mode, {"yscale": "lstyle(grid) lcolor(red)"})

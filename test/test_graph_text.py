@@ -1038,6 +1038,28 @@ class TestInChrome:
 # U42-02).  A count past its bound and the forms twoway does not read are
 # drawn as typed.
 
+@pytest.mark.parametrize("text,want", [
+    ("{txt:Parameters:} {txt:{&alpha}} = {res:.05}",
+     [("Parameters: \u03b1 = .05", 0)]),
+    ("{txt}{bind:H{sub:0}: m = 0}  {txt}versus",
+     [("H", 0), ("0", -1), (": m = 0  versus", 0)]),
+])
+def test_the_results_window_s_colour_tags_draw_their_text(text, want):
+    """{txt:t}, {res:t} and {bind:t} are drawn as t, and {txt} and {res}
+    as nothing: Stata's power and gsdesign graphs write their subtitle
+    and note with them (BUGS.md 12dec2026; measured: the pairs fix-power
+    and fix-gsdesign of scripts/corpus/mvqc_pairs.jsonl, where Stata
+    draws "Parameters: \u03b1 = .05, ...")."""
+    runs = dr._dash_graph_text_runs(text)
+    got = []
+    for r in runs:
+        if got and got[-1][1] == r[2]:
+            got[-1] = (got[-1][0] + r[0], r[2])
+        else:
+            got.append((r[0], r[2]))
+    assert got == want
+
+
 _SMCL_FIXTURE = os.path.join(_HERE, "fixtures", "smcl_text_truth.json")
 _SMCL_KEYS = ("smcl.hline", "smcl.hline5", "smcl.space3", "smcl.dup3",
               "smcl.cmd", "smcl.hi", "smcl.ccl", "smcl.center",

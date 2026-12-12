@@ -7611,32 +7611,37 @@
   - Description: Measured 11dec2026 (WP-56 56-03, pairs irf-cgraph, irf-cgraph-title, bayesirf-cgraph): the lines' box is [32..562] of 576 px in Stata and [25..537] in dash: 18 px (3.4%) narrower, its centre 2.8% left. Curves, bands, headings and panel legends are the same.
   - Resolution: Fixed 11dec2026. Stata's `irf cgraph` combines at iscale(*.75): 0.75 of graph combine's own size for the count of graphs (three graphs 0.5625). dash read *.75 against by()'s size (0.6375), so every text was 13% large and the plot regions that much smaller. _dash_panel_grid_route now writes the product. Regression test: test/test_panel_grid.py (the panel-legend test: iscale(*.75) of two graphs is iscale(0.5625)). Pairs irf-cgraph, irf-cgraph-title, bayesirf-cgraph: the lines' box [27..550] against Stata's [32..562] of 576 px, centre 1.5%: cannot be seen (D89). Left: the right edge is still 12 px short and the third panel's legend stands at the page's bottom edge.
 
-- [ ] Title: xlabel("") is refused where twoway draws the axis with no labels
+- [x] Title: xlabel("") is refused where twoway draws the axis with no labels
   - File Names and Line Numbers: dash.ado (the label rule checks: _dash_axlabel_refusal)
   - Description: Found 12dec2026 (WP-57 57-02). `twoway scatter mpg weight, xlabel("")` draws the x axis with no tick and no label (rc 0, measured), and `xlabel("", add)` adds nothing to an axis's rule; `dash scatter mpg weight, xlabel("")` stops with "invalid label specifier", r(198). Stata's bicplot writes the form itself; the stored-points route rewrites it (none, or nothing with add) before dash's own check reads it.
-  - Resolution: Open. dash's own label check takes a rule that is one empty text as none.
+  - Resolution: Fixed 12dec2026. dash's own label check (dash.ado, the axis-label value) reads a rule that is one empty text as `none`, and with `add` as nothing; a later copy `xlabel("", add)` adds nothing to the copy before it (`_dash_rep_merge`). Regression test: test/test_wp57_truth.cscript Q5702-5 (seen failing, r(198)).
 
-- [ ] Title: {txt:}, {res:} and {bind:} in a graph's text are drawn as typed
+- [x] Title: {txt:}, {res:} and {bind:} in a graph's text are drawn as typed
   - File Names and Line Numbers: dash_render (graph text); seen through _dash_cmd.ado (dash power, dash gsdesign)
   - Description: Found 12dec2026 (WP-57 57-02). Stata's power and gsdesign graphs write their subtitle and note with SMCL's {txt:..}, {res:..} and {bind:..}, which a graph draws as the text inside. dash draws the tags themselves: "{txt:Parameters:} {txt:α} = {res:.05}...". Pairs fix-power and fix-gsdesign of scripts/corpus/mvqc_pairs.jsonl.
-  - Resolution: Open. Section 57-06.
+  - Resolution: Fixed 12dec2026. `{txt:t}`, `{res:t}` and `{bind:t}` draw t, and `{txt}` and `{res}` nothing (`_DASH_GT_SMCL`, dash_render_text.py). Regression test: test/test_graph_text.py `test_the_results_window_s_colour_tags_draw_their_text` (seen failing).
 
-- [ ] Title: gsdesign's graph: the legend is cut at the right and holds two keys Stata's does not
+- [x] Title: gsdesign's graph: the legend is cut at the right and holds two keys Stata's does not
   - File Names and Line Numbers: _dash_cmd.ado (_dash_cmd_stata_points), dash_cmd.mata (_dash_cmd_sp_ride)
   - Description: Found 12dec2026 (WP-57 57-02). `dash gsdesign onemean 0 1, graphbounds`: the legend holds a key for each of the seven plots ("r2u", "EfficacyLower" are Stata's plots with no key), is wider than Stata's and is cut by the graph's right edge; the plot region is 99.8% of Stata's size off (pair fix-gsdesign: can be seen); the y title stands on the tick labels.
-  - Resolution: Open. Section 57-06: the legend's order() is the graph's own, read from the graph.
+  - Resolution: Fixed 12dec2026, two causes. (1) Stata's command ends with `legend(order())`; dash let the empty order() replace `order(1 3 4 5 7)`: `_dash_rep_subs` now leaves the order before it. (2) The note's tags were counted in its width, so dash took the note for wider than the plot and gave every column a share (`_dash_side_legend_fit`): the text is now measured as drawn. Regression tests: test/test_wp57_truth.cscript Q5702-6; test/test_legend_column.py (the tagged-note row, seen failing). Pair fix-gsdesign looked at: the same keys, the legend whole, the y title clear of the labels; the pair's key (the plot region's outline) lies under the areas and cannot be measured.
 
-- [ ] Title: biplot: the arrows' labels stand on the arrows, and the legend key of the arrows is a plain line
+- [x] Title: biplot: the arrows' labels stand on the arrows
   - File Names and Line Numbers: dash_render_cmd.py (_dash_cmd_points_layer), dash_render_glyphs.py (map_pcarrow)
   - Description: Found 12dec2026 (WP-57 57-02). `dash biplot price mpg weight`: Stata writes each variable's name beyond its arrow's head (headlabel, at mlabvposition()'s clock place) and keys the arrows with an arrow; dash writes the name over the arrow and keys it with a line. The plot region is within 2 px (pair fix-biplot).
-  - Resolution: Open. Section 57-03.
+  - Resolution: Fixed 12dec2026. Each label's clock place (Stata's mlabvposition() on a variable of its working data) is stored with the points (`labvpos`, `_dash_cmd_sp_layer`) and drawn (`_dash_cmd_points_layer`); an arrow's label stands at its head. Regression test: test/test_cmd_forms.py `test_a_layer_s_labels_stand_at_statas_clock_places` (seen failing). The arrow's legend key is the entry below.
 
-- [ ] Title: cluster dendrogram: the plot region keeps a bottom margin where Stata's has none
+- [ ] Title: An arrow plot's legend key is a plain line; twoway's key is an arrow (pcarrow, pcbarrow; seen in dash biplot)
+  - File Names and Line Numbers: dash_render_glyphs.py (_map_pc_arrow, _add_arrow_heads), dash_render_legend.py
+  - Description: Found 12dec2026 (WP-57 57-02, pair fix-biplot). Stata keys a pcarrow plot with a short arrow; dash's key is a line with no head. The plot's heads are one Arrow annotation, which a BokehJS legend does not draw, and a marker in a legend key is drawn only at the key's middle, not at its end.
+  - Resolution: Open. Plain twoway's `dash pcarrow` has the same key.
+
+- [x] Title: cluster dendrogram: an x axis line where Stata's graph has none
   - File Names and Line Numbers: dash_cmd.mata (_dash_cmd_sp_ride); the renderer's plotregion(margin())
   - Description: Found 12dec2026 (WP-57 57-02). `dash cluster dendrogram`: Stata's graph is drawn with plotregion(margin(b=0)) and no x axis line, so the segments stand on the labels' edge; dash leaves its usual margin under zero (pair fix-dendrogram: 6 px, inside D89 by the numbers, seen in the picture).
-  - Resolution: Open. Section 57-03.
+  - Resolution: Fixed 12dec2026. The margin was already none (plotregion(margin(b=0)) is drawn); what was seen is the x axis line, which Stata's `xscale(lstyle(none))` leaves out and dash drew: `_dash_apply_scale_look` now draws no line for the style none. Regression test: test/test_axis_scale_look.py `test_none_draws_no_line` (seen failing). The 6 px left are within D89 (pair fix-dendrogram; control pairs of plain twoway with notick, an empty x title and both: within D89).
 
-- [ ] Title: loadingplot and scoreplot of three or more components are refused
+- [x] Title: loadingplot and scoreplot of three or more components are refused
   - File Names and Line Numbers: _dash_cmd.ado (_dash_cmd_stata_points: the graph's family)
   - Description: Found 12dec2026 (WP-57 57-02). `dash loadingplot, components(3)` and `dash scoreplot, components(3)` stop with "drew a graph of the family matrix, which this route does not read": Stata draws a graph matrix of the components. With `combined` Stata draws a combined graph, which dash draws.
-  - Resolution: Open. Section 57-04 (TR-57.2.6, not built in 57-02): the matrix is drawn by `dash matrix`'s drawing from the points Stata stored.
+  - Resolution: Fixed 12dec2026 (TR-57.2.6). The route reads a graph of the matrix family: its command's options are sorted as `dash matrix`'s are (`_dash_cmd_sp_mx`, dash_cmd.mata), the serset's series are stored in the plot (`mx`), and the renderer draws them with `dash matrix`'s drawing under their labels (`_dash_cmd_points_layer`). Regression tests: test/test_wp57_truth.cscript Q5702-7; test/test_cmd_forms.py `test_a_stored_matrix_is_drawn_as_dash_matrix_draws`. Pairs fix-loading-matrix, fix-score-matrix, fix-loading-half: cannot be seen (D89).

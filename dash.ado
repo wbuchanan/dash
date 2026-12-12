@@ -5275,6 +5275,14 @@ program define _dash_vv_lists
         // holding a byte that may not reach a command line is refused
         // unread (numlist refuses it in twoway).  Also WP-31 D6's forms
         // (_dash_axlabel_refusal), here before format() as in twoway.
+        // A rule that is one empty text: twoway draws no tick and no
+        // label for it (none), and with add it adds nothing (BUGS.md
+        // 12dec2026, measured).
+        mata: st_local("_ale", strofreal(anyof((char(34) + char(34), char(96) + char(34) + char(34) + char(39)), strtrim(_dash_axlabel_head(st_local("value"))))))
+        if `_ale' {
+            mata: st_local("_ale", strofreal(anyof(strlower(_dash_rep_toks(substr(st_local("value"), strpos(st_local("value"), strtrim(_dash_axlabel_head(st_local("value")))) + strlen(strtrim(_dash_axlabel_head(st_local("value")))), .), 1)), "add")))
+            mata: st_local("value", subinstr(st_local("value"), strtrim(_dash_axlabel_head(st_local("value"))), (`_ale' ? "" : "none"), 1))
+        }
         mata: st_local("_alr", _dash_axlabel_refusal(st_local("value")))
         if `"`macval(_alr)'"' == "" {
             mata: _dash_axlabel_runs(st_local("value"))

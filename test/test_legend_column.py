@@ -265,7 +265,12 @@ class TestASideLegendUnderAWideTitle:
         ({"note": '"Kaplan Meier survival estimates and more words than '
                   'fit in a small place"'}, 133.5 / 168.5),
         ({"title": '"Kaplan Meier survival estimates and more", span'},
-         None)])
+         None),
+        # A text is measured as drawn, not as typed (gsdesign's note,
+        # BUGS.md 12dec2026: its tags are most of what is typed).
+        ({"note": '"{txt:Ka} {txt:{&alpha}} = {res:.05}{txt:,} {txt:{&beta}}'
+                  ' = {res:.8}{txt:,} {txt:{&delta}} = {res:1}{txt:,} '
+                  '{txt:{&mu}{sub:0}} = {res:0}"'}, None)])
     def test_the_columns_take_twoways_share(self, go, share):
         got, fig = _side_fit(go)
         if share is None:

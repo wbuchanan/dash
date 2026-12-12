@@ -1567,6 +1567,9 @@ _DASH_GT_SMCL = {
     "center": ("center", 255), "rcenter": ("rcenter", 255),
     "right": ("right", None), "col": ("col", 255),
     "cmd": ("pass", None), "hi": ("pass", None),
+    # The Results window's colours and {bind:}, which Stata's own graphs
+    # write (power, gsdesign: measured 12dec2026, the text is drawn).
+    "txt": ("pass", None), "res": ("pass", None), "bind": ("pass", None),
     "browse": ("link", None), "help": ("link", None),
     "stata": ("link", None),
 }

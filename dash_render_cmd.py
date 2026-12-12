@@ -529,6 +529,45 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
         if pos is not None and 0 <= pos <= 12 \
                 and not opts.get("mlabposition"):
             opts["mlabposition"] = str(pos)
+        # A clock position a label (biplot: Stata's mlabvposition() names
+        # a variable of its working data; the positions are stored).
+        vpos = (cm.get("points") or {}).get("labvpos")
+        if isinstance(vpos, list) and len(vpos) == len(labs):
+            src.data[P + "labpos"] = np.asarray(
+                [np.nan if v is None else float(v) for v in vpos],
+                dtype=float)
+            opts["mlabvposition"] = P + "labpos"
+        else:
+            opts.pop("mlabvposition", None)
+    mx = cm.get("mx")
+    if isinstance(mx, dict) and base == "scatter":
+        # A graph matrix Stata's own command drew (loadingplot, scoreplot
+        # of three or more components; WP-57 TR-57.2.6): dash matrix's
+        # drawing on the stored series, each under its label.
+        names = []
+        for i, col in enumerate(mx.get("cols") or []):
+            if not isinstance(col, list) or len(col) != len(pts["x"]):
+                continue
+            names.append(P + "m%d" % (i + 1))
+            src.data[names[-1]] = np.asarray(
+                [np.nan if v is None else v for v in col], dtype=float)
+        texts = [str(t) for t in mx.get("names") or []]
+        was = getattr(mapper, "variable_labels", None)
+        mapper.variable_labels = dict(was or {}, **dict(zip(names, texts)))
+        try:
+            opts["gm"] = dict(cm.get("gm") if isinstance(
+                cm.get("gm"), dict) else {}, vars=names)
+            out = mapper.map_gmatrix(
+                fig, src, names[0] if names else P + "y",
+                names[1] if len(names) > 1 else P + "x", opts,
+                view=None, color_idx=color_idx)
+        finally:
+            mapper.variable_labels = was
+        for r in fig.renderers:
+            if getattr(r, "data_source", None) is src:
+                r._dash_points_frozen = True
+                r._dash_points_model = True
+        return out
     if "x2" in pts:
         # y1 x1 y2 x2, as the paired-coordinate types take them.
         out = getattr(mapper, "map_" + base)(
