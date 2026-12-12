@@ -7610,3 +7610,33 @@
   - File Names and Line Numbers: dash_render_by.py (the panel grid under graph combine's words imargin(vsmall))
   - Description: Measured 11dec2026 (WP-56 56-03, pairs irf-cgraph, irf-cgraph-title, bayesirf-cgraph): the lines' box is [32..562] of 576 px in Stata and [25..537] in dash: 18 px (3.4%) narrower, its centre 2.8% left. Curves, bands, headings and panel legends are the same.
   - Resolution: Fixed 11dec2026. Stata's `irf cgraph` combines at iscale(*.75): 0.75 of graph combine's own size for the count of graphs (three graphs 0.5625). dash read *.75 against by()'s size (0.6375), so every text was 13% large and the plot regions that much smaller. _dash_panel_grid_route now writes the product. Regression test: test/test_panel_grid.py (the panel-legend test: iscale(*.75) of two graphs is iscale(0.5625)). Pairs irf-cgraph, irf-cgraph-title, bayesirf-cgraph: the lines' box [27..550] against Stata's [32..562] of 576 px, centre 1.5%: cannot be seen (D89). Left: the right edge is still 12 px short and the third panel's legend stands at the page's bottom edge.
+
+- [ ] Title: xlabel("") is refused where twoway draws the axis with no labels
+  - File Names and Line Numbers: dash.ado (the label rule checks: _dash_axlabel_refusal)
+  - Description: Found 12dec2026 (WP-57 57-02). `twoway scatter mpg weight, xlabel("")` draws the x axis with no tick and no label (rc 0, measured), and `xlabel("", add)` adds nothing to an axis's rule; `dash scatter mpg weight, xlabel("")` stops with "invalid label specifier", r(198). Stata's bicplot writes the form itself; the stored-points route rewrites it (none, or nothing with add) before dash's own check reads it.
+  - Resolution: Open. dash's own label check takes a rule that is one empty text as none.
+
+- [ ] Title: {txt:}, {res:} and {bind:} in a graph's text are drawn as typed
+  - File Names and Line Numbers: dash_render (graph text); seen through _dash_cmd.ado (dash power, dash gsdesign)
+  - Description: Found 12dec2026 (WP-57 57-02). Stata's power and gsdesign graphs write their subtitle and note with SMCL's {txt:..}, {res:..} and {bind:..}, which a graph draws as the text inside. dash draws the tags themselves: "{txt:Parameters:} {txt:α} = {res:.05}...". Pairs fix-power and fix-gsdesign of scripts/corpus/mvqc_pairs.jsonl.
+  - Resolution: Open. Section 57-06.
+
+- [ ] Title: gsdesign's graph: the legend is cut at the right and holds two keys Stata's does not
+  - File Names and Line Numbers: _dash_cmd.ado (_dash_cmd_stata_points), dash_cmd.mata (_dash_cmd_sp_ride)
+  - Description: Found 12dec2026 (WP-57 57-02). `dash gsdesign onemean 0 1, graphbounds`: the legend holds a key for each of the seven plots ("r2u", "EfficacyLower" are Stata's plots with no key), is wider than Stata's and is cut by the graph's right edge; the plot region is 99.8% of Stata's size off (pair fix-gsdesign: can be seen); the y title stands on the tick labels.
+  - Resolution: Open. Section 57-06: the legend's order() is the graph's own, read from the graph.
+
+- [ ] Title: biplot: the arrows' labels stand on the arrows, and the legend key of the arrows is a plain line
+  - File Names and Line Numbers: dash_render_cmd.py (_dash_cmd_points_layer), dash_render_glyphs.py (map_pcarrow)
+  - Description: Found 12dec2026 (WP-57 57-02). `dash biplot price mpg weight`: Stata writes each variable's name beyond its arrow's head (headlabel, at mlabvposition()'s clock place) and keys the arrows with an arrow; dash writes the name over the arrow and keys it with a line. The plot region is within 2 px (pair fix-biplot).
+  - Resolution: Open. Section 57-03.
+
+- [ ] Title: cluster dendrogram: the plot region keeps a bottom margin where Stata's has none
+  - File Names and Line Numbers: dash_cmd.mata (_dash_cmd_sp_ride); the renderer's plotregion(margin())
+  - Description: Found 12dec2026 (WP-57 57-02). `dash cluster dendrogram`: Stata's graph is drawn with plotregion(margin(b=0)) and no x axis line, so the segments stand on the labels' edge; dash leaves its usual margin under zero (pair fix-dendrogram: 6 px, inside D89 by the numbers, seen in the picture).
+  - Resolution: Open. Section 57-03.
+
+- [ ] Title: loadingplot and scoreplot of three or more components are refused
+  - File Names and Line Numbers: _dash_cmd.ado (_dash_cmd_stata_points: the graph's family)
+  - Description: Found 12dec2026 (WP-57 57-02). `dash loadingplot, components(3)` and `dash scoreplot, components(3)` stop with "drew a graph of the family matrix, which this route does not read": Stata draws a graph matrix of the components. With `combined` Stata draws a combined graph, which dash draws.
+  - Resolution: Open. Section 57-04 (TR-57.2.6, not built in 57-02): the matrix is drawn by `dash matrix`'s drawing from the points Stata stored.

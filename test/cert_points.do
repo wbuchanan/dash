@@ -97,10 +97,14 @@ program define cert_stored
     local sep = cond(strpos(`"`0'"', ","), "", ",")
     // A sorted plot's tied rows fall in an order the sort seed sets
     // (rocplot's line holds two rows at x = 0): the same for both runs.
+    // So is the seed: cusum moves each x by a random amount to break
+    // ties.
     set sortseed 55
+    set seed 55
     capture noisily dash `0'`sep' name(`gname')
     $cert_pt_expect `id' "(_rc == 0)" "dash `0' rc `=_rc'"
     set sortseed 55
+    set seed 55
     cert_points `id' `gname' : `0'
     $cert_pt_expect `id' "(r(n) == `n')" "Stata's `0' has `=r(n)' plots, expected `n'"
     mata: st_local("j", st_global("dash_json_`gname'"))

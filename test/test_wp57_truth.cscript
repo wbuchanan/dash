@@ -275,6 +275,159 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w57_run' {
 }
 * ==== end S00 ====
 
+* ==== S02 the control charts, serrbar, cusum, screeplot; the route's fixes (section 57-02) ====
+local only : env WP57_ONLY
+if inlist("`only'", "", "S02") & `: list posof "S02" in w57_run' {
+    display as text "S02 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57_expect
+    quietly do "cert_points.do"
+    quietly do "cert_mvqc_data.do"
+
+    // ------------------------------------------------------------
+    // Q5702-2: each command draws Stata's own plots with Stata's
+    // points (cert_stored); r() and generate() are Stata's; nothing of
+    // the session is changed.  data @ command @ plots @ a text the
+    // stored graph holds (test/fixtures/mvqc_cases_truth.json).  cusum
+    // is run on a variable with no ties: Stata's own points follow the
+    // order its sort leaves tied rows in.
+    // ------------------------------------------------------------
+    local s02_cases `""qc@cchart defects unit@2@0 units are out of control." "qc@cchart defects unit, title(Typed) note(Typed note)@2@Typed note" "qc@pchart rejects unit ssize@2@1 unit is out of control." "qc@pchart rejects unit ssize2@2@Fraction defective" "qc@pchart rejects unit ssize2, stabilized@2@Stabilized p Chart" "qcx@rchart x1-x5@2@Range" "qcx@rchart x1-x5, connect(l)@2@Range" "qcx@rchart x1-x5, std(1)@2@Range" "qcx@xchart x1-x5@2@Average" "qcx@xchart x1-x5, mean(10) std(1)@2@Average" "qcx@xchart x1-x5, lower(9) upper(11)@2@Average" "serr@serrbar m s rep78@2@(mean) mpg" "serr@serrbar m s rep78, scale(2)@2@(mean) mpg" "serr@serrbar m s rep78, mvopts(mcolor(red))@2@Repair record 1978" "auto@cusum foreign price@1@Cusum (Car origin)" "auto@cusum foreign price, yfit(mcat)@1@Cusum (Car origin)" "auto@cusum foreign price, nocalc@1@Cusum (Car origin)" "pca@screeplot@1@Scree plot of eigenvalues after pca" "pca@screeplot, mean@2@Scree plot of eigenvalues after pca" "pca@screeplot, ci@2@Scree plot of eigenvalues after pca" "pca@screeplot, neigen(3)@1@Eigenvalues" "pca@scree@1@Scree plot of eigenvalues after pca" "factor@screeplot@1@Scree plot of eigenvalues after factor""'
+    local s02_k 0
+    local s02_was ""
+    foreach c of local s02_cases {
+        local ++s02_k
+        mata: st_local("s02_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s02_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s02_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s02_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s02_data'" != "`s02_was'" {
+            quietly mq_data `s02_data'
+            local s02_was `s02_data'
+        }
+        quietly datasignature
+        local s02_sig `r(datasignature)'
+        quietly frames dir
+        local s02_frames `r(frames)'
+        cert_stored Q5702-2 q5702c`s02_k' `s02_n' `"`s02_text'"' : `s02_cmd'
+        quietly datasignature
+        _w57_expect Q5702-2 `"("`r(datasignature)'" == "`s02_sig'")"' "dash `s02_cmd' changed the data"
+        quietly graph dir
+        local s02_now `r(list)'
+        _w57_expect Q5702-2 `"("`s02_now'" == "")"' "dash `s02_cmd' left a graph in memory: `s02_now'"
+        quietly frames dir
+        _w57_expect Q5702-2 `"("`r(frames)'" == "`s02_frames'")"' "dash `s02_cmd' left a frame: `r(frames)'"
+    }
+    // r() is Stata's; generate() makes Stata's variable; nograph draws
+    // nothing; addplot() is taken where Stata takes it.
+    quietly mq_data qc
+    quietly cchart defects unit, nodraw
+    local s02_a = r(cbar)
+    local s02_b = r(ucl_c)
+    quietly dash cchart defects unit, name(q5702d)
+    _w57_expect Q5702-2 "(r(cbar) == `s02_a' & r(ucl_c) == `s02_b' & r(N) == 20)" "dash cchart's r() is not Stata's"
+    capture dash cchart defects unit, addplot(scatter rejects unit) name(q5702e)
+    _w57_expect Q5702-2 "(_rc == 0)" "dash cchart, addplot() rc `=_rc'"
+    quietly mq_data auto
+    quietly cusum foreign price, generate(s02_a) nodraw
+    local s02_z = r(zl)
+    quietly dash cusum foreign price, generate(s02_b) name(q5702f)
+    _w57_expect Q5702-2 "(r(zl) == `s02_z')" "dash cusum's r() is not Stata's"
+    capture assert s02_a == s02_b
+    _w57_expect Q5702-2 "(_rc == 0)" "dash cusum, generate() did not make Stata's variable"
+    capture dash cusum foreign price, nograph name(q5702g)
+    _w57_expect Q5702-2 `"(_rc == 0 & `"${dash_json_q5702g}"' == "")"' "dash cusum, nograph drew a graph or failed (rc `=_rc')"
+    _w57_done Q5702-2 "the control charts, serrbar, cusum and screeplot store Stata's own plots"
+
+    // ------------------------------------------------------------
+    // Q5702-3: Stata's refusals are dash's, code for code: if on
+    // cchart, generate() on pchart, too few variables, a variable that
+    // is not 0/1, by(), a second command after ||, no estimates and the
+    // wrong ones; a shortened command word.  data @ command.
+    // ------------------------------------------------------------
+    local s02_cases `""qc@cchart defects unit if unit <= 12" "qc@pchart rejects unit ssize, generate(pfrac)" "qc@pchart rejects unit" "qc@cchart defects unit, by(ssize2)" "qc@cchart defects unit || scatter defects unit" "qcx@xchart x1" "serr@serrbar m s" "serr@serrbar m s rep78 || scatter m rep78" "auto@cchart" "auto@cchart make mpg" "auto@cusum mpg weight" "auto@screeplot" "pca@screeplot, by(foreign)" "lassobic@screeplot""'
+    local s02_was ""
+    foreach c of local s02_cases {
+        mata: st_local("s02_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s02_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s02_data'" != "`s02_was'" {
+            quietly mq_data `s02_data'
+            local s02_was `s02_data'
+        }
+        local ++s02_k
+        local s02_sep = cond(strpos(`"`s02_cmd'"', ","), "", ",")
+        capture `s02_cmd'`s02_sep' nodraw
+        local s02_rc = _rc
+        capture graph drop _all
+        _w57_expect Q5702-3 "(`s02_rc' != 0)" "Stata takes `s02_cmd': not a refusal"
+        capture dash `s02_cmd'`s02_sep' name(q5702h`s02_k')
+        _w57_expect Q5702-3 "(_rc == `s02_rc')" "dash `s02_cmd' rc `=_rc', Stata's `s02_rc'"
+    }
+    // (A second command after screeplot is refused by dash as after
+    // every command, r(198) "| invalid name"; Stata prints that line
+    // and then "matrix || not found", r(111).)
+    quietly mq_data pca
+    capture dash screeplot || scatter mpg weight, name(q5702h0)
+    _w57_expect Q5702-3 "(_rc == 198)" "dash screeplot || scatter rc `=_rc'"
+    quietly mq_data qc
+    foreach w in cchar pchar rchar xchar serrba cusu screeplo scre {
+        capture dash `w' defects unit, name(q5702i)
+        _w57_expect Q5702-3 "(_rc != 0)" "dash `w' is taken; Stata takes the whole word only"
+    }
+    _w57_done Q5702-3 "Stata's refusals are dash's"
+
+    // ------------------------------------------------------------
+    // Q5702-4 (A-82): the forms the route refused in the trial run are
+    // drawn from Stata's own plots: a paired-coordinate plot (biplot's
+    // arrows, the dendrogram's segments), meta funnelplot's own plot
+    // types, coefpath's and cvplot's name(<name>,), bicplot's empty
+    // label rule; and a graph asked for by graph() or graphbounds(),
+    // which hold its name.  data @ command @ plots @ text.
+    // ------------------------------------------------------------
+    local s02_cases `""small@biplot price mpg weight@2@Biplot" "clus@cluster dendrogram@1@Dendrogram for w cluster analysis" "clus@cluster tree, horizontal@1@Dendrogram for w cluster analysis" "meta@meta funnelplot@3@Funnel plot" "meta@meta funnelplot, contours(1 5 10)@5@Contour-enhanced funnel plot" "lasso@coefpath@8@Coefficient paths" "lasso@cvplot@1@Cross-validation plot" "lassobic@bicplot@1@BIC plot""'
+    local s02_was ""
+    foreach c of local s02_cases {
+        local ++s02_k
+        mata: st_local("s02_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s02_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s02_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s02_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s02_data'" != "`s02_was'" {
+            quietly mq_data `s02_data'
+            local s02_was `s02_data'
+        }
+        cert_stored Q5702-4 q5702j`s02_k' `s02_n' `"`s02_text'"' : `s02_cmd'
+    }
+    // A paired-coordinate layer holds both ends.
+    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702j`=`s02_k' - 6'"), char(34) + "x2" + char(34) + ":[") > 0))
+    _w57_expect Q5702-4 "(`s02_ok' == 1)" "the dendrogram's segments are stored without their second ends"
+    quietly mq_data none
+    capture noisily dash power onemean 0 1, n(10(10)50) graph name(q5702k)
+    _w57_expect Q5702-4 "(_rc == 0)" "dash power, graph rc `=_rc'"
+    mata: st_local("s02_ok", strofreal(length(ustrsplit(st_global("dash_json_q5702k"), char(34) + "points" + char(34))) - 1 == 1 & strpos(st_global("dash_json_q5702k"), "Estimated power for a one-sample mean test") > 0))
+    _w57_expect Q5702-4 "(`s02_ok' == 1)" "dash power, graph did not store Stata's curve and title"
+    capture noisily dash power onemean 0 1, n(10(10)50) gr(name(q5702l) title(Typed))
+    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702l"), "Typed") > 0))
+    _w57_expect Q5702-4 "(_rc == 0 & `s02_ok' == 1)" "dash power, gr(name() title()) did not draw the named graph (rc `=_rc')"
+    capture dash power onemean 0 1, n(10(10)50) name(q5702m)
+    _w57_expect Q5702-4 `"(_rc == 0 & `"${dash_json_q5702m}"' == "")"' "dash power without graph drew a graph or failed (rc `=_rc')"
+    capture dash power onemean 0 1, n(10(10)50) g
+    _w57_expect Q5702-4 "(_rc == 198)" "dash power, g rc `=_rc'; Stata refuses g (198)"
+    capture noisily dash gsdesign onemean 0 1, graphbounds name(q5702n)
+    mata: st_local("s02_ok", strofreal(length(ustrsplit(st_global("dash_json_q5702n"), char(34) + "points" + char(34))) - 1 == 7))
+    _w57_expect Q5702-4 "(_rc == 0 & `s02_ok' == 1)" "dash gsdesign, graphbounds did not store Stata's seven plots (rc `=_rc')"
+    capture dash gsdesign onemean 0 1, graph name(q5702o)
+    _w57_expect Q5702-4 "(_rc == 198)" "dash gsdesign, graph rc `=_rc'; Stata refuses graph (198)"
+    quietly graph dir
+    local s02_now `r(list)'
+    _w57_expect Q5702-4 `"("`s02_now'" == "")"' "a graph was left in memory: `s02_now'"
+    _w57_done Q5702-4 "the forms the route refused are drawn from Stata's plots"
+
+    capture dash clear
+    capture graph drop _all
+    display as text "S02 end " c(current_date) " " c(current_time)
+}
+* ==== end S02 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

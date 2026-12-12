@@ -2391,7 +2391,28 @@ string matrix _dash_first_words()
              "tabodds", "", "tabodds", "", "c_tabodds", "_dash_cmd", "", "1", "" \
              "strate", "", "strate", "", "c_strate", "_dash_cmd", "", "1", "" \
              "stci", "", "stci", "", "c_stci", "_dash_cmd", "", "1", "" \
-             "pkexamine", "", "pkexamine", "", "c_pkexamine", "_dash_cmd", "", "1", "")
+             "pkexamine", "", "pkexamine", "", "c_pkexamine", "_dash_cmd", "", "1", "" \
+             "cchart", "", "cchart", "", "c_cchart", "_dash_cmd", "", "1", "" \
+             "pchart", "", "pchart", "", "c_pchart", "_dash_cmd", "", "1", "" \
+             "rchart", "", "rchart", "", "c_rchart", "_dash_cmd", "", "1", "" \
+             "xchart", "", "xchart", "", "c_xchart", "_dash_cmd", "", "1", "" \
+             "serrbar", "", "serrbar", "", "c_serrbar", "_dash_cmd", "", "1", "" \
+             "cusum", "", "cusum", "", "c_cusum", "_dash_cmd", "", "1", "" \
+             "screeplot", "", "screeplot", "", "c_screeplot", "_dash_cmd", "", "1", "" \
+             "scree", "", "scree", "", "c_scree", "_dash_cmd", "", "1", "")
+    t = t \ ("biplot", "", "biplot", "", "c_biplot", "_dash_cmd", "", "1", "" \
+             "cluster", "dendrogram", "cluster", "dend", "c_cluster_dendrogram", "_dash_cmd", "", "1", "" \
+             "cluster", "tree", "cluster", "tr", "c_cluster_tree", "_dash_cmd", "", "1", "" \
+             "meta", "funnelplot", "meta", "funnel", "c_meta_funnelplot", "_dash_cmd", "", "1", "" \
+             "power", "", "power", "", "c_power", "_dash_cmd", "", "1", "" \
+             "ciwidth", "", "ciwidth", "", "c_ciwidth", "_dash_cmd", "", "1", "" \
+             "gsdesign", "", "gsdesign", "", "c_gsdesign", "_dash_cmd", "", "1", "" \
+             "gsbounds", "", "gsbound", "", "c_gsbounds", "_dash_cmd", "", "1", "" \
+             "coefpath", "", "coefpath", "", "c_coefpath", "_dash_cmd", "", "1", "" \
+             "cvplot", "", "cvplot", "", "c_cvplot", "_dash_cmd", "", "1", "" \
+             "bicplot", "", "bicplot", "", "c_bicplot", "_dash_cmd", "", "1", "" \
+             "loadingplot", "", "loadingplot", "", "c_loadingplot", "_dash_cmd", "", "1", "" \
+             "scoreplot", "", "scoreplot", "", "c_scoreplot", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

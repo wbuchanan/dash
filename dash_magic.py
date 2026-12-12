@@ -186,6 +186,27 @@ _FIRST_WORDS = (
     (("strate",), (), "c_strate", True),
     (("stci",), (), "c_stci", True),
     (("pkexamine",), (), "c_pkexamine", True),
+    (("cchart",), (), "c_cchart", True),
+    (("pchart",), (), "c_pchart", True),
+    (("rchart",), (), "c_rchart", True),
+    (("xchart",), (), "c_xchart", True),
+    (("serrbar",), (), "c_serrbar", True),
+    (("cusum",), (), "c_cusum", True),
+    (("screeplot",), (), "c_screeplot", True),
+    (("scree",), (), "c_scree", True),
+    (("biplot",), (), "c_biplot", True),
+    (("cluster",), ("dend", "dendr", "dendro", "dendrog", "dendrogr", "dendrogra", "dendrogram"), "c_cluster_dendrogram", True),
+    (("cluster",), ("tr", "tre", "tree"), "c_cluster_tree", True),
+    (("meta",), ("funnel", "funnelp", "funnelpl", "funnelplo", "funnelplot"), "c_meta_funnelplot", True),
+    (("power",), (), "c_power", True),
+    (("ciwidth",), (), "c_ciwidth", True),
+    (("gsdesign",), (), "c_gsdesign", True),
+    (("gsbound", "gsbounds"), (), "c_gsbounds", True),
+    (("coefpath",), (), "c_coefpath", True),
+    (("cvplot",), (), "c_cvplot", True),
+    (("bicplot",), (), "c_bicplot", True),
+    (("loadingplot",), (), "c_loadingplot", True),
+    (("scoreplot",), (), "c_scoreplot", True),
     # END table first_words
 )
 
@@ -256,13 +277,19 @@ _DRAWS_WITH = {
     "c_stci": (("graph", 1),), "c_pkexamine": (("graph", 1),),
     "c_tabodds": (("graph", 1), ("ciplot", 2)),
     "c_varstable": (("graph", 3),), "c_vecstable": (("graph", 3),),
-    "c_estat_phtest": (("plot", 4),)}
+    "c_estat_phtest": (("plot", 4),),
+    # (WP-57: power and ciwidth draw with graph, gr at the least;
+    # gsdesign and gsbounds with graphbounds, graphb at the least.)
+    "c_power": (("graph", 2),), "c_ciwidth": (("graph", 2),),
+    "c_gsdesign": (("graphbounds", 6),),
+    "c_gsbounds": (("graphbounds", 6),)}
 _DRAWS_WITHOUT = {
     "c_lroc": (("nograph", 3),), "c_lsens": (("nograph", 3),),
     "c_ac": (("nograph", 7),), "c_pac": (("nograph", 7),),
     "c_pergram": (("nograph", 7),), "c_xcorr": (("table", 1),),
     "c_wntestb": (("table", 1),), "c_estat_aroots": (("nograph", 2),),
-    "c_estat_sbcusum": (("nograph", 7),)}
+    "c_estat_sbcusum": (("nograph", 7),),
+    "c_cusum": (("nograph", 7),)}
 #: What may follow `sts' on a line that draws: sts's other subcommands
 #: (list, test, generate) draw nothing (measured, group "sub").
 _STS_GRAPH_WORDS = frozenset(

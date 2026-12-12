@@ -790,6 +790,30 @@ class TestStoredPoints:
         assert "was drawn from a fitted model" not in html
         assert not [s for s in said if "no glyph mapper" in s], said
 
+    @pytest.mark.parametrize("key,base", [
+        ("c_cluster_dendrogram", "pcspike"), ("c_biplot", "pcarrow")])
+    def test_a_paired_coordinate_layer_draws_both_ends(self, key, base,
+                                                       tmp_path):
+        """A plot of paired coordinates Stata drew (the dendrogram's
+        pcspike, biplot's pcarrow: WP-57 57-02, A-82) is stored with its
+        second x and drawn from (y, x) to (y2, x2), kept and marked as
+        every stored layer is."""
+        pts = {"y": [0.0, 2.0, 2.0], "x": [1.0, 1.0, 3.0],
+               "y2": [2.0, 2.0, 0.0], "x2": [1.0, 3.0, 3.0]}
+        figs, _html, said = standalone(tmp_path, make_spec(
+            cf.points_plots(key, [(base, pts)], names=("Height", "Leaf")),
+            build_options={"filter": "foreign"}))
+        seg = [r for r in figs[0].renderers
+               if getattr(r, "_dash_points_frozen", False)
+               and type(r.glyph).__name__ == "Segment"]
+        assert len(seg) == 1
+        g, data = seg[0].glyph, seg[0].data_source.data
+        for col, k in ((g.x0, "x"), (g.y0, "y"), (g.x1, "x2"), (g.y1, "y2")):
+            assert np.array_equal(_floats(data[col]), pts[k])
+        assert seg[0]._dash_frozen["kind"] == "model"
+        assert not [s for s in said if "no glyph mapper" in s
+                    or "cannot be read" in s], said
+
     def test_a_layer_s_marker_labels_are_statas(self, tmp_path):
         """The labels Stata's graph holds for a plot's points (a scatteri's
         texts: estat aroots, dlabel; varstable, modlabel) are drawn at the

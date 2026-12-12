@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -369,6 +369,157 @@ end
 program define _dash_cmd_k_c_bayesirf_ograph, rclass
     version 19
     _dash_cmd_stata_points "bayesirf ograph" "" `macval(0)'
+    return add
+end
+
+// ================================================================
+// _dash_cmd_k_c_biplot, _c_cluster_dendrogram, _c_cluster_tree,
+// _c_meta_funnelplot, _c_power, _c_ciwidth, _c_gsdesign, _c_gsbounds,
+// _c_coefpath, _c_cvplot, _c_bicplot, _c_loadingplot, _c_scoreplot
+// <rest>  -- the commands the route's fixes of WP-57 section 57-02
+// (A-82) are proved on, each Stata's own command through
+// _dash_cmd_stata_points: paired-coordinate plots (biplot's arrows, the
+// dendrogram's segments), meta funnelplot's own plot types, the graph's
+// options inside graph() (power, ciwidth: without graph nothing is
+// drawn) and graphbounds() (gsdesign, gsbounds), the lasso plots'
+// name(<name>,) and empty label rule, a graph matrix (loadingplot,
+// scoreplot of three components).
+// ================================================================
+program define _dash_cmd_k_c_biplot, rclass
+    version 19
+    _dash_cmd_stata_points "biplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_cluster_dendrogram, rclass
+    version 19
+    _dash_cmd_stata_points "cluster dendrogram" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_cluster_tree, rclass
+    version 19
+    _dash_cmd_stata_points "cluster tree" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_meta_funnelplot, rclass
+    version 19
+    _dash_cmd_stata_points "meta funnelplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_power, rclass
+    version 19
+    _dash_cmd_stata_points "power" "graph ingraph" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_ciwidth, rclass
+    version 19
+    _dash_cmd_stata_points "ciwidth" "graph ingraph" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_gsdesign, rclass
+    version 19
+    _dash_cmd_stata_points "gsdesign" "graph inbounds" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_gsbounds, rclass
+    version 19
+    _dash_cmd_stata_points "gsbounds" "graph inbounds" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_coefpath, rclass
+    version 19
+    _dash_cmd_stata_points "coefpath" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_cvplot, rclass
+    version 19
+    _dash_cmd_stata_points "cvplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_bicplot, rclass
+    version 19
+    _dash_cmd_stata_points "bicplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_loadingplot, rclass
+    version 19
+    _dash_cmd_stata_points "loadingplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_scoreplot, rclass
+    version 19
+    _dash_cmd_stata_points "scoreplot" "" `macval(0)'
+    return add
+end
+
+// ================================================================
+// _dash_cmd_k_c_cchart, _c_pchart, _c_rchart, _c_xchart, _c_serrbar,
+// _c_cusum, _c_screeplot <rest>  -- the control charts, the standard
+// error bar chart, the cusum plot and the scree plot (WP-57 section
+// 57-02, A-81): each Stata's own command through
+// _dash_cmd_stata_points.  Stata's refusals as measured
+// (test/fixtures/mvqc_cases_truth.json): cchart with if or in r(101),
+// pchart with generate() r(198), cusum on a variable that is not 0/1
+// r(459), by() r(191), a second command after || r(198), screeplot
+// with no estimates r(301).
+// ================================================================
+program define _dash_cmd_k_c_cchart, rclass
+    version 19
+    _dash_cmd_stata_points "cchart" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_pchart, rclass
+    version 19
+    _dash_cmd_stata_points "pchart" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_rchart, rclass
+    version 19
+    _dash_cmd_stata_points "rchart" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_xchart, rclass
+    version 19
+    _dash_cmd_stata_points "xchart" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_serrbar, rclass
+    version 19
+    _dash_cmd_stata_points "serrbar" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_cusum, rclass
+    version 19
+    _dash_cmd_stata_points "cusum" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_screeplot, rclass
+    version 19
+    _dash_cmd_stata_points "screeplot" "" `macval(0)'
+    return add
+end
+
+// (scree is Stata's second name of screeplot.)
+program define _dash_cmd_k_c_scree, rclass
+    version 19
+    _dash_cmd_stata_points "scree" "" `macval(0)'
     return add
 end
 
@@ -743,6 +894,12 @@ program define _dash_cmd_stata_points, rclass
         if `: length local _sp_byt' _dash_cmd_roc_parse `"`macval(_sp_byt)'"' `macval(_sp_head)'
     }
     if "`_sp_nograph'" != "" local _sp_draw ""
+    // power, ciwidth, gsdesign, gsbounds: nodraw and name() are options
+    // of graph() or graphbounds(), not of the command.
+    if "`_sp_ing'" == "1" {
+        mata: st_local("_sp_opts", subinstr(st_local("_sp_opts"), "@DASHDRAW@", st_local("_sp_draw")))
+        local _sp_draw ""
+    }
     capture _return restore _dash_r0, hold
     // (A later graph of several: Stata printed with the first.)
     local _sp_say noisily
@@ -855,6 +1012,9 @@ program define _dash_cmd_stata_points, rclass
                 local _sp_y = ``_sp_at'.yvar'
                 local _sp_y2 .
                 capture local _sp_y2 = ``_sp_at'.y2var'
+                // A paired-coordinate plot's second x.
+                local _sp_x2 .
+                if substr(`"`_sp_type'"', 1, 2) == "pc" capture local _sp_x2 = ``_sp_at'.x2var'
                 // The series that holds each point's observation.
                 global dash__sp_idx ""
                 if "`_sp_idv'" != "" {
@@ -885,7 +1045,7 @@ program define _dash_cmd_stata_points, rclass
                 frame `_sp_fr' {
                     serset set `_sp_id'
                     serset use, clear
-                    mata: _dash_cmd_sp_layer(`_sp_p', st_local("_sp_type"), `_sp_x', `_sp_y', `_sp_y2', st_local("_sp_ny"), st_local("_sp_nx"))
+                    mata: _dash_cmd_sp_layer(`_sp_p', st_local("_sp_type"), `_sp_x', `_sp_y', `_sp_y2', st_local("_sp_ny"), st_local("_sp_nx"), `_sp_x2')
                 }
             }
             global dash__sp_idx ""

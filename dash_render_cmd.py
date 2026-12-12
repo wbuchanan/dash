@@ -44,7 +44,13 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_sts", "c_ltable", "c_stcurve", "c_stphplot",
                   "c_stcoxkm", "c_stintphplot", "c_stintcoxnp",
                   "c_estat_gofplot", "c_estat_phtest", "c_tabodds",
-                  "c_strate", "c_stci", "c_pkexamine")
+                  "c_strate", "c_stci", "c_pkexamine", "c_cchart",
+                  "c_pchart", "c_rchart", "c_xchart", "c_serrbar",
+                  "c_cusum", "c_screeplot", "c_scree", "c_biplot",
+                  "c_cluster_dendrogram", "c_cluster_tree",
+                  "c_meta_funnelplot", "c_power", "c_ciwidth", "c_gsdesign",
+                  "c_gsbounds", "c_coefpath", "c_cvplot", "c_bicplot",
+                  "c_loadingplot", "c_scoreplot")
 
 
 #: Those of them Stata computes from the data in memory, not from a
@@ -54,7 +60,9 @@ _DASH_CMD_DATA_KEYS = frozenset((
     "c_ac", "c_pac", "c_xcorr", "c_pergram", "c_cumsp", "c_wntestb",
     "c_xtline", "c_sts_graph", "c_sts", "c_ltable", "c_stphplot",
     "c_stcoxkm", "c_stintphplot", "c_stintcoxnp", "c_tabodds", "c_strate",
-    "c_stci", "c_pkexamine"))
+    "c_stci", "c_pkexamine", "c_cchart", "c_pchart", "c_rchart",
+    "c_xchart", "c_serrbar", "c_cusum", "c_biplot",
+    "c_cluster_dendrogram", "c_cluster_tree", "c_meta_funnelplot"))
 
 
 def _dash_cmd_data(key, frame, spec):
@@ -110,6 +118,16 @@ def _dash_cmd_points_of(cm):
     out = {"x": read[0], "y": read[1]}
     if read[2] is not None:
         out["y2"] = read[2]
+    if "x2" in pts:
+        # A paired-coordinate plot (pcspike, pcarrow): its second x.
+        try:
+            x2 = np.asarray([np.nan if v is None else float(v)
+                             for v in pts["x2"]], dtype=float)
+        except (TypeError, ValueError):
+            return None
+        if len(x2) != len(out["x"]) or "y2" not in out:
+            return None
+        out["x2"] = x2
     return out
 
 
@@ -464,7 +482,7 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
     pts = _dash_cmd_points_of(cm)
     if pts is not None:
         kinds = getattr(mapper, "date_vars", None) or {}
-        for cols, name in ((("x",), xvar), (("y", "y2"), yvar)):
+        for cols, name in ((("x", "x2"), xvar), (("y", "y2"), yvar)):
             kind = kinds.get(name)
             if kind in _STATA_DATE_KINDS:
                 pts = dict(pts, **{c: _dash_literal_to_ms(pts[c], kind)
@@ -496,7 +514,8 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
     # labels, at the clock position the graph gives them.
     labs = (cm.get("points") or {}).get("labels") \
         if isinstance(cm.get("points"), dict) else None
-    if base in ("scatter", "connected") and byrow is None \
+    if base in ("scatter", "connected", "pcarrow", "pcbarrow",
+                "pcscatter", "pccapsym") and byrow is None \
             and isinstance(labs, list) \
             and len(labs) == len(pts["x"]):
         # (Stata's own mlabel() names a variable of its working data.)
@@ -510,13 +529,19 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
         if pos is not None and 0 <= pos <= 12 \
                 and not opts.get("mlabposition"):
             opts["mlabposition"] = str(pos)
-    out = getattr(mapper, "map_" + base)(
-        fig, src, *ycols, P + "x", opts,
-        view=None, color_idx=color_idx)
+    if "x2" in pts:
+        # y1 x1 y2 x2, as the paired-coordinate types take them.
+        out = getattr(mapper, "map_" + base)(
+            fig, src, P + "y", P + "x", P + "y2", P + "x2", opts,
+            view=None, color_idx=color_idx)
+    else:
+        out = getattr(mapper, "map_" + base)(
+            fig, src, *ycols, P + "x", opts,
+            view=None, color_idx=color_idx)
     rends = [r for r in (out if isinstance(out, (list, tuple)) else [out])
              if r is not None and hasattr(r, "data_source")]
     fields = [(P + c, str(cm.get(c + "name") or c))
-              for c in ("y", "y2", "x") if c in pts]
+              for c in ("y", "y2", "x", "x2") if c in pts]
     for r in rends:
         # ``fixed`` (a ROC graph's reference line): points no filter
         # changes, so the layer is not marked.
