@@ -918,6 +918,11 @@ class TestStoredPoints:
         # Left of the range: a fixed place and room for the widest title.
         assert titles[0].x_units == "screen" and titles[0].x_offset < 0
         assert fig.min_border_left > (plain[0].min_border_left or 0) + 60
+        # The room grows with the graph, as the titles' text does: it is
+        # a side of the figure's size follow, a share of the short side.
+        side = [s for s in fig._dash_gm_item["sides"]
+                if s[0] == "min_border_left"][-1]
+        assert side[2] > 60 and side[1] > 0
         # Inside the range: on the axis, at Stata's place.
         assert (titles[2].x_units, titles[2].x) == ("data", 15.0)
 

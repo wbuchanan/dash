@@ -408,8 +408,17 @@ def _dash_cmd_risk_place(fig, graph_opts=None):
         if wide > 0:
             need = max(need, wide + gap + room)
     if need > 0:
-        fig.min_border_left = int(round(max(
-            float(fig.min_border_left or 0), need)))
+        cur = float(fig.min_border_left or 0)
+        new = int(round(max(cur, need)))
+        fig.min_border_left = new
+        if new > cur and rs > 0:
+            # The titles' text grows with the graph: so does their room,
+            # as a share of the graph's short side, through the figure's
+            # one size follow (BUGS.md "risk table titles cut in a graph
+            # drawn wider than its own size").
+            item = getattr(fig, "_dash_gm_item", None) or {}
+            _dash_graph_follow(fig, "sides", list(item.get("sides") or []) + [
+                ["min_border_left", (new - cur) / rs, int(new - cur)]])
 
 
 def _dash_cmd_scheme_colours(spec, mapper):

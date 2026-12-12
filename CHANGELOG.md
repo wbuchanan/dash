@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0, unreleased
+## 0.6.0, 11dec2026
 
 ### New in WP-56
 
@@ -13,9 +13,12 @@ Stata's time-series, survival and epidemiology graphs (ac, pac, xcorr, pergram, 
 - `dash sts graph, risktable` draws Stata's table of the numbers at risk under the x axis: each row's numbers under their times, where they stay when the graph is zoomed or moved, the rows' titles at the left, with `risktable()`'s times, `order()`, `failevents`, `title()`, `rowtitle()`, `color()`, `size()` and `at()`.  An option Stata takes only when it draws its own graph (`rowtitle(, justification(left))`) is refused with Stata's message.
 - After a filter the page counts again, over the rows kept, `dash sts graph`'s survivor, failure and cumulative-hazard curves with their bands, the numbers of `atrisk` and the risk table (its numbers stay under their times), and the correlations and bands of `dash ac`, `dash pac` (with `srv`'s variances) and `dash xcorr`.  A plot is counted only where the page's numbers are the numbers Stata plotted; every other plot (the smoothed hazard, `adjustfor()`, the numbers of `lost`, `enter` and `censored()`, `pac, yw` with `if` or `in`) is kept as built and marked.
 - In a notebook under `%dash on` a line of these commands is drawn by dash where Stata would draw from it: the commands that draw only with an option (`ltable`, `strate`, `stci`, `pkexamine` and `tabodds` with `graph`, `tabodds` with `ciplot` too, `varstable` and `vecstable` with `graph`, `estat phtest` with `plot()`), `sts` and `sts graph` alone, and `estat aroots`, `estat acplot`, `estat sbcusum` and `estat gofplot` alone.  A line that draws nothing in Stata is left to Stata: `sts list`, `sts test`, `sts generate`, `xcorr, table`, `wntestb, table`, `pergram, nograph`, `estat aroots, nograph`, `irf table`, `fcast compute`.  `dash stcurv` is taken as Stata takes `stcurv`.
+- Help, gallery and guide: a help section on the commands and their differences from Stata's, a gallery page for each command (46 examples on 33 pages) and a guide example (`survival.do`).
+- Version 0.6.0; the package description names the commands (WP-56, 56-08 DC-5).
 
 ### Fixed
 
+- The row titles of `sts graph, risktable` are no longer cut at the left on a page that draws the graph larger than its own size: their room grows with the graph, as their text does.
 - A title, subtitle, note or caption wider than the plot now narrows a legend beside the plot as twoway does: the legend's columns and keys move together, each key text drawn whole, and the plot takes the room (`sts graph, by() ci`, `marginsplot` and any graph with a long title and a legend at the side).  The title is no longer cut at the left.
 - A graph of stored points (the graphs from a fitted model too) on data whose first numeric variable is a date no longer draws on a date axis; a graph whose own axis is a date is ticked as twoway ticks dates.
 - A graph of several panels that are graphs of their own (`avplots`, `irf cgraph`) gives each panel its own plot options and, where Stata's panel has one, its own legend; a legend drawn on a panel (`by(, ilegends)` too) is drawn at the panel's size.
