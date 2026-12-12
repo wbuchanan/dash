@@ -209,19 +209,22 @@ def family_page(cmd):
     the notebook's rewriter reads them (dash_magic's table of first
     words); a distribution command's own word ("qnorm") and the word of a
     command that draws from a fitted model ("rvfplot"; the two words of
-    fp plot, estat coefplot and estat waldplot written as one);
-    COMMAND_PAGES' for histogram, kdensity, lowess and lpoly; None for any
-    other command."""
+    fp plot, estat coefplot and estat waldplot written as one), each
+    by its key in that table, so every spelling Stata takes has its
+    command's page ("irf cg" is on "irfcgraph", "sts" alone on
+    "stsgraph", "stcurv" on "stcurve"); COMMAND_PAGES' for histogram,
+    kdensity, lowess and lpoly; None for any other command."""
     m = _TWO_WORDS_RE.match(cmd)
     if not m:
         return None
     w1, w2 = m.group(1), m.group(2) or ""
     if (w1, w2) in dash_magic._TWO_WORD_COMMANDS:
-        return w1 + w2
+        return dash_magic._KEY_OF[(w1, w2)][2:].replace("_", "")
     if w1 in dash_magic._BARE_COMMAND_WORDS:
         return COMMAND_PAGES.get(w1)
     if w1 in dash_magic._COMMAND_WORDS:
-        return w1
+        key = dash_magic._KEY_OF[(w1,)]
+        return "stsgraph" if key == "c_sts" else key[2:].replace("_", "")
     if w1 not in dash_magic._GRAPH_WORDS:
         return None
     for first, two, key, on in dash_magic._FIRST_WORDS:

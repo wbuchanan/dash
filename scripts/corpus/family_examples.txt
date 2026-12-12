@@ -425,3 +425,220 @@ estat coefplot
 data: auto
 fit: quietly ivqregress iqr price (mpg = trunk headroom turn), quantile(25 50 75)
 estat waldplot
+
+# WP-56 (56-08): Stata's time-series, survival and epidemiology graphs,
+# a page each.  Every command is the Stata command of a judged image
+# pair of scripts/corpus/tsst_pairs.jsonl, under that pair's setup (the
+# fit: lines; a temporary file of the pair is a named file here, as a
+# setup is run from a do-file of its own), key colours included.
+# bayesfcast graph and the bayesirf graphs have no page: in a frame other
+# than the default, where the gallery holds each setup, Stata's bayesirf
+# create leaves the data empty.
+
+# ac
+data: gnp96
+fit: tsset date
+ac D.gnp96, lcolor(magenta) mcolor(magenta) ciopts(color(cyan))
+
+data: gnp96
+fit: tsset date
+ac D.gnp96, lags(10) level(90) lcolor(magenta) mcolor(magenta) ciopts(color(cyan))
+
+# pac
+data: gnp96
+fit: tsset date
+pac D.gnp96, lcolor(magenta) mcolor(magenta) ciopts(color(cyan))
+
+data: gnp96
+fit: tsset date
+pac D.gnp96, srv lcolor(magenta) mcolor(magenta) srvopts(mcolor(cyan))
+
+# xcorr
+data: uslifeexp
+fit: tsset year
+xcorr D.le_male D.le_female, lcolor(magenta) mcolor(magenta)
+
+# pergram
+data: gnp96
+fit: tsset date
+pergram D.gnp96, lcolor(magenta) mcolor(magenta)
+
+# cumsp
+data: gnp96
+fit: tsset date
+cumsp D.gnp96, lcolor(magenta) mcolor(magenta)
+
+# wntestb
+data: gnp96
+fit: tsset date
+wntestb D.gnp96, mcolor(magenta)
+
+# xtline
+data: xtline1
+fit: xtset person day
+xtline calories, byopts(note("")) lcolor(magenta)
+
+data: xtline1
+fit: xtset person day
+xtline calories, overlay plot1opts(lcolor(magenta)) plot2opts(lcolor(cyan))
+
+# fcastgraph
+data: uslifeexp
+fit: tsset year
+fit: quietly var D.le_male D.le_female, lags(1/2)
+fit: quietly fcast compute f_, step(8)
+fcast graph f_D_le_male f_D_le_female, lcolor(magenta) ciopts(color(cyan))
+
+data: uslifeexp
+fit: tsset year
+fit: quietly var D.le_male D.le_female, lags(1/2)
+fit: quietly fcast compute f_, step(8)
+fcast graph f_D_le_male f_D_le_female, observed lcolor(magenta) ciopts(color(cyan))
+
+# irfgraph
+data: uslifeexp
+fit: tsset year
+fit: quietly var D.le_male D.le_female, lags(1/2)
+fit: quietly irf set "gallery_tsst", replace
+fit: quietly irf create o1, step(8) replace
+fit: quietly irf create o2, step(8) order(D.le_female D.le_male) replace
+irf graph oirf, irf(o1) plot1opts(lcolor(magenta)) ci1opts(color(cyan))
+
+# irfcgraph
+data: uslifeexp
+fit: tsset year
+fit: quietly var D.le_male D.le_female, lags(1/2)
+fit: quietly irf set "gallery_tsst", replace
+fit: quietly irf create o1, step(8) replace
+fit: quietly irf create o2, step(8) order(D.le_female D.le_male) replace
+irf cgraph (o1 D.le_male D.le_female oirf, plot1opts(lcolor(magenta)) ci1opts(color(cyan))) (o1 D.le_female D.le_male irf, noci plot1opts(lcolor(magenta))) (o2 D.le_male D.le_male fevd, noci plot1opts(lcolor(magenta)))
+
+# irfograph
+data: uslifeexp
+fit: tsset year
+fit: quietly var D.le_male D.le_female, lags(1/2)
+fit: quietly irf set "gallery_tsst", replace
+fit: quietly irf create o1, step(8) replace
+fit: quietly irf create o2, step(8) order(D.le_female D.le_male) replace
+irf ograph (o1 D.le_male D.le_female oirf, ci lcolor(magenta) ciopts(color(cyan))) (o2 D.le_male D.le_female irf)
+
+# estatsbcusum
+data: gnp96
+fit: tsset date
+fit: quietly regress gnp96 L.gnp96
+estat sbcusum, lcolor(magenta) cbopts(color(cyan))
+
+# estataroots
+data: gnp96
+fit: tsset date
+fit: quietly arima D.gnp96, ar(1/2) ma(1) nolog
+estat aroots, mcolor(magenta) rlopts(lcolor(cyan))
+
+# estatacplot
+data: gnp96
+fit: tsset date
+fit: quietly arima D.gnp96, ar(1/2) ma(1) nolog
+estat acplot, lcolor(magenta) mcolor(magenta) ciopts(lcolor(cyan))
+
+# varstable
+data: uslifeexp
+fit: tsset year
+fit: quietly var D.le_male D.le_female, lags(1/2)
+varstable, graph mcolor(magenta) rlopts(lcolor(cyan))
+
+# vecstable
+data: uslifeexp
+fit: tsset year
+fit: quietly vec le_wmale le_wfemale, lags(2)
+vecstable, graph mcolor(magenta) rlopts(lcolor(cyan))
+
+# stsgraph
+data: cancer
+sts graph, plotopts(lcolor(magenta))
+
+data: cancer
+sts graph, by(drug) ci plot1opts(lcolor(magenta))
+
+data: cancer
+sts graph, cumhaz by(drug) ci plot1opts(lcolor(magenta))
+
+data: cancer
+sts graph, hazard plotopts(lcolor(magenta))
+
+data: cancer
+sts graph, by(drug) atrisk plot1opts(lcolor(magenta))
+
+data: cancer
+sts graph, by(drug) risktable plot1opts(lcolor(magenta))
+
+data: cancer
+sts graph, by(drug) risktable(, failevents color(red) title(At risk, size(small) color(blue))) plot1opts(lcolor(magenta))
+
+# ltable
+data: cancer
+ltable studytime died, graph plotregion(lcolor(magenta))
+
+data: cancer
+ltable studytime died, graph by(drug) plotregion(lcolor(magenta))
+
+# stphplot
+data: cancer
+stphplot, by(drug) plotregion(lcolor(magenta))
+
+# stcoxkm
+data: cancer
+stcoxkm, by(drug) plotregion(lcolor(magenta))
+
+# strate
+data: cancer
+strate drug, graph plotregion(lcolor(magenta))
+
+# stci
+data: cancer
+stci, emean graph plotregion(lcolor(magenta))
+
+# stcurve
+data: cancer
+fit: quietly stcox age i.drug
+stcurve, survival plotregion(lcolor(magenta))
+
+data: cancer
+fit: quietly stcox age i.drug
+stcurve, survival at1(drug = 1) at2(drug = 2) at3(drug = 3) plotregion(lcolor(magenta))
+
+# estatphtest
+data: cancer
+fit: quietly stcox age i.drug
+estat phtest, plot(age) plotregion(lcolor(magenta))
+
+# estatgofplot
+data: cancer
+fit: quietly stcox age i.drug
+estat gofplot, plotregion(lcolor(magenta))
+
+# stintphplot
+data: cancer
+fit: generate double ltime = cond(died, max(studytime - 3, .5), studytime)
+fit: generate double rtime = cond(died, studytime, .)
+stintphplot, interval(ltime rtime) by(drug) plotregion(lcolor(magenta))
+
+# stintcoxnp
+data: cancer
+fit: generate double ltime = cond(died, max(studytime - 3, .5), studytime)
+fit: generate double rtime = cond(died, studytime, .)
+stintcoxnp, interval(ltime rtime) by(drug) plotregion(lcolor(magenta))
+
+# tabodds
+data: auto
+tabodds foreign rep78, graph plotregion(lcolor(magenta))
+
+data: auto
+tabodds foreign rep78, ciplot plotregion(lcolor(magenta))
+
+# pkexamine
+data: auto
+fit: clear
+fit: set obs 12
+fit: generate double time = real(word("0 .5 1 1.5 2 3 4 6 8 12 16 24", _n))
+fit: generate double conc = real(word("0 3.5 5.9 6.8 7 6.2 5.1 3.6 2.4 1.1 .5 .1", _n))
+pkexamine time conc, graph plotregion(lcolor(magenta))

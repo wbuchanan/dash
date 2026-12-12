@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.5.0  11dec2026}{...}
+{* *! version 0.6.0  11dec2026}{...}
 {viewerjumpto "Syntax"            "dash##syntax"}{...}
 {viewerjumpto "Description"       "dash##description"}{...}
 {viewerjumpto "Installation"      "dash##install"}{...}
@@ -11,6 +11,8 @@
 {viewerjumpto "Differences from Stata's distribution commands" "dash##differences_cmd"}{...}
 {viewerjumpto "Graphs from a fitted model" "dash##modelforms"}{...}
 {viewerjumpto "Differences from Stata's graphs from a fitted model" "dash##differences_model"}{...}
+{viewerjumpto "Time-series, survival and epidemiology graphs" "dash##tsstforms"}{...}
+{viewerjumpto "Differences from Stata's time-series and survival graphs" "dash##differences_tsst"}{...}
 {viewerjumpto "Subcommands"       "dash##subcommands"}{...}
 {viewerjumpto "The registry"      "dash##registry"}{...}
 {viewerjumpto "Dashboard Options" "dash##dashboard_options"}{...}
@@ -237,6 +239,12 @@ and {cmd:lpoly} commands and its distribution commands, {cmd:qnorm},
 {cmd:margins} -- {cmd:rvfplot}, {cmd:avplots}, {cmd:lroc},
 {cmd:marginsplot} and fifteen more; see
 {help dash##modelforms:Graphs from a fitted model}.
+
+{pstd}
+{cmd:dash} draws Stata's time-series, survival and epidemiology graphs
+-- {cmd:ac}, {cmd:pac}, {cmd:irf graph}, {cmd:sts graph} with its risk
+table, {cmd:stcurve}, {cmd:ltable} and more; see
+{help dash##tsstforms:Time-series, survival and epidemiology graphs}.
 
 {pstd}
 In a Jupyter notebook, {cmd:dash} draws {cmd:twoway}'s graphs in the cell; see
@@ -2730,6 +2738,169 @@ No other {cmd:estat} subcommand is taken by {cmd:dash}.
     stand 21 pixels left of Stata's on a graph 528 wide.
 
 
+{marker tsstforms}{...}
+{title:Time-series, survival and epidemiology graphs}
+
+{pstd}
+{cmd:dash} draws Stata's graphs of time series, of survival data and of
+epidemiological tables, in saved pages and in notebooks.  Set the data
+({cmd:tsset}, {cmd:xtset}, {cmd:stset}) or fit the model as always, then
+type the graph command as you type it for Stata, with {cmd:dash} in
+front:
+
+{p 8 16 2}{cmd:dash ac} | {cmd:pac} | {cmd:pergram} | {cmd:cumsp} | {cmd:wntestb} {varname} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash xcorr} {it:varname1} {it:varname2} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash xtline} {varlist} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash fcast graph} {varlist} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash irf graph} {it:stat} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash irf cgraph} | {cmd:irf ograph} {cmd:(}{it:spec}{cmd:)} [{cmd:(}{it:spec}{cmd:)} ...] [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash bayesfcast graph} | {cmd:bayesirf graph} | {cmd:bayesirf cgraph} | {cmd:bayesirf ograph} ...{p_end}
+{p 8 16 2}{cmd:dash estat sbcusum} | {cmd:estat aroots} | {cmd:estat acplot} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash varstable} | {cmd:vecstable}{cmd:,} {cmd:graph} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash sts graph} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash ltable} {it:timevar} [{it:deadvar}] {ifin} {weight}{cmd:,} {cmd:graph} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash stcurve,} {cmd:survival} | {cmd:hazard} | {cmd:cumhaz} | {cmd:cif} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash stphplot} | {cmd:stcoxkm} {ifin}{cmd:,} {cmd:by(}{varname}{cmd:)} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash stintphplot} | {cmd:stintcoxnp} {ifin}{cmd:,} {cmd:interval(}{it:ltime rtime}{cmd:)} {cmd:by(}{varname}{cmd:)} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash estat gofplot} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash estat phtest,} {cmd:plot(}{varname}{cmd:)} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash tabodds} {it:var_case} [{it:expvar}] {ifin} {weight}{cmd:,} {cmd:graph} | {cmd:ciplot} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash strate} [{varlist}] {ifin}{cmd:,} {cmd:graph} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash stci} {ifin}{cmd:,} {cmd:emean} {cmd:graph} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash pkexamine} {it:time} {it:concentration} {ifin}{cmd:,} {cmd:graph} [{it:options}]{p_end}
+
+{pstd}
+The syntax, the options and what each command needs are Stata's: see
+{helpb corrgram} ({cmd:ac}, {cmd:pac}), {helpb xcorr}, {helpb pergram},
+{helpb cumsp}, {helpb wntestb}, {helpb xtline}, {helpb fcast graph},
+{helpb irf graph}, {helpb irf cgraph}, {helpb irf ograph},
+{helpb bayesfcast graph}, {helpb bayesirf graph},
+{helpb estat sbcusum}, {helpb estat aroots}, {helpb estat acplot},
+{helpb varstable}, {helpb vecstable}, {helpb sts graph}, {helpb ltable},
+{helpb stcurve}, {helpb stphplot}, {helpb stcoxkm},
+{helpb stintphplot}, {helpb stintcoxnp},
+{helpb stcox postestimation} ({cmd:estat gofplot}),
+{helpb estat phtest}, {helpb tabodds}, {helpb strate}, {helpb stci} and
+{helpb pkexamine}.  {cmd:dash sts} alone is {cmd:dash sts graph}, as in
+Stata; the second words are taken as short as Stata takes them
+({cmd:fcast g}, {cmd:irf cg}, {cmd:sts gr}, {cmd:estat pht}), and
+{cmd:stcurv} for {cmd:stcurve}.  This section and the list after it
+say only what is different.
+
+{pstd}
+{ul:Stata computes, dash draws.}  As for the
+{help dash##modelforms:graphs from a fitted model}, {cmd:dash} runs
+Stata's own command, without its graph, and draws the plots, titles,
+notes, axis labels and legend Stata's command made: every option
+Stata's command takes is taken, what Stata prints is printed, and
+where Stata stops -- data not {cmd:tsset} or {cmd:stset}, no model or
+no irf file, an option the command does not take -- the message and the
+return code are Stata's.  The data, their sort order, the estimation
+results and Stata's graphs in memory are as they were; {cmd:r()} holds
+what Stata's command leaves; a variable is created only by the option
+with which Stata's command creates it ({cmd:generate()} of {cmd:ac},
+{cmd:pac}, {cmd:xcorr}, {cmd:pergram} and {cmd:cumsp}).  The irf
+graphs are read by Stata from the active irf file and need no data in
+memory.  {cmd:dash}'s own {cmd:name()}, {cmd:table} and {cmd:hover()}
+are taken on every one.
+
+{pstd}
+{ul:Commands that draw only when asked.}  {cmd:ltable}, {cmd:strate},
+{cmd:stci}, {cmd:pkexamine}, {cmd:varstable} and {cmd:vecstable} draw
+only with {cmd:graph}, {cmd:tabodds} with {cmd:graph} or {cmd:ciplot},
+{cmd:estat phtest} with {cmd:plot()}.  Without it {cmd:dash} runs
+Stata's command as typed, draws nothing, registers no graph, and says
+so in one note; Stata's output and {cmd:r()} are left.  Of {cmd:sts},
+{cmd:dash} takes {cmd:sts graph} only: {cmd:dash sts list},
+{cmd:dash sts test} and {cmd:dash sts generate} are refused, r(198).
+
+{pstd}
+{ul:The risk table.}  {cmd:dash sts graph, risktable} draws Stata's
+table of the numbers at risk under the x axis: a row a group, each
+number under its time, where it stays when the graph is zoomed or
+moved, the rows' titles at the left; {cmd:risktable()}'s times,
+{cmd:order()}, {cmd:failevents}, {cmd:title()}, {cmd:rowtitle()},
+{cmd:color()}, {cmd:size()} and {cmd:at()} are drawn.
+
+{pstd}
+{ul:Several panels, several graphs.}  {cmd:fcast graph},
+{cmd:irf graph}, {cmd:xtline} without {cmd:overlay} and the
+{cmd:by()} forms draw a panel a variable, a response or a group;
+{cmd:irf cgraph} draws a panel a specification, each with its own
+options and legend.  {cmd:irf graph, individual} makes a graph a
+panel, as in Stata: each is registered under the name typed in
+{cmd:name()} or {cmd:iname()} and its number.
+
+{pstd}
+{ul:Filters.}  When a filter of the page moves, the page counts again,
+over the rows kept, what it can count as Stata does:
+
+{phang2}o  {cmd:sts graph}: the survivor, failure and cumulative-hazard
+    curves and the bands of {cmd:ci}, with {cmd:by()}, weights, delayed
+    entry and several records a subject; the numbers of {cmd:atrisk};
+    and the risk table, whose numbers stay under the times first
+    drawn.
+
+{phang2}o  {cmd:ac}, {cmd:pac} and {cmd:xcorr}: the correlations, the
+    bands, and {cmd:pac}'s standardized variances ({cmd:srv}).  A
+    filter on the time variable is Stata's {cmd:if} on it: the series
+    keeps its gaps.
+
+{pstd}
+Everything else is kept as built and marked, and the page says so in a
+line by the filters ("This graph was computed by Stata when the page was
+built; it does not change when the page is filtered.", or the line of
+a graph from a fitted model): {cmd:pergram}, {cmd:cumsp},
+{cmd:wntestb}, {cmd:xtline}, the forecast, impulse-response, cusum and
+root graphs, {cmd:ltable}, {cmd:stcurve}, {cmd:stphplot},
+{cmd:stcoxkm}, {cmd:stintphplot}, {cmd:stintcoxnp},
+{cmd:estat gofplot}, {cmd:estat phtest}, {cmd:tabodds}, {cmd:strate},
+{cmd:stci} and {cmd:pkexamine}; and, of {cmd:sts graph}, the smoothed
+hazard ({cmd:hazard}), a graph with {cmd:adjustfor()}, and the numbers
+of {cmd:lost}, {cmd:enter} and {cmd:censored()}.  In a graph that
+holds both, the counted plots follow the filter and the kept ones are
+marked.
+
+
+{marker differences_tsst}{...}
+{title:Differences from Stata's time-series and survival graphs}
+
+{phang2}1.  {ul:Overlays.}  None of these commands can be joined to
+    another plot with {cmd:||} or parentheses; {cmd:addplot()} is
+    passed to Stata's command, which draws or refuses it.
+
+{phang2}2.  {ul:pac, yw after a filter.}  Stata's {cmd:pac} with
+    {cmd:yw} computes from every row whatever {cmd:if} or {cmd:in}
+    says.  {cmd:dash pac ..., yw} without {cmd:if} or {cmd:in} is
+    counted again after a filter from the rows kept; with one it is
+    kept as Stata drew it and marked.
+
+{phang2}3.  {ul:What a filter does not change.}  The page counts the
+    curves, the bands and the numbers drawn; every test, table and
+    {cmd:r()} value is Stata's, from the data as they were when the
+    graph was made, and is not shown in the page.
+
+{phang2}4.  {ul:A risk-table option Stata takes only when it draws.}
+    {cmd:risktable(, rowtitle(, justification(left)))} is refused with
+    Stata's message: Stata takes it only when it draws its own graph.
+
+{phang2}5.  {ul:Tick labels in a narrow panel.}  In a narrow panel of
+    {cmd:xtline} or another {cmd:by()} graph two date labels that
+    Stata fits side by side can touch, and the last tick label of a
+    panel can be cut at the panel's edge.
+
+{phang2}6.  {ul:Hover.}  A point, a step and a band show their values.
+    Stata's pictures have no hover.
+
+{phang2}7.  {ul:The graph is made once more by Stata.}  Each of these
+    commands runs Stata's command when {cmd:dash} registers the graph,
+    so it takes the time Stata's command takes.
+
+{phang2}8.  {ul:Places within a few pixels.}  Each command was laid
+    beside Stata's own picture: what is drawn stands within 2% of the
+    graph's size of Stata's place.
+
+
 {marker subcommands}
 {title:Subcommands}
 
@@ -3227,10 +3398,14 @@ on {cmd:s()} after either command.
 its plot types), and of {cmd:graph bar}, {cmd:graph hbar} and
 {cmd:graph dot} (see
 {help dash##graphfamilies:Stata's other graph commands});
-{cmd:histogram}, {cmd:kdensity} and {cmd:lowess} typed
-as commands, {cmd:marginsplot} and {cmd:sts graph} draw a Stata graph
-through {cmd:twoway} as before.  Their pictures can be drawn with
-{cmd:dash} from the numbers they plot.  {cmd:histogram mpg, normal}, the
+and of the commands of
+{help dash##cmdforms:Stata's distribution commands},
+{help dash##modelforms:Graphs from a fitted model} and
+{help dash##tsstforms:Time-series, survival and epidemiology graphs},
+each under its own word.  A command that is none of these draws a Stata
+graph through {cmd:twoway} as before; its picture can be drawn with
+{cmd:dash} from the numbers it plots, as these three recipes do for
+commands {cmd:dash} also takes.  {cmd:histogram mpg, normal}, the
 mean and standard deviation held in scalars first, because {cmd:dash}'s
 own commands may replace {cmd:r()} before the function is drawn:
 
@@ -4669,6 +4844,7 @@ after {cmd:else} and a one-line {cmd:if}'s condition:
 {p2col:{cmd:qnorm}, {cmd:pnorm}, {cmd:qchi}, {cmd:pchi}, {cmd:qqplot}, {cmd:quantile}, {cmd:symplot}, {cmd:spikeplot}, {cmd:dotplot}, {cmd:grmeanby}, {cmd:gladder}, {cmd:qladder}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:histogram}, {cmd:hist}, {cmd:kdensity}, {cmd:lowess}, {cmd:lpoly}}Stata's command of that name, drawn by {cmd:dash} (echoed as {cmd:dash __command} and the line){p_end}
 {p2col:{cmd:rvfplot}, {cmd:rvpplot}, {cmd:avplot}, {cmd:avplots}, {cmd:cprplot}, {cmd:acprplot}, {cmd:lvr2plot}, {cmd:lroc}, {cmd:lsens}, {cmd:rocplot}, {cmd:rocregplot}, {cmd:npgraph}, {cmd:fracplot}, {cmd:fp plot}, {cmd:marginsplot}, {cmd:estat coefplot}, {cmd:estat waldplot}}the same, with {cmd:dash} in front{p_end}
+{p2col:{cmd:ac}, {cmd:pac}, {cmd:xcorr}, {cmd:pergram}, {cmd:cumsp}, {cmd:wntestb}, {cmd:xtline}, {cmd:fcast graph}, {cmd:irf graph}, {cmd:irf cgraph}, {cmd:irf ograph}, {cmd:estat sbcusum}, {cmd:estat aroots}, {cmd:estat acplot}, {cmd:bayesfcast graph}, {cmd:bayesirf graph}, {cmd:bayesirf cgraph}, {cmd:bayesirf ograph}, {cmd:sts graph}, {cmd:stcurve}, {cmd:stphplot}, {cmd:stcoxkm}, {cmd:stintphplot}, {cmd:stintcoxnp}, {cmd:estat gofplot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}
@@ -4684,6 +4860,25 @@ after them too, the fitted model or {cmd:margins} being all they read;
 a line of {cmd:lroc} or {cmd:lsens} with {cmd:nograph} is left to Stata;
 and {cmd:roctab} and {cmd:roccomp} lines are rewritten, with {cmd:dash}
 in front, only when they hold the option {cmd:graph}.
+
+{pstd}
+Of the time-series, survival and epidemiology commands,
+{cmd:sts graph}, {cmd:estat sbcusum}, {cmd:estat aroots},
+{cmd:estat acplot} and {cmd:estat gofplot} are rewritten with nothing
+after them too, and so is {cmd:sts} alone or before a comma, {cmd:if}
+or {cmd:in}, which Stata reads as {cmd:sts graph}; the second word of {cmd:fcast graph}, {cmd:irf graph},
+{cmd:irf cgraph}, {cmd:irf ograph}, {cmd:sts graph} and the Bayesian
+four is taken as short as Stata takes it ({cmd:g}, {cmd:cg}, {cmd:og}),
+{cmd:estat phtest} from {cmd:estat pht}, {cmd:stcurve} from
+{cmd:stcurv}.  Lines of {cmd:ltable}, {cmd:strate}, {cmd:stci},
+{cmd:pkexamine}, {cmd:varstable} and {cmd:vecstable} are rewritten only
+when they hold the option {cmd:graph}, {cmd:tabodds} lines with
+{cmd:graph} or {cmd:ciplot}, {cmd:estat phtest} lines with
+{cmd:plot()}.  A line that draws nothing in Stata is left to Stata:
+{cmd:sts list}, {cmd:sts test}, {cmd:sts generate}, {cmd:xcorr} and
+{cmd:wntestb} with {cmd:table}, {cmd:pergram}, {cmd:estat aroots} and
+{cmd:estat sbcusum} with {cmd:nograph}, {cmd:irf table},
+{cmd:fcast compute}.
 
 {pstd}
 Stata's echo of each command in the cell's output shows it as rewritten:

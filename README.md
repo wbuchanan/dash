@@ -10,6 +10,8 @@ pnorm, qchi, pchi, qqplot, quantile, symplot, spikeplot, dotplot, grmeanby,
 gladder and qladder, each typed with dash in front), the graphs Stata
 draws from a fitted model or from margins (rvfplot, avplots, lroc,
 marginsplot and fifteen more, typed with dash in front after the model),
+its time-series, survival and epidemiology graphs (ac, pac, irf graph,
+sts graph with its risk table, stcurve, ltable and more),
 multi-graph layouts, linked brushing, filter widgets
 (dropdown/multi/slider/range) and KPI cards. Options are written as for
 twoway: what twoway refuses is refused, the options dash draws are drawn,

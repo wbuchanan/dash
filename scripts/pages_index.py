@@ -85,7 +85,20 @@ FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "gra
                  "rocregplot": "rocregplot", "npgraph": "npgraph",
                  "fracplot": "fracplot", "fpplot": "fp plot",
                  "marginsplot": "marginsplot", "estatcoefplot": "estat coefplot",
-                 "estatwaldplot": "estat waldplot"}
+                 "estatwaldplot": "estat waldplot",
+                 # WP-56: the time-series, survival and epidemiology graphs.
+                 "ac": "ac", "pac": "pac", "xcorr": "xcorr", "pergram": "pergram",
+                 "cumsp": "cumsp", "wntestb": "wntestb", "xtline": "xtline",
+                 "fcastgraph": "fcast graph", "irfgraph": "irf graph",
+                 "irfcgraph": "irf cgraph", "irfograph": "irf ograph",
+                 "estatsbcusum": "estat sbcusum", "estataroots": "estat aroots",
+                 "estatacplot": "estat acplot", "varstable": "varstable",
+                 "vecstable": "vecstable", "stsgraph": "sts graph",
+                 "ltable": "ltable", "stphplot": "stphplot", "stcoxkm": "stcoxkm",
+                 "strate": "strate", "stci": "stci", "stcurve": "stcurve",
+                 "estatphtest": "estat phtest", "estatgofplot": "estat gofplot",
+                 "stintphplot": "stintphplot", "stintcoxnp": "stintcoxnp",
+                 "tabodds": "tabodds", "pkexamine": "pkexamine"}
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"

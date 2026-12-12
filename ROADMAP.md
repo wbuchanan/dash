@@ -5731,6 +5731,65 @@ Together 37.0 MB.
 
 - **Gate (11dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the output record was not re-taken, and pages with a matrix, a by() title or one of the four sorted model plots differ from it.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's and packaging Python tests, the notebook end-to-end file under pystata (46 passed, with a `margins` and `marginsplot` cell), the whole of `test_wp55_truth.cscript` in Stata at 0.5.0 (all checks passed), the guide page under a filter in headless Chrome, and the image pairs above.
 
+## WP-56 · Time-series, survival and epidemiology graphs — DONE
+
+As a Stata user with existing code, I want `sts graph` after `stset`, `ac` and `irf graph` on my time series, and `stcurve` after `stcox`, drawn by dash with dash in front, so that these graphs join my other graphs on one interactive dashboard, in saved pages and notebooks.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/index.md, which holds them in full: the outline's requirements, the trial-run amendments A-74 to A-80, the rulings D124 to D131 and the sections 56-01 to 56-08.
+
+- **Trial run (56-01).**  Every form draws a twoway, by() or combined graph that WP-55's route reads; the record is `.archplan/wp56-trial-run.md`.
+- **Time series (56-02, 56-03).**  `ac`, `pac`, `xcorr`, `pergram`, `cumsp`, `wntestb`, `xtline`; `fcast graph`, `irf graph`, `irf cgraph`, `irf ograph` (after `var`, `svar`, `vec` and `lpirf`), `estat sbcusum`, `estat aroots`, `estat acplot`, `varstable` and `vecstable` with `graph`, and the Bayesian `bayesfcast graph` and `bayesirf` graphs.  Stored plots are written on variables of their axes' kinds, stored dates placed as dates; a combined graph's panels hold their own options, legend and heading.
+- **sts graph (56-04, 56-05).**  The survivor, failure and cumulative-hazard steps, the smoothed hazard, `by()`, `strata()`, `adjustfor()`, `separate`, the bands of `ci`, `atrisk`, `lost`, `enter`, `censored()`, and the risk table under the x axis.  `dash sts` alone is `dash sts graph`; the other `sts` subcommands are refused.
+- **Survival and epidemiology (56-06).**  `ltable`, `stcurve`, `stphplot`, `stcoxkm`, `stintphplot`, `stintcoxnp`, `estat gofplot`, `estat phtest`, `tabodds`, `strate`, `stci`, `pkexamine`.
+- **Filters (56-07, D124).**  Under a filter the page counts again `sts graph`'s survivor, failure and cumulative-hazard curves with their bands, the at-risk numbers and the risk table, and the correlations of `ac`, `pac` and `xcorr`, each only where the page's numbers equal Stata's; every other graph stays as built and is marked.
+- **Help, notebooks, gallery and guide (56-08).**  In a dash cell a line of these commands is rewritten to dash where Stata would draw from it (measured: `test/fixtures/wp56_command_words_truth.json`, 198 lines); the help has a section on the commands and their differences; the gallery has a page for each command but the Bayesian ones and the guide an example (`survival.do`); the version is 0.6.0.
+
+### Image pairs
+
+Each command was laid beside Stata's own picture with `scripts/corpus/pairs.py` (D90): 111 pairs in `scripts/corpus/tsst_pairs.jsonl`.  Open in BUGS.md at the close: `sts graph, risktable(, rowtitle(, justification(left)))` is refused (Stata refuses it without its own drawing); the end tick labels of a narrow by() panel are cut, and the texts of twoway's `xmlabel()` and `ymlabel()` are not painted (both plain twoway's, left open on the maintainer's word, 11dec2026).
+
+### Gallery pages
+
+One gallery page a command, 42 examples on 29 pages, each the Stata command of a judged pair under that pair's setup, beside dash's live graph; sizes and the time to open in headless Chrome as the build measured them on 11dec2026 (Bokeh 3.9).  No test holds these numbers.  `bayesfcast graph` and the three `bayesirf` graphs have no page: in a frame other than the default, where the gallery holds each setup, Stata's `bayesirf create` leaves the data empty.
+
+| Command | Page | Examples | File | Opens in |
+| --- | --- | --- | --- | --- |
+| ac | `ac.html` | 2 | 2.06 MB | 0.17 s |
+| pac | `pac.html` | 2 | 2.11 MB | 0.25 s |
+| xcorr | `xcorr.html` | 1 | 1.87 MB | 0.15 s |
+| pergram | `pergram.html` | 1 | 1.76 MB | 0.15 s |
+| cumsp | `cumsp.html` | 1 | 1.76 MB | 0.15 s |
+| wntestb | `wntestb.html` | 1 | 1.76 MB | 0.15 s |
+| xtline | `xtline.html` | 2 | 2.10 MB | 0.25 s |
+| fcast graph | `fcastgraph.html` | 2 | 2.23 MB | 0.34 s |
+| irf graph | `irfgraph.html` | 1 | 2.24 MB | 0.34 s |
+| irf cgraph | `irfcgraph.html` | 1 | 1.93 MB | 0.23 s |
+| irf ograph | `irfograph.html` | 1 | 1.86 MB | 0.17 s |
+| estat sbcusum | `estatsbcusum.html` | 1 | 1.91 MB | 0.16 s |
+| estat aroots | `estataroots.html` | 1 | 2.03 MB | 0.18 s |
+| estat acplot | `estatacplot.html` | 1 | 1.89 MB | 0.15 s |
+| varstable | `varstable.html` | 1 | 2.01 MB | 0.18 s |
+| vecstable | `vecstable.html` | 1 | 2.01 MB | 0.18 s |
+| sts graph | `stsgraph.html` | 7 | 2.82 MB | 0.42 s |
+| ltable | `ltable.html` | 2 | 2.09 MB | 0.31 s |
+| stphplot | `stphplot.html` | 1 | 1.85 MB | 0.17 s |
+| stcoxkm | `stcoxkm.html` | 1 | 1.94 MB | 0.17 s |
+| strate | `strate.html` | 1 | 1.85 MB | 0.15 s |
+| stci | `stci.html` | 1 | 1.81 MB | 0.15 s |
+| stcurve | `stcurve.html` | 2 | 1.91 MB | 0.17 s |
+| estat phtest | `estatphtest.html` | 1 | 1.81 MB | 0.15 s |
+| estat gofplot | `estatgofplot.html` | 1 | 1.81 MB | 0.15 s |
+| stintphplot | `stintphplot.html` | 1 | 1.85 MB | 0.17 s |
+| stintcoxnp | `stintcoxnp.html` | 1 | 1.90 MB | 0.17 s |
+| tabodds | `tabodds.html` | 2 | 1.96 MB | 0.17 s |
+| pkexamine | `pkexamine.html` | 1 | 1.82 MB | 0.15 s |
+
+Together 57.0 MB.
+
+- **Gate (11dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the output record was not re-taken.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's and packaging Python tests, the whole of `test_wp56_truth.cscript` in Stata at 0.6.0 (all checks passed), and the guide page under a filter in headless Chrome.  The notebook end-to-end file was not run and has no cell of these commands.
+
 ## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
 
 Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.

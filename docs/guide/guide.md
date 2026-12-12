@@ -245,6 +245,14 @@ The graphs Stata draws after a model are typed as for Stata with `dash` in front
 
 @example model 1100
 
+## Time-series, survival and epidemiology graphs
+
+Stata's graphs of time series, survival data and epidemiological tables are typed as for Stata with `dash` in front: `dash ac`, `dash pac`, `dash xcorr`, `dash pergram`, `dash cumsp`, `dash wntestb` and `dash xtline` on `tsset` or `xtset` data; `dash fcast graph`, `dash irf graph`, `dash irf cgraph`, `dash irf ograph`, `dash estat aroots`, `dash estat acplot`, `dash estat sbcusum`, `dash varstable, graph` and `dash vecstable, graph` after their models (and the Bayesian `bayesfcast` and `bayesirf` graphs); `dash sts graph`, `dash ltable`, `dash stphplot`, `dash stcoxkm`, `dash strate` and `dash stci` on survival data; `dash stcurve`, `dash estat phtest` and `dash estat gofplot` after a survival model; `dash tabodds` and `dash pkexamine`. Stata computes every number and `dash` draws it, so each option, each result and each error message is Stata's. The page below shows the Kaplan-Meier curves of three treatments with their confidence bands and the table of the numbers at risk, the cumulative hazards, the survival curves of a Cox model and its proportional-hazards plot.
+
+Move the age filter: the Kaplan-Meier and Nelson-Aalen curves, their bands and the numbers at risk are counted again from the patients left, as `sts graph` with an `if` would draw them. The correlations of `dash ac`, `dash pac` and `dash xcorr` follow a filter in the same way. The graphs from the Cox model, and every other graph of this section, stay as Stata computed them, and a line by the filter says so.
+
+@example survival 1100
+
 ## Jupyter notebooks
 
 In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar`, `graph dot`, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines are drawn by `dash` too, and so are the distribution commands (`qnorm`, `gladder` and the others) and the graphs from a fitted model (`marginsplot` right after `margins`, `rvfplot` after `regress` and the others); a cell's `histogram`, `kdensity`, `lowess` or `lpoly` line gives the Stata command's picture. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
