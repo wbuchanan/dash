@@ -633,8 +633,13 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
         }
     }
     m = q + "cm" + q + ":{" + q + "layer" + q + ":" + strofreal(g) + "," + q + "base" + q + ":" + q + type + q
-    m = m + "," + q + "points" + q + ":{" + q + "x" + q + ":[" + invtokens(_dash_json_number17(D[., 1])', ",") + "]"
-    m = m + "," + q + "y" + q + ":[" + invtokens(_dash_json_number17(D[., 2])', ",") + "]"
+    // (A graph matrix holds every series once, in "mx": its layer's
+    // own x and y are written empty and read from there -- dash__sp_mx.)
+    if (st_global("dash__sp_mx") == "1") m = m + "," + q + "points" + q + ":{" + q + "x" + q + ":[]," + q + "y" + q + ":[]"
+    else {
+        m = m + "," + q + "points" + q + ":{" + q + "x" + q + ":[" + invtokens(_dash_json_number17(D[., 1])', ",") + "]"
+        m = m + "," + q + "y" + q + ":[" + invtokens(_dash_json_number17(D[., 2])', ",") + "]"
+    }
     if (y2 < .) m = m + "," + q + "y2" + q + ":[" + invtokens(_dash_json_number17(D[., 3])', ",") + "]"
     if (x2 < .) m = m + "," + q + "x2" + q + ":[" + invtokens(_dash_json_number17(D[., 4])', ",") + "]"
     if (wv < .) m = m + "," + q + "w" + q + ":[" + invtokens(_dash_json_number17(D[., 5])', ",") + "]"
@@ -665,6 +670,8 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     // A range plot's second variable, by its label in the serset.
     if (y2 < . & st_nvar() >= y2) m = m + "," + q + "y2name" + q + ":" + q + _dash_json_escape(st_varlabel(y2) != "" ? st_varlabel(y2) : st_varname(y2)) + q
     if (byrow) m = m + "," + q + "rows" + q + ":1"
+    // A bar plot's own width (dash__sp_bw: a histogram plot's bins).
+    if (strtoreal(st_global("dash__sp_bw")) < . & strtoreal(st_global("dash__sp_bw")) > 0) m = m + "," + q + "barw" + q + ":" + _dash_json_number17(strtoreal(st_global("dash__sp_bw")))
     m = m + "}"
     st_global("dash__cm_b" + strofreal(g), type)
     st_global("dash__cm_m" + strofreal(g), m)
@@ -921,7 +928,9 @@ void _dash_cmd_sp_mx(string scalar line, string scalar gname)
     }
     _dash_gm_options()
     if (strtoreal(st_local("_gb_rc"))) return
+    st_global("dash__sp_mx", "1")
     _dash_cmd_sp_layer(1, "scatter", at[1], at[2], ., "", "")
+    st_global("dash__sp_mx", "")
     cols = names = ""
     for (i = 1; i <= n; i++) {
         k = at[i]
@@ -930,6 +939,13 @@ void _dash_cmd_sp_mx(string scalar line, string scalar gname)
         names = names + (i > 1 ? "," : "") + q + _dash_json_escape(lab) + q
     }
     m = st_global("dash__cm_m1")
+    // Stata holds a graph's text in one macro: a matrix of more values
+    // than fit is refused here, by name, where Stata's own message
+    // would be "macro substitution results in line that is too long".
+    if (strlen(cols) + strlen(m) + 20000 > c("macrolen")) {
+        _dash_say("err", "", "dash: the matrix graph holds " + strofreal(n * st_nobs()) + " values (" + strofreal(n) + " series of " + strofreal(st_nobs()) + "), more than dash can keep for one graph; draw fewer series or fewer rows", "")
+        exit(920)
+    }
     st_global("dash__cm_m1", substr(m, 1, strlen(m) - 1) + "," + q + "mx" + q + ":{" + q + "cols" + q + ":[" + cols + "]," + q + "names" + q + ":[" + names + "]}," + q + "gm" + q + ":{" + q + "half" + q + ":" + strofreal(half) + st_local("_gm_more") + "}}")
     st_global("dash__sp_lab", "")
     st_local("_sp_line", "(scatter " + v[1] + " " + v[2] + (strtrim(pass) != "" ? ", " + strtrim(pass) : "") + ")")
@@ -1446,6 +1462,42 @@ string scalar _dash_cmd_sp_bars(string scalar line)
     return("twoway" + out + (strtrim(tail) == "" ? "" : ", " + strtrim(tail)))
 }
 
+// _dash_cmd_bg_chains(rest) -- bayesgraph's text after several chains
+// (WP-57b 57b-05): where Stata leaves a graph a chain -- the kind
+// matrix, or sepchains (sepchain at the least, measured) -- the caller's
+// locals are _bg_split "1", _bg_list the chains typed in chains() (""
+// for all), and _bg_keep the text without sepchains and chains(), its
+// options' comma written, for chains(#) to follow.  Read by value.
+void _dash_cmd_bg_chains(string scalar rest)
+{
+    real rowvector   at
+    string rowvector o
+    string scalar    head, keep, list
+    real scalar      i, sep
+
+    at = _dash_cmd_sp_scan(rest, 1, "c")
+    head = at[2] == 1 ? substr(rest, 1, at[1] - 1) : rest
+    o = at[2] == 1 ? _dash_opt_tokens(substr(rest, at[1] + 1, .)) : J(1, 0, "")
+    keep = list = ""
+    sep = 0
+    for (i = 1; i <= cols(o); i++) {
+        if (ustrregexm(o[i], "^sepchains?$")) {
+            sep = 1
+            continue
+        }
+        if (ustrregexm(o[i], "^chains?[ ]*\((.*)\)$")) {
+            list = strtrim(ustrregexs(1))
+            continue
+        }
+        keep = keep + " " + o[i]
+    }
+    if (!sep & !(cols(tokens(head)) ? tokens(head)[1] == "matrix" : 0)) return
+    if (strpos(head, "||")) return
+    st_local("_bg_split", "1")
+    st_local("_bg_list", list)
+    st_local("_bg_keep", head + "," + keep)
+}
+
 // _dash_cmd_sp_addopt(line, opt) -- a twoway command with one graph
 // option more: after the options its last piece holds, or after a comma
 // where that piece holds none (avplots' panels end "(line ...) || ||").
@@ -1556,6 +1608,8 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
             t = subinstr(t, "name(" + strtrim(ustrregexs(1)) + ", replace)", "", 1)
             // (coefpath, cvplot and bicplot write it name(<name>,).)
             t = subinstr(t, "name(" + strtrim(ustrregexs(1)) + ",)", "", 1)
+            // (bayesgraph writes it name(<name>,replace).)
+            t = subinstr(t, "name(" + strtrim(ustrregexs(1)) + ",replace)", "", 1)
         }
     }
     t = ustrregexra(t, "(?<![A-Za-z0-9_])saving\([ ]*\)", "")
@@ -1645,6 +1699,11 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
                 opts = ustrregexra(opts, "barwidth\([ ]*-99[ ]*\)", st_local("_sp_hw") == "" ? "" : "barwidth(" + st_local("_sp_hw") + ")")
                 o = _dash_opt_tokens(opts)
             }
+            // A density plot (bayesgraph kdensity) and the normal
+            // curve of a histogram (fn_normden): Stata stores the
+            // curve's points.
+            else if (typed == "kdensity") drops = ("boundary", "bwidth", "kernel", "range", "n", "area", "epanechnikov", "epan2", "biweight", "cosine", "gaussian", "parzen", "rectangle", "triangle")
+            else if (substr(typed, 1, 3) == "fn_") drops = ("yvarlab", "range", "n")
             // (meta funnelplot's own plot types.)
             // (So is horizontal, but of the range line the limits
             // are drawn as.)

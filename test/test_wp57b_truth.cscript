@@ -677,6 +677,150 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w57b_run' {
 }
 * ==== end S04 ====
 
+* ==== S05 bayesgraph (section 57b-05) ====
+
+if inlist("`only'", "", "S05") & `: list posof "S05" in w57b_run' {
+    display as text "S05 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57b_expect
+    global cert_pt_inside
+    global cert_pt_nodraw off
+    quietly do "cert_points.do"
+    quietly do "cert_teib_data.do"
+    capture dash clear
+    capture graph drop _all
+    local s05_gfx `c(graphics)'
+
+    // ------------------------------------------------------------
+    // Q57b05-1: every measured form of bayesgraph that leaves one
+    // graph draws Stata's own plots with Stata's points (cert_stored):
+    // trace and cusum (twoway tsline), histogram (with normal),
+    // kdensity, ac, diagnostics (a combined graph of four panels),
+    // byparm (a by() graph), combine, the short words Stata takes,
+    // and one plot a chain after two chains.
+    // data @ command @ plots @ a text the stored graph holds.
+    // ------------------------------------------------------------
+    local s05_cases `""bay@bayesgraph trace {mpg:weight}@1@Trace of" "bay@bayesgraph trace {mpg:weight}, skip(4)@1@Sample identifier" "bay@bayesgraph trace _all, byparm@3@Trace plots" "bay@bayesgraph trace _all, combine@3@Trace plots" "bay@bayesgraph cusum {mpg:weight}@1@Cusum of" "bay@bayesgraph cusum _all, byparm@3@Cusum plots" "bay@bayesgraph histogram {mpg:weight}@1@Histogram of" "bay@bayesgraph hist {mpg:weight}, normal@2@Histogram of" "bay@bayesgraph histogram _all, byparm@3@Histograms" "bay@bayesgraph kdensity {mpg:weight}@1@Density of" "bay@bayesgraph kdens {mpg:weight}, show(none)@1@Density of" "bay@bayesgraph kdensity _all, byparm@3@Densities" "bay@bayesgraph ac {mpg:weight}@2@Autocorrelation of" "bay@bayesgraph ac {mpg:weight}, lags(10)@2@Lag" "bay@bayesgraph ac _all, byparm@3@Autocorrelations" "bay@bayesgraph diagnostics {mpg:weight}@7@Autocorrelation" "bay@bayesgraph diag {mpg:weight}, histopts(normal) title(Typed)@8@Typed" "bay2@bayesgraph trace {mpg:weight}@2@Chains: 1, 2" "bay2@bayesgraph trace {mpg:weight}, chains(1)@1@Chain 1" "bay2@bayesgraph cusum {mpg:weight}@2@Chains: 1, 2" "bay2@bayesgraph histogram {mpg:weight}@2@Chains: 1, 2" "bay2@bayesgraph kdensity {mpg:weight}@2@Chains: 1, 2" "bay2@bayesgraph ac {mpg:weight}@2@Chains: 1, 2" "bay2@bayesgraph diagnostics {mpg:weight}@12@Chains: 1, 2" "bmh@bayesgraph diagnostics {var}@7@Density""'
+    local s05_k 0
+    local s05_was ""
+    foreach c of local s05_cases {
+        local ++s05_k
+        mata: st_local("s05_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s05_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s05_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s05_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s05_data'" != "`s05_was'" {
+            quietly tb_data `s05_data'
+            local s05_was `s05_data'
+        }
+        cert_stored Q57b05-1 q57b05a`s05_k' `s05_n' `"`s05_text'"' : `s05_cmd'
+    }
+    _w57b_done Q57b05-1 "bayesgraph draws Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q57b05-2: a graph a parameter or a chain where Stata leaves
+    // several (Stata's names: the name and a number); a graph matrix;
+    // each chain's histogram bars as wide as its own bins; the working
+    // graph named Graph is not left, and the user's own is kept; the
+    // graphics setting and the model's results are left.
+    // data @ command @ graphs.
+    // ------------------------------------------------------------
+    local s05_cases `""bay@bayesgraph trace _all@3" "bay@bayesgraph diagnostics {mpg:weight} {sigma2}@2" "bay2@bayesgraph trace {mpg:weight}, sepchains@2" "bay2@bayesgraph diagnostics {mpg:weight}, sepchains@2" "bay2@bayesgraph matrix {mpg:weight} {mpg:_cons}@2" "bay2@bayesgraph trace _all, sepchains@6" "bay2@bayesgraph cusum {mpg:weight}, chains(2 1) sepchain@2""'
+    local s05_was ""
+    foreach c of local s05_cases {
+        local ++s05_k
+        mata: st_local("s05_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s05_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s05_n", ustrsplit(st_local("c"), "@")[3])
+        if "`s05_data'" != "`s05_was'" {
+            quietly tb_data `s05_data'
+            local s05_was `s05_data'
+        }
+        local s05_sep = cond(strpos(`"`s05_cmd'"', ","), "", ",")
+        capture noisily dash `s05_cmd'`s05_sep' name(q57b05b`s05_k'_)
+        _w57b_expect Q57b05-2 "(_rc == 0)" "dash `s05_cmd' rc `=_rc'"
+        local s05_ok 1
+        forvalues i = 1/`s05_n' {
+            if `"${dash_json_q57b05b`s05_k'_`i'}"' == "" local s05_ok 0
+        }
+        local s05_more = `s05_n' + 1
+        if `"${dash_json_q57b05b`s05_k'_`s05_more'}"' != "" local s05_ok 0
+        _w57b_expect Q57b05-2 "(`s05_ok' == 1)" "dash `s05_cmd' did not leave `s05_n' graphs named as Stata names them"
+    }
+    quietly tb_data bay
+    foreach s05_cmd in "matrix {mpg:weight} {mpg:_cons}" "matrix _all" {
+        local ++s05_k
+        capture noisily dash bayesgraph `s05_cmd', name(q57b05c`s05_k')
+        _w57b_expect Q57b05-2 "(_rc == 0)" "dash bayesgraph `s05_cmd' rc `=_rc'"
+        mata: s05_j = st_global("dash_json_q57b05c`s05_k'")
+        // Each series once: the layer's own x and y are read from "mx".
+        mata: st_local("s05_ok", strofreal(strpos(s05_j, char(34) + "mx" + char(34)) > 0 & strpos(s05_j, char(34) + "x" + char(34) + ":[]") > 0 & length(ustrsplit(s05_j, "\],\[")) == cols(tokens(st_local("s05_cmd"))) - 1 + 2 * (st_local("s05_cmd") == "matrix _all")))
+        _w57b_expect Q57b05-2 "(`s05_ok' == 1)" "dash bayesgraph `s05_cmd' did not store each series once"
+        mata: mata drop s05_j
+    }
+    quietly tb_data bay2
+    capture graph drop _all
+    capture noisily dash bayesgraph histogram {mpg:weight}, name(q57b05d1)
+    mata: s05_j = st_global("dash_json_q57b05d1")
+    mata: s05_w = J(1, 0, .); s05_p = 1
+    mata: while (ustrregexm(substr(s05_j, s05_p, .), char(34) + "barw" + char(34) + ":([-0-9.e]+)")) { s05_w = s05_w, strtoreal(ustrregexs(1)); s05_p = s05_p + strpos(substr(s05_j, s05_p, .), char(34) + "barw" + char(34)) + 5; }
+    mata: st_local("s05_ok", strofreal(cols(s05_w) == 2 ? (s05_w[1] > 0 & s05_w[2] > 0 & s05_w[1] != s05_w[2]) : 0))
+    _w57b_expect Q57b05-2 "(`s05_ok' == 1)" "dash bayesgraph histogram after two chains: each chain's bars are not as wide as its own bins"
+    mata: mata drop s05_j s05_w s05_p
+    capture noisily dash bayesgraph ac {mpg:weight}, name(q57b05d2)
+    capture quietly graph describe Graph
+    _w57b_expect Q57b05-2 "(_rc != 0)" "dash bayesgraph ac after two chains left Stata's working graph named Graph"
+    quietly twoway scatter mpg weight, nodraw name(Graph, replace)
+    capture noisily dash bayesgraph ac {mpg:weight}, name(q57b05d3)
+    capture quietly graph describe Graph
+    _w57b_expect Q57b05-2 "(_rc == 0)" "dash bayesgraph ac dropped the user's graph named Graph"
+    capture graph drop _all
+    _w57b_expect Q57b05-2 `"("`e(cmd)'" != "")"' "dash bayesgraph did not leave the model's results"
+    _w57b_expect Q57b05-2 `"("`c(graphics)'" == "`s05_gfx'")"' "graphics are `c(graphics)', were `s05_gfx'"
+    // 10,000 draws, Stata's default: three parameters' matrix is
+    // drawn; one of more values than a graph's text holds is refused
+    // by name with Stata's code, r(920).
+    sysuse auto, clear
+    quietly bayes, rseed(1) mcmcsize(10000) burnin(200): regress mpg weight
+    capture noisily dash bayesgraph matrix _all, name(q57b05e1)
+    _w57b_expect Q57b05-2 "(_rc == 0)" "dash bayesgraph matrix _all at 10,000 draws rc `=_rc'"
+    quietly bayes, rseed(1) mcmcsize(10000) burnin(200): regress mpg weight length turn
+    cert_refused Q57b05-2 920 "the matrix graph holds 50000 values" "`c(tmpdir)'/q57b05.log" : bayesgraph matrix _all, name(q57b05e2)
+    _w57b_done Q57b05-2 "several graphs, the matrix, bar widths and Stata's working graph"
+
+    // ------------------------------------------------------------
+    // Q57b05-3: Stata's refusals are dash's, code for code (no
+    // Bayesian results, no kind, no parameter, a parameter not in the
+    // model, by(), addplot(), ||, combine with diagnostics, a kind
+    // cut shorter than Stata takes).
+    // data @ command.
+    // ------------------------------------------------------------
+    local s05_cases `""auto@bayesgraph trace _all" "bay@bayesgraph" "bay@bayesgraph trace" "bay@bayesgraph trace {nosuch}" "bay@bayesgraph trace {mpg:weight}, by(foreign)" "bay@bayesgraph trace {mpg:weight}, addplot(function y = 0, range(0 500))" "bay@bayesgraph trace {mpg:weight} || scatter mpg weight" "bay@bayesgraph trace {mpg:weight}, title(a) || scatter mpg weight" "bay@bayesgraph diagnostics {mpg:weight} {sigma2}, combine" "bay@bayesgraph a {mpg:weight}" "bay@bayesgraph cusu {mpg:weight}" "bay@bayesgraph mat _all" "bay@bayesgraph matri _all" "bay@bayesgraph tr {mpg:weight}" "bay@bayesgraph trac {mpg:weight}" "bay@bayesgraph dia {mpg:weight}" "bay@bayesgraph his {mpg:weight}" "bay@bayesgraph kden {mpg:weight}""'
+    local s05_was ""
+    foreach c of local s05_cases {
+        mata: st_local("s05_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s05_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s05_data'" != "`s05_was'" {
+            quietly tb_data `s05_data'
+            local s05_was `s05_data'
+        }
+        local ++s05_k
+        local s05_sep = cond(strpos(`"`s05_cmd'"', ","), "", ",")
+        if `"`s05_cmd'"' == "bayesgraph" local s05_sep ""
+        set graphics off
+        capture `s05_cmd'
+        local s05_rc = _rc
+        set graphics `s05_gfx'
+        capture graph drop _all
+        _w57b_expect Q57b05-3 "(`s05_rc' != 0)" "Stata takes `s05_cmd': not a refusal"
+        capture dash `s05_cmd'
+        _w57b_expect Q57b05-3 "(_rc == `s05_rc')" "dash `s05_cmd' rc `=_rc', Stata's `s05_rc'"
+    }
+    _w57b_done Q57b05-3 "Stata's refusals are dash's"
+    global cert_pt_nodraw
+    display as text "S05 end " c(current_date) " " c(current_time)
+}
+* ==== end S05 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

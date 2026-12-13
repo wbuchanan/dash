@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density c_estat_trendplots c_estat_grangerplot c_estat_atetplot c_estat_aggregation c_estat_effectsplot c_categraph c_irtgraph
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density c_estat_trendplots c_estat_grangerplot c_estat_atetplot c_estat_aggregation c_estat_effectsplot c_categraph c_irtgraph c_bayesgraph
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -1089,8 +1089,13 @@ program define _dash_cmd_stata_points, rclass
                 exit 198
             }
             local _sp_g `_sp_g'`_sp_pick'
-            mata: st_local("_sp_own", ustrregexrf(st_local("_sp_own"), "^(.*name[ ]*\([ ]*[A-Za-z_][A-Za-z0-9_]*)", "$1" + st_local("_sp_pick")))
+            // (A caller that numbers the graphs itself -- bayesgraph, a
+            // graph a chain -- gives the number in $dash__sp_sfx.)
+            local _sp_sfx `_sp_pick'
+            if "$dash__sp_sfx" != "" local _sp_sfx $dash__sp_sfx
+            mata: st_local("_sp_own", ustrregexrf(st_local("_sp_own"), "^(.*name[ ]*\([ ]*[A-Za-z_][A-Za-z0-9_]*)", "$1" + st_local("_sp_sfx")))
         }
+        else if "$dash__sp_sfx" != "" mata: st_local("_sp_own", ustrregexrf(st_local("_sp_own"), "^(.*name[ ]*\([ ]*[A-Za-z_][A-Za-z0-9_]*)", "$1" + st_global("dash__sp_sfx")))
         local _sp_fam `"`.`_sp_g'.graphfamily'"'
         // A graph of panels is graph combine's when its own command
         // says so, and by()'s otherwise: after a combined graph has been
@@ -1146,6 +1151,7 @@ program define _dash_cmd_stata_points, rclass
             }
         }
         capture macro drop dash__cm_*
+        global dash__sp_bw ""
         frame create `_sp_fr'
         local _sp_rowsN 0
         if `: list posof "rows" in _sp_flags' local _sp_rowsN `_sp_N'
@@ -1288,12 +1294,16 @@ program define _dash_cmd_stata_points, rclass
                     local _sp_hw ""
                     capture local _sp_hw = ``_sp_at'.bar_size'
                     if "`_sp_hw'" == "." local _sp_hw ""
+                    // (Each plot's own: two chains' histograms, and a
+                    // by() panel's, have bins of their own width.)
+                    global dash__sp_bw `_sp_hw'
                 }
                 frame `_sp_fr' {
                     serset set `_sp_id'
                     serset use, clear
                     mata: _dash_cmd_sp_layer(`_sp_p', st_local("_sp_type"), `_sp_x', `_sp_y', `_sp_y2', st_local("_sp_ny"), st_local("_sp_nx"), `_sp_x2', `_sp_wv')
                 }
+                global dash__sp_bw ""
             }
             global dash__sp_idx ""
             global dash__sp_lab ""
@@ -1591,6 +1601,63 @@ program define _dash_cmd_k_c_irtgraph, rclass
     // and name() would make it the r(198) of `irtgraph, options'.
     if strtrim(`"`macval(0)'"') == "" irtgraph
     _dash_cmd_stata_points "irtgraph" "" `macval(0)'
+    return add
+end
+
+// _dash_cmd_k_c_bayesgraph <rest>  -- bayesgraph trace, ac, cusum,
+// histogram, kdensity, matrix and diagnostics after a Bayesian
+// estimator (WP-57b 57b-05): Stata's graphs as it built them, a graph
+// a parameter where Stata leaves one.
+program define _dash_cmd_k_c_bayesgraph, rclass
+    version 19
+    // Some forms refuse nodraw (byparm, combine, two chains): the
+    // command runs with graphics off.  With two chains ac and
+    // diagnostics leave a working graph named Graph; it goes unless
+    // the user had one of that name (measured 13dec2026).
+    capture quietly graph describe Graph
+    local _bg_had = _rc == 0
+    // A graph a chain (sepchains, and matrix after several chains):
+    // Stata numbers them on under one name, chain by chain, but under a
+    // name() it is given each chain's graph replaces the one before.
+    // dash asks for one chain a run, chains(#), which draws the same
+    // graph, and numbers the graphs as Stata does.
+    local _bg_rest `macval(0)'
+    local _bg_split 0
+    local _bg_nch `e(nchains)'
+    if "`_bg_nch'" == "" local _bg_nch 1
+    if `_bg_nch' > 1 mata: _dash_cmd_bg_chains(st_local("_bg_rest"))
+    if `_bg_split' {
+        if `"`_bg_list'"' == "" local _bg_list `e(allchains)'
+        capture numlist `"`_bg_list'"', integer range(>0)
+        if _rc local _bg_split 0
+        else local _bg_list `r(numlist)'
+    }
+    if `_bg_split' {
+        local _bg_g 1
+        if "$dash__sp_pick" != "" local _bg_g $dash__sp_pick
+        local _bg_p 1
+        if `_bg_g' > 1 & "$dash__bg_p" != "" local _bg_p $dash__bg_p
+        local _bg_c = ceil(`_bg_g' / `_bg_p')
+        local _bg_chain : word `_bg_c' of `_bg_list'
+        if `_bg_g' > 1 global dash__sp_pick = `_bg_g' - (`_bg_c' - 1) * `_bg_p'
+        global dash__sp_sfx `_bg_g'
+        capture macro drop dash__sp_many
+        capture noisily _dash_cmd_stata_points "bayesgraph" "goff" `macval(_bg_keep)' chains(`_bg_chain')
+        local _bg_rc = _rc
+        capture macro drop dash__sp_sfx
+        if `_bg_g' == 1 {
+            global dash__bg_p 1
+            if "$dash__sp_many" != "" global dash__bg_p $dash__sp_many
+        }
+        if !`_bg_rc' global dash__sp_many = $dash__bg_p * `: word count `_bg_list''
+        if `_bg_rc' | `_bg_g' >= 0$dash__sp_many capture macro drop dash__bg_p
+    }
+    else {
+        capture noisily _dash_cmd_stata_points "bayesgraph" "goff" `macval(0)'
+        local _bg_rc = _rc
+    }
+    if !`_bg_had' capture graph drop Graph
+    if `_bg_rc' exit `_bg_rc'
     return add
 end
 
@@ -2959,7 +3026,7 @@ program _dash_require_cmd_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_mx _dash_cmd_sp_box _dash_cmd_sp_box_at _dash_cmd_sp_box_put _dash_cmd_sp_ride _dash_cmd_sp_roc _dash_cmd_sp_panel _dash_cmd_sp_grid _dash_cmd_sp_bars _dash_cmd_sp_var
+    local _needed _dash_cmd_only _dash_cmd_bg_chains _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_mx _dash_cmd_sp_box _dash_cmd_sp_box_at _dash_cmd_sp_box_put _dash_cmd_sp_ride _dash_cmd_sp_roc _dash_cmd_sp_panel _dash_cmd_sp_grid _dash_cmd_sp_bars _dash_cmd_sp_var
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

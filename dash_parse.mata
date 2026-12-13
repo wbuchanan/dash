@@ -2436,7 +2436,8 @@ string matrix _dash_first_words()
              "estat", "aggregation", "estat", "aggreg", "c_estat_aggregation", "_dash_cmd", "", "1", "" \
              "estat", "effectsplot", "estat", "effectsp", "c_estat_effectsplot", "_dash_cmd", "", "1", "" \
              "categraph", "", "categraph", "", "c_categraph", "_dash_cmd", "", "1", "" \
-             "irtgraph", "", "irtgraph", "", "c_irtgraph", "_dash_cmd", "", "1", "")
+             "irtgraph", "", "irtgraph", "", "c_irtgraph", "_dash_cmd", "", "1", "" \
+             "bayesgraph", "", "bayesgraph", "", "c_bayesgraph", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

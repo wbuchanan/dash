@@ -61,7 +61,7 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_latebal_density",
                   "c_estat_trendplots", "c_estat_grangerplot", "c_estat_atetplot",
                   "c_estat_aggregation", "c_estat_effectsplot", "c_categraph",
-                  "c_irtgraph")
+                  "c_irtgraph", "c_bayesgraph")
 
 
 #: Those of them Stata computes from the data in memory, or from the
@@ -547,6 +547,15 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
         pts = dict({"x": e, "y": e}, **({"y2": e} if "y2" in (
             cm.get("points") if isinstance(cm.get("points"), dict)
             else {}) else {}))
+    _mxc = (cm.get("mx") or {}).get("cols") \
+        if isinstance(cm.get("mx"), dict) else None
+    if isinstance(_mxc, list) and len(_mxc) >= 2 and len(pts["x"]) == 0 \
+            and all(isinstance(c, list) for c in _mxc[:2]):
+        # A graph matrix holds each series once: the layer's own x and
+        # y are its first two.
+        pts = dict(pts, **{k: np.asarray(
+            [np.nan if v is None else v for v in c], dtype=float)
+            for k, c in zip(("x", "y"), _mxc[:2])})
     held = fig.__dict__.setdefault("_dash_cmd_held", {})
     if cm.get("risk"):
         # sts graph's risk table, drawn once the axes are finished.
@@ -560,6 +569,11 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
              **({_ROW_ID_COLUMN: ids} if byrow is not None else {})))
     ycols = [P + c for c in ("y", "y2") if c in pts]
     opts = {k: v for k, v in options.items() if k != "cm"}
+    if base in ("rbar", "bar") and isinstance(cm.get("barw"), (int, float)) \
+            and not isinstance(cm.get("barw"), bool) and cm["barw"] > 0:
+        # The bars are as wide as Stata's plot holds them (a histogram
+        # plot's bins: each chain's and each by() panel's own).
+        opts["barwidth"] = repr(float(cm["barw"]))
     if "w" in pts and base == "scatter":
         # Stata drew the markers by weight ([aweight=] on a variable of
         # its working data): the stored weights size them as dash
@@ -793,7 +807,7 @@ def _dash_cmd_area_follow(fig, src, rends, col, where):
 _DASH_CMD_OWN_KEYS = frozenset((
     "layer", "base", "y", "y2", "x", "yname", "y2name", "xname", "also",
     "vars", "area", "points", "ser", "count", "labpos", "risk", "step",
-    "xjit", "follow"))
+    "xjit", "follow", "barw"))
 
 
 def _dash_cmd_held_source(key, fig, source, view, cm):
