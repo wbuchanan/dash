@@ -7745,3 +7745,23 @@
   - File Names and Line Numbers: dash_render_by.py (the foot cell); cause not found
   - Description: Found 13dec2026 (pair edge-s2, while fixing the cut tick label; present before that fix). `sysuse nlsw88`, `dash line wage age, by(south) scheme(s2color)`: the row holding "Graphs by Lives in the south" has a white band behind and right of the text, about the text's height and half the graph's width, where Stata's whole graph region is the scheme's light blue.
   - Resolution: Open.
+
+- [x] Title: `ylabel(, format()) ylabel(0, add)` drew only the added label; twoway keeps the default labels beside it
+  - File Names and Line Numbers: dash_parse.mata (_dash_rep_merge)
+  - Description: Found 13dec2026 (pairs agg-plain, agg-cohort: `estat aggregation, graph` writes its twoway command this way). `sysuse auto`, `dash scatter mpg weight, ylabel(, noticks) ylabel(25, add)`: the y axis held the one label 25. When an option was given twice, `add` was kept only if the first copy held `add`; a first copy with no values (suboptions alone) leaves the default labels standing, so the later copy's `add` must hold.
+  - Resolution: Fixed 13dec2026. `_dash_rep_merge` keeps `add` when the earlier copy holds no values. Test: test_suboption_reporting.cscript AD-10, seen failing before the fix.
+
+- [ ] Title: A histogram under by() is drawn on an x axis that ends at the last bar; twoway's ends at the next label
+  - File Names and Line Numbers: dash_render_by.py (the panels' shared range); cause not found
+  - Description: Found 13dec2026 (pair cate-hist-by: `categraph histogram, by(south)` after cate). Stata's two panels run from 0 to 2 with the label 2; dash's run to about 1.75, the last bar's right edge, and the label 2 is not drawn. The plain graph (pair cate-hist) is right.
+  - Resolution: Open.
+
+- [ ] Title: Under by(), a dashed xline() or yline() is drawn with shorter dashes than twoway's
+  - File Names and Line Numbers: dash_render_by.py / dash_render_axes.py (reference lines of a by() panel); cause not found
+  - Description: Found 13dec2026 (pairs atet-hdid, trend-did, and `twoway scatter wage x, by(south) yline(5, lpattern(dash)) xline(1, lpattern(dash) extend)` on nlsw88). The lines are in twoway's places and colours; their dashes are about half as long and thinner than twoway's in the panels, while the same line on a plain graph matches. The by() legend's key of a dashed connected line is drawn with the shorter dashes too.
+  - Resolution: Open.
+
+- [ ] Title: A bold run inside a title ({bf:age}) and a subscript in an axis title ({&beta}{subscript:t}) are drawn plain
+  - File Names and Line Numbers: dash_render_text.py; cause not found
+  - Description: Found 13dec2026 (pairs cate-iate, granger-did, and `sysuse auto`, `dash scatter mpg weight, ytitle("{&beta}{subscript:t}") title("IATE function for {bf:age}")`). twoway draws "age" bold and the t lowered and small; dash draws "IATE function for age" in one weight and "βt" on one line. The entries of 3455 and 5960 covered other texts.
+  - Resolution: Open.

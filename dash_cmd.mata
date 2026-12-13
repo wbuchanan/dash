@@ -516,6 +516,11 @@ void _dash_cmd_sp_part(string scalar rest)
         ing = "^gr(a(p(h)?)?)?"
         word = "graph"
     }
+    // estat aggregation: graph and graph(), the whole word only.
+    if (anyof(tokens(st_local("_sp_flags")), "ingraphw")) {
+        ing = "^graph"
+        word = "graph"
+    }
     if (anyof(tokens(st_local("_sp_flags")), "inbounds")) {
         ing = "^graphb(o(u(n(d(s)?)?)?)?)?"
         word = "graphbounds"
@@ -1291,6 +1296,11 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
             got = got, nm
             val = val, m
         }
+        // A title, subtitle, note or caption given again with a text:
+        // the later one holds, as twoway's (estat trendplots, title()).
+        else if (anyof(("title", "subtitle", "note", "caption"), nm)) {
+            if (!anyof((",", ""), substr(strtrim(m), 1, 1)) & !ustrregexm(m, "(?<![a-z])(suffix|prefix)(?![a-z])")) val[k] = m
+        }
         // A reference line given again is a line more (caprojection's
         // xline(1, ...) and xline(2, ...)): the copies joined as the
         // graph's own are (_dash_refline_instances).
@@ -1321,6 +1331,9 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
     add = ""
     for (i = 1; i <= cols(got); i++) add = add + "," + qq + "g_" + got[i] + qq + ":" + qq + _dash_json_escape(val[i]) + qq
     if (sub != "") add = add + "," + qq + "sub" + qq + ":" + qq + _dash_json_escape(sub) + qq
+    // The whole combined graph's one legend is this panel's (mode
+    // "shared"): its legend() options go to the caller's local _sp_cleg.
+    if (strpos(mode, "shared")) st_local("_sp_cleg", strtrim(leg))
     // Its own legend, drawn where Stata's panel draws one.
     if (own) add = add + "," + qq + "g_legend" + qq + ":" + qq + _dash_json_escape(strpos(mode, "legend") ? (strtrim(leg) == "" ? "on" : strtrim(leg)) : "off") + qq
     for (i = 1; i <= n; i++) {
@@ -1433,6 +1446,27 @@ string scalar _dash_cmd_sp_bars(string scalar line)
     return("twoway" + out + (strtrim(tail) == "" ? "" : ", " + strtrim(tail)))
 }
 
+// _dash_cmd_sp_addopt(line, opt) -- a twoway command with one graph
+// option more: after the options its last piece holds, or after a comma
+// where that piece holds none (avplots' panels end "(line ...) || ||").
+string scalar _dash_cmd_sp_addopt(string scalar line, string scalar opt)
+{
+    string scalar  t
+    real rowvector at
+    real scalar    pos, last
+
+    t = strtrim(line)
+    while (substr(t, strlen(t) - 1, 2) == "||") t = strtrim(substr(t, 1, strlen(t) - 2))
+    pos = last = 1
+    while (pos <= strlen(t)) {
+        at = _dash_cmd_sp_scan(t, pos, "b")
+        if (at[2] != 3) break
+        pos = last = at[1] + 2
+    }
+    at = _dash_cmd_sp_scan(substr(t, last, .), 1, "c")
+    return(t + (at[2] == 1 ? " " : ", ") + opt)
+}
+
 // _dash_cmd_sp_var(fmt) -- the variable of the data in memory a stored
 // plot is written on for an axis whose own format is fmt: the first
 // numeric variable whose format is of fmt's kind (a date of the same
@@ -1539,6 +1573,9 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
     if (st_local("_sp_vlx") != "" & ustrregexm(t, "(xlabel\([ ]*,[ ]*valuelabels[ ]*\))")) t = subinstr(t, ustrregexs(1), "xlabel(" + strtrim(st_local("_sp_vlx")) + ")", 1)
     if (st_local("_sp_vly") != "" & ustrregexm(t, "(ylabel\([ ]*,[ ]*valuelabels[ ]*\))")) t = subinstr(t, ustrregexs(1), "ylabel(" + strtrim(st_local("_sp_vly")) + ")", 1)
     t = ustrregexrf(t, "(?<![A-Za-z0-9_(])nodraw(?![A-Za-z0-9_(])", "")
+    // A legend's order() written as one compound-quoted text (estat
+    // effectsplot: order(`" 4 "NIE" 5 "NDE" 6 "TE""')): the list itself.
+    t = ustrregexra(t, "(?<![A-Za-z0-9_])order\(" + char(96) + char(34) + "([ ]*[0-9][^" + char(96) + "]*?)" + char(34) + char(39) + "\)", "order($1)")
     // A label rule that is one empty text (bicplot: xlabel("", axis(2)
     // noticks add)): twoway draws no label and no tick for it, so with
     // add it adds nothing, and alone it is none.
@@ -1598,6 +1635,16 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
             if (typed == "lowess") drops = ("bwidth", "mean", "noweight", "logit", "adjust")
             else if (typed == "mspline") drops = ("bands", "n")
             else if (typed == "function") drops = ("range", "n", "droplines", "base")
+            // A histogram plot (categraph histogram): Stata stores its
+            // bars; what it counts by is dropped, and its own sign for
+            // "a bin wide", barwidth(-99), is the bins' step.
+            else if (typed == "histogram") {
+                drops = ("density", "fraction", "frequency", "percent", "start", "bin", "width", "discrete")
+                // (Its bars are a histogram's, by the scheme.)
+                if (!ustrregexm(opts, "(?<![a-z])pstyle\(")) opts = opts + " pstyle(histogram)"
+                opts = ustrregexra(opts, "barwidth\([ ]*-99[ ]*\)", st_local("_sp_hw") == "" ? "" : "barwidth(" + st_local("_sp_hw") + ")")
+                o = _dash_opt_tokens(opts)
+            }
             // (meta funnelplot's own plot types.)
             // (So is horizontal, but of the range line the limits
             // are drawn as.)

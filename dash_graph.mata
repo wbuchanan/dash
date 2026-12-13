@@ -1154,6 +1154,9 @@ string matrix _dash_family_opts(string scalar key)
 string rowvector _dash_family_overlay(string scalar key)
 {
     if (anyof(("c_teffects_overlap", "c_teoverlap", "c_lateoverlap"), key)) return(("| is not a twoway plot type", "varlist not allowed", "198", "101"))
+    // (WP-57b 57b-03, measured 13dec2026.)
+    if (anyof(("c_estat_trendplots", "c_estat_grangerplot", "c_estat_aggregation", "c_estat_effectsplot", "c_categraph"), key)) return(("option | not allowed", "varlist not allowed", "198", "101"))
+    if (key == "c_estat_atetplot") return(("| is not a twoway plot type", "cohort || not found", "198", "198"))
     if (anyof(("c_tebalance_density", "c_latebal_density"), key)) return(("| is not a twoway plot type", "| invalid name", "198", "198"))
     return(("option | not allowed", "| invalid name", "198", "198"))
 }

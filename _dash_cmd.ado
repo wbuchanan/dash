@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density c_estat_trendplots c_estat_grangerplot c_estat_atetplot c_estat_aggregation c_estat_effectsplot c_categraph
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -1005,6 +1005,10 @@ program define _dash_cmd_stata_points, rclass
         quietly generate long `_sp_at' = _n
     }
     local _sp_draw nodraw name(`_sp_g')
+    // A command that refuses nodraw (estat trendplots) is run with
+    // graphics off, put back as they were once it has run.
+    local _sp_goff : list posof "goff" in _sp_flags
+    if `_sp_goff' local _sp_draw name(`_sp_g')
     local _sp_why with nograph
     local _sp_idv ""
     if `: list posof "ids" in _sp_flags' {
@@ -1041,8 +1045,13 @@ program define _dash_cmd_stata_points, rclass
     // (A later graph of several: Stata printed with the first.)
     local _sp_say noisily
     if "$dash__sp_pick" != "" local _sp_say quietly
+    if `_sp_goff' {
+        local _sp_gfx `c(graphics)'
+        set graphics off
+    }
     capture `_sp_say' `_sp_cmd' `macval(_sp_head)', `macval(_sp_opts)' `_sp_draw'
     local _sp_rc = _rc
+    if `_sp_goff' set graphics `_sp_gfx'
     // r() is Stata's command's: taken before the rows are put back
     // (drop leaves its own r()).
     if !`_sp_rc' return add
@@ -1164,6 +1173,7 @@ program define _dash_cmd_stata_points, rclass
             mata: _dash_cmd_sp_ride(st_local("_sp_line"), "", "", "", "", "", st_local("_sp_own"), 0)
             local _sp_off 1
         }
+        local _sp_cmdline `"`.`_sp_g'.command'"'
         forvalues _sp_q = 1/`_sp_nq' {
             local _sp_gp .`_sp_g'
             if `_sp_grid' local _sp_gp .`_sp_g'.graphs[`_sp_q']
@@ -1261,6 +1271,13 @@ program define _dash_cmd_stata_points, rclass
                     local _sp_fy `"``_sp_at'.serset.sers[`_sp_y'].format'"'
                     local _sp_fx `"``_sp_at'.serset.sers[`_sp_x'].format'"'
                 }
+                // A histogram plot's bars (categraph histogram) are as
+                // wide as the plot holds them: the bins' width.
+                if `"`_sp_type'"' == "rbar" {
+                    local _sp_hw ""
+                    capture local _sp_hw = ``_sp_at'.bar_size'
+                    if "`_sp_hw'" == "." local _sp_hw ""
+                }
                 frame `_sp_fr' {
                     serset set `_sp_id'
                     serset use, clear
@@ -1271,7 +1288,39 @@ program define _dash_cmd_stata_points, rclass
             global dash__sp_lab ""
             global dash__sp_pos ""
             local _sp_line `"``_sp_gp'.command'"'
-            if `"`_sp_fam'"' == "by" local _sp_line `"`.`_sp_g'.command'"'
+            if `"`_sp_fam'"' == "by" {
+                local _sp_line `"`.`_sp_g'.command'"'
+                // A line Stata added to this panel alone (estat
+                // atetplot: each cohort's first treated period): the
+                // panel's own xline() or yline(), as the panel holds it.
+                local _sp_k 0
+                capture local _sp_k = ``_sp_gp'.plotregion1._xylines.arrnels'
+                forvalues _sp_i = 1/`_sp_k' {
+                    local _sp_lz = ``_sp_gp'.plotregion1._xylines[`_sp_i'].z'
+                    local _sp_lo `"``_sp_gp'.plotregion1._xylines[`_sp_i'].ord.setting'"'
+                    if !inlist(`"`_sp_lo'"', "x", "y") continue
+                    mata: st_local("_sp_has", strofreal(ustrregexm(st_local("_sp_line"), "(?<![A-Za-z0-9_])" + st_local("_sp_lo") + "line\(")))
+                    if `_sp_has' continue
+                    local _sp_lx ""
+                    if "``_sp_gp'.plotregion1._xylines[`_sp_i'].style.extend_low.istrue'" == "1" local _sp_lx extend
+                    local _sp_add `"`_sp_lo'line(`_sp_lz', lpattern(``_sp_gp'.plotregion1._xylines[`_sp_i'].style.linestyle.pattern.stylename') lcolor(``_sp_gp'.plotregion1._xylines[`_sp_i'].style.linestyle.color.stylename') lwidth(``_sp_gp'.plotregion1._xylines[`_sp_i'].style.linestyle.width.stylename') `_sp_lx')"'
+                    mata: st_local("_sp_line", _dash_cmd_sp_addopt(st_local("_sp_line"), st_local("_sp_add")))
+                }
+            }
+            // graph combine's xcommon and ycommon: the one scale Stata
+            // gave the panels, as each panel holds it (estat trendplots:
+            // 0 to 10 where the panels' own labels run from 1).
+            if `"`_sp_fam'"' == "combine" {
+                foreach _sp_a in x y {
+                    mata: st_local("_sp_has", strofreal(ustrregexm(st_local("_sp_cmdline"), "(?<![A-Za-z0-9_])" + st_local("_sp_a") + "com(m(o(n)?)?)?(?![A-Za-z0-9_(])")))
+                    if !`_sp_has' continue
+                    local _sp_lo .
+                    local _sp_hi .
+                    capture local _sp_lo = ``_sp_gp'.plotregion1.`_sp_a'scale.curmin'
+                    capture local _sp_hi = ``_sp_gp'.plotregion1.`_sp_a'scale.curmax'
+                    if `_sp_lo' < . & `_sp_hi' < . mata: st_local("_sp_line", _dash_cmd_sp_addopt(st_local("_sp_line"), "`_sp_a'scale(range(`_sp_lo' `_sp_hi'))"))
+                }
+            }
             if `: length local _sp_base' local _sp_line : copy local _sp_base
             if "`_sp_idv'" != "" local _sp_line : subinstr local _sp_line "mlabel(`_sp_idv')" "", all
             // A box plot's command, written as the twoway command of
@@ -1347,6 +1396,15 @@ program define _dash_cmd_stata_points, rclass
                 if `"`_sp_fam'"' == "combine" {
                     local _sp_pm own
                     if `"``_sp_gp'.legend.draw_view.setting'"' == "yes" local _sp_pm own legend
+                    // One legend for the whole combined graph (estat
+                    // trendplots: Stata puts the first panel's legend
+                    // right of the panels): the first panel's legend()
+                    // goes to the grid (the local _sp_cleg).
+                    if `_sp_q' == 1 {
+                        local _sp_shared 0
+                        capture local _sp_shared = `.`_sp_g'.legend.draw_view.istrue'
+                        if "`_sp_shared'" == "1" local _sp_pm `_sp_pm' shared
+                    }
                     // (The heading's size, by its name in the graph.)
                     capture local _sp_pm `_sp_pm' size=``_sp_gp'.subtitle.style.size.stylename'
                 }
@@ -1373,6 +1431,7 @@ program define _dash_cmd_stata_points, rclass
                 if `_ct_n_`_sp_o'' local _sp_top `"`macval(_sp_top)' `_sp_o'(`macval(_ct_`_sp_o')')"'
             }
             mata: _dash_cmd_pg = ("pg_words", strtrim(st_local("_sp_words")), "pg_ycommon", st_local("_ct_n_ycommon"), "pg_xcommon", st_local("_ct_n_xcommon"), "pg_altshrink", st_local("_ct_n_altshrink"))
+            if "`_sp_shared'" == "1" mata: _dash_cmd_pg = _dash_cmd_pg, ("pg_legend", (st_local("_sp_cleg") == "" ? "on" : st_local("_sp_cleg")))
             foreach _sp_o in title subtitle caption note l1title l2title b1title b2title t1title t2title r1title r2title {
                 if `_ct_n_`_sp_o'' mata: _dash_cmd_pg = _dash_cmd_pg, ("pg_raw_" + st_local("_sp_o"), st_local("_ct_" + st_local("_sp_o")))
             }
@@ -1447,6 +1506,48 @@ end
 program define _dash_cmd_k_c_latebal_density, rclass
     version 19
     _dash_cmd_stata_points "latebalance density" "" `macval(0)'
+    return add
+end
+
+// WP-57b 57b-03: the graphs after didregress, xtdidregress, hdidregress
+// and xthdidregress, mediate and cate, on the stored-points route.
+// estat trendplots refuses nodraw (measured 13dec2026): it is run with
+// graphics off ("goff").  estat aggregation draws by graph or
+// graph(<options>), the whole word only, and takes nodraw and name()
+// inside it ("ingraphw").
+program define _dash_cmd_k_c_estat_trendplots, rclass
+    version 19
+    _dash_cmd_stata_points "estat trendplots" "goff" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_grangerplot, rclass
+    version 19
+    _dash_cmd_stata_points "estat grangerplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_atetplot, rclass
+    version 19
+    _dash_cmd_stata_points "estat atetplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_aggregation, rclass
+    version 19
+    _dash_cmd_stata_points "estat aggregation" "graph ingraphw" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_estat_effectsplot, rclass
+    version 19
+    _dash_cmd_stata_points "estat effectsplot" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_categraph, rclass
+    version 19
+    _dash_cmd_stata_points "categraph" "" `macval(0)'
     return add
 end
 

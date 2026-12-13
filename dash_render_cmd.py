@@ -58,7 +58,9 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_mdsconfig", "c_mdsshepard", "c_procoverlay",
                   "c_tebalance_box", "c_tebalance_density",
                   "c_teffects_overlap", "c_teoverlap", "c_lateoverlap",
-                  "c_latebal_density")
+                  "c_latebal_density",
+                  "c_estat_trendplots", "c_estat_grangerplot", "c_estat_atetplot",
+                  "c_estat_aggregation", "c_estat_effectsplot", "c_categraph")
 
 
 #: Those of them Stata computes from the data in memory, or from the

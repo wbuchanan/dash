@@ -406,6 +406,165 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w57b_run' {
 }
 * ==== end S02 ====
 
+* ==== S03 the difference-in-differences, mediation and CATE plots (section 57b-03) ====
+
+if inlist("`only'", "", "S03") & `: list posof "S03" in w57b_run' {
+    display as text "S03 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57b_expect
+    global cert_pt_inside
+    global cert_pt_nodraw
+    quietly do "cert_points.do"
+    quietly do "cert_teib_data.do"
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q57b03-1: every measured form of estat trendplots, estat
+    // grangerplot, estat atetplot, estat aggregation with graph,
+    // estat effectsplot and categraph draws Stata's own plots with
+    // Stata's points (cert_stored).  estat trendplots refuses nodraw
+    // and is read with graphics off; estat aggregation takes the
+    // graph's options inside graph().
+    // data @ command @ plots @ a text the stored graph holds.
+    // ------------------------------------------------------------
+    local s03_cases `""did@estat trendplots@4@Graphical diagnostics for parallel trends" "did@estat trendplots, omeans@2@Observed means" "did@estat trendplots, line1opts(lcolor(red)) title(Typed)@4@Typed" "did@estat grangerplot@2@&beta" "did@estat grangerplot, nleads(2) nlags(2)@2@&beta" "xtdid@estat trendplots@4@Linear-trends model" "xtdid@estat grangerplot@2@&beta" "hdid@estat atetplot@6@Cohort 5" "hdid@estat atetplot, title(Typed) ciopts(lcolor(red))@6@Typed" "hdid@estat atetplot, sci@6@Cohort 7" "hdid@estat aggregation, cohort graph@2@ATET over cohort" "hdid@estat aggregation, dynamic graph@2@Duration of exposure ATET" "hdid@estat aggregation, dynamic graph(title(Typed) xtitle(Typed x))@2@Typed x" "hdid@estat aggregation, graph@2@Overall ATET" "hdid@estat aggregation, time graph@2@ATET" "xthdidtwfe@estat atetplot@4@Cohort" "xthdidtwfe@estat aggregation, graph@2@ATET" "xthdid@estat atetplot@6@Cohort" "xthdid@estat aggregation, dynamic graph@2@ATET" "categ@categraph gateplot@2@Lives in the south" "categ@categraph gateplot, title(Typed)@2@Typed" "cate@categraph histogram@1@IATE predictions" "cate@categraph histogram, bins(10) title(Typed)@1@Typed" "cate@categraph histogram, by(south)@2@Not south" "cate@categraph iateplot age@2@Age in current year" "med@estat effectsplot@6@Effects plot" "med@estat effectsplot, title(Typed) ciopts(lcolor(red))@6@Typed""'
+    local s03_k 0
+    local s03_was ""
+    foreach c of local s03_cases {
+        local ++s03_k
+        mata: st_local("s03_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s03_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s03_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s03_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s03_data'" != "`s03_was'" {
+            quietly tb_data `s03_data'
+            local s03_was `s03_data'
+        }
+        global cert_pt_inside = cond(strpos(`"`s03_cmd'"', "estat aggregation"), "graph", "")
+        global cert_pt_nodraw = cond(strpos(`"`s03_cmd'"', "estat trendplots") & !strpos(`"`s03_cmd'"', "omeans"), "off", "")
+        cert_stored Q57b03-1 q57b03a`s03_k' `s03_n' `"`s03_text'"' : `s03_cmd'
+    }
+    global cert_pt_inside
+    global cert_pt_nodraw
+    _w57b_done Q57b03-1 "the difference-in-differences, mediation and CATE plots draw Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q57b03-2: what Stata's graph holds beside its points is drawn
+    // (A-88, A-89).  categraph histogram's bars are as wide as
+    // Stata's (the plot's bar_size) in the histogram's style; estat
+    // atetplot's panels hold their cohort's vertical line, in the
+    // scheme's line style as Stata's graph holds it; estat
+    // effectsplot's legend is Stata's three labels; estat
+    // trendplots' two panels share one legend and the scales Stata
+    // gave them, and a typed title() titles the panels; estat
+    // aggregation's y labels keep the default ones beside the added
+    // 0; estat grangerplot, post posts; estat aggregation without
+    // graph draws nothing (D117); graphics stay as they were.
+    // ------------------------------------------------------------
+    local s03_gfx `c(graphics)'
+    quietly tb_data cate
+    quietly categraph histogram, nodraw name(q57b03s, replace)
+    local s03_bw `.q57b03s.plotregion1.plot1.bar_size'
+    graph drop q57b03s
+    capture noisily dash categraph histogram, name(q57b03b1)
+    _w57b_expect Q57b03-2 "(_rc == 0)" "dash categraph histogram rc `=_rc'"
+    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q57b03b1"), char(34) + "barwidth" + char(34) + ":" + char(34) + "`s03_bw'" + char(34) + "," + char(34) + "pstyle" + char(34) + ":" + char(34) + "histogram" + char(34)) > 0))
+    _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash categraph histogram: the bars are not Stata's width (`s03_bw') in the histogram's style"
+
+    quietly tb_data hdid
+    capture noisily dash estat atetplot, name(q57b03b2)
+    _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat atetplot rc `=_rc'"
+    foreach s03_c in 5 7 {
+        mata: st_local("s03_ok", strofreal(ustrregexm(st_global("dash_json_q57b03b2"), "xline" + char(34) + ":" + char(34) + "`s03_c', lpattern\([a-z_]+\) lcolor\([a-z0-9]+\) lwidth\([a-z]+\) extend" + char(34) + "," + char(34) + "sub" + char(34) + ":" + char(34) + "Cohort `s03_c'" + char(34))))
+        _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat atetplot: cohort `s03_c''s panel does not hold its vertical line"
+    }
+    capture noisily dash estat aggregation, graph name(q57b03b3)
+    _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat aggregation, graph rc `=_rc'"
+    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q57b03b3"), char(34) + "ylabel" + char(34) + ":" + char(34) + "0, format(%10.0g) add" + char(34)) > 0))
+    _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat aggregation, graph: the y labels are not the default ones with 0 added"
+    capture noisily dash estat aggregation, dynamic name(q57b03n)
+    _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat aggregation without graph rc `=_rc'"
+    _w57b_expect Q57b03-2 `"(`"${dash_json_q57b03n}"' == "")"' "dash estat aggregation without graph stored a graph"
+
+    quietly tb_data med
+    capture noisily dash estat effectsplot, name(q57b03b4)
+    _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat effectsplot rc `=_rc'"
+    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q57b03b4"), "order( 4 \" + char(34) + "NIE\" + char(34) + " 5 \" + char(34) + "NDE\" + char(34) + " 6 \" + char(34) + "TE\" + char(34) + ")") > 0))
+    _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat effectsplot: the legend is not Stata's NIE, NDE and TE"
+    capture noisily dash estat effectsplot, addplot(function y = 1, range(0 1)) name(q57b03b5)
+    _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat effectsplot, addplot() rc `=_rc'"
+
+    quietly tb_data did
+    capture noisily dash estat trendplots, title("Typed") name(q57b03b6)
+    _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat trendplots, title() rc `=_rc'"
+    mata: s03_j = st_global("dash_json_q57b03b6")
+    mata: st_local("s03_ok", strofreal(strpos(s03_j, char(34) + "pg_legend" + char(34) + ":" + char(34) + "label(1 ") > 0 & strpos(s03_j, "order(1 \" + char(34) + "Control\" + char(34) + " 2 \" + char(34) + "Treatment\" + char(34) + ")") > 0))
+    _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat trendplots: the panels do not share Stata's legend"
+    mata: st_local("s03_ok", strofreal(strpos(s03_j, char(34) + "g_xscale" + char(34) + ":" + char(34) + "range(0 10)" + char(34) + "," + char(34) + "g_yscale" + char(34) + ":" + char(34) + "range(1 6)" + char(34)) > 0))
+    _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat trendplots: the panels do not hold the scales Stata gave them"
+    mata: st_local("s03_ok", strofreal(length(ustrsplit(s03_j, char(34) + "g_title" + char(34) + ":" + char(34) + "\\" + char(34) + "Typed")) - 1 == 2 & strpos(s03_j, "Graphical diagnostics for parallel trends") > 0))
+    _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat trendplots, title(): the two panels are not titled as typed under Stata's own title"
+    mata: mata drop s03_j
+    capture noisily dash estat grangerplot, addplot(function y = 0.5, range(-3 3)) name(q57b03b7)
+    _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat grangerplot, addplot() rc `=_rc'"
+    _w57b_expect Q57b03-2 `"("`e(cmd)'" == "didregress")"' "dash estat grangerplot did not leave the model's results (e(cmd) `e(cmd)')"
+    capture noisily dash estat grangerplot, post name(q57b03b8)
+    _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat grangerplot, post rc `=_rc'"
+    _w57b_expect Q57b03-2 `"("`e(cmd)'" != "didregress")"' "dash estat grangerplot, post did not post its results (e(cmd) `e(cmd)')"
+    _w57b_expect Q57b03-2 `"("`c(graphics)'" == "`s03_gfx'")"' "graphics are `c(graphics)', were `s03_gfx'"
+    _w57b_done Q57b03-2 "bar widths, reference lines, legends, scales and titles are Stata's"
+
+    // ------------------------------------------------------------
+    // Q57b03-3: Stata's refusals are dash's, code for code (no
+    // estimates, an estimator the command does not follow, ||, by(),
+    // if, an option Stata does not have, a kind or a word cut short,
+    // addplot() where Stata refuses it, two variables), and a word
+    // Stata takes short is taken short.  data @ command.
+    // ------------------------------------------------------------
+    local s03_cases `""panel@estat trendplots" "panel@estat grangerplot" "panel@estat atetplot" "panel@estat aggregation, graph" "nls@estat effectsplot" "nls@categraph histogram" "ipw@estat effectsplot" "did@estat atetplot" "did@estat aggregation, graph" "did@estat trendplots, ptrends" "did@estat trendplots || scatter y t" "did@estat trendplots, omeans || scatter y t" "did@estat trendplots if t > 2" "did@estat trendplots, by(g)" "did@estat grangerplot || scatter y t" "did@estat grangerplot, by(g)" "hdid@estat trendplots" "hdid@estat atetplot || scatter y t" "hdid@estat atetplot, title(a) || scatter y t" "hdid@estat atetplot, addplot(function y = 1)" "hdid@estat aggregation, gr" "hdid@estat aggregation, grap" "hdid@estat aggregation, graph || scatter y t" "med@estat effectsplot, horizontal" "med@estat effectsplot || scatter wage age" "med@estat effectsplot, by(south)" "categ@categraph gate" "cate@categraph" "cate@categraph gateplot" "cate@categraph his" "cate@categraph iat age" "cate@categraph iateplot age grade" "cate@categraph iateplot age, addplot(function y = 1)" "cate@categraph histogram || scatter wage age" "cate@categraph iateplot age, by(south)""'
+    local s03_was ""
+    foreach c of local s03_cases {
+        mata: st_local("s03_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s03_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s03_data'" != "`s03_was'" {
+            quietly tb_data `s03_data'
+            local s03_was `s03_data'
+        }
+        local ++s03_k
+        local s03_sep = cond(strpos(`"`s03_cmd'"', ","), "", ",")
+        set graphics off
+        capture `s03_cmd'`s03_sep' name(q57b03x, replace)
+        local s03_rc = _rc
+        set graphics `s03_gfx'
+        capture graph drop _all
+        _w57b_expect Q57b03-3 "(`s03_rc' != 0)" "Stata takes `s03_cmd': not a refusal"
+        capture dash `s03_cmd'`s03_sep' name(q57b03e`s03_k')
+        _w57b_expect Q57b03-3 "(_rc == `s03_rc')" "dash `s03_cmd' rc `=_rc', Stata's `s03_rc'"
+    }
+    local s03_cases `""did@estat trendplot" "hdid@estat atetp" "hdid@estat aggreg, graph" "med@estat effectsp" "categ@categraph gatep" "cate@categraph hist" "cate@categraph iatep age""'
+    foreach c of local s03_cases {
+        mata: st_local("s03_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s03_cmd", ustrsplit(st_local("c"), "@")[2])
+        quietly tb_data `s03_data'
+        local ++s03_k
+        local s03_sep = cond(strpos(`"`s03_cmd'"', ","), "", ",")
+        capture dash `s03_cmd'`s03_sep' name(q57b03e`s03_k')
+        _w57b_expect Q57b03-3 "(_rc == 0)" "dash `s03_cmd' rc `=_rc'"
+    }
+    // A word cut shorter than Stata takes it is no command of dash's.
+    quietly tb_data hdid
+    foreach s03_cmd in "estat grangerplo" "estat aggre, graph" "estat atet" {
+        local ++s03_k
+        local s03_sep = cond(strpos(`"`s03_cmd'"', ","), "", ",")
+        capture `s03_cmd'`s03_sep' nodraw
+        _w57b_expect Q57b03-3 "(_rc != 0)" "Stata takes `s03_cmd'"
+        capture dash `s03_cmd'`s03_sep' name(q57b03e`s03_k')
+        _w57b_expect Q57b03-3 "(_rc == 198)" "dash `s03_cmd' rc `=_rc', expected 198"
+    }
+    _w57b_done Q57b03-3 "Stata's refusals and words are dash's"
+    display as text "S03 end " c(current_date) " " c(current_time)
+}
+* ==== end S03 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

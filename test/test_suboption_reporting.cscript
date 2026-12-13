@@ -1045,6 +1045,15 @@ if `ad_bad' {
     local faillist "`faillist' AD-05"
 }
 else display as text "AD-05 PASS: ylabel(25, nolabels) ylabel(35, add) appends, nolabels kept"
+// (axis_add_truth.json noticks, measured again 13dec2026 with format():
+// after a copy that holds no values, the default ticks are not replaced,
+// and add holds.  BUGS.md 13dec2026: estat aggregation's y labels.)
+_ad_case AD-10 `"ylabel(, noticks) ylabel(25, add)"' `"25, noticks add"'
+if `ad_bad' {
+    local nfail = `nfail' + 1
+    local faillist "`faillist' AD-10"
+}
+else display as text "AD-10 PASS: ylabel(, noticks) ylabel(25, add) keeps add"
 dash clear
 capture noisily dash (scatter mpg weight, ylabel(25, add)), ylabel(35, add) name(zad)
 local rc = _rc

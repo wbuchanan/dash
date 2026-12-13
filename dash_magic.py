@@ -224,6 +224,12 @@ _FIRST_WORDS = (
     (("teoverlap",), (), "c_teoverlap", True),
     (("lateoverlap",), (), "c_lateoverlap", True),
     (("latebalance",), ("den", "dens", "densi", "densit", "density"), "c_latebal_density", True),
+    (("estat",), ("trendplot", "trendplots"), "c_estat_trendplots", True),
+    (("estat",), ("grangerplot",), "c_estat_grangerplot", True),
+    (("estat",), ("atetp", "atetpl", "atetplo", "atetplot"), "c_estat_atetplot", True),
+    (("estat",), ("aggreg", "aggrega", "aggregat", "aggregati", "aggregatio", "aggregation"), "c_estat_aggregation", True),
+    (("estat",), ("effectsp", "effectspl", "effectsplo", "effectsplot"), "c_estat_effectsplot", True),
+    (("categraph",), (), "c_categraph", True),
     # END table first_words
 )
 

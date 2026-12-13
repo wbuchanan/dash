@@ -6204,6 +6204,9 @@ def _dash_ladder_panels(spec):
             for key in ("ycommon", "xcommon", "altshrink", "by"):
                 pg[key] = _dash_panel_flag(c0.get("pg_" + key))
             pg["words"] = str(c0.get("pg_words", "") or "")
+            # One legend for the whole combined graph, right of the
+            # panels (estat trendplots): its legend() options.
+            pg["legend"] = str(c0.get("pg_legend", "") or "")
             go["panels"] = [pans[k] for k in order]
             go["panel_grid"] = pg
         return spec
@@ -6338,21 +6341,36 @@ def _dash_panel_grid_route(spec):
                         for t in [go] + [p.get("graph_options")
                                          for p in pans]
                         if isinstance(t, dict))
+            shared = str(pg.get("legend", "") or "").strip()
             if isby:
                 # A by() graph: its legend, its subtitles and its regions
                 # are by()'s own, as its words say.
                 pass
             else:
-                if not asked:
-                    go["legend"] = "off"
-                # graph combine draws no key of its own: a panel asked
-                # for one draws its own.
-                words.append("legend(off)")
+                if shared:
+                    # Stata drew the first panel's legend once, right of
+                    # the panels (estat trendplots): by()'s one legend,
+                    # at 3 o'clock.
+                    go["legend"] = "" if shared == "on" else shared
+                    words.append("legend(position(3))")
+                    # (The legend's entries are read from the panels'
+                    # own: each holds its text, and by() draws one.)
+                    for p in pans:
+                        if isinstance(p, dict) and isinstance(
+                                p.get("graph_options"), dict):
+                            p["graph_options"]["legend"] = go["legend"]
+                else:
+                    if not asked:
+                        go["legend"] = "off"
+                    # graph combine draws no key of its own: a panel
+                    # asked for one draws its own.
+                    words.append("legend(off)")
                 # A panel that is a graph of its own and holds a legend
                 # (irf cgraph) draws it under itself, as by(, ilegends).
-                if any(str((p.get("graph_options") or {}).get("legend", "")
-                           or "").strip() not in ("", "off")
-                       for p in pans if isinstance(p, dict)):
+                if not shared and any(
+                        str((p.get("graph_options") or {}).get("legend", "")
+                            or "").strip() not in ("", "off")
+                        for p in pans if isinstance(p, dict)):
                     words.append("ilegends")
                 if not str(go.get("subtitle", "") or "").strip():
                     # graph combine's graphs: no box behind a subtitle.

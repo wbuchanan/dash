@@ -7,9 +7,12 @@
 Stata's treatment-effect, item-response, Bayesian and model-averaging graphs (tebalance box and density, teffects overlap, lateoverlap, latebalance density, the graphs of didregress, hdidregress and xthdidregress, estat effectsplot, categraph, irtgraph, bayesgraph and bmagraph), drawn by dash in saved pages and notebooks.
 
 - `dash tebalance density`, `dash tebalance box`, `dash teffects overlap`, `dash teoverlap`, `dash lateoverlap` and `dash latebalance density` draw Stata's balance and overlap plots after the treatment-effects estimators, from the numbers Stata computes: the densities a line a treatment level, the raw and weighted (or matched) panels side by side, and `tebalance box`'s boxes with their whiskers, caps, medians and outside values. `addplot()` of the overlap plots is drawn. Stata's refusals are dash's: no estimates, an estimator the command does not follow, `by()`, `if`, and `||` after the command.
+- `dash estat trendplots`, `dash estat grangerplot`, `dash estat atetplot`, `dash estat aggregation` (with `graph`), `dash estat effectsplot` and `dash categraph` (`histogram`, `gateplot`, `iateplot`) draw Stata's graphs after `didregress`, `xtdidregress`, `hdidregress`, `xthdidregress`, `mediate` and `cate`, from the numbers Stata computes: the two panels of the parallel-trends diagnostics under their shared legend and the scales Stata gave them, each cohort's panel with its own vertical line, the histogram's bars at Stata's width, the effects plot under Stata's legend. `estat aggregation` without `graph` draws nothing, with a note. Stata's refusals are dash's, code for code, and the short words Stata takes are taken (`trendplot`, `atetp`, `aggreg`, `effectsp`, `hist`, `gatep`, `iatep`).
+- A combined graph that Stata draws with one legend for all its panels is drawn with that legend, and its panels keep the common scale Stata gave them (`avplots, ycommon` too).
 
 ### Fixed in 0.7.1
 
+- `ylabel(, format(%9.2f)) ylabel(0, add)`: a label added after an option with no values keeps the default labels, as in twoway (only the added label was drawn).
 - Under `by()`, an x tick label at the start of the axis was cut at its left; it is drawn whole.
 
 ## 0.7.0, 13dec2026

@@ -8,7 +8,8 @@
 *! several: Stata's <name><pick>), cert_pt_rowvar (a plot Stata stores
 *! sorted, stored a point an observation: the variable its x is),
 *! cert_pt_inside (the command's own option that takes the graph's
-*! options, as typed: graph, gr, graphbounds ...).
+*! options, as typed: graph, gr, graphbounds ...), cert_pt_nodraw ("off":
+*! the command refuses nodraw and is run with graphics off).
 
 // cert_points <id> <dash graph> : <Stata command>  -- Stata's own command
 // is run with nodraw and each of its plots' serset is read as it stands;
@@ -36,7 +37,17 @@ program define cert_points, rclass
         mata: cpt_n = "(nodraw name(" + st_local("g") + ")"
         mata: st_local("stcmd", substr(cpt_c, 1, cpt_i - 1) + (substr(cpt_a, 1, 1) == "(" ? cpt_n + " " + substr(cpt_a, 2, .) : cpt_n + ")" + cpt_a))
     }
-    quietly `stcmd'
+    // A command that refuses nodraw (estat trendplots): drawn with
+    // graphics off, $cert_pt_nodraw being "off".
+    if "$cert_pt_nodraw" == "off" {
+        local gfx `c(graphics)'
+        set graphics off
+        capture noisily quietly `0'`sep' name(`g')
+        local grc = _rc
+        set graphics `gfx'
+        if `grc' exit `grc'
+    }
+    else quietly `stcmd'
     // One graph of several (marginsplot, graphdimension()): Stata's
     // <name>$cert_pt_pick.
     local gall `g'

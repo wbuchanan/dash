@@ -2429,7 +2429,13 @@ string matrix _dash_first_words()
              "teffects", "overlap", "teffects", "overlap", "c_teffects_overlap", "_dash_cmd", "", "1", "" \
              "teoverlap", "", "teoverlap", "", "c_teoverlap", "_dash_cmd", "", "1", "" \
              "lateoverlap", "", "lateoverlap", "", "c_lateoverlap", "_dash_cmd", "", "1", "" \
-             "latebalance", "density", "latebalance", "den", "c_latebal_density", "_dash_cmd", "", "1", "")
+             "latebalance", "density", "latebalance", "den", "c_latebal_density", "_dash_cmd", "", "1", "" \
+             "estat", "trendplots", "estat", "trendplot", "c_estat_trendplots", "_dash_cmd", "", "1", "" \
+             "estat", "grangerplot", "estat", "grangerplot", "c_estat_grangerplot", "_dash_cmd", "", "1", "" \
+             "estat", "atetplot", "estat", "atetp", "c_estat_atetplot", "_dash_cmd", "", "1", "" \
+             "estat", "aggregation", "estat", "aggreg", "c_estat_aggregation", "_dash_cmd", "", "1", "" \
+             "estat", "effectsplot", "estat", "effectsp", "c_estat_effectsplot", "_dash_cmd", "", "1", "" \
+             "categraph", "", "categraph", "", "c_categraph", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }
@@ -15754,7 +15760,9 @@ string scalar _dash_rep_merge(string scalar key, string scalar v1,
     sub = _dash_rep_subs(s1, s2, cat, drop, key)
     if (cat == "L") {
         a1   = anyof(strlower(_dash_rep_toks(s1, 1)), "add")
-        keep = (has2 ? (add & a1) : a1)
+        // (After a copy that held no values the default ticks stand,
+        // and add holds: axis_add_truth.json noticks; BUGS.md 13dec2026.)
+        keep = (has2 ? (add & (a1 | strtrim(b1) == "")) : a1)
         if (keep) sub = sub + (sub != "" ? " " : "") + "add"
     }
     return(body + (sub != "" ? ", " + sub : ""))
