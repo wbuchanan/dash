@@ -1146,10 +1146,16 @@ string matrix _dash_family_opts(string scalar key)
 // return code).  Measured 03dec2026 for graph bar, graph hbar and graph
 // dot, the same for the three (test/fixtures/
 // wp52_command_words_truth.json, overlay); a key with no measurement
-// takes the same lines.
+// takes the same lines.  The fourth is the code when no comma comes
+// before the ||.  Measured 13dec2026 (WP-57b 57b-02) for the overlap and
+// density plots after the treatment-effects estimators: Stata's twoway
+// reads the || after the comma, and teffects overlap, teoverlap and
+// lateoverlap, which take no variable, refuse one before it, r(101).
 string rowvector _dash_family_overlay(string scalar key)
 {
-    return(("option | not allowed", "| invalid name", "198"))
+    if (anyof(("c_teffects_overlap", "c_teoverlap", "c_lateoverlap"), key)) return(("| is not a twoway plot type", "varlist not allowed", "198", "101"))
+    if (anyof(("c_tebalance_density", "c_latebal_density"), key)) return(("| is not a twoway plot type", "| invalid name", "198", "198"))
+    return(("option | not allowed", "| invalid name", "198", "198"))
 }
 
 // _dash_graph_overlay(text, key) -- the first || of a family command
@@ -1189,7 +1195,7 @@ void _dash_graph_overlay(string scalar text, string scalar key)
                 st_local("_go_msg", "invalid '" + ustrregexs(1) + "'")
             }
             else st_local("_go_msg", r[1])
-            st_local("_go_rc", r[3])
+            st_local("_go_rc", comma ? r[3] : r[4])
             return
         }
         i++

@@ -667,6 +667,97 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     _dash_cmd_sp_pl = _dash_cmd_sp_pl \ (type, yname, (x2 < . ? "4" : (y2 < . ? "3" : "2")), strofreal(rows(D)), xname, "")
 }
 
+// _dash_cmd_sp_box() -- the layers of a box plot Stata's own command
+// drew under by() (tebalance box: graph box <control> <treated>,
+// by(<raw or matched>); WP-57b 57b-02), from the panel's serset, the
+// data in memory: _values, _variables (the box's number) and _box_sort
+// (1 the median, 2 and 3 the quartiles, 4 and 5 the adjacent values,
+// 9999 a value outside).  Stata computed the numbers; a box is written
+// as twoway would draw it from them, at x = 1, 2, ... a box wide apart
+// with graph box's gap between: its box (rbar), its two whiskers
+// (rspike), the caps across the adjacent values and the median across
+// the box (pcspike), and its values outside (scatter), each recorded by
+// _dash_cmd_sp_layer.  Left in the caller's locals: _sp_n, the count of
+// layers; _sp_boxplots, the plots as a twoway command holds them, a
+// box's parts in its own pstyle; _sp_boxopts, the legend's order (a
+// key a box, labelled by the caller's _sp_bl<j>, the graph's own legend
+// labels), and an x axis that is not drawn, as graph box has none.
+void _dash_cmd_sp_box()
+{
+    real matrix    S, O
+    real colvector vars
+    real scalar    j, k, x, w, c, step, med, lo, hi, alo, ahi
+    string scalar  plots, ord, ps, lab
+
+    S = st_nobs() ? st_data(., (1, 2, 3)) : J(0, 3, .)
+    vars = rows(S) ? uniqrows(S[., 2]) : J(0, 1, .)
+    // A box's width, the caps' half width (alsize: 67 percent of the
+    // box's) and the step from a box to the next (the scheme's gap of
+    // a third of a box).
+    w = 1
+    c = 0.67 * w / 2
+    step = w * 4 / 3
+    k = 0
+    plots = ""
+    ord = ""
+    for (j = 1; j <= rows(vars); j++) {
+        med = _dash_cmd_sp_box_at(S, vars[j], 1)
+        lo = _dash_cmd_sp_box_at(S, vars[j], 2)
+        hi = _dash_cmd_sp_box_at(S, vars[j], 3)
+        alo = _dash_cmd_sp_box_at(S, vars[j], 4)
+        ahi = _dash_cmd_sp_box_at(S, vars[j], 5)
+        if (med >= . | lo >= . | hi >= .) continue
+        if (alo >= .) alo = lo
+        if (ahi >= .) ahi = hi
+        x = 1 + (j - 1) * step
+        ps = "pstyle(p" + strofreal(j) + ")"
+        _dash_cmd_sp_box_put((x, lo, hi, .))
+        _dash_cmd_sp_layer(++k, "rbar", 1, 2, 3, "", "")
+        plots = plots + " (rbar v v v, barwidth(" + strofreal(w) + ") fintensity(50) " + ps + ")"
+        lab = st_local("_sp_bl" + strofreal(j))
+        ord = ord + " " + strofreal(k) + " " + _dash_cmd_cq(lab)
+        _dash_cmd_sp_box_put((x, hi, ahi, .) \ (x, alo, lo, .))
+        _dash_cmd_sp_layer(++k, "rspike", 1, 2, 3, "", "")
+        plots = plots + " (rspike v v v, " + ps + ")"
+        _dash_cmd_sp_box_put((x - c, ahi, ahi, x + c) \ (x - c, alo, alo, x + c))
+        _dash_cmd_sp_layer(++k, "pcspike", 1, 2, 3, "", "", 4)
+        plots = plots + " (pcspike v v v v, " + ps + ")"
+        _dash_cmd_sp_box_put((x - w / 2, med, med, x + w / 2))
+        _dash_cmd_sp_layer(++k, "pcspike", 1, 2, 3, "", "", 4)
+        plots = plots + " (pcspike v v v v, " + ps + ")"
+        O = select(S[., 1], S[., 2] :== vars[j] :& S[., 3] :== 9999)
+        if (rows(O)) {
+            _dash_cmd_sp_box_put((J(rows(O), 1, x), O, J(rows(O), 2, .)))
+            _dash_cmd_sp_layer(++k, "scatter", 1, 2, ., "", "")
+            plots = plots + " (scatter v v, " + ps + ")"
+        }
+    }
+    st_local("_sp_n", strofreal(k))
+    st_local("_sp_boxplots", strtrim(plots))
+    st_local("_sp_boxopts", "legend(order(" + strtrim(ord) + ")) xtitle(" + char(34) + " " + char(34) + ") xscale(range(" + strofreal(1 - w * 0.75) + " " + strofreal(1 + (rows(vars) - 1) * step + w * 0.75) + ")) xlabel(none) plotregion(margin(b=6 t=5))")
+}
+
+// _dash_cmd_sp_box_at(S, v, code) -- box v's number of the kind code in
+// a box plot's serset S (_dash_cmd_sp_box); missing when it holds none.
+real scalar _dash_cmd_sp_box_at(real matrix S, real scalar v, real scalar code)
+{
+    real colvector r
+
+    r = select(S[., 1], S[., 2] :== v :& S[., 3] :== code)
+    return(rows(r) ? r[1] : .)
+}
+
+// _dash_cmd_sp_box_put(D) -- the data in memory become D's rows, four
+// numeric variables (x, y, a second y, a second x): what
+// _dash_cmd_sp_layer reads a box's part from (_dash_cmd_sp_box).
+void _dash_cmd_sp_box_put(real matrix D)
+{
+    st_dropvar(.)
+    (void) st_addvar("double", ("dash__bx1", "dash__bx2", "dash__bx3", "dash__bx4"))
+    st_addobs(rows(D))
+    st_store(., (1, 2, 3, 4), D)
+}
+
 // _dash_cmd_sp_roc(n, line, tx, note) -- the curves of roctab's or
 // roccomp's graph, each made a layer the page counts (WP-55 A-72,
 // dash_c_roc) in place of its stored points.  Read from s(), as
@@ -1272,7 +1363,9 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
         return
     }
     // (On the first plot's variables: y's, and x's, the head's last.)
-    for (i = 1; i <= n; i++) _dash_cmd_sp_acc = _dash_cmd_sp_acc + " (" + _dash_cmd_sp_pl[i, 1] + " " + (1 + (_dash_cmd_sp_pl[i, 3] == "3")) * (var + " ") + (cols(w) > 2 ? w[cols(w)] : var) + " )"
+    // (A plot of paired coordinates -- a box's caps and median under
+    // by(), tebalance box -- is written on four.)
+    for (i = 1; i <= n; i++) _dash_cmd_sp_acc = _dash_cmd_sp_acc + " (" + _dash_cmd_sp_pl[i, 1] + " " + (1 + (_dash_cmd_sp_pl[i, 3] == "3") + 2 * (_dash_cmd_sp_pl[i, 3] == "4")) * (var + " ") + (cols(w) > 2 ? w[cols(w)] : var) + " )"
 }
 
 // _dash_cmd_sp_grid(pg, top) -- a combined graph's one twoway command

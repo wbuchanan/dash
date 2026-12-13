@@ -218,6 +218,12 @@ _FIRST_WORDS = (
     (("mdsconfig",), (), "c_mdsconfig", True),
     (("mdsshepard",), (), "c_mdsshepard", True),
     (("procoverlay",), (), "c_procoverlay", True),
+    (("tebalance",), ("box",), "c_tebalance_box", True),
+    (("tebalance",), ("den", "dens", "densi", "densit", "density"), "c_tebalance_density", True),
+    (("teffects",), ("overlap",), "c_teffects_overlap", True),
+    (("teoverlap",), (), "c_teoverlap", True),
+    (("lateoverlap",), (), "c_lateoverlap", True),
+    (("latebalance",), ("den", "dens", "densi", "densit", "density"), "c_latebal_density", True),
     # END table first_words
 )
 

@@ -275,6 +275,137 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w57b_run' {
 }
 * ==== end S00 ====
 
+* ==== S02 the balance and overlap plots (section 57b-02) ====
+
+if inlist("`only'", "", "S02") & `: list posof "S02" in w57b_run' {
+    display as text "S02 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57b_expect
+    global cert_pt_inside
+    quietly do "cert_points.do"
+    quietly do "cert_teib_data.do"
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q57b02-1: every measured form of tebalance density, teffects
+    // overlap, teoverlap, lateoverlap and latebalance density draws
+    // Stata's own plots with Stata's points (cert_stored).
+    // data @ command @ plots @ a text the stored graph holds.
+    // ------------------------------------------------------------
+    local s02_cases `""late@latebalance density age@4@Balance plot" "late@lateoverlap@2@Propensity score for south = Not south" "late@lateoverlap, kernel(triangle) n(100)@2@Propensity score for south = Not south" "aipw@teffects overlap@2@Propensity score for union = Nonunion" "ipw@teffects overlap@2@Propensity score for union = Nonunion" "ipw@teffects overlap, kernel(triangle) n(100)@2@Propensity score for union = Nonunion" "ipw@teffects overlap, nolabel@2@Propensity score for union = 0" "ipw@teffects overlap, line1opts(lcolor(red)) title(Typed)@2@Typed" "ipw@teffects overlap, ptlevel(1)@2@Propensity score for union = Union" "ipw@teoverlap@2@Propensity score for union = Nonunion" "ipw@tebalance density age@4@Balance plot" "ipw3@teffects overlap@3@Propensity score for race = White" "ipw3@teffects overlap, ptlevel(1) tlevels(1 2)@2@Propensity score for race = White" "ipw3@tebalance density age@6@Balance plot" "ipwra@teffects overlap@2@Propensity score for union = Nonunion" "psm@teffects overlap@2@Propensity score for union = Nonunion" "psm@tebalance density@4@Balance plot" "psm@tebalance density age@4@Balance plot" "psm@tebalance den age, line1opts(lcolor(red)) line2opts(lpattern(dash))@4@Balance plot" "stte@teffects overlap@2@Propensity score for union = Nonunion" "stte@tebalance density age@4@Balance plot" "tel@teffects overlap@2@Propensity score for union = Nonunion" "tel@tebalance density age@4@Balance plot" "nnm@tebalance density age@4@Balance plot" "aipw@tebalance density age@4@Balance plot""'
+    local s02_k 0
+    local s02_was ""
+    foreach c of local s02_cases {
+        local ++s02_k
+        mata: st_local("s02_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s02_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s02_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s02_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s02_data'" != "`s02_was'" {
+            quietly tb_data `s02_data'
+            local s02_was `s02_data'
+        }
+        cert_stored Q57b02-1 q57b02a`s02_k' `s02_n' `"`s02_text'"' : `s02_cmd'
+    }
+    _w57b_done Q57b02-1 "the balance and overlap plots draw Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q57b02-2: tebalance box (a box plot under by()) is two panels,
+    // a box a treatment level a panel, each drawn from the numbers
+    // Stata's box plot holds: the quartiles its box, the adjacent
+    // values its whiskers and caps, the median its line, the values
+    // outside its markers; the legend's keys are the boxes, under
+    // Stata's labels.  addplot() of teffects overlap is drawn.
+    // ------------------------------------------------------------
+    quietly tb_data psm
+    foreach s02_v in age wage {
+        quietly tebalance box `s02_v', nodraw name(q57b02s, replace)
+        local s02_id = `.q57b02s.graphs[2].sersets[1].id'
+        frame create q57b02f
+        frame q57b02f {
+            serset set `s02_id'
+            serset use, clear
+            quietly count if _variables == 2 & _box_sort == 9999
+            local s02_out = r(N)
+            // (The median, the quartiles and the adjacent values, as
+            // dash writes a number.)
+            mata: s02_n = _dash_json_number17(st_data((6 \ 7 \ 8 \ 9 \ 10) :+ (st_nobs() - 10 - `s02_out'), 1))
+            mata: s02_c = st_data((6 \ 7 \ 8 \ 9 \ 10) :+ (st_nobs() - 10 - `s02_out'), (2, 3))
+            mata: st_local("s02_rows", strofreal(s02_c == ((2, 1) \ (2, 2) \ (2, 3) \ (2, 4) \ (2, 5))))
+        }
+        _w57b_expect Q57b02-2 "(`s02_rows' == 1)" "tebalance box `s02_v': the serset's rows are not where this test reads them"
+        frame drop q57b02f
+        graph drop q57b02s
+        capture noisily dash tebalance box `s02_v', name(q57b02b`s02_v')
+        _w57b_expect Q57b02-2 "(_rc == 0)" "dash tebalance box `s02_v' rc `=_rc'"
+        mata: st_local("s02_j", st_global("dash_json_q57b02b`s02_v'"))
+        local s02_layers = 2 * 2 * (4 + (`s02_out' > 0))
+        mata: st_local("s02_ok", strofreal(length(ustrsplit(st_local("s02_j"), char(34) + "points" + char(34))) - 1 == `s02_layers'))
+        _w57b_expect Q57b02-2 "(`s02_ok' == 1)" "dash tebalance box `s02_v' did not store `s02_layers' layers"
+        // The matched panel's second box: its quartiles, whiskers and
+        // median as Stata's serset holds them.
+        mata: st_local("s02_box", char(34) + "y" + char(34) + ":[" + s02_n[2] + "]," + char(34) + "y2" + char(34) + ":[" + s02_n[3] + "]")
+        mata: st_local("s02_wh", char(34) + "y" + char(34) + ":[" + s02_n[3] + "," + s02_n[4] + "]," + char(34) + "y2" + char(34) + ":[" + s02_n[5] + "," + s02_n[2] + "]")
+        mata: st_local("s02_med", char(34) + "y" + char(34) + ":[" + s02_n[1] + "]," + char(34) + "y2" + char(34) + ":[" + s02_n[1] + "]")
+        mata: mata drop s02_n s02_c
+        foreach s02_p in box wh med {
+            mata: st_local("s02_ok", strofreal(strpos(substr(st_local("s02_j"), strpos(st_local("s02_j"), char(34) + "panel" + char(34) + ":" + char(34) + "2" + char(34)), .), st_local("s02_`s02_p'")) > 0))
+            _w57b_expect Q57b02-2 "(`s02_ok' == 1)" "dash tebalance box `s02_v': the matched panel does not hold Stata's `s02_p' numbers"
+        }
+        mata: st_local("s02_ok", strofreal(strpos(st_local("s02_j"), "Nonunion") > 0 & strpos(st_local("s02_j"), "Balance plot") > 0 & strpos(st_local("s02_j"), "Matched") > 0))
+        _w57b_expect Q57b02-2 "(`s02_ok' == 1)" "dash tebalance box `s02_v' lost a legend label, the title or a panel's heading"
+    }
+    _w57b_expect Q57b02-2 `"("`e(cmd)'" == "teffects")"' "dash tebalance box did not leave the model's results (e(cmd) `e(cmd)')"
+    quietly tb_data ipw
+    capture noisily dash teffects overlap, addplot(function y = 1, range(0 1)) name(q57b02c)
+    _w57b_expect Q57b02-2 "(_rc == 0)" "dash teffects overlap, addplot() rc `=_rc'"
+    _w57b_done Q57b02-2 "tebalance box draws Stata's boxes; addplot() is drawn"
+
+    // ------------------------------------------------------------
+    // Q57b02-3: Stata's refusals are dash's, code for code (no
+    // estimates, an estimator the command does not follow, by(), ||,
+    // if, no variable, a kind Stata does not have, a word cut short,
+    // addplot() where Stata refuses it), and a word Stata takes short
+    // is taken short.  data @ command.
+    // ------------------------------------------------------------
+    local s02_cases `""nls@teffects overlap" "nls@tebalance box age" "nls@tebalance density age" "nls@lateoverlap" "nls@latebalance density age" "nnm@teffects overlap" "ra@teffects overlap" "ra@tebalance box age" "ra@tebalance density age" "ipw@tebalance box age" "ipw@teffects overlap, by(south)" "ipw@teffects overlap || scatter wage age" "ipw@teffects overlap, title(x) || scatter wage age" "ipw@teoverlap || scatter wage age" "late@lateoverlap || scatter wage age" "late@latebalance density age, title(x) || scatter wage age" "psm@tebalance density age, title(x) || scatter wage age" "psm@tebalance box age || scatter wage age" "ipw@teffects overlap if south == 1" "ipw@teffects over" "ipw@teffects overla" "ipw@tebalance density age, kernel(triangle) bwidth(2)" "psm@tebalance box age, by(south)" "psm@tebalance density age, addplot(function y = .05, range(30 50))" "psm@tebalance density age || scatter wage age" "psm@tebalance bo age" "psm@tebalance de age" "late@latebalance density" "late@latebalance box age" "late@latebalance de age" "late@lateoverlap, bogus""'
+    local s02_was ""
+    foreach c of local s02_cases {
+        mata: st_local("s02_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s02_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s02_data'" != "`s02_was'" {
+            quietly tb_data `s02_data'
+            local s02_was `s02_data'
+        }
+        local ++s02_k
+        local s02_sep = cond(strpos(`"`s02_cmd'"', ","), "", ",")
+        capture `s02_cmd'`s02_sep' nodraw
+        local s02_rc = _rc
+        capture graph drop _all
+        _w57b_expect Q57b02-3 "(`s02_rc' != 0)" "Stata takes `s02_cmd': not a refusal"
+        capture dash `s02_cmd'`s02_sep' name(q57b02e`s02_k')
+        _w57b_expect Q57b02-3 "(_rc == `s02_rc')" "dash `s02_cmd' rc `=_rc', Stata's `s02_rc'"
+    }
+    local s02_cases `""psm@tebalance dens age" "late@latebalance den age" "late@latebalance densit age""'
+    foreach c of local s02_cases {
+        mata: st_local("s02_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s02_cmd", ustrsplit(st_local("c"), "@")[2])
+        quietly tb_data `s02_data'
+        local ++s02_k
+        capture `s02_cmd', nodraw
+        _w57b_expect Q57b02-3 "(_rc == 0)" "Stata refuses `s02_cmd' (rc `=_rc')"
+        capture graph drop _all
+        capture dash `s02_cmd', name(q57b02e`s02_k')
+        _w57b_expect Q57b02-3 "(_rc == 0)" "dash `s02_cmd' rc `=_rc'"
+    }
+    // An estimator is not a graph command.
+    quietly tb_data nls
+    capture dash teffects ipw (wage) (union age)
+    _w57b_expect Q57b02-3 "(_rc == 198)" "dash teffects ipw rc `=_rc', expected 198"
+    _w57b_done Q57b02-3 "Stata's refusals and words are dash's"
+    display as text "S02 end " c(current_date) " " c(current_time)
+}
+* ==== end S02 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

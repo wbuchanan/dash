@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -1105,6 +1105,28 @@ program define _dash_cmd_stata_points, rclass
             display as error "dash: internal error: `_sp_cmd' drew a graph of the family `_sp_fam', which this route does not read."
             exit 198
         }
+        // A graph whose command is the plots added to it (teffects
+        // overlap, addplot(): Stata adds them to the drawn graph, whose
+        // command becomes "addplot <plots> ||"): Stata's command is run
+        // again without them, and that graph's command, the added
+        // plots after it, is the command read.
+        local _sp_base ""
+        if `"`_sp_fam'"' == "twoway" & `: length local _sp_add' & word(`"`.`_sp_g'.command'"', 1) == "addplot" {
+            tempname _sp_g3
+            mata: st_local("_sp_o3", (_sp_c = strpos(st_local("_sp_opts"), "addplot(")) ? substr(st_local("_sp_opts"), 1, _sp_c - 1) + substr(st_local("_sp_opts"), _dash_cmd_sp_scan(st_local("_sp_opts"), _sp_c + 8, "p")[1] + 1, .) : st_local("_sp_opts"))
+            capture _return hold _dash_r2
+            capture quietly `_sp_cmd' `macval(_sp_head)', `macval(_sp_o3)' nodraw name(`_sp_g3')
+            local _sp_rc3 = _rc
+            capture _return restore _dash_r2
+            if `_sp_rc3' {
+                display as error "dash: internal error: `_sp_cmd' without addplot() did not draw (rc `_sp_rc3')."
+                exit 198
+            }
+            local _sp_base `"`.`_sp_g3'.command'"'
+            local _sp_base : subinstr local _sp_base "`_sp_g3'" "`_sp_g'", all
+            local _sp_base `"`macval(_sp_base)' || `macval(_sp_add)'"'
+            capture graph drop `_sp_g3'
+        }
         // The plots addplot() and plot() added, counted by twoway.
         local _sp_na 0
         if `: length local _sp_add' {
@@ -1151,7 +1173,14 @@ program define _dash_cmd_stata_points, rclass
                 local _sp_np `_sp_p'
             }
             local _sp_n = `_sp_np' - `_sp_na'
-            if `_sp_n' < 1 {
+            // A panel that is a box plot (tebalance box: graph box
+            // under by()) holds no twoway plot: its boxes are read from
+            // its serset (_dash_cmd_sp_box).
+            local _sp_isbox 0
+            if `_sp_np' == 0 & `_sp_grid' {
+                if `"``_sp_gp'.classname'"' == "boxgraph_g" local _sp_isbox 1
+            }
+            if `_sp_n' < 1 & !`_sp_isbox' {
                 display as error "dash: internal error: `_sp_cmd' drew no plot of its own."
                 exit 198
             }
@@ -1167,7 +1196,23 @@ program define _dash_cmd_stata_points, rclass
             }
             global dash__sp_off `_sp_off'
             mata: _dash_cmd_sp_pl = J(0, 6, "")
-            forvalues _sp_p = 1/`_sp_n' {
+            if `_sp_isbox' {
+                // The legend's labels are the whole graph's.
+                forvalues _sp_i = 1/100 {
+                    local _sp_bl`_sp_i' ""
+                    capture local _sp_bl`_sp_i' `"`.`_sp_g'.legend.labels[`_sp_i']'"'
+                    if `"`macval(_sp_bl`_sp_i')'"' == "" continue, break
+                }
+                local _sp_id = ``_sp_gp'.sersets[1].id'
+                local _sp_fy ""
+                local _sp_fx ""
+                frame `_sp_fr' {
+                    serset set `_sp_id'
+                    serset use, clear
+                    mata: _dash_cmd_sp_box()
+                }
+            }
+            forvalues _sp_p = 1/`=cond(`_sp_isbox', 0, `_sp_n')' {
                 local _sp_at `_sp_gp'.plotregion1.plot`_sp_p'
                 local _sp_type `"``_sp_at'.type.setting'"'
                 local _sp_id = ``_sp_at'.serset.id'
@@ -1227,7 +1272,13 @@ program define _dash_cmd_stata_points, rclass
             global dash__sp_pos ""
             local _sp_line `"``_sp_gp'.command'"'
             if `"`_sp_fam'"' == "by" local _sp_line `"`.`_sp_g'.command'"'
+            if `: length local _sp_base' local _sp_line : copy local _sp_base
             if "`_sp_idv'" != "" local _sp_line : subinstr local _sp_line "mlabel(`_sp_idv')" "", all
+            // A box plot's command, written as the twoway command of
+            // its boxes' parts with the options Stata's command holds.
+            if `_sp_isbox' {
+                mata: st_local("_sp_line", "twoway " + st_local("_sp_boxplots") + ((_sp_c = _dash_cmd_sp_scan(st_local("_sp_line"), 1, "c"))[2] == 1 ? " ," + substr(st_local("_sp_line"), _sp_c[1] + 1, .) : " ,") + " " + st_local("_sp_boxopts"))
+            }
             // Stata's own titles write a dash as a character code
             // (sts graph: "Kaplan{ch_endash}Meier"), which a graph draws
             // as the character.
@@ -1349,6 +1400,54 @@ program define _dash_cmd_stata_points, rclass
     capture graph drop `_sp_all'
     capture graph drop `_sp_g2'
     exit `_sp_rc'
+end
+
+// ================================================================
+// _dash_cmd_k_c_tebalance_box, _c_tebalance_density, _c_teffects_overlap,
+// _c_teoverlap, _c_lateoverlap, _c_latebal_density <rest>  (WP-57b
+// 57b-02): Stata's balance and overlap plots after the treatment-effects
+// estimators, run as typed and read from the graph Stata's command
+// draws (_dash_cmd_stata_points): the densities a line a treatment
+// level, tebalance density's and latebalance density's two panels under
+// by(), tebalance box's boxes from the numbers the box plot holds.
+// Stata's refusals are its own: no estimates, an estimator the command
+// does not follow, by(), if.  (latebalance density's key is short: a
+// program's name holds 32 characters.)
+// ================================================================
+program define _dash_cmd_k_c_tebalance_box, rclass
+    version 19
+    _dash_cmd_stata_points "tebalance box" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_tebalance_density, rclass
+    version 19
+    _dash_cmd_stata_points "tebalance density" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_teffects_overlap, rclass
+    version 19
+    _dash_cmd_stata_points "teffects overlap" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_teoverlap, rclass
+    version 19
+    _dash_cmd_stata_points "teoverlap" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_lateoverlap, rclass
+    version 19
+    _dash_cmd_stata_points "lateoverlap" "" `macval(0)'
+    return add
+end
+
+program define _dash_cmd_k_c_latebal_density, rclass
+    version 19
+    _dash_cmd_stata_points "latebalance density" "" `macval(0)'
+    return add
 end
 
 // ================================================================
@@ -2716,7 +2815,7 @@ program _dash_require_cmd_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_mx _dash_cmd_sp_ride _dash_cmd_sp_roc _dash_cmd_sp_panel _dash_cmd_sp_grid _dash_cmd_sp_bars _dash_cmd_sp_var
+    local _needed _dash_cmd_only _dash_cmd_decl _dash_cmd_row _dash_cmd_known _dash_cmd_take _dash_cmd_layer _dash_cmd_cq _dash_cmd_ride_two _dash_cmd_ride_of _dash_cmd_sp_part _dash_cmd_sp_layer _dash_cmd_sp_mx _dash_cmd_sp_box _dash_cmd_sp_box_at _dash_cmd_sp_box_put _dash_cmd_sp_ride _dash_cmd_sp_roc _dash_cmd_sp_panel _dash_cmd_sp_grid _dash_cmd_sp_bars _dash_cmd_sp_var
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

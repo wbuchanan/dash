@@ -94,3 +94,7 @@ Keyed pair measurements (the pairs carry one key colour for the tool's sake: the
 - `scripts/extract_teib_truth.do` (parts S, E, W), `test/cert_teib_data.do` (data and models), `scripts/tsst_truth.py --prefix teib`.
 - `test/fixtures/teib_cases_truth.json` (253 cases).
 - In `<C>`: `m/` (the measuring log), `tree/` (the scratch copy), `r/` (`r.do`, `r.log`, `route.json`), `p/` (`spec.jsonl`, `out/` with 25 pairs and five contact sheets), `z/` (the 10,000-draw run).
+
+## Rulings (13dec2026)
+
+The maintainer's words: "Accept, start 57b.1".  A-87 to A-92 are accepted.  Q-57b.1: every WP-57b graph is kept as drawn and marked under a filter (D123), none counted again.  Q-57b.2: a graph a parameter, each on the page, as Stata leaves them.  Q-57b.3: as D117.

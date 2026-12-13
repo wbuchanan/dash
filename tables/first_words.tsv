@@ -103,3 +103,9 @@ mcaprojection		mcaprojection		c_mcaprojection	_dash_cmd		1
 mdsconfig		mdsconfig		c_mdsconfig	_dash_cmd		1	
 mdsshepard		mdsshepard		c_mdsshepard	_dash_cmd		1	
 procoverlay		procoverlay		c_procoverlay	_dash_cmd		1	
+tebalance	box	tebalance	box	c_tebalance_box	_dash_cmd		1	
+tebalance	density	tebalance	den	c_tebalance_density	_dash_cmd		1	
+teffects	overlap	teffects	overlap	c_teffects_overlap	_dash_cmd		1	
+teoverlap		teoverlap		c_teoverlap	_dash_cmd		1	
+lateoverlap		lateoverlap		c_lateoverlap	_dash_cmd		1	
+latebalance	density	latebalance	den	c_latebal_density	_dash_cmd		1	
