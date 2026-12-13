@@ -850,6 +850,89 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w57_run' {
 }
 * ==== end S06 ====
 
+* ==== S07 the lasso plots (section 57-07) ====
+
+if inlist("`only'", "", "S07") & `: list posof "S07" in w57_run' {
+    display as text "S07 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57_expect
+    global cert_pt_inside
+    quietly do "cert_points.do"
+    quietly do "cert_mvqc_data.do"
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q5707-1: every measured form of coefpath, cvplot and bicplot
+    // draws Stata's own plots with Stata's points (cert_stored).
+    // data @ command @ plots @ a text the stored graph holds.  (The
+    // three plain commands: Q5702-4.)
+    // ------------------------------------------------------------
+    local s07_cases `""lasso@coefpath, minmax@8@Coefficient paths" "lasso@coefpath, mono@1@Coefficient paths" "lasso@coefpath, rawcoefs@8@Coefficient paths" "lasso@coefpath, xunits(lnlambda)@8@Coefficient paths" "lasso@coefpath, lineopts(lcolor(red))@8@Coefficient paths" "lasso@cvplot, minmax@1@Cross-validation plot" "lasso@cvplot, se@2@1 SE bounds" "lasso@cvplot, xunits(rlnlambda)@1@Cross-validation plot" "lasso@bicplot@1@BIC plot" "lassobic@bicplot, minmax@1@BIC plot""'
+    local s07_k 0
+    local s07_was ""
+    foreach c of local s07_cases {
+        local ++s07_k
+        mata: st_local("s07_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s07_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s07_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s07_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s07_data'" != "`s07_was'" {
+            quietly mq_data `s07_data'
+            local s07_was `s07_data'
+        }
+        cert_stored Q5707-1 q5707a`s07_k' `s07_n' `"`s07_text'"' : `s07_cmd'
+    }
+    _w57_done Q5707-1 "coefpath, cvplot and bicplot draw Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q5707-2: bicplot after a cross-validated lasso (Stata's graph
+    // holds xlabel("", axis(2) noticks) and no other rule for that
+    // axis) is stored with a second x axis of no tick and no label
+    // (BUGS.md 13dec2026: the graph was empty); coefpath, data() writes
+    // Stata's file; the lasso's results are left.
+    // ------------------------------------------------------------
+    mata: st_local("s07_ok", strofreal(strpos(st_global("dash_json_q5707a9"), char(34) + "xlabel2" + char(34) + ":" + char(34) + "none") > 0))
+    _w57_expect Q5707-2 "(`s07_ok' == 1)" "bicplot after a cross-validated lasso lost its second axis's empty label rule"
+    mata: st_local("s07_ok", strofreal(strpos(st_global("dash_json_q5707a9"), "(none") > 0))
+    _w57_expect Q5707-2 "(`s07_ok' == 0)" "bicplot after a cross-validated lasso holds a broken label rule"
+    quietly mq_data lasso
+    capture erase "`w57_work'/q5707cp.dta"
+    capture noisily dash coefpath, data("`w57_work'/q5707cp", replace) name(q5707d)
+    _w57_expect Q5707-2 "(_rc == 0)" "dash coefpath, data() rc `=_rc'"
+    capture confirm file "`w57_work'/q5707cp.dta"
+    _w57_expect Q5707-2 "(_rc == 0)" "dash coefpath, data() wrote no file"
+    capture erase "`w57_work'/q5707cp.dta"
+    _w57_expect Q5707-2 `"("`e(cmd)'" == "lasso")"' "dash coefpath did not leave the lasso's results (e(cmd) `e(cmd)')"
+    _w57_done Q5707-2 "an empty label rule alone, data(), and the results left"
+
+    // ------------------------------------------------------------
+    // Q5707-3: Stata's refusals are dash's, code for code (no lasso
+    // results, another command's results, cvplot after selection(bic),
+    // || after the command, an option Stata does not know).
+    // data @ command.
+    // ------------------------------------------------------------
+    local s07_cases `""auto@coefpath" "auto@cvplot" "auto@bicplot" "pca@coefpath" "lassobic@cvplot" "lasso@coefpath || scatter mpg weight" "lasso@coefpath, bogus" "lasso@cvplot, bogus" "lasso@bicplot, bogus""'
+    local s07_was ""
+    foreach c of local s07_cases {
+        mata: st_local("s07_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s07_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s07_data'" != "`s07_was'" {
+            quietly mq_data `s07_data'
+            local s07_was `s07_data'
+        }
+        local ++s07_k
+        local s07_sep = cond(strpos(`"`s07_cmd'"', ","), "", ",")
+        capture `s07_cmd'`s07_sep' nodraw
+        local s07_rc = _rc
+        capture graph drop _all
+        _w57_expect Q5707-3 "(`s07_rc' != 0)" "Stata takes `s07_cmd': not a refusal"
+        capture dash `s07_cmd'`s07_sep' name(q5707e`s07_k')
+        _w57_expect Q5707-3 "(_rc == `s07_rc')" "dash `s07_cmd' rc `=_rc', Stata's `s07_rc'"
+    }
+    _w57_done Q5707-3 "Stata's refusals are dash's"
+    display as text "S07 end " c(current_date) " " c(current_time)
+}
+* ==== end S07 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

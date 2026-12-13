@@ -1283,6 +1283,7 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
     external string scalar _dash_cmd_ride
     external string matrix _dash_cmd_sp_pl
     string scalar    t, var, vx, was, first, out, in, head, opts, typed, kept, m, tmp, labs, ax, risk, lab
+    string scalar    labh, labo, laba
     string rowvector axn
     string rowvector w, o, drops
     real rowvector   at, c
@@ -1337,8 +1338,15 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
     // add it adds nothing, and alone it is none.
     lab = "(?<![A-Za-z0-9_])([xy]m?label)\([ ]*" + char(34) + char(34) + "[ ]*(,((?:[^()]|\([^()]*\))*))?\)"
     while (ustrregexm(t, lab)) {
+        // (The rule's name, its suboptions with their comma, and the
+        // suboptions alone: BUGS.md 13dec2026, bicplot after a
+        // cross-validated lasso, where the parts were read after a
+        // second pattern had replaced them and "(none)" was written.)
         was = ustrregexs(0)
-        t = subinstr(t, was, ustrregexm(" " + ustrregexs(4) + " ", " add ") ? "" : ustrregexs(1) + "(none" + ustrregexs(3) + ")", 1)
+        labh = ustrregexs(1)
+        labo = ustrregexs(2)
+        laba = ustrregexs(3)
+        t = subinstr(t, was, strpos(" " + laba + " ", " add ") ? "" : labh + "(none" + labo + ")", 1)
     }
     first = "ytitle(" + (strtrim(ty) == "" ? char(34) + char(34) : strtrim(ty)) + ") xtitle(" + (strtrim(tx) == "" ? char(34) + char(34) : strtrim(tx)) + ")"
     if (fy != "") first = first + " ylabel(, format(" + fy + "))"
