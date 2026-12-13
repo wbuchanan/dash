@@ -1,6 +1,7 @@
 *! extract_counted_truth.do -- the graphs dash stores for the commands
 *! whose plots the page counts again under a filter (WP-56 56-07, D124):
-*! sts graph, ac, pac and xcorr.  Each case is one dash command; what is
+*! sts graph, ac, pac and xcorr (WP-56 56-07, D124), the control charts,
+*! serrbar and cusum (WP-57 57-08, D132).  Each case is one dash command; what is
 *! kept is the graph's own JSON (Stata's points beside the page
 *! function's keys) and the data it was drawn from.
 *!
@@ -8,7 +9,8 @@
 *!     arch -arm64 /usr/local/bin/stata-mp -b do scripts/extract_counted_truth.do <work folder>
 *! then  python3 scripts/counted_truth.py <work folder>
 *! which writes test/fixtures/cmd_counted_truth.json.
-*! Data: sysuse cancer, gnp96, uslifeexp; nothing fetched.  No persistent
+*! Data: sysuse cancer, gnp96, uslifeexp, auto and typed rows; nothing
+*! fetched.  No persistent
 *! setting is changed.
 version 19
 args work
@@ -46,6 +48,37 @@ program define ct_data
     if "`which'" == "us" {
         sysuse uslifeexp, clear
         tsset year
+    }
+    if inlist("`which'", "qc", "qck") {
+        * twenty inspection units: defects a unit, rejects of a sample
+        clear
+        set obs 20
+        generate int unit = _n
+        generate int defects = real(word("4 7 3 5 9 2 6 4 8 5 3 12 6 4 5 7 2 6 5 4", _n))
+        generate int rejects = real(word("6 9 4 7 12 5 8 6 10 7 5 16 8 6 7 9 4 8 7 6", _n))
+        generate int ssize = 100
+        generate int ssize2 = 80 + 10 * mod(_n, 4)
+        generate int passed = ssize - rejects
+        if "`which'" == "qck" keep if unit >= 9
+    }
+    if "`which'" == "qcx" {
+        * twenty samples of five measurements
+        clear
+        set obs 20
+        set seed 57
+        forvalues j = 1/5 {
+            generate double x`j' = round(rnormal(10, 1), .01)
+        }
+        generate int sample = _n
+    }
+    if "`which'" == "serr" {
+        sysuse auto, clear
+        collapse (mean) m = mpg (semean) s = mpg, by(rep78)
+        drop if missing(rep78)
+    }
+    if "`which'" == "auto" {
+        sysuse auto, clear
+        generate byte heavy = weight > 3000
     }
     preserve
     quietly ds, has(type numeric)
@@ -119,6 +152,36 @@ ct_case pac_yw ts : pac D.gnp96, yw
 ct_case xcorr us : xcorr D.le_male D.le_female
 ct_case xcorr_if us : xcorr D.le_male D.le_female if year > 1950
 ct_case xcorr_gaps us : xcorr le_male le_female if mod(year, 7) != 0, lags(6)
+* --- the control charts, serrbar and cusum (WP-57 57-08, D132): counted
+ct_case cchart qc : cchart defects unit
+ct_case cchart_k qck : cchart defects unit
+ct_case pchart qc : pchart rejects unit ssize
+ct_case pchart_k qck : pchart rejects unit ssize
+ct_case pchart_var qc : pchart rejects unit ssize2
+ct_case pchart_var_k qck : pchart rejects unit ssize2
+ct_case pchart_stab qc : pchart rejects unit ssize2, stabilized
+ct_case pchart_stab_k qck : pchart rejects unit ssize2, stabilized
+ct_case pchart_high qc : pchart passed unit ssize
+ct_case rchart qcx : rchart x1-x5
+ct_case rchart_if qcx : rchart x1-x5 if sample >= 9
+ct_case rchart_std qcx : rchart x1-x5, std(1)
+ct_case rchart_three qcx : rchart x2-x4, connect(l)
+ct_case xchart qcx : xchart x1-x5
+ct_case xchart_if qcx : xchart x1-x5 if sample >= 9
+ct_case xchart_mean_std qcx : xchart x1-x5, mean(10) std(1)
+ct_case xchart_mean qcx : xchart x1-x5, mean(10)
+ct_case xchart_std qcx : xchart x1-x5, std(1)
+ct_case xchart_limits qcx : xchart x1-x5, lower(9) upper(11)
+ct_case shewhart qcx : shewhart x1-x5
+ct_case shewhart_if qcx : shewhart x1-x5 if sample >= 9
+ct_case shewhart_mean_std qcx : shewhart x1-x5, mean(10) std(1)
+ct_case serrbar serr : serrbar m s rep78
+ct_case serrbar_if serr : serrbar m s rep78 if rep78 >= 3
+ct_case serrbar_scale serr : serrbar m s rep78, scale(2) mvopts(mcolor(red))
+ct_case cusum auto : cusum heavy price
+ct_case cusum_if auto : cusum heavy price if mpg >= 20
+ct_case cusum_yfit auto : cusum heavy price, yfit(foreign)
+ct_case cusum_ties auto : cusum foreign weight
 * --- kept: Stata's pac, yw reads every row whatever if says
 ct_case pac_yw_if ts : pac D.gnp96 if date > tq(1975q1), yw
 display "##DONE"

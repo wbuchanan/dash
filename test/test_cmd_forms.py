@@ -6,6 +6,7 @@ Stata's values: test/fixtures/cmd_plotted_truth.json, the sersets its
 commands drew from (scripts/extract_cmd_truth.do).
 """
 import os
+import re
 import sys
 
 import numpy as np
@@ -1345,3 +1346,115 @@ class TestCountedAgain:
                 "y0": [0.0, 0.0], "top": [0.3, 0.1], "odd": [5.0, 6.0]}
         assert dr._dash_cmd_derived(data, ["__dash_x", "__dash_y"]) == {
             "y0": ["value", 0.0], "top": ["col", "__dash_y"]}
+
+    def test_same_points_allows_cusums_hair(self):
+        # Stata draws a cusum point a random hair right of its x, and
+        # rows of one x in a random order: x's order, then the order
+        # given.
+        want = [[0.5, 1.0, 0.25], [10.00004, 20.00001, 20.00006]]
+        got = [[0.5, 1.0, 0.25], [10.0, 20.0, 20.0]]
+        assert dr._dash_cmd_same_points(got, want, xjit=2e-5)
+        assert not dr._dash_cmd_same_points(got, want)
+        assert not dr._dash_cmd_same_points(
+            [[0.5, 0.25, 1.0], got[1]], want, xjit=2e-5)
+
+
+#: A control chart, serrbar or cusum, its twin (the same command on the
+#: rows kept: with ``if``, or on those rows alone where the command
+#: takes none) and the rows kept, as (variable, least value).
+_QC_TWINS = [
+    ("cchart", "cchart_k", "unit", 9),
+    ("pchart", "pchart_k", "unit", 9),
+    ("pchart_var", "pchart_var_k", "unit", 9),
+    ("pchart_stab", "pchart_stab_k", "unit", 9),
+    ("rchart", "rchart_if", "sample", 9),
+    ("xchart", "xchart_if", "sample", 9),
+    ("shewhart", "shewhart_if", "sample", 9),
+    ("serrbar", "serrbar_if", "rep78", 3),
+    ("cusum", "cusum_if", "mpg", 20),
+]
+
+
+class TestControlChartsCountedAgain:
+    """cchart, pchart, rchart, xchart, shewhart, serrbar and cusum (WP-57
+    section 57-08, D132): the page function over the rows a filter keeps
+    gives what Stata's command draws from those rows.  (That each case's
+    plots are counted at the build is TestCountedAgain's.)"""
+
+    @staticmethod
+    def _count(plot, data, rows):
+        cm = plot["options"]["cm"]
+        n = len(next(iter(data.values())))
+        frame = {c: data[c] for c in cm["vars"].split()}
+        spec = {k: v for k, v in cm.items()
+                if k not in dr._DASH_CMD_OWN_KEYS}
+        for role, vals in cm["ser"].items():
+            frame["ser_" + role] = vals
+            spec[role] = "ser_" + role
+        frame[_RID] = list(range(n))
+        return dr._dash_cmd_data(plot["type"], frame, dict(spec, rows=rows))
+
+    @pytest.mark.parametrize("case,twin,var,low", _QC_TWINS)
+    def test_the_kept_rows_give_statas_chart_of_them(self, case, twin,
+                                                     var, low):
+        truth = cf.counted_truth()
+        one, two = truth["cases"][case], truth["cases"][twin]
+        data = truth["data"][one["data"]]
+        rows = [i for i, v in enumerate(data[var])
+                if v is not None and v >= low]
+        assert 0 < len(rows) < len(data[var])
+        for plot, want in zip(one["plots"], two["plots"]):
+            cm = plot["options"]["cm"]
+            pts = dr._dash_cmd_points_of(want["options"]["cm"])
+            got = self._count(plot, data, rows)
+            names = [c for c in ("y", "y2", "x") if cm.get(c)]
+            assert dr._dash_cmd_same_points(
+                [got[_P + cm[c]] for c in names], [pts[c] for c in names],
+                xjit=float(cm.get("xjit") or 0))
+            # The whole chart's numbers are not the kept rows'.
+            assert not dr._dash_cmd_same_points(
+                [self._count(plot, data, None)[_P + cm[c]] for c in names],
+                [pts[c] for c in names], xjit=float(cm.get("xjit") or 0))
+
+    @pytest.mark.parametrize("case,panel,opts", [
+        ("cchart_k", 0, "graph_options"), ("pchart_k", 0, "graph_options"),
+        ("pchart_var", 0, "graph_options"), ("rchart_std", 0, "graph_options"),
+        ("xchart_limits", 0, "graph_options"),
+        ("shewhart_if", 0, "cm"), ("shewhart_if", 2, "cm"),
+    ])
+    def test_the_centre_and_the_count_outside_are_statas(self, case, panel,
+                                                         opts):
+        # Stata writes the centre as the second axis's tick and the
+        # count in its note; the limits' labels beside it.
+        truth = cf.counted_truth()
+        one = truth["cases"][case]
+        plot = one["plots"][panel]
+        got = self._count(plot, truth["data"][one["data"]], None)
+        o = one["graph_options"] if opts == "graph_options" \
+            else {k[2:]: v for k, v in plot["options"]["cm"].items()
+                  if k.startswith("g_")}
+        centre = float(o["ytick2"].split(",")[0])
+        assert set(got[_P + "mid"]) and all(
+            abs(v - centre) <= 2e-6 * max(1.0, abs(centre))
+            for v in got[_P + "mid"])
+        said = int(re.search(r"([0-9]+) units? (is|are) out of control",
+                             o["note"]).group(1))
+        assert set(got[_P + "out"]) == {said}
+        labels = [float(t) for t in o["ylabel2"].split(",")[0].split()]
+        if len(labels) == 3:
+            assert abs(got[_P + "lo"][0] - labels[0]) <= 2e-6 * max(
+                1.0, abs(labels[0]))
+            assert abs(got[_P + "hi"][0] - labels[2]) <= 2e-6 * max(
+                1.0, abs(labels[2]))
+        else:
+            # Limits that vary by row: Stata labels the centre alone.
+            assert len(labels) == 1 and len(set(got[_P + "hi"])) > 1
+
+    def test_the_limits_axis_and_note_follow_the_chart(self, tmp_path):
+        # One follow a chart's source, on the second y axis.
+        fig, html = cf.counted_build(tmp_path, "cchart")
+        assert len(fig._dash_cmd_qc_followed) == 1
+        assert "out of control[.]" in html
+        fig, html = cf.counted_build(tmp_path, "serrbar")
+        assert not getattr(fig, "_dash_cmd_qc_followed", [])
+

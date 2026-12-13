@@ -544,25 +544,25 @@ end
 // ================================================================
 program define _dash_cmd_k_c_cchart, rclass
     version 19
-    _dash_cmd_stata_points "cchart" "" `macval(0)'
+    _dash_cmd_stata_points "cchart" "count" `macval(0)'
     return add
 end
 
 program define _dash_cmd_k_c_pchart, rclass
     version 19
-    _dash_cmd_stata_points "pchart" "" `macval(0)'
+    _dash_cmd_stata_points "pchart" "count" `macval(0)'
     return add
 end
 
 program define _dash_cmd_k_c_rchart, rclass
     version 19
-    _dash_cmd_stata_points "rchart" "" `macval(0)'
+    _dash_cmd_stata_points "rchart" "count" `macval(0)'
     return add
 end
 
 program define _dash_cmd_k_c_xchart, rclass
     version 19
-    _dash_cmd_stata_points "xchart" "" `macval(0)'
+    _dash_cmd_stata_points "xchart" "count" `macval(0)'
     return add
 end
 
@@ -570,19 +570,19 @@ end
 // of two panels read onto the panel grid; WP-57 57-03.)
 program define _dash_cmd_k_c_shewhart, rclass
     version 19
-    _dash_cmd_stata_points "shewhart" "" `macval(0)'
+    _dash_cmd_stata_points "shewhart" "count" `macval(0)'
     return add
 end
 
 program define _dash_cmd_k_c_serrbar, rclass
     version 19
-    _dash_cmd_stata_points "serrbar" "" `macval(0)'
+    _dash_cmd_stata_points "serrbar" "count" `macval(0)'
     return add
 end
 
 program define _dash_cmd_k_c_cusum, rclass
     version 19
-    _dash_cmd_stata_points "cusum" "" `macval(0)'
+    _dash_cmd_stata_points "cusum" "count" `macval(0)'
     return add
 end
 
@@ -890,8 +890,10 @@ end
 // (its plot() names a variable, never a plot to add).
 // ================================================================
 // _dash_cmd_count "<command>" <n> <the command's own text>  -- mark the
-// plots of sts graph, ac, pac or xcorr that the page can count again
-// under a filter (WP-56 56-07, D124), for _dash_cmd_stata_points: n is
+// plots of sts graph, ac, pac or xcorr (WP-56 56-07, D124), or of a
+// control chart, serrbar or cusum (WP-57 57-08, D132:
+// _dash_cmd_count_qc), that the page can count again
+// under a filter, for _dash_cmd_stata_points: n is
 // the count of the command's own plots, read into _dash_cmd_sp_pl, and
 // $dash__sp_line the graph's command.  The text is read as the command
 // reads it: the rows (st's; the series' own), by()'s groups, the level,
@@ -900,6 +902,10 @@ program define _dash_cmd_count
     version 19
     gettoken _cc_cmd 0 : 0
     gettoken _cc_n 0 : 0
+    if inlist(`"`_cc_cmd'"', "cchart", "pchart", "rchart", "xchart", "serrbar", "cusum", "shewhart1", "shewhart2") {
+        _dash_cmd_count_qc "`_cc_cmd'" `_cc_n' `macval(0)'
+        exit
+    }
     if `"`_cc_cmd'"' == "sts graph" {
         syntax [if] [in] [, by(varlist numeric) LEVel(cilevel) TMIn(real -1e300) TMAx(real 1e300) noORIgin *]
         marksample _cc_use
@@ -927,6 +933,61 @@ program define _dash_cmd_count
     }
     quietly generate double `_cc_t' = `_cc_tv'
     mata: _dash_cmd_sp_count_ts("`_cc_cmd'", `_cc_n', "`_cc_sv'", "`_cc_t'", `_cc_d', `lags', `level', "`yw'" != "")
+end
+
+// _dash_cmd_count_qc "<command>" <n> <the command's own text>  -- the
+// same for the control charts, serrbar and cusum (WP-57 57-08, D132):
+// the variables, the rows and the numbers typed, as the command reads
+// them, for the page function dash_c_qc.  "shewhart1" is shewhart's
+// chart of the averages, "shewhart2" its chart of the ranges.  An
+// option typed in a way this does not read leaves the page's numbers
+// other than Stata's, and the renderer then keeps Stata's points.
+program define _dash_cmd_count_qc
+    version 19
+    gettoken _cq_cmd 0 : 0
+    gettoken _cq_n 0 : 0
+    local _cq_set ""
+    if "`_cq_cmd'" == "cchart" {
+        syntax varlist(numeric min=2 max=2) [, *]
+        local _cq_kind c
+        local _cq_keys var `: word 1 of `varlist'' xv `: word 2 of `varlist''
+    }
+    else if "`_cq_cmd'" == "pchart" {
+        syntax varlist(numeric min=3 max=3) [, STAbilized *]
+        local _cq_kind p
+        local _cq_keys var `: word 1 of `varlist'' xv `: word 2 of `varlist'' nv `: word 3 of `varlist''
+        if "`stabilized'" != "" local _cq_keys `_cq_keys' stab 1
+    }
+    else if "`_cq_cmd'" == "serrbar" {
+        syntax varlist(numeric min=3 max=3) [if] [in] [, SCale(string) *]
+        local _cq_kind serr
+        local _cq_keys var `: word 1 of `varlist'' sv `: word 2 of `varlist'' xv `: word 3 of `varlist''
+        capture confirm number `scale'
+        if !_rc local _cq_keys `_cq_keys' scale `scale'
+    }
+    else if "`_cq_cmd'" == "cusum" {
+        syntax varlist(numeric min=2 max=2) [if] [in] [, YFit(varname numeric) *]
+        local _cq_kind cusum
+        local _cq_keys var `: word 1 of `varlist'' xv `: word 2 of `varlist''
+        if "`yfit'" != "" local _cq_keys `_cq_keys' yfit `yfit'
+    }
+    else {
+        syntax varlist(numeric min=2 max=25) [if] [in] [, STd(string) MEan(string) LOwer(string) UPper(string) *]
+        local _cq_kind = cond(inlist("`_cq_cmd'", "rchart", "shewhart2"), "r", "x")
+        local _cq_keys var `: word 1 of `varlist''
+        local _cq_set `varlist'
+        local _cq_opts std
+        if "`_cq_kind'" == "x" local _cq_opts std mean lower upper
+        foreach _cq_o of local _cq_opts {
+            capture confirm number ``_cq_o''
+            if !_rc local _cq_keys `_cq_keys' `_cq_o' ``_cq_o''
+        }
+    }
+    marksample _cq_use
+    if "`yfit'" != "" markout `_cq_use' `yfit'
+    tempvar _cq_tv
+    quietly generate double `_cq_tv' = _n if `_cq_use'
+    mata: _dash_cmd_sp_count_qc(`_cq_n', "`_cq_kind'", st_local("_cq_keys"), st_local("_cq_set"), invtokens(tokens(st_local("varlist") + " " + st_local("yfit"))), "`_cq_tv'")
 end
 
 program define _dash_cmd_stata_points, rclass
@@ -1212,6 +1273,13 @@ program define _dash_cmd_stata_points, rclass
                 capture _dash_cmd_count "`_sp_cmd'" `_sp_n' `macval(_sp_head)', `macval(_sp_opts)'
                 capture _return restore _dash_r1
                 macro drop dash__sp_line
+            }
+            // D132: shewhart's two charts, each a panel of its combined
+            // graph, are counted again under a filter.
+            if `: list posof "count" in _sp_flags' & `"`_sp_fam'"' == "combine" & "`_sp_cmd'" == "shewhart" {
+                capture _return hold _dash_r1
+                capture _dash_cmd_count "shewhart`_sp_q'" `_sp_n' `macval(_sp_head)', `macval(_sp_opts)'
+                capture _return restore _dash_r1
             }
             if `"`_sp_fam'"' == "combine" | "`_sp_several'" == "1" {
                 // A panel, and one graph of several, is named by Stata's

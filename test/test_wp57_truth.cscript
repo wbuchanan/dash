@@ -933,6 +933,66 @@ if inlist("`only'", "", "S07") & `: list posof "S07" in w57_run' {
 }
 * ==== end S07 ====
 
+* ==== S08 counting again under a filter (section 57-08) ====
+* cchart, pchart, rchart, xchart, shewhart's two charts, serrbar and
+* cusum carry the page function's keys beside Stata's points (D132):
+* the variables, the rows read and the numbers typed.  That the
+* function's numbers are Stata's, on all the rows and on those a filter
+* keeps: test_cmd_forms.py's TestCountedAgain and
+* TestControlChartsCountedAgain on scripts/extract_counted_truth.do's
+* fixture.
+capture program drop _w57_ncount
+program define _w57_ncount
+    // _w57_ncount <graph>: local w57_n in the caller, the number of the
+    // stored graph's plots that carry the page function's keys.
+    version 19
+    args name
+    mata: st_local("n", strofreal(cols(ustrsplit(st_global("dash_json_`name'"), char(34) + "count" + char(34) + ":1")) - 1))
+    c_local w57_n `n'
+end
+
+if inlist("`only'", "", "S08") & `: list posof "S08" in w57_run' {
+    display as text "S08 start " c(current_date) " " c(current_time)
+    quietly do "cert_mvqc_data.do"
+    capture graph drop _all
+    capture dash clear
+
+    // ------------------------------------------------------------
+    // Q5708-1: data @ command @ the plots that carry the keys @ a
+    // text of the keys the stored graph holds.
+    // ------------------------------------------------------------
+    local s08_cases `""qc@cchart defects unit@2@kind~:~c~" "qc@pchart rejects unit ssize@2@nv~:~ssize~" "qc@pchart rejects unit ssize2, stabilized@2@stab~:~1~" "qcx@rchart x1-x5@2@set~:~x1 x2 x3 x4 x5~" "qcx@rchart x1-x5, std(1)@2@std~:~1~" "qcx@xchart x1-x5 if sample > 8, mean(10) std(1)@2@mean~:~10~" "qcx@xchart x1-x5, lower(9) upper(11)@2@upper~:~11~" "qcx@shewhart x1-x5@4@kind~:~r~" "serr@serrbar m s rep78, scale(2)@2@scale~:~2~" "auto@cusum foreign weight@1@ord~:[" "auto@cusum foreign weight if mpg > 20, yfit(mcat)@1@yfit~:~mcat~""'
+    local s08_k 0
+    local s08_was ""
+    foreach s08_c of local s08_cases {
+        local ++s08_k
+        gettoken s08_d s08_rest : s08_c, parse("@")
+        gettoken s08_at s08_rest : s08_rest, parse("@")
+        gettoken s08_cmd s08_rest : s08_rest, parse("@")
+        gettoken s08_at s08_rest : s08_rest, parse("@")
+        gettoken s08_n s08_rest : s08_rest, parse("@")
+        gettoken s08_at s08_text : s08_rest, parse("@")
+        if "`s08_d'" != "`s08_was'" {
+            mq_data `s08_d'
+            local s08_was `s08_d'
+        }
+        local s08_sep = cond(strpos(`"`s08_cmd'"', ","), "", ",")
+        capture dash `s08_cmd'`s08_sep' name(q5708_`s08_k')
+        _w57_expect Q5708-1 "(_rc == 0)" "dash `s08_cmd' rc `=_rc'"
+        local w57_n -1
+        capture _w57_ncount q5708_`s08_k'
+        _w57_expect Q5708-1 "(`w57_n' == `s08_n')" "dash `s08_cmd': `w57_n' plots carry the keys, `s08_n' wanted"
+        mata: st_local("s08_has", strofreal(strpos(st_global("dash_json_q5708_`s08_k'"), subinstr(st_local("s08_text"), "~", char(34))) > 0))
+        _w57_expect Q5708-1 "(`s08_has' == 1)" "dash `s08_cmd': the stored graph holds no `s08_text'"
+    }
+    capture dash clear
+    capture graph drop _all
+    _w57_done Q5708-1 "the control charts, serrbar and cusum carry the page function's keys"
+
+    display as text "S08 end " c(current_date) " " c(current_time)
+}
+* ==== end S08 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

@@ -641,6 +641,7 @@ FUNCTIONS = {
  '_dash_cmd_points_layer': 'test/test_cmd_forms.py::TestStoredPoints::test_the_layers_are_statas_points_and_are_marked',
  '_dash_cmd_points_rows': 'test/test_cmd_forms.py::TestStoredPoints::test_a_point_an_observation_carries_its_row',
  '_dash_cmd_area_follow': 'test/test_cmd_forms.py::TestRocCurve::test_the_points_and_the_area_are_statas',
+ '_dash_cmd_qc_follow': 'test/test_cmd_forms.py::TestControlChartsCountedAgain::test_the_limits_axis_and_note_follow_the_chart',
  '_dash_agg_shapes': 'test/test_graph_shapes.py::TestStats::test_every_fixture_row',
  '_dash_shapes_keep': 'test/test_graph_shapes.py::TestShapes::test_keep_holds_slots',
  '_dash_by_whole_rows': 'test/test_graph_bar.py::TestOptions::test_by_panels',

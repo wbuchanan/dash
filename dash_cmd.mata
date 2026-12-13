@@ -989,6 +989,119 @@ void _dash_cmd_sp_count_ts(string scalar cmd, real scalar n, string scalar sv, s
     }
 }
 
+// _dash_cmd_sp_cusum_order(m, w, tv) -- the place Stata gave each row
+// in its cusum plot, an observation a value (missing where the row was
+// not read), or no rows when it cannot be told.  Stata orders rows of
+// equal x at random; the plot's points (in the member m) are in that
+// order, each a step of (the mean, or yfit's value) less the row's y
+// from the point before.  So among the rows of one x each point is
+// given the first row not yet placed whose step is the point's.  w:
+// the page function's keys and values (var, xv, yfit); tv: the
+// observation's number where the row was read.
+real colvector _dash_cmd_sp_cusum_order(string scalar m, string rowvector w, string scalar tv)
+{
+    string scalar  q, yv, xv, fv, part
+    real colvector px, py, use, x, d, ord, o, po, at, free
+    real scalar    i, j, a, b, n, hit, last, tol
+
+    q = char(34)
+    yv = xv = fv = ""
+    for (i = 1; i < cols(w); i = i + 2) {
+        if (w[i] == "var") yv = w[i + 1]
+        if (w[i] == "xv") xv = w[i + 1]
+        if (w[i] == "yfit") fv = w[i + 1]
+    }
+    if (yv == "" | xv == "") return(J(0, 1, .))
+    if (!ustrregexm(m, q + "x" + q + ":\[([^\]]*)\]")) return(J(0, 1, .))
+    part = ustrregexs(1)
+    px = strtoreal(tokens(subinstr(part, ",", " ")))'
+    if (!ustrregexm(m, q + "y" + q + ":\[([^\]]*)\]")) return(J(0, 1, .))
+    part = ustrregexs(1)
+    py = strtoreal(tokens(subinstr(part, ",", " ")))'
+    use = selectindex(st_data(., tv) :< .)
+    n = rows(use)
+    if (n < 1 | rows(px) != n | rows(py) != n | missing(px) | missing(py)) return(J(0, 1, .))
+    x = st_data(use, xv)
+    d = (fv == "" ? J(n, 1, mean(st_data(use, yv))) : st_data(use, fv)) - st_data(use, yv)
+    // The rows in x's order, the points in theirs.
+    o = order((x, (1::n)), (1, 2))
+    po = order((px, (1::n)), (1, 2))
+    ord = J(st_nobs(), 1, .)
+    a = 1
+    last = 0
+    while (a <= n) {
+        b = a
+        while (b < n) {
+            if (x[o[b + 1]] != x[o[a]]) break
+            b++
+        }
+        at = o[a::b]
+        free = J(rows(at), 1, 1)
+        for (j = a; j <= b; j++) {
+            tol = 1e-5 * max((1, abs(py[po[j]])))
+            hit = 0
+            for (i = 1; i <= rows(at); i++) {
+                if (free[i] & abs(d[at[i]] - (py[po[j]] - last)) <= tol) {
+                    hit = i
+                    break
+                }
+            }
+            if (!hit) return(J(0, 1, .))
+            free[hit] = 0
+            ord[use[at[hit]]] = j
+            last = py[po[j]]
+        }
+        a = b + 1
+    }
+    return(ord)
+}
+
+// _dash_cmd_sp_count_qc(n, kind, keys, set, vars, tv) -- the plots of
+// a control chart, serrbar or cusum as layers the page counts again
+// (dash_c_qc; WP-57 57-08, D132).  kind: the page function's; keys:
+// its keys and their values, a word each (the variables' names, the
+// numbers typed); set: the variables of a row's values (rchart,
+// xchart); vars: every variable read; tv: the observation's number
+// where the command read the row, missing elsewhere (it goes in the
+// member as "ser").  The command's plots are its two (cusum: its one):
+// the range plot is the limits, the other the values.  A panel's
+// members stand after the panels before it ($dash__sp_off).
+void _dash_cmd_sp_count_qc(real scalar n, string scalar kind, string scalar keys, string scalar set, string scalar vars,
+    string scalar tv)
+{
+    external string matrix _dash_cmd_sp_pl
+    string scalar    q, common, add
+    string rowvector w
+    real colvector   ord
+    real scalar      k, i, off, band
+
+    q = char(34)
+    off = strtoreal(st_global("dash__sp_off"))
+    if (off >= .) off = 0
+    w = tokens(keys)
+    if (st_nobs() > 50000 | n != rows(_dash_cmd_sp_pl) | n != (kind == "cusum" ? 1 : 2) | mod(cols(w), 2)) return
+    band = 0
+    for (k = 1; k <= n; k++) band = band + (_dash_cmd_sp_pl[k, 3] == "3")
+    if (band != (kind == "cusum" ? 0 : 1)) return
+    common = q + "count" + q + ":1," + q + "kind" + q + ":" + q + kind + q
+    for (i = 1; i < cols(w); i = i + 2) common = common + "," + q + w[i] + q + ":" + q + w[i + 1] + q
+    if (set != "") common = common + "," + q + "set" + q + ":" + q + set + q
+    common = common + "," + q + "also" + q + ":" + q + vars + q + "," + q + "vars" + q + ":" + q + vars + q
+    if (kind == "cusum") common = common + "," + q + "xjit" + q + ":0.00002"
+    else if (kind != "serr") common = common + "," + q + "follow" + q + ":" + q + "qc" + q
+    common = common + "," + q + "ser" + q + ":{" + q + "tvar" + q + ":[" + invtokens(_dash_json_number17(st_data(., tv))', ",") + "]"
+    if (kind == "cusum") {
+        ord = _dash_cmd_sp_cusum_order(st_global("dash__cm_m" + strofreal(off + 1)), w, tv)
+        if (rows(ord)) common = common + "," + q + "ord" + q + ":[" + invtokens(_dash_json_number17(ord)', ",") + "]"
+    }
+    common = common + "}"
+    for (k = 1; k <= n; k++) {
+        if (_dash_cmd_sp_pl[k, 3] == "3") add = q + "y" + q + ":" + q + "lo" + q + "," + q + "y2" + q + ":" + q + "hi" + q
+        else add = q + "y" + q + ":" + q + "y" + q + "," + q + "pick" + q + ":" + q + "0" + q
+        _dash_cmd_sp_count_add(off + k, common + "," + add + "," + q + "x" + q + ":" + q + "x" + q)
+    }
+}
+
 // _dash_cmd_sp_panel(p, off, n, sub, mode) -- one panel of a combined graph
 // or of a by() graph kept, sub its subtitle (WP-55 55-04, avplots; 55-08,
 // marginsplot): the panel's twoway text is in _dash_cmd_ride

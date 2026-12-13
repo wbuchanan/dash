@@ -4224,7 +4224,122 @@ function dash_c_corr(frame, spec) {
     }
     return done();
 }
-const DASH_CMD = {c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
+// Stata's control charts, serrbar and cusum, counted from the rows
+// (WP-57 57-08, D132).  The rows counted are those with a number in
+// spec.tvar (the observation's number where the command read it) and,
+// with spec.rows, among them.  spec.kind:
+//   "c"     cchart: y the count spec.var at spec.xv; the centre its
+//           mean c, the limits c -+ 3 sqrt(c), none under 0
+//   "p"     pchart: y = spec.var / spec.nv at spec.xv; the centre p
+//           the mean of the rows' y, the limits p -+ 3 s_i,
+//           s_i = sqrt(p (1 - p) / n_i), none under 0 (none is held
+//           to 1: Stata's is not); with spec.stab y = (y - p) / s_i,
+//           the centre 0 and the limits -+3
+//   "r"     rchart: y the range of the row's values of spec.set (names,
+//           blank-separated: n of them) at the observation's number;
+//           the centre their mean R and the limits D3 R, D4 R; with
+//           spec.std (s) the centre d2 s and the limits
+//           s (1 -+ 9 / (D4 - 1)), as Stata draws them
+//   "x"     xchart: y the row's mean; the centre their mean (spec.mean
+//           when given), the limits -+ A2 R, or -+ 3 s / sqrt(n) with
+//           spec.std; spec.lower and spec.upper replace a limit
+//   "serr"  serrbar: y = spec.var at spec.xv, the limits
+//           y -+ spec.scale spec.sv (scale 1 when not given)
+//   "cusum" cusum: the rows in the order of spec.xv (equal values in
+//           the order of spec.ord, the places Stata drew them in --
+//           it orders them at random -- and then in the rows' order),
+//           y the running sum of (m - spec.var), m the mean of
+//           spec.var, or of (spec.yfit - spec.var)
+// d2, D3, D4 and A2 are Stata's for 2 to 25 values a row, measured
+// from its charts (A2 for 23: Stata draws none).
+// Columns P_x, P_y, P_lo, P_hi, P_mid (the centre) and P_out (the count
+// of rows outside their limits), a row a drawn row, in x's order.
+const DASH_QC_D2 = [1.128, 1.693, 2.059, 2.326, 2.534, 2.704, 2.847, 2.97, 3.078, 3.173, 3.258, 3.336, 3.407, 3.472, 3.532, 3.588, 3.64, 3.689, 3.735, 3.778, 3.819, 3.858, 3.895, 3.931];
+const DASH_QC_D3 = [0, 0, 0, 0, 0, 0.076, 0.136, 0.184, 0.223, 0.256, 0.284, 0.308, 0.329, 0.348, 0.364, 0.379, 0.392, 0.404, 0.414, 0.425, 0.434, 0.443, 0.452, 0.459];
+const DASH_QC_D4 = [3.267, 2.575, 2.282, 2.115, 2.004, 1.924, 1.864, 1.816, 1.777, 1.744, 1.716, 1.692, 1.671, 1.652, 1.636, 1.621, 1.608, 1.596, 1.586, 1.575, 1.566, 1.557, 1.548, 1.541];
+const DASH_QC_A2 = [1.88, 1.023, 0.729, 0.577, 0.483, 0.419, 0.373, 0.337, 0.308, 0.285, 0.266, 0.249, 0.235, 0.223, 0.212, 0.203, 0.194, 0.187, 0.18, 0.173, 0.167, NaN, 0.157, 0.153];
+function dash_c_qc(frame, spec) {
+    const P = spec.prefix + "_";
+    const ok = v => v !== null && v !== undefined && Number.isFinite(v);
+    const num = v => (v === null || v === undefined || v === "") ? NaN : Number(v);
+    const kind = String(spec.kind || "");
+    const V = frame[spec.var] || [], TV = frame[spec.tvar] || [], rid = frame[spec.row_id] || [];
+    const XV = spec.xv ? (frame[spec.xv] || []) : TV;
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const set = String(spec.set || "").split(" ").filter(c => c !== "").map(c => frame[c] || []);
+    const second = kind === "p" ? (frame[spec.nv] || []) : (kind === "serr" ? (frame[spec.sv] || [])
+        : ((kind === "cusum" && spec.yfit) ? (frame[spec.yfit] || []) : null));
+    let idx = [];
+    for (let i = 0; i < TV.length; i++) {
+        if (!ok(TV[i]) || !ok(XV[i])) continue;
+        if (keep && !keep.has(rid[i])) continue;
+        if (set.length ? !set.every(c => ok(c[i])) : !ok(V[i])) continue;
+        if (second && !ok(second[i])) continue;
+        idx.push(i);
+    }
+    const ORD = spec.ord ? (frame[spec.ord] || []) : null;
+    const place = i => (ORD && ok(ORD[i])) ? ORD[i] : Infinity;
+    idx = idx.map((i, k) => [i, k]).sort((a, b) => (XV[a[0]] - XV[b[0]])
+        || ((place(a[0]) === place(b[0])) ? 0 : (place(a[0]) < place(b[0]) ? -1 : 1)) || (a[1] - b[1])).map(a => a[0]);
+    const n = idx.length;
+    const x = idx.map(i => XV[i]), y = [], lo = [], hi = [], mid = [];
+    const mean = a => a.reduce((t, v) => t + v, 0) / a.length;
+    const done = () => {
+        let out = 0;
+        for (let k = 0; k < y.length; k++) if (y[k] < lo[k] || y[k] > hi[k]) out++;
+        const o = {};
+        o[P + "x"] = x; o[P + "y"] = y; o[P + "lo"] = lo; o[P + "hi"] = hi; o[P + "mid"] = mid;
+        o[P + "out"] = x.map(() => out);
+        return o;
+    };
+    const flat = (l, m, h) => { for (let k = 0; k < n; k++) { lo.push(l); mid.push(m); hi.push(h); } };
+    if (!n) return done();
+    if (kind === "c") {
+        for (const i of idx) y.push(V[i]);
+        const c = mean(y);
+        flat(Math.max(0, c - 3 * Math.sqrt(c)), c, c + 3 * Math.sqrt(c));
+    } else if (kind === "p") {
+        const p = mean(idx.map(i => V[i] / second[i]));
+        for (const i of idx) {
+            const s = Math.sqrt(p * (1 - p) / second[i]), f = V[i] / second[i];
+            if (spec.stab) { y.push((f - p) / s); lo.push(-3); mid.push(0); hi.push(3); }
+            else { y.push(f); lo.push(Math.max(0, p - 3 * s)); mid.push(p); hi.push(p + 3 * s); }
+        }
+    } else if (kind === "r" || kind === "x") {
+        const m = set.length, R = [], M = [];
+        for (const i of idx) {
+            let a = Infinity, b = -Infinity, t = 0;
+            for (const c of set) { a = Math.min(a, c[i]); b = Math.max(b, c[i]); t += c[i]; }
+            R.push(b - a); M.push(t / m);
+        }
+        const t = (m >= 2 && m <= 25) ? m - 2 : -1;
+        const d2 = t < 0 ? NaN : DASH_QC_D2[t], D3 = t < 0 ? NaN : DASH_QC_D3[t];
+        const D4 = t < 0 ? NaN : DASH_QC_D4[t], A2 = t < 0 ? NaN : DASH_QC_A2[t];
+        const rbar = mean(R), std = num(spec.std);
+        if (kind === "r") {
+            for (const v of R) y.push(v);
+            if (ok(std)) flat(std * (1 - 9 / (D4 - 1)), d2 * std, std * (1 + 9 / (D4 - 1)));
+            else flat(D3 * rbar, rbar, D4 * rbar);
+        } else {
+            for (const v of M) y.push(v);
+            const c = ok(num(spec.mean)) ? num(spec.mean) : mean(M);
+            const h = ok(std) ? 3 * std / Math.sqrt(m) : A2 * rbar;
+            flat(ok(num(spec.lower)) ? num(spec.lower) : c - h, c, ok(num(spec.upper)) ? num(spec.upper) : c + h);
+        }
+    } else if (kind === "serr") {
+        const k = ok(num(spec.scale)) ? num(spec.scale) : 1;
+        for (const i of idx) { y.push(V[i]); lo.push(V[i] - k * second[i]); mid.push(V[i]); hi.push(V[i] + k * second[i]); }
+    } else if (kind === "cusum") {
+        const m = mean(idx.map(i => V[i]));
+        let t = 0;
+        for (const i of idx) { t += (second ? second[i] : m) - V[i]; y.push(t); lo.push(NaN); mid.push(NaN); hi.push(NaN); }
+    } else {
+        for (let k = 0; k < n; k++) y.push(NaN);
+        flat(NaN, NaN, NaN);
+    }
+    return done();
+}
+const DASH_CMD = {c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

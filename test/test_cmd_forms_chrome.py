@@ -343,3 +343,86 @@ def test_a_counted_stata_graph_follows_the_filter(tmp_path, case, rows_of,
     assert after["texts"] == want["texts"]
     if case.endswith("_risk"):
         assert want["texts"] and before["texts"] != after["texts"]
+
+
+#: Page JavaScript: every figure's counted layers (the function's own
+#: columns), its right axes' ticks (the labelled ones and the centre
+#: line's) and its notes.
+_READ_CHARTS = r"""
+(() => { const all = [...Bokeh.documents[0]._all_models.values()];
+ const cell = (v) => (typeof v === 'number' && !Number.isFinite(v)) ? null : v;
+ const figs = all.filter(m => m.type === 'Plot' || m.type === 'Figure');
+ const out = figs.map(f => {
+   const seen = new Set(), layers = [];
+   for (const r of f.renderers) {
+     const d = r.data_source.data;
+     if (d['%(P)sx'] === undefined || d['%(P)sout'] === undefined || seen.has(r.data_source)) continue;
+     seen.add(r.data_source);
+     const o = {};
+     for (const k of ['x', 'y', 'lo', 'hi', 'mid', 'out']) o[k] = Array.from(d['%(P)s' + k]).map(cell);
+     layers.push(o);
+   }
+   const ticks = (f.right || []).filter(a => a.ticker).map(a => {
+     const t = a.ticker, base = (t.args && t.args.base) ? t.args.base : t;
+     return [Array.from(base.ticks || []), (t.args && t.args.extra) ? Array.from(t.args.extra) : []]; });
+   const notes = [];
+   for (const side of ['above', 'below', 'left', 'right'])
+     for (const m of (f[side] || []))
+       if (Array.isArray(m.tags) && m.tags.includes('note')) notes.push(String(m.text));
+   return {layers: layers, ticks: ticks, notes: notes}; });
+ return JSON.stringify(out.filter(o => o.layers.length)); })()
+""" % {"P": _P}
+
+
+@pytest.mark.parametrize("case,rows_of,var,low", [
+    # the limits, their labels on the second axis and the note's count
+    ("cchart", "cchart_k", "unit", 9.0),
+    # limits that vary by row: the centre alone is labelled
+    ("pchart_var", "pchart_var_k", "unit", 9.0),
+    # both panels of the combined graph
+    ("shewhart", "shewhart_if", "sample", 9.0),
+    ("serrbar", "serrbar_if", "rep78", 3.0),
+    ("cusum", "cusum_if", "mpg", 20.0),
+])
+def test_a_counted_control_chart_follows_the_filter(tmp_path, case, rows_of,
+                                                    var, low):
+    """cchart, pchart, shewhart, serrbar and cusum after a filter move
+    (WP-57 57-08, D132): every counted layer, the second axis's ticks
+    and the note hold what the same command draws from the kept rows --
+    *rows_of*, whose numbers are Stata's (TestCountedAgain)."""
+    _fig, html = cf.counted_build(tmp_path, case,
+                                  filter=var + ", type(range)")
+    _kept, kept_html = cf.counted_build(tmp_path, rows_of,
+                                        filter=var + ", type(range)")
+    reads = []
+    for name, text, move in (("a.html", html, _KEEP_FROM % (low, low)),
+                             ("b.html", kept_html, None)):
+        page = tmp_path / name
+        page.write_text(text, encoding="utf-8")
+        with RangeProbe(str(page)) as p:
+            p.wait_settled(3)
+            before = json.loads(p._eval(_READ_CHARTS))
+            if move:
+                p._eval(move)
+                p.wait_settled(3)
+            reads.append((before, json.loads(p._eval(_READ_CHARTS))))
+            assert not p.js_errors()
+    (before, after), (_b, want) = reads
+    assert before != after and len(after) == len(want) > 0
+    for got, exp in zip(after, want):
+        # (A layer's helper renderers share its source.)
+        assert len(got["layers"]) == len(exp["layers"]) > 0
+        for mine, theirs in zip(got["layers"], exp["layers"]):
+            for col, vals in theirs.items():
+                assert len(mine[col]) == len(vals), col
+                assert all(_same(a, b) for a, b in zip(mine[col], vals)), col
+        assert len(got["ticks"]) == len(exp["ticks"])
+        for (gb, ge), (eb, ee) in zip(got["ticks"], exp["ticks"]):
+            assert len(gb) == len(eb) and len(ge) == len(ee)
+            assert all(abs(a - b) <= 2e-6 * max(1.0, abs(b))
+                       for a, b in zip(gb + ge, eb + ee))
+        assert got["notes"] == exp["notes"]
+    if case in ("cchart", "pchart_var", "shewhart"):
+        assert all(o["ticks"] for o in want)
+        assert [o["ticks"] for o in before] != [o["ticks"] for o in after]
+

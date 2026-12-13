@@ -322,6 +322,44 @@ def _cmd_calls():
         for keep in (None, [0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13], []):
             spec = dict(cbase, rows=keep, **part)
             out.append(("dash_c_corr", [tagged(crows), tagged(spec)]))
+    # WP-57 57-08: the control charts, serrbar and cusum (u a unit, c a
+    # count, n a sample's size, a to d a row's values, m and s a mean
+    # and its error, b a 0/1 value, f a fitted value, o Stata's order of
+    # equal x's, tv the rows read).
+    qrows = {"u": [1, 2, 3, 4, 5, 6, 7, 8],
+             "c": [4, 7, 3, 12, 5, 2, 6, 4],
+             "n": [90, 100, 110, 80, 90, 100, 110, 80],
+             "a": [9.8, 10.4, 9.1, 10.9, 10.2, 9.6, 10.0, 11.3],
+             "b2": [10.1, 9.7, 10.6, 9.9, 8.8, 10.3, 10.7, 9.5],
+             "c2": [9.4, 10.8, 10.0, 10.5, 9.9, 10.1, 9.2, 10.6],
+             "d": [10.6, 9.9, 9.7, 11.2, 10.4, 9.0, 10.3, 10.0],
+             "m": [21.0, 19.1, 19.4, 21.7, 27.4, 20.2, 18.8, 23.5],
+             "s": [3.0, 1.3, 0.8, 1.2, 2.6, 0.9, 1.1, 2.0],
+             "b": [1, 0, 0, 1, 1, 0, 1, 0],
+             "f": [0.8, 0.3, 0.2, 0.6, 0.7, 0.4, 0.5, 0.1],
+             "x": [3.0, 1.0, 2.0, 2.0, 5.0, 4.0, 4.0, 6.0],
+             "o": [4, 1, 3, 2, 7, 6, 5, 8],
+             "tv": [1, 2, 3, 4, 5, 6, _N, 8],
+             "_rid": list(range(8))}
+    qbase = dict(base, tvar="tv")
+    four = {"var": "a", "set": "a b2 c2 d"}
+    for part in ({"kind": "c", "var": "c", "xv": "u"},
+                 {"kind": "p", "var": "c", "xv": "u", "nv": "n"},
+                 {"kind": "p", "var": "c", "xv": "u", "nv": "n", "stab": "1"},
+                 dict(four, kind="r"), dict(four, kind="r", std="0.8"),
+                 dict(four, kind="x"),
+                 dict(four, kind="x", mean="10", std="0.8"),
+                 dict(four, kind="x", lower="9", upper="11"),
+                 {"kind": "x", "var": "a", "set": "a b2"},
+                 {"kind": "serr", "var": "m", "sv": "s", "xv": "u"},
+                 {"kind": "serr", "var": "m", "sv": "s", "xv": "u",
+                  "scale": "2"},
+                 {"kind": "cusum", "var": "b", "xv": "x"},
+                 {"kind": "cusum", "var": "b", "xv": "x", "ord": "o"},
+                 {"kind": "cusum", "var": "b", "xv": "x", "yfit": "f"}):
+        for keep in (None, [0, 2, 3, 4, 7], []):
+            spec = dict(qbase, rows=keep, **part)
+            out.append(("dash_c_qc", [tagged(qrows), tagged(spec)]))
     return out
 
 

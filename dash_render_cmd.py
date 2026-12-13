@@ -702,6 +702,57 @@ for (const side of sides) {
 """
 
 
+#: The page's follow of a control chart (WP-57 57-08, D132): when the
+#: chart's counted columns change, the second y axis's labels (the
+#: limits and the centre, or the centre alone where the limits vary by
+#: row), its centre line (the ticker's ``extra``) and the count in the
+#: note "# units are out of control." are written again from them.
+_DASH_CMD_QC_JS = """
+const d = src.data;
+const lo = d[P + "lo"] || [], hi = d[P + "hi"] || [], mid = d[P + "mid"] || [], out = d[P + "out"] || [];
+const fin = v => typeof v === "number" && Number.isFinite(v);
+if (mid.length && fin(mid[0])) {
+    for (const ax of axes) {
+        const t = ax.ticker;
+        const base = (t && t.args && t.args.base) ? t.args.base : t;
+        if (!base || !Array.isArray(base.ticks)) continue;
+        if (base.ticks.length === 3 && fin(lo[0]) && fin(hi[0])) base.ticks = [lo[0], mid[0], hi[0]];
+        else if (base.ticks.length === 1) base.ticks = [mid[0]];
+        if (t !== base && t.args && Array.isArray(t.args.extra) && t.args.extra.length === 1) {
+            t.args = Object.assign({}, t.args, {extra: [mid[0]]});
+        }
+        if (t !== base) t.change.emit();
+    }
+}
+const n = out.length ? out[0] : 0;
+for (const side of ["above", "below", "left", "right", "center"]) {
+    for (const m of (fig[side] || [])) {
+        if (Array.isArray(m.tags) && m.tags.includes("dash_textbox") && m.tags.includes("note")
+                && /[0-9]+ units? (is|are) out of control[.]/.test(String(m.text))) {
+            m.text = String(m.text).replace(/[0-9]+ units? (is|are) out of control[.]/,
+                n + (n === 1 ? " unit is" : " units are") + " out of control.");
+        }
+    }
+}
+"""
+
+
+def _dash_cmd_qc_follow(fig, src):
+    """Keep a control chart's second axis and note in step with its
+    counted columns (``_DASH_CMD_QC_JS``): once a figure and source."""
+    from bokeh.models import CustomJS
+    done = fig.__dict__.setdefault("_dash_cmd_qc_followed", [])
+    if any(s is src for s in done):
+        return
+    done.append(src)
+    axes = [a for a in list(fig.right) + list(fig.left)
+            if getattr(a, "y_range_name", "default") != "default"
+            and hasattr(a, "ticker")]
+    src.js_on_change("data", CustomJS(
+        args={"src": src, "fig": fig, "axes": axes, "P": _DASH_RP + "_"},
+        code=_DASH_CMD_QC_JS))
+
+
 #: The page's follow of one risk-table row: the axis's tick texts are
 #: written again from the curve's counted column (every row holds the
 #: row's texts); a curve with no rows left counts none.
@@ -735,7 +786,8 @@ def _dash_cmd_area_follow(fig, src, rends, col, where):
 #: other key is the page function's (its spec).
 _DASH_CMD_OWN_KEYS = frozenset((
     "layer", "base", "y", "y2", "x", "yname", "y2name", "xname", "also",
-    "vars", "area", "points", "ser", "count", "labpos", "risk", "step"))
+    "vars", "area", "points", "ser", "count", "labpos", "risk", "step",
+    "xjit", "follow"))
 
 
 def _dash_cmd_held_source(key, fig, source, view, cm):
@@ -766,14 +818,17 @@ def _dash_cmd_held_source(key, fig, source, view, cm):
     return held[at], spec, cols
 
 
-def _dash_cmd_same_points(got, want, step=False, tol=2e-6):
+def _dash_cmd_same_points(got, want, step=False, tol=2e-6, xjit=0.0):
     """Whether two layers are one drawing: *got* and *want* are lists
     of equal-length columns, the x column last (a row with a missing
     value in any is no point).  Points: the same rows, in x's order,
     each number within *tol* (relative above 1).  With *step* (a stairs
     line or band): the same step function -- each row of either has the
     other's values at its x (those of the other's last row at or before
-    it), so a row that repeats the step before it changes nothing."""
+    it), so a row that repeats the step before it changes nothing.
+    With *xjit* (cusum: Stata draws each point a random hair right of
+    its x, to order equal values): the rows in x's order, equal x's in
+    the order given, an x within *xjit* of the x's span."""
     def rows(cols):
         out = []
         for r in zip(cols[-1], *cols[:-1]):
@@ -783,7 +838,7 @@ def _dash_cmd_same_points(got, want, step=False, tol=2e-6):
                 return None
             if all(v == v for v in r):
                 out.append(r)
-        return sorted(out)
+        return sorted(out, key=lambda r: r[0]) if xjit else sorted(out)
 
     def near(a, b):
         return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
@@ -791,6 +846,13 @@ def _dash_cmd_same_points(got, want, step=False, tol=2e-6):
     g, w = rows(got), rows(want)
     if g is None or w is None or bool(g) != bool(w):
         return False
+    if xjit:
+        span = xjit * (max(r[0] for r in w) - min(r[0] for r in w)) if w \
+            else 0.0
+        return len(g) == len(w) and all(
+            abs(p[0] - q[0]) <= span + tol * max(1.0, abs(q[0]))
+            and all(near(a, b) for a, b in zip(p[1:], q[1:]))
+            for p, q in zip(g, w))
     if not step:
         return len(g) == len(w) and all(
             near(a, b) for p, q in zip(g, w) for a, b in zip(p, q))
@@ -888,7 +950,12 @@ def _dash_cmd_counted(mapper, key, fig, source, view, cm):
                 return float("nan")
         got.insert(0, [num(v) for v in mine])
         want.insert(0, [num(v) for v in labs])
-    if not _dash_cmd_same_points(got, want, step=bool(out.get("step"))):
+    try:
+        xjit = float(out.get("xjit") or 0.0)
+    except (TypeError, ValueError):
+        xjit = 0.0
+    if not _dash_cmd_same_points(got, want, step=bool(out.get("step")),
+                                 xjit=xjit):
         return None
     return out
 
@@ -1025,6 +1092,8 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
         r._dash_shape_hover = [(t, "@{%s}" % f) for f, t in fields]
     if cm.get("area") in ("note", "legend") and rends:
         _dash_cmd_area_follow(fig, src, rends, P + "area", cm["area"])
+    if cm.get("follow") == "qc" and rends:
+        fig.__dict__.setdefault("_dash_cmd_qc_src", []).append(src)
     # A layer of points that are data rows lists them and selects them;
     # one that is not (``pick`` "0": a histogram's labels) does neither.
     if base == "scatter" and rends and str(cm.get("pick", "")) != "0":

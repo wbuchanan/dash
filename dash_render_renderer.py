@@ -5700,6 +5700,10 @@ class DashRenderer:
 
         # WP-56 56-05: sts graph's risk table, rows under the x axis.
         _dash_cmd_risk_table(fig, self.scheme)
+        # WP-57 57-08: a control chart's limits axis and note follow its
+        # counted columns.
+        for _qc_src in getattr(fig, "_dash_cmd_qc_src", []):
+            _dash_cmd_qc_follow(fig, _qc_src)
         # WP-31 D5: scale() over everything drawn, then the overhangs'
         # borders and the figure's box and plot region (WP-45 VF-4), last.
         _dash_title_standoffs(fig)
