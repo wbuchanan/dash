@@ -1193,6 +1193,22 @@ void _dash_graph_overlay(string scalar text, string scalar key)
         else if (c == 124 & depth == 0 & substr(text, i, 2) == "||") {
             r    = _dash_family_overlay(key)
             rest = strtrim(substr(text, i + 2, .))
+            if (key == "c_irtgraph") {
+                // irtgraph reads what follows as its items (measured
+                // 13dec2026): tcc and tif take none, "varlist not
+                // allowed" r(101); icc and iif look the word up,
+                // "variable scatter not found" r(111); with or without
+                // a comma before the ||.
+                if (ustrregexm(strtrim(text), "^(tcc|tif)([^A-Za-z0-9_]|$)") | !ustrregexm(rest, "^([A-Za-z_][A-Za-z0-9_]*)")) {
+                    st_local("_go_msg", "varlist not allowed")
+                    st_local("_go_rc", "101")
+                }
+                else {
+                    st_local("_go_msg", "variable " + ustrregexs(1) + " not found")
+                    st_local("_go_rc", "111")
+                }
+                return
+            }
             if (!comma) st_local("_go_msg", r[2])
             else if (ustrregexm(rest, "^,[ ]*([A-Za-z_][A-Za-z0-9_]*)")) {
                 st_local("_go_msg", "invalid '" + ustrregexs(1) + "'")

@@ -575,6 +575,108 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w57b_run' {
 }
 * ==== end S03 ====
 
+* ==== S04 irtgraph (section 57b-04) ====
+
+if inlist("`only'", "", "S04") & `: list posof "S04" in w57b_run' {
+    display as text "S04 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57b_expect
+    global cert_pt_inside
+    global cert_pt_nodraw
+    quietly do "cert_points.do"
+    quietly do "cert_teib_data.do"
+    capture dash clear
+    local s04_gfx `c(graphics)'
+
+    // ------------------------------------------------------------
+    // Q57b04-1: every measured form of irtgraph icc, tcc, iif and tif
+    // draws Stata's own plots with Stata's points (cert_stored): the
+    // curves, the lines of blocation, plocation, thetalines() and
+    // scorelines(), a graded item's categories, the plot-by-plot
+    // form, and tif's standard-error curve, which Stata holds in a
+    // plot region of its own.
+    // data @ command @ plots @ a text the stored graph holds.
+    // ------------------------------------------------------------
+    local s04_cases `""irt1@irtgraph icc@6@Item characteristic curves" "irt2@irtgraph icc@6@Item characteristic curves" "irt2@irtgraph icc q1 q2@2@Probability" "irt2@irtgraph icc q1 q2, blocation@4@Theta" "irt2@irtgraph icc q1, plocation@2@Theta" "irt2@irtgraph icc q1 q2, range(-3 3) n(50)@2@Theta" "irt2@irtgraph icc q1, title(Typed) legend(off)@1@Typed" "irt2@irtgraph icc (q1, lcolor(red)) (q2, lpattern(dash)), title(Typed)@2@Typed" "irt2@irtgraph iif@6@Theta" "irt2@irtgraph iif q1 q2@2@Theta" "irt2@irtgraph iif (q1, lcolor(red)) (q2), title(Typed)@2@Typed" "irt2@irtgraph tcc@1@Test characteristic curve" "irt2@irtgraph tcc, scorelines(2 4)@5@Expected score" "irt2@irtgraph tcc, thetalines(-1 0 1)@7@Expected score" "irt2@irtgraph tif@1@Test information function" "irt2@irtgraph tif, se@2@Standard error" "irt2@irtgraph tif, se(lcolor(red)) title(Typed)@2@Typed" "irtg@irtgraph icc r1@4@Theta" "irtg@irtgraph icc r1, bcc@3@Theta" "irtg@irtgraph icc r1, ccc@4@Theta" "irtg@irtgraph iif@3@Theta" "irth@irtgraph icc@8@Theta" "irth@irtgraph tcc@1@Theta""'
+    local s04_k 0
+    local s04_was ""
+    foreach c of local s04_cases {
+        local ++s04_k
+        mata: st_local("s04_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s04_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s04_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s04_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s04_data'" != "`s04_was'" {
+            quietly tb_data `s04_data'
+            local s04_was `s04_data'
+        }
+        cert_stored Q57b04-1 q57b04a`s04_k' `s04_n' `"`s04_text'"' : `s04_cmd'
+    }
+    _w57b_done Q57b04-1 "irtgraph draws Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q57b04-2: tif, se's second curve is on the second y axis under
+    // Stata's title (A-89); data() saves Stata's file; addplot() is
+    // drawn where Stata takes it; the model's results are left.
+    // ------------------------------------------------------------
+    quietly tb_data irt2
+    capture noisily dash irtgraph tif, se name(q57b04b1)
+    _w57b_expect Q57b04-2 "(_rc == 0)" "dash irtgraph tif, se rc `=_rc'"
+    mata: s04_j = st_global("dash_json_q57b04b1")
+    mata: st_local("s04_ok", strofreal(strpos(s04_j, char(34) + "ytitle2" + char(34) + ":" + char(34) + "\" + char(34) + "Standard error") > 0 & ustrregexm(s04_j, char(34) + "layer" + char(34) + ":2,.*" + char(34) + "yaxis" + char(34) + ":" + char(34) + "?2")))
+    _w57b_expect Q57b04-2 "(`s04_ok' == 1)" "dash irtgraph tif, se: the second curve is not on the second y axis under Stata's title"
+    mata: mata drop s04_j
+    tempfile s04_f
+    capture noisily dash irtgraph icc q1 q2, data(`"`s04_f'"', replace) name(q57b04b2)
+    _w57b_expect Q57b04-2 "(_rc == 0)" "dash irtgraph icc, data() rc `=_rc'"
+    capture confirm file `"`s04_f'.dta"'
+    local s04_rc = _rc
+    capture confirm file `"`s04_f'"'
+    _w57b_expect Q57b04-2 "(`s04_rc' == 0 | _rc == 0)" "dash irtgraph icc, data() saved no file"
+    foreach s04_cmd in "icc q1, addplot(function y = .5, range(-4 4))" "tif, addplot(function y = 1, range(-4 4))" {
+        local ++s04_k
+        capture noisily dash irtgraph `s04_cmd' name(q57b04c`s04_k')
+        _w57b_expect Q57b04-2 "(_rc == 0)" "dash irtgraph `s04_cmd' rc `=_rc'"
+    }
+    _w57b_expect Q57b04-2 `"("`e(cmd2)'`e(cmd)'" != "" & strpos("`e(cmd2)' `e(cmd)'", "irt") > 0)"' "dash irtgraph did not leave the model's results (e(cmd) `e(cmd)')"
+    _w57b_expect Q57b04-2 `"("`c(graphics)'" == "`s04_gfx'")"' "graphics are `c(graphics)', were `s04_gfx'"
+    _w57b_done Q57b04-2 "the second axis, data() and addplot() are Stata's"
+
+    // ------------------------------------------------------------
+    // Q57b04-3: Stata's refusals are dash's, code for code (no irt
+    // results, no kind, a kind cut short, by(), if, ||, items where
+    // the kind takes none, an item that is no variable).
+    // data @ command.
+    // ------------------------------------------------------------
+    local s04_cases `""items@irtgraph icc" "irt2@irtgraph abc" "irt2@irtgraph ic" "irt2@irtgraph ii" "irt2@irtgraph tc" "irt2@irtgraph ti" "irt2@irtgraph icc, by(q1)" "irt2@irtgraph icc if q1 == 1" "irt2@irtgraph icc || scatter q1 q2" "irt2@irtgraph icc, title(a) || scatter q1 q2" "irt2@irtgraph iif || scatter q1 q2" "irt2@irtgraph tcc || scatter q1 q2" "irt2@irtgraph tif, title(a) || scatter q1 q2" "irt2@irtgraph tcc q1" "irt2@irtgraph tif q1" "irt2@irtgraph icc zz""'
+    local s04_was ""
+    foreach c of local s04_cases {
+        mata: st_local("s04_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s04_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s04_data'" != "`s04_was'" {
+            quietly tb_data `s04_data'
+            local s04_was `s04_data'
+        }
+        local ++s04_k
+        local s04_sep = cond(strpos(`"`s04_cmd'"', ","), "", ",")
+        set graphics off
+        capture `s04_cmd'`s04_sep' name(q57b04x, replace)
+        local s04_rc = _rc
+        set graphics `s04_gfx'
+        capture graph drop _all
+        _w57b_expect Q57b04-3 "(`s04_rc' != 0)" "Stata takes `s04_cmd': not a refusal"
+        capture dash `s04_cmd'`s04_sep' name(q57b04e`s04_k')
+        _w57b_expect Q57b04-3 "(_rc == `s04_rc')" "dash `s04_cmd' rc `=_rc', Stata's `s04_rc'"
+    }
+    // With nothing after it.
+    capture irtgraph
+    local s04_rc = _rc
+    capture dash irtgraph
+    _w57b_expect Q57b04-3 "(_rc == `s04_rc' & `s04_rc' == 321)" "dash irtgraph rc `=_rc', Stata's `s04_rc'"
+    _w57b_done Q57b04-3 "Stata's refusals are dash's"
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

@@ -67,12 +67,21 @@ program define cert_points, rclass
     local gp .`g'
     if inlist(`"`.`g'.graphfamily'"', "combine", "by") local gp .`g'.graphs[`q']
     forvalues p = 1/200 {
-        if `"``gp'.plotregion1.plot`p'.isa'"' == "" continue, break
+        // (A plot on a second axis is in a plot region of its own.)
+        local pr 0
+        forvalues i = 1/9 {
+            if `"``gp'.plotregion`i'.isa'"' == "" continue, break
+            if `"``gp'.plotregion`i'.plot`p'.isa'"' != "" {
+                local pr `i'
+                continue, break
+            }
+        }
+        if !`pr' continue, break
         local ++np
-        local type `"``gp'.plotregion1.plot`p'.type.setting'"'
-        local sid = ``gp'.plotregion1.plot`p'.serset.id'
-        local x = ``gp'.plotregion1.plot`p'.xvar'
-        local y = ``gp'.plotregion1.plot`p'.yvar'
+        local type `"``gp'.plotregion`pr'.plot`p'.type.setting'"'
+        local sid = ``gp'.plotregion`pr'.plot`p'.serset.id'
+        local x = ``gp'.plotregion`pr'.plot`p'.xvar'
+        local y = ``gp'.plotregion`pr'.plot`p'.yvar'
         frame `fr' {
             serset set `sid'
             serset use, clear

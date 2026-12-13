@@ -230,6 +230,7 @@ _FIRST_WORDS = (
     (("estat",), ("aggreg", "aggrega", "aggregat", "aggregati", "aggregatio", "aggregation"), "c_estat_aggregation", True),
     (("estat",), ("effectsp", "effectspl", "effectsplo", "effectsplot"), "c_estat_effectsplot", True),
     (("categraph",), (), "c_categraph", True),
+    (("irtgraph",), (), "c_irtgraph", True),
     # END table first_words
 )
 

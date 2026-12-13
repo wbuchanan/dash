@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density c_estat_trendplots c_estat_grangerplot c_estat_atetplot c_estat_aggregation c_estat_effectsplot c_categraph
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density c_estat_trendplots c_estat_grangerplot c_estat_atetplot c_estat_aggregation c_estat_effectsplot c_categraph c_irtgraph
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -1179,8 +1179,18 @@ program define _dash_cmd_stata_points, rclass
             local _sp_gp .`_sp_g'
             if `_sp_grid' local _sp_gp .`_sp_g'.graphs[`_sp_q']
             local _sp_np 0
+            // (A plot on a second axis is held by a plot region of its
+            // own: plot 2 of irtgraph tif, se is plotregion2's.)
             forvalues _sp_p = 1/1000 {
-                if `"``_sp_gp'.plotregion1.plot`_sp_p'.isa'"' == "" continue, break
+                local _sp_pr`_sp_p' 0
+                forvalues _sp_i = 1/9 {
+                    if `"``_sp_gp'.plotregion`_sp_i'.isa'"' == "" continue, break
+                    if `"``_sp_gp'.plotregion`_sp_i'.plot`_sp_p'.isa'"' != "" {
+                        local _sp_pr`_sp_p' `_sp_i'
+                        continue, break
+                    }
+                }
+                if !`_sp_pr`_sp_p'' continue, break
                 local _sp_np `_sp_p'
             }
             local _sp_n = `_sp_np' - `_sp_na'
@@ -1224,7 +1234,7 @@ program define _dash_cmd_stata_points, rclass
                 }
             }
             forvalues _sp_p = 1/`=cond(`_sp_isbox', 0, `_sp_n')' {
-                local _sp_at `_sp_gp'.plotregion1.plot`_sp_p'
+                local _sp_at `_sp_gp'.plotregion`_sp_pr`_sp_p''.plot`_sp_p'
                 local _sp_type `"``_sp_at'.type.setting'"'
                 local _sp_id = ``_sp_at'.serset.id'
                 local _sp_x = ``_sp_at'.xvar'
@@ -1363,13 +1373,13 @@ program define _dash_cmd_stata_points, rclass
                 foreach _sp_a in x y {
                     local _sp_k 0
                     capture local _sp_k = ``_sp_gp'.`_sp_a'axis1.major.ticks.arrnels'
-                    local _sp_sv = ``_sp_gp'.plotregion1.plot`_sp_n'.`_sp_a'var'
+                    local _sp_sv = ``_sp_gp'.plotregion`_sp_pr`_sp_n''.plot`_sp_n'.`_sp_a'var'
                     local _sp_any 0
                     forvalues _sp_i = 1/`_sp_k' {
                         local _sp_v = ``_sp_gp'.`_sp_a'axis1.major.ticks[`_sp_i'][1]'
                         local _sp_one ""
                         if `_sp_v' == int(`_sp_v') & `_sp_v' >= 0 {
-                            capture local _sp_one `"``_sp_gp'.plotregion1.plot`_sp_n'.serset.sers[`_sp_sv'].vlabs.__D_`_sp_v''"'
+                            capture local _sp_one `"``_sp_gp'.plotregion`_sp_pr`_sp_n''.plot`_sp_n'.serset.sers[`_sp_sv'].vlabs.__D_`_sp_v''"'
                         }
                         if `"`macval(_sp_one)'"' != "" local _sp_any 1
                         mata: st_local("_sp_vl`_sp_a'", st_local("_sp_vl`_sp_a'") + " " + st_local("_sp_v") + (st_local("_sp_one") != "" ? " " + _dash_cmd_cq(st_local("_sp_one")) : ""))
@@ -1568,6 +1578,19 @@ end
 program define _dash_cmd_k_c_categraph, rclass
     version 19
     _dash_cmd_stata_points "categraph" "" `macval(0)'
+    return add
+end
+
+// _dash_cmd_k_c_irtgraph <rest>  -- irtgraph icc, tcc, iif and tif after
+// irt (WP-57b 57b-04): Stata's curves as it computed them, the lines of
+// blocation, thetalines() and scorelines(), and tif's standard-error
+// curve on its second axis.
+program define _dash_cmd_k_c_irtgraph, rclass
+    version 19
+    // With no kind Stata's own refusal is r(321); the route's nodraw
+    // and name() would make it the r(198) of `irtgraph, options'.
+    if strtrim(`"`macval(0)'"') == "" irtgraph
+    _dash_cmd_stata_points "irtgraph" "" `macval(0)'
     return add
 end
 

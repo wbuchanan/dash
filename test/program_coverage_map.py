@@ -835,6 +835,7 @@ COVERAGE = {
         "_dash_cmd_k_c_estat_aggregation": ("test_wp57b_truth.cscript:Q57b03-1",),
         "_dash_cmd_k_c_estat_effectsplot": ("test_wp57b_truth.cscript:Q57b03-1",),
         "_dash_cmd_k_c_categraph": ("test_wp57b_truth.cscript:Q57b03-1",),
+        "_dash_cmd_k_c_irtgraph": ("test_wp57b_truth.cscript:Q57b04-1",),
         "_dash_cmd_k_c_bayesfcast_graph": ("test_wp56_truth.cscript:Q5603-1",
             "test_wp56_truth.cscript:Q5603-3"),
         "_dash_cmd_k_c_bayesirf_graph": ("test_wp56_truth.cscript:Q5603-1",
