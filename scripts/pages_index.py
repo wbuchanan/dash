@@ -98,7 +98,26 @@ FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "gra
                  "strate": "strate", "stci": "stci", "stcurve": "stcurve",
                  "estatphtest": "estat phtest", "estatgofplot": "estat gofplot",
                  "stintphplot": "stintphplot", "stintcoxnp": "stintcoxnp",
-                 "tabodds": "tabodds", "pkexamine": "pkexamine"}
+                 "tabodds": "tabodds", "pkexamine": "pkexamine",
+                 # WP-57a: the control charts, the multivariate, meta-analysis,
+                 # power and lasso plots.
+                 "cchart": "cchart", "pchart": "pchart", "rchart": "rchart",
+                 "xchart": "xchart", "shewhart": "shewhart",
+                 "serrbar": "serrbar", "cusum": "cusum",
+                 "screeplot": "screeplot", "loadingplot": "loadingplot",
+                 "scoreplot": "scoreplot", "biplot": "biplot",
+                 "clusterdendrogram": "cluster dendrogram",
+                 "cabiplot": "cabiplot", "caprojection": "caprojection",
+                 "mcaplot": "mcaplot", "mcaprojection": "mcaprojection",
+                 "mdsconfig": "mdsconfig", "mdsshepard": "mdsshepard",
+                 "procoverlay": "procoverlay",
+                 "metafunnelplot": "meta funnelplot",
+                 "metalabbeplot": "meta labbeplot",
+                 "metagalbraithplot": "meta galbraithplot",
+                 "estatbubbleplot": "estat bubbleplot", "power": "power",
+                 "ciwidth": "ciwidth", "gsdesign": "gsdesign",
+                 "gsbounds": "gsbounds", "coefpath": "coefpath",
+                 "cvplot": "cvplot", "bicplot": "bicplot"}
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"

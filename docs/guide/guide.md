@@ -253,6 +253,14 @@ Move the age filter: the Kaplan-Meier and Nelson-Aalen curves, their bands and t
 
 @example survival 1100
 
+## Control charts, multivariate, meta-analysis, power and lasso plots
+
+Stata's quality-control charts and the plots of its multivariate, meta-analysis, power and lasso commands are typed as for Stata with `dash` in front: `dash cchart`, `dash pchart`, `dash rchart`, `dash xchart`, `dash shewhart`, `dash serrbar` and `dash cusum` on the data; `dash screeplot`, `dash loadingplot`, `dash scoreplot`, `dash biplot`, `dash cluster dendrogram`, `dash cabiplot`, `dash caprojection`, `dash mcaplot`, `dash mcaprojection`, `dash mdsconfig`, `dash mdsshepard` and `dash procoverlay` after their analyses; `dash meta funnelplot`, `dash meta labbeplot`, `dash meta galbraithplot` and `dash estat bubbleplot` on `meta` data; `dash power` and `dash ciwidth` with `graph`, `dash gsdesign` and `dash gsbounds` with `graphbounds`; `dash coefpath`, `dash cvplot` and `dash bicplot` after `lasso`. Stata computes every number and `dash` draws it, so each option, each result and each error message is Stata's. The page below shows the charts of a process sampled on three production lines and the scree plot of its five measurements.
+
+Choose a line in the filter: the averages, the ranges and the defect counts are charted again from the samples left, with the centre line, the control limits, their values at the right and the count of samples out of control that `xchart`, `rchart` and `cchart` would draw from those rows. `dash pchart`, `dash shewhart`, `dash serrbar` and `dash cusum` follow a filter in the same way. The scree plot, and every other graph of this section, stays as Stata computed it, and a line by the filter says so.
+
+@example quality 1100
+
 ## Jupyter notebooks
 
 In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar`, `graph dot`, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines are drawn by `dash` too, and so are the distribution commands (`qnorm`, `gladder` and the others) and the graphs from a fitted model (`marginsplot` right after `margins`, `rvfplot` after `regress` and the others); a cell's `histogram`, `kdensity`, `lowess` or `lpoly` line gives the Stata command's picture. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.

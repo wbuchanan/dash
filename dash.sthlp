@@ -13,6 +13,8 @@
 {viewerjumpto "Differences from Stata's graphs from a fitted model" "dash##differences_model"}{...}
 {viewerjumpto "Time-series, survival and epidemiology graphs" "dash##tsstforms"}{...}
 {viewerjumpto "Differences from Stata's time-series and survival graphs" "dash##differences_tsst"}{...}
+{viewerjumpto "Control charts, multivariate, meta-analysis, power and lasso plots" "dash##mvqcforms"}{...}
+{viewerjumpto "Differences from Stata's control charts and the other plots" "dash##differences_mvqc"}{...}
 {viewerjumpto "Subcommands"       "dash##subcommands"}{...}
 {viewerjumpto "The registry"      "dash##registry"}{...}
 {viewerjumpto "Dashboard Options" "dash##dashboard_options"}{...}
@@ -245,6 +247,15 @@ and {cmd:lpoly} commands and its distribution commands, {cmd:qnorm},
 -- {cmd:ac}, {cmd:pac}, {cmd:irf graph}, {cmd:sts graph} with its risk
 table, {cmd:stcurve}, {cmd:ltable} and more; see
 {help dash##tsstforms:Time-series, survival and epidemiology graphs}.
+
+{pstd}
+{cmd:dash} draws Stata's control charts, its multivariate and
+meta-analysis plots, the graphs of {cmd:power}, {cmd:ciwidth},
+{cmd:gsdesign} and {cmd:gsbounds}, and the lasso plots -- {cmd:cchart},
+{cmd:shewhart}, {cmd:cusum}, {cmd:screeplot}, {cmd:biplot},
+{cmd:cluster dendrogram}, {cmd:meta funnelplot}, {cmd:coefpath} and
+more; see
+{help dash##mvqcforms:Control charts, multivariate, meta-analysis, power and lasso plots}.
 
 {pstd}
 In a Jupyter notebook, {cmd:dash} draws {cmd:twoway}'s graphs in the cell; see
@@ -2901,6 +2912,178 @@ marked.
     graph's size of Stata's place.
 
 
+{marker mvqcforms}{...}
+{title:Control charts, multivariate, meta-analysis, power and lasso plots}
+
+{pstd}
+{cmd:dash} draws Stata's quality-control charts, the plots of its
+multivariate commands, its meta-analysis plots, the graphs of its power,
+precision and group-sequential commands and its lasso plots, in saved
+pages and in notebooks.  Set the data ({cmd:meta set}, {cmd:meta esize})
+or fit the model ({cmd:pca}, {cmd:factor}, {cmd:ca}, {cmd:mca},
+{cmd:mds}, {cmd:procrustes}, {cmd:cluster}, {cmd:meta regress},
+{cmd:lasso}) as always, then type the graph command as you type it for
+Stata, with {cmd:dash} in front:
+
+{p 8 16 2}{cmd:dash cchart} {it:defect_var} {it:unit_var} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash pchart} {it:reject_var} {it:unit_var} {it:ssize_var} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash rchart} | {cmd:xchart} | {cmd:shewhart} {varlist} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash serrbar} {it:mvar} {it:svar} {it:xvar} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash cusum} {it:yvar} {it:xvar} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash screeplot} | {cmd:loadingplot} | {cmd:scoreplot} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash biplot} {varlist} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash cluster dendrogram} [{it:clname}] {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash cabiplot} | {cmd:caprojection} | {cmd:mcaplot} | {cmd:mcaprojection} | {cmd:mdsconfig} | {cmd:mdsshepard} | {cmd:procoverlay} ... [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash meta funnelplot} | {cmd:meta labbeplot} | {cmd:meta galbraithplot} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash estat bubbleplot} {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash power} | {cmd:ciwidth} {it:method} ...{cmd:,} {cmd:graph}[{cmd:(}{it:graphopts}{cmd:)}] [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash gsdesign} {it:method} ...{cmd:,} {cmd:graphbounds}[{cmd:(}{it:graphopts}{cmd:)}] [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash gsbounds,} {cmd:graphbounds}[{cmd:(}{it:graphopts}{cmd:)}] [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash coefpath} | {cmd:cvplot} | {cmd:bicplot} [{cmd:,} {it:options}]{p_end}
+
+{pstd}
+The syntax, the options and what each command needs are Stata's: see
+{helpb cchart}, {helpb pchart}, {helpb rchart}, {helpb xchart},
+{helpb shewhart}, {helpb serrbar}, {helpb cusum}, {helpb screeplot},
+{helpb loadingplot}, {helpb scoreplot}, {helpb biplot},
+{helpb cluster dendrogram}, {helpb cabiplot}, {helpb caprojection},
+{helpb mcaplot}, {helpb mcaprojection}, {helpb mdsconfig},
+{helpb mdsshepard}, {helpb procoverlay}, {helpb meta funnelplot},
+{helpb meta labbeplot}, {helpb meta galbraithplot},
+{helpb estat bubbleplot}, {helpb power}, {helpb ciwidth},
+{helpb gsdesign}, {helpb gsbounds}, {helpb coefpath}, {helpb cvplot}
+and {helpb bicplot}.  {cmd:dash scree} is {cmd:dash screeplot} and
+{cmd:dash cluster tree} is {cmd:dash cluster dendrogram}, as in Stata;
+the second words are taken as short as Stata takes them
+({cmd:cluster dend}, {cmd:cluster tr}, {cmd:meta funnel},
+{cmd:meta labbe}, {cmd:meta galbr}, {cmd:estat bubble}), and
+{cmd:gsbound} for {cmd:gsbounds}.  This section and the list after it
+say only what is different.
+
+{pstd}
+{ul:Stata computes, dash draws.}  As for the
+{help dash##modelforms:graphs from a fitted model}, {cmd:dash} runs
+Stata's own command, without its graph, and draws the plots, titles,
+notes, axis labels and legend Stata's command made: every option
+Stata's command takes is taken, what Stata prints is printed, and
+where Stata stops -- no model, data not {cmd:meta set}, a qualifier or
+an option the command does not take -- the message and the return code
+are Stata's.  The data, their sort order, the estimation results and
+Stata's graphs in memory are as they were; {cmd:r()} holds what
+Stata's command leaves; a variable is created only by the option with
+which Stata's command creates it ({cmd:generate()}).  {cmd:dash}'s own {cmd:name()}, {cmd:table} and
+{cmd:hover()} are taken on every one.
+
+{pstd}
+{ul:Commands that draw only when asked.}  {cmd:power} and
+{cmd:ciwidth} draw only with {cmd:graph} or {cmd:graph()},
+{cmd:gsdesign} and {cmd:gsbounds} only with {cmd:graphbounds} or
+{cmd:graphbounds()}, taken as short as Stata takes them ({cmd:gr},
+{cmd:graphb}).  Without it {cmd:dash} runs Stata's command as typed,
+draws nothing, registers no graph, and says so in one note; Stata's
+output and {cmd:r()} are left.  So it is with {cmd:nograph} on a chart
+or on {cmd:cusum}.  The graph's own options, {cmd:name()} among them,
+are typed inside {cmd:graph()} or {cmd:graphbounds()}, as in Stata: a
+name typed there is the name of dash's graph.  Of {cmd:cluster} and
+{cmd:meta}, {cmd:dash} takes the graph commands only:
+{cmd:dash cluster list}, {cmd:dash meta summarize} and the like are
+refused, r(198).
+
+{pstd}
+{ul:Several panels, several graphs.}  {cmd:shewhart} draws its two
+charts, the averages over the ranges, each with its limits labelled on
+the right.  {cmd:loadingplot} and {cmd:scoreplot} of three or more
+components draw Stata's graph matrix; {cmd:caprojection} and
+{cmd:mcaprojection} draw a panel a variable, {cmd:mcaplot} a panel a
+variable or one plot with {cmd:overlay}, {cmd:mdsshepard, separate} a
+panel an object, and the {cmd:by()} forms of {cmd:meta funnelplot} and
+of the power graphs ({cmd:bydimension()}) a panel a group.
+{cmd:graphdimension()} of {cmd:power} and {cmd:ciwidth} makes a graph
+a value, as in Stata: each is registered under the name typed and its
+number.
+
+{pstd}
+{ul:Sizes Stata takes from weights.}  The circles of
+{cmd:meta funnelplot}, {cmd:meta labbeplot} and
+{cmd:estat bubbleplot} are sized by the studies' weights, as Stata
+sizes them.
+
+{pstd}
+{ul:Filters.}  When a filter of the page moves, the page counts again,
+over the rows kept, what it can count as Stata does:
+
+{phang2}o  {cmd:cchart}, {cmd:pchart}, {cmd:rchart}, {cmd:xchart} and
+    both charts of {cmd:shewhart}: the points, the centre line and the
+    control limits, the limits' values on the second axis, and the
+    number in the note of the units out of control; with
+    {cmd:stabilized}, {cmd:std()}, {cmd:mean()}, {cmd:lower()} and
+    {cmd:upper()}.
+
+{phang2}o  {cmd:serrbar}: the means and their bars, with {cmd:scale()}.
+
+{phang2}o  {cmd:cusum}: the cumulative sum, with {cmd:yfit()}.
+
+{pstd}
+A form of these whose numbers the page cannot reproduce from the rows
+kept is left as Stata drew it and marked.  Everything else is kept as
+built and marked, and the page says so in a line by the filters ("This
+graph was computed by Stata when the page was built; it does not change
+when the page is filtered.", or the line of a graph from a fitted
+model): {cmd:screeplot}, {cmd:loadingplot}, {cmd:scoreplot},
+{cmd:biplot}, {cmd:cluster dendrogram}, the correspondence-analysis,
+scaling and Procrustes plots, the meta-analysis plots, the graphs of
+{cmd:power}, {cmd:ciwidth}, {cmd:gsdesign} and {cmd:gsbounds}, and the
+lasso plots.
+
+
+{marker differences_mvqc}{...}
+{title:Differences from Stata's control charts and the other plots}
+
+{phang2}1.  {ul:Overlays.}  None of these commands can be joined to
+    another plot with {cmd:||} or parentheses; {cmd:addplot()} is
+    passed to Stata's command, which draws or refuses it.
+
+{phang2}2.  {ul:cusum and rows of one x.}  Stata's {cmd:cusum} puts
+    rows that share a value of {it:xvar} in an order it draws at
+    random, so two runs of Stata's command differ there.  {cmd:dash}
+    keeps the order of the run it drew from, after a filter too.
+
+{phang2}3.  {ul:What a filter does not change.}  The page counts the
+    points, the lines and the numbers drawn; every test, table and
+    {cmd:r()} value is Stata's, from the data as they were when the
+    graph was made, and is not shown in the page.  A limit's value
+    counted by the page can differ from Stata's in its seventh digit.
+
+{phang2}4.  {ul:Selecting from a counted chart.}  Clicking a point of
+    a chart the page counts again selects no rows in the other
+    graphs: a point there is a sample or a unit, not a row.
+
+{phang2}5.  {ul:Raised and lowered letters.}  A subscript with no
+    Unicode form in a title or label Stata writes (the {it:IV} of
+    {cmd:meta funnelplot}'s effect size, {it:BIC} of {cmd:bicplot})
+    and the italic {it:t} of {cmd:power}'s "t test" are drawn as plain
+    letters; {cmd:dash} says so in a note.
+
+{phang2}6.  {ul:A label at the plot's edge.}  A marker's or an arrow's
+    label that runs past the plot region (a variable's name in
+    {cmd:biplot}) is cut at the region's edge; Stata draws it whole.
+
+{phang2}7.  {ul:A panel's label.}  The label of a {cmd:by()} panel
+    stands a little lower in its strip than Stata's (about 8 pixels on
+    a graph 720 wide).
+
+{phang2}8.  {ul:Hover.}  A point shows its values.  Stata's pictures
+    have no hover.
+
+{phang2}9.  {ul:The graph is made once more by Stata.}  Each of these
+    commands runs Stata's command when {cmd:dash} registers the graph,
+    so it takes the time Stata's command takes.
+
+{phang2}10.  {ul:Places within a few pixels.}  Each command was laid
+    beside Stata's own picture: what is drawn stands within 2% of the
+    graph's size of Stata's place.
+
+
 {marker subcommands}
 {title:Subcommands}
 
@@ -3400,8 +3583,9 @@ its plot types), and of {cmd:graph bar}, {cmd:graph hbar} and
 {help dash##graphfamilies:Stata's other graph commands});
 and of the commands of
 {help dash##cmdforms:Stata's distribution commands},
-{help dash##modelforms:Graphs from a fitted model} and
-{help dash##tsstforms:Time-series, survival and epidemiology graphs},
+{help dash##modelforms:Graphs from a fitted model},
+{help dash##tsstforms:Time-series, survival and epidemiology graphs} and
+{help dash##mvqcforms:Control charts, multivariate, meta-analysis, power and lasso plots},
 each under its own word.  A command that is none of these draws a Stata
 graph through {cmd:twoway} as before; its picture can be drawn with
 {cmd:dash} from the numbers it plots, as these three recipes do for
@@ -4845,6 +5029,7 @@ after {cmd:else} and a one-line {cmd:if}'s condition:
 {p2col:{cmd:histogram}, {cmd:hist}, {cmd:kdensity}, {cmd:lowess}, {cmd:lpoly}}Stata's command of that name, drawn by {cmd:dash} (echoed as {cmd:dash __command} and the line){p_end}
 {p2col:{cmd:rvfplot}, {cmd:rvpplot}, {cmd:avplot}, {cmd:avplots}, {cmd:cprplot}, {cmd:acprplot}, {cmd:lvr2plot}, {cmd:lroc}, {cmd:lsens}, {cmd:rocplot}, {cmd:rocregplot}, {cmd:npgraph}, {cmd:fracplot}, {cmd:fp plot}, {cmd:marginsplot}, {cmd:estat coefplot}, {cmd:estat waldplot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:ac}, {cmd:pac}, {cmd:xcorr}, {cmd:pergram}, {cmd:cumsp}, {cmd:wntestb}, {cmd:xtline}, {cmd:fcast graph}, {cmd:irf graph}, {cmd:irf cgraph}, {cmd:irf ograph}, {cmd:estat sbcusum}, {cmd:estat aroots}, {cmd:estat acplot}, {cmd:bayesfcast graph}, {cmd:bayesirf graph}, {cmd:bayesirf cgraph}, {cmd:bayesirf ograph}, {cmd:sts graph}, {cmd:stcurve}, {cmd:stphplot}, {cmd:stcoxkm}, {cmd:stintphplot}, {cmd:stintcoxnp}, {cmd:estat gofplot}}the same, with {cmd:dash} in front{p_end}
+{p2col:{cmd:cchart}, {cmd:pchart}, {cmd:rchart}, {cmd:xchart}, {cmd:shewhart}, {cmd:serrbar}, {cmd:cusum}, {cmd:screeplot}, {cmd:scree}, {cmd:loadingplot}, {cmd:scoreplot}, {cmd:biplot}, {cmd:cluster dendrogram}, {cmd:cluster tree}, {cmd:cabiplot}, {cmd:caprojection}, {cmd:mcaplot}, {cmd:mcaprojection}, {cmd:mdsconfig}, {cmd:mdsshepard}, {cmd:procoverlay}, {cmd:meta funnelplot}, {cmd:meta labbeplot}, {cmd:meta galbraithplot}, {cmd:estat bubbleplot}, {cmd:coefpath}, {cmd:cvplot}, {cmd:bicplot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}
@@ -4879,6 +5064,25 @@ when they hold the option {cmd:graph}, {cmd:tabodds} lines with
 {cmd:wntestb} with {cmd:table}, {cmd:pergram}, {cmd:estat aroots} and
 {cmd:estat sbcusum} with {cmd:nograph}, {cmd:irf table},
 {cmd:fcast compute}.
+
+{pstd}
+Of the control charts and the multivariate, meta-analysis, power and
+lasso plots, those that read the last results are rewritten with
+nothing after them too: {cmd:screeplot}, {cmd:scree},
+{cmd:loadingplot}, {cmd:scoreplot}, {cmd:cluster dendrogram},
+{cmd:cluster tree}, the correspondence-analysis, scaling and
+Procrustes plots, the three {cmd:meta} plots, {cmd:estat bubbleplot},
+{cmd:coefpath}, {cmd:cvplot} and {cmd:bicplot}; the second words are
+taken as short as Stata takes them ({cmd:cluster dend},
+{cmd:cluster tr}, {cmd:meta funnel}, {cmd:meta labbe},
+{cmd:meta galbr}, {cmd:estat bubble}), {cmd:gsbounds} from
+{cmd:gsbound}.  Lines of {cmd:power} and {cmd:ciwidth} are rewritten
+only when they hold the option {cmd:graph} or {cmd:graph()} (from
+{cmd:gr}), lines of {cmd:gsdesign} and {cmd:gsbounds} only with
+{cmd:graphbounds} or {cmd:graphbounds()} (from {cmd:graphb}).  A line
+that draws nothing in Stata is left to Stata: a chart, {cmd:cusum} or
+{cmd:biplot} with {cmd:nograph}, {cmd:cluster list},
+{cmd:cluster generate}, {cmd:meta summarize}, {cmd:meta set}.
 
 {pstd}
 Stata's echo of each command in the cell's output shows it as rewritten:

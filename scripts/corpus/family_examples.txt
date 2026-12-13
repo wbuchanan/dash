@@ -642,3 +642,364 @@ fit: set obs 12
 fit: generate double time = real(word("0 .5 1 1.5 2 3 4 6 8 12 16 24", _n))
 fit: generate double conc = real(word("0 3.5 5.9 6.8 7 6.2 5.1 3.6 2.4 1.1 .5 .1", _n))
 pkexamine time conc, graph plotregion(lcolor(magenta))
+
+# WP-57a: the control charts, serrbar, cusum, the multivariate plots, the
+# meta-analysis plots, the power, precision and group-sequential graphs and
+# the lasso plots.  Every command is the Stata command of a judged image
+# pair of scripts/corpus/mvqc_pairs.jsonl; the fit: lines are that pair's
+# setup (test/cert_mvqc_data.do), written out.
+
+# cchart
+data: auto
+fit: clear
+fit: set obs 20
+fit: generate int unit = _n
+fit: generate int defects = real(word("4 7 3 5 9 2 6 4 8 5 3 12 6 4 5 7 2 6 5 4", _n))
+fit: generate int rejects = real(word("6 9 4 7 12 5 8 6 10 7 5 16 8 6 7 9 4 8 7 6", _n))
+fit: generate int ssize = 100
+fit: generate int ssize2 = 80 + 10 * mod(_n, 4)
+cchart defects unit, lcolor(magenta) mcolor(magenta) clopts(lcolor(cyan))
+
+# pchart
+data: auto
+fit: clear
+fit: set obs 20
+fit: generate int unit = _n
+fit: generate int defects = real(word("4 7 3 5 9 2 6 4 8 5 3 12 6 4 5 7 2 6 5 4", _n))
+fit: generate int rejects = real(word("6 9 4 7 12 5 8 6 10 7 5 16 8 6 7 9 4 8 7 6", _n))
+fit: generate int ssize = 100
+fit: generate int ssize2 = 80 + 10 * mod(_n, 4)
+pchart rejects unit ssize, lcolor(magenta) mcolor(magenta) clopts(lcolor(cyan))
+
+data: auto
+fit: clear
+fit: set obs 20
+fit: generate int unit = _n
+fit: generate int defects = real(word("4 7 3 5 9 2 6 4 8 5 3 12 6 4 5 7 2 6 5 4", _n))
+fit: generate int rejects = real(word("6 9 4 7 12 5 8 6 10 7 5 16 8 6 7 9 4 8 7 6", _n))
+fit: generate int ssize = 100
+fit: generate int ssize2 = 80 + 10 * mod(_n, 4)
+pchart rejects unit ssize2, stabilized lcolor(magenta) mcolor(magenta) clopts(lcolor(cyan))
+
+# rchart
+data: auto
+fit: clear
+fit: set obs 20
+fit: set seed 57
+fit: generate double x1 = round(rnormal(10, 1), .01)
+fit: generate double x2 = round(rnormal(10, 1), .01)
+fit: generate double x3 = round(rnormal(10, 1), .01)
+fit: generate double x4 = round(rnormal(10, 1), .01)
+fit: generate double x5 = round(rnormal(10, 1), .01)
+fit: generate int sample = _n
+rchart x1-x5, mcolor(magenta) clopts(lcolor(cyan))
+
+# xchart
+data: auto
+fit: clear
+fit: set obs 20
+fit: set seed 57
+fit: generate double x1 = round(rnormal(10, 1), .01)
+fit: generate double x2 = round(rnormal(10, 1), .01)
+fit: generate double x3 = round(rnormal(10, 1), .01)
+fit: generate double x4 = round(rnormal(10, 1), .01)
+fit: generate double x5 = round(rnormal(10, 1), .01)
+fit: generate int sample = _n
+xchart x1-x5, mcolor(magenta) clopts(lcolor(cyan))
+
+data: auto
+fit: clear
+fit: set obs 20
+fit: set seed 57
+fit: generate double x1 = round(rnormal(10, 1), .01)
+fit: generate double x2 = round(rnormal(10, 1), .01)
+fit: generate double x3 = round(rnormal(10, 1), .01)
+fit: generate double x4 = round(rnormal(10, 1), .01)
+fit: generate double x5 = round(rnormal(10, 1), .01)
+fit: generate int sample = _n
+xchart x1-x5, lower(9) upper(11) mcolor(magenta) clopts(lcolor(cyan))
+
+# shewhart
+data: auto
+fit: clear
+fit: set obs 20
+fit: set seed 57
+fit: generate double x1 = round(rnormal(10, 1), .01)
+fit: generate double x2 = round(rnormal(10, 1), .01)
+fit: generate double x3 = round(rnormal(10, 1), .01)
+fit: generate double x4 = round(rnormal(10, 1), .01)
+fit: generate double x5 = round(rnormal(10, 1), .01)
+fit: generate int sample = _n
+shewhart x1-x5, plotregion(lcolor(magenta))
+
+# serrbar
+data: auto
+fit: collapse (mean) m = mpg (semean) s = mpg, by(rep78)
+fit: drop if missing(rep78)
+serrbar m s rep78, mvopts(mcolor(magenta)) lcolor(cyan)
+
+data: auto
+fit: collapse (mean) m = mpg (semean) s = mpg, by(rep78)
+fit: drop if missing(rep78)
+serrbar m s rep78, scale(2) mvopts(mcolor(magenta)) lcolor(cyan)
+
+# cusum
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+cusum foreign weight, lcolor(magenta)
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+cusum foreign weight, yfit(mcat) lcolor(magenta)
+
+# screeplot
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: pca price mpg weight length turn
+screeplot, lcolor(magenta) mcolor(magenta)
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: pca price mpg weight length turn
+screeplot, mean lcolor(magenta) mcolor(magenta) meanlopts(lcolor(cyan))
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: pca price mpg weight length turn
+screeplot, ci lcolor(magenta) mcolor(magenta)
+
+# loadingplot
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: pca price mpg weight length turn
+loadingplot, plotregion(lcolor(magenta))
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: pca price mpg weight length turn
+loadingplot, components(3) mcolor(magenta)
+
+# scoreplot
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: pca price mpg weight length turn
+scoreplot, plotregion(lcolor(magenta))
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: pca price mpg weight length turn
+scoreplot, mlabel(make) plotregion(lcolor(magenta))
+
+# biplot
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: keep in 1/20
+biplot mpg weight length turn, std plotregion(lcolor(magenta))
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: keep in 1/20
+biplot mpg weight length turn, std rowover(foreign) plotregion(lcolor(magenta))
+
+# cluster dendrogram
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: keep in 1/20
+fit: cluster wardslinkage price mpg weight, name(w)
+cluster dendrogram, plotregion(lcolor(magenta))
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: keep in 1/20
+fit: cluster wardslinkage price mpg weight, name(w)
+cluster dendrogram w, cutnumber(5) showcount plotregion(lcolor(magenta))
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: keep in 1/20
+fit: cluster wardslinkage price mpg weight, name(w)
+cluster dendrogram w, horizontal plotregion(lcolor(magenta))
+
+# cabiplot
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: ca rep78 mcat
+cabiplot, plotregion(lcolor(magenta))
+
+# caprojection
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: ca rep78 mcat
+caprojection, plotregion(lcolor(magenta))
+
+# mcaplot
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: mca foreign rep78 mcat
+mcaplot, plotregion(lcolor(magenta))
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: mca foreign rep78 mcat
+mcaplot, overlay plotregion(lcolor(magenta))
+
+# mcaprojection
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: mca foreign rep78 mcat
+mcaprojection, plotregion(lcolor(magenta))
+
+# mdsconfig
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: keep in 1/20
+fit: mds price mpg weight length, id(make) std
+mdsconfig, plotregion(lcolor(magenta))
+
+# mdsshepard
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: keep in 1/20
+fit: mds price mpg weight length, id(make) std
+mdsshepard, plotregion(lcolor(magenta))
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: keep in 1/20
+fit: mds price mpg weight length, id(make) std
+mdsshepard, separate plotregion(lcolor(magenta))
+
+# procoverlay
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: procrustes (price mpg) (weight length)
+procoverlay, plotregion(lcolor(magenta))
+
+# meta funnelplot
+data: auto
+fit: clear
+fit: set obs 12
+fit: generate str8 study = "Study " + string(_n)
+fit: generate double es = real(word("-.31 -.12 .05 -.42 -.20 -.08 -.55 .10 -.25 -.18 -.36 -.02", _n))
+fit: generate double se = real(word(".12 .20 .25 .15 .09 .30 .22 .28 .11 .17 .19 .33", _n))
+fit: generate double dose = real(word("10 20 30 10 20 30 10 20 30 10 20 30", _n))
+fit: generate byte grp = 1 + mod(_n, 2)
+fit: meta set es se, studylabel(study)
+meta funnelplot, plotregion(lcolor(magenta))
+
+data: auto
+fit: clear
+fit: set obs 12
+fit: generate str8 study = "Study " + string(_n)
+fit: generate double es = real(word("-.31 -.12 .05 -.42 -.20 -.08 -.55 .10 -.25 -.18 -.36 -.02", _n))
+fit: generate double se = real(word(".12 .20 .25 .15 .09 .30 .22 .28 .11 .17 .19 .33", _n))
+fit: generate double dose = real(word("10 20 30 10 20 30 10 20 30 10 20 30", _n))
+fit: generate byte grp = 1 + mod(_n, 2)
+fit: meta set es se, studylabel(study)
+meta funnelplot, contours(1 5 10) plotregion(lcolor(magenta))
+
+data: auto
+fit: clear
+fit: set obs 12
+fit: generate str8 study = "Study " + string(_n)
+fit: generate double es = real(word("-.31 -.12 .05 -.42 -.20 -.08 -.55 .10 -.25 -.18 -.36 -.02", _n))
+fit: generate double se = real(word(".12 .20 .25 .15 .09 .30 .22 .28 .11 .17 .19 .33", _n))
+fit: generate double dose = real(word("10 20 30 10 20 30 10 20 30 10 20 30", _n))
+fit: generate byte grp = 1 + mod(_n, 2)
+fit: meta set es se, studylabel(study)
+meta funnelplot, by(grp) plotregion(lcolor(magenta))
+
+# meta labbeplot
+data: auto
+fit: clear
+fit: set obs 10
+fit: generate int n11 = real(word("12 8 20 15 9 30 11 14 22 7", _n))
+fit: generate int n12 = real(word("38 42 60 35 41 70 39 36 58 43", _n))
+fit: generate int n21 = real(word("18 10 28 22 10 41 17 15 30 12", _n))
+fit: generate int n22 = real(word("32 40 52 28 40 59 33 35 50 38", _n))
+fit: meta esize n11 n12 n21 n22
+meta labbeplot, plotregion(lcolor(magenta))
+
+# meta galbraithplot
+data: auto
+fit: clear
+fit: set obs 12
+fit: generate str8 study = "Study " + string(_n)
+fit: generate double es = real(word("-.31 -.12 .05 -.42 -.20 -.08 -.55 .10 -.25 -.18 -.36 -.02", _n))
+fit: generate double se = real(word(".12 .20 .25 .15 .09 .30 .22 .28 .11 .17 .19 .33", _n))
+fit: generate double dose = real(word("10 20 30 10 20 30 10 20 30 10 20 30", _n))
+fit: generate byte grp = 1 + mod(_n, 2)
+fit: meta set es se, studylabel(study)
+meta galbraithplot, plotregion(lcolor(magenta))
+
+# estat bubbleplot
+data: auto
+fit: clear
+fit: set obs 12
+fit: generate str8 study = "Study " + string(_n)
+fit: generate double es = real(word("-.31 -.12 .05 -.42 -.20 -.08 -.55 .10 -.25 -.18 -.36 -.02", _n))
+fit: generate double se = real(word(".12 .20 .25 .15 .09 .30 .22 .28 .11 .17 .19 .33", _n))
+fit: generate double dose = real(word("10 20 30 10 20 30 10 20 30 10 20 30", _n))
+fit: generate byte grp = 1 + mod(_n, 2)
+fit: meta set es se, studylabel(study)
+fit: meta regress dose
+estat bubbleplot, plotregion(lcolor(magenta))
+
+# power
+data: auto
+power twomeans 0 1, n(20(10)60) graph(plotregion(lcolor(magenta)))
+
+data: auto
+power twomeans 0 (0.5 1), n(20(10)60) graph(plotregion(lcolor(magenta)))
+
+data: auto
+power twomeans 0 (0.5 1), n(20(10)60) sd(1 2) graph(bydimension(sd) plotregion(lcolor(magenta)))
+
+data: auto
+power twomeans 0 1, power(0.7(0.05)0.9) graph(plotregion(lcolor(magenta)))
+
+# ciwidth
+data: auto
+ciwidth onemean, n(10(10)50) probwidth(0.8 0.9) graph(plotregion(lcolor(magenta)))
+
+# gsdesign
+data: auto
+gsdesign onemean 0 0.5, graphbounds(plotregion(lcolor(magenta)))
+
+data: auto
+gsdesign onemean 0 0.5, nlooks(3) futility(obfleming) graphbounds(plotregion(lcolor(magenta)))
+
+# gsbounds
+data: auto
+gsbounds, graphbounds(plotregion(lcolor(magenta)))
+
+data: auto
+gsbounds, nlooks(3) futility(obfleming) graphbounds(plotregion(lcolor(magenta)))
+
+# coefpath
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: lasso linear price mpg weight length turn headroom trunk displacement gear_ratio, rseed(1)
+coefpath, plotregion(lcolor(magenta))
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: lasso linear price mpg weight length turn headroom trunk displacement gear_ratio, rseed(1)
+coefpath, xunits(lnlambda) plotregion(lcolor(magenta))
+
+# cvplot
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: lasso linear price mpg weight length turn headroom trunk displacement gear_ratio, rseed(1)
+cvplot, plotregion(lcolor(magenta))
+
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: lasso linear price mpg weight length turn headroom trunk displacement gear_ratio, rseed(1)
+cvplot, se plotregion(lcolor(magenta))
+
+# bicplot
+data: auto
+fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
+fit: lasso linear price mpg weight length turn headroom trunk displacement gear_ratio, selection(bic)
+bicplot, plotregion(lcolor(magenta))

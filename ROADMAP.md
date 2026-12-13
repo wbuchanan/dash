@@ -5790,6 +5790,69 @@ Together 57.0 MB.
 
 - **Gate (11dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the output record was not re-taken.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's and packaging Python tests, the whole of `test_wp56_truth.cscript` in Stata at 0.6.0 (all checks passed), and the guide page under a filter in headless Chrome.  The notebook end-to-end file was not run and has no cell of these commands.
 
+## WP-57a · Control charts, multivariate, meta-analysis, power and lasso plots — DONE
+
+As a Stata user with existing code, I want `xchart` on my process data, `screeplot` after `pca`, `cluster dendrogram`, `meta funnelplot`, `power ..., graph` and `coefpath` after `lasso`, drawn by dash with dash in front, so that these graphs join my other graphs on one interactive dashboard, in saved pages and notebooks.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/index.md, which holds them in full: the outline's requirements, the trial-run amendments A-81 to A-86, the rulings D132 to D134 and the sections 57-01 to 57-09.  WP-57 is split in two (P4-2): this is part 1; part 2 (WP-57b: treatment-effect plots, `irtgraph`, `bayesgraph`, `bmagraph`) follows at 0.7.1.
+
+- **Trial run (57-01).**  Every form draws a twoway, by() or combined graph; the record is `.archplan/wp57-trial-run.md`.
+- **The route and the control charts (57-02).**  `cchart`, `pchart`, `rchart`, `xchart`, `serrbar`, `cusum`, `screeplot` (`scree`).  Graphs the route could not read are read: plots of paired coordinates, `meta funnelplot`'s own plot types and contours, a graph drawn by `graph()` or `graphbounds()` with its options inside, the lasso plots.
+- **shewhart, cluster dendrogram, biplot (57-03).**  Stata's two charts, the trees with their cuts and counts, the biplots with arrows, groups and two panels; `loadingplot` and `scoreplot` of three or more components as a graph matrix.
+- **The other multivariate plots (57-04).**  `cabiplot`, `caprojection`, `mcaplot`, `mcaprojection`, `mdsconfig`, `mdsshepard`, `procoverlay`.
+- **Meta-analysis (57-05).**  `meta funnelplot`, `meta labbeplot`, `meta galbraithplot`, `estat bubbleplot`, the studies' circles sized by Stata's weights.
+- **Power and design (57-06, D134).**  `power` and `ciwidth` with `graph`, `gsdesign` and `gsbounds` with `graphbounds`; the dimensions, `bydimension()` as a by() graph, `graphdimension()` as a graph a value.
+- **Lasso (57-07).**  `coefpath`, `cvplot`, `bicplot`.
+- **Filters (57-08, D132).**  Under a filter the page counts again `cchart`, `pchart`, `rchart`, `xchart`, both charts of `shewhart`, `serrbar` and `cusum` -- the points, the centre line, the limits, their values on the second axis and the count of units out of control -- each only where the page's numbers equal Stata's; every other graph stays as built and is marked.
+- **Help, notebooks, gallery and guide (57-09).**  In a dash cell a line of these commands is rewritten to dash where Stata would draw from it (measured: `test/fixtures/wp57_command_words_truth.json`, 162 lines); the help has a section on the commands and their differences; the gallery has a page for each command and the guide an example (`quality.do`); the version is 0.7.0.
+
+### Image pairs
+
+Each command was laid beside Stata's own picture with `scripts/corpus/pairs.py` (D90): 130 pairs in `scripts/corpus/mvqc_pairs.jsonl`.  Open in BUGS.md at the close: a marker's or an arrow's label that runs past the plot region's edge is cut there (biplot's variable names), and a by() panel's label stands about 8 px low in its strip (plain twoway by() too).  Documented limits: a subscript with no Unicode form and the italic t of "t test" are drawn as plain letters.
+
+### Gallery pages
+
+One gallery page a command, 52 examples on 30 pages, each the Stata command of a judged pair under that pair's setup, beside dash's live graph; sizes and the time to open in headless Chrome as the build measured them on 13dec2026 (Bokeh 3.9).  No test holds these numbers.  `scree` and `cluster tree` have no page of their own: they are other words for `screeplot` and `cluster dendrogram`.
+
+| Command | Page | Examples | File | Opens in |
+| --- | --- | --- | --- | --- |
+| cchart | `cchart.html` | 1 | 1.82 MB | 0.14 s |
+| pchart | `pchart.html` | 2 | 1.89 MB | 0.18 s |
+| rchart | `rchart.html` | 1 | 1.82 MB | 0.15 s |
+| xchart | `xchart.html` | 2 | 1.83 MB | 0.18 s |
+| shewhart | `shewhart.html` | 1 | 1.89 MB | 0.13 s |
+| serrbar | `serrbar.html` | 2 | 1.95 MB | 0.18 s |
+| cusum | `cusum.html` | 2 | 1.88 MB | 0.17 s |
+| screeplot | `screeplot.html` | 3 | 2.09 MB | 0.23 s |
+| loadingplot | `loadingplot.html` | 2 | 2.05 MB | 0.23 s |
+| scoreplot | `scoreplot.html` | 2 | 2.07 MB | 0.23 s |
+| biplot | `biplot.html` | 2 | 1.99 MB | 0.22 s |
+| cluster dendrogram | `clusterdendrogram.html` | 3 | 1.92 MB | 0.20 s |
+| cabiplot | `cabiplot.html` | 1 | 1.83 MB | 0.17 s |
+| caprojection | `caprojection.html` | 1 | 2.05 MB | 0.23 s |
+| mcaplot | `mcaplot.html` | 2 | 2.16 MB | 0.33 s |
+| mcaprojection | `mcaprojection.html` | 1 | 2.11 MB | 0.28 s |
+| mdsconfig | `mdsconfig.html` | 1 | 1.83 MB | 0.16 s |
+| mdsshepard | `mdsshepard.html` | 2 | 3.00 MB | 0.94 s |
+| procoverlay | `procoverlay.html` | 1 | 1.90 MB | 0.31 s |
+| meta funnelplot | `metafunnelplot.html` | 3 | 2.37 MB | 0.39 s |
+| meta labbeplot | `metalabbeplot.html` | 1 | 1.77 MB | 0.16 s |
+| meta galbraithplot | `metagalbraithplot.html` | 1 | 1.88 MB | 0.17 s |
+| estat bubbleplot | `estatbubbleplot.html` | 1 | 1.88 MB | 0.18 s |
+| power | `power.html` | 4 | 2.29 MB | 0.41 s |
+| ciwidth | `ciwidth.html` | 1 | 1.81 MB | 0.17 s |
+| gsdesign | `gsdesign.html` | 2 | 2.17 MB | 0.30 s |
+| gsbounds | `gsbounds.html` | 2 | 2.17 MB | 0.30 s |
+| coefpath | `coefpath.html` | 2 | 1.97 MB | 0.20 s |
+| cvplot | `cvplot.html` | 2 | 1.97 MB | 0.18 s |
+| bicplot | `bicplot.html` | 1 | 1.84 MB | 0.15 s |
+
+Together 60.2 MB.
+
+- **Gate (13dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the output record and the stored model and page records were not re-taken.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's and packaging Python tests, the whole of `test_wp57_truth.cscript` in Stata at 0.7.0 (all checks passed), and the guide page under a filter in headless Chrome.  The notebook end-to-end file was not run and has no cell of these commands.
+
 ## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
 
 Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.
