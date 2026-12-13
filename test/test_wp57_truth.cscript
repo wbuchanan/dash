@@ -683,12 +683,12 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w57_run' {
     // Q5705-1: every measured form of meta funnelplot, meta
     // galbraithplot, meta labbeplot and estat bubbleplot draws Stata's
     // own plots with Stata's points (cert_stored), the shortest words
-    // Stata takes among them (meta funnel, meta galbraith, meta labbe,
+    // Stata takes among them (meta funnel, meta galbr, meta labbe,
     // estat bubble).  data @ command @ plots @ a text the
     // stored graph holds.  (meta funnelplot plain and with contours():
     // Q5702-4.)
     // ------------------------------------------------------------
-    local s05_cases `""meta@meta funnelplot, by(grp)@6@Funnel plot" "meta@meta funnelplot, level(90)@3@Pseudo 90% CI" "meta@meta funnelplot, metric(invse)@3@Inverse standard error" "meta@meta funnelplot, n(50)@3@Funnel plot" "meta@meta funnelplot, random@3@Funnel plot" "meta@meta funnel@3@Funnel plot" "meta@meta galbraithplot@4@Galbraith plot" "meta@meta galbraithplot, noci@3@Galbraith plot" "meta@meta galbraithplot, noregline@2@Galbraith plot" "meta@meta galbraith@4@Galbraith plot" "metabin@meta labbeplot@3@Log odds (control group)" "metabin@meta labbeplot, noreweighted@3@Log odds (control group)" "metabin@meta labbeplot, random@3@Log odds (control group)" "metabin@meta labbe@3@Log odds (control group)" "metareg@estat bubbleplot@3@Bubble plot" "metareg@estat bubbleplot, noci@2@Bubble plot" "metareg@estat bubbleplot, reweighted@3@Bubble plot" "metareg@estat bubble@3@Bubble plot""'
+    local s05_cases `""meta@meta funnelplot, by(grp)@6@Funnel plot" "meta@meta funnelplot, level(90)@3@Pseudo 90% CI" "meta@meta funnelplot, metric(invse)@3@Inverse standard error" "meta@meta funnelplot, n(50)@3@Funnel plot" "meta@meta funnelplot, random@3@Funnel plot" "meta@meta funnel@3@Funnel plot" "meta@meta galbraithplot@4@Galbraith plot" "meta@meta galbraithplot, noci@3@Galbraith plot" "meta@meta galbraithplot, noregline@2@Galbraith plot" "meta@meta galbr@4@Galbraith plot" "metabin@meta labbeplot@3@Log odds (control group)" "metabin@meta labbeplot, noreweighted@3@Log odds (control group)" "metabin@meta labbeplot, random@3@Log odds (control group)" "metabin@meta labbe@3@Log odds (control group)" "metareg@estat bubbleplot@3@Bubble plot" "metareg@estat bubbleplot, noci@2@Bubble plot" "metareg@estat bubbleplot, reweighted@3@Bubble plot" "metareg@estat bubble@3@Bubble plot""'
     local s05_k 0
     local s05_was ""
     foreach c of local s05_cases {

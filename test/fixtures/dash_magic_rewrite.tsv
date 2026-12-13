@@ -208,3 +208,51 @@ family56-39	family56	auto	-	stci, by(drug)	=	-
 family56-40	family56	auto	-	pkexamine time conc, graph log	dash pkexamine time conc, graph log	1:rewritten:pkexamine
 family56-41	family56	auto	-	quietly sts graph	quietly dash sts graph	1:rewritten:sts
 family56-42	family56	auto	-	ac	=	-
+family57-1	family57	auto	-	cchart defects unit	dash cchart defects unit	1:rewritten:cchart
+family57-2	family57	auto	-	pchart rejects unit ssize, stabilized	dash pchart rejects unit ssize, stabilized	1:rewritten:pchart
+family57-3	family57	auto	-	rchart x1-x5, nograph	=	-
+family57-4	family57	auto	-	shewhart x1-x5, std(1)	dash shewhart x1-x5, std(1)	1:rewritten:shewhart
+family57-5	family57	auto	-	serrbar m s rep78, scale(2)	dash serrbar m s rep78, scale(2)	1:rewritten:serrbar
+family57-6	family57	auto	-	cusum foreign weight	dash cusum foreign weight	1:rewritten:cusum
+family57-7	family57	auto	-	cusum foreign weight, nog	=	-
+family57-8	family57	auto	-	cusum foreign weight, nocalc	dash cusum foreign weight, nocalc	1:rewritten:cusum
+family57-9	family57	auto	-	cusum	=	-
+family57-10	family57	auto	-	screeplot	dash screeplot	1:rewritten:screeplot
+family57-11	family57	auto	-	scree, neigen(3)	dash scree, neigen(3)	1:rewritten:scree
+family57-12	family57	auto	-	loadingplot	dash loadingplot	1:rewritten:loadingplot
+family57-13	family57	auto	-	scoreplot, mlabel(foreign)	dash scoreplot, mlabel(foreign)	1:rewritten:scoreplot
+family57-14	family57	auto	-	biplot mpg weight length, std	dash biplot mpg weight length, std	1:rewritten:biplot
+family57-15	family57	auto	-	biplot	=	-
+family57-16	family57	auto	-	cluster dendrogram	dash cluster dendrogram	1:rewritten:cluster
+family57-17	family57	auto	-	cluster dend w	dash cluster dend w	1:rewritten:cluster
+family57-18	family57	auto	-	cluster tr	dash cluster tr	1:rewritten:cluster
+family57-19	family57	auto	-	cluster list	=	-
+family57-20	family57	auto	-	cluster den	=	-
+family57-21	family57	auto	-	meta funnelplot, contours(1 5 10)	dash meta funnelplot, contours(1 5 10)	1:rewritten:meta
+family57-22	family57	auto	-	meta funnel	dash meta funnel	1:rewritten:meta
+family57-23	family57	auto	-	meta labbeplot	dash meta labbeplot	1:rewritten:meta
+family57-24	family57	auto	-	meta galbr	dash meta galbr	1:rewritten:meta
+family57-25	family57	auto	-	meta galb	=	-
+family57-26	family57	auto	-	meta summarize	=	-
+family57-27	family57	auto	-	estat bubbleplot	dash estat bubbleplot	1:rewritten:estat
+family57-28	family57	auto	-	power twomeans 0 (0.5(0.1)1), graph	dash power twomeans 0 (0.5(0.1)1), graph	1:rewritten:power
+family57-29	family57	auto	-	power twomeans 0 (0.5(0.1)1), gr	dash power twomeans 0 (0.5(0.1)1), gr	1:rewritten:power
+family57-30	family57	auto	-	power twomeans 0 (0.5(0.1)1), graph(ydimension(power))	dash power twomeans 0 (0.5(0.1)1), graph(ydimension(power))	1:rewritten:power
+family57-31	family57	auto	-	power twomeans 0 (0.5(0.1)1)	=	-
+family57-32	family57	auto	-	power twomeans 0 (0.5(0.1)1), table	=	-
+family57-33	family57	auto	-	ciwidth onemean, n(10(10)50) sd(1) probwidth(0.9) graph	dash ciwidth onemean, n(10(10)50) sd(1) probwidth(0.9) graph	1:rewritten:ciwidth
+family57-34	family57	auto	-	gsdesign twomeans 0 1, graphbounds	dash gsdesign twomeans 0 1, graphbounds	1:rewritten:gsdesign
+family57-35	family57	auto	-	gsdesign twomeans 0 1	=	-
+family57-36	family57	auto	-	gsbound, nlooks(3) graphb	dash gsbound, nlooks(3) graphb	1:rewritten:gsbound
+family57-37	family57	auto	-	gsbounds, nlooks(3)	=	-
+family57-38	family57	auto	-	coefpath	dash coefpath	1:rewritten:coefpath
+family57-39	family57	auto	-	cvplot, se	dash cvplot, se	1:rewritten:cvplot
+family57-40	family57	auto	-	bicplot	dash bicplot	1:rewritten:bicplot
+family57-41	family57	auto	-	cabiplot, origin	dash cabiplot, origin	1:rewritten:cabiplot
+family57-42	family57	auto	-	caprojection	dash caprojection	1:rewritten:caprojection
+family57-43	family57	auto	-	mcaplot, overlay	dash mcaplot, overlay	1:rewritten:mcaplot
+family57-44	family57	auto	-	mcaprojection	dash mcaprojection	1:rewritten:mcaprojection
+family57-45	family57	auto	-	mdsconfig	dash mdsconfig	1:rewritten:mdsconfig
+family57-46	family57	auto	-	mdsshepard	dash mdsshepard	1:rewritten:mdsshepard
+family57-47	family57	auto	-	procoverlay, autoaspect	dash procoverlay, autoaspect	1:rewritten:procoverlay
+family57-48	family57	auto	-	quietly screeplot	quietly dash screeplot	1:rewritten:screeplot

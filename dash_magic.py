@@ -200,7 +200,7 @@ _FIRST_WORDS = (
     (("cluster",), ("tr", "tre", "tree"), "c_cluster_tree", True),
     (("meta",), ("funnel", "funnelp", "funnelpl", "funnelplo", "funnelplot"), "c_meta_funnelplot", True),
     (("meta",), ("labbe", "labbep", "labbepl", "labbeplo", "labbeplot"), "c_meta_labbeplot", True),
-    (("meta",), ("galbraith", "galbraithp", "galbraithpl", "galbraithplo", "galbraithplot"), "c_meta_galbraithplot", True),
+    (("meta",), ("galbr", "galbra", "galbrai", "galbrait", "galbraith", "galbraithp", "galbraithpl", "galbraithplo", "galbraithplot"), "c_meta_galbraithplot", True),
     (("estat",), ("bubble", "bubblep", "bubblepl", "bubbleplo", "bubbleplot"), "c_estat_bubbleplot", True),
     (("power",), (), "c_power", True),
     (("ciwidth",), (), "c_ciwidth", True),
@@ -254,11 +254,16 @@ _BARE_COMMAND_WORDS = frozenset({"histogram", "hist", "kdensity", "lowess",
 _COMMAND_MARK = "__command"
 #: The commands Stata draws from with nothing after the word: a fitted
 #: model or margins' results are what WP-55's read, the st settings what
-#: `sts' reads (measured: test/fixtures/wp55_command_words_truth.json
-#: and wp56_command_words_truth.json, group "alone").
+#: `sts' reads, the last estimation, cluster analysis or meta settings
+#: what WP-57's read (measured: test/fixtures/
+#: wp55_command_words_truth.json, wp56_command_words_truth.json and
+#: wp57_command_words_truth.json, group "alone").
 _ALONE_COMMAND_WORDS = frozenset({
     "rvfplot", "lvr2plot", "avplots", "lroc", "lsens", "rocplot",
-    "rocregplot", "npgraph", "fracplot", "marginsplot", "sts"})
+    "rocregplot", "npgraph", "fracplot", "marginsplot", "sts",
+    "screeplot", "scree", "loadingplot", "scoreplot", "coefpath", "cvplot",
+    "bicplot", "cabiplot", "caprojection", "mcaplot", "mcaprojection",
+    "mdsconfig", "mdsshepard", "procoverlay"})
 #: The two-word commands, in the spellings Stata takes for the second
 #: word (the first-words table's), and each line's key in that table.
 _TWO_WORD_COMMANDS = frozenset(
@@ -273,7 +278,9 @@ _KEY_OF = dict(
 _TWO_WORD_ALONE_KEYS = frozenset({
     "c_estat_coefplot", "c_estat_waldplot", "c_sts_graph",
     "c_estat_aroots", "c_estat_acplot", "c_estat_sbcusum",
-    "c_estat_gofplot"})
+    "c_estat_gofplot", "c_cluster_dendrogram", "c_cluster_tree",
+    "c_meta_funnelplot", "c_meta_labbeplot", "c_meta_galbraithplot",
+    "c_estat_bubbleplot"})
 #: The commands that draw only with an option, and those that do not
 #: draw with one: ``{table key: ((option, the letters Stata needs of
 #: it), ...)}``, as measured (groups "graph", "nograph", "opt",
@@ -300,7 +307,13 @@ _DRAWS_WITHOUT = {
     "c_pergram": (("nograph", 7),), "c_xcorr": (("table", 1),),
     "c_wntestb": (("table", 1),), "c_estat_aroots": (("nograph", 2),),
     "c_estat_sbcusum": (("nograph", 7),),
-    "c_cusum": (("nograph", 7),)}
+    # (The control charts and cusum: Stata draws nothing from `no' on,
+    # refusing what is shorter than it takes -- `nogr' for the charts,
+    # `nog' for cusum; serrbar refuses nograph whole.)
+    "c_cchart": (("nograph", 2),), "c_pchart": (("nograph", 2),),
+    "c_rchart": (("nograph", 2),), "c_xchart": (("nograph", 2),),
+    "c_shewhart": (("nograph", 2),), "c_cusum": (("nograph", 2),),
+    "c_serrbar": (("nograph", 7),), "c_biplot": (("nograph", 7),)}
 #: What may follow `sts' on a line that draws: sts's other subcommands
 #: (list, test, generate) draw nothing (measured, group "sub").
 _STS_GRAPH_WORDS = frozenset(
