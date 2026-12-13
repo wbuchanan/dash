@@ -308,7 +308,12 @@ class TestTheScanner:
         assert p("R{sup:2}")[0] == "R²"
         assert p("x{sub:1}")[0] == "x₁"
         assert p("{sup:-(n)}")[0] == "⁻⁽ⁿ⁾"
-        assert p("x{sub:i}")[::3] == ("xi", ("level",))
+        # A lowered letter Unicode has a form for is lowered ({&beta}
+        # {subscript:t}, estat grangerplot's y title); one it has none
+        # for stays on the line, flagged.
+        assert p("{&beta}{subscript:t}")[::3] == ("\u03b2\u209c", ())
+        assert p("x{sub:i}")[0] == "x\u1d62"
+        assert p("x{sub:b}")[::3] == ("xb", ("level",))
         assert p("{sup:{&alpha}}")[::3] == ("α", ("level",))
 
     def test_lines_are_read_one_by_one(self):

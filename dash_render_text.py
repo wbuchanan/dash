@@ -1487,6 +1487,13 @@ _DASH_GT_SUB = {
     "4": "₄", "5": "₅", "6": "₆", "7": "₇",
     "8": "₈", "9": "₉", "+": "₊", "-": "₋",
     "−": "₋", "=": "₌", "(": "₍", ")": "₎",
+    # The lowered Latin letters Unicode has (estat grangerplot's
+    # {&beta}{subscript:t}, 13dec2026).
+    "a": "\u2090", "e": "\u2091", "h": "\u2095", "i": "\u1d62",
+    "j": "\u2c7c", "k": "\u2096", "l": "\u2097", "m": "\u2098",
+    "n": "\u2099", "o": "\u2092", "p": "\u209a", "r": "\u1d63",
+    "s": "\u209b", "t": "\u209c", "u": "\u1d64", "v": "\u1d65",
+    "x": "\u2093",
 }
 
 #: The CSS families the three Stata font tags draw in (a ``graph set``

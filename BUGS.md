@@ -7751,17 +7751,22 @@
   - Description: Found 13dec2026 (pairs agg-plain, agg-cohort: `estat aggregation, graph` writes its twoway command this way). `sysuse auto`, `dash scatter mpg weight, ylabel(, noticks) ylabel(25, add)`: the y axis held the one label 25. When an option was given twice, `add` was kept only if the first copy held `add`; a first copy with no values (suboptions alone) leaves the default labels standing, so the later copy's `add` must hold.
   - Resolution: Fixed 13dec2026. `_dash_rep_merge` keeps `add` when the earlier copy holds no values. Test: test_suboption_reporting.cscript AD-10, seen failing before the fix.
 
-- [ ] Title: A histogram under by() is drawn on an x axis that ends at the last bar; twoway's ends at the next label
+- [x] Title: A histogram under by() is drawn on an x axis that ends at the last bar; twoway's ends at the next label
   - File Names and Line Numbers: dash_render_by.py (the panels' shared range); cause not found
   - Description: Found 13dec2026 (pair cate-hist-by: `categraph histogram, by(south)` after cate). Stata's two panels run from 0 to 2 with the label 2; dash's run to about 1.75, the last bar's right edge, and the label 2 is not drawn. The plain graph (pair cate-hist) is right.
-  - Resolution: Open.
+  - Resolution: Fixed 13dec2026. Cause: a by() graph read from Stata's graph (the stored-points route) was drawn on the range of its stored points; the scale Stata gave the panels (the labels' range where it is wider) was not read. `_dash_cmd_stata_points` now writes the panels' common `xscale(range())` and `yscale(range())` as Stata's graph holds them (panels on scales of their own keep them). Test: test_wp57b_truth.cscript Q57b03-2 (categraph histogram, by(south): 0 to 2). dash's own `histogram x, by()` was right before.
 
-- [ ] Title: Under by(), a dashed xline() or yline() is drawn with shorter dashes than twoway's
+- [x] Title: Under by(), a dashed xline() or yline() is drawn with shorter dashes than twoway's
   - File Names and Line Numbers: dash_render_by.py / dash_render_axes.py (reference lines of a by() panel); cause not found
   - Description: Found 13dec2026 (pairs atet-hdid, trend-did, and `twoway scatter wage x, by(south) yline(5, lpattern(dash)) xline(1, lpattern(dash) extend)` on nlsw88). The lines are in twoway's places and colours; their dashes are about half as long and thinner than twoway's in the panels, while the same line on a plain graph matches. The by() legend's key of a dashed connected line is drawn with the shorter dashes too.
-  - Resolution: Open.
+  - Resolution: Fixed 13dec2026. Cause: not by() itself: a graph drawn wider than its nominal width is scaled as one picture (D66), widths and fonts with it, but a dash pattern's lengths stayed in px, so at 1200 px a dash was 0.6 of twoway's (measured: twoway's dash is 64.8 units at 7.5 x 4.5 in and 108 at 12.5 x 7.5). The width scale now multiplies the dash patterns of reference lines, plots' lines and the grid (`_DASH_WIDTH_SCALE_PROPS`, kind `dash`). Test: test_figure_geometry.py::TestOnePicture::test_entries, seen failing before the fix.
 
-- [ ] Title: A bold run inside a title ({bf:age}) and a subscript in an axis title ({&beta}{subscript:t}) are drawn plain
+- [x] Title: A bold run inside a title ({bf:age}) and a subscript in an axis title ({&beta}{subscript:t}) are drawn plain
   - File Names and Line Numbers: dash_render_text.py; cause not found
   - Description: Found 13dec2026 (pairs cate-iate, granger-did, and `sysuse auto`, `dash scatter mpg weight, ytitle("{&beta}{subscript:t}") title("IATE function for {bf:age}")`). twoway draws "age" bold and the t lowered and small; dash draws "IATE function for age" in one weight and "βt" on one line. The entries of 3455 and 5960 covered other texts.
+  - Resolution: Subscript fixed 13dec2026: the lowered Latin letters Unicode has (a e h i j k l m n o p r s t u v x) are drawn lowered (`_DASH_GT_SUB`; test_graph_text.py::TestTheScanner::test_sup_and_sub_in_unicode_or_flagged, seen failing before). The bold run on part of a title will not be fixed: ruling D71 (05nov2026) keeps one style a text, documented in dash.sthlp (Markup on part of a text is drawn in one style).
+
+- [ ] Title: `dash bar y x, by(g)` and `dash rbar lo hi x, by(g)` save a page that draws nothing
+  - File Names and Line Numbers: dash_render_renderer.py (the bars' hover tool, about 2528; the panels' callbacks); cause not found
+  - Description: Found 13dec2026 while testing the by() histogram axis; present at 16a07b48 without that day's uncommitted changes. `sysuse auto`, `dash bar mpg weight, barwidth(50) by(foreign) saving(p.html)` returns 0; the page (Bokeh 3.8.0) stops with "HoverTool(p1092).visible is unset" while its tools are built and shows nothing. `dash histogram x, by(g)` and the by() graphs read from Stata's graph draw. In the failing page the second panel's hover tool is first met inside the first panel's (through a callback whose arguments hold the second panel), where a working page lists both hover tools side by side in the grid's toolbar.
   - Resolution: Open.

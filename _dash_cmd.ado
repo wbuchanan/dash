@@ -1174,6 +1174,7 @@ program define _dash_cmd_stata_points, rclass
             local _sp_off 1
         }
         local _sp_cmdline `"`.`_sp_g'.command'"'
+        local _sp_byscale ""
         forvalues _sp_q = 1/`_sp_nq' {
             local _sp_gp .`_sp_g'
             if `_sp_grid' local _sp_gp .`_sp_g'.graphs[`_sp_q']
@@ -1307,6 +1308,25 @@ program define _dash_cmd_stata_points, rclass
                     mata: st_local("_sp_line", _dash_cmd_sp_addopt(st_local("_sp_line"), st_local("_sp_add")))
                 }
             }
+            // A by() graph's panels on one scale: the scale Stata gave
+            // them, as each holds it (categraph histogram, by(): 0 to 2
+            // where the bars end at 1.73), written with the first
+            // panel's command; panels on scales of their own keep them.
+            if `"`_sp_fam'"' == "by" & `_sp_q' == 1 {
+                foreach _sp_a in x y {
+                    local _sp_lo .
+                    local _sp_hi .
+                    local _sp_same 1
+                    capture local _sp_lo = ``_sp_gp'.plotregion1.`_sp_a'scale.curmin'
+                    capture local _sp_hi = ``_sp_gp'.plotregion1.`_sp_a'scale.curmax'
+                    forvalues _sp_i = 2/`_sp_nq' {
+                        capture local _sp_same = `_sp_same' & (`.`_sp_g'.graphs[`_sp_i'].plotregion1.`_sp_a'scale.curmin' == `_sp_lo') & (`.`_sp_g'.graphs[`_sp_i'].plotregion1.`_sp_a'scale.curmax' == `_sp_hi')
+                        if _rc local _sp_same 0
+                    }
+                    if `_sp_same' & `_sp_lo' < . & `_sp_hi' < . local _sp_byscale `"`_sp_byscale' `_sp_a'scale(range(`_sp_lo' `_sp_hi'))"'
+                }
+            }
+            if `"`_sp_fam'"' == "by" & `"`_sp_byscale'"' != "" mata: st_local("_sp_line", _dash_cmd_sp_addopt(st_local("_sp_line"), strtrim(st_local("_sp_byscale"))))
             // graph combine's xcommon and ycommon: the one scale Stata
             // gave the panels, as each panel holds it (estat trendplots:
             // 0 to 10 where the panels' own labels run from 1).

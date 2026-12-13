@@ -370,6 +370,20 @@ class TestOnePicture:
                dr._dash_width_scale_entries([f])]
         assert (f.xaxis[0], "major_label_text_font_size", 10.0, "css") in got
         assert (r.glyph, "size", 6.0, "num") in got
+        # A dash pattern grows with the picture, as twoway's (measured
+        # 13dec2026: a dash of 64.8 units at 7.5 x 4.5 in, 108 at
+        # 12.5 x 7.5): a reference line's, a line plot's, the grid's.
+        from bokeh.models import Span
+        sp = Span(location=1, line_dash=[8, 4])
+        f.add_layout(sp)
+        ln = f.line([1, 2], [1, 2], line_dash=[2, 2])
+        f.xgrid[0].grid_line_dash = [8, 4]
+        got = [(m, p, b, k) for m, p, b, k in
+               dr._dash_width_scale_entries([f])]
+        assert (sp, "line_dash", [8.0, 4.0], "dash") in got
+        assert (ln.glyph, "line_dash", [2.0, 2.0], "dash") in got
+        assert (f.xgrid[0], "grid_line_dash", [8.0, 4.0], "dash") in got
+        assert not any(k == "dash" and m is r.glyph for m, _p, _b, k in got)
         # One fixed order: a second build reads the same list.
         assert [(p, b) for _m, p, b, _k in got] == [
             (p, b) for _m, p, b, _k in dr._dash_width_scale_entries([f])]

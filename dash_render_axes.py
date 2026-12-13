@@ -1792,7 +1792,10 @@ def _dash_apply_scale(fig, factor, keep=None):
 
 #: The size props the width scale multiplies, by model class (the
 #: maintainer's ruling of 01nov2026, DECISIONS D66: the graph is one
-#: picture): ``css`` a font size, ``num`` a width, ``int`` a px count.
+#: picture): ``css`` a font size, ``num`` a width, ``int`` a px count,
+#: ``dash`` a dash pattern's lengths (twoway's dashes grow with the
+#: picture: 64.8 units at 7.5 x 4.5 in, 108 at 12.5 x 7.5, measured
+#: 13dec2026; by()'s own scale does not change them).
 #: The same props ``_dash_apply_scale`` multiplies, and the box sizes of
 #: by()'s label strips and colour keys (ColorBar padding and thickness).
 _DASH_WIDTH_SCALE_PROPS = {
@@ -1801,7 +1804,8 @@ _DASH_WIDTH_SCALE_PROPS = {
               "minor_tick_out", "axis_label_standoff", "major_label_standoff"),
              ("num", "axis_line_width", "major_tick_line_width",
               "minor_tick_line_width")),
-    "Grid": (("num", "grid_line_width", "minor_grid_line_width"),),
+    "Grid": (("num", "grid_line_width", "minor_grid_line_width"),
+             ("dash", "grid_line_dash", "minor_grid_line_dash")),
     "Title": (("css", "text_font_size"),
               ("num", "border_line_width", "x_offset", "y_offset"),
               ("int", "padding", "standoff", "offset")),
@@ -1817,9 +1821,10 @@ _DASH_WIDTH_SCALE_PROPS = {
     # by()'s panel label strip: its thickness too (a colour key's length
     # and thickness follow the panels already).
     "LabelBox": (("int", "width", "height"),),
-    "Span": (("num", "line_width"),),
+    "Span": (("num", "line_width"), ("dash", "line_dash")),
     "Arrow": (("num", "line_width"),),
-    "Glyph": (("num", "line_width", "size"), ("css", "text_font_size")),
+    "Glyph": (("num", "line_width", "size"), ("css", "text_font_size"),
+              ("dash", "line_dash")),
     # A marker label's offsets from its point, as a LabelSet's scaled
     # (WP-47 MS-15: the labels are a tagged Text glyph).
     "MarkerLabel": (("num", "x_offset", "y_offset"),),
@@ -1942,6 +1947,15 @@ def _dash_width_scale_entries(models):
                             out.append([m, p, {s: float(v[s])
                                                for s in sorted(v)},
                                         "sides"])
+                        continue
+                    if kind == "dash":
+                        if isinstance(v, dict):
+                            v = v.get("value")
+                        if isinstance(v, (tuple, list)) and v and all(
+                                isinstance(x, (int, float))
+                                and not isinstance(x, bool)
+                                and math.isfinite(float(x)) for x in v):
+                            out.append([m, p, [float(x) for x in v], "dash"])
                         continue
                     if kind == "css":
                         v = OptionTranslator.css_to_pt(
@@ -2153,6 +2167,14 @@ for (const [m, p, b, kind, less] of entries) {
   if (kind === "pair") {
     // A by() grid's spacing pair, or a legend's four-sided padding.
     const n = b.map((x) => Math.round(x * k));
+    const cur = m[p];
+    if (!Array.isArray(cur) || cur.length !== n.length
+        || n.some((x, i) => cur[i] !== x)) {
+      put(m, p, n);
+    }
+  } else if (kind === "dash") {
+    // A dash pattern's lengths, each at least 1 px.
+    const n = b.map((x) => Math.max(1, Math.round(x * k)));
     const cur = m[p];
     if (!Array.isArray(cur) || cur.length !== n.length
         || n.some((x, i) => cur[i] !== x)) {

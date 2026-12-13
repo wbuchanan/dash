@@ -469,12 +469,22 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w57b_run' {
     _w57b_expect Q57b03-2 "(_rc == 0)" "dash categraph histogram rc `=_rc'"
     mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q57b03b1"), char(34) + "barwidth" + char(34) + ":" + char(34) + "`s03_bw'" + char(34) + "," + char(34) + "pstyle" + char(34) + ":" + char(34) + "histogram" + char(34)) > 0))
     _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash categraph histogram: the bars are not Stata's width (`s03_bw') in the histogram's style"
+    // Under by() the panels' one x axis runs to Stata's last label
+    // (2, where the bars end at 1.73).
+    quietly categraph histogram, by(south) nodraw name(q57b03s, replace)
+    local s03_hi = `.q57b03s.graphs[1].plotregion1.xscale.curmax'
+    local s03_lo = `.q57b03s.graphs[1].plotregion1.xscale.curmin'
+    graph drop q57b03s
+    capture noisily dash categraph histogram, by(south) name(q57b03b1b)
+    _w57b_expect Q57b03-2 "(_rc == 0 & `s03_hi' == 2)" "dash categraph histogram, by() rc `=_rc'; Stata's axis ends at `s03_hi'"
+    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q57b03b1b"), char(34) + "xscale" + char(34) + ":" + char(34) + "range(`s03_lo' `s03_hi')" + char(34)) > 0))
+    _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash categraph histogram, by(): the panels are not on Stata's x scale (`s03_lo' to `s03_hi')"
 
     quietly tb_data hdid
     capture noisily dash estat atetplot, name(q57b03b2)
     _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat atetplot rc `=_rc'"
     foreach s03_c in 5 7 {
-        mata: st_local("s03_ok", strofreal(ustrregexm(st_global("dash_json_q57b03b2"), "xline" + char(34) + ":" + char(34) + "`s03_c', lpattern\([a-z_]+\) lcolor\([a-z0-9]+\) lwidth\([a-z]+\) extend" + char(34) + "," + char(34) + "sub" + char(34) + ":" + char(34) + "Cohort `s03_c'" + char(34))))
+        mata: st_local("s03_ok", strofreal(ustrregexm(st_global("dash_json_q57b03b2"), "xline" + char(34) + ":" + char(34) + "`s03_c', lpattern\([a-z_]+\) lcolor\([a-z0-9]+\) lwidth\([a-z]+\) extend" + char(34) + ",(" + char(34) + "g_[xy]scale" + char(34) + ":" + char(34) + "range\([^)]*\)" + char(34) + ",)*" + char(34) + "sub" + char(34) + ":" + char(34) + "Cohort `s03_c'" + char(34))))
         _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat atetplot: cohort `s03_c''s panel does not hold its vertical line"
     }
     capture noisily dash estat aggregation, graph name(q57b03b3)
