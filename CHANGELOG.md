@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1, unreleased
+
+### New in WP-57b
+
+Stata's treatment-effect, item-response, Bayesian and model-averaging graphs (tebalance box and density, teffects overlap, lateoverlap, latebalance density, the graphs of didregress, hdidregress and xthdidregress, estat effectsplot, categraph, irtgraph, bayesgraph and bmagraph), drawn by dash in saved pages and notebooks.
+
 ## 0.7.0, 13dec2026
 
 ### New in WP-57

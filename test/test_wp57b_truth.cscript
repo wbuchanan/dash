@@ -1,0 +1,314 @@
+*! test_wp57b_truth.cscript
+*! WP-57b's ONE certification script (.ultraplan/sections/index.md PD-6):
+*! every comparison with twoway's drawing or with Stata's own values that
+*! WP-57b's sections need lives here, one block per GAPS4 row (or per
+*! harness tool), appended above the "append new blocks above this line"
+*! marker in section order.  Refusal, message and return-code checks join
+*! the EXISTING script for their area (merge rule R1).
+*!
+*! Made from test/templates/wp_truth_template.cscript (57b -> the WP's
+*! number).  S00 is the scaffold smoke (Q57b00-1).  A section appends
+*! `* ==== S<MM> <lead id>: <what> ====` ... `* ==== end S<MM> ====` (or
+*! `S<MM> tool: <what>` for a section with no item), its helper programs
+*! directly above its first header, and writes only inside its own
+*! blocks.  Case ids are Q57b<MM>-<k> (PD-5).
+*!
+*! Usage: via run_all_cscripts.do.  One block alone: WP57b_ONLY=S<MM> in
+*! the driver's environment.  Each block prints "S<MM> start" and "S<MM>
+*! end" with the date and time.  Its row in run_all_cscripts.do's shard
+*! table is `*' when the script is long enough to split
+*! (scripts/cert_shards.py's rule), else a shard number, and then the
+*! session that runs it runs every block; under a `*' row
+*! DASH_CERT_SHARD=k/N runs part k of N of the blocks, and a part with no
+*! block ends 0.  A new WP's row: `python3 scripts/cert_shards.py add
+*! test_wpNN_truth.cscript'.
+
+cscript "WP-57b truth: twoway comparisons" adodir ".."
+
+clear all
+// Certification timing: run_all_cscripts.do reads timer 100 when this
+// script ends; with DASH_CERT_PROFILE set it also prints the profile.
+timer clear 100
+timer on 100
+local _cert_prof : environment DASH_CERT_PROFILE
+if "`_cert_prof'" != "" {
+    capture profiler clear
+    profiler on
+}
+set more off
+
+
+do "cert_helpers.do"
+quietly do "cert_svg.do"
+qui run "../dash_parse.mata"
+qui run "../dash.ado"
+global dash_nobrowser 1
+
+// ----------------------------------------------------------------
+// Tally helpers -- test_wp29_truth.cscript's _w29_expect/_w29_done,
+// renamed _w57b_ for this script.  A case is any number of
+// _w57b_expect lines closed by one _w57b_done.
+// ----------------------------------------------------------------
+global w57b_nfail    = 0
+global w57b_faillist ""
+global w57b_bad      = 0
+global w57b_ncase    = 0
+
+capture program drop _w57b_expect
+program define _w57b_expect
+    version 19
+    args id cond msg
+    if !(`cond') {
+        display as error `"`id' FAIL: `macval(msg)'"'
+        global w57b_bad = 1
+    }
+end
+
+capture program drop _w57b_done
+program define _w57b_done
+    version 19
+    args id msg
+    if ${w57b_bad} {
+        global w57b_nfail    = ${w57b_nfail} + 1
+        global w57b_faillist "${w57b_faillist} `id'"
+    }
+    else display as text `"`id' PASS: `macval(msg)'"'
+    global w57b_bad   = 0
+    global w57b_ncase = ${w57b_ncase} + 1
+end
+
+// A fresh directory for this run's files, never one that already exists:
+// a fixed name in a shared temp directory could be planted by another
+// account (rule 1), so a name Stata has not handed out before is made and
+// the run fails if it cannot be.  Every block writes only under it.
+tempfile w57b_base
+local w57b_work "`w57b_base'_w57b"
+capture mkdir "`w57b_work'"
+if _rc {
+    display as error "test_wp57b_truth: cannot create the work directory `w57b_work' (rc `=_rc')"
+    exit 9
+}
+
+// ---- parts: begin (WP-57b test performance) ----
+// Its row in run_all_cscripts.do's shard table is "*" when the script is
+// long enough to split (scripts/cert_shards.py's rule), else a shard
+// number, and then the session that runs it runs every block
+// (_w57b_whole reads the row).  Under a "*" row, with
+// DASH_CERT_SHARD=k/N set, the session runs part k of N of the blocks.
+// The parts are balanced longest first onto the least loaded part (the
+// lowest numbered of equals), by the blocks' seconds -- a block not listed
+// counts 1 s (section-01 D-01.f) -- the rule scripts/cert_shards.py uses
+// for the scripts.  Unset, or with WP57b_ONLY set
+// (which keeps its precedence), every block runs.  A block runs when its
+// gate finds its id in w57b_run.
+// Seconds: the runner's block seconds line for this script (secs
+// test_wp57b_truth.cscript S00 1 ..., after the shard table), where
+// cert_shards.py write puts each block's start/end lines of a measured
+// certification run, rounded up, at least 1; no line: S00 1.
+capture mata: mata drop _w57b_part()
+capture mata: mata drop _w57b_whole()
+capture mata: mata drop _w57b_secs()
+mata:
+// 1 when the runner's shard table gives the script a shard number for n
+// sessions (its row's word n + 2), so that it runs whole; 0 for "*" or
+// "*r", no runner, no table or no row (the script then splits).
+real scalar _w57b_whole(string scalar runner, string scalar script,
+                       real scalar n)
+{
+    string colvector l
+    string rowvector t
+    real scalar i, inside
+
+    if (n < 2 | !fileexists(runner)) return(0)
+    l = cat(runner)
+    inside = 0
+    for (i = 1; i <= rows(l); i++) {
+        if (strpos(l[i], "// ---- shards: begin") == 1) inside = 1
+        else if (strpos(l[i], "// ---- shards: end") == 1) inside = 0
+        else if (inside) {
+            t = tokens(l[i])
+            if (cols(t) < n + 2) continue
+            if (t[1] != script) continue
+            return(ustrregexm(t[n + 2], "^[0-9]+$"))
+        }
+    }
+    return(0)
+}
+// The blocks' seconds, "S00 1 S01 12 ...", from the runner's
+// block seconds line for the script; none (or no runner): "S00 1".
+string scalar _w57b_secs(string scalar runner, string scalar script)
+{
+    string colvector l
+    string rowvector t
+    real scalar i
+
+    if (!fileexists(runner)) return("S00 1")
+    l = cat(runner)
+    for (i = 1; i <= rows(l); i++) {
+        t = tokens(l[i])
+        if (cols(t) < 5) continue
+        if (t[1] == "//" & t[2] == "secs" & t[3] == script) {
+            return(invtokens(t[|4 \ cols(t)|]))
+        }
+    }
+    return("S00 1")
+}
+end
+mata: st_local("w57b_secs", _w57b_secs("run_all_cscripts.do", "test_wp57b_truth.cscript"))
+local w57b_sh : environment DASH_CERT_SHARD
+mata: st_local("w57b_ok", strofreal(st_local("w57b_sh") == "" | ustrregexm(st_local("w57b_sh"), "^[1-8]/[1-8]$")))
+if !`w57b_ok' {
+    display as error "test_wp57b_truth: DASH_CERT_SHARD must be k/N, 1 <= k <= N <= 8"
+    exit 198
+}
+local w57b_k 1
+local w57b_N 1
+if "`w57b_sh'" != "" {
+    local w57b_k = real(substr("`w57b_sh'", 1, 1))
+    local w57b_N = real(substr("`w57b_sh'", 3, 1))
+}
+local w57b_only : env WP57b_ONLY
+if `"`macval(w57b_only)'"' != "" | `w57b_N' == 1 {
+    local w57b_k 1
+    local w57b_N 1
+}
+if `w57b_k' > `w57b_N' {
+    display as error "test_wp57b_truth: DASH_CERT_SHARD must be k/N, 1 <= k <= N <= 8"
+    exit 198
+}
+// A shard number in its row: the runner runs the script only in that
+// shard's session, so the session runs every block.
+local w57b_how ""
+if `w57b_N' > 1 {
+    mata: st_local("w57b_whole", strofreal(_w57b_whole("run_all_cscripts.do", "test_wp57b_truth.cscript", `w57b_N')))
+    if `w57b_whole' {
+        local w57b_how " whole (shard `w57b_k'/`w57b_N')"
+        local w57b_k 1
+        local w57b_N 1
+    }
+}
+capture confirm file "test_wp57b_truth.cscript"
+if _rc {
+    display as error "test_wp57b_truth: run it from test/, where it reads its own blocks"
+    exit 601
+}
+mata:
+// The ids of the blocks (their header lines, in file order), and those of
+// part k of n: longest first onto the least loaded part.
+void _w57b_part(string scalar file, string scalar table, real scalar k,
+               real scalar n)
+{
+    string colvector lines, ids
+    string rowvector tok
+    real colvector sec, o, at
+    real rowvector load
+    real scalar i, j, p, best
+    string scalar run
+
+    lines = cat(file)
+    ids = J(0, 1, "")
+    for (i = 1; i <= rows(lines); i++) {
+        if (ustrregexm(lines[i], "^\* ==== (S[0-9]+) ")) {
+            if (!anyof(ids, ustrregexs(1))) ids = ids \ ustrregexs(1)
+        }
+    }
+    sec = J(rows(ids), 1, 1)
+    tok = tokens(table)
+    for (j = 1; j + 1 <= cols(tok); j = j + 2) {
+        for (i = 1; i <= rows(ids); i++) {
+            if (ids[i] == tok[j]) sec[i] = strtoreal(tok[j + 1])
+        }
+    }
+    o = order((-sec, (1::rows(ids))), (1, 2))
+    load = J(1, n, 0)
+    at = J(rows(ids), 1, 0)
+    for (i = 1; i <= rows(o); i++) {
+        best = 1
+        for (p = 2; p <= n; p++) if (load[p] < load[best]) best = p
+        load[best] = load[best] + sec[o[i]]
+        at[o[i]] = best
+    }
+    run = ""
+    for (i = 1; i <= rows(ids); i++) if (at[i] == k) run = run + " " + ids[i]
+    st_local("w57b_run", strtrim(run))
+}
+end
+// The part this session runs: the runner's shard table may turn the
+// parts (cert_helpers.do's cert_split_part, 11nov2026), so that
+// each script's longest part lands on a different session.
+cert_split_part "test_wp57b_truth.cscript" `w57b_k' `w57b_N'
+local w57b_p = r(part)
+mata: _w57b_part("test_wp57b_truth.cscript", st_local("w57b_secs"), `w57b_p', `w57b_N')
+if "`w57b_how'" != "" display as text "test_wp57b_truth: runs`w57b_how', `: word count `w57b_run'' blocks: `w57b_run'"
+else display as text "test_wp57b_truth: session `w57b_k'/`w57b_N' runs part `w57b_p', `: word count `w57b_run'' blocks: `w57b_run'"
+// ---- parts: end ----
+
+* ==== S00 scaffold: the helpers load and a twoway SVG is read ====
+local only : env WP57b_ONLY
+if inlist("`only'", "", "S00") & `: list posof "S00" in w57b_run' {
+    display as text "S00 start " c(current_date) " " c(current_time)
+
+    // ------------------------------------------------------------
+    // Q57b00-1: cert_svg_export and cert_svg_texts on one twoway scatter,
+    // and dash's own programs are loaded from this tree.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    quietly twoway scatter mpg weight, name(w57bs01, replace)
+    cert_svg_export, name(w57bs01) file("`w57b_work'/w57bs01.svg")
+    local s01_rc   = r(rc)
+    local s01_file "`r(file)'"
+    _w57b_expect Q57b00-1 "(`s01_rc' == 0)" "cert_svg_export rc `s01_rc'"
+    capture confirm file "`s01_file'"
+    _w57b_expect Q57b00-1 "(_rc == 0)" "r(file) `s01_file' does not exist"
+    cert_svg_texts, file("`s01_file'")
+    local s01_n    = r(n)
+    local s01_list "`r(list)'"
+    _w57b_expect Q57b00-1 "(`s01_n' > 0)" "cert_svg_texts found no text elements"
+    capture program list _dash_serve
+    _w57b_expect Q57b00-1 "(_rc == 0)" "dash.ado's _dash_serve is not loaded"
+    _w57b_done Q57b00-1 "a twoway SVG was written and read (`s01_n' texts); dash is loaded"
+
+    capture erase "`s01_file'"
+    capture erase "`s01_list'"
+    capture graph drop w57bs01
+    display as text "S00 end " c(current_date) " " c(current_time)
+}
+* ==== end S00 ====
+
+* ==== append new blocks above this line ====
+
+// ----------------------------------------------------------------
+// Summary (test_wp29_truth.cscript's shape)
+// ----------------------------------------------------------------
+capture graph drop _all
+capture dash clear
+capture rmdir "`w57b_work'"
+local nfail    = ${w57b_nfail}
+local faillist "${w57b_faillist}"
+local ncase    = ${w57b_ncase}
+local only : env WP57b_ONLY
+macro drop w57b_nfail w57b_faillist w57b_bad w57b_ncase
+display as text ""
+display as text "============================================================"
+if `ncase' == 0 {
+    if `w57b_N' > 1 & `"`macval(only)'"' == "" & "`w57b_run'" == "" {
+        display as text "test_wp57b_truth: part `w57b_k'/`w57b_N' has no block to run"
+        display as text "============================================================"
+        exit 0
+    }
+    // A WP57b_ONLY that names no block, or only a stub, ran nothing:
+    // that is not a pass.
+    display as error "  test_wp57b_truth: no case ran (WP57b_ONLY=`only')"
+    display as text "============================================================"
+    exit 9
+}
+else if `nfail' == 0 {
+    display as text "  test_wp57b_truth: ALL CHECKS PASSED"
+    display as text "============================================================"
+}
+else {
+    display as error "  test_wp57b_truth: `nfail' CHECK(S) FAILED"
+    display as error "  failing:`faillist'"
+    display as text "============================================================"
+    exit 9
+}
