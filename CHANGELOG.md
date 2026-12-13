@@ -8,6 +8,10 @@ Stata's treatment-effect, item-response, Bayesian and model-averaging graphs (te
 
 - `dash tebalance density`, `dash tebalance box`, `dash teffects overlap`, `dash teoverlap`, `dash lateoverlap` and `dash latebalance density` draw Stata's balance and overlap plots after the treatment-effects estimators, from the numbers Stata computes: the densities a line a treatment level, the raw and weighted (or matched) panels side by side, and `tebalance box`'s boxes with their whiskers, caps, medians and outside values. `addplot()` of the overlap plots is drawn. Stata's refusals are dash's: no estimates, an estimator the command does not follow, `by()`, `if`, and `||` after the command.
 
+### Fixed in 0.7.1
+
+- Under `by()`, an x tick label at the start of the axis was cut at its left; it is drawn whole.
+
 ## 0.7.0, 13dec2026
 
 ### New in WP-57

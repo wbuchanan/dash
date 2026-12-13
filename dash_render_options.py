@@ -2122,6 +2122,11 @@ def _dash_by_apply_regions(figs, cells, graph_opts, scheme, seen=None,
         _dash_apply_regions(cell, {"graphregion": graph}, scheme, seen, key)
         cell.background_fill_color = cell.border_fill_color
         cell.outline_line_color = None
+        if str(getattr(cell, "name", "") or "").startswith("dash_by_yaxis_"):
+            # The outer y axis cell lies over its panel's left margin
+            # and paints no fill (_dash_by_yaxis_cell).
+            cell.border_fill_alpha = 0.0
+            cell.background_fill_alpha = 0.0
 
 
 def _dash_graph_region_box(item, pct, fill):

@@ -3224,6 +3224,13 @@ def _dash_by_yaxis_cell(scheme, name, panel, axis):
         scheme.apply_to_figure(cell)
     cell.outline_line_color = None
     cell.background_fill_color = cell.border_fill_color
+    # The cell reaches over its panel's left margin
+    # (_dash_by_panel_borders) and is painted after the panel, so it
+    # paints no fill: its own would hide what the panel draws there
+    # (BUGS.md "Under by(), an x tick label at the axis's start is cut":
+    # half of the first label).  What lies under it is the fill it had.
+    cell.border_fill_alpha = 0.0
+    cell.background_fill_alpha = 0.0
     for side in ("min_border_top", "min_border_bottom"):
         setattr(cell, side, getattr(panel, side, None))
     kw = {k: v for k, v in axis.properties_with_values(

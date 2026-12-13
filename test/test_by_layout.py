@@ -1163,19 +1163,25 @@ class TestEqualPanels:
     @pytest.mark.parametrize("mode", _MODES)
     def test_axis_cells(self, mode):
         """One dash_by_yaxis_<r> cell per panel row, on the row's shared
-        y range, left of the panels; no panel draws its own y axis."""
+        y range, left of the panels; no panel draws its own y axis.  The
+        cell reaches over its panel's left margin and paints no fill
+        there (BUGS.md 13dec2026: it hid half of an x tick label at the
+        axis's start)."""
         plots, go = _Y17
-        grid, _r, _n = _built(mode, go, plots)
-        panels = tk._panels(grid)
-        cells = [tk._cell(grid, "dash_by_yaxis_%d" % r) for r in (0, 1)]
-        assert all(c is not None for c in cells), cells
-        for r, c in enumerate(cells):
-            assert tk._cell_side(grid, c) == "left"
-            row = [p for p in panels if tk._axis_drawn(p, "x") is not None]
-            assert c[0].y_range is panels[3 * r].y_range
-            (ax,) = c[0].left
-            assert ax.formatter is not None
-        assert not any(a.visible for p in panels for a in p.yaxis)
+        for by in (go["by"], go["by"] + ", graphregion(color(gs13))"):
+            grid, _r, _n = _built(mode, dict(go, by=by), plots)
+            panels = tk._panels(grid)
+            cells = [tk._cell(grid, "dash_by_yaxis_%d" % r) for r in (0, 1)]
+            assert all(c is not None for c in cells), cells
+            for r, c in enumerate(cells):
+                assert tk._cell_side(grid, c) == "left"
+                row = [p for p in panels if tk._axis_drawn(p, "x") is not None]
+                assert c[0].y_range is panels[3 * r].y_range
+                (ax,) = c[0].left
+                assert ax.formatter is not None
+                assert c[0].border_fill_alpha == 0, c[0].border_fill_alpha
+                assert c[0].background_fill_alpha == 0
+            assert not any(a.visible for p in panels for a in p.yaxis)
 
     @pytest.mark.release
     @pytest.mark.parametrize("mode", _MODES)
