@@ -57,7 +57,7 @@ Dependencies
   computed with numpy alone (WP-18), so neither is imported.
 
 Author:  (see dash.sthlp)
-Version: 0.6.0  11dec2026
+Version: 0.7.0  13dec2026
 """
 
 from __future__ import annotations  # dash needs Python 3.11 or later: link a newer Python, then run dash_setup

@@ -1,4 +1,4 @@
-*! dash_graph.mata  v0.6.0
+*! dash_graph.mata  v0.7.0
 *! Mata utilities for dash's graph families (graph bar, graph hbar and
 *! graph dot; WP-52, PD-52.2).  The twoway commands' library is
 *! dash_parse.mata.

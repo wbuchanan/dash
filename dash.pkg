@@ -14,6 +14,10 @@ d roctab, marginsplot and the others, from Stata's own numbers),
 d Stata's time-series, survival and epidemiology graphs (ac, pac, xcorr,
 d irf graph, sts graph with its risk table, stcurve, ltable and the
 d others, from Stata's own numbers),
+d Stata's control charts, multivariate, meta-analysis, power and lasso
+d plots (cchart, xchart, shewhart, cusum, screeplot, biplot, cluster
+d dendrogram, meta funnelplot, power's graphs, coefpath and the others,
+d from Stata's own numbers),
 d multi-graph layouts, linked brushing, filter widgets
 d (dropdown/multi/slider/range) and KPI cards.  Options are written as
 d for twoway: what twoway refuses is refused, the options dash draws are
@@ -39,8 +43,8 @@ d dependencies and installs the missing Python packages; where the
 d Python refuses pip installs (PEP 668), -dash_setup, venv(path)-
 d sets up a private environment instead.
 d
-d Version: 0.6.0  11dec2026
-d Distribution-Date: 20261211
+d Version: 0.7.0  13dec2026
+d Distribution-Date: 20261213
 d Author: Billy Buchanan
 d Support: william@williambuchanan.net
 d KW: twoway
@@ -60,6 +64,12 @@ d KW: sts graph
 d KW: stcurve
 d KW: ac
 d KW: irf graph
+d KW: cchart
+d KW: screeplot
+d KW: cluster dendrogram
+d KW: meta funnelplot
+d KW: power graph
+d KW: coefpath
 d KW: dashboard
 d KW: bokeh
 d KW: interactive graphics
