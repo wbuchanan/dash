@@ -1505,17 +1505,26 @@ def _dash_one_toolbar(grid):
     from bokeh.models import GridPlot, InlineStyleSheet
     if grid is None:
         return grid
-    from bokeh.models import CustomAction
+    from bokeh.models import CustomAction, HoverTool, ToolProxy
     for m in [m for m, _inside in _dash_layout_walk(grid)
               if isinstance(m, GridPlot)]:
         if m is not grid:
             m.toolbar_location = None
-            # Its hidden toolbar keeps no export action of its own.
+            # Its hidden toolbar keeps no export action of its own, and
+            # no group of hover tools: the page's toolbar holds that
+            # group, and a hover tool whose renderer reaches this grid (a
+            # bar's outline expression holds its figure, whose callbacks
+            # hold the grid) met the group while BokehJS was still
+            # building the tool -- "HoverTool.visible is unset", and the
+            # page drew nothing (dash bar y x, by(g); BUGS.md 13dec2026).
             m.toolbar.tools = [
                 t for t in m.toolbar.tools
                 if not (isinstance(t, CustomAction) and {
                     "dash_svg_save", "dash_composite_png"} & set(
-                        t.tags or ()))]
+                        t.tags or ()))
+                and not (isinstance(t, ToolProxy) and any(
+                    isinstance(x, HoverTool) for x in t.tools))
+                and not isinstance(t, HoverTool)]
     tb = getattr(grid, "toolbar", None)
     if tb is not None:
         tb.autohide = True

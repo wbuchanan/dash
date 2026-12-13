@@ -12,6 +12,7 @@ Stata's treatment-effect, item-response, Bayesian and model-averaging graphs (te
 
 ### Fixed in 0.7.1
 
+- `dash bar y x, by(g)` and `dash rbar lo hi x, by(g)` saved a page that drew nothing; they draw.
 - A graph drawn wider than its nominal width draws its dashed lines (reference lines, plots' lines, the grid) with dashes as long as twoway's at that size; they stayed as short as at the nominal width.
 - A lowered letter (`{subscript:t}`, `{sub:i}`) is drawn lowered where Unicode has the letter (a e h i j k l m n o p r s t u v x).
 - `dash categraph histogram, by()` and the other by() graphs read from Stata's graph are drawn on the scale Stata gave the panels (the x axis ended at the last bar).

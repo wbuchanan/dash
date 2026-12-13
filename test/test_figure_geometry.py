@@ -474,11 +474,23 @@ console.log(JSON.stringify({pad: pad, again: writes - before}));
         from bokeh.layouts import column, gridplot
         from bokeh.models import Div
         from bokeh.plotting import figure
-        inner = gridplot([[figure(), figure()]])
+        from bokeh.models import HoverTool, ToolProxy
+        inner = gridplot([[figure(tools="pan,hover"),
+                           figure(tools="pan,hover")]])
         outer = gridplot([[column(Div(text="strip"), inner), figure()]])
         assert dr._dash_one_toolbar(outer) is outer
         assert inner.toolbar_location is None
         assert outer.toolbar_location is not None and outer.toolbar.autohide
+
+        def hovers(g):
+            return [t for t in g.toolbar.tools if isinstance(t, ToolProxy)
+                    and any(isinstance(x, HoverTool) for x in t.tools)]
+        # The hidden toolbar holds no group of hover tools: a bar whose
+        # outline expression holds its figure reached that group from
+        # inside its own hover tool, and the page drew nothing (`dash bar
+        # mpg weight, by(foreign)`: "HoverTool.visible is unset",
+        # 13dec2026).  The page's toolbar keeps the group.
+        assert hovers(inner) == [] and len(hovers(outer)) == 1
 
 
 class TestGraphRegion:
