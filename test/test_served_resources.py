@@ -683,7 +683,12 @@ _SAVED_DIGEST = (
     # graph families' shape functions and recount branch, the brush script
     # its shapes' rows rule, the status line names "(groups unfiltered)" and
     # the suffix table holds its fourth kind; the same under both Pythons.
-    "efacba56c757aba88308dfda519ee4b0ca5b51e47035f962625e29793892dd87")
+    # efacba5 -> fcf209e (14dec2026): the pin had stood since before
+    # WP-55..57b, whose closing suites were not run: the script text of
+    # those packages' counted graphs, the upright tick labels' script
+    # (BUGS.md 12dec2026) and the span script's renamed view properties
+    # (14dec2026).  Not traced change by change.
+    "fcf209ea5b1314cdaac23eb0dd67b7e9ed034b35bed218f0ddb4ade5c5363553")
 
 
 # ===========================================================================

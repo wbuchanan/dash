@@ -2080,6 +2080,14 @@ DEAD = {}
 #: runs) -- and pointed their tests at the production functions.  Each kept
 #: one has its test in FUNCTIONS too.
 TEST_ONLY = {
+    "_dash_minor_pool_size": (
+        "The minor labels became one renderer an axis whose rows the page "
+        "filters (BUGS.md 14dec2026, xmlabel() and ymlabel() texts not "
+        "painted), so the saved page's build no longer sizes a pool of "
+        "labels; the suspended served application's generated code still "
+        "names it (dash_render_serve.py), and served code is never "
+        "removed: this keeps it under WP-26's seam rule, with "
+        "test_minor_label_pool_d1d.py's tests."),
     "_dash_layer_extent": (
         "ARCH-4's retirement (02dec2026) took the build's unused extent pass "
         "out of _dash_count_axes, its last caller; this keeps it under WP-26's seam "

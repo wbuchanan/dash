@@ -723,9 +723,11 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w56_run' {
     // ------------------------------------------------------------
     // Q5605-2: Stata's refusals are dash's, code for code -- among them
     // the options Stata refuses when its graph is not drawn (the route
-    // runs Stata's command with nodraw).
+    // runs Stata's command with nodraw).  (Not rowtitle(,
+    // justification(left)): Stata draws it and refuses it only with
+    // nodraw, so dash draws it -- Q5605-3, BUGS.md 11dec2026.)
     // ------------------------------------------------------------
-    foreach c in "sts graph, risktable(, rowtitle(, justification(left)))" "sts graph, hazard risktable" "sts graph, risktable(, nosuchoption)" "sts graph, risktable(a b)" {
+    foreach c in "sts graph, hazard risktable" "sts graph, risktable(, nosuchoption)" "sts graph, risktable(a b)" {
         local ++s05_k
         capture `c' nodraw
         local s05_rc = _rc
@@ -735,6 +737,33 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w56_run' {
         _w56_expect Q5605-2 "(_rc == `s05_rc')" "dash `c' rc `=_rc', Stata's `s05_rc'"
     }
     _w56_done Q5605-2 "Stata's refusals of the risk table are dash's"
+
+    // ------------------------------------------------------------
+    // Q5605-3 (BUGS.md 11dec2026): the titles Stata places itself from
+    // their drawn widths -- title(, justification()) or rowtitle(,
+    // justification()) with no at() -- are drawn: Stata draws them and
+    // refuses them only with nodraw, so dash runs them with graphics
+    // off and its member says so.  command @ a text the stored graph
+    // holds.
+    // ------------------------------------------------------------
+    foreach c in "sts graph, by(drug) risktable(, rowtitle(, justification(left)))@dash_autoalign" "sts graph, risktable(, title(, justification(center)))@dash_autoalign" "sts graph, risktable(, rowtitle(, justification(left) at(-6)))@labjustification(left)" {
+        local ++s05_k
+        mata: st_local("s05_cmd", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s05_text", ustrsplit(st_local("c"), "@")[2])
+        local s05_gfx `c(graphics)'
+        capture `s05_cmd'
+        _w56_expect Q5605-3 "(_rc == 0)" "Stata refuses `s05_cmd': rc `=_rc'"
+        capture graph drop _all
+        capture noisily dash `s05_cmd' name(q5605c`s05_k')
+        _w56_expect Q5605-3 "(_rc == 0)" "dash `s05_cmd' rc `=_rc', where Stata draws it"
+        _w56_expect Q5605-3 `"("`c(graphics)'" == "`s05_gfx'")"' "dash `s05_cmd' left graphics `c(graphics)'"
+        mata: st_local("s05_ok", strofreal(strpos(_dash_spts_joined("q5605c`s05_k'"), st_local("s05_text")) > 0))
+        _w56_expect Q5605-3 "(`s05_ok' == 1)" "dash `s05_cmd' stores no `s05_text'"
+        quietly graph dir
+        local s05_now `r(list)'
+        _w56_expect Q5605-3 `"("`s05_now'" == "")"' "dash `s05_cmd' left a graph in memory: `s05_now'"
+    }
+    _w56_done Q5605-3 "the titles Stata places from their drawn widths are drawn"
 
     capture dash clear
     capture graph drop _all

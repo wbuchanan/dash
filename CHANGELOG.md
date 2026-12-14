@@ -21,7 +21,12 @@ Stata's treatment-effect, item-response, Bayesian and model-averaging graphs (te
 
 ### Fixed in 0.7.1
 
+- The first and last tick labels of a `by()` panel (dates above all) are drawn whole and centred on their ticks, as Stata's: they were pushed inside the panel, where two touched, or cut.
+- `dash sts graph, risktable(, rowtitle(, justification(left)))` and the other titles Stata places from their drawn widths are drawn (they were refused with Stata's nodraw message); a risk table's titles follow their `justification()`.
+- A marker or arrow label that runs past the plot region on the right is drawn into the graph region's margin, or over the room beside a combined graph's panel, as Stata draws it; it was cut 1 px past the plot region.
+- Under a graph's own `scheme()`, `by()`'s note stands on that scheme's graph fill; it was drawn on the dashboard scheme's (a white strip under `scheme(s2color)`).
 - `dash bar y x, by(g)` and `dash rbar lo hi x, by(g)` saved a page that drew nothing; they draw.
+- `xmlabel()` and `ymlabel()` draw their texts: the minor ticks were drawn and the labels were not. They are drawn on every side, on a second or later axis, and under `by()`.
 - On a filtered page, a graph kept as drawn fades its bars and bands whole: a bar's outline and an area's closing edges kept their full colour.
 - `dash tebalance box` draws its boxes at Stata's width again (they had become slivers at the panels' left edge).
 - Under `by()` with `yrescale`, a row whose y labels are narrower than another row's draws them whole (they were cut), and the lone panel of a last row keeps its y axis beside it.

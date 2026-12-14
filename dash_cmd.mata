@@ -1816,6 +1816,9 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
         }
         out = out + kept + ")"
         if (risk != "") {
+            // (Stata placed the titles itself, from their drawn widths:
+            // _dash_cmd_stata_points' _sp_auto.)
+            if (st_local("_sp_auto") == "1") risk = risk + "," + char(34) + "dash_autoalign" + char(34)
             m = st_global("dash__cm_m" + strofreal(j + 1 + off))
             if (m != "") st_global("dash__cm_m" + strofreal(j + 1 + off), substr(m, 1, strlen(m) - 1) + "," + char(34) + "risk" + char(34) + ":[" + risk + "]}")
         }

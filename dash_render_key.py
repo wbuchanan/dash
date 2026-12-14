@@ -4183,7 +4183,7 @@ def _dash_key_props(glyph, keys=_DASH_KEY_PROPS):
 #: axis plan reads (BokehJS draws no marker key from a row whose place is
 #: missing, and a row on the graph's ranges would stretch them).
 _DASH_KEY_NO_PLACE = -1.0
-_DASH_KEY_NO_RANGE = "__dash_key_none"
+_DASH_KEY_NO_RANGE = _DASH_RP + "_key_none"
 
 
 def _dash_key_no_range(fig):

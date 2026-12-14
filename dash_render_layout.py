@@ -2031,6 +2031,75 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         if not _comb:
             # D80 batch 4: labels at 2-4 o'clock beside their strips.
             _dash_by_beside_borders(grid.children)
+            # BUGS.md 11dec2026: BokehJS moves an axis's first and last
+            # tick label inside the figure's own canvas, where twoway
+            # lets them run into the room between the panels.  Each
+            # panel's canvas reaches a fixed whole number of px over that
+            # room either side: its borders are wider by them (a length
+            # the width scale leaves alone, _dash_by_reach), a negative
+            # margin and a wider box keep its plot region where it was,
+            # and its border paints no fill (the graph region's own lies
+            # under it), so two panels' labels in one room are both
+            # drawn.  Only where every panel's graph region is the one
+            # fill the graph's region paints under them, with no line of
+            # its own, and no panel has a margin of its own (a label
+            # strip beside it).
+            _fill0 = str(getattr(figs[0], "_dash_gfill_outer", None)
+                         or figs[0].border_fill_color or "").lower()
+            _e0 = int(_lb)
+            if _e0 > 0 and all(
+                    str(_f.border_fill_color or "").lower() == _fill0
+                    and str(getattr(_f, "_dash_gfill_outer", None)
+                            or _fill0).lower() == _fill0
+                    and (_f.border_fill_alpha is None
+                         or _f.border_fill_alpha >= 1)
+                    and getattr(_f, "border_line_color", None) is None
+                    and not any(str(_k).startswith(("margin", "min-width"))
+                                for _k in dict(_f.styles or {}))
+                    for _f in figs):
+                for _f in figs:
+                    _f.min_border_left += _e0
+                    _f.min_border_right += _e0
+                    _f._dash_by_reach = _e0
+                    _f.border_fill_alpha = 0.0
+                    _f.styles = {**dict(_f.styles or {}),
+                                 "margin-left": "-%dpx" % _e0,
+                                 "margin-right": "-%dpx" % _e0,
+                                 "min-width": "calc(100%% + %dpx)"
+                                 % (2 * _e0)}
+        if _comb and int(_cols_px) > 0:
+            # BUGS.md 12dec2026: a combined graph's panel ends 1 px past
+            # its plot region, and a marker or arrow label running past
+            # it was cut there (biplot, separate: "mpg" drawn "m"); twoway
+            # draws it into the room beside the panel.  A panel with such
+            # labels reaches over the room between the columns on its
+            # right, as a by() panel does (above), on the same conditions.
+            _fill0 = str(getattr(figs[0], "_dash_gfill_outer", None)
+                         or figs[0].border_fill_color or "").lower()
+            _e0 = min(int(_cols_px), 40)
+            if all(str(_f.border_fill_color or "").lower() == _fill0
+                   and (_f.border_fill_alpha is None
+                        or _f.border_fill_alpha >= 1)
+                   and getattr(_f, "border_line_color", None) is None
+                   and not any(str(_k).startswith(("margin", "min-width"))
+                               for _k in dict(_f.styles or {}))
+                   for _f in figs):
+                for _f in figs:
+                    if any(getattr(_m, "visible", True)
+                           for _m in (_f.right or ())) or not any(
+                            _DASH_MLABEL_TAG in (getattr(getattr(
+                                _r, "glyph", None), "tags", None) or ())
+                            for _r in _f.renderers):
+                        continue
+                    _cur = _f.min_border_right if isinstance(
+                        _f.min_border_right, int) else (
+                        _f.min_border if isinstance(_f.min_border, int)
+                        else 5)
+                    _f.min_border_right = _cur + _e0
+                    _f.border_fill_alpha = 0.0
+                    _f.styles = {**dict(_f.styles or {}),
+                                 "margin-right": "-%dpx" % _e0,
+                                 "min-width": "calc(100%% + %dpx)" % _e0}
         # A row's outer y axis (VF-6) is a copy of a panel's axis made
         # before the panels took by()'s size: it takes it now, once.
         for _ch in list(grid.children):
@@ -2220,6 +2289,32 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
             # S3 batch 15: the canvas's reach past the graph region's
             # padding (a wide legend's plot column), as a share of the
             # canvas's nominal width.
+            # BUGS.md 12dec2026: a marker or arrow label that runs past
+            # the plot region on the right is drawn into the graph
+            # region's margin, as twoway draws it (the canvas ended 1 px
+            # past the plot region and cut it there): the canvas reaches
+            # over the right margin and the figure's right border takes
+            # the margin's px, so the plot region stays where it was.
+            # Not where the right side holds an axis or a legend, or the
+            # plot region's shape is fixed: their room is not the border's.
+            _lreach = None
+            if _gm and _kw is _f and _gm[1] > 0 \
+                    and not getattr(_f, "_dash_reach", 0.0) \
+                    and not any(getattr(_m, "visible", True)
+                                for _m in (_f.right or ())) \
+                    and _dash_frame_aspect(gopts_of(name) or {}) is None \
+                    and any(_DASH_MLABEL_TAG in (getattr(getattr(
+                        _r, "glyph", None), "tags", None) or ())
+                        for _r in _f.renderers):
+                _lpx = float(_nom[0]) * _gm[1] / 100.0
+                _lcur = _f.min_border_right if isinstance(
+                    _f.min_border_right, int) else (
+                    _f.min_border if isinstance(_f.min_border, int) else 5)
+                _f._dash_reach = _lpx / (
+                    OptionTranslator.size_ref_of(_f) / 4.0)
+                _f.min_border_right = int(_lcur + round(_lpx))
+                _lreach = [_f, "min_border_right", _lpx, "int",
+                           -float(_lcur)]
             _rch = _dash_reach_share(
                 _f, float(_nom[0]) * (1.0 - (_gm[0] + _gm[1]) / 100.0),
                 OptionTranslator.size_ref_of(_f)) \
@@ -2266,6 +2361,10 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
                 _wmodels.append(_kcell)
             _wcb = _dash_width_scale(_f, _wmodels, _nw,
                                      OptionTranslator.size_ref_of(_f))
+            if _wcb is not None and _lreach is not None:
+                # the border follows the margin it stands for
+                _wcb.args = dict(_wcb.args, entries=list(
+                    _wcb.args["entries"]) + [_lreach])
             if _wcb is not None and len(_wmodels) > 1:
                 # The cell's thickness scales with its text (D66), and so
                 # does the figure's border on its side (the plot region to

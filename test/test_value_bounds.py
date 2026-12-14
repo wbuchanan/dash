@@ -71,7 +71,9 @@ def _lines(models):
     from bokeh.models import GlyphRenderer, Line
     out = []
     for m in models:
-        if isinstance(m, GlyphRenderer) and isinstance(m.glyph, Line):
+        # (not an emptied layer's legend-only key stand-in)
+        if isinstance(m, GlyphRenderer) and isinstance(m.glyph, Line) \
+                and "dash_key_proxy" not in (m.tags or []):
             d = m.data_source.data
             out.append((np.asarray(d[m.glyph.x], dtype=float),
                         np.asarray(d[m.glyph.y], dtype=float)))

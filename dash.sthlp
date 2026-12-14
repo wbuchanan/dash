@@ -2902,23 +2902,14 @@ marked.
     {cmd:r()} value is Stata's, from the data as they were when the
     graph was made, and is not shown in the page.
 
-{phang2}4.  {ul:A risk-table option Stata takes only when it draws.}
-    {cmd:risktable(, rowtitle(, justification(left)))} is refused with
-    Stata's message: Stata takes it only when it draws its own graph.
-
-{phang2}5.  {ul:Tick labels in a narrow panel.}  In a narrow panel of
-    {cmd:xtline} or another {cmd:by()} graph two date labels that
-    Stata fits side by side can touch, and the last tick label of a
-    panel can be cut at the panel's edge.
-
-{phang2}6.  {ul:Hover.}  A point, a step and a band show their values.
+{phang2}4.  {ul:Hover.}  A point, a step and a band show their values.
     Stata's pictures have no hover.
 
-{phang2}7.  {ul:The graph is made once more by Stata.}  Each of these
+{phang2}5.  {ul:The graph is made once more by Stata.}  Each of these
     commands runs Stata's command when {cmd:dash} registers the graph,
     so it takes the time Stata's command takes.
 
-{phang2}8.  {ul:Places within a few pixels.}  Each command was laid
+{phang2}6.  {ul:Places within a few pixels.}  Each command was laid
     beside Stata's own picture: what is drawn stands within 2% of the
     graph's size of Stata's place.
 
@@ -3075,22 +3066,18 @@ lasso plots.
     and the italic {it:t} of {cmd:power}'s "t test" are drawn as plain
     letters; {cmd:dash} says so in a note.
 
-{phang2}6.  {ul:A label at the plot's edge.}  A marker's or an arrow's
-    label that runs past the plot region (a variable's name in
-    {cmd:biplot}) is cut at the region's edge; Stata draws it whole.
-
-{phang2}7.  {ul:A panel's label.}  The label of a {cmd:by()} panel
+{phang2}6.  {ul:A panel's label.}  The label of a {cmd:by()} panel
     stands a little lower in its strip than Stata's (about 8 pixels on
     a graph 720 wide).
 
-{phang2}8.  {ul:Hover.}  A point shows its values.  Stata's pictures
+{phang2}7.  {ul:Hover.}  A point shows its values.  Stata's pictures
     have no hover.
 
-{phang2}9.  {ul:The graph is made once more by Stata.}  Each of these
+{phang2}8.  {ul:The graph is made once more by Stata.}  Each of these
     commands runs Stata's command when {cmd:dash} registers the graph,
     so it takes the time Stata's command takes.
 
-{phang2}10.  {ul:Places within a few pixels.}  Each command was laid
+{phang2}9.  {ul:Places within a few pixels.}  Each command was laid
     beside Stata's own picture: what is drawn stands within 2% of the
     graph's size of Stata's place.
 

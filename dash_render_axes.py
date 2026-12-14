@@ -2063,9 +2063,14 @@ def _dash_width_scale(anchor, models, nominal_w, ref_in=4.0, grid=None):
                 for _p in ("min_border_left", "min_border_right"):
                     _v = getattr(_m, _p, None)
                     if isinstance(_v, int) and not isinstance(_v, bool):
-                        entries.append([_m, _p,
-                                        float(_v) + float(_fr.get(_p, 0.0)),
-                                        "int"])
+                        # (a panel's reach over the room beside it is a
+                        # fixed number of px, not scaled: the entry's
+                        # "less", taken off after the scale)
+                        _rc = int(getattr(_m, "_dash_by_reach", 0) or 0)
+                        entries.append(
+                            [_m, _p,
+                             float(_v - _rc) + float(_fr.get(_p, 0.0)),
+                             "int"] + ([-_rc] if _rc else []))
         # D80 batch 9: a by() cell's px count drawn from an exact length,
         # less page px (_dash_ws_exact: the outer y axis's standoff).
         for _e in entries:
@@ -6623,17 +6628,13 @@ def _dash_minor_pool_size(n_build, n_minor, count, margin):
 
 def _dash_minor_label_model(fig, ax, which, axis_no, pos, texts, look,
                             size, color, angle, side, anchor=None):
-    """The label model(s) of one axis's minor labels (WP-31 D1, D-24.b):
-    a ``LabelSet`` along the frame edge in screen units on the first side
-    (below, left), one ``Label`` per position at the frame's far edge
-    (``Node``) on the other (above, right).  With *anchor* (an axis that is
-    not the innermost on its side: axes 3-9, an axis 2 beside axis 1; WP-31
-    D1b) one ``Label`` per position on that axis's own inner edge
-    (``Node(target=anchor)``; measured in Chrome: it resolves to the axis's
-    line, where the frame's edge is the innermost axis's).  Every model is
-    named ``dash_minor_labels`` and tagged ``[which, axis_no]``; the text
-    is a canvas text, never HTML."""
-    from bokeh.models import ColumnDataSource, Label, LabelSet, Node
+    """The model of one axis's minor labels: one text renderer on a
+    source of its own (``pos``, ``text``), named ``dash_minor_labels`` and
+    tagged ``[which, axis_no]``, drawn outside the frame on the axis's
+    side.  *anchor* is kept for its callers; the page reads the axis's
+    stand-off itself.  Returns ``([renderer], source)``; the text is a
+    canvas text, never HTML."""
+    from bokeh.models import ColumnDataSource
     out_len = max(int(getattr(ax, "minor_tick_out", 0) or 0), 0)
     off = float(out_len) + float(look.get("tickgap", 0.0) or 0.0)
     deg = abs(math.degrees(angle)) % 180.0 if angle else 0.0
@@ -6645,56 +6646,170 @@ def _dash_minor_label_model(fig, ax, which, axis_no, pos, texts, look,
         al, bl = (("right", "middle") if deg != 90 else ("center", "bottom"))
     else:
         al, bl = (("left", "middle") if deg != 90 else ("center", "top"))
-    common = dict(text_align=al, text_baseline=bl, text_font_size=size,
-                  text_color=color, angle=float(angle or 0.0),
-                  level="overlay", name="dash_minor_labels",
-                  tags=[which, str(axis_no)])
     rname = {"x_range_name": getattr(ax, "x_range_name", "default")} \
         if which == "x" else {"y_range_name": getattr(ax, "y_range_name",
                                                       "default")}
-    if anchor is not None:
-        edge = {"left": "right", "right": "left", "below": "top",
-                "above": "bottom"}.get(side or "below", "top")
-        sign = -1.0 if side in ("left", "below", None) else 1.0
-        models = []
-        for p, t in zip(pos, texts):
-            if which == "x":
-                m = Label(x=float(p), x_units="data",
-                          y=Node(target=anchor, symbol=edge),
-                          y_offset=sign * off, text=str(t), **rname,
-                          **common)
-            else:
-                m = Label(y=float(p), y_units="data",
-                          x=Node(target=anchor, symbol=edge),
-                          x_offset=sign * off, text=str(t), **rname,
-                          **common)
-            fig.add_layout(m)
-            models.append(m)
-        return models, None
-    if side in ("below", "left", None):
-        src = ColumnDataSource({"pos": [float(p) for p in pos],
-                                "text": [str(t) for t in texts]})
-        if which == "x":
-            m = LabelSet(source=src, x="pos", y=0, x_units="data",
-                         y_units="screen", y_offset=-off, **rname, **common)
-        else:
-            m = LabelSet(source=src, y="pos", x=0, y_units="data",
-                         x_units="screen", x_offset=-off, **rname, **common)
-        fig.add_layout(m)
-        return [m], src
-    models = []
-    for p, t in zip(pos, texts):
-        if which == "x":
-            m = Label(x=float(p), x_units="data",
-                      y=Node(target="frame", symbol="top"), y_offset=off,
-                      text=str(t), **rname, **common)
-        else:
-            m = Label(y=float(p), y_units="data",
-                      x=Node(target="frame", symbol="right"), x_offset=off,
-                      text=str(t), **rname, **common)
-        fig.add_layout(m)
-        models.append(m)
-    return models, None
+    # Texts along the frame's edge, on any side, at the overlay level,
+    # which BokehJS does not clip to the frame (a Label or LabelSet of the figure's centre it does, and painted none of them:
+    # BUGS.md 11dec2026).  Along the axis a text stands at its position;
+    # across it, at the frame's edge: the near or far end of the other
+    # range, which the page writes when it lays the figure out and at
+    # every pan, zoom and filter move, leaving out a text whose position
+    # is outside the axis's range (_DASH_MINOR_EDGE_JS).  Until then the
+    # place across is missing, so no scale reads it.  With *anchor* (an
+    # axis outside another on its side) the page sets the texts off by
+    # the room between the frame and that axis's own line as well.
+    from bokeh.models import CDSView, CustomJSFilter, GlyphRenderer, Text
+    src = ColumnDataSource({"pos": [float(p) for p in pos],
+                            "text": [str(t) for t in texts]})
+    far = side in ("above", "right")
+    look_ = dict(text_align=al, text_baseline=bl, text_font_size=size,
+                 text_color=color, angle=float(angle or 0.0))
+    if which == "x":
+        g = Text(x="pos", y=float("nan"), text="text",
+                 y_offset=(-off if far else off), **look_)
+    else:
+        g = Text(y="pos", x=float("nan"), text="text",
+                 x_offset=(off if far else -off), **look_)
+    m = GlyphRenderer(
+        data_source=src, glyph=g, level="overlay",
+        view=CDSView(filter=CustomJSFilter(
+            args={"axis": ax, "outer": anchor is not None,
+                  "off": float(off), "deg": float(deg),
+                  "side0": str(side or "below")},
+            code=_DASH_MINOR_EDGE_JS)),
+        name="dash_minor_labels", tags=[which, str(axis_no)], **rname)
+    m.selection_glyph = m.nonselection_glyph = None
+    m.hover_glyph = None
+    fig.renderers.append(m)
+    return [m], src
+
+
+#: The page's part of an innermost axis's minor labels: the texts' place
+#: across the axis is the frame's edge (the other range's start, or its
+#: end on the far side), and a text is drawn while its position is in its
+#: axis's range.
+_DASH_MINOR_EDGE_JS = """\
+const me = this;
+const get = (d, k) => (d == null ? undefined
+                       : (d instanceof Map ? d.get(k) : d[k]));
+const find = (v) => {
+    if (v == null) return null;
+    if (v.renderer_views != null && v.model != null) {
+        for (const rv of v.renderer_views.values()) {
+            const vw = rv.model.view;
+            if (vw != null && vw.filter === me)
+                return [v.model, rv.model, v];
+        }
+    }
+    for (const c of (v.child_views || [])) {
+        const f = find(c);
+        if (f != null) return f;
+    }
+    return null;
+};
+const idx = (typeof Bokeh !== "undefined" && Bokeh.index != null)
+    ? Bokeh.index : {};
+let hit = null;
+for (const v of (idx instanceof Map ? idx.values() : Object.values(idx))) {
+    hit = find(v);
+    if (hit != null) break;
+}
+if (hit == null) {
+    me._dash_mn_tries = (me._dash_mn_tries || 0) + 1;
+    if (me._dash_mn_tries <= 100) setTimeout(() => me.change.emit(), 100);
+    return null;
+}
+const fig = hit[0], r = hit[1];
+const xr = r.x_range_name === "default" ? fig.x_range
+    : get(fig.extra_x_ranges, r.x_range_name);
+const yr = r.y_range_name === "default" ? fig.y_range
+    : get(fig.extra_y_ranges, r.y_range_name);
+const isx = r.glyph.x != null && r.glyph.x.field === "pos";
+const along = isx ? xr : yr, across = isx ? yr : xr;
+if (me._dash_mn_hooked == null) me._dash_mn_hooked = new Set();
+for (const rg of [xr, yr]) {
+    if (rg != null && !me._dash_mn_hooked.has(rg)) {
+        me._dash_mn_hooked.add(rg);
+        rg.change.connect(() => me.change.emit());
+    }
+}
+if (axis.visible === false) {
+    // an axis that is not drawn (a by() panel's, drawn once for its row)
+    return new Array(source.get_length() ?? 0).fill(false);
+}
+// The axis's side as the page holds it (an axis moved to the other
+// side after its labels were made is read where it stands).
+let side = side0;
+for (const sd of ["left", "right", "above", "below"]) {
+    if ((fig[sd] || []).includes(axis)) { side = sd; break; }
+}
+const far = side === "above" || side === "right";
+const anchor = axis;
+let al, bl;
+if (side === "below") [al, bl] = deg === 0 ? ["center", "top"] : ["right", "middle"];
+else if (side === "above") [al, bl] = deg === 0 ? ["center", "bottom"] : ["left", "middle"];
+else if (side === "left") [al, bl] = deg !== 90 ? ["right", "middle"] : ["center", "bottom"];
+else [al, bl] = deg !== 90 ? ["left", "middle"] : ["center", "top"];
+if (!(r.glyph.text_align != null && r.glyph.text_align.value === al))
+    r.glyph.text_align = {value: al};
+if (!(r.glyph.text_baseline != null && r.glyph.text_baseline.value === bl))
+    r.glyph.text_baseline = {value: bl};
+const edge = across == null ? NaN : Number(far ? across.end : across.start);
+const cur = isx ? r.glyph.y : r.glyph.x;
+if (Number.isFinite(edge) && !(cur != null && cur.value === edge)) {
+    if (isx) r.glyph.y = {value: edge};
+    else r.glyph.x = {value: edge};
+}
+if (anchor != null) {
+    // The axis's line stands off the frame by the axes inside it on its
+    // side (by nothing when it is the innermost).
+    const pv = hit[2];
+    const av = pv.renderer_views != null ? pv.renderer_views.get(anchor)
+        : null;
+    const ab = av != null ? (av.layout != null ? av.layout.bbox : av.bbox)
+        : null;
+    const fb = pv.frame != null ? pv.frame.bbox : null;
+    let gap = NaN;
+    if (ab != null && fb != null) {
+        gap = side === "left" ? fb.left - ab.right
+            : side === "right" ? ab.left - fb.right
+            : side === "above" ? fb.top - ab.bottom : ab.top - fb.bottom;
+    }
+    if (!Number.isFinite(gap) || (ab.width <= 0 && ab.height <= 0)) {
+        me._dash_mn_lay = (me._dash_mn_lay || 0) + 1;
+        if (me._dash_mn_lay <= 100) setTimeout(() => me.change.emit(), 100);
+    } else {
+        const o = (side === "left" || side === "above") ? -(off + gap)
+            : (off + gap);
+        const k = isx ? "y_offset" : "x_offset";
+        const c = r.glyph[k];
+        if (!(c != null && Math.abs(c.value - o) < 0.25))
+            r.glyph[k] = {value: o};
+        if (me._dash_mn_lay_hook == null && pv.model != null
+                && pv.model.properties != null
+                && pv.model.properties.inner_width != null) {
+            me._dash_mn_lay_hook = 1;
+            pv.model.properties.inner_width.change.connect(
+                () => me.change.emit());
+            pv.model.properties.inner_height.change.connect(
+                () => me.change.emit());
+        }
+    }
+}
+const a = along == null ? NaN : Number(along.start);
+const b = along == null ? NaN : Number(along.end);
+const ps = source.get_column("pos") || [];
+const n = source.get_length() ?? 0;
+const out = new Array(n);
+const ok = Number.isFinite(a) && Number.isFinite(b);
+const lo = Math.min(a, b), hi = Math.max(a, b), eps = (hi - lo) * 1e-9;
+for (let i = 0; i < n; i++) {
+    const x = Number(ps[i]);
+    out[i] = !ok || !Number.isFinite(x) || !(x < lo - eps || x > hi + eps);
+}
+return out;
+"""
 
 
 def _dash_tick_union(ax, grids=()):
@@ -7031,44 +7146,6 @@ def _dash_finish_minor_ticks(fig):
             if [float(v) for v in cur.get("pos", [])] != data["pos"] \
                     or list(cur.get("text", [])) != data["text"]:
                 src.data = data
-        elif mn.get("look") is not None and mn["lb"]:
-            # A far-side or outer axis (WP-31 D1b): its ##N labels are a
-            # pool of Labels made at the first finish and re-placed at
-            # every finish, a served move's included (the saved page's
-            # twin is dash_minor_place); the explicit rows are fixed.
-            pool = mn.get("pool")
-            if pool is None:
-                if e.get("refinish"):
-                    continue
-                look, size, color, angle, side = mn["look"]
-                # WP-31 D1d: as many Labels as any scale the axis can take
-                # after a move or a zoom places (the saved page cannot add
-                # models after load).
-                k = _dash_minor_pool_size(
-                    len(pl), mn["lb"], _dash_count_of(e.get("base")),
-                    (getattr(fig, "_dash_margin", None) or {}).get(
-                        e["letter"]))
-                pool, _src = _dash_minor_label_model(
-                    fig, ax, mn["which"], mn["axis_no"], [0.0] * k,
-                    [""] * k, look, size, color, angle, side,
-                    anchor=mn.get("anchor") or (
-                        None if side in ("above", "right") else ax))
-                for m in pool:
-                    m.visible = False
-                mn["pool"] = pool
-                mn["labels"] = list(mn.get("labels") or []) + pool
-            attr = "x" if mn["which"] == "x" else "y"
-            for i, m in enumerate(pool):
-                if i < len(pl):
-                    txt = txts[i]
-                    if getattr(m, attr) != float(pl[i]):
-                        setattr(m, attr, float(pl[i]))
-                    if m.text != txt:
-                        m.text = txt
-                    if not m.visible:
-                        m.visible = True
-                elif m.visible:
-                    m.visible = False
 
 
 def _dash_date_axis_spec(spec, kind, option):
@@ -8256,7 +8333,10 @@ def _dash_axis_layers(renderers, letter, name, kind, index, models,
     for r in renderers or ():
         g = getattr(r, "glyph", None)
         src = getattr(r, "data_source", None)
-        if g is None or src is None or _dash_is_swatch(r):
+        if g is None or src is None or _dash_is_swatch(r) \
+                or getattr(r, "name", None) == "dash_minor_labels":
+            # (an axis's minor labels are placed from its scale, never
+            # read for it)
             continue
         # WP-44 AX-19: each variable over the layer's own
         # rows, through the layer's view (a dot layer's too).

@@ -81,7 +81,10 @@ def _sources_saved(tmp_path, spec, df):
     for fig in r.figures.values():
         for ren in fig.renderers:
             src = getattr(ren, "data_source", None)
-            if src is not None:
+            # (not an emptied layer's legend-only key stand-in, BUGS.md
+            # 11dec2026 "t-emptykey")
+            if src is not None and "dash_key_proxy" not in (
+                    getattr(ren, "tags", None) or []):
                 out.append(dict(src.data))
     return out, [str(w.message) for w in caught]
 

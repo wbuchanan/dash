@@ -10,6 +10,7 @@ first error line, SVG canvas, rects and texts.  Measured:
   and each label box with the foreground line (#000000).
 """
 
+import copy
 import json
 import os
 import sys
@@ -122,6 +123,13 @@ class TestCompact:
             p.outline_line_width for p in tk._panels(plain)]
         assert {str(b.bar_line_color).lower()
                 for b in _label_boxes(roots)} == {fg}
+        # BUGS.md 13dec2026: a scheme() typed on the graph fills the cell
+        # of by()'s note too (it was the build's scheme's white strip).
+        _g, own, _n = _built(mode, {"by": "foreign", "scheme": "s2color"})
+        foot = [m for r in own for m in r.references()
+                if getattr(m, "name", None) == "dash_by_foot"]
+        assert foot and {str(c.border_fill_color).lower() for c in foot} \
+            == {str(dr.SchemeParser("s2color").background_color).lower()}
 
     def test_bystyle_compact_fixture(self, mode):
         """by_remainder_truth.json bystyle_compact: style(compact) draws
@@ -382,7 +390,9 @@ class TestBeside:
         grid, _r, _n = _built(mode, {"by": "foreign",
                                      "subtitle": ", position(3)"})
         plain, _r, _n = _built(mode, {"by": "foreign"})
-        (base,) = {p.min_border_right for p in tk._panels(plain)}
+        # (less the plain panels' reach over the room between them)
+        (base,) = {p.min_border_right - p._dash_by_reach
+                   for p in tk._panels(plain)}
         assert dr._dash_by_beside_borders(plain.children) == 0
         assert not any("z-index" in dict(p.styles or {})
                        for p in tk._panels(plain))
@@ -428,7 +438,9 @@ class TestBeside:
         grid, _r, _n = _built(mode, {"by": "foreign",
                                      "subtitle": ", position(9)"})
         plain, _r, _n = _built(mode, {"by": "foreign"})
-        (base,) = {p.min_border_left for p in tk._panels(plain)}
+        # (less the plain panels' reach over the room between them)
+        (base,) = {p.min_border_left - p._dash_by_reach
+                   for p in tk._panels(plain)}
         kids = {id(c[0]): c for c in grid.children}
         reach, zs, boxes = set(), [], []
         for p in tk._panels(grid):
@@ -522,7 +534,11 @@ class TestBeside:
         (cell,) = [f for f in figs if f["name"] == "dash_by_rtext"]
         (ax,) = cell["axes"]
         mid = (panels[0]["frame"][1] + panels[0]["frame"][3]) / 2.0
-        assert ax[0] >= max(p["el"][2] for p in panels) - 1
+        # (a panel's box reaches over the room beside it, no further than
+        # its own border)
+        _g, _r, _n = _built(mode, {"by": 'foreign, title("T", position(3))'})
+        reach = max(p._dash_by_reach for p in tk._panels(_g))
+        assert ax[0] >= max(p["el"][2] for p in panels) - reach - 1
         assert abs((ax[1] + ax[3]) / 2.0 - mid) <= 2, (ax, mid)
         # The text's column is as wide as the text, not a panel's share
         # (twoway's panels narrow by 71.6 of 2196.6 units for T: Y13
@@ -1182,6 +1198,21 @@ class TestEqualPanels:
                 assert c[0].border_fill_alpha == 0, c[0].border_fill_alpha
                 assert c[0].background_fill_alpha == 0
             assert not any(a.visible for p in panels for a in p.yaxis)
+            if by == go["by"]:
+                # BUGS.md 11dec2026: a panel's canvas reaches over the
+                # room between the panels (BokehJS keeps an axis's end
+                # tick labels inside the canvas; twoway lets them run
+                # into that room), paints no fill there and keeps its
+                # place by a negative margin.
+                for p in panels:
+                    st = dict(p.styles or {})
+                    assert p.border_fill_alpha == 0, p.border_fill_alpha
+                    e = p._dash_by_reach
+                    assert e > 0 and st.get("margin-left") == "-%dpx" % e \
+                        and st.get("margin-right") == "-%dpx" % e \
+                        and st.get("min-width") == "calc(100%% + %dpx)" \
+                        % (2 * e)
+                    assert p.min_border_left == 2 * e
         # Every row or none (BUGS.md "Under by() with rescaled y axes,
         # the lone panel of a last row has its y axis away from it"):
         # where a row's panels each draw their own y axis, the last
@@ -1424,7 +1455,9 @@ class TestTheOuterAxisSpan:
             # ruler's pixel, which drew its plot region 1 px wider than
             # its row's (test_by_row_frames_browser.py 3col_ar1: 433.23,
             # 433.23 and 434.23 px at 1400 px); every border alike.
-            assert right[2:] == []
+            # (the panel's reach over the room beside it, a fixed number
+            # of px added after the scale)
+            assert right[2:] == [-p._dash_by_reach]
         (cell,) = [c[0] for c in grid.children if str(getattr(
             c[0], "name", "")).startswith("dash_by_yaxis_")]
         ax = cell.left[0]
@@ -1626,3 +1659,26 @@ class TestAspectArrayCentred:
         a = sorted(figs, key=lambda f: f["frame"][0])[0]
         assert abs(a["strips"][0]["box"][1] - strips[0][1]) <= 3, (
             a, strips)
+
+
+def test_a_label_past_the_plot_region_is_drawn_into_the_margin():
+    """BUGS.md 12dec2026: a figure with marker labels has its canvas
+    reach over the graph region's right margin (it ended 1 px past the
+    plot region and cut "Buick Opel" to "B", where twoway draws the label
+    to the graph's edge), its right border wider by the margin's px so
+    the plot region stays; a figure with no label is left as it was."""
+    def fig_of(opts):
+        plots = copy.deepcopy(tk._ONE)
+        plots[0]["options"] = dict(plots[0].get("options") or {}, **opts)
+        spec = tk._spec([tk._graph("g", plots, {})])
+        roots, _n, _o = tk._build("saved", spec, data=tr._data())
+        (fig,) = [m for r in roots for m in r.references()
+                  if type(m).__name__ == "figure"]
+        return fig
+    plain, lab = fig_of({}), fig_of({"mlabel": "rep78"})
+    assert "margin-right" not in dict(plain.styles or {})
+    st = dict(lab.styles or {})
+    assert st.get("margin-right", "").startswith("-") \
+        and st.get("max-width") == "none", st
+    assert lab.min_border_right > (plain.min_border_right or 5) + 5
+

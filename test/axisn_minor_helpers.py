@@ -12,14 +12,10 @@ sys.path.insert(0, _HERE)
 
 def _minor_labels(fig, letter, num):
     """Sorted positions of the visible minor labels of axis *num*."""
-    from bokeh.models import Label, LabelSet
     pos = []
-    for m in fig.center + fig.left + fig.right + fig.above + fig.below:
+    for m in fig.renderers:
         if getattr(m, "name", None) != "dash_minor_labels" \
                 or list(m.tags or []) != [letter, str(num)]:
             continue
-        if isinstance(m, LabelSet):
-            pos += [float(v) for v in m.source.data["pos"]]
-        elif isinstance(m, Label) and m.visible:
-            pos.append(float(m.x if letter == "x" else m.y))
+        pos += [float(v) for v in m.data_source.data["pos"]]
     return sorted(pos)

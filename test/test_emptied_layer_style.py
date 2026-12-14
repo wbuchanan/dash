@@ -69,8 +69,12 @@ def _saved_layer(t, if_expr="", bo=None):
         r, _ = _standalone(_spec([plot_for("scatter"),
                                   plot_for(t, if_expr=if_expr)], bo))
     fig = r.figures["g1"]
-    rends = [x for x in fig.renderers[1:] if not dr._dash_is_swatch(x)]
-    return [_style(x) for x in rends], _legend_labels(fig, rends), rends
+    # (An emptied layer's key is drawn from a legend-only stand-in,
+    # BUGS.md 11dec2026 "t-emptykey": it keys the layer, it is not one.)
+    keyed = [x for x in fig.renderers[1:] if not dr._dash_is_swatch(x)]
+    rends = [x for x in keyed
+             if "dash_key_proxy" not in (x.tags or [])]
+    return [_style(x) for x in rends], _legend_labels(fig, keyed), rends
 
 
 def _served_layer(t, if_expr="", bo=None):

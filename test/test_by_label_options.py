@@ -382,7 +382,9 @@ addEventListener('load', () => setTimeout(() => {
                  Math.max(b[2], x), Math.max(b[3], y)];
             if (Math.abs(R - 240) <= 2 && Math.abs(G - 240) <= 2
                 && Math.abs(B - 240) <= 2) { fill = add(fill); }
-            else if (R + G + B < 300) { dark = add(dark); }
+            // (a panel's border paints no fill, BUGS.md 11dec2026: an
+            // unpainted pixel reads 0 0 0 0 and is no text)
+            else if (img.data[i + 3] > 127 && R + G + B < 300) { dark = add(dark); }
           }
         }
         out.push({at: [Math.round(c.x0), Math.round(c.y0)],

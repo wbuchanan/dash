@@ -1041,6 +1041,25 @@ program define _dash_cmd_stata_points, rclass
         mata: st_local("_sp_opts", subinstr(st_local("_sp_opts"), "@DASHDRAW@", st_local("_sp_draw")))
         local _sp_draw ""
     }
+    // BUGS.md 11dec2026: sts graph, risktable(, rowtitle(,
+    // justification(left))) -- Stata draws the graph once to find the
+    // titles' widths and refuses nodraw ("nodraw may not be combined
+    // with options that cause title auto alignment", r(198)).  Such a
+    // command is run with graphics off instead, and its member says so
+    // ("dash_autoalign" in "risk"): the renderer places the titles.
+    local _sp_auto 0
+    if "`_sp_cmd'" == "sts graph" & !`_sp_goff' & "`_sp_nograph'" == "" & "`_sp_ing'" != "1" {
+        mata: st_local("_sp_j", strofreal(ustrregexm(st_local("_sp_opts"), "risktable.*just[a-z]*[ ]*\(")))
+        if `_sp_j' {
+            capture quietly `_sp_cmd' `macval(_sp_head)', `macval(_sp_opts)' `_sp_draw'
+            if _rc == 198 {
+                local _sp_goff 1
+                local _sp_auto 1
+                local _sp_draw name(`_sp_g')
+            }
+            capture graph drop `_sp_g'
+        }
+    }
     capture _return restore _dash_r0, hold
     // (A later graph of several: Stata printed with the first.)
     local _sp_say noisily

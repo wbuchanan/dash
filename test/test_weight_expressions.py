@@ -275,7 +275,10 @@ def _said_and_drawn(mode, spec):
     said = sorted({str(x.message) for x in w})
     rows = [len(next(iter(r.data_source.data.values()), []))
             for f in figs for r in f.renderers
-            if getattr(r, "data_source", None) is not None]
+            if getattr(r, "data_source", None) is not None
+            # (not an emptied layer's legend-only key stand-in, BUGS.md
+            # 11dec2026 "t-emptykey")
+            and "dash_key_proxy" not in (getattr(r, "tags", None) or [])]
     return said, rows
 
 

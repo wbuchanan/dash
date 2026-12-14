@@ -248,9 +248,15 @@ def _dash_cmd_risk_rows(tokens):
     one with no rule styles them), and ``xlabel(# "title", [add] custom
     ... axis(N))`` its title, whose right end is at x = #.  Returns a
     list of ``{"axis", "title", "at", "labels": [(x, text), ..],
-    "color", "size", "tcolor", "tsize"}`` in the axes' order, [] for
-    anything unreadable; never raises."""
+    "color", "size", "tcolor", "tsize", "tjust", "auto"}`` in the axes'
+    order, [] for anything unreadable; never raises.  ``tjust`` is the
+    title's ``labjustification()`` (left, center or right), and ``auto``
+    says Stata placed the titles itself from their drawn widths (the
+    token ``dash_autoalign``: rowtitle(, justification()) with no at(),
+    BUGS.md 11dec2026)."""
     rows = {}
+    auto = "dash_autoalign" in (tokens if isinstance(
+        tokens, (list, tuple)) else ())
     for tok in tokens if isinstance(tokens, (list, tuple)) else ():
         if not isinstance(tok, str) or not tok.startswith("xlabel("):
             continue
@@ -276,7 +282,8 @@ def _dash_cmd_risk_rows(tokens):
             continue
         row = rows.setdefault(n, {"axis": n, "title": "", "at": None,
                                   "labels": [], "color": "", "size": "",
-                                  "tcolor": "", "tsize": ""})
+                                  "tcolor": "", "tsize": "",
+                                  "tjust": "", "auto": auto})
         pairs = []
         for m in _DASH_RISK_RULE_RE.finditer(rules):
             try:
@@ -292,6 +299,7 @@ def _dash_cmd_risk_rows(tokens):
                 row["at"], row["title"] = pairs[0]
             row["tcolor"] = sub.get("labcolor", row["tcolor"])
             row["tsize"] = sub.get("labsize", row["tsize"])
+            row["tjust"] = sub.get("labjustification", row["tjust"])
         else:
             if pairs:
                 row["labels"] = pairs
@@ -373,6 +381,15 @@ def _dash_cmd_risk_table(fig, scheme=None):
         lab._dash_risk_title = (
             _dash_tw_text_em(title) * tpx if title.strip() else 0.0,
             float(r["at"]) if r["at"] is not None else None)
+        # Its justification, as Stata's own short forms spell it, and
+        # whether Stata placed it from the drawn widths; a row of numbers
+        # (not the table's own title) is one of the block of row titles.
+        j = str(r.get("tjust") or "").strip().lower()
+        lab._dash_risk_just = (
+            "left" if j and "left".startswith(j) else
+            "center" if j and ("center".startswith(j)
+                               or "centre".startswith(j)) else "right",
+            bool(r.get("auto")), bool(r["labels"]))
     for k, r in enumerate(rows):
         labs = dict(r["labels"])
         if not labs:
@@ -425,6 +442,13 @@ def _dash_cmd_risk_place(fig, graph_opts=None):
     left of the graph until the widest title is inside the graph
     region's margin (the plot region's left edge 133 px where it is 68
     without the table; 111 px with the titles at 3, inside the range).
+    A title justified left or centre with an at() of its own starts or
+    is centred there; with none Stata places the row titles in a block
+    as wide as the widest of them whose right end is at the place, each
+    left-justified or centred in it (measured 14dec2026 on its SVGs: the
+    rows' left ends 122 px left of -2 for a 122-px widest title, their
+    centres 62 px; the table's own title, a block of one, stays where
+    the right-justified one is) -- BUGS.md 11dec2026.
     A place left of the range is kept as that many px left of the plot
     region, so the titles stay when the reader zooms; a place inside the
     range is on the axis, in its units, and moves with the numbers.  The
@@ -461,19 +485,35 @@ def _dash_cmd_risk_place(fig, graph_opts=None):
             right += _dash_panel_room(m) or 0.0
     room = float(sides[0]) * rs
     need = 0.0
+    just = {id(m): getattr(m, "_dash_risk_just", ("right", False, False))
+            for m in labs}
+    block = max([m._dash_risk_title[0] for m in labs
+                 if just[id(m)][1] and just[id(m)][2]] or [0.0])
     for m in labs:
         wide, at = m._dash_risk_title
+        how, auto, row = just[id(m)]
+        # What the title takes left of its place, and where its anchor
+        # is from there.
+        if how == "right" or (auto and not row):
+            how, ext, shift = "right", wide, 0.0
+        elif auto:
+            ext = block
+            shift = block if how == "left" else block / 2.0
+        else:
+            ext = 0.0 if how == "left" else wide / 2.0
+            shift = 0.0
         share = (lo - at) / (hi - lo) if ok and at is not None else 0.0
         # The plot region's width with this title's room on the left.
-        frame = max(1.0, (W - wide - room - right) / (1.0 + share)) \
+        frame = max(1.0, (W - ext - room - right) / (1.0 + share)) \
             if share > -1.0 else 1.0
         gap = share * frame
+        m.text_align = how
         if share < 0.0:
-            m.x, m.x_units, m.x_offset = at, "data", 0
+            m.x, m.x_units, m.x_offset = at, "data", -shift
         else:
-            m.x, m.x_units, m.x_offset = 0, "screen", -gap
+            m.x, m.x_units, m.x_offset = 0, "screen", -(gap + shift)
         if wide > 0:
-            need = max(need, wide + gap + room)
+            need = max(need, ext + gap + room)
     if need > 0:
         cur = float(fig.min_border_left or 0)
         new = int(round(max(cur, need)))

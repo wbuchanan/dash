@@ -140,18 +140,17 @@ class TestAxesThreeToNine:
         assert not [n for n in notes if "mlabel" in n], notes
 
     def test_labels_sit_on_their_axis(self, mode):
-        """An outer axis's labels are anchored on its own edge, not the
-        frame's (measured in Chrome: Node(target=<axis 3>, symbol="right")
-        resolves to axis 3's line, 61 px, where the frame's is 145)."""
-        from bokeh.models import Label
+        """An outer axis's labels stand on its own line, not the frame's:
+        the page sets them off by the room between the frame and the axis
+        the renderer's filter names."""
         fig, _n = _fig_of(mode, tp._spec(
             _THREE, None, {"axisn": {"y3": {"mlab": "##2"}}}))
         ax = _axis(fig, "y", "y3")
-        labs = [m for m in fig.center if isinstance(m, Label)
+        labs = [m for m in fig.renderers
+                if getattr(m, "name", None) == "dash_minor_labels"
                 and list(m.tags or []) == ["y", "3"]]
         assert labs
-        assert all(m.x.target is ax and m.x.symbol == "right"
-                   for m in labs)
+        assert all(dict(m.view.filter.args)["axis"] is ax for m in labs)
 
     def test_mlabel_list(self, mode):
         fig, _n = _fig_of(mode, tp._spec(

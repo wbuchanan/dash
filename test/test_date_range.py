@@ -831,6 +831,10 @@ class TestTheDateHelpers:
         data = make_data_json(pd.DataFrame({"date": ["02jan2001",
                                                       "03jan2001"],
                                             "close": [1.0, 2.0]}))
+        # (The variable is numeric in Stata: jsonio wrote its values
+        # through the format, and says it is no string variable.)
+        for key in ("variableTypeIsString", "variableIsString"):
+            data["StataJSON"][key]["date"] = False
         sp, dp = _write(tmp_path, _spec([]), data)
         r = dr.DashRenderer(sp, dp)
         r._load_data()

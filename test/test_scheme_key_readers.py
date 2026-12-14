@@ -197,8 +197,10 @@ def _minor(mode, go, bo):
         out[letter] = (list((getattr(t, "args", None) or {}).get("mextra")
                             or []) if type(t).__name__ == "CustomJSTicker"
                        else None)
-    out["labelsets"] = sum(type(m).__name__ == "LabelSet"
-                           for m in fig.center)
+    # (the minor labels' one renderer an axis, BUGS.md "xmlabel() and
+    # ymlabel() texts are not painted", 14dec2026)
+    out["labelsets"] = sum(getattr(m, "name", None) == "dash_minor_labels"
+                           for m in fig.renderers)
     return out
 
 

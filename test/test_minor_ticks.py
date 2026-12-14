@@ -66,26 +66,19 @@ _KEYS = ("m_between5", "m_between_default", "m_between_uneven",
 
 
 def _labels(fig, which, axis_no="1"):
-    from bokeh.models import Label, LabelSet
     out = []
     for m in list(fig.center) + list(fig.renderers):
-        if isinstance(m, (Label, LabelSet)) \
-                and m.name == "dash_minor_labels" \
+        if m.name == "dash_minor_labels" \
                 and list(m.tags or [])[:2] == [which, axis_no]:
             out.append(m)
     return out
 
 
 def _label_rows(fig, which, axis_no="1"):
-    from bokeh.models import LabelSet
     rows = []
     for m in _labels(fig, which, axis_no):
-        if isinstance(m, LabelSet):
-            d = m.source.data
-            rows += list(zip([float(v) for v in d["pos"]], list(d["text"])))
-        else:
-            v = m.x if which == "x" else m.y
-            rows.append((float(v), m.text))
+        d = m.data_source.data
+        rows += list(zip([float(v) for v in d["pos"]], list(d["text"])))
     return sorted(rows)
 
 
@@ -290,18 +283,23 @@ class TestMinorLength:
 class TestMinorLabels:
     @pytest.mark.parametrize("mode", _MODES)
     def test_texts_and_units(self, mode):
-        from bokeh.models import LabelSet
+        # BUGS.md 11dec2026: the texts are a renderer at the overlay level,
+        # which the page paints outside the frame; a LabelSet of the
+        # figure's centre is clipped to the frame and painted none.
+        from bokeh.models import GlyphRenderer, Text
         f = _figs(mode, {"xmlabel": '1500 "a" 2500'})[0]
         ms = _labels(f, "x")
-        assert len(ms) == 1 and isinstance(ms[0], LabelSet)
+        assert len(ms) == 1 and isinstance(ms[0], GlyphRenderer)
+        assert isinstance(ms[0].glyph, Text) and ms[0].level == "overlay"
+        assert ms[0] in f.renderers and ms[0] not in f.center
         m = ms[0]
         t = _T["m_labels"]
         assert t["texts"] == ["a", ""] and t["format"] == "%8.0gc"
         assert _label_rows(f, "x") == [(1500.0, "a"), (2500.0, "2,500")]
-        assert m.y_units == "screen" and m.x_units == "data"
-        assert m.text_font_size == _scheme().minortick_label_font_size
-        assert m.text_color == _scheme().tick_label_color
-        assert m.text_baseline == "top" and m.text_align == "center"
+        assert m.glyph.x == "pos"
+        assert m.glyph.text_font_size == _scheme().minortick_label_font_size
+        assert m.glyph.text_color == _scheme().tick_label_color
+        assert m.glyph.text_baseline == "top" and m.glyph.text_align == "center"
         # The labelled positions are minor ticks too.
         assert _minor(f, "x") == [1500.0, 2500.0]
 
@@ -322,12 +320,12 @@ class TestMinorLabels:
     def test_y_axis_geometry(self, mode):
         f = _figs(mode, {"ymlabel": "##2", "ylabel": "10(10)40"})[0]
         m = _labels(f, "y")[0]
-        assert m.x_units == "screen" and m.y_units == "data"
+        assert m.glyph.y == "pos"
         # The minor labels take the scheme's vertical_tick angle, as the
         # major ones do (ticksetstyle-minor_vert_default.style).
         assert _scheme().tick_angle_y == 90.0
-        assert m.angle == pytest.approx(math.pi / 2)
-        assert m.text_align == "center" and m.text_baseline == "bottom"
+        assert m.glyph.angle == pytest.approx(math.pi / 2)
+        assert m.glyph.text_align == "center" and m.glyph.text_baseline == "bottom"
         t = _T["m_y_between"]
         want = [v for v in t["positions"] if v not in (10.0, 20.0, 30.0,
                                                        40.0)]
@@ -341,14 +339,14 @@ class TestAxisTwo:
 
     @pytest.mark.parametrize("mode", _MODES)
     def test_labels_use_frame_nodes(self, mode):
-        from bokeh.models import Label, Node
         f = _figs(mode, {"ymlabel2": "5000 10000"}, plots=tb.DUAL_Y)[0]
         ms = _labels(f, "y", "2")
-        assert len(ms) == 2 and all(isinstance(m, Label) for m in ms)
-        for m in ms:
-            assert isinstance(m.x, Node) and m.x.symbol == "right"
-            assert m.y_units == "data" and m.y_range_name == "y2"
-        assert sorted(m.y for m in ms) == _T["m_axis2"]["ticks"]
+        assert len(ms) == 1 and ms[0].y_range_name == "y2"
+        assert ms[0].glyph.y == "pos" and ms[0].level == "overlay"
+        assert dict(ms[0].view.filter.args)["axis"] is [
+            a for a in f.right if getattr(a, "y_range_name", "") == "y2"][0]
+        assert [r[0] for r in _label_rows(f, "y", "2")] == \
+            _T["m_axis2"]["ticks"]
         assert _minor(f, "y", "y2") == _T["m_axis2"]["ticks"]
         assert _minor(f, "y") == []
 

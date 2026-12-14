@@ -1049,6 +1049,11 @@ class TestStoredPoints:
         'labjustification(right) labstyle(sts_risktitle) axis(12))',
     ]
 
+    def _left(self):
+        """RISK with every title left-justified."""
+        return [t.replace("labjustification(right)",
+                          "labjustification(left)") for t in self.RISK]
+
     def test_the_risk_tables_rows_are_statas_axes(self):
         """sts graph, risktable (section 56-05): a row is the numbers
         Stata labels an extra x axis with, the later rule standing, its
@@ -1061,6 +1066,13 @@ class TestStoredPoints:
                 rows[1]["tcolor"], rows[1]["tsize"]) == (
             "red", "drug = Placebo", -2.0, "blue", "small")
         assert rows[2]["labels"][1] == (10.0, "10") and rows[2]["at"] == 15.0
+        # Each title's justification, and whether Stata placed the
+        # titles itself (BUGS.md 11dec2026).
+        assert [(r["tjust"], r["auto"]) for r in rows] == [
+            ("right", False)] * 3
+        left = dr._dash_cmd_risk_rows(self._left() + ["dash_autoalign"])
+        assert [(r["tjust"], r["auto"]) for r in left] == [
+            ("left", True)] * 3
         assert dr._dash_cmd_risk_rows(None) == []
         assert dr._dash_cmd_risk_rows(["xlabel(1 2", 7, "xlabel(, axis(x))"]) == []
 
@@ -1113,6 +1125,30 @@ class TestStoredPoints:
         assert side[2] > 60 and side[1] > 0
         # Inside the range: on the axis, at Stata's place.
         assert (titles[2].x_units, titles[2].x) == ("data", 15.0)
+        # BUGS.md 11dec2026: a left-justified title with a place of its
+        # own starts there and takes no room left of it; where Stata
+        # placed the titles itself (rowtitle(, justification(left)) with
+        # no at(), refused with nodraw and so not drawn at all) the row
+        # titles start a block's width left of the place, the block as
+        # wide as the widest of them, and the table's own title stays.
+        def drawn(risk):
+            plots[0]["options"]["cm"]["risk"] = risk
+            f = standalone(tmp_path, make_spec(
+                plots, graph_options={"legend": "off"}))[0][0]
+            return f, [m for m in f.below if isinstance(m, Label)]
+        assert [m.text_align for m in titles] == ["right"] * 3
+        own, t_own = drawn(self._left())
+        assert [m.text_align for m in t_own] == ["left"] * 3
+        assert own.min_border_left < fig.min_border_left - 60
+        auto, t_auto = drawn(self._left() + ["dash_autoalign"])
+        assert [m.text_align for m in t_auto] == ["right", "left", "left"]
+        wide = max(m._dash_risk_title[0] for m in t_auto[1:])
+        assert t_auto[1].x_offset == pytest.approx(
+            titles[1].x_offset - wide, abs=1.0)
+        assert (t_auto[2].x_units, t_auto[2].x, t_auto[2].x_offset) == (
+            "data", 15.0, pytest.approx(-wide))
+        assert auto.min_border_left == pytest.approx(
+            fig.min_border_left, abs=1)
 
     def test_a_combined_graph_is_a_grid_of_its_panels(self, tmp_path):
         """avplots (section 55-04): the layers name their panels, and

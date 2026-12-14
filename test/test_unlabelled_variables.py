@@ -466,6 +466,15 @@ class TestAfterAFilterMove:
         assert dr._FILTER_JS.count(lt22) == 1
         codes = [c.replace(lt22, "") for c in codes]
         module_js = [c.replace(lt22, "") for c in module_js]
+        # WP-56 (D124, a counted ROC curve): the area a key's text
+        # states ("ROC area: #") is counted again over the kept rows; its
+        # one label write is that key's text, on a key that states one.
+        roc = "it.label = {value: put(old)};"
+        assert sum(c.count(roc) for c in codes + module_js) >= 1
+        assert all("if (!/ROC area: /.test(String(old))) continue;" in c
+                   for c in codes + module_js if roc in c)
+        codes = [c.replace(roc, "") for c in codes]
+        module_js = [c.replace(roc, "") for c in module_js]
         for code in codes + module_js:
             if code.strip() == dr._DASH_BY_STACK_JS.strip():
                 assert [m.group(0) for m in _JS_TITLE_WRITE.finditer(code)] \

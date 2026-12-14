@@ -6910,7 +6910,10 @@ class DashRenderer:
                             str(_go.get("by", "") or ""), warn=False)[0].split()
                             if v in self.df.columns]
                         _first._dash_by_chrome = _dash_by_chrome(
-                            _go, _bv, self.variable_labels, self.scheme,
+                            _go, _bv, self.variable_labels,
+                            # the graph's own scheme() where it has one
+                            getattr(_first, "_dash_scheme", None)
+                            or self.scheme,
                             getattr(self, "_reported_subopts", None), name)
                         # WP-31 H2t (D6): one data table under the grid.
                         _tspec = _dash_table_spec(_go, self._limits)

@@ -407,6 +407,9 @@ class TestFilterSecurity:
         assert sorted({m["attributes"]["code"]
                        for m in _named(models, "CustomJS")}) == sorted(
             {_FILTER_JS, _dr._DASH_AXIS_FINISH_JS + _dr._DASH_AXIS_ZOOM_JS,
+             # BUGS.md 12dec2026 (a y axis's upright tick labels centred
+             # on their ticks): one more fixed script.
+             _dr._DASH_AXIS_LABEL_MID_JS,
              # WP-30 P1.28b: the Save as SVG action, fixed code too.
              # Flipped (WP-31 H2x): the grid-alone SVG code was wrong for
              # the top-level grid, whose Save as SVG and Save dashboard
@@ -482,6 +485,9 @@ class TestFilterSecurity:
         assert sorted({m["attributes"]["code"]
                        for m in _named(models, "CustomJS")}) == sorted(
             {_FILTER_JS, _dr._DASH_AXIS_FINISH_JS + _dr._DASH_AXIS_ZOOM_JS,
+             # BUGS.md 12dec2026 (a y axis's upright tick labels centred
+             # on their ticks): one more fixed script.
+             _dr._DASH_AXIS_LABEL_MID_JS,
              # WP-30 P1.28b: the Save as SVG action, fixed code too.
              # Flipped (WP-31 H2x): the grid-alone SVG code was wrong for
              # the top-level grid, whose Save as SVG and Save dashboard

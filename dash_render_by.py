@@ -1580,8 +1580,19 @@ def _dash_by_scale_panel(fig, m):
             g = getattr(r, slot, None)
             if g is not None and not isinstance(g, str):
                 # A marker label scales its offsets, as a LabelSet did.
-                scale(g, "text" if _DASH_MLABEL_TAG in (
+                _mn = getattr(r, "name", None) == "dash_minor_labels"
+                scale(g, "text" if _mn or _DASH_MLABEL_TAG in (
                     getattr(g, "tags", None) or ()) else "glyph")
+                if _mn and slot == "glyph":
+                    # an axis's minor labels: the stand-off the page
+                    # sets them at scales with the texts
+                    _flt = getattr(getattr(r, "view", None), "filter", None)
+                    _a = dict(getattr(_flt, "args", None) or {})
+                    if isinstance(_a.get("off"), (int, float)) \
+                            and ("off", id(_flt)) not in done:
+                        done.add(("off", id(_flt)))
+                        _a["off"] = _dash_by_scale_value(_a["off"], m)
+                        _flt.args = _a
     models = []
     for place in ("center", "above", "below", "left", "right"):
         models += list(getattr(fig, place, []) or [])
@@ -3246,6 +3257,24 @@ def _dash_by_yaxis_cell(scheme, name, panel, axis):
     setattr(new, _DASH_GRAPH_TEXT_DONE, True)
     new._dash_by_span1 = _dash_by_tw_span(axis)
     cell.add_layout(new, "left")
+    # The axis's minor labels go with it: a copy of the panel's renderer
+    # on the same source, set off the cell's own frame (the panel's axis
+    # is not drawn, so the page draws none of the panel's own).
+    from bokeh.models import CDSView, CustomJSFilter, GlyphRenderer
+    for r in list(panel.renderers):
+        _f = getattr(getattr(r, "view", None), "filter", None)
+        if getattr(r, "name", None) != "dash_minor_labels" \
+                or dict(getattr(_f, "args", None) or {}).get("axis") \
+                is not axis:
+            continue
+        _a = dict(_f.args)
+        _a["axis"] = new
+        # the panel's own glyph, whose look later passes finish; the
+        # panel's renderer writes nothing to it while its axis is hidden
+        cell.renderers.append(GlyphRenderer(
+            data_source=r.data_source, glyph=r.glyph,
+            level=r.level, name=r.name, tags=list(r.tags or []),
+            view=CDSView(filter=CustomJSFilter(args=_a, code=_f.code))))
     # One invisible renderer, as _dash_by_text_cell's: a Plot with none
     # logs W-1000 (MISSING_RENDERERS) at build.
     from bokeh.models import Span
