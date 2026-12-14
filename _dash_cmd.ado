@@ -1152,6 +1152,7 @@ program define _dash_cmd_stata_points, rclass
         }
         capture macro drop dash__cm_*
         global dash__sp_bw ""
+        mata: _dash_spts_reset()
         frame create `_sp_fr'
         local _sp_rowsN 0
         if `: list posof "rows" in _sp_flags' local _sp_rowsN `_sp_N'

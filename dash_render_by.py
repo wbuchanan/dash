@@ -3403,6 +3403,39 @@ while (a != null && !(a.model != null && a.model.type === "GridBox")) {
   a = a.parent;
 }
 if (a == null || a.el == null) { return; }
+// The rows' outer y axis cells one width (BUGS.md "Under by() with
+// rescaled y axes, a row's narrower y labels are cut"): BokehJS draws
+// every cell of the column from one frame position, the widest
+// labels', on a canvas as wide as the cell's own labels, so a row of
+// narrower labels (yrescale) drew them past its canvas.  Each cell's
+// left border is the widest cell's axis and strips.
+{
+  const cells = [];
+  ((a.child_views != null) ? [...a.child_views] : []).forEach((k) => {
+    // (A row's axis cell: a bare plot, a pixel of frame, a left axis.)
+    if (k == null || k.model == null || k.el == null
+        || k.model.type !== "Plot" || k.model.frame_width !== 1
+        || !(k.model.left || []).some(
+          (x) => String(x.type || "").endsWith("Axis"))) { return; }
+    let w = 0;
+    for (const [am, av] of (k.renderer_views || [])) {
+      if ((k.model.left || []).includes(am) && am.visible !== false
+          && av != null && av.bbox != null && av.bbox.width > 0) {
+        w += av.bbox.width;
+      }
+    }
+    if (w > 0) { cells.push([k, w]); }
+  });
+  const need = Math.ceil(Math.max(0, ...cells.map((c) => c[1])));
+  if (cells.length > 1 && need > 0) {
+    cells.forEach(([k, w]) => {
+      if (k.model.min_border_left !== need) {
+        k.model.min_border_left = need;
+        try { k.invalidate_layout(); } catch (e) { /* next layout */ }
+      }
+    });
+  }
+}
 const g = a.el.getBoundingClientRect();
 if (!(g.width > 0) || !(g.height > 0)) { return; }
 const rects = vs.map(([p, v]) => v.el.getBoundingClientRect());
@@ -5006,6 +5039,17 @@ def _dash_by_side(figs, graph_opts, scheme, seen=None, key=""):
     _pgo = go.get("panel_grid") if isinstance(go, dict) else None
     _own = _dash_panel_grid(go) is not None and not _dash_panel_flag(
         (_pgo if isinstance(_pgo, dict) else {}).get("by"))
+    # Every row or none (BUGS.md "Under by() with rescaled y axes, the
+    # lone panel of a last row has its y axis away from it"): where a
+    # row's panels each draw their own y axis (yrescale), the first
+    # column's plot regions start after the widest of those axes, and a
+    # row taken out into a cell left of them drew its axis that far
+    # from its panel.
+    for r in _rows:
+        row = sorted(_rows[r], key=lambda t: t[0])
+        if _lefts[id(row[0][1])] and any(_lefts[id(f)]
+                                          for _c, f in row[1:]):
+            _own = True
     for r in () if _own else sorted(_rows):
         row = sorted(_rows[r], key=lambda t: t[0])
         first = _lefts[id(row[0][1])]

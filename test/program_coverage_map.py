@@ -1182,6 +1182,17 @@ COVERAGE = {
         "_dash_fpts_put": ("test_wp36_truth.cscript:Q3603-1",),
         "_dash_fpts_get": ("test_wp36_truth.cscript:Q3603-1",),
         "_dash_fpts_drop": ("test_wp36_truth.cscript:Q3603-1",),
+        # WP-57b 57b-05: the points of Stata's own commands' graphs,
+        # filed off the macro.
+        "_dash_spts_reset": ("test_wp57b_truth.cscript:Q57b05-1",),
+        "_dash_spts_add": ("test_wp57b_truth.cscript:Q57b05-1",),
+        "_dash_spts_body": ("test_wp56_truth.cscript:Q5607-1",),
+        "_dash_spts_more": ("test_wp57b_truth.cscript:Q57b05-2",),
+        "_dash_spts_take": ("test_wp57b_truth.cscript:Q57b05-2",),
+        "_dash_spts_path": ("test_wp57b_truth.cscript:Q57b05-2",),
+        "_dash_spts_put": ("test_wp57b_truth.cscript:Q57b05-2",),
+        "_dash_spts_get": ("test_wp57b_truth.cscript:Q57b05-2",),
+        "_dash_spts_joined": ("test_wp57b_truth.cscript:Q57b05-2",),
         "_dash_fpts_clear": ("test_wp36_truth.cscript:Q3603-1",),
         # e2e: y = strlen("'x") refused r(198) as twoway refuses it.
         "_dash_fn_stray_close": ("test_json_escaping.cscript:JSE-47",),

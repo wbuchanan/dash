@@ -730,7 +730,7 @@ program define _dash_require_mata
         _dash_by_scan _dash_by_shrinks _dash_by_clamp _dash_legend_pos_text _dash_by_title_notes _dash_by_plegend_at ///
         _dash_text_args _dash_kernel_full ///
         _dash_unbound_cands _dash_fn_panel_count _dash_range_panel _dash_bcal_json _dash_fn_points_json _dash_fn_spec_tail _dash_fn_stray_close _dash_rep_scan ///
-        _dash_fpts_path _dash_fpts_put _dash_fpts_drop _dash_fpts_clear ///
+        _dash_fpts_path _dash_fpts_put _dash_fpts_drop _dash_fpts_clear _dash_spts_reset _dash_spts_body _dash_spts_add _dash_spts_more _dash_spts_take _dash_spts_put _dash_spts_get _dash_spts_joined ///
         _dash_fit_points_json _dash_fit_opt_bad _dash_recast_canon ///
         _dash_fit_panel_key _dash_fit_panel_add ///
         _dash_rep_keyof _dash_rep_reduce _dash_rep_merge_locals _dash_scale_untransformable ///
@@ -15194,6 +15194,14 @@ program define _dash_register_graph
         _dash_fpts_open `name'
         mata: _dash_fpts_put(st_local("name"), st_strscalar(st_local("fp_sc")))
     }
+    // The points of a graph Stata's own command drew (the layers hold
+    // "off":1), off the macro the same way: filed beside them.
+    mata: st_local("_sp_tab", strofreal(strpos(st_local("json_spec"), char(34) + "off" + char(34) + ":1") > 0))
+    if `_sp_tab' {
+        if !`_fp_len' _dash_fpts_open `name'
+        mata: _dash_spts_put(st_local("name"), _dash_spts_take())
+    }
+    else mata: (void) _dash_spts_take()
     capture macro drop dash_fpts_`name'
     // The unit the t-options' dates were read in (WP-30 P1.6,
     // _dash_taxis_fold), for dash build's note when it has changed.

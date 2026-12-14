@@ -10,6 +10,7 @@ read from headless Chrome over the DevTools protocol
 (``range_probe.RangeProbe``), never by forcing an update.  Without
 Chrome these tests skip, as test_responsive_layout.py's do.
 """
+import json
 import os
 import sys
 import tempfile
@@ -69,6 +70,17 @@ def _xs(ranges):
 
 _SLIDER = "price, type(range)"
 
+#: Each outer y axis cell of a by() grid: its canvas's width, where its
+#: frame starts on that canvas, and the room it keeps left of the frame.
+_YAXIS_CELLS_JS = """(() => { const out = []; const walk = (v) => {
+  if (v == null) { return; } const m = v.model;
+  if (m != null && String(m.name || "").startsWith("dash_by_yaxis_")) {
+    out.push([v.canvas_view.el.getBoundingClientRect().width,
+              v.frame.bbox.left, m.min_border_left]);
+  }
+  (v.child_views || []).forEach(walk); };
+  Bokeh.index.roots.forEach(walk); return JSON.stringify(out); })()"""
+
 
 class TestTheBrowserDrawsOneScale:
     def test_saved_page_initial_and_after_a_move(self):
@@ -86,7 +98,7 @@ class TestTheBrowserDrawsOneScale:
             assert p.js_errors() == []
 
 
-    def test_yrescale_panels_differ(self):
+    def test_yrescale_panels_differ(self, monkeypatch):
         page = _saved_page(tb._spec(tb.SC, {"by": "foreign, yrescale"},
                                     filt=_SLIDER))
         with range_probe.RangeProbe(page) as p:
@@ -99,6 +111,27 @@ class TestTheBrowserDrawsOneScale:
             b = {r[0]: (r[1], r[2]) for r in before}
             a = {r[0]: (r[1], r[2]) for r in after}
             assert all(a[k] != b[k] for k in b), (before, after)
+        # BUGS.md "Under by() with rescaled y axes, a row's narrower y
+        # labels are cut": in one column the rows' labels differ in
+        # width (the domestic cars' prices in thousands, 5 beside
+        # 10,000), and each row's outer y axis is drawn whole -- its
+        # canvas reaches the plot region its labels end at.
+        frame = tb._frame("auto")
+        frame["price"] = frame["price"].where(frame["foreign"] == 1,
+                                              frame["price"] / 1000.0)
+        monkeypatch.setattr(tb, "_frame", lambda which="auto": frame)
+        page = _saved_page(tb._spec(
+            [tb._plot("scatter", "price", "weight")],
+            {"by": "foreign, yrescale cols(1)"}))
+        with range_probe.RangeProbe(page) as p:
+            p.wait_settled(3)
+            time.sleep(1.0)
+            cells = json.loads(p._eval(_YAXIS_CELLS_JS))
+            assert len(cells) == 2, cells
+            # One room for every row's labels, the widest row's.
+            assert cells[0][2] == cells[1][2] and cells[0][2] > 0, cells
+            assert all(c[0] + 0.5 >= c[1] + 1 for c in cells), cells
+            assert p.js_errors() == []
 
     def test_auto_ranged_histogram_panels_share_after_a_move(self):
         page = _saved_page(tb._spec([tb._plot("histogram", "mpg")],

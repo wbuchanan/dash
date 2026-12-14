@@ -56,7 +56,7 @@ program define cert_points, rclass
         local gall `r(list)'
         local g `g'$cert_pt_pick
     }
-    mata: st_local("rest", st_global("dash_json_`gname'"))
+    mata: st_local("rest", _dash_spts_joined("`gname'"))
     local np 0
     frame create `fr'
     // A combined graph (avplots) or a by() graph (marginsplot): its
@@ -142,7 +142,7 @@ program define cert_stored
     set seed 55
     cert_points `id' `gname' : `0'
     $cert_pt_expect `id' "(r(n) == `n')" "Stata's `0' has `=r(n)' plots, expected `n'"
-    mata: st_local("j", st_global("dash_json_`gname'"))
+    mata: st_local("j", _dash_spts_joined("`gname'"))
     mata: st_local("ok", strofreal(length(ustrsplit(st_local("j"), char(34) + "points" + char(34))) - 1 == `n'))
     $cert_pt_expect `id' "(`ok' == 1)" "dash `0' did not store `n' layers of points"
     mata: st_local("ok", strofreal(strpos(st_local("j"), st_local("text")) > 0))

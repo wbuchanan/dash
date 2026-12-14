@@ -103,6 +103,7 @@ FUNCTIONS = {
  'GlyphMapper._fp_agg_config': 'test/test_js_fit_refit.py::TestFpConfig::test_fpfit_config_keys',
  'GlyphMapper._fp_tag': 'test/test_js_fit_refit.py::TestFpConfig::test_cmissing_n_gives_the_band_its_own_tagged_source',
  '_dash_attach_function_points': 'test/test_function_expr.py::TestAttach::test_the_transport',
+ '_dash_attach_stored_points': 'test/test_function_expr.py::TestAttach::test_stored_points_go_back_on_their_layers',
  '_dash_axis_vars': 'test/test_date_units.py::TestTheUnitHelpers::test_axis_vars_reads_a_univariate_first_layer',
  '_dash_date_units': 'test/test_date_units.py::TestTheUnitHelpers::test_date_units_reads_every_kind',
  '_dash_empty_frame': 'test/test_layer_reports.py::TestAnEmptyDatasetKeepsItsVariables::test_the_saved_frame_has_the_variables_as_columns',

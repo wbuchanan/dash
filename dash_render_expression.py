@@ -7,6 +7,64 @@ defined here is defined in another part or in dash_render.py.
 from __future__ import annotations
 
 
+def _dash_attach_stored_points(spec):
+    """The spec with the points of each graph Stata's own command drew
+    back on its layers (WP-57b 57b-05).
+
+    Stata keeps a graph's text in one macro, which holds c(macrolen)
+    characters, so the stored-points route files a layer's points off it
+    and the spec carries them beside the graphs, as the top-level member
+    ``"stored_points"``: ``{<graph name>: {<layer>: {"points": ..}}}``
+    (dash.ado's _dash_fn_spec_tail).  A layer whose command member
+    (``options.cm``) holds ``"off"`` takes its entry: each member of the
+    entry goes to ``cm``, a dict joining the member's of the same key (a
+    graph matrix's ``mx``: its names in the text, its series in the
+    table), and ``"off"`` is dropped.  A graph is named as
+    :func:`_dash_attach_function_points` names it.  Called before the
+    panels of a by() or combined graph are parted
+    (``_dash_panel_grid_route``); a spec with no table comes back a
+    copy without the member.  The input is never mutated."""
+    if not isinstance(spec, dict):
+        return spec
+    out = dict(spec)
+    sps = out.pop("stored_points", None)
+    graphs = out.get("graphs")
+    if not isinstance(sps, dict) or not sps or not isinstance(graphs, list):
+        return out
+    graphs = list(graphs)
+    seen = set()
+    for gi, g in enumerate(graphs):
+        if not isinstance(g, dict):
+            continue
+        go = g.get("graph_options")
+        name = str((go.get("name") if isinstance(go, dict) else None)
+                   or g.get("name") or "")
+        if name in seen:
+            continue
+        seen.add(name)
+        stab = sps.get(name)
+        plots = g.get("plots")
+        if not isinstance(stab, dict) or not isinstance(plots, list):
+            continue
+        plots = list(plots)
+        for k, p in enumerate(plots):
+            o = p.get("options") if isinstance(p, dict) else None
+            cm = o.get("cm") if isinstance(o, dict) else None
+            if not isinstance(cm, dict) or not cm.get("off"):
+                continue
+            ent = stab.get(str(cm.get("layer")))
+            if not isinstance(ent, dict):
+                continue
+            cm = {a: b for a, b in cm.items() if a != "off"}
+            for a, b in ent.items():
+                cm[a] = dict(cm[a], **b) if isinstance(b, dict) \
+                    and isinstance(cm.get(a), dict) else b
+            plots[k] = dict(p, options=dict(o, cm=cm))
+        graphs[gi] = dict(g, plots=plots)
+    out["graphs"] = graphs
+    return out
+
+
 def _dash_attach_function_points(spec):
     """The spec with each function layer's stored points on its plot.
 
@@ -38,7 +96,7 @@ def _dash_attach_function_points(spec):
     """
     if not isinstance(spec, dict):
         return spec
-    out = dict(spec)
+    out = _dash_attach_stored_points(spec)
     fp = out.pop("function_points", None)
     cgs = out.pop("contour_grids", None)
     graphs = out.get("graphs")

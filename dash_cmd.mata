@@ -606,7 +606,7 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     real matrix    D, E
     real colvector ids
     real rowvector idx
-    real scalar    g, byrow, lab, pos, i, pv
+    real scalar    g, byrow, lab, pos, i, pv, p0
 
     q = char(34)
     // A panel's layers are numbered on from the panels before it.
@@ -633,6 +633,9 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
         }
     }
     m = q + "cm" + q + ":{" + q + "layer" + q + ":" + strofreal(g) + "," + q + "base" + q + ":" + q + type + q
+    // The points go off the macro (_dash_spts_add): the member holds
+    // "off":1 in their place.
+    p0 = strlen(m)
     // (A graph matrix holds every series once, in "mx": its layer's
     // own x and y are written empty and read from there -- dash__sp_mx.)
     if (st_global("dash__sp_mx") == "1") m = m + "," + q + "points" + q + ":{" + q + "x" + q + ":[]," + q + "y" + q + ":[]"
@@ -664,7 +667,9 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
             }
         }
     }
-    m = m + "}," + q + "yname" + q + ":" + q + _dash_json_escape(yname) + q
+    _dash_spts_add(g, substr(m, p0 + 2, .) + "}")
+    m = substr(m, 1, p0) + "," + q + "off" + q + ":1"
+    m = m + "," + q + "yname" + q + ":" + q + _dash_json_escape(yname) + q
     if (pos < .) m = m + "," + q + "labpos" + q + ":" + strofreal(pos)
     m = m + "," + q + "xname" + q + ":" + q + _dash_json_escape(xname) + q
     // A range plot's second variable, by its label in the serset.
@@ -939,14 +944,9 @@ void _dash_cmd_sp_mx(string scalar line, string scalar gname)
         names = names + (i > 1 ? "," : "") + q + _dash_json_escape(lab) + q
     }
     m = st_global("dash__cm_m1")
-    // Stata holds a graph's text in one macro: a matrix of more values
-    // than fit is refused here, by name, where Stata's own message
-    // would be "macro substitution results in line that is too long".
-    if (strlen(cols) + strlen(m) + 20000 > c("macrolen")) {
-        _dash_say("err", "", "dash: the matrix graph holds " + strofreal(n * st_nobs()) + " values (" + strofreal(n) + " series of " + strofreal(st_nobs()) + "), more than dash can keep for one graph; draw fewer series or fewer rows", "")
-        exit(920)
-    }
-    st_global("dash__cm_m1", substr(m, 1, strlen(m) - 1) + "," + q + "mx" + q + ":{" + q + "cols" + q + ":[" + cols + "]," + q + "names" + q + ":[" + names + "]}," + q + "gm" + q + ":{" + q + "half" + q + ":" + strofreal(half) + st_local("_gm_more") + "}}")
+    // (The series go off the macro with the layer's points.)
+    _dash_spts_more(q + "mx" + q + ":{" + q + "cols" + q + ":[" + cols + "]}")
+    st_global("dash__cm_m1", substr(m, 1, strlen(m) - 1) + "," + q + "mx" + q + ":{" + q + "names" + q + ":[" + names + "]}," + q + "gm" + q + ":{" + q + "half" + q + ":" + strofreal(half) + st_local("_gm_more") + "}}")
     st_global("dash__sp_lab", "")
     st_local("_sp_line", "(scatter " + v[1] + " " + v[2] + (strtrim(pass) != "" ? ", " + strtrim(pass) : "") + ")")
 }
@@ -1003,7 +1003,7 @@ void _dash_cmd_sp_count_sts(real scalar n, string scalar line, string scalar tou
     for (k = 1; k <= n; k++) {
         if (_dash_cmd_sp_pl[k, 3] == "3") bands = bands, k
         else if (_dash_cmd_sp_pl[k, 1] == "line") curves = curves, k
-        else if (strpos(st_global("dash__cm_m" + strofreal(k)), q + "labels" + q + ":[")) labs = labs, k
+        else if (strpos(_dash_spts_body(k), q + "labels" + q + ":[")) labs = labs, k
     }
     if (cols(curves) != ng) return
     if (cols(bands) != 0 & cols(bands) != ng & cols(bands) != 2 * ng) bands = J(1, 0, .)
@@ -1203,7 +1203,7 @@ void _dash_cmd_sp_count_qc(real scalar n, string scalar kind, string scalar keys
     else if (kind != "serr") common = common + "," + q + "follow" + q + ":" + q + "qc" + q
     common = common + "," + q + "ser" + q + ":{" + q + "tvar" + q + ":[" + invtokens(_dash_json_number17(st_data(., tv))', ",") + "]"
     if (kind == "cusum") {
-        ord = _dash_cmd_sp_cusum_order(st_global("dash__cm_m" + strofreal(off + 1)), w, tv)
+        ord = _dash_cmd_sp_cusum_order(_dash_spts_body(off + 1), w, tv)
         if (rows(ord)) common = common + "," + q + "ord" + q + ":[" + invtokens(_dash_json_number17(ord)', ",") + "]"
     }
     common = common + "}"

@@ -398,22 +398,22 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w57_run' {
         cert_stored Q5702-4 q5702j`s02_k' `s02_n' `"`s02_text'"' : `s02_cmd'
     }
     // A paired-coordinate layer holds both ends.
-    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702j`=`s02_k' - 6'"), char(34) + "x2" + char(34) + ":[") > 0))
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q5702j`=`s02_k' - 6'"), char(34) + "x2" + char(34) + ":[") > 0))
     _w57_expect Q5702-4 "(`s02_ok' == 1)" "the dendrogram's segments are stored without their second ends"
     quietly mq_data none
     capture noisily dash power onemean 0 1, n(10(10)50) graph name(q5702k)
     _w57_expect Q5702-4 "(_rc == 0)" "dash power, graph rc `=_rc'"
-    mata: st_local("s02_ok", strofreal(length(ustrsplit(st_global("dash_json_q5702k"), char(34) + "points" + char(34))) - 1 == 1 & strpos(st_global("dash_json_q5702k"), "Estimated power for a one-sample mean test") > 0))
+    mata: st_local("s02_ok", strofreal(length(ustrsplit(_dash_spts_joined("q5702k"), char(34) + "points" + char(34))) - 1 == 1 & strpos(_dash_spts_joined("q5702k"), "Estimated power for a one-sample mean test") > 0))
     _w57_expect Q5702-4 "(`s02_ok' == 1)" "dash power, graph did not store Stata's curve and title"
     capture noisily dash power onemean 0 1, n(10(10)50) gr(name(q5702l) title(Typed))
-    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702l"), "Typed") > 0))
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q5702l"), "Typed") > 0))
     _w57_expect Q5702-4 "(_rc == 0 & `s02_ok' == 1)" "dash power, gr(name() title()) did not draw the named graph (rc `=_rc')"
     capture dash power onemean 0 1, n(10(10)50) name(q5702m)
     _w57_expect Q5702-4 `"(_rc == 0 & `"${dash_json_q5702m}"' == "")"' "dash power without graph drew a graph or failed (rc `=_rc')"
     capture dash power onemean 0 1, n(10(10)50) g
     _w57_expect Q5702-4 "(_rc == 198)" "dash power, g rc `=_rc'; Stata refuses g (198)"
     capture noisily dash gsdesign onemean 0 1, graphbounds name(q5702n)
-    mata: st_local("s02_ok", strofreal(length(ustrsplit(st_global("dash_json_q5702n"), char(34) + "points" + char(34))) - 1 == 7))
+    mata: st_local("s02_ok", strofreal(length(ustrsplit(_dash_spts_joined("q5702n"), char(34) + "points" + char(34))) - 1 == 7))
     _w57_expect Q5702-4 "(_rc == 0 & `s02_ok' == 1)" "dash gsdesign, graphbounds did not store Stata's seven plots (rc `=_rc')"
     capture dash gsdesign onemean 0 1, graph name(q5702o)
     _w57_expect Q5702-4 "(_rc == 198)" "dash gsdesign, graph rc `=_rc'; Stata refuses graph (198)"
@@ -433,12 +433,12 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w57_run' {
         _w57_expect Q5702-5 "(_rc == 0)" "twoway refuses `o'(empty text): rc `=_rc'"
         capture noisily dash scatter mpg weight, `o'("") name(q5702p`o')
         _w57_expect Q5702-5 "(_rc == 0)" "dash scatter, `o'(empty text) rc `=_rc'"
-        mata: st_local("s02_ok", strofreal(ustrregexm(st_global("dash_json_q5702p`o'"), char(34) + "`o'" + char(34) + ":[ ]*" + char(34) + "none" + char(34))))
+        mata: st_local("s02_ok", strofreal(ustrregexm(_dash_spts_joined("q5702p`o'"), char(34) + "`o'" + char(34) + ":[ ]*" + char(34) + "none" + char(34))))
         _w57_expect Q5702-5 "(`s02_ok' == 1)" "dash scatter, `o'(empty text) is not stored as none"
     }
     capture noisily dash scatter mpg weight, xlabel(2000 "a" 4000) xlabel("", add) name(q5702q)
     _w57_expect Q5702-5 "(_rc == 0)" "dash scatter, xlabel(empty text, add) rc `=_rc'"
-    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702q"), "2000") > 0 & strpos(st_global("dash_json_q5702q"), "4000") > 0))
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q5702q"), "2000") > 0 & strpos(_dash_spts_joined("q5702q"), "4000") > 0))
     _w57_expect Q5702-5 "(`s02_ok' == 1)" "xlabel(empty text, add) lost the labels before it"
     _w57_done Q5702-5 "a label rule of one empty text is none, and adds nothing"
 
@@ -451,12 +451,12 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w57_run' {
     sysuse auto, clear
     capture noisily dash line mpg price weight, legend(order(2 1)) legend(order()) name(q5702r)
     _w57_expect Q5702-6 "(_rc == 0)" "dash line, legend(order(2 1)) legend(order()) rc `=_rc'"
-    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702r"), "order(2 1)") > 0))
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q5702r"), "order(2 1)") > 0))
     _w57_expect Q5702-6 "(`s02_ok' == 1)" "an empty order() replaced the order before it"
     quietly mq_data none
     capture noisily dash gsdesign onemean 0 1, graphbounds name(q5702s)
     _w57_expect Q5702-6 "(_rc == 0)" "dash gsdesign, graphbounds rc `=_rc'"
-    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702s"), "order(1 3 4 5 7)") > 0))
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q5702s"), "order(1 3 4 5 7)") > 0))
     _w57_expect Q5702-6 "(`s02_ok' == 1)" "gsdesign's legend lost its order"
     _w57_done Q5702-6 "an empty legend order() changes nothing"
 
@@ -470,15 +470,15 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w57_run' {
     foreach c in loadingplot scoreplot {
         capture noisily dash `c', components(3) name(q5702m`c')
         _w57_expect Q5702-7 "(_rc == 0)" "dash `c', components(3) rc `=_rc'"
-        mata: st_local("s02_ok", strofreal(ustrregexm(st_global("dash_json_q5702m`c'"), char(34) + "mx" + char(34) + ":[{]" + char(34) + "cols" + char(34) + ":\[\[[^\]]*\],\[[^\]]*\],\[[^\]]*\]\]")))
+        mata: st_local("s02_ok", strofreal(ustrregexm(_dash_spts_joined("q5702m`c'"), char(34) + "mx" + char(34) + ":[{]" + char(34) + "cols" + char(34) + ":\[\[[^\]]*\],\[[^\]]*\],\[[^\]]*\]\]")))
         _w57_expect Q5702-7 "(`s02_ok' == 1)" "dash `c', components(3) holds no three stored series"
     }
     matrix s02_L = e(L)
-    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702mloadingplot"), char(34) + "cols" + char(34) + ":[[" + invtokens(_dash_json_number17(floatround(st_matrix("s02_L")[., 1]))', ",")) > 0))
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q5702mloadingplot"), char(34) + "cols" + char(34) + ":[[" + invtokens(_dash_json_number17(floatround(st_matrix("s02_L")[., 1]))', ",")) > 0))
     _w57_expect Q5702-7 "(`s02_ok' == 1)" "the stored loadings are not e(L)'s first column"
     capture noisily dash loadingplot, components(3) half name(q5702mh)
     _w57_expect Q5702-7 "(_rc == 0)" "dash loadingplot, components(3) half rc `=_rc'"
-    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5702mh"), char(34) + "half" + char(34) + ":1") > 0))
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q5702mh"), char(34) + "half" + char(34) + ":1") > 0))
     _w57_expect Q5702-7 "(`s02_ok' == 1)" "half is not in the matrix's member"
     capture noisily dash loadingplot, components(3) bogus
     local s02_d = _rc
@@ -522,11 +522,11 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w57_run' {
         cert_stored Q5703-1 q5703a`s03_k' `s03_n' `"`s03_text'"' : `s03_cmd'
     }
     // biplot's labels are stored with the clock place Stata gives each.
-    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q5703a14"), char(34) + "labvpos" + char(34) + ":[") > 0))
+    mata: st_local("s03_ok", strofreal(strpos(_dash_spts_joined("q5703a14"), char(34) + "labvpos" + char(34) + ":[") > 0))
     _w57_expect Q5703-1 "(`s03_ok' == 1)" "biplot's labels are stored without their clock places"
     // shewhart's panels keep the rules of their second y axis (the
     // limits' labels, upright) apart from the first axis's.
-    mata: st_local("s03_ok", strofreal(ustrregexm(st_global("dash_json_q5703a1"), char(34) + "g_ylabel2" + char(34) + ":" + char(34) + "[0-9. ]+, [^" + char(34) + "]*angle\(vertical\)") & strpos(st_global("dash_json_q5703a1"), char(34) + "g_ytick2" + char(34)) > 0 & ustrregexm(st_global("dash_json_q5703a1"), char(34) + "g_ylabel" + char(34) + ":" + char(34) + ",[^" + char(34) + "]*angle\(vertical\)")))
+    mata: st_local("s03_ok", strofreal(ustrregexm(_dash_spts_joined("q5703a1"), char(34) + "g_ylabel2" + char(34) + ":" + char(34) + "[0-9. ]+, [^" + char(34) + "]*angle\(vertical\)") & strpos(_dash_spts_joined("q5703a1"), char(34) + "g_ytick2" + char(34)) > 0 & ustrregexm(_dash_spts_joined("q5703a1"), char(34) + "g_ylabel" + char(34) + ":" + char(34) + ",[^" + char(34) + "]*angle\(vertical\)")))
     _w57_expect Q5703-1 "(`s03_ok' == 1)" "shewhart's second-axis rules are not kept as the panel's own"
     _w57_done Q5703-1 "shewhart, cluster dendrogram and biplot draw Stata's plots"
 
@@ -551,7 +551,7 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w57_run' {
     capture dash describe q5703d
     capture noisily dash biplot mpg weight length turn, std table nograph name(q5703d)
     _w57_expect Q5703-2 "(_rc == 0 & reldif(r(rho), `s03_x') < 1e-12)" "dash biplot, nograph rc `=_rc' or r() lost"
-    mata: st_local("s03_ok", strofreal(st_global("dash_json_q5703d") == ""))
+    mata: st_local("s03_ok", strofreal(_dash_spts_joined("q5703d") == ""))
     _w57_expect Q5703-2 "(`s03_ok' == 1)" "dash biplot, nograph registered a graph"
     _w57_done Q5703-2 "r() is Stata's; nograph draws nothing"
 
@@ -626,14 +626,14 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w57_run' {
     // caprojection's two reference lines, its y title's size and its
     // x range; mdsshepard, separate is by()'s array (case 25).
     // ------------------------------------------------------------
-    mata: st_local("s04_j", st_global("dash_json_q5704a5"))
+    mata: st_local("s04_j", _dash_spts_joined("q5704a5"))
     mata: st_local("s04_ok", strofreal(ustrregexm(st_local("s04_j"), char(34) + "g_xline" + char(34) + ":" + char(34) + "1,[^" + char(34) + "]*, 2,")))
     _w57_expect Q5704-2 "(`s04_ok' == 1)" "caprojection's panel does not hold both of its reference lines"
     mata: st_local("s04_ok", strofreal(ustrregexm(st_local("s04_j"), char(34) + "g_ytitle" + char(34) + ":" + char(34) + "[^}]*Score[^}]*size\(large\)")))
     _w57_expect Q5704-2 "(`s04_ok' == 1)" "caprojection's y title lost its size"
     mata: st_local("s04_ok", strofreal(strpos(st_local("s04_j"), char(34) + "g_xscale" + char(34) + ":" + char(34) + "range(.5 2.5)") > 0))
     _w57_expect Q5704-2 "(`s04_ok' == 1)" "caprojection's panel lost its x range"
-    mata: st_local("s04_ok", strofreal(strpos(st_global("dash_json_q5704a25"), char(34) + "pg_by" + char(34)) > 0 & ustrregexm(st_global("dash_json_q5704a25"), char(34) + "pg_words" + char(34) + ":" + char(34) + "[^}]*compact")))
+    mata: st_local("s04_ok", strofreal(strpos(_dash_spts_joined("q5704a25"), char(34) + "pg_by" + char(34)) > 0 & ustrregexm(_dash_spts_joined("q5704a25"), char(34) + "pg_words" + char(34) + ":" + char(34) + "[^}]*compact")))
     _w57_expect Q5704-2 "(`s04_ok' == 1)" "mdsshepard, separate is not read as by()'s compact array"
     _w57_done Q5704-2 "a panel keeps its lines, title size and range"
 
@@ -714,12 +714,12 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w57_run' {
     foreach s05_c in "11 10" "15 12" {
         local s05_g : word 1 of `s05_c'
         local s05_w : word 2 of `s05_c'
-        mata: st_local("s05_ok", strofreal(ustrregexm(st_global("dash_json_q5705a`s05_g'"), char(34) + "w" + char(34) + ":\[([^\]]*)\]") ? cols(tokens(subinstr(subinstr(ustrregexs(1), "null", ""), ",", " "))) : 0))
+        mata: st_local("s05_ok", strofreal(ustrregexm(_dash_spts_joined("q5705a`s05_g'"), char(34) + "w" + char(34) + ":\[([^\]]*)\]") ? cols(tokens(subinstr(subinstr(ustrregexs(1), "null", ""), ",", " "))) : 0))
         _w57_expect Q5705-2 "(`s05_ok' == `s05_w')" "graph `s05_g' holds `s05_ok' weights, not `s05_w'"
-        mata: st_local("s05_ok", strofreal(ustrregexm(st_global("dash_json_q5705a`s05_g'"), "scheme (labbe|bubble)")))
+        mata: st_local("s05_ok", strofreal(ustrregexm(_dash_spts_joined("q5705a`s05_g'"), "scheme (labbe|bubble)")))
         _w57_expect Q5705-2 "(`s05_ok' == 1)" "graph `s05_g' lost the scheme's marker size"
     }
-    mata: st_local("s05_ok", strofreal(ustrregexm(st_global("dash_json_q5705a7"), char(34) + "w" + char(34) + ":\[")))
+    mata: st_local("s05_ok", strofreal(ustrregexm(_dash_spts_joined("q5705a7"), char(34) + "w" + char(34) + ":\[")))
     _w57_expect Q5705-2 "(`s05_ok' == 0)" "meta galbraithplot's scatter holds weights"
     _w57_done Q5705-2 "a weighted scatter is stored with its weights"
 
@@ -812,10 +812,10 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w57_run' {
     global cert_pt_pick
     _w57_expect Q5706-2 `"(`"${dash_json_q5706g3}"' == "")"' "graphdimension() of two values made a third graph"
     capture noisily dash power twomeans 0 1, n(20(10)60) graph(name(q5706h))
-    mata: st_local("s06_ok", strofreal(length(ustrsplit(st_global("dash_json_q5706h"), char(34) + "points" + char(34))) - 1 == 1))
+    mata: st_local("s06_ok", strofreal(length(ustrsplit(_dash_spts_joined("q5706h"), char(34) + "points" + char(34))) - 1 == 1))
     _w57_expect Q5706-2 "(_rc == 0 & `s06_ok' == 1)" "dash power, graph(name()) did not draw the named graph (rc `=_rc')"
     capture noisily dash gsdesign onemean 0 0.5, graphbounds(name(q5706i))
-    mata: st_local("s06_ok", strofreal(length(ustrsplit(st_global("dash_json_q5706i"), char(34) + "points" + char(34))) - 1 == 7))
+    mata: st_local("s06_ok", strofreal(length(ustrsplit(_dash_spts_joined("q5706i"), char(34) + "points" + char(34))) - 1 == 7))
     _w57_expect Q5706-2 "(_rc == 0 & `s06_ok' == 1)" "dash gsdesign, graphbounds(name()) did not draw the named graph (rc `=_rc')"
     quietly power twomeans 0 1, n(20)
     local s06_p = r(power)
@@ -890,9 +890,9 @@ if inlist("`only'", "", "S07") & `: list posof "S07" in w57_run' {
     // (BUGS.md 13dec2026: the graph was empty); coefpath, data() writes
     // Stata's file; the lasso's results are left.
     // ------------------------------------------------------------
-    mata: st_local("s07_ok", strofreal(strpos(st_global("dash_json_q5707a9"), char(34) + "xlabel2" + char(34) + ":" + char(34) + "none") > 0))
+    mata: st_local("s07_ok", strofreal(strpos(_dash_spts_joined("q5707a9"), char(34) + "xlabel2" + char(34) + ":" + char(34) + "none") > 0))
     _w57_expect Q5707-2 "(`s07_ok' == 1)" "bicplot after a cross-validated lasso lost its second axis's empty label rule"
-    mata: st_local("s07_ok", strofreal(strpos(st_global("dash_json_q5707a9"), "(none") > 0))
+    mata: st_local("s07_ok", strofreal(strpos(_dash_spts_joined("q5707a9"), "(none") > 0))
     _w57_expect Q5707-2 "(`s07_ok' == 0)" "bicplot after a cross-validated lasso holds a broken label rule"
     quietly mq_data lasso
     capture erase "`w57_work'/q5707cp.dta"
@@ -947,7 +947,7 @@ program define _w57_ncount
     // stored graph's plots that carry the page function's keys.
     version 19
     args name
-    mata: st_local("n", strofreal(cols(ustrsplit(st_global("dash_json_`name'"), char(34) + "count" + char(34) + ":1")) - 1))
+    mata: st_local("n", strofreal(cols(ustrsplit(_dash_spts_joined("`name'"), char(34) + "count" + char(34) + ":1")) - 1))
     c_local w57_n `n'
 end
 
@@ -982,7 +982,7 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w57_run' {
         local w57_n -1
         capture _w57_ncount q5708_`s08_k'
         _w57_expect Q5708-1 "(`w57_n' == `s08_n')" "dash `s08_cmd': `w57_n' plots carry the keys, `s08_n' wanted"
-        mata: st_local("s08_has", strofreal(strpos(st_global("dash_json_q5708_`s08_k'"), subinstr(st_local("s08_text"), "~", char(34))) > 0))
+        mata: st_local("s08_has", strofreal(strpos(_dash_spts_joined("q5708_`s08_k'"), subinstr(st_local("s08_text"), "~", char(34))) > 0))
         _w57_expect Q5708-1 "(`s08_has' == 1)" "dash `s08_cmd': the stored graph holds no `s08_text'"
     }
     capture dash clear

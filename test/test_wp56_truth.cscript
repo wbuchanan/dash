@@ -295,13 +295,13 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w56_run' {
     quietly regress gnp96 L.gnp96
     capture noisily dash rvfplot, name(q5602a)
     _w56_expect Q5602-1 "(_rc == 0)" "dash rvfplot on tsset data rc `=_rc'"
-    mata: st_local("s02_ok", strofreal(!strpos(st_global("dash_json_q5602a"), char(34) + "var" + char(34) + ":" + char(34) + "date" + char(34)) & strpos(st_global("dash_json_q5602a"), char(34) + "xvar" + char(34) + ":" + char(34) + "gnp96" + char(34)) > 0))
+    mata: st_local("s02_ok", strofreal(!strpos(_dash_spts_joined("q5602a"), char(34) + "var" + char(34) + ":" + char(34) + "date" + char(34)) & strpos(_dash_spts_joined("q5602a"), char(34) + "xvar" + char(34) + ":" + char(34) + "gnp96" + char(34)) > 0))
     _w56_expect Q5602-1 "(`s02_ok' == 1)" "rvfplot's plot is written on the date variable"
     sysuse xtline1, clear
     xtset person day
     capture noisily dash xtline calories, overlay name(q5602b)
     _w56_expect Q5602-1 "(_rc == 0)" "dash xtline, overlay rc `=_rc'"
-    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q5602b"), char(34) + "xvar" + char(34) + ":" + char(34) + "day" + char(34)) > 0 & !strpos(st_global("dash_json_q5602b"), char(34) + "yvar" + char(34) + ":" + char(34) + "day" + char(34))))
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q5602b"), char(34) + "xvar" + char(34) + ":" + char(34) + "day" + char(34)) > 0 & !strpos(_dash_spts_joined("q5602b"), char(34) + "yvar" + char(34) + ":" + char(34) + "day" + char(34))))
     _w56_expect Q5602-1 "(`s02_ok' == 1)" "xtline's x is not written on the daily date, or its y is"
     _w56_done Q5602-1 "a stored plot is written on variables of its axes' kinds"
 
@@ -511,7 +511,7 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w56_run' {
     _w56_s03_data irf
     capture noisily dash irf cgraph (o1 D.le_male D.le_female oirf, plot1opts(lcolor(magenta)) ci1opts(color(cyan))) (o1 D.le_female D.le_male irf) (o2 D.le_male D.le_male fevd, noci), name(q5603c)
     _w56_expect Q5603-2 "(_rc == 0)" "dash irf cgraph with per-panel options rc `=_rc'"
-    mata: s03_j = st_global("dash_json_q5603c")
+    mata: s03_j = _dash_spts_joined("q5603c")
     mata: st_local("s03_ok", strofreal(length(ustrsplit(s03_j, "magenta")) == 2 & length(ustrsplit(s03_j, char(34) + "popts" + char(34) + ":1")) == 4))
     _w56_expect Q5603-2 "(`s03_ok' == 1)" "a later panel of irf cgraph is not marked as holding its own options, or holds the first panel's colour"
     mata: st_local("s03_ok", strofreal(length(ustrsplit(s03_j, char(34) + "g_legend" + char(34) + ":" + char(34) + "label\(1 ")) == 4 & strpos(s03_j, "95% CI for irf") > 0 & strpos(s03_j, "g_subtitle") == 0))
@@ -621,12 +621,12 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w56_run' {
         quietly graph dir
         local s04_now `r(list)'
         _w56_expect Q5604-1 `"("`s04_now'" == "")"' "dash `s04_cmd' left a graph in memory: `s04_now'"
-        mata: st_local("s04_ok", strofreal(strpos(st_global("dash_json_q5604a`s04_k'"), "{ch_") == 0))
+        mata: st_local("s04_ok", strofreal(strpos(_dash_spts_joined("q5604a`s04_k'"), "{ch_") == 0))
         _w56_expect Q5604-1 "(`s04_ok' == 1)" "dash `s04_cmd' stores a character code in a title"
     }
     // The numbers at risk are the labels of their points, as Stata's.
     quietly dash sts graph, atrisk name(q5604b)
-    mata: st_local("s04_ok", strofreal(strpos(st_global("dash_json_q5604b"), char(34) + "48" + char(34) + "," + char(34) + "0" + char(34) + "," + char(34) + "46" + char(34)) > 0))
+    mata: st_local("s04_ok", strofreal(strpos(_dash_spts_joined("q5604b"), char(34) + "48" + char(34) + "," + char(34) + "0" + char(34) + "," + char(34) + "46" + char(34)) > 0))
     _w56_expect Q5604-1 "(`s04_ok' == 1)" "sts graph, atrisk does not label its points 48, 46, ..."
     // The hazard's r() is Stata's.
     quietly sts graph, hazard nodraw
@@ -702,7 +702,7 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w56_run' {
         quietly graph dir
         local s05_now `r(list)'
         _w56_expect Q5605-1 `"("`s05_now'" == "")"' "dash `s05_cmd' left a graph in memory: `s05_now'"
-        mata: s05_j = st_global("dash_json_q5605a`s05_k'")
+        mata: s05_j = _dash_spts_joined("q5605a`s05_k'")
         mata: st_local("s05_ok", strofreal(strpos(s05_j, char(34) + "risk" + char(34) + ":[") > 0 & strpos(s05_j, "maxaxes") == 0 & strpos(s05_j, "xoverhang") == 0 & !ustrregexm(s05_j, "xaxis\([^)]*[1-9][0-9]")))
         _w56_expect Q5605-1 "(`s05_ok' == 1)" "dash `s05_cmd' stores no rows, or a plot on an axis past the second"
     }
@@ -715,7 +715,7 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w56_run' {
             mata: s05_want = s05_want + "`t' " + char(92) + char(34) + "`r(N)'" + char(92) + char(34) + " "
         }
         mata: st_local("s05_want", s05_want)
-        mata: st_local("s05_ok", strofreal(strpos(st_global("dash_json_q5605a2"), "xlabel(" + s05_want + ", axis(1`d'))") > 0))
+        mata: st_local("s05_ok", strofreal(strpos(_dash_spts_joined("q5605a2"), "xlabel(" + s05_want + ", axis(1`d'))") > 0))
         _w56_expect Q5605-1 "(`s05_ok' == 1)" "the row of drug `d' is not `s05_want'"
     }
     _w56_done Q5605-1 "the risk table's rows are Stata's axes with Stata's numbers"
@@ -889,7 +889,7 @@ program define _w56_ncount
     // stored graph's plots that carry the page function's keys.
     version 19
     args name
-    mata: st_local("n", strofreal(cols(ustrsplit(st_global("dash_json_`name'"), char(34) + "count" + char(34) + ":1")) - 1))
+    mata: st_local("n", strofreal(cols(ustrsplit(_dash_spts_joined("`name'"), char(34) + "count" + char(34) + ":1")) - 1))
     c_local w56_n `n'
 end
 

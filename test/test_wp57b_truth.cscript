@@ -337,7 +337,7 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w57b_run' {
         graph drop q57b02s
         capture noisily dash tebalance box `s02_v', name(q57b02b`s02_v')
         _w57b_expect Q57b02-2 "(_rc == 0)" "dash tebalance box `s02_v' rc `=_rc'"
-        mata: st_local("s02_j", st_global("dash_json_q57b02b`s02_v'"))
+        mata: st_local("s02_j", _dash_spts_joined("q57b02b`s02_v'"))
         local s02_layers = 2 * 2 * (4 + (`s02_out' > 0))
         mata: st_local("s02_ok", strofreal(length(ustrsplit(st_local("s02_j"), char(34) + "points" + char(34))) - 1 == `s02_layers'))
         _w57b_expect Q57b02-2 "(`s02_ok' == 1)" "dash tebalance box `s02_v' did not store `s02_layers' layers"
@@ -467,7 +467,7 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w57b_run' {
     graph drop q57b03s
     capture noisily dash categraph histogram, name(q57b03b1)
     _w57b_expect Q57b03-2 "(_rc == 0)" "dash categraph histogram rc `=_rc'"
-    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q57b03b1"), char(34) + "barwidth" + char(34) + ":" + char(34) + "`s03_bw'" + char(34) + "," + char(34) + "pstyle" + char(34) + ":" + char(34) + "histogram" + char(34)) > 0))
+    mata: st_local("s03_ok", strofreal(strpos(_dash_spts_joined("q57b03b1"), char(34) + "barwidth" + char(34) + ":" + char(34) + "`s03_bw'" + char(34) + "," + char(34) + "pstyle" + char(34) + ":" + char(34) + "histogram" + char(34)) > 0))
     _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash categraph histogram: the bars are not Stata's width (`s03_bw') in the histogram's style"
     // Under by() the panels' one x axis runs to Stata's last label
     // (2, where the bars end at 1.73).
@@ -477,19 +477,19 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w57b_run' {
     graph drop q57b03s
     capture noisily dash categraph histogram, by(south) name(q57b03b1b)
     _w57b_expect Q57b03-2 "(_rc == 0 & `s03_hi' == 2)" "dash categraph histogram, by() rc `=_rc'; Stata's axis ends at `s03_hi'"
-    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q57b03b1b"), char(34) + "xscale" + char(34) + ":" + char(34) + "range(`s03_lo' `s03_hi')" + char(34)) > 0))
+    mata: st_local("s03_ok", strofreal(strpos(_dash_spts_joined("q57b03b1b"), char(34) + "xscale" + char(34) + ":" + char(34) + "range(`s03_lo' `s03_hi')" + char(34)) > 0))
     _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash categraph histogram, by(): the panels are not on Stata's x scale (`s03_lo' to `s03_hi')"
 
     quietly tb_data hdid
     capture noisily dash estat atetplot, name(q57b03b2)
     _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat atetplot rc `=_rc'"
     foreach s03_c in 5 7 {
-        mata: st_local("s03_ok", strofreal(ustrregexm(st_global("dash_json_q57b03b2"), "xline" + char(34) + ":" + char(34) + "`s03_c', lpattern\([a-z_]+\) lcolor\([a-z0-9]+\) lwidth\([a-z]+\) extend" + char(34) + ",(" + char(34) + "g_[xy]scale" + char(34) + ":" + char(34) + "range\([^)]*\)" + char(34) + ",)*" + char(34) + "sub" + char(34) + ":" + char(34) + "Cohort `s03_c'" + char(34))))
+        mata: st_local("s03_ok", strofreal(ustrregexm(_dash_spts_joined("q57b03b2"), "xline" + char(34) + ":" + char(34) + "`s03_c', lpattern\([a-z_]+\) lcolor\([a-z0-9]+\) lwidth\([a-z]+\) extend" + char(34) + ",(" + char(34) + "g_[xy]scale" + char(34) + ":" + char(34) + "range\([^)]*\)" + char(34) + ",)*" + char(34) + "sub" + char(34) + ":" + char(34) + "Cohort `s03_c'" + char(34))))
         _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat atetplot: cohort `s03_c''s panel does not hold its vertical line"
     }
     capture noisily dash estat aggregation, graph name(q57b03b3)
     _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat aggregation, graph rc `=_rc'"
-    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q57b03b3"), char(34) + "ylabel" + char(34) + ":" + char(34) + "0, format(%10.0g) add" + char(34)) > 0))
+    mata: st_local("s03_ok", strofreal(strpos(_dash_spts_joined("q57b03b3"), char(34) + "ylabel" + char(34) + ":" + char(34) + "0, format(%10.0g) add" + char(34)) > 0))
     _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat aggregation, graph: the y labels are not the default ones with 0 added"
     capture noisily dash estat aggregation, dynamic name(q57b03n)
     _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat aggregation without graph rc `=_rc'"
@@ -498,7 +498,7 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w57b_run' {
     quietly tb_data med
     capture noisily dash estat effectsplot, name(q57b03b4)
     _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat effectsplot rc `=_rc'"
-    mata: st_local("s03_ok", strofreal(strpos(st_global("dash_json_q57b03b4"), "order( 4 \" + char(34) + "NIE\" + char(34) + " 5 \" + char(34) + "NDE\" + char(34) + " 6 \" + char(34) + "TE\" + char(34) + ")") > 0))
+    mata: st_local("s03_ok", strofreal(strpos(_dash_spts_joined("q57b03b4"), "order( 4 \" + char(34) + "NIE\" + char(34) + " 5 \" + char(34) + "NDE\" + char(34) + " 6 \" + char(34) + "TE\" + char(34) + ")") > 0))
     _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat effectsplot: the legend is not Stata's NIE, NDE and TE"
     capture noisily dash estat effectsplot, addplot(function y = 1, range(0 1)) name(q57b03b5)
     _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat effectsplot, addplot() rc `=_rc'"
@@ -506,7 +506,7 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w57b_run' {
     quietly tb_data did
     capture noisily dash estat trendplots, title("Typed") name(q57b03b6)
     _w57b_expect Q57b03-2 "(_rc == 0)" "dash estat trendplots, title() rc `=_rc'"
-    mata: s03_j = st_global("dash_json_q57b03b6")
+    mata: s03_j = _dash_spts_joined("q57b03b6")
     mata: st_local("s03_ok", strofreal(strpos(s03_j, char(34) + "pg_legend" + char(34) + ":" + char(34) + "label(1 ") > 0 & strpos(s03_j, "order(1 \" + char(34) + "Control\" + char(34) + " 2 \" + char(34) + "Treatment\" + char(34) + ")") > 0))
     _w57b_expect Q57b03-2 "(`s03_ok' == 1)" "dash estat trendplots: the panels do not share Stata's legend"
     mata: st_local("s03_ok", strofreal(strpos(s03_j, char(34) + "g_xscale" + char(34) + ":" + char(34) + "range(0 10)" + char(34) + "," + char(34) + "g_yscale" + char(34) + ":" + char(34) + "range(1 6)" + char(34)) > 0))
@@ -621,7 +621,7 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w57b_run' {
     quietly tb_data irt2
     capture noisily dash irtgraph tif, se name(q57b04b1)
     _w57b_expect Q57b04-2 "(_rc == 0)" "dash irtgraph tif, se rc `=_rc'"
-    mata: s04_j = st_global("dash_json_q57b04b1")
+    mata: s04_j = _dash_spts_joined("q57b04b1")
     mata: st_local("s04_ok", strofreal(strpos(s04_j, char(34) + "ytitle2" + char(34) + ":" + char(34) + "\" + char(34) + "Standard error") > 0 & ustrregexm(s04_j, char(34) + "layer" + char(34) + ":2,.*" + char(34) + "yaxis" + char(34) + ":" + char(34) + "?2")))
     _w57b_expect Q57b04-2 "(`s04_ok' == 1)" "dash irtgraph tif, se: the second curve is not on the second y axis under Stata's title"
     mata: mata drop s04_j
@@ -751,7 +751,7 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w57b_run' {
         local ++s05_k
         capture noisily dash bayesgraph `s05_cmd', name(q57b05c`s05_k')
         _w57b_expect Q57b05-2 "(_rc == 0)" "dash bayesgraph `s05_cmd' rc `=_rc'"
-        mata: s05_j = st_global("dash_json_q57b05c`s05_k'")
+        mata: s05_j = _dash_spts_joined("q57b05c`s05_k'")
         // Each series once: the layer's own x and y are read from "mx".
         mata: st_local("s05_ok", strofreal(strpos(s05_j, char(34) + "mx" + char(34)) > 0 & strpos(s05_j, char(34) + "x" + char(34) + ":[]") > 0 & length(ustrsplit(s05_j, "\],\[")) == cols(tokens(st_local("s05_cmd"))) - 1 + 2 * (st_local("s05_cmd") == "matrix _all")))
         _w57b_expect Q57b05-2 "(`s05_ok' == 1)" "dash bayesgraph `s05_cmd' did not store each series once"
@@ -760,7 +760,7 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w57b_run' {
     quietly tb_data bay2
     capture graph drop _all
     capture noisily dash bayesgraph histogram {mpg:weight}, name(q57b05d1)
-    mata: s05_j = st_global("dash_json_q57b05d1")
+    mata: s05_j = _dash_spts_joined("q57b05d1")
     mata: s05_w = J(1, 0, .); s05_p = 1
     mata: while (ustrregexm(substr(s05_j, s05_p, .), char(34) + "barw" + char(34) + ":([-0-9.e]+)")) { s05_w = s05_w, strtoreal(ustrregexs(1)); s05_p = s05_p + strpos(substr(s05_j, s05_p, .), char(34) + "barw" + char(34)) + 5; }
     mata: st_local("s05_ok", strofreal(cols(s05_w) == 2 ? (s05_w[1] > 0 & s05_w[2] > 0 & s05_w[1] != s05_w[2]) : 0))
@@ -776,15 +776,23 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w57b_run' {
     capture graph drop _all
     _w57b_expect Q57b05-2 `"("`e(cmd)'" != "")"' "dash bayesgraph did not leave the model's results"
     _w57b_expect Q57b05-2 `"("`c(graphics)'" == "`s05_gfx'")"' "graphics are `c(graphics)', were `s05_gfx'"
-    // 10,000 draws, Stata's default: three parameters' matrix is
-    // drawn; one of more values than a graph's text holds is refused
-    // by name with Stata's code, r(920).
+    // 10,000 draws, Stata's default: a matrix of five parameters,
+    // more text than a Stata macro holds, is kept whole (the points
+    // are filed off the macro) and its page is written.
     sysuse auto, clear
-    quietly bayes, rseed(1) mcmcsize(10000) burnin(200): regress mpg weight
-    capture noisily dash bayesgraph matrix _all, name(q57b05e1)
-    _w57b_expect Q57b05-2 "(_rc == 0)" "dash bayesgraph matrix _all at 10,000 draws rc `=_rc'"
     quietly bayes, rseed(1) mcmcsize(10000) burnin(200): regress mpg weight length turn
-    cert_refused Q57b05-2 920 "the matrix graph holds 50000 values" "`c(tmpdir)'/q57b05.log" : bayesgraph matrix _all, name(q57b05e2)
+    capture noisily dash bayesgraph matrix _all, name(q57b05e1)
+    _w57b_expect Q57b05-2 "(_rc == 0)" "dash bayesgraph matrix _all of five parameters at 10,000 draws rc `=_rc'"
+    mata: s05_j = _dash_spts_joined("q57b05e1")
+    mata: st_local("s05_ok", strofreal(strlen(s05_j) > c("macrolen") & length(ustrsplit(s05_j, "\],\[")) == 5 & length(ustrsplit(s05_j, ",")) > 50000))
+    _w57b_expect Q57b05-2 "(`s05_ok' == 1)" "dash bayesgraph matrix _all at 10,000 draws did not keep five series of 10,000 values"
+    mata: mata drop s05_j
+    tempfile s05_f
+    capture noisily dash bayesgraph matrix _all, saving(`"`s05_f'.html"', replace)
+    _w57b_expect Q57b05-2 "(_rc == 0)" "dash bayesgraph matrix _all, saving() at 10,000 draws rc `=_rc'"
+    capture confirm file `"`s05_f'.html"'
+    _w57b_expect Q57b05-2 "(_rc == 0)" "dash bayesgraph matrix _all, saving() at 10,000 draws wrote no page"
+    capture erase `"`s05_f'.html"'
     _w57b_done Q57b05-2 "several graphs, the matrix, bar widths and Stata's working graph"
 
     // ------------------------------------------------------------

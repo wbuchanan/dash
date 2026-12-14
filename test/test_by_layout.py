@@ -1182,6 +1182,17 @@ class TestEqualPanels:
                 assert c[0].border_fill_alpha == 0, c[0].border_fill_alpha
                 assert c[0].background_fill_alpha == 0
             assert not any(a.visible for p in panels for a in p.yaxis)
+        # Every row or none (BUGS.md "Under by() with rescaled y axes,
+        # the lone panel of a last row has its y axis away from it"):
+        # where a row's panels each draw their own y axis, the last
+        # row's lone panel keeps its own too.
+        grid, _r, _n = _built(mode, dict(go, by="rep78, yrescale cols(2)"),
+                              plots)
+        panels = tk._panels(grid)
+        assert len(panels) == 5
+        assert all(tk._cell(grid, "dash_by_yaxis_%d" % r) is None
+                   for r in (0, 1, 2))
+        assert all(any(a.visible for a in p.yaxis) for p in panels)
 
     @pytest.mark.release
     @pytest.mark.parametrize("mode", _MODES)

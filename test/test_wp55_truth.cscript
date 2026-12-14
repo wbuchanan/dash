@@ -303,15 +303,15 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w55_run' {
     _w55_expect Q5502-1 "(_rc == 0)" "dash rvfplot rc `=_rc'"
     mata: st_local("s02_x", invtokens(_dash_json_number17(st_data(., st_local("s02_h")))', ","))
     mata: st_local("s02_y", invtokens(_dash_json_number17(st_data(., st_local("s02_r")))', ","))
-    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q55021a"), char(34) + "points" + char(34) + ":{" + char(34) + "x" + char(34) + ":[" + st_local("s02_x") + "]," + char(34) + "y" + char(34) + ":[" + st_local("s02_y") + "]}") > 0))
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q55021a"), char(34) + "points" + char(34) + ":{" + char(34) + "x" + char(34) + ":[" + st_local("s02_x") + "]," + char(34) + "y" + char(34) + ":[" + st_local("s02_y") + "]}") > 0))
     _w55_expect Q5502-1 "(`s02_ok' == 1)" "the stored points are not predict's fitted values and residuals in the data's order"
-    mata: st_local("s02_ok", strofreal(ustrregexm(st_global("dash_json_q55021a"), "^.{11}.type.:.c_rvfplot.,.yvar.:.[a-z]+.,.xvar.:.[a-z]+.,.options.:..cm.:..layer.:1,.base.:.scatter.,.points.:") & ustrregexm(st_global("dash_json_q55021a"), ".yname.:.Residuals.,.xname.:.Fitted values.") & ustrregexm(st_global("dash_json_q55021a"), ".xtitle.:[^,]*Fitted values") & ustrregexm(st_global("dash_json_q55021a"), ".ytitle.:[^,]*Residuals")))
+    mata: st_local("s02_ok", strofreal(ustrregexm(_dash_spts_joined("q55021a"), "^.{11}.type.:.c_rvfplot.,.yvar.:.[a-z]+.,.xvar.:.[a-z]+.,.options.:..cm.:..layer.:1,.base.:.scatter.,.points.:") & ustrregexm(_dash_spts_joined("q55021a"), ".yname.:.Residuals.,.xname.:.Fitted values.") & ustrregexm(_dash_spts_joined("q55021a"), ".xtitle.:[^,]*Fitted values") & ustrregexm(_dash_spts_joined("q55021a"), ".ytitle.:[^,]*Residuals")))
     _w55_expect Q5502-1 "(`s02_ok' == 1)" "the stored rvfplot is not one scatter layer under c_rvfplot with Stata's names and titles"
     mata: st_local("s02_ok", strofreal(st_global("dash_spec_q55021a") == "rvfplot, name(q55021a)"))
     _w55_expect Q5502-1 "(`s02_ok' == 1)" "the stored command is not the command as typed"
     capture noisily dash rvfplot, yline(0) mcolor(red) ytitle("My residuals") addplot(line weight mpg) name(q55021b)
     _w55_expect Q5502-1 "(_rc == 0)" "dash rvfplot with options rc `=_rc'"
-    mata: st_local("s02_ok", strofreal(ustrregexm(st_global("dash_json_q55021b"), "c_rvfplot.*.mcolor.:.red..*.type.:.line.,.yvar.:.weight.,.xvar.:.mpg.") & ustrregexm(st_global("dash_json_q55021b"), ".ytitle.:[^,]*My residuals") & ustrregexm(st_global("dash_json_q55021b"), ".yline.:.0.") & !ustrregexm(st_global("dash_json_q55021b"), "c_rvfplot.*c_rvfplot")))
+    mata: st_local("s02_ok", strofreal(ustrregexm(_dash_spts_joined("q55021b"), "c_rvfplot.*.mcolor.:.red..*.type.:.line.,.yvar.:.weight.,.xvar.:.mpg.") & ustrregexm(_dash_spts_joined("q55021b"), ".ytitle.:[^,]*My residuals") & ustrregexm(_dash_spts_joined("q55021b"), ".yline.:.0.") & !ustrregexm(_dash_spts_joined("q55021b"), "c_rvfplot.*c_rvfplot")))
     _w55_expect Q5502-1 "(`s02_ok' == 1)" "typed options or addplot()'s plot are not stored as twoway's beside the command's one layer"
     _w55_done Q5502-1 "dash rvfplot stores Stata's own points"
 
@@ -342,7 +342,7 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w55_run' {
     _w55_expect Q5502-2 `"("`r(frames)'" == "`s02_frames'")"' "a frame was left: `r(frames)'"
     _w55_expect Q5502-2 `"("${dash__cm_key}${dash__cm_n}${dash__cm_m1}" == "")"' "a layer's global was left"
     capture noisily dash scatter mpg weight, name(q55022b)
-    mata: st_local("s02_ok", strofreal(strpos(st_global("dash_json_q55022b"), "c_rvfplot") == 0 & strpos(st_global("dash_json_q55022b"), "points") == 0))
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q55022b"), "c_rvfplot") == 0 & strpos(_dash_spts_joined("q55022b"), "points") == 0))
     _w55_expect Q5502-2 "(`s02_ok' == 1)" "a scatter typed after rvfplot was stored as its layer"
     // A-69: the caller's r() is copied at dash's first statement, for a
     // command whose Stata original reads it; the copy is the caller's.
@@ -425,7 +425,7 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w55_run' {
         cert_points Q5503-1 q5503a`s03_k' : `s03_cmd'
         global cert_pt_rowvar ""
         _w55_expect Q5503-1 "(r(n) == `s03_n')" "Stata's `s03_cmd' has `=r(n)' plots, expected `s03_n'"
-        mata: st_local("s03_j", st_global("dash_json_q5503a`s03_k'"))
+        mata: st_local("s03_j", _dash_spts_joined("q5503a`s03_k'"))
         mata: st_local("s03_ok", strofreal(length(ustrsplit(st_local("s03_j"), char(34) + "points" + char(34))) - 1 == `s03_n'))
         _w55_expect Q5503-1 "(`s03_ok' == 1)" "dash `s03_cmd' did not store `s03_n' layers of points"
         mata: st_local("s03_ok", strofreal((strpos(st_local("s03_j"), char(34) + "rows" + char(34) + ":1") > 0) == `s03_rows'))
@@ -495,7 +495,7 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w55_run' {
     quietly frames dir
     local s04_frames `r(frames)'
     cert_stored Q5504-1 q5504a 6 "e( 1.foreign | X )" : avplots
-    mata: st_local("s04_j", st_global("dash_json_q5504a"))
+    mata: st_local("s04_j", _dash_spts_joined("q5504a"))
     forvalues p = 1/3 {
         mata: st_local("s04_ok", strofreal(length(ustrsplit(st_local("s04_j"), char(34) + "panel" + char(34) + ":" + char(34) + "`p'" + char(34))) - 1))
         _w55_expect Q5504-1 "(`s04_ok' == 2)" "panel `p' holds `s04_ok' layers, expected 2"
@@ -509,7 +509,7 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w55_run' {
         _w55_expect Q5504-1 "(`s04_ok' == 1)" "the note `s04_t' is not stored"
     }
     cert_stored Q5504-1 q5504b 6 "pg_raw_title" : avplots, rows(1) title(All three) ycommon
-    mata: st_local("s04_j", st_global("dash_json_q5504b"))
+    mata: st_local("s04_j", _dash_spts_joined("q5504b"))
     foreach s04_t in "pg_words~:~rows(1)~" "pg_ycommon~:~1~" "pg_xcommon~:~0~" {
         mata: st_local("s04_ok", strofreal(strpos(st_local("s04_j"), subinstr(st_local("s04_t"), "~", char(34))) > 0))
         _w55_expect Q5504-1 "(`s04_ok' == 1)" "the grid does not hold `s04_t'"
@@ -564,7 +564,7 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w55_run' {
     _w55_expect Q5505-1 "(_rc == 0 & r(area) == `s05_area' & r(N) == 74)" "dash lroc rc `=_rc', r(area) `=r(area)'"
     cert_points Q5505-1 q5505a : lroc
     _w55_expect Q5505-1 "(r(n) == 2)" "Stata's lroc has `=r(n)' plots"
-    mata: st_local("s05_ok", strofreal(strpos(st_global("dash_json_q5505a"), "Area under ROC curve = 0.8934") > 0))
+    mata: st_local("s05_ok", strofreal(strpos(_dash_spts_joined("q5505a"), "Area under ROC curve = 0.8934") > 0))
     _w55_expect Q5505-1 "(`s05_ok' == 1)" "dash lroc did not store Stata's note"
     capture noisily dash lsens, name(q5505b)
     _w55_expect Q5505-1 "(_rc == 0)" "dash lsens rc `=_rc'"
@@ -611,12 +611,12 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w55_run' {
         _w55_expect Q5505-2 "(_rc == 0 & r(`s05_r') == `s05_want')" "dash `s05_cmd' rc `=_rc', r(`s05_r') `=r(`s05_r')' against `s05_want'"
         mata: st_local("s05_n", strofreal(length(ustrsplit(st_local("s05_texts"), "\|"))))
         forvalues i = 1/`s05_n' {
-            mata: st_local("s05_ok", strofreal(strpos(st_global("dash_json_q5505d`s05_k'"), ustrsplit(st_local("s05_texts"), "\|")[`i']) > 0))
+            mata: st_local("s05_ok", strofreal(strpos(_dash_spts_joined("q5505d`s05_k'"), ustrsplit(st_local("s05_texts"), "\|")[`i']) > 0))
             mata: st_local("s05_t", ustrsplit(st_local("s05_texts"), "\|")[`i'])
             _w55_expect Q5505-2 "(`s05_ok' == 1)" `"dash `s05_cmd' did not store text `i' of its row"'
         }
         if `s05_k' == 7 {
-            mata: st_local("s05_ok", strofreal(strpos(st_global("dash_json_q5505d7"), "kind") == 0))
+            mata: st_local("s05_ok", strofreal(strpos(_dash_spts_joined("q5505d7"), "kind") == 0))
             _w55_expect Q5505-2 "(`s05_ok' == 1)" "a binormal graph's curves were made counted layers"
         }
     }
@@ -645,7 +645,7 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w55_run' {
     // separate: Stata's graph of a panel a curve, on the panel grid from
     // Stata's points, with its note and its labels' format (a by() graph).
     cert_stored Q5505-2 q5505s 6 "Graphs by group" : roccomp foreign mpg weight, graph separate
-    mata: st_local("s05_j", st_global("dash_json_q5505s"))
+    mata: st_local("s05_j", _dash_spts_joined("q5505s"))
     mata: st_local("s05_ok", strofreal(strpos(st_local("s05_j"), char(34) + "pg_by" + char(34)) > 0 & strpos(st_local("s05_j"), char(34) + "g_ylabel" + char(34) + ":" + char(34) + "0(.25)1, pgmgrid format(%4.2f)" + char(34)) > 0))
     _w55_expect Q5505-2 "(`s05_ok' == 1)" "roccomp, separate: the panels do not hold by()'s grid or the labels' format"
     _w55_done Q5505-2 "roctab and roccomp: Stata's r(), curves the page counts"
@@ -808,7 +808,7 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w55_run' {
     local s08_ll : display %21x e(ll)
     quietly margins foreign
     cert_stored Q5508-1 q5508a 2 "Predictive margins of foreign with 95% CIs" : marginsplot
-    mata: st_local("s08_j", st_global("dash_json_q5508a"))
+    mata: st_local("s08_j", _dash_spts_joined("q5508a"))
     foreach s08_t in Domestic Foreign {
         mata: st_local("s08_ok", strofreal(strpos(st_local("s08_j"), st_local("s08_t")) > 0))
         _w55_expect Q5508-1 "(`s08_ok' == 1)" "the x axis label `s08_t' is not stored"
@@ -823,7 +823,7 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w55_run' {
     cert_stored Q5508-1 q5508d 4 "Domestic" : marginsplot, xdimension(rep78)
     quietly margins foreign#rep78
     cert_stored Q5508-1 q5508e 10 "pg_by" : marginsplot, bydimension(rep78)
-    mata: st_local("s08_j", st_global("dash_json_q5508e"))
+    mata: st_local("s08_j", _dash_spts_joined("q5508e"))
     forvalues p = 1/5 {
         mata: st_local("s08_ok", strofreal(length(ustrsplit(st_local("s08_j"), char(34) + "panel" + char(34) + ":" + char(34) + "`p'" + char(34))) - 1))
         _w55_expect Q5508-1 "(`s08_ok' == 2)" "by() panel `p' holds `s08_ok' layers, expected 2"
@@ -906,9 +906,9 @@ if inlist("`only'", "", "S09") & `: list posof "S09" in w55_run' {
         _w55_expect Q5509-1 "(r(n) == 2)" "graph `k' of graphdimension(foreign) has `=r(n)' plots, expected 2"
     }
     global cert_pt_pick
-    mata: st_local("s09_ok", strofreal(st_global("dash_json_q5509a") == "" & st_global("dash_json_q5509a3") == ""))
+    mata: st_local("s09_ok", strofreal(_dash_spts_joined("q5509a") == "" & _dash_spts_joined("q5509a3") == ""))
     _w55_expect Q5509-1 "(`s09_ok' == 1)" "a graph was registered under the bare name or a third number"
-    mata: st_local("s09_ok", strofreal(strpos(st_global("dash_json_q5509a1"), "Domestic") > 0 & strpos(st_global("dash_json_q5509a2"), "Foreign") > 0))
+    mata: st_local("s09_ok", strofreal(strpos(_dash_spts_joined("q5509a1"), "Domestic") > 0 & strpos(_dash_spts_joined("q5509a2"), "Foreign") > 0))
     _w55_expect Q5509-1 "(`s09_ok' == 1)" "the graphs do not hold their levels' subtitles"
     quietly graph dir
     local s09_now `r(list)'

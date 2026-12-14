@@ -3651,8 +3651,10 @@ class DashRenderer:
         # user set, and the spec held to the graph and plot limits before
         # anything is built from it.
         # WP-54 TR-54.9a: a panel grid as the by() graph it is drawn as.
+        # (The stored points of Stata's own commands' graphs go back on
+        # their layers first: the panels are parted with them.)
         self.master_spec = _dash_panel_grid_route(
-            _dash_ladder_panels(self.master_spec))
+            _dash_ladder_panels(_dash_attach_stored_points(self.master_spec)))
         # Each function layer's stored points onto its plot (WP-29 P0.6),
         # before anything is capped or drawn.
         self.master_spec = _dash_attach_function_points(self.master_spec)

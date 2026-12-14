@@ -417,6 +417,39 @@ class TestHostilePoints:
 # ---------------------------------------------------------------------------
 
 class TestAttach:
+    def test_stored_points_go_back_on_their_layers(self):
+        attach = getattr(dr, "_dash_attach_stored_points")
+        lay = lambda k, **m: {"type": "c_bayesgraph", "options": {
+            "cm": dict({"layer": k, "base": "line", "off": 1}, **m)}}
+        spec = {
+            "graphs": [
+                {"graph_options": {"name": "g1"},
+                 "plots": [lay(1), lay(2, mx={"names": ["a", "b"]}),
+                           {"type": "scatter", "options": {}}, lay(4)]},
+                {"graph_options": {"name": "g2"}, "plots": [lay(1)]},
+            ],
+            "stored_points": {"g1": {
+                "1": {"points": {"x": [1, 2], "y": [3, 4]}},
+                "2": {"points": {"x": [], "y": []},
+                      "mx": {"cols": [[1, 2], [3, 4]]}}}},
+        }
+        out = attach(spec)
+        assert "stored_points" not in out and "stored_points" in spec
+        p = out["graphs"][0]["plots"]
+        assert p[0]["options"]["cm"] == {
+            "layer": 1, "base": "line", "points": {"x": [1, 2], "y": [3, 4]}}
+        assert p[1]["options"]["cm"]["mx"] == {
+            "names": ["a", "b"], "cols": [[1, 2], [3, 4]]}
+        assert "off" not in p[1]["options"]["cm"]
+        # A layer with no entry, and a graph with no table, are left.
+        assert p[3]["options"]["cm"].get("off") == 1
+        assert out["graphs"][1] == spec["graphs"][1]
+        assert spec["graphs"][0]["plots"][0]["options"]["cm"].get("off") == 1
+        # The function points' step runs it too (the served page's path).
+        both = getattr(dr, "_dash_attach_function_points")(spec)
+        assert both["graphs"][0]["plots"][0]["options"]["cm"]["points"] == {
+            "x": [1, 2], "y": [3, 4]}
+
     def test_the_transport(self):
         attach = getattr(dr, "_dash_attach_function_points")
         P1 = {"x0": 0, "dx": 1, "y": [1]}

@@ -8935,6 +8935,148 @@ void _dash_fpts_drop(string scalar nm)
     p = _dash_fpts_path(nm)
     if (p == "") return
     if (fileexists(p)) (void) _unlink(p)
+    p = _dash_spts_path(nm)
+    if (fileexists(p)) (void) _unlink(p)
+}
+
+// The points of a graph Stata's own command drew (the stored-points
+// route, _dash_cmd_stata_points), off the macro as the function points
+// are (WP-57b 57b-05; BUGS.md 14dec2026): Stata keeps a macro to
+// c(macrolen) characters and st_global() past it truncates in silence,
+// so bayesgraph matrix at 10,000 draws could not be kept.  The route's
+// layers add their points to the Mata string _dash_spts_acc, one entry
+// a layer, "<layer>":{"points":{..}[,"mx":{"cols":[..]}]}; the layer's
+// member in the graph's text holds "off":1 in their place.  A named
+// graph's table is filed in the session's points folder beside its
+// function points (sp-<hex>.txt); a one-line graph's goes from the
+// string to the spec.  The spec carries them as the top-level member
+// "stored_points":{"<name>":{..}}, which the renderers put back on the
+// layers (_dash_attach_function_points).
+void _dash_spts_reset()
+{
+    external string scalar _dash_spts_acc
+    external string colvector _dash_spts_b
+
+    _dash_spts_acc = ""
+    _dash_spts_b = J(0, 1, "")
+}
+
+// The points written for layer `layer' of the graph being read
+// ("points":{..}), or "": for the route's own readers of a layer's
+// points (sts graph's labelled layer, cusum's order).
+string scalar _dash_spts_body(real scalar layer)
+{
+    external string colvector _dash_spts_b
+
+    if (_dash_spts_b == J(0, 0, "")) return("")
+    return(layer >= 1 & layer <= rows(_dash_spts_b) ? _dash_spts_b[layer] : "")
+}
+
+void _dash_spts_add(real scalar layer, string scalar body)
+{
+    external string scalar _dash_spts_acc
+    external string colvector _dash_spts_b
+
+    if (_dash_spts_acc == J(0, 0, "")) _dash_spts_acc = ""
+    if (_dash_spts_b == J(0, 0, "")) _dash_spts_b = J(0, 1, "")
+    if (layer >= 1) {
+        if (rows(_dash_spts_b) < layer) _dash_spts_b = _dash_spts_b \ J(layer - rows(_dash_spts_b), 1, "")
+        _dash_spts_b[layer] = body
+    }
+    _dash_spts_acc = _dash_spts_acc + (_dash_spts_acc == "" ? "" : ",") + char(34) + strofreal(layer) + char(34) + ":{" + body + "}"
+}
+
+// More for the layer added last (a graph matrix's series).
+void _dash_spts_more(string scalar body)
+{
+    external string scalar _dash_spts_acc
+
+    if (_dash_spts_acc == J(0, 0, "") | _dash_spts_acc == "") return
+    _dash_spts_acc = substr(_dash_spts_acc, 1, strlen(_dash_spts_acc) - 1) + "," + body + "}"
+}
+
+// The table gathered, "{..}" or "", and the string emptied.
+string scalar _dash_spts_take()
+{
+    external string scalar _dash_spts_acc
+    string scalar t
+
+    if (_dash_spts_acc == J(0, 0, "")) _dash_spts_acc = ""
+    t = _dash_spts_acc == "" ? "" : "{" + _dash_spts_acc + "}"
+    _dash_spts_acc = ""
+    return(t)
+}
+
+string scalar _dash_spts_path(string scalar nm)
+{
+    string scalar d
+
+    d = st_global("dash__fpdir")
+    if (d == "" | nm == "") return("")
+    return(pathjoin(d, "sp-" + invtokens(inbase(16, ascii(nm)), "") + ".txt"))
+}
+
+// Files graph nm's table (the folder is _dash_fpts_open's).
+void _dash_spts_put(string scalar nm, string scalar txt)
+{
+    string scalar p
+    real scalar   fh
+
+    p = _dash_spts_path(nm)
+    if (p == "") return
+    if (fileexists(p)) (void) _unlink(p)
+    if (txt == "") return
+    fh = fopen(p, "w")
+    fwrite(fh, txt)
+    fclose(fh)
+}
+
+// _dash_spts_joined(nm) -- graph nm's text with each layer's stored
+// points where "off":1 stands, as the renderers join them: what the
+// graph holds, whole (for a reader of the graph's text: the
+// certification scripts).  A graph with no table is its text.
+string scalar _dash_spts_joined(string scalar nm)
+{
+    string scalar j, t, out, k, body, mark, rest
+    real scalar   p, a, b, e
+
+    j = st_global("dash_json_" + nm)
+    t = _dash_spts_get(nm)
+    if (t == "") return(j)
+    out = ""
+    mark = char(34) + "off" + char(34) + ":1"
+    while ((p = strpos(j, mark)) > 0) {
+        // (The member reads "layer":k,"base":"<type>","off":1.)
+        k = ustrregexm(substr(j, 1, p - 1), char(34) + "layer" + char(34) + ":([0-9]+)," + char(34) + "base" + char(34) + ":" + char(34) + "[A-Za-z_0-9]*" + char(34) + ",$") ? ustrregexs(1) : ""
+        body = mark
+        a = k == "" ? 0 : strpos(t, char(34) + k + char(34) + ":{" + char(34) + "points" + char(34))
+        if (a > 0) {
+            a = a + strlen(k) + 4
+            rest = substr(t, a, .)
+            b = ustrregexm(rest, "\}," + char(34) + "[0-9]+" + char(34) + ":\{" + char(34) + "points" + char(34)) ? strpos(rest, ustrregexs(0)) : 0
+            e = b > 0 ? b - 1 : strlen(rest) - 2
+            body = substr(rest, 1, e)
+        }
+        out = out + substr(j, 1, p - 1) + body
+        j = substr(j, p + strlen(mark), .)
+    }
+    return(out + j)
+}
+
+// Graph nm's table, or "" when it has none.
+string scalar _dash_spts_get(string scalar nm)
+{
+    string scalar p, txt, s
+    real scalar   fh
+
+    p = _dash_spts_path(nm)
+    if (p == "") return("")
+    if (!fileexists(p)) return("")
+    fh = fopen(p, "r")
+    txt = ""
+    while ((s = fread(fh, 1048576)) != J(0, 0, "")) txt = txt + s
+    fclose(fh)
+    return(txt)
 }
 
 // Removes every graph's file of this session's points folder (dash clear).
@@ -8947,6 +9089,8 @@ void _dash_fpts_clear()
     d = st_global("dash__fpdir")
     if (d == "") return
     f = dir(d, "files", "fp-*.txt")
+    for (i = 1; i <= rows(f); i++) (void) _unlink(pathjoin(d, f[i]))
+    f = dir(d, "files", "sp-*.txt")
     for (i = 1; i <= rows(f); i++) (void) _unlink(pathjoin(d, f[i]))
 }
 
@@ -9049,6 +9193,21 @@ void _dash_fn_spec_tail(string scalar path, string scalar names,
     _dash_cg_list = J(0, 4, "")
     tail = ""
     if (out != "") tail = "," + q + "function_points" + q + ":{" + out + "}"
+    // The stored points of graphs Stata's own commands drew: a named
+    // graph's from its file, the one-line graph's from the string.
+    out = ""
+    if (strtrim(names) == "") {
+        txt = _dash_spts_take()
+        if (txt != "") out = q + q + ":" + txt
+    }
+    else {
+        nm = tokens(names)
+        for (i = 1; i <= cols(nm); i++) {
+            txt = _dash_spts_get(nm[i])
+            if (txt != "") out = out + (out == "" ? "" : ",") + q + nm[i] + q + ":" + txt
+        }
+    }
+    if (out != "") tail = tail + "," + q + "stored_points" + q + ":{" + out + "}"
     if (cgt != "") tail = tail + "," + q + "contour_grids" + q + ":{" + cgt + "}"
     fh = fopen(path, "a")
     fwrite(fh, tail + "}")
