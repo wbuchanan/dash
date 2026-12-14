@@ -278,7 +278,7 @@ _ALONE_COMMAND_WORDS = frozenset({
     "rocregplot", "npgraph", "fracplot", "marginsplot", "sts",
     "screeplot", "scree", "loadingplot", "scoreplot", "coefpath", "cvplot",
     "bicplot", "cabiplot", "caprojection", "mcaplot", "mcaprojection",
-    "mdsconfig", "mdsshepard", "procoverlay"})
+    "mdsconfig", "mdsshepard", "procoverlay", "teoverlap", "lateoverlap"})
 #: The two-word commands, in the spellings Stata takes for the second
 #: word (the first-words table's), and each line's key in that table.
 _TWO_WORD_COMMANDS = frozenset(
@@ -295,7 +295,27 @@ _TWO_WORD_ALONE_KEYS = frozenset({
     "c_estat_aroots", "c_estat_acplot", "c_estat_sbcusum",
     "c_estat_gofplot", "c_cluster_dendrogram", "c_cluster_tree",
     "c_meta_funnelplot", "c_meta_labbeplot", "c_meta_galbraithplot",
-    "c_estat_bubbleplot"})
+    "c_estat_bubbleplot", "c_tebalance_box", "c_tebalance_density",
+    "c_teffects_overlap", "c_estat_trendplots", "c_estat_grangerplot",
+    "c_estat_atetplot", "c_estat_aggregation", "c_estat_effectsplot"})
+#: The commands whose graph is named by their second word (WP-57b):
+#: ``{table key: ((subcommand, the letters Stata needs of it, whether
+#: Stata needs something after it), ...)}``, as measured
+#: (test/fixtures/wp57b_command_words_truth.json).  Stata refuses the
+#: word alone and any other second word; bayesgraph draws nothing
+#: without a parameter, bmagraph coefdensity and categraph iateplot
+#: nothing without a variable.
+_SUBCOMMANDS = {
+    "c_categraph": (("histogram", 4, False), ("iateplot", 5, True),
+                    ("gateplot", 5, False)),
+    "c_irtgraph": (("icc", 3, False), ("tcc", 3, False),
+                   ("iif", 3, False), ("tif", 3, False)),
+    "c_bayesgraph": (("trace", 5, True), ("ac", 2, True),
+                     ("cusum", 5, True), ("histogram", 4, True),
+                     ("kdensity", 5, True), ("matrix", 6, True),
+                     ("diagnostics", 4, True)),
+    "c_bmagraph": (("pmp", 3, False), ("msize", 2, False),
+                   ("varmap", 6, False), ("coefdensity", 8, True))}
 #: The commands that draw only with an option, and those that do not
 #: draw with one: ``{table key: ((option, the letters Stata needs of
 #: it), ...)}``, as measured (groups "graph", "nograph", "opt",
@@ -315,7 +335,9 @@ _DRAWS_WITH = {
     # gsdesign and gsbounds with graphbounds, graphb at the least.)
     "c_power": (("graph", 2),), "c_ciwidth": (("graph", 2),),
     "c_gsdesign": (("graphbounds", 6),),
-    "c_gsbounds": (("graphbounds", 6),)}
+    "c_gsbounds": (("graphbounds", 6),),
+    # (WP-57b: estat aggregation draws with graph, whole.)
+    "c_estat_aggregation": (("graph", 5),)}
 _DRAWS_WITHOUT = {
     "c_lroc": (("nograph", 3),), "c_lsens": (("nograph", 3),),
     "c_ac": (("nograph", 7),), "c_pac": (("nograph", 7),),
@@ -631,7 +653,9 @@ def _match(masked, pos):
     the option it draws with (roctab, ltable, tabodds, estat phtest
     ...), without the one that stops its graph (lroc, xcorr, estat
     aroots ...), `sts' not before another subcommand, and the two-word
-    commands (55-11 DC-1, 56-08 DC-1); a do-file line is reported."""
+    commands (55-11 DC-1, 56-08 DC-1); categraph, irtgraph, bayesgraph
+    and bmagraph before a second word Stata draws from (57b-08); a
+    do-file line is reported."""
     w1, e1 = _word(masked, pos)
     if not w1 or not _bounded(masked, e1):
         return None
@@ -674,6 +698,18 @@ def _match(masked, pos):
         return None
     if w1 in _SHORTCUT_WORDS or w1 in _COMMAND_WORDS:
         if w1 == "sts" and w2 and w2 not in _STS_GRAPH_WORDS:
+            return None
+        subs = _SUBCOMMANDS.get(_KEY_OF.get((w1,)))
+        if subs is not None:
+            # A command whose second word names its graph: sent to
+            # dash in the spellings Stata draws from.
+            for name, least, more in subs:
+                if len(w2) >= least and name.startswith(w2) \
+                        and _bounded(masked, e2):
+                    rest = masked[e2:].strip(" \t\r\n")
+                    if more and (not rest or rest.startswith(",")):
+                        return None
+                    return pos, pos, "dash ", "rewritten"
             return None
         if (masked[e1:].strip(" \t\r\n") or w1 in _ALONE_COMMAND_WORDS) \
                 and _draws(_KEY_OF.get((w1,)), masked, e1):

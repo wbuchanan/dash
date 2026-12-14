@@ -299,13 +299,16 @@ class TestTheTableFollowsStata:
                 assert v["cmd"].count("\n") == 3, k
 
     @pytest.mark.parametrize("group", _GROUPS + _FAMILY_GROUPS
-                             + _COMMAND_GROUPS + ("wp55", "wp56", "wp57"))
+                             + _COMMAND_GROUPS
+                             + ("wp55", "wp56", "wp57", "wp57b"))
     def test_group(self, group):
-        if group in ("wp55", "wp56", "wp57"):
+        if group in ("wp55", "wp56", "wp57", "wp57b"):
             # The commands that draw from a fitted model or from margins
             # (WP-55), the time-series, survival and epidemiology graphs
             # (WP-56) and the control charts, multivariate, meta, power
-            # and lasso plots (WP-57a): a line is rewritten if and only if Stata
+            # and lasso plots (WP-57a), and the treatment-effect, item-
+            # response, Bayesian and model-averaging graphs (WP-57b): a
+            # line is rewritten if and only if Stata
             # drew from it (with the model it needs in memory: the same
             # line after another model is the same line).
             with open(os.path.join(_HERE, "fixtures",
