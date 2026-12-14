@@ -211,7 +211,21 @@
       "gsbounds",
       "coefpath",
       "cvplot",
-      "bicplot"
+      "bicplot",
+      "tebalancedensity",
+      "tebalancebox",
+      "teffectsoverlap",
+      "lateoverlap",
+      "latebaldensity",
+      "estattrendplots",
+      "estatgrangerplot",
+      "estatatetplot",
+      "estataggregation",
+      "estateffectsplot",
+      "categraph",
+      "irtgraph",
+      "bayesgraph",
+      "bmagraph"
     ],
     "stata_version": "19.5"
   },

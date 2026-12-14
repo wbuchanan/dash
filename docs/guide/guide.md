@@ -261,6 +261,14 @@ Choose a line in the filter: the averages, the ranges and the defect counts are 
 
 @example quality 1100
 
+## Treatment-effect, item-response, Bayesian and model-averaging graphs
+
+The graphs Stata draws after its treatment-effects, difference-in-differences, mediation, item-response, Bayesian and model-averaging estimators are typed as for Stata with `dash` in front, after the model is fitted: `dash tebalance density`, `dash tebalance box`, `dash teffects overlap`, `dash lateoverlap` and `dash latebalance density`; `dash estat trendplots`, `dash estat grangerplot`, `dash estat atetplot`, `dash estat aggregation` with `graph` and `dash estat effectsplot`; `dash categraph`, `dash irtgraph`, `dash bayesgraph` and `dash bmagraph` with the second word that names the graph. Stata computes every number and dash draws it: the options are Stata's, and so are the refusals.
+
+Choose a race in the filter: the scatter keeps the women chosen. The overlap plot, the balance densities and the balance boxes were computed from the model fitted on all the women, so they stay as built, faded, and a line by the filter says so. Every graph of this section behaves that way.
+
+@example effects 1100
+
 ## Jupyter notebooks
 
 In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar`, `graph dot`, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines are drawn by `dash` too, and so are the distribution commands (`qnorm`, `gladder` and the others) and the graphs from a fitted model (`marginsplot` right after `margins`, `rvfplot` after `regress` and the others); a cell's `histogram`, `kdensity`, `lowess` or `lpoly` line gives the Stata command's picture. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.

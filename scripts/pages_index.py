@@ -117,7 +117,21 @@ FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "gra
                  "estatbubbleplot": "estat bubbleplot", "power": "power",
                  "ciwidth": "ciwidth", "gsdesign": "gsdesign",
                  "gsbounds": "gsbounds", "coefpath": "coefpath",
-                 "cvplot": "cvplot", "bicplot": "bicplot"}
+                 "cvplot": "cvplot", "bicplot": "bicplot",
+                 # WP-57b: the treatment-effect, item-response, Bayesian and
+                 # model-averaging graphs.
+                 "tebalancedensity": "tebalance density",
+                 "tebalancebox": "tebalance box",
+                 "teffectsoverlap": "teffects overlap",
+                 "lateoverlap": "lateoverlap",
+                 "latebaldensity": "latebalance density",
+                 "estattrendplots": "estat trendplots",
+                 "estatgrangerplot": "estat grangerplot",
+                 "estatatetplot": "estat atetplot",
+                 "estataggregation": "estat aggregation",
+                 "estateffectsplot": "estat effectsplot",
+                 "categraph": "categraph", "irtgraph": "irtgraph",
+                 "bayesgraph": "bayesgraph", "bmagraph": "bmagraph"}
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"

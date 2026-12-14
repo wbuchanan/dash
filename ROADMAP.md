@@ -5853,6 +5853,52 @@ Together 60.2 MB.
 
 - **Gate (13dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the output record and the stored model and page records were not re-taken.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's and packaging Python tests, the whole of `test_wp57_truth.cscript` in Stata at 0.7.0 (all checks passed), and the guide page under a filter in headless Chrome.  The notebook end-to-end file was not run and has no cell of these commands.
 
+## WP-57b · Treatment-effect, item-response, Bayesian and model-averaging graphs — DONE
+
+As a Stata user with existing code, I want `tebalance density` and `teffects overlap` after `teffects`, `estat trendplots` after `didregress`, `irtgraph icc` after `irt`, `bayesgraph diagnostics` after a Bayesian model and `bmagraph pmp` after `bmaregress`, drawn by dash with dash in front, so that these graphs join my other graphs on one interactive dashboard, in saved pages and notebooks.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/index.md, which holds them in full: the trial run, the rulings D123, D133 and Q-57b.1, and the sections 57b-01 to 57b-08.  This is part 2 of WP-57 (P4-2), at 0.7.1.
+
+- **Trial run (57b-01).**  Every form draws a twoway, by() or combined graph Stata builds; the measured cases are `test/fixtures/teib_cases_truth.json`.
+- **Balance and overlap plots (57b-02).**  `tebalance density`, `tebalance box`, `teffects overlap` (`teoverlap`), `lateoverlap`, `latebalance density`; a box plot read from Stata's numbers as boxes, whiskers, caps, medians and outside values.
+- **Difference-in-differences, mediation and heterogeneous effects (57b-03).**  `estat trendplots`, `estat grangerplot`, `estat atetplot`, `estat aggregation` with `graph`, `estat effectsplot`, `categraph histogram`, `gateplot` and `iateplot`.
+- **Item response (57b-04).**  `irtgraph icc`, `tcc`, `iif` and `tif`; a plot on a second y axis read from its own plot region.
+- **Bayesian graphs (57b-05).**  `bayesgraph trace`, `ac`, `cusum`, `histogram`, `kdensity`, `matrix` and `diagnostics`: a graph a parameter or a chain under Stata's names, one graph of panels with `byparm` or `combine`.  A graph's points are kept beside it, so a graph of any size Stata draws is drawn.
+- **Model averaging (57b-06).**  `bmagraph pmp`, `msize`, `varmap` and `coefdensity`.
+- **Filters (57b-07, Q-57b.1).**  Every graph of this package comes from a fitted model: under a filter it is kept as built and marked, and none is counted again.
+- **Help, notebooks, gallery and guide (57b-08).**  In a dash cell a line of these commands is rewritten to dash where Stata would draw from it (measured: `test/fixtures/wp57b_command_words_truth.json`, 151 lines); the help has a section on the commands and their differences; the gallery has a page for each command and the guide an example (`effects.do`); the version is 0.7.1.
+
+### Image pairs
+
+Each command was laid beside Stata's own picture with `scripts/corpus/pairs.py` (D90): 137 pairs in `scripts/corpus/teib_pairs.jsonl`.  Open in BUGS.md at the close, both older than this package: a by() panel's label stands about 8 px low in its strip, and a label that runs past the plot region's edge is cut there.  Documented limits: a title Stata writes with one part in bold is drawn in one weight (D71), and a subscript with no Unicode form is drawn as a plain letter.
+
+### Gallery pages
+
+One gallery page a command, 38 examples on 14 pages, each the Stata command of a judged pair under that pair's setup, beside dash's live graph; sizes and the time to open in headless Chrome as the build measured them on 14dec2026 (Bokeh 3.9).  No test holds these numbers.  `teoverlap` has no page of its own: it is another word for `teffects overlap`.
+
+| Command | Page | Examples | File | Opens in |
+| --- | --- | --- | --- | --- |
+| tebalance density | `tebalancedensity.html` | 2 | 2.65 MB | 0.42 s |
+| tebalance box | `tebalancebox.html` | 2 | 2.52 MB | 0.51 s |
+| teffects overlap | `teffectsoverlap.html` | 2 | 2.28 MB | 0.25 s |
+| lateoverlap | `lateoverlap.html` | 1 | 1.96 MB | 0.15 s |
+| latebalance density | `latebaldensity.html` | 1 | 2.15 MB | 0.23 s |
+| estat trendplots | `estattrendplots.html` | 2 | 2.17 MB | 0.23 s |
+| estat grangerplot | `estatgrangerplot.html` | 2 | 1.93 MB | 0.18 s |
+| estat atetplot | `estatatetplot.html` | 2 | 2.65 MB | 0.50 s |
+| estat aggregation | `estataggregation.html` | 2 | 2.14 MB | 0.21 s |
+| estat effectsplot | `estateffectsplot.html` | 1 | 1.87 MB | 0.17 s |
+| categraph | `categraph.html` | 3 | 2.38 MB | 0.25 s |
+| irtgraph | `irtgraph.html` | 6 | 2.53 MB | 0.28 s |
+| bayesgraph | `bayesgraph.html` | 8 | 3.30 MB | 0.48 s |
+| bmagraph | `bmagraph.html` | 4 | 2.25 MB | 0.23 s |
+
+Together 32.8 MB.
+
+- **Gate (14dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the output record and the stored model and page records were not re-taken.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's and packaging Python tests, the whole of `test_wp57b_truth.cscript` in Stata, and the guide page under a filter in headless Chrome.  The notebook end-to-end file was not run and has no cell of these commands.
+
 ## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
 
 Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.
