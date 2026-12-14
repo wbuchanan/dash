@@ -18,6 +18,10 @@ d Stata's control charts, multivariate, meta-analysis, power and lasso
 d plots (cchart, xchart, shewhart, cusum, screeplot, biplot, cluster
 d dendrogram, meta funnelplot, power's graphs, coefpath and the others,
 d from Stata's own numbers),
+d Stata's treatment-effect, item-response, Bayesian and model-averaging
+d graphs (tebalance, teffects overlap, estat trendplots, estat atetplot,
+d categraph, irtgraph, bayesgraph, bmagraph and the others, from Stata's
+d own numbers),
 d multi-graph layouts, linked brushing, filter widgets
 d (dropdown/multi/slider/range) and KPI cards.  Options are written as
 d for twoway: what twoway refuses is refused, the options dash draws are
@@ -43,8 +47,8 @@ d dependencies and installs the missing Python packages; where the
 d Python refuses pip installs (PEP 668), -dash_setup, venv(path)-
 d sets up a private environment instead.
 d
-d Version: 0.7.0  13dec2026
-d Distribution-Date: 20261213
+d Version: 0.7.1  14dec2026
+d Distribution-Date: 20261214
 d Author: Billy Buchanan
 d Support: william@williambuchanan.net
 d KW: twoway
@@ -70,6 +74,11 @@ d KW: cluster dendrogram
 d KW: meta funnelplot
 d KW: power graph
 d KW: coefpath
+d KW: tebalance
+d KW: teffects overlap
+d KW: irtgraph
+d KW: bayesgraph
+d KW: bmagraph
 d KW: dashboard
 d KW: bokeh
 d KW: interactive graphics

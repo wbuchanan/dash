@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.7.0  13dec2026}{...}
+{* *! version 0.7.1  14dec2026}{...}
 {viewerjumpto "Syntax"            "dash##syntax"}{...}
 {viewerjumpto "Description"       "dash##description"}{...}
 {viewerjumpto "Installation"      "dash##install"}{...}
@@ -15,6 +15,8 @@
 {viewerjumpto "Differences from Stata's time-series and survival graphs" "dash##differences_tsst"}{...}
 {viewerjumpto "Control charts, multivariate, meta-analysis, power and lasso plots" "dash##mvqcforms"}{...}
 {viewerjumpto "Differences from Stata's control charts and the other plots" "dash##differences_mvqc"}{...}
+{viewerjumpto "Treatment-effect, item-response, Bayesian and model-averaging graphs" "dash##teibforms"}{...}
+{viewerjumpto "Differences from Stata's treatment-effect, item-response and Bayesian graphs" "dash##differences_teib"}{...}
 {viewerjumpto "Subcommands"       "dash##subcommands"}{...}
 {viewerjumpto "The registry"      "dash##registry"}{...}
 {viewerjumpto "Dashboard Options" "dash##dashboard_options"}{...}
@@ -256,6 +258,15 @@ meta-analysis plots, the graphs of {cmd:power}, {cmd:ciwidth},
 {cmd:cluster dendrogram}, {cmd:meta funnelplot}, {cmd:coefpath} and
 more; see
 {help dash##mvqcforms:Control charts, multivariate, meta-analysis, power and lasso plots}.
+
+{pstd}
+{cmd:dash} draws Stata's graphs after its treatment-effects,
+difference-in-differences, mediation, item-response, Bayesian and
+model-averaging estimators -- {cmd:tebalance density},
+{cmd:teffects overlap}, {cmd:estat trendplots}, {cmd:estat atetplot},
+{cmd:categraph}, {cmd:irtgraph}, {cmd:bayesgraph}, {cmd:bmagraph} and
+more; see
+{help dash##teibforms:Treatment-effect, item-response, Bayesian and model-averaging graphs}.
 
 {pstd}
 In a Jupyter notebook, {cmd:dash} draws {cmd:twoway}'s graphs in the cell; see
@@ -3084,6 +3095,132 @@ lasso plots.
     graph's size of Stata's place.
 
 
+{marker teibforms}{...}
+{title:Treatment-effect, item-response, Bayesian and model-averaging graphs}
+
+{pstd}
+{cmd:dash} draws the graphs Stata draws after its treatment-effects
+estimators, its difference-in-differences, mediation and
+heterogeneous-effects estimators, {cmd:irt}, the Bayesian estimators
+and {cmd:bmaregress}, in saved pages and in notebooks.  Fit the model
+({cmd:teffects}, {cmd:stteffects}, {cmd:telasso}, {cmd:lateffects},
+{cmd:didregress}, {cmd:xtdidregress}, {cmd:hdidregress},
+{cmd:xthdidregress}, {cmd:mediate}, {cmd:cate}, {cmd:irt},
+{cmd:bayes:}, {cmd:bayesmh}, {cmd:bmaregress}) as always, then type the
+graph command as you type it for Stata, with {cmd:dash} in front:
+
+{p 8 16 2}{cmd:dash tebalance density} | {cmd:tebalance box} [{varname}] [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash teffects overlap} | {cmd:teoverlap} | {cmd:lateoverlap} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash latebalance density} {varname} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash estat trendplots} | {cmd:estat grangerplot} | {cmd:estat atetplot} | {cmd:estat effectsplot} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash estat aggregation,} {cmd:graph}[{cmd:(}{it:graphopts}{cmd:)}] [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash categraph histogram} | {cmd:gateplot} | {cmd:iateplot} {varname} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash irtgraph icc} | {cmd:tcc} | {cmd:iif} | {cmd:tif} [{varlist}] [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash bayesgraph trace} | {cmd:ac} | {cmd:cusum} | {cmd:histogram} | {cmd:kdensity} | {cmd:matrix} | {cmd:diagnostics} {it:spec} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash bmagraph pmp} | {cmd:msize} | {cmd:varmap} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash bmagraph coefdensity} {varlist} [{cmd:,} {it:options}]{p_end}
+
+{pstd}
+The syntax, the options and what each command needs are Stata's: see
+{helpb tebalance density}, {helpb tebalance box},
+{helpb teffects overlap}, {helpb lateoverlap},
+{helpb latebalance density}, {helpb didregress postestimation},
+{helpb hdidregress postestimation}, {helpb mediate postestimation},
+{helpb cate postestimation}, {helpb irtgraph}, {helpb bayesgraph} and
+{helpb bmagraph}.  {cmd:dash teoverlap} is {cmd:dash teffects overlap},
+as in Stata, and the words are taken as short as Stata takes them:
+{cmd:tebalance den}, {cmd:latebalance den}, {cmd:estat trendplot},
+{cmd:estat atetp}, {cmd:estat aggreg}, {cmd:estat effectsp},
+{cmd:categraph hist}, {cmd:gatep} and {cmd:iatep},
+{cmd:bayesgraph hist}, {cmd:kdens} and {cmd:diag}, {cmd:bmagraph ms}
+and {cmd:coefdens}.  This section and the list after it say only what
+is different.
+
+{pstd}
+{ul:Stata computes, dash draws.}  As for the
+{help dash##modelforms:graphs from a fitted model}, {cmd:dash} runs
+Stata's own command, without its graph, and draws the plots, titles,
+notes, axis labels and legend Stata's command made: every option
+Stata's command takes is taken, what Stata prints is printed, and
+where Stata stops -- no estimates, an estimator the command does not
+follow, a qualifier or an option the command does not take, a word
+shorter than Stata takes -- the message and the return code are
+Stata's.  The data, the estimation results and Stata's graphs in
+memory are as they were; {cmd:r()} holds what Stata's command leaves.
+{cmd:dash}'s own {cmd:name()}, {cmd:table} and {cmd:hover()} are taken
+on every one.
+
+{pstd}
+{ul:A command that draws only when asked.}  {cmd:estat aggregation}
+draws only with {cmd:graph} or {cmd:graph()}, typed whole as Stata
+needs it.  Without it {cmd:dash} runs Stata's command as typed, draws
+nothing, registers no graph, and says so in one note.  The graph's own
+options are typed inside {cmd:graph()}, as in Stata.
+
+{pstd}
+{ul:Several panels, several graphs.}  {cmd:tebalance density} and
+{cmd:tebalance box} draw the raw sample beside the weighted or matched
+one; {cmd:estat trendplots} its two diagnostics under one legend;
+{cmd:estat atetplot} a panel a cohort; {cmd:irtgraph tif, se} the
+standard error on a second y axis; {cmd:bayesgraph diagnostics} the
+trace, histogram, autocorrelation and density of a parameter in one
+graph; {cmd:bmagraph coefdensity} the density with the probability of
+noninclusion on a second y axis.  Where Stata makes a graph a
+parameter, a chain or a coefficient ({cmd:bayesgraph} with several
+parameters or with {cmd:sepchains}, {cmd:bmagraph coefdensity} with
+several variables), each is one of dash's graphs, registered under the
+name typed and its number, as Stata numbers them; with {cmd:byparm} or
+{cmd:combine} they are one graph of panels, as in Stata.  After several
+chains each chain is a plot of its own.
+
+{pstd}
+{ul:Filters.}  Every graph of this section is drawn from a fitted
+model's results: when a filter of the page moves it is kept as built
+and marked -- its plots are faded, a caption says they were computed
+before the filter, and the page says in a line by the filters "This
+graph was drawn from a fitted model; it does not change when the page
+is filtered."  None is counted again.
+
+
+{marker differences_teib}{...}
+{title:Differences from Stata's treatment-effect, item-response and Bayesian graphs}
+
+{phang2}1.  {ul:Overlays.}  None of these commands can be joined to
+    another plot with {cmd:||} or parentheses: {cmd:dash} refuses the
+    line with the message and the code Stata's command gives for it.
+    {cmd:addplot()} is passed to Stata's command, which draws or
+    refuses it.
+
+{phang2}2.  {ul:A filter changes nothing.}  The model was fitted on
+    the data as they were when the graph was made; the page does not
+    fit it again, so no curve, bar, box or interval follows a filter.
+
+{phang2}3.  {ul:Part of a title in bold.}  A title Stata writes with
+    one part in bold is drawn in one weight; see
+    {help dash##partial_markup:Markup on part of a text}.
+
+{phang2}4.  {ul:Raised and lowered letters.}  A subscript with no
+    Unicode form in a title or label Stata writes is drawn as a plain
+    letter; {cmd:dash} says so in a note.
+
+{phang2}5.  {ul:A panel's label.}  The label of a {cmd:by()} panel
+    stands a little lower in its strip than Stata's (about 8 pixels on
+    a graph 720 wide).
+
+{phang2}6.  {ul:Hover.}  A point shows its values.  Stata's pictures
+    have no hover.
+
+{phang2}7.  {ul:The graph is made once more by Stata.}  Each of these
+    commands runs Stata's command when {cmd:dash} registers the graph,
+    so it takes the time Stata's command takes; {cmd:bayesgraph} with
+    {cmd:sepchains} or {cmd:matrix} after several chains runs it once
+    a chain.
+
+{phang2}8.  {ul:Places within a few pixels.}  Each command was laid
+    beside Stata's own picture: what is drawn stands within 2% of the
+    graph's size of Stata's place.
+
+
 {marker subcommands}
 {title:Subcommands}
 
@@ -3584,8 +3721,9 @@ its plot types), and of {cmd:graph bar}, {cmd:graph hbar} and
 and of the commands of
 {help dash##cmdforms:Stata's distribution commands},
 {help dash##modelforms:Graphs from a fitted model},
-{help dash##tsstforms:Time-series, survival and epidemiology graphs} and
-{help dash##mvqcforms:Control charts, multivariate, meta-analysis, power and lasso plots},
+{help dash##tsstforms:Time-series, survival and epidemiology graphs},
+{help dash##mvqcforms:Control charts, multivariate, meta-analysis, power and lasso plots} and
+{help dash##teibforms:Treatment-effect, item-response, Bayesian and model-averaging graphs},
 each under its own word.  A command that is none of these draws a Stata
 graph through {cmd:twoway} as before; its picture can be drawn with
 {cmd:dash} from the numbers it plots, as these three recipes do for
@@ -5030,6 +5168,7 @@ after {cmd:else} and a one-line {cmd:if}'s condition:
 {p2col:{cmd:rvfplot}, {cmd:rvpplot}, {cmd:avplot}, {cmd:avplots}, {cmd:cprplot}, {cmd:acprplot}, {cmd:lvr2plot}, {cmd:lroc}, {cmd:lsens}, {cmd:rocplot}, {cmd:rocregplot}, {cmd:npgraph}, {cmd:fracplot}, {cmd:fp plot}, {cmd:marginsplot}, {cmd:estat coefplot}, {cmd:estat waldplot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:ac}, {cmd:pac}, {cmd:xcorr}, {cmd:pergram}, {cmd:cumsp}, {cmd:wntestb}, {cmd:xtline}, {cmd:fcast graph}, {cmd:irf graph}, {cmd:irf cgraph}, {cmd:irf ograph}, {cmd:estat sbcusum}, {cmd:estat aroots}, {cmd:estat acplot}, {cmd:bayesfcast graph}, {cmd:bayesirf graph}, {cmd:bayesirf cgraph}, {cmd:bayesirf ograph}, {cmd:sts graph}, {cmd:stcurve}, {cmd:stphplot}, {cmd:stcoxkm}, {cmd:stintphplot}, {cmd:stintcoxnp}, {cmd:estat gofplot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:cchart}, {cmd:pchart}, {cmd:rchart}, {cmd:xchart}, {cmd:shewhart}, {cmd:serrbar}, {cmd:cusum}, {cmd:screeplot}, {cmd:scree}, {cmd:loadingplot}, {cmd:scoreplot}, {cmd:biplot}, {cmd:cluster dendrogram}, {cmd:cluster tree}, {cmd:cabiplot}, {cmd:caprojection}, {cmd:mcaplot}, {cmd:mcaprojection}, {cmd:mdsconfig}, {cmd:mdsshepard}, {cmd:procoverlay}, {cmd:meta funnelplot}, {cmd:meta labbeplot}, {cmd:meta galbraithplot}, {cmd:estat bubbleplot}, {cmd:coefpath}, {cmd:cvplot}, {cmd:bicplot}}the same, with {cmd:dash} in front{p_end}
+{p2col:{cmd:tebalance box}, {cmd:tebalance density}, {cmd:teffects overlap}, {cmd:teoverlap}, {cmd:lateoverlap}, {cmd:latebalance density}, {cmd:estat trendplots}, {cmd:estat grangerplot}, {cmd:estat atetplot}, {cmd:estat effectsplot}, {cmd:categraph histogram}, {cmd:categraph gateplot}, {cmd:categraph iateplot}, {cmd:irtgraph icc}, {cmd:irtgraph tcc}, {cmd:irtgraph iif}, {cmd:irtgraph tif}, {cmd:bayesgraph trace}, {cmd:bayesgraph ac}, {cmd:bayesgraph cusum}, {cmd:bayesgraph histogram}, {cmd:bayesgraph kdensity}, {cmd:bayesgraph matrix}, {cmd:bayesgraph diagnostics}, {cmd:bmagraph pmp}, {cmd:bmagraph msize}, {cmd:bmagraph varmap}, {cmd:bmagraph coefdensity}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}
@@ -5083,6 +5222,26 @@ only when they hold the option {cmd:graph} or {cmd:graph()} (from
 that draws nothing in Stata is left to Stata: a chart, {cmd:cusum} or
 {cmd:biplot} with {cmd:nograph}, {cmd:cluster list},
 {cmd:cluster generate}, {cmd:meta summarize}, {cmd:meta set}.
+
+{pstd}
+Of the treatment-effect, item-response, Bayesian and model-averaging
+graphs, {cmd:tebalance box}, {cmd:tebalance density},
+{cmd:teffects overlap}, {cmd:teoverlap}, {cmd:lateoverlap},
+{cmd:estat trendplots}, {cmd:estat grangerplot}, {cmd:estat atetplot}
+and {cmd:estat effectsplot} are rewritten with nothing after them too;
+the words are taken as short as Stata takes them ({cmd:tebalance den},
+{cmd:estat trendplot}, {cmd:estat atetp}, {cmd:estat effectsp},
+{cmd:categraph hist}, {cmd:bayesgraph diag}, {cmd:bmagraph ms}).
+Lines of {cmd:estat aggregation} are rewritten only when they hold the
+option {cmd:graph} or {cmd:graph()}; lines of {cmd:bayesgraph} only
+with a parameter after the second word, lines of
+{cmd:latebalance density}, {cmd:categraph iateplot} and
+{cmd:bmagraph coefdensity} only with a variable.  A line that draws
+nothing in Stata is left to Stata: {cmd:tebalance summarize},
+{cmd:tebalance overid}, {cmd:latebalance summarize},
+{cmd:estat ptrends}, {cmd:estat granger}, {cmd:bayesstats summary},
+{cmd:bmastats models}, and {cmd:categraph}, {cmd:irtgraph},
+{cmd:bayesgraph} or {cmd:bmagraph} before a word Stata does not take.
 
 {pstd}
 Stata's echo of each command in the cell's output shows it as rewritten:

@@ -14,7 +14,7 @@
 *!         (run from the dash/ directory)
 *!
 *! Produces: plot_types_tour.html, plot_types_tour_ts.html
-*! Version: 0.7.0  13dec2026
+*! Version: 0.7.1  14dec2026
 
 sysuse auto, clear
 dash clear

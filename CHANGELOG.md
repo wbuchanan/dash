@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.1, unreleased
+## 0.7.1, 14dec2026
 
 ### New in WP-57b
 
