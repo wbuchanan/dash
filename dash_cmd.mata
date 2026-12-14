@@ -1239,11 +1239,12 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
     external string scalar _dash_cmd_sp_acc
     external string matrix _dash_cmd_sp_pl
     string scalar    t, in, opts, rest, add, m, qq, nm, var, leg, plots
-    string rowvector o, names, got, val, w, glevel, lt
+    string rowvector o, names, got, val, w, glevel, lt, gone
     real rowvector   at, c
     real scalar      i, k, pos, cut, own
 
     qq = char(34)
+    gone = J(1, 0, "")
     t = strtrim(_dash_cmd_ride)
     at = _dash_cmd_sp_scan(t, 2, "p")
     in = substr(t, 2, at[1] - 2)
@@ -1253,6 +1254,9 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
     var = cols(w) > 1 ? w[2] : ""
     own = strpos(mode, "own") > 0
     names = ("title", "subtitle", "note", "caption", "ytitle", "xtitle", "ylabel", "xlabel", "yscale", "xscale", "yline", "xline", "aspectratio", "ytick", "xtick", "ymlabel", "xmlabel", "ymtick", "xmtick")
+    // A panel that is a graph of its own keeps its edge titles
+    // (bmagraph coefdensity, combine: each panel's t2title()).
+    if (own) names = names, ("t1title", "t2title", "b1title", "b2title", "l1title", "l2title", "r1title", "r2title")
     // The options of the whole graph a plot's parentheses may hold:
     // never written on a later panel's plots.
     glevel = names, ("ylabels", "xlabels", "yticks", "xticks", "legend", "scheme", "name", "nodraw", "saving", "xsize", "ysize", "graphregion", "plotregion", "by")
@@ -1273,14 +1277,28 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
             if (!anyof(glevel, nm)) m = m + " " + o[i]
             // (A later plot's parentheses may hold the graph's options
             // too: shewhart writes ylabel(, angle(vertical)) there.)
-            else if (plots != "" & nm != "legend") opts = opts + " " + o[i]
+            else if (plots != "" & nm != "legend") {
+                opts = opts + " " + o[i]
+                // (A reference line a later plot of a first panel
+                // holds is that panel's alone -- bmagraph coefdensity,
+                // combine: yline(#, axis(2)) -- and leaves the text,
+                // where it would be every panel's.)
+                if (own & p == 1 & (nm == "yline" | nm == "xline")) gone = gone, o[i]
+            }
         }
         plots = plots + " (" + strtrim(c[2] == 1 ? substr(in, 1, c[1] - 1) : in) + (strtrim(m) == "" ? "" : ", " + strtrim(m)) + ")"
         pos = at[1] + 1
         while (substr(t, pos, 1) == " " | substr(t, pos, 2) == "||") pos = pos + 1 + (substr(t, pos, 2) == "||")
     }
     cut = pos
-    rest = strtrim(substr(t, pos, .))
+    for (i = 1; i <= cols(gone); i++) {
+        k = strpos(t, gone[i])
+        if (k > 0 & k < cut) {
+            t = substr(t, 1, k - 1) + substr(t, k + strlen(gone[i]), .)
+            cut = cut - strlen(gone[i])
+        }
+    }
+    rest = strtrim(substr(t, cut, .))
     if (substr(rest, 1, 1) == ",") opts = opts + " " + substr(rest, 2, .)
     o = _dash_opt_tokens(opts)
     if (substr(rest, 1, 1) == ",") {
@@ -1299,7 +1317,14 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
         // charts' limits: ylabels(..., axis(2))) is the panel's
         // g_<name>2, as dash's own twoway keeps it.
         c = _dash_cmd_sp_scan(m, 1, "c")
-        if (c[2] == 1 & ustrregexm(substr(m, c[1], .), "(?<![a-z])axis\([ ]*2[ ]*\)") & anyof(("ytitle", "xtitle", "ylabel", "xlabel", "yscale", "xscale", "ytick", "xtick", "ymlabel", "xmlabel", "ymtick", "xmtick"), nm)) {
+        // (A scale's rule holds suboptions alone: yscale(axis(2) r(1)),
+        // bmagraph coefdensity.)
+        if (c[2] != 1 & anyof(("yscale", "xscale"), nm) & ustrregexm(m, "(?<![a-z])axis\([ ]*2[ ]*\)")) {
+            m = strtrim(ustrregexra(m, "(?<![a-z])axis\([ ]*2[ ]*\)", ""))
+            nm = nm + "2"
+            c = _dash_cmd_sp_scan(m, 1, "c")
+        }
+        if (c[2] == 1 & ustrregexm(substr(m, c[1], .), "(?<![a-z])axis\([ ]*2[ ]*\)") & anyof(("ytitle", "xtitle", "ylabel", "xlabel", "yscale", "xscale", "ytick", "xtick", "ymlabel", "xmlabel", "ymtick", "xmtick", "yline", "xline"), nm)) {
             m = substr(m, 1, c[1]) + ustrregexra(substr(m, c[1] + 1, .), "(?<![a-z])axis\([ ]*2[ ]*\)", "")
             if (strtrim(substr(m, c[1] + 1, .)) == "") m = substr(m, 1, c[1] - 1)
             nm = nm + "2"
@@ -1320,7 +1345,7 @@ void _dash_cmd_sp_panel(real scalar p, real scalar off, real scalar n, string sc
         // A reference line given again is a line more (caprojection's
         // xline(1, ...) and xline(2, ...)): the copies joined as the
         // graph's own are (_dash_refline_instances).
-        else if (nm == "xline" | nm == "yline") val[k] = val[k] + ", " + m
+        else if (anyof(("xline", "yline", "xline2", "yline2"), nm)) val[k] = val[k] + ", " + m
         // An axis title given again: the later text holds with its
         // suboptions (caprojection's ytitle("Score", size(large)) in a
         // plot's parentheses), and a copy with no text adds its own.
@@ -1605,11 +1630,11 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
     // (sts graph, risktable writes it name(<name>, replace).)
     if (ustrregexm(drop, "name\(([^)]*)\)")) {
         if (strtrim(ustrregexs(1)) != "") {
-            t = subinstr(t, "name(" + strtrim(ustrregexs(1)) + ", replace)", "", 1)
-            // (coefpath, cvplot and bicplot write it name(<name>,).)
-            t = subinstr(t, "name(" + strtrim(ustrregexs(1)) + ",)", "", 1)
-            // (bayesgraph writes it name(<name>,replace).)
-            t = subinstr(t, "name(" + strtrim(ustrregexs(1)) + ",replace)", "", 1)
+            // (In any spelling: sts graph, risktable writes
+            // name(<name>, replace); coefpath, cvplot and bicplot
+            // name(<name>,); bayesgraph name(<name>,replace); bmagraph
+            // coefdensity of one coefficient name(<name>, ).)
+            t = ustrregexrf(t, "(?<![A-Za-z0-9_])name\([ ]*" + strtrim(ustrregexs(1)) + "[ ]*,[ ]*(replace)?[ ]*\)", "")
         }
     }
     t = ustrregexra(t, "(?<![A-Za-z0-9_])saving\([ ]*\)", "")
@@ -1624,8 +1649,30 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
     }
     // xlabel(, valuelabels): the ticks with the labels the graph holds
     // (the caller's locals _sp_vlx and _sp_vly).
-    if (st_local("_sp_vlx") != "" & ustrregexm(t, "(xlabel\([ ]*,[ ]*valuelabels[ ]*\))")) t = subinstr(t, ustrregexs(1), "xlabel(" + strtrim(st_local("_sp_vlx")) + ")", 1)
-    if (st_local("_sp_vly") != "" & ustrregexm(t, "(ylabel\([ ]*,[ ]*valuelabels[ ]*\))")) t = subinstr(t, ustrregexs(1), "ylabel(" + strtrim(st_local("_sp_vly")) + ")", 1)
+    // (Beside a list of values and other suboptions too -- bmagraph
+    // varmap: ylabel(1/5, valuelabel angle(0)) -- which stay.)
+    for (i = 1; i <= 2; i++) {
+        ax = ("x", "y")[i]
+        if (st_local("_sp_vl" + ax) == "") continue
+        // (Every copy of the option in turn: the first that asks for
+        // them is rewritten.)
+        pos = 1
+        while ((k = strpos(substr(t, pos, .), ax + "label(")) > 0) {
+            k = pos + k - 1
+            pos = k + 7
+            if (k > 1) {
+                if (ustrregexm(substr(t, k - 1, 1), "[a-z0-9_]")) continue
+            }
+            at = _dash_cmd_sp_scan(t, k + 7, "p")
+            in = substr(t, k + 7, at[1] - k - 7)
+            c = _dash_cmd_sp_scan(in, 1, "c")
+            if (c[2] != 1) continue
+            if (!ustrregexm(substr(in, c[1] + 1, .), "(?<![a-z])valuelabels?(?![a-z])")) continue
+            in = strtrim(ustrregexrf(substr(in, c[1] + 1, .), "(?<![a-z])valuelabels?(?![a-z])", ""))
+            t = substr(t, 1, k - 1) + ax + "label(" + strtrim(st_local("_sp_vl" + ax)) + (in == "" ? "" : ", " + in) + ")" + substr(t, at[1] + 1, .)
+            break
+        }
+    }
     t = ustrregexrf(t, "(?<![A-Za-z0-9_(])nodraw(?![A-Za-z0-9_(])", "")
     // A legend's order() written as one compound-quoted text (estat
     // effectsplot: order(`" 4 "NIE" 5 "NDE" 6 "TE""')): the list itself.
@@ -1662,6 +1709,11 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
     j = 0
     while (j < n) {
         while (substr(t, pos, 1) == " ") pos++
+        // (bmagraph joins its plots with ||: (line ..) || (line ..).)
+        if (j > 0 & substr(t, pos, 2) == "||") {
+            pos = pos + 2
+            while (substr(t, pos, 1) == " ") pos++
+        }
         if (substr(t, pos, 1) != "(") {
             _dash_say("err", "", "dash: internal error: the graph's command does not hold its plots in parentheses", "")
             exit(198)

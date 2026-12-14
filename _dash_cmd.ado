@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density c_estat_trendplots c_estat_grangerplot c_estat_atetplot c_estat_aggregation c_estat_effectsplot c_categraph c_irtgraph c_bayesgraph
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density c_estat_trendplots c_estat_grangerplot c_estat_atetplot c_estat_aggregation c_estat_effectsplot c_categraph c_irtgraph c_bayesgraph c_bmagraph
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -1379,21 +1379,28 @@ program define _dash_cmd_stata_points, rclass
             // ticks' values (the last plot's variables are the axes').
             local _sp_vlx ""
             local _sp_vly ""
-            mata: st_local("_sp_k", strofreal(strpos(st_local("_sp_line"), "valuelabels") > 0))
+            mata: st_local("_sp_k", strofreal(strpos(st_local("_sp_line"), "valuelabel") > 0))
             if `_sp_k' {
                 foreach _sp_a in x y {
                     local _sp_k 0
                     capture local _sp_k = ``_sp_gp'.`_sp_a'axis1.major.ticks.arrnels'
-                    local _sp_sv = ``_sp_gp'.plotregion`_sp_pr`_sp_n''.plot`_sp_n'.`_sp_a'var'
-                    local _sp_any 0
-                    forvalues _sp_i = 1/`_sp_k' {
-                        local _sp_v = ``_sp_gp'.`_sp_a'axis1.major.ticks[`_sp_i'][1]'
-                        local _sp_one ""
-                        if `_sp_v' == int(`_sp_v') & `_sp_v' >= 0 {
-                            capture local _sp_one `"``_sp_gp'.plotregion`_sp_pr`_sp_n''.plot`_sp_n'.serset.sers[`_sp_sv'].vlabs.__D_`_sp_v''"'
+                    // (A horizontal plot's y axis is its x variable's:
+                    // bmagraph varmap's rbar ..., horizontal.)
+                    local _sp_b = cond("`_sp_a'" == "x", "y", "x")
+                    foreach _sp_w in `_sp_a' `_sp_b' {
+                        local _sp_sv = ``_sp_gp'.plotregion`_sp_pr`_sp_n''.plot`_sp_n'.`_sp_w'var'
+                        local _sp_any 0
+                        local _sp_vl`_sp_a' ""
+                        forvalues _sp_i = 1/`_sp_k' {
+                            local _sp_v = ``_sp_gp'.`_sp_a'axis1.major.ticks[`_sp_i'][1]'
+                            local _sp_one ""
+                            if `_sp_v' == int(`_sp_v') & `_sp_v' >= 0 {
+                                capture local _sp_one `"``_sp_gp'.plotregion`_sp_pr`_sp_n''.plot`_sp_n'.serset.sers[`_sp_sv'].vlabs.__D_`_sp_v''"'
+                            }
+                            if `"`macval(_sp_one)'"' != "" local _sp_any 1
+                            mata: st_local("_sp_vl`_sp_a'", st_local("_sp_vl`_sp_a'") + " " + st_local("_sp_v") + (st_local("_sp_one") != "" ? " " + _dash_cmd_cq(st_local("_sp_one")) : ""))
                         }
-                        if `"`macval(_sp_one)'"' != "" local _sp_any 1
-                        mata: st_local("_sp_vl`_sp_a'", st_local("_sp_vl`_sp_a'") + " " + st_local("_sp_v") + (st_local("_sp_one") != "" ? " " + _dash_cmd_cq(st_local("_sp_one")) : ""))
+                        if `_sp_any' continue, break
                     }
                     if !`_sp_any' local _sp_vl`_sp_a' ""
                 }
@@ -1659,6 +1666,32 @@ program define _dash_cmd_k_c_bayesgraph, rclass
     }
     if !`_bg_had' capture graph drop Graph
     if `_bg_rc' exit `_bg_rc'
+    return add
+end
+
+// ================================================================
+// _dash_cmd_k_c_bmagraph <rest>  -- bmagraph pmp, msize, varmap and
+// coefdensity after bmaregress (WP-57b 57b-06): Stata's own graphs,
+// read from the graph it draws.  Some forms refuse nodraw (coefdensity,
+// combine): the command runs with graphics off.
+// ================================================================
+program define _dash_cmd_k_c_bmagraph, rclass
+    version 19
+    // Stata's working graphs (Graph; coefdensity, combine's _1_dens,
+    // _2_dens, ...) are not left: a graph in memory before stays.
+    quietly graph dir
+    local _bm_was `r(list)'
+    capture noisily _dash_cmd_stata_points "bmagraph" "goff" `macval(0)'
+    local _bm_rc = _rc
+    // (graph dir writes r(): the route's results are held meanwhile.)
+    capture _return drop _dash_bm
+    _return hold _dash_bm
+    quietly graph dir
+    local _bm_now `r(list)'
+    local _bm_new : list _bm_now - _bm_was
+    if "`_bm_new'" != "" capture graph drop `_bm_new'
+    _return restore _dash_bm
+    if `_bm_rc' exit `_bm_rc'
     return add
 end
 

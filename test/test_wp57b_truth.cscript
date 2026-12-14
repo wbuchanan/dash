@@ -829,6 +829,125 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w57b_run' {
 }
 * ==== end S05 ====
 
+* ==== S06 bmagraph (section 57b-06) ====
+if inlist("`only'", "", "S06") & `: list posof "S06" in w57b_run' {
+    display as text "S06 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w57b_expect
+    global cert_pt_inside
+    global cert_pt_nodraw off
+    quietly do "cert_points.do"
+    quietly do "cert_teib_data.do"
+    capture dash clear
+    capture graph drop _all
+    local s06_gfx `c(graphics)'
+
+    // ------------------------------------------------------------
+    // Q57b06-1: every measured form of bmagraph that leaves one
+    // graph draws Stata's own plots with Stata's points (cert_stored):
+    // pmp (two lines after sampling, one after enumeration; with
+    // cumulative and top()), msize (and its short word msiz), varmap
+    // (three plots of horizontal range bars), coefdensity of one
+    // coefficient (a curve and, on a second y axis, the probability
+    // of noninclusion) and of two under combine (two panels).
+    // data @ command @ plots @ a text the stored graph holds.
+    // ------------------------------------------------------------
+    local s06_cases `""bma@bmagraph pmp@2@Posterior model probability" "bma@bmagraph pmp, cumulative@2@Cumulative posterior model probability" "bma@bmagraph pmp, top(5)@2@Top 5 models" "bma@bmagraph msize@3@Model-size distributions" "bma@bmagraph msiz@3@Model size" "bma@bmagraph varmap@3@Variable-inclusion map" "bma@bmagraph varmap, top(10)@3@Top 10 models" "bma@bmagraph coefdensity mpg@2@PIP = " "bma@bmagraph coefdens weight@2@Analytical posterior density" "bma@bmagraph coefdensity mpg weight, combine@4@Analytical posterior density" "bmaenum@bmagraph pmp@1@Analytical PMP" "bmaenum@bmagraph msize@2@Prior" "bmaenum@bmagraph coefdensity mpg@2@PIP = ""'
+    local s06_k 0
+    local s06_was ""
+    foreach c of local s06_cases {
+        local ++s06_k
+        mata: st_local("s06_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s06_cmd", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s06_n", ustrsplit(st_local("c"), "@")[3])
+        mata: st_local("s06_text", ustrsplit(st_local("c"), "@")[4])
+        if "`s06_data'" != "`s06_was'" {
+            quietly tb_data `s06_data'
+            local s06_was `s06_data'
+        }
+        cert_stored Q57b06-1 q57b06a`s06_k' `s06_n' `"`s06_text'"' : `s06_cmd'
+        capture graph drop _all
+    }
+    _w57b_done Q57b06-1 "bmagraph draws Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q57b06-2: a graph a coefficient under Stata's names (D119); the
+    // probability's line on the second y axis with Stata's rule
+    // there; under combine each panel keeps its own PIP title, second
+    // axis and rule; varmap's ticks carry the variables' names; and
+    // Stata's working graphs are not left, a graph of the user's
+    // named Graph is, with the model's results and the graphics
+    // setting.
+    // ------------------------------------------------------------
+    quietly tb_data bma
+    local qq = char(34)
+    capture noisily dash bmagraph coefdensity mpg weight, name(q57b06b)
+    _w57b_expect Q57b06-2 "(_rc == 0)" "dash bmagraph coefdensity mpg weight rc `=_rc'"
+    mata: s06_j = _dash_spts_joined("q57b06b1"), _dash_spts_joined("q57b06b2")
+    mata: st_local("s06_ok", strofreal(strpos(s06_j[1], "price:mpg") > 0 & strpos(s06_j[2], "price:weight") > 0 & strpos(s06_j[1], "PIP = .") > 0 & strpos(s06_j[2], "PIP = 1") > 0))
+    _w57b_expect Q57b06-2 "(`s06_ok' == 1)" "dash bmagraph coefdensity mpg weight: not a graph a coefficient, named with its number"
+    mata: st_local("s06_ok", strofreal(ustrregexm(s06_j[1], char(34) + "layer" + char(34) + ":2,.*" + char(34) + "yaxis" + char(34) + ":" + char(34) + "2" + char(34)) & ustrregexm(s06_j[1], char(34) + "yline2" + char(34) + ":" + char(34) + "\.7") & strpos(s06_j[1], char(34) + "yscale2" + char(34) + ":" + char(34) + "r(1)") > 0 & strpos(s06_j[1], char(34) + "ytitle2" + char(34) + ":" + char(34) + "Probability") > 0))
+    _w57b_expect Q57b06-2 "(`s06_ok' == 1)" "dash bmagraph coefdensity: the probability's line, its rule, scale and title are not on the second y axis"
+    capture noisily dash bmagraph coefdensity mpg, name(q57b06c)
+    _w57b_expect Q57b06-2 "(_rc == 0)" "dash bmagraph coefdensity mpg, name() rc `=_rc'"
+    mata: st_local("s06_ok", strofreal(strpos(_dash_spts_joined("q57b06c"), "price:mpg") > 0))
+    _w57b_expect Q57b06-2 "(`s06_ok' == 1)" "dash bmagraph coefdensity of one coefficient is not the graph of the name typed"
+    capture noisily dash bmagraph coefdensity mpg weight, combine name(q57b06d)
+    mata: s06_c = _dash_spts_joined("q57b06d")
+    mata: st_local("s06_ok", strofreal(ustrregexm(s06_c, char(34) + "panel" + char(34) + ":" + char(34) + "1" + char(34) + ".*g_yline2" + char(34) + ":" + char(34) + "\.7.*g_t2title" + char(34) + ":" + char(34) + "\\" + char(34) + "PIP = \..*" + char(34) + "panel" + char(34) + ":" + char(34) + "2" + char(34) + ".*g_yline2" + char(34) + ":" + char(34) + "0" + char(34) + ".*g_t2title" + char(34) + ":" + char(34) + "\\" + char(34) + "PIP = 1.*g_yscale2")))
+    _w57b_expect Q57b06-2 "(`s06_ok' == 1)" "dash bmagraph coefdensity, combine: a panel does not keep its own PIP title, second axis and rule"
+    capture noisily dash bmagraph varmap, name(q57b06e)
+    mata: st_local("s06_ok", strofreal(ustrregexm(_dash_spts_joined("q57b06e"), char(34) + "ylabel" + char(34) + ":" + char(34) + "1 [^,]*mpg[^,]*headroom[^,]*length[^,]*turn[^,]*5 [^,]*weight[^,]*,.*angle\(0\)")))
+    _w57b_expect Q57b06-2 "(`s06_ok' == 1)" "dash bmagraph varmap: the ticks do not carry the variables' names"
+    mata: mata drop s06_j s06_c
+    capture graph drop _all
+    foreach s06_cmd in "pmp" "coefdensity mpg weight" "coefdensity mpg weight, combine" {
+        capture noisily dash bmagraph `s06_cmd'
+        _w57b_expect Q57b06-2 "(_rc == 0)" "dash bmagraph `s06_cmd' rc `=_rc'"
+        quietly graph dir
+        local s06_left `r(list)'
+        _w57b_expect Q57b06-2 "(`: word count `s06_left'' == 0)" "dash bmagraph `s06_cmd' left Stata's working graphs `s06_left'"
+    }
+    quietly twoway scatter mpg weight, nodraw name(Graph, replace)
+    capture noisily dash bmagraph pmp, name(q57b06f)
+    capture quietly graph describe Graph
+    _w57b_expect Q57b06-2 "(_rc == 0)" "dash bmagraph pmp dropped the user's graph named Graph"
+    capture graph drop _all
+    _w57b_expect Q57b06-2 `"("`e(cmd)'" == "bmaregress")"' "dash bmagraph did not leave the model's results"
+    _w57b_expect Q57b06-2 `"("`c(graphics)'" == "`s06_gfx'")"' "graphics are `c(graphics)', were `s06_gfx'"
+    _w57b_done Q57b06-2 "a graph a coefficient, the second axis, panels' own titles, value labels and Stata's working graphs"
+
+    // ------------------------------------------------------------
+    // Q57b06-3: Stata's refusals are dash's, code for code (no BMA
+    // results, no kind, a kind Stata does not know or cut shorter
+    // than it takes, coefdensity with no coefficient, by(),
+    // addplot(), an option the kind does not take, if, in, weights,
+    // and || in each of the three ways Stata refuses it).
+    // data @ command.
+    // ------------------------------------------------------------
+    local s06_cases `""auto@bmagraph pmp" "bma@bmagraph" "bma@bmagraph nosuch" "bma@bmagraph pm" "bma@bmagraph varma" "bma@bmagraph coefdensity" "bma@bmagraph pmp, by(foreign)" "bma@bmagraph pmp, addplot(function y = 0, range(0 15))" "bma@bmagraph msize, nopriorline" "bma@bmagraph pmp if foreign" "bma@bmagraph msize in 1/10" "bma@bmagraph pmp [fw=rep78]" "bma@bmagraph pmp || scatter mpg weight" "bma@bmagraph pmp, top(5) || scatter mpg weight" "bma@bmagraph coefdensity mpg || scatter mpg weight" "bma@bmagraph varmap || line mpg weight, sort""'
+    local s06_was ""
+    foreach c of local s06_cases {
+        mata: st_local("s06_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s06_cmd", ustrsplit(st_local("c"), "@")[2])
+        if "`s06_data'" != "`s06_was'" {
+            quietly tb_data `s06_data'
+            local s06_was `s06_data'
+        }
+        set graphics off
+        capture `s06_cmd'
+        local s06_rc = _rc
+        set graphics `s06_gfx'
+        capture graph drop _all
+        _w57b_expect Q57b06-3 "(`s06_rc' != 0)" "Stata takes `s06_cmd': not a refusal"
+        capture dash `s06_cmd'
+        _w57b_expect Q57b06-3 "(_rc == `s06_rc')" "dash `s06_cmd' rc `=_rc', Stata's `s06_rc'"
+    }
+    _w57b_done Q57b06-3 "Stata's refusals are dash's"
+    global cert_pt_nodraw
+    display as text "S06 end " c(current_date) " " c(current_time)
+}
+* ==== end S06 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

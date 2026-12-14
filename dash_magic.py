@@ -232,6 +232,7 @@ _FIRST_WORDS = (
     (("categraph",), (), "c_categraph", True),
     (("irtgraph",), (), "c_irtgraph", True),
     (("bayesgraph",), (), "c_bayesgraph", True),
+    (("bmagraph",), (), "c_bmagraph", True),
     # END table first_words
 )
 

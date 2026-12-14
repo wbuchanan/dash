@@ -7800,3 +7800,22 @@
   - Description: Found 14dec2026 on the pair bg-hist-byparm (three panels in two columns, yrescale): the third panel's y axis was drawn about 60 px left of its plot region.  A row whose first panel alone draws the y axis is taken out into a cell left of the row; the last row's lone panel was, while the first row's panels each kept their own axis, and the first column's plot regions start after the widest of those.
   - Suggested fix: Take the rows' axes out only where every row shares its axis.
   - Resolution: Fixed 14dec2026.  Pinned by test_by_layout.py::TestEqualPanels::test_axis_cells (`by(rep78, yrescale cols(2))`: no outer cell, every panel its own axis; seen failing with the fix off).  Pairs bg-hist-byparm, bg-kdens-byparm and bg-ac-byparm redrawn and looked at: agree.
+
+- [x] Title: A graph Stata's command stores with `||` between its plots, or names as `name(<name>, )`, could not be read (bmagraph: "| invalid name", "invalid graph name 'price?'")
+  - File Names and Line Numbers: dash_cmd.mata _dash_cmd_sp_ride
+  - Description: Found 14dec2026 (WP-57b 57b-06). `bmagraph pmp`, `msize` and `varmap` store `twoway (line ...) || (line ...) , ...`; the reader of Stata's stored command took the second plot's bars as text. `bmagraph coefdensity mpg` (one coefficient) writes the working name as `name(<name>, )`, a spelling the reader did not take out, so the name stayed in the command dash ran.
+  - Suggested fix: Step over a `||` between parenthesised plots; take the route's name out in any spelling.
+  - Resolution: Fixed 14dec2026. Pinned by test_wp57b_truth.cscript Q57b06-1 (thirteen forms of bmagraph draw Stata's plots with Stata's points). The faults were seen in the measurement runs before the fix; the check was written after it.
+
+- [x] Title: Value labels on an axis asked for beside a list of values, or on a horizontal plot's axis, were drawn as numbers (bmagraph varmap: 1 to 5 for the variables' names)
+  - File Names and Line Numbers: _dash_cmd.ado _dash_cmd_stata_points (the ticks' labels); dash_cmd.mata _dash_cmd_sp_ride
+  - Description: Found 14dec2026 on the pair bma-varmap. Stata's command holds `ylabel(1/5, valuelabel angle(0))`; the route rewrote only `ylabel(, valuelabels)`, and looked for the labels on the plot's y variable, where a horizontal plot's y axis is its x variable's.
+  - Suggested fix: Rewrite the option in either spelling, keeping its other suboptions; read the labels from the other variable when the axis's own has none.
+  - Resolution: Fixed 14dec2026. Pinned by Q57b06-2 (the ticks carry the variables' names, angle(0) kept). Pairs bma-varmap, bma-varmap-top, bma-varmap-enum and bma-varmap-nolegend redrawn and looked at: agree. test_wp55_truth (marginsplot's `xlabel(, valuelabels)`) passes.
+
+- [x] Title: A combined graph's panels lost their own edge titles and second y axis (bmagraph coefdensity, combine: every panel "PIP = .2726", both curves flat on a 0 to 1 scale)
+  - File Names and Line Numbers: dash_cmd.mata _dash_cmd_sp_panel
+  - Description: Found 14dec2026 on the pair bma-cd-combine. Each panel of Stata's graph holds t2title(), yscale(axis(2) r(1)) and yline(#, axis(2)). The panel reader kept none of them for the panel: the first panel's t2title() and rule became the whole graph's, and the scale of the second axis, an option of suboptions alone, was read as the first axis's.
+  - Suggested fix: A panel that is a graph of its own keeps its edge titles; an axis(2) rule with no values is the second axis's; a first panel's reference line a later plot holds stays that panel's.
+  - Resolution: Fixed 14dec2026. Pinned by Q57b06-2 (each panel its own PIP title, second-axis scale and rule). Pair redrawn and looked at: agrees. test_wp55, wp56, wp57 and wp57b truth scripts pass.
+

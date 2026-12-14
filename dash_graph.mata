@@ -1193,6 +1193,24 @@ void _dash_graph_overlay(string scalar text, string scalar key)
         else if (c == 124 & depth == 0 & substr(text, i, 2) == "||") {
             r    = _dash_family_overlay(key)
             rest = strtrim(substr(text, i + 2, .))
+            if (key == "c_bmagraph") {
+                // Measured 14dec2026: after a comma twoway's own
+                // refusal of the bar; coefdensity reads the bars as a
+                // coefficient's name; the other kinds take no varlist.
+                if (comma) {
+                    st_local("_go_msg", "| is not a twoway plot type")
+                    st_local("_go_rc", "198")
+                }
+                else if (ustrregexm(strtrim(text), "^coefdens")) {
+                    st_local("_go_msg", "invalid name ||")
+                    st_local("_go_rc", "198")
+                }
+                else {
+                    st_local("_go_msg", "varlist not allowed")
+                    st_local("_go_rc", "101")
+                }
+                return
+            }
             if (key == "c_irtgraph") {
                 // irtgraph reads what follows as its items (measured
                 // 13dec2026): tcc and tif take none, "varlist not
