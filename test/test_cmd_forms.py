@@ -791,15 +791,24 @@ class TestStoredPoints:
         assert "was drawn from a fitted model" not in html
         assert not [s for s in said if "no glyph mapper" in s], said
 
-    @pytest.mark.parametrize("key", ["c_power", "c_ciwidth", "c_gsdesign",
-                                     "c_gsbounds"])
-    def test_a_power_or_design_graph_is_kept_and_marked(self, key,
-                                                        tmp_path):
-        """D134 (Q-57.3, 12dec2026): under a filter the power, precision
-        and group-sequential graphs are kept as drawn with the status
-        line and the mark every kept graph has; no fitted model stands
-        behind them, so the line is the one of a graph Stata computed
-        when the page was built."""
+    @pytest.mark.parametrize("key", [
+        "c_power", "c_ciwidth", "c_gsdesign", "c_gsbounds",
+        # WP-57b (Q-57b.1, 13dec2026): every one is drawn from a fitted
+        # model's results, kept and marked.
+        "c_tebalance_density", "c_tebalance_box", "c_teffects_overlap",
+        "c_teoverlap", "c_lateoverlap", "c_latebal_density",
+        "c_estat_trendplots", "c_estat_grangerplot", "c_estat_atetplot",
+        "c_estat_aggregation", "c_estat_effectsplot", "c_categraph",
+        "c_irtgraph", "c_bayesgraph", "c_bmagraph"])
+    def test_a_graph_stata_computed_is_kept_and_marked(self, key, tmp_path):
+        """Under a filter a graph of Stata's own command the page does
+        not count again is kept as drawn with the status line and the
+        mark every kept graph has (D123).  The power, precision and
+        group-sequential graphs (D134, Q-57.3, 12dec2026) have no fitted
+        model behind them, so their line is the one of a graph Stata
+        computed when the page was built; the treatment-effect,
+        item-response, Bayesian and model-averaging graphs (WP-57b) say
+        they were drawn from a fitted model."""
         plots = [{"type": key, "yvar": "mpg", "xvar": "weight",
                   "options": {"cm": {
                       "layer": 1, "base": "connected", "yname": "Power",
@@ -812,8 +821,11 @@ class TestStoredPoints:
                  if getattr(r, "_dash_points_frozen", False)]
         assert rends and all(r._dash_frozen["kind"] == "model"
                              for r in rends)
-        assert "computed by Stata when the page was built" in html
-        assert "was drawn from a fitted model" not in html
+        data = key in dr._DASH_CMD_DATA_KEYS
+        assert data == (key in ("c_power", "c_ciwidth", "c_gsdesign",
+                                "c_gsbounds"))
+        assert ("computed by Stata when the page was built" in html) == data
+        assert ("was drawn from a fitted model" in html) == (not data)
         assert not [s for s in said if "no glyph mapper" in s], said
 
     @pytest.mark.parametrize("key,base", [

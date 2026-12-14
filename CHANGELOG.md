@@ -12,6 +12,7 @@ Stata's treatment-effect, item-response, Bayesian and model-averaging graphs (te
 - A plot Stata draws on a second y axis after one of these commands (`irtgraph tif, se`'s standard-error curve) is drawn on that axis from its own points; it was a straight line before.
 - `dash bayesgraph trace`, `ac`, `cusum`, `histogram`, `kdensity`, `matrix` and `diagnostics` draw Stata's graphs after a Bayesian estimator, from the numbers Stata computes: a graph a parameter under Stata's names (`_all`), one graph of panels (`byparm`, `combine`), a plot a chain after several chains, and a graph a chain (`sepchains`, `matrix`).  What Stata refuses, dash refuses with the same code.
 - `dash bmagraph pmp`, `msize`, `varmap` and `coefdensity` draw Stata's graphs after `bmaregress`, from the numbers Stata computes: the model probabilities (`cumulative`, `top()`), the model-size distributions, the variable-inclusion map with the variables' names on its axis, and a coefficient's posterior density with the probability of noninclusion on a second y axis, a graph a coefficient under Stata's names or one graph of panels (`combine`). Stata's refusals are dash's, code for code.
+- Under a page filter the treatment-effect, item-response, Bayesian and model-averaging graphs are kept as drawn and marked, with the line of a graph drawn from a fitted model; none is counted again.
 - A combined graph's panels keep their own edge titles (`t2title()`), second y axis and reference lines; value labels asked for beside a list of values (`ylabel(1/5, valuelabel)`) and on a horizontal plot's axis are drawn.
 - A graph Stata's own command draws is kept however many points it holds (`bayesgraph matrix _all` after five parameters at 10,000 draws); its points are kept beside the graph, not in a Stata macro.
 - A stored histogram's bars are as wide as each plot's own bins (two chains, `by()` panels), and a graph matrix Stata's command drew keeps each series once.
@@ -20,6 +21,8 @@ Stata's treatment-effect, item-response, Bayesian and model-averaging graphs (te
 ### Fixed in 0.7.1
 
 - `dash bar y x, by(g)` and `dash rbar lo hi x, by(g)` saved a page that drew nothing; they draw.
+- On a filtered page, a graph kept as drawn fades its bars and bands whole: a bar's outline and an area's closing edges kept their full colour.
+- `dash tebalance box` draws its boxes at Stata's width again (they had become slivers at the panels' left edge).
 - Under `by()` with `yrescale`, a row whose y labels are narrower than another row's draws them whole (they were cut), and the lone panel of a last row keeps its y axis beside it.
 - A graph drawn wider than its nominal width draws its dashed lines (reference lines, plots' lines, the grid) with dashes as long as twoway's at that size; they stayed as short as at the nominal width.
 - A lowered letter (`{subscript:t}`, `{sub:i}`) is drawn lowered where Unicode has the letter (a e h i j k l m n o p r s t u v x).

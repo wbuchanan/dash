@@ -926,6 +926,21 @@ class TestTheRegistry:
         assert all(len(v) == 1 for v in reg2.values())
         r3 = _render(_spec([plot_for("scatter")]))
         assert r3.frozen_layer_registry == {}
+        # A bar's outline and an area's closing edges are renderers of
+        # their own: each is in its layer's entry, so the cue fades it
+        # with the layer (BUGS.md 14dec2026).
+        pts = {"x": [1.0, 2.0, 3.0], "y": [0.2, 0.5, 0.3]}
+        stored = lambda base, **more: dict(
+            {"type": "c_bmagraph", "xvar": "weight", "options": {"cm": {
+                "layer": 1, "base": base, "yname": "Y", "xname": "X",
+                "points": dict(pts, **more)}}},
+            **({"yvar1": "mpg", "yvar2": "mpg"} if more else {"yvar": "mpg"}))
+        r4 = _render(_spec([stored("bar"),
+                            stored("rarea", y2=[0.0, 0.1, 0.2])],
+                           {"filter": "foreign, type(dropdown)"}))
+        (_t1, bar), (_t2, area) = r4.frozen_layer_registry["g1"]
+        assert "dash_outline" in [t for x in bar for t in x.tags]
+        assert "dash_rarea_closing" in [t for x in area for t in x.tags]
 
 
 class TestTheCueArgs:

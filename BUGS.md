@@ -7819,3 +7819,15 @@
   - Suggested fix: A panel that is a graph of its own keeps its edge titles; an axis(2) rule with no values is the second axis's; a first panel's reference line a later plot holds stays that panel's.
   - Resolution: Fixed 14dec2026. Pinned by Q57b06-2 (each panel its own PIP title, second-axis scale and rule). Pair redrawn and looked at: agrees. test_wp55, wp56, wp57 and wp57b truth scripts pass.
 
+- [x] Title: On a filtered page, the bars of a graph kept as drawn stayed strong while its other layers faded (a bar's outline and an area's closing edges were not marked)
+  - File Names and Line Numbers: dash_render_renderer.py DashRenderer._collect_frozen_layers
+  - Description: Found 14dec2026 (WP-57b 57b-07), measured in headless Chrome on 24 filtered pages of WP-57b's commands: after a filter move every kept layer is faded and captioned, but the outline of a bar (histogram bins, range bars, a box plot's boxes: categraph histogram, bmagraph varmap, bayesgraph histogram, tebalance box) and the closing edges of an area (estat atetplot, categraph gateplot and iateplot, bayesgraph diagnostics) kept their full colour. Each is a renderer of its own, added after the layer was tagged. It held for every kept graph with bars or bands, of any work package.
+  - Suggested fix: Give a layer's outline and closing-edge renderers the layer's mark.
+  - Resolution: Fixed 14dec2026. Pinned by test_saved_stale_cue.py::TestTheRegistry::test_one_entry_per_layer_by_figure (a stored bar's outline and a stored area's closing edges are in their layer's entry; seen failing with the fix off). The 24 pages rebuilt and probed again: every layer's renderers are faded after the move, the data unchanged, no script error; the legend's key proxies are marked by their label, as before.
+
+- [x] Title: `dash tebalance box` drew its boxes as slivers at the panels' left edge
+  - File Names and Line Numbers: _dash_cmd.ado _dash_cmd_stata_points (a by() graph's scale)
+  - Description: Found 14dec2026 on the filtered page and on the pair tebal-box-psm; a regression of 13dec2026 (0d6ae649, "give a stored by() graph Stata's scale"), after batch 57b.1's pairs were looked at. A by() graph's panels take the scale Stata gave them; a box plot's category axis runs 0 to 100 in Stata's graph, while dash places the boxes itself at 1, 2.33, ..., so the panels' x axis ran 0 to 100. The pair tool's verdict was "cannot be seen".
+  - Suggested fix: Leave the x scale of a box plot read from its serset to dash.
+  - Resolution: Fixed 14dec2026. Pinned by test_wp57b_truth.cscript Q57b02-2 (the stored graph holds no xscale range(0 100)). Pairs tebal-box-psm, -nnm, -noarg, -title, -wage redrawn and looked at: the boxes are Stata's.
+

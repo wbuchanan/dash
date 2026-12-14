@@ -4344,6 +4344,16 @@ class DashRenderer:
                 # B4b).
                 kids = ([r.fill_renderer, r.line_renderer]
                         if hasattr(r, "fill_renderer") else [r])
+                # A bar's outline and an area's closing edges are
+                # renderers of their own (_dash_stroke_outlines,
+                # _dash_rarea_closing): marked with their layer.
+                # They follow it in the figure's renderers and join
+                # its entry there.
+                for _a in ("_dash_outline", "_dash_closing"):
+                    _ol = getattr(r, _a, None)
+                    if _ol is not None and getattr(_ol, "_dash_frozen",
+                                                   None) is None:
+                        _ol._dash_frozen = tag
                 for g in groups:
                     if g[0] is tag:
                         g[1].extend(kids)

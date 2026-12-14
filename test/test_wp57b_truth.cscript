@@ -353,6 +353,10 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w57b_run' {
         }
         mata: st_local("s02_ok", strofreal(strpos(st_local("s02_j"), "Nonunion") > 0 & strpos(st_local("s02_j"), "Balance plot") > 0 & strpos(st_local("s02_j"), "Matched") > 0))
         _w57b_expect Q57b02-2 "(`s02_ok' == 1)" "dash tebalance box `s02_v' lost a legend label, the title or a panel's heading"
+        // The boxes stand where dash places them: the 0 to 100 scale of
+        // Stata's category axis is not the panels' (BUGS.md 14dec2026).
+        mata: st_local("s02_ok", strofreal(!ustrregexm(st_local("s02_j"), "xscale[^:]*:[^,]*range\(0 100\)")))
+        _w57b_expect Q57b02-2 "(`s02_ok' == 1)" "dash tebalance box `s02_v': the panels hold the scale of Stata's category axis, and the boxes are slivers"
     }
     _w57b_expect Q57b02-2 `"("`e(cmd)'" == "teffects")"' "dash tebalance box did not leave the model's results (e(cmd) `e(cmd)')"
     quietly tb_data ipw
@@ -947,6 +951,50 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w57b_run' {
     display as text "S06 end " c(current_date) " " c(current_time)
 }
 * ==== end S06 ====
+
+* ==== S07 kept and marked under a filter (section 57b-07) ====
+if inlist("`only'", "", "S07") & `: list posof "S07" in w57b_run' {
+    display as text "S07 start " c(current_date) " " c(current_time)
+    quietly do "cert_teib_data.do"
+    capture dash clear
+    capture graph drop _all
+
+    // ------------------------------------------------------------
+    // Q57b07-1: a page with a filter is built for a graph of each of
+    // WP-57b's kinds (Q-57b.1: kept as drawn and marked, none counted
+    // again): a box plot under by(), a by() graph of densities, a
+    // combined graph, a histogram, a plot on a second y axis, a graph
+    // matrix, several graphs of one command, and bars.  The page
+    // holds the line of a graph drawn from a fitted model.
+    // data @ filter variable @ command.
+    // ------------------------------------------------------------
+    local s07_cases `""psm@age@tebalance box age" "psm@age@tebalance density age" "hdid@t@estat atetplot" "cate@age@categraph histogram" "irt2@th@irtgraph tif, se" "bay@weight@bayesgraph matrix _all" "bay@weight@bayesgraph trace _all" "bma@weight@bmagraph varmap" "bma@weight@bmagraph coefdensity mpg weight, combine""'
+    local s07_was ""
+    tempfile s07_f
+    foreach c of local s07_cases {
+        mata: st_local("s07_data", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s07_fv", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s07_cmd", ustrsplit(st_local("c"), "@")[3])
+        if "`s07_data'" != "`s07_was'" {
+            quietly tb_data `s07_data'
+            local s07_was `s07_data'
+        }
+        capture dash clear
+        local s07_sep = cond(strpos(`"`s07_cmd'"', ","), "", ",")
+        capture noisily dash `s07_cmd'`s07_sep' name(q57b07a)
+        _w57b_expect Q57b07-1 "(_rc == 0)" "dash `s07_cmd' rc `=_rc'"
+        capture noisily dash build, saving(`"`s07_f'.html"') filter(`s07_fv', type(range)) replace
+        _w57b_expect Q57b07-1 "(_rc == 0)" "dash build with filter(`s07_fv') after dash `s07_cmd' rc `=_rc'"
+        mata: st_local("s07_ok", strofreal(fileexists(st_local("s07_f") + ".html") ? strpos(invtokens(cat(st_local("s07_f") + ".html")', " "), "was drawn from a fitted model") > 0 : 0))
+        _w57b_expect Q57b07-1 "(`s07_ok' == 1)" "dash `s07_cmd': the filtered page does not hold the line of a graph drawn from a fitted model"
+        capture erase `"`s07_f'.html"'
+    }
+    capture dash clear
+    capture graph drop _all
+    _w57b_done Q57b07-1 "WP-57b's graphs are kept and marked on a filtered page"
+    display as text "S07 end " c(current_date) " " c(current_time)
+}
+* ==== end S07 ====
 
 * ==== append new blocks above this line ====
 

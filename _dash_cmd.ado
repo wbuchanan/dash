@@ -1335,6 +1335,9 @@ program define _dash_cmd_stata_points, rclass
             // panel's command; panels on scales of their own keep them.
             if `"`_sp_fam'"' == "by" & `_sp_q' == 1 {
                 foreach _sp_a in x y {
+                    // (A box plot's category axis runs 0 to 100 in
+                    // Stata's graph; dash places the boxes itself.)
+                    if `_sp_isbox' & "`_sp_a'" == "x" continue
                     local _sp_lo .
                     local _sp_hi .
                     local _sp_same 1
