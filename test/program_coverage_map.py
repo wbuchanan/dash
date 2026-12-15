@@ -675,6 +675,13 @@ COVERAGE = {
         # 59-07: donut and radialbar, direct.
         "_dash_extra_k_donut": ("test_wp59_truth.cscript:Q5907-1",),
         "_dash_extra_k_radialbar": ("test_wp59_truth.cscript:Q5907-2",),
+        # 59-08: treemap and waterfall, direct; the statistic reader
+        # and the tally through them.
+        "_dash_extra_stat": ("test_wp59_truth.cscript:Q5908-1",),
+        "_dash_extra_tally": ("test_wp59_truth.cscript:Q5908-2",),
+        "_dash_extra_tally_in": ("test_wp59_truth.cscript:Q5908-2",),
+        "_dash_extra_k_treemap": ("test_wp59_truth.cscript:Q5908-1",),
+        "_dash_extra_k_waterfall": ("test_wp59_truth.cscript:Q5908-2",),
     },
     "_dash_cmd.ado": {
         # WP-54 TR-54.1, TR-54.2: the entry program, through dash

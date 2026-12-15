@@ -246,8 +246,8 @@ _FIRST_WORDS = (
     (("streamgraph",), (), "streamgraph", True),
     (("donut",), (), "donut", True),
     (("radialbar",), (), "radialbar", True),
-    (("treemap",), (), "treemap", False),
-    (("waterfall",), (), "waterfall", False),
+    (("treemap",), (), "treemap", True),
+    (("waterfall",), (), "waterfall", True),
     (("candlestick",), (), "candlestick", False),
     (("parallel",), (), "parallel", False),
     # END table first_words

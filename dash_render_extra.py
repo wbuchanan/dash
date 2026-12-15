@@ -830,6 +830,52 @@ def _map_donut(self, fig, source, yvar, xvar, options, view=None,
     return r
 
 
+def _dash_extra_no_axes(fig):
+    """Hide *fig*'s axes and grid lines: a type that fills its plot
+    region with shapes of its own has no scale to show."""
+    for ax in list(fig.xaxis) + list(fig.yaxis):
+        ax.visible = False
+    for g in list(fig.xgrid) + list(fig.ygrid):
+        g.visible = False
+
+
+def _dash_extra_cells_spec(mapper, options, yvar):
+    """The spec of a type that draws one statistic a category (the
+    page's ``dash_x_cells``) from the plot's options: the y variable
+    (none: a count of rows), its format, ``over()``'s levels, ``group``'s
+    (the second grouping) and the weight.  Returns ``(spec, the columns
+    read, the number of groups)``."""
+    over = str(options.get("over") or "")
+    group = str(options.get("group") or "")
+    spec = {"y": yvar or "", "over": over,
+            "levels": _dash_extra_list(options, "olevels"),
+            "labels": _dash_extra_list(options, "olabels"),
+            "otype": "str" if options.get("otype") == "str" else "num",
+            "miss": 1 if str(options.get("omiss") or "") == "1" else 0,
+            "stat": str(options.get("stat") or "sum"),
+            "fmt": str(mapper.formats.get(yvar) or ""),
+            "storage": str(mapper.storage_types.get(yvar) or "")}
+    ng = 1
+    if group:
+        spec["group"] = {
+            "over": group, "levels": _dash_extra_list(options, "glevels"),
+            "labels": _dash_extra_list(options, "glabels"),
+            "otype": "str" if options.get("gtype") == "str" else "num",
+            "miss": 1 if str(options.get("gmiss") or "") == "1" else 0}
+        ng = len(spec["group"]["levels"]) + spec["group"]["miss"]
+    wvar = _dash_extra_weight(options, spec)
+    return spec, [yvar, over, group, wvar], ng
+
+
+def _dash_extra_stat_title(mapper, spec):
+    """What a statistic's value is called in a tooltip: "count", or
+    "<stat> of <the variable's label>"."""
+    if spec["stat"] == "count" or not spec["y"]:
+        return "count"
+    return "%s of %s" % (spec["stat"], _dash_var_label(
+        mapper.variable_labels, spec["y"], spec["y"]))
+
+
 def _map_radialbar(self, fig, source, yvar, xvar, options, view=None,
                    color_idx=0):
     """dash radialbar: one bar a level of ``over()`` standing round a
@@ -846,37 +892,22 @@ def _map_radialbar(self, fig, source, yvar, xvar, options, view=None,
     import math
     from bokeh.models import ColumnDataSource
     P = _DASH_RP + "_"
-    over = str(options.get("over") or "")
-    group = str(options.get("group") or "")
-    spec = {"y": yvar, "over": over,
-            "levels": _dash_extra_list(options, "olevels"),
-            "labels": _dash_extra_list(options, "olabels"),
-            "otype": "str" if options.get("otype") == "str" else "num",
-            "miss": 1 if str(options.get("omiss") or "") == "1" else 0,
-            "stat": str(options.get("stat") or "mean"),
-            "scale": str(options.get("scale") or "linear"),
-            "sort": 1 if str(options.get("sort") or "") == "1" else 0,
-            "descending": 1 if str(options.get("descending") or "") == "1"
-            else 0,
-            "fmt": str(self.formats.get(yvar) or ""),
-            "storage": str(self.storage_types.get(yvar) or "")}
+    spec, cols, ng = _dash_extra_cells_spec(self, options, yvar)
+    over = spec["over"]
+    group = (spec.get("group") or {}).get("over", "")
+    spec.update({
+        "stat": str(options.get("stat") or "mean"),
+        "scale": str(options.get("scale") or "linear"),
+        "sort": 1 if str(options.get("sort") or "") == "1" else 0,
+        "descending": 1 if str(options.get("descending") or "") == "1"
+        else 0})
     for name, dflt in (("inner", 30.0), ("angle0", 90.0)):
         try:
             spec[name] = float(options.get(name))
         except (TypeError, ValueError):
             spec[name] = dflt
-    ng = 1
-    if group:
-        spec["group"] = {
-            "over": group, "levels": _dash_extra_list(options, "glevels"),
-            "labels": _dash_extra_list(options, "glabels"),
-            "otype": "str" if options.get("gtype") == "str" else "num",
-            "miss": 1 if str(options.get("gmiss") or "") == "1" else 0}
-        ng = len(spec["group"]["levels"]) + spec["group"]["miss"]
-    wvar = _dash_extra_weight(options, spec)
     look = _dash_extra_look(options, max(1, ng), alpha=0.9)
     spec["paint"] = {"fill": look["fill"]}
-    cols = [yvar, over, group, wvar]
     # The bars of the build's rows: the slots every later count keeps.
     first, _spec, _names = _dash_extra_source("radialbar", source, view,
                                               spec, cols)
@@ -920,9 +951,7 @@ def _map_radialbar(self, fig, source, yvar, xvar, options, view=None,
         part._dash_no_hover = True
     labels = self.variable_labels
     otitle = _dash_var_label(labels, over, over)
-    ytitle = _dash_var_label(labels, yvar, yvar)
-    what = ("count" if spec["stat"] == "count"
-            else "%s of %s" % (spec["stat"], ytitle))
+    what = _dash_extra_stat_title(self, spec)
     hover = [(otitle, "@{%slabel}" % P)]
     table = [(P + "label", otitle)]
     if group:
@@ -959,7 +988,149 @@ def _map_radialbar(self, fig, source, yvar, xvar, options, view=None,
     return r
 
 
+def _map_treemap(self, fig, source, yvar, xvar, options, view=None,
+                 color_idx=0):
+    """dash treemap: one rectangle a level of ``over()``, its area the
+    statistic ``stat`` of the y variable over the level's rows (a count
+    of rows with no variable); under ``group`` (a second ``over()``) the
+    levels are nested in the groups, a colour and a key a group.
+
+    The rectangles and their labels are the page's ``dash_x_treemap``, a
+    squarified layout laid out again when a filter moves.  A click or a
+    box selects the rectangles' rows.  Returns the rectangles'
+    renderer."""
+    P = _DASH_RP + "_"
+    spec, cols, ng = _dash_extra_cells_spec(self, options, yvar)
+    group = spec.get("group")
+    nfill = ng if group else len(spec["levels"]) + spec["miss"]
+    look = _dash_extra_look(options, max(1, nfill), alpha=1.0)
+    size, _colour = _dash_gbar_textstyle(self.scheme, "small_label")
+    size = size or self.scheme.bar_label_size
+    spec.update({"show": str(options.get("show") or "name"),
+                 "paint": {"fill": look["fill"]},
+                 "font": _dash_gbar_css_px(size)})
+    for name, dflt in (("shape", 1.45), ("pad", 1.0)):
+        try:
+            spec[name] = float(options.get(name))
+        except (TypeError, ValueError):
+            spec[name] = dflt
+    # The region as drawn, for the labels' room: its height that of
+    # dash's own graph, its width by its shape.
+    spec["px"] = [345.0 * spec["shape"], 345.0]
+    src, spec, names = _dash_extra_source("treemap", source, view, spec,
+                                          cols)
+    _dash_extra_cap(self, len(src.data[P + "value"]), "rectangles")
+    r = fig.quad(left=P + "x0", right=P + "x1", bottom=P + "y0",
+                 top=P + "y1", source=src, fill_color=P + "fill",
+                 fill_alpha=look["alpha"],
+                 line_color=(look["line"] or ["#ffffff"])[0],
+                 line_width=look["width"],
+                 nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                 nonselection_line_alpha=_NONSELECTION_ALPHA)
+    text = fig.text(x=P + "cx", y=P + "cy", text=P + "lt", source=src,
+                    text_color=P + "ink", text_align="center",
+                    text_baseline="middle", text_font_size=size)
+    text._dash_no_hover = True
+    r._dash_treemap_text = text
+    labels = self.variable_labels
+    otitle = _dash_var_label(labels, spec["over"], spec["over"])
+    what = _dash_extra_stat_title(self, spec)
+    hover = [(otitle, "@{%slabel}" % P), (what, "@{%stext}" % P),
+             ("share", "@{%sshare}" % P), ("rows", "@{%sn}" % P)]
+    table = [(P + "label", otitle), (P + "text", what),
+             (P + "share", "share"), (P + "n", "rows")]
+    if group:
+        gtitle = _dash_var_label(labels, group["over"], group["over"])
+        hover.insert(0, (gtitle, "@{%sgroup}" % P))
+        table.insert(0, (P + "group", gtitle))
+        fills = [look["fill"][i % len(look["fill"])] for i in range(ng)]
+        _dash_extra_keys(fig, r, list(group["labels"]) + (
+            ["."] if group["miss"] else []), fills, fills, look["alpha"])
+    _dash_extra_wire(fig, r, "treemap", source, view, spec, names, hover,
+                     table)
+    _dash_extra_hull(r, [P + "x0", P + "x1"], [P + "y0", P + "y1"])
+    _dash_extra_no_axes(fig)
+    return r
+
+
+def _map_waterfall(self, fig, source, yvar, xvar, options, view=None,
+                   color_idx=0):
+    """dash waterfall: one bar a level of ``over()`` from the running
+    total before it to the running total after, the step's change the
+    statistic ``stat`` of the y variable over the level's rows; then the
+    bar of the total, and one of a subtotal after each level of
+    ``subtotals``.
+
+    The bars are the page's ``dash_x_waterfall`` on the steps of
+    ``order`` (the build's, kept when a filter moves).  A rise is
+    ``_DASH_EXTRA_SAFE``'s blue and a fall its orange (D139) unless
+    ``risecolor``, ``fallcolor`` or ``totalcolor`` say.  A click or a
+    box selects the bars' rows.  Returns the bars' renderer."""
+    P = _DASH_RP + "_"
+    spec, cols, _ng = _dash_extra_cells_spec(self, options, yvar)
+
+    def flag(name):
+        return 1 if str(options.get(name) or "") == "1" else 0
+
+    def colour(name, dflt):
+        hexv, _a = OptionTranslator.parse_color_alpha(
+            str(options.get(name) or "").strip().strip('"'), option=name)
+        return hexv or dflt
+    lying = flag("horizontal")
+    spec.update({
+        "order": [int(v) for v in str(options.get("order") or "").split()],
+        "subtotals": [int(v) for v in
+                      str(options.get("subtotals") or "").split()],
+        "nototal": flag("nototal"), "noconnect": flag("noconnect"),
+        "horizontal": lying,
+        "total_text": str(options.get("total_text") or "Total"),
+        "blabel": str(options.get("blabel") or ""),
+        "paint": {"rise": colour("risecolor", _DASH_EXTRA_SAFE[0]),
+                  "fall": colour("fallcolor", _DASH_EXTRA_SAFE[1]),
+                  "total": colour("totalcolor", _DASH_EXTRA_SAFE[5])}})
+    src, spec, names = _dash_extra_source("waterfall", source, view, spec,
+                                          cols)
+    _dash_extra_cap(self, len(src.data[P + "pos"]), "bars")
+    box = (dict(left=P + "lo", right=P + "hi", bottom=P + "p0",
+                top=P + "p1") if lying else
+           dict(left=P + "p0", right=P + "p1", bottom=P + "lo",
+                top=P + "hi"))
+    r = fig.quad(source=src, fill_color=P + "fill", line_color=P + "fill",
+                 nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                 nonselection_line_alpha=_NONSELECTION_ALPHA, **box)
+    link = (dict(x0=P + "ky", x1=P + "ky", y0=P + "k0", y1=P + "k1")
+            if lying else
+            dict(x0=P + "k0", x1=P + "k1", y0=P + "ky", y1=P + "ky"))
+    joins = fig.segment(source=src, line_color="#666666", line_width=1,
+                        **link)
+    joins._dash_no_hover = True
+    r._dash_waterfall_parts = [joins]
+    if spec["blabel"]:
+        size, colour_ = _dash_gbar_textstyle(self.scheme, "small_label")
+        at = (dict(x=P + "by", y=P + "pos", text_align="left",
+                   text_baseline="middle", x_offset=3) if lying else
+              dict(x=P + "pos", y=P + "by", text_align="center",
+                   text_baseline="bottom", y_offset=-2))
+        text = fig.text(text=P + "bt", source=src,
+                        text_font_size=size or self.scheme.bar_label_size,
+                        text_color=colour_ or "#000000", **at)
+        text._dash_no_hover = True
+        r._dash_waterfall_parts.append(text)
+    otitle = _dash_var_label(self.variable_labels, spec["over"],
+                             spec["over"])
+    what = _dash_extra_stat_title(self, spec)
+    fields = [(P + "label", otitle), (P + "ctext", what),
+              (P + "rtext", "running total"), (P + "n", "rows")]
+    _dash_extra_wire(fig, r, "waterfall", source, view, spec, names,
+                     [(t, "@{%s}" % c) for c, t in fields], fields)
+    place, value = [P + "p0", P + "p1"], [P + "lo", P + "hi", P + "by"]
+    _dash_extra_hull(r, value if lying else place,
+                     place if lying else value)
+    return r
+
+
 _DASH_EXTRA_TYPES = {"donut": _map_donut, "radialbar": _map_radialbar,
+                     "treemap": _map_treemap, "waterfall": _map_waterfall,
                      "hexbin": _map_hexbin, "heatmap": _map_heatmap,
                      "ridgeline": _map_ridgeline, "violin": _map_violin,
                      "ellipse": _map_ellipse, "strip": _map_strip,

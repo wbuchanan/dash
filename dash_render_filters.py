@@ -5166,12 +5166,52 @@ function dash_x_marks(lo, hi, n) {
     for (let i = a; i <= b; i++) out.push(Number((i * step).toPrecision(12)));
     return out;
 }
+// The rows of a type that draws one statistic a category (radialbar,
+// treemap, waterfall), gathered by category: a level of spec.over
+// (dash_x_row_levels), within a level of spec.group ({over, levels,
+// labels, otype, miss}: a second grouping read the same way) when there
+// is one.  A row counts when it has a number in spec.y; with no spec.y
+// (a count of rows) every row does.  Answers {cells, gspec, value_of}:
+// cells maps "<group>:<level>" to {g, l, vals, ws, ids}; gspec is the
+// group's spec as dash_x_row_levels and dash_x_level_label read it (null
+// without one); value_of(cell) is spec.stat over the cell's rows
+// (dash_stat_value under spec.wvar's weight; "count" counts them), NaN
+// for no cell and for no rows.
+function dash_x_cells(frame, spec) {
+    const rid = frame[spec.row_id] || [];
+    const y = spec.y ? (frame[spec.y] || []) : null;
+    const w = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const lv = dash_x_row_levels(frame, spec);
+    const G = spec.group || null;
+    const gspec = G ? Object.assign({}, G, {row_id: spec.row_id, rows: spec.rows}) : null;
+    const gl = G ? dash_x_row_levels(frame, gspec) : null;
+    const count = spec.stat === "count" || !y;
+    const cells = new Map();
+    for (let i = 0; i < rid.length; i++) {
+        if (lv[i] < 0 || (gl && gl[i] < 0)) continue;
+        if (y && (y[i] === null || y[i] === undefined || !Number.isFinite(y[i]))) continue;
+        const key = (gl ? gl[i] : 0) + ":" + lv[i];
+        let c = cells.get(key);
+        if (!c) { c = {g: gl ? gl[i] : 0, l: lv[i], vals: [], ws: [], ids: []}; cells.set(key, c); }
+        c.vals.push(count ? 1 : y[i]); c.ws.push(w ? w[i] : 1); c.ids.push(rid[i]);
+    }
+    const value_of = function (c) {
+        if (!c || !c.vals.length) return NaN;
+        const v = dash_stat_value(c.vals, c.ws, w ? (spec.wkind || "") : "", count ? "count" : spec.stat, !!w);
+        return (v === null || v === undefined || !Number.isFinite(v)) ? NaN : v;
+    };
+    return {cells: cells, gspec: gspec, value_of: value_of};
+}
+// The text of a statistic's value: in fmt (a variable's format) when
+// there is one and the statistic is no count, else as dash_x_num writes
+// a number; "" for no number.
+function dash_x_value_text(v, spec) {
+    if (!Number.isFinite(v)) return "";
+    return (spec.fmt && spec.stat !== "count" && spec.y)
+        ? String(dash_kpi_text(v, spec.fmt, null, spec.storage)).trim() : dash_x_num(v);
+}
 // dash radialbar: one bar a category, standing round a circle.  A bar is
-// a level of spec.over (dash_x_row_levels), or under spec.group
-// ({over, levels, labels, otype, miss}: a second grouping read the same
-// way) a level within a group; its value is spec.stat of spec.y over its
-// rows with a number there (dash_stat_value, under spec.wvar's weight;
-// "count" counts them).  The bars are spec.slots when given ([[group,
+// a category of dash_x_cells and its value the statistic there.  The bars are spec.slots when given ([[group,
 // level], ...]: the build's, kept when a filter moves, a bar with no row
 // then having no value), else those with a row: by group, then by level,
 // or under spec.sort by value, least first; spec.descending turns the
@@ -5202,25 +5242,9 @@ function dash_x_marks(lo, hi, n) {
 // P_bl its label, P_bfill, P_bx, P_by, P_ba, the label's place and angle.
 function dash_x_radialbar(frame, spec) {
     const P = spec.prefix + "_";
-    const rid = frame[spec.row_id] || [];
-    const y = frame[spec.y] || [];
-    const w = spec.wvar ? (frame[spec.wvar] || []) : null;
-    const lv = dash_x_row_levels(frame, spec);
-    const G = spec.group || null;
-    const gspec = G ? Object.assign({}, G, {row_id: spec.row_id, rows: spec.rows}) : null;
-    const gl = G ? dash_x_row_levels(frame, gspec) : null;
-    const count = spec.stat === "count";
-    const cells = new Map();
-    for (let i = 0; i < rid.length; i++) {
-        if (lv[i] < 0 || (gl && gl[i] < 0)) continue;
-        if (y[i] === null || y[i] === undefined || !Number.isFinite(y[i])) continue;
-        const key = (gl ? gl[i] : 0) + ":" + lv[i];
-        let c = cells.get(key);
-        if (!c) { c = {g: gl ? gl[i] : 0, l: lv[i], vals: [], ws: [], ids: []}; cells.set(key, c); }
-        c.vals.push(count ? 1 : y[i]); c.ws.push(w ? w[i] : 1); c.ids.push(rid[i]);
-    }
-    const value_of = c => (c && c.vals.length)
-        ? dash_stat_value(c.vals, c.ws, w ? (spec.wkind || "") : "", spec.stat, !!w) : NaN;
+    const tally = dash_x_cells(frame, spec);
+    const cells = tally.cells, G = spec.group || null, gspec = tally.gspec;
+    const value_of = tally.value_of;
     let slots = spec.slots;
     if (!slots) {
         const list = Array.from(cells.values());
@@ -5234,10 +5258,7 @@ function dash_x_radialbar(frame, spec) {
         slots = list.map(c => [c.g, c.l]);
     }
     const k = slots.length;
-    const vals = slots.map(s => {
-        const v = value_of(cells.get(s[0] + ":" + s[1]));
-        return (v === null || v === undefined || !Number.isFinite(v)) ? NaN : v;
-    });
+    const vals = slots.map(s => value_of(cells.get(s[0] + ":" + s[1])));
     // The scale.
     const scale = spec.scale || "linear";
     const drawn = vals.filter(v => Number.isFinite(v) && (scale === "linear" || v > 0));
@@ -5337,9 +5358,7 @@ function dash_x_radialbar(frame, spec) {
         out[P + "series"].push(slots[s][0]);
         out[P + "slot"].push([slots[s][0], slots[s][1]]);
         out[P + "value"].push(v);
-        out[P + "text"].push(!Number.isFinite(v) ? ""
-            : (spec.fmt && !count) ? String(dash_kpi_text(v, spec.fmt, null, spec.storage)).trim()
-            : dash_x_num(v));
+        out[P + "text"].push(dash_x_value_text(v, spec));
         out[P + "n"].push(c ? c.ids.length : 0);
         out[P + "members"].push(c ? c.ids : []);
         out[P + "fill"].push(fills[slots[s][0] % fills.length]);
@@ -5349,7 +5368,221 @@ function dash_x_radialbar(frame, spec) {
     }
     return out;
 }
-const DASH_CMD = {radialbar: dash_x_radialbar, hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, ellipse: dash_x_ellipse, strip: dash_x_strip, stackarea: dash_x_stack, streamgraph: dash_x_stack, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
+// The squarified layout of Bruls, Huizing and van Wijk: items ([{v}],
+// each v above zero) laid in the rectangle from (x, y), w wide and h
+// high (y grows downward), largest first, in rows along the shorter
+// side, a row closed when one more item would make its worst rectangle
+// less square.  Sets x0, y0, x1, y1 on each item; the areas are in
+// proportion to v and fill the rectangle.
+function dash_x_squarify(items, x, y, w, h) {
+    const list = items.slice().sort((a, b) => b.v - a.v);
+    let sum = 0;
+    for (const it of list) sum += it.v;
+    if (!(sum > 0) || !(w > 0) || !(h > 0)) {
+        for (const it of list) { it.x0 = x; it.x1 = x; it.y0 = y; it.y1 = y; }
+        return;
+    }
+    const k = w * h / sum;
+    const worst = function (row, s, side) {
+        // The least square rectangle of a row of total area s along a
+        // side of that length.
+        let big = 0, small = Infinity;
+        for (const a of row) { if (a > big) big = a; if (a < small) small = a; }
+        return Math.max(side * side * big / (s * s), s * s / (side * side * small));
+    };
+    let i = 0;
+    while (i < list.length) {
+        const side = Math.min(w, h);
+        const row = [list[i].v * k];
+        let s = row[0], j = i + 1;
+        while (j < list.length) {
+            const a = list[j].v * k;
+            if (worst(row.concat([a]), s + a, side) > worst(row, s, side)) break;
+            row.push(a); s += a; j++;
+        }
+        const deep = s / side;
+        let at = 0;
+        for (let m = i; m < j; m++) {
+            const len = row[m - i] / deep;
+            if (w >= h) {
+                list[m].x0 = x; list[m].x1 = x + deep; list[m].y0 = y + at; list[m].y1 = y + at + len;
+            } else {
+                list[m].y0 = y; list[m].y1 = y + deep; list[m].x0 = x + at; list[m].x1 = x + at + len;
+            }
+            at += len;
+        }
+        if (w >= h) { x += deep; w -= deep; } else { y += deep; h -= deep; }
+        i = j;
+    }
+}
+// Black or white, whichever reads on the colour css ("#rrggbb").
+function dash_x_ink(css) {
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(css));
+    if (!m) return "#000000";
+    const l = (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255;
+    return l > 0.6 ? "#000000" : "#ffffff";
+}
+// dash treemap: one rectangle a category of dash_x_cells, its area the
+// statistic there; a category whose value is not above zero is left
+// out.  The rectangles fill the region from (0, 0) to (spec.shape, 1)
+// (its width over its height as drawn) by dash_x_squarify; under
+// spec.group the groups are laid out first, each by the sum of its
+// categories, and a group's categories within its rectangle less
+// spec.pad percent of the region's height on every side.
+//
+// One row a rectangle: P_x0, P_x1, P_y0 < P_y1 (y upward), P_label,
+// P_group (its group's label), P_series (its group's index, its own
+// level's without groups), P_value, P_text, P_share (its percent of all,
+// one decimal), P_n, P_members, P_fill (spec.paint.fill by P_series),
+// P_ink (black or white, to read on the fill), and its label: P_cx,
+// P_cy the middle and P_lt the text of spec.show ("name", "value",
+// "percent" or "none"), "" when the text has no room in the rectangle
+// at spec.px ([the region's width, its height] in pixels) in letters of
+// spec.font pixels.
+function dash_x_treemap(frame, spec) {
+    const P = spec.prefix + "_";
+    const tally = dash_x_cells(frame, spec);
+    const G = spec.group || null, gspec = tally.gspec;
+    const W = Number(spec.shape) > 0 ? Number(spec.shape) : 1.45, H = 1;
+    const items = [];
+    for (const c of tally.cells.values()) {
+        const v = tally.value_of(c);
+        if (v > 0) items.push({v: v, c: c});
+    }
+    let total = 0;
+    for (const it of items) total += it.v;
+    if (G) {
+        const groups = new Map();
+        for (const it of items) {
+            let g = groups.get(it.c.g);
+            if (!g) { g = {v: 0, kids: []}; groups.set(it.c.g, g); }
+            g.v += it.v; g.kids.push(it);
+        }
+        const gs = Array.from(groups.values());
+        dash_x_squarify(gs, 0, 0, W, H);
+        const pad = Math.max(0, Number(spec.pad) || 0) / 100;
+        for (const g of gs) {
+            const p = Math.min(pad, (g.x1 - g.x0) / 4, (g.y1 - g.y0) / 4);
+            dash_x_squarify(g.kids, g.x0 + p, g.y0 + p, g.x1 - g.x0 - 2 * p, g.y1 - g.y0 - 2 * p);
+        }
+    } else {
+        dash_x_squarify(items, 0, 0, W, H);
+    }
+    items.sort((a, b) => (a.c.g - b.c.g) || (a.c.l - b.c.l));
+    const names = ["x0", "x1", "y0", "y1", "label", "group", "series", "value", "text", "share", "n",
+                   "members", "fill", "ink", "cx", "cy", "lt"];
+    const out = {};
+    for (const n of names) out[P + n] = [];
+    const fills = (spec.paint || {}).fill || ["#0072B2"];
+    const px = spec.px || [500, 345], font = Number(spec.font) || 11;
+    for (const it of items) {
+        const c = it.c, si = G ? c.g : c.l;
+        const label = dash_x_level_label(spec, c.l);
+        const text = dash_x_value_text(it.v, spec);
+        const share = (total > 0 ? (100 * it.v / total).toFixed(1) : "0.0") + "%";
+        const fill = fills[si % fills.length];
+        out[P + "x0"].push(it.x0); out[P + "x1"].push(it.x1);
+        out[P + "y0"].push(H - it.y1); out[P + "y1"].push(H - it.y0);
+        out[P + "label"].push(label);
+        out[P + "group"].push(G ? dash_x_level_label(gspec, c.g) : "");
+        out[P + "series"].push(si);
+        out[P + "value"].push(it.v);
+        out[P + "text"].push(text);
+        out[P + "share"].push(share);
+        out[P + "n"].push(c.ids.length);
+        out[P + "members"].push(c.ids);
+        out[P + "fill"].push(fill);
+        out[P + "ink"].push(dash_x_ink(fill));
+        out[P + "cx"].push((it.x0 + it.x1) / 2);
+        out[P + "cy"].push(H - (it.y0 + it.y1) / 2);
+        const lt = spec.show === "none" ? "" : spec.show === "value" ? text
+            : spec.show === "percent" ? share : label;
+        const wide = (it.x1 - it.x0) / W * px[0], high = (it.y1 - it.y0) / H * px[1];
+        out[P + "lt"].push((lt.length * font * 0.6 + 6 <= wide && font * 1.4 <= high) ? lt : "");
+    }
+    return out;
+}
+// dash waterfall: one bar a step -- a level of spec.over -- from the
+// running total before it to the running total after, the step's change
+// the statistic of dash_x_cells there (0 for a step with no row).  The
+// steps are spec.order when given (level indices: the build's, kept
+// when a filter moves), else the levels with a row in their own order,
+// or under spec.sort by change, least first (spec.descending: greatest
+// first).  After each step whose level index is in spec.subtotals a bar
+// from zero to the running total is added, and after the last step,
+// unless spec.nototal, the bar of the total (spec.total_text, "Total").
+//
+// One row a bar, at the places 1, 2, ...: P_pos, P_p0 and P_p1 (its
+// edges, .35 either side), P_lo < P_hi (its ends on the value axis),
+// P_label, P_kind ("rise", "fall", "total" or "subtotal"), P_change,
+// P_run (the running total after it), P_ctext and P_rtext (the two as
+// texts), P_n, P_members (a total's: every row so far), P_fill
+// (spec.paint: rise, fall, total), the connector to the next bar P_k0,
+// P_k1 (places) at P_ky (NaN on the last bar and under spec.noconnect),
+// and its label P_bt -- spec.blabel "bar" the change, "total" the
+// running total, else "" -- at P_by, the bar's upper end.  Under
+// spec.horizontal the places run the other way, the first bar at the
+// highest.
+function dash_x_waterfall(frame, spec) {
+    const P = spec.prefix + "_";
+    const tally = dash_x_cells(frame, spec);
+    const byLevel = new Map();
+    for (const c of tally.cells.values()) byLevel.set(c.l, c);
+    let order = spec.order;
+    if (!order) {
+        const list = Array.from(byLevel.values()).map(c => ({l: c.l, v: tally.value_of(c)}));
+        list.sort((a, b) => spec.sort ? ((a.v - b.v) || (a.l - b.l)) : (a.l - b.l));
+        if (spec.sort && spec.descending) list.reverse();
+        order = list.map(e => e.l);
+    }
+    const out = {};
+    const names = ["pos", "p0", "p1", "lo", "hi", "label", "kind", "change", "run", "ctext", "rtext",
+                   "n", "members", "fill", "k0", "k1", "ky", "bt", "by"];
+    for (const n of names) out[P + n] = [];
+    const paint = spec.paint || {};
+    const subs = new Set(spec.subtotals || []);
+    let run = 0, pos = 0;
+    const sofar = [];
+    const push = function (label, kind, from, to, change, n, ids) {
+        pos += 1;
+        out[P + "pos"].push(pos); out[P + "p0"].push(pos - 0.35); out[P + "p1"].push(pos + 0.35);
+        out[P + "lo"].push(Math.min(from, to)); out[P + "hi"].push(Math.max(from, to));
+        out[P + "label"].push(label); out[P + "kind"].push(kind);
+        out[P + "change"].push(change); out[P + "run"].push(to);
+        out[P + "ctext"].push(dash_x_value_text(change, spec));
+        out[P + "rtext"].push(dash_x_value_text(to, spec));
+        out[P + "n"].push(n); out[P + "members"].push(ids);
+        out[P + "fill"].push(kind === "rise" ? (paint.rise || "#0072B2")
+            : kind === "fall" ? (paint.fall || "#E69F00") : (paint.total || "#999999"));
+        out[P + "bt"].push(spec.blabel === "bar" ? dash_x_value_text(change, spec)
+            : spec.blabel === "total" ? dash_x_value_text(to, spec) : "");
+        out[P + "by"].push(Math.max(from, to));
+    };
+    for (const l of order) {
+        const c = byLevel.get(l);
+        const raw = tally.value_of(c);
+        const v = Number.isFinite(raw) ? raw : 0;
+        if (c) for (const id of c.ids) sofar.push(id);
+        push(dash_x_level_label(spec, l), v < 0 ? "fall" : "rise", run, run + v, v, c ? c.ids.length : 0, c ? c.ids : []);
+        run += v;
+        if (subs.has(l)) push(spec.subtotal_text || "Subtotal", "subtotal", 0, run, run, sofar.length, sofar.slice());
+    }
+    if (!spec.nototal) push(spec.total_text || "Total", "total", 0, run, run, sofar.length, sofar.slice());
+    const m = pos;
+    for (let i = 0; i < m; i++) {
+        const last = i === m - 1 || spec.noconnect;
+        out[P + "k0"].push(last ? NaN : i + 1 + 0.35);
+        out[P + "k1"].push(last ? NaN : i + 2 - 0.35);
+        out[P + "ky"].push(last ? NaN : out[P + "run"][i]);
+    }
+    if (spec.horizontal) {
+        for (const n of ["pos", "p0", "p1", "k0", "k1"]) out[P + n] = out[P + n].map(v => m + 1 - v);
+        const lo = out[P + "p1"], hi = out[P + "p0"];
+        out[P + "p0"] = lo; out[P + "p1"] = hi;
+    }
+    return out;
+}
+const DASH_CMD = {treemap: dash_x_treemap, waterfall: dash_x_waterfall, radialbar: dash_x_radialbar, hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, ellipse: dash_x_ellipse, strip: dash_x_strip, stackarea: dash_x_stack, streamgraph: dash_x_stack, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

@@ -63,7 +63,7 @@ program _dash_extra, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another type's grammar is
     // a program in memory.
-    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar
+    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar treemap waterfall
     if !`: list _ex_type in _ex_own' capture program list _dash_extra_k_`_ex_type'
     else capture
     if _rc {
@@ -1134,6 +1134,148 @@ program _dash_extra_k_donut, rclass
 end
 
 // ================================================================
+// _dash_extra_stat <text_sc> <default> <word> [more statistics]  -- the
+// (stat) before a type's variable
+// ================================================================
+// Reads the string scalar <text_sc> ("(stat) varname ..."), takes a
+// leading (stat) out of it and sets the caller's local _ex_stat to it,
+// <default> with none typed.  The statistics known: mean median sum
+// count min max sd semean sebinomial sepoisson iqr rawsum, p1 to p99
+// and those named after <word>; another is refused, r(198).
+// ================================================================
+program _dash_extra_stat
+    version 19
+    gettoken text_sc 0 : 0
+    gettoken dflt 0 : 0
+    gettoken word more : 0
+    mata: st_local("t", strtrim(st_strscalar(st_local("text_sc"))))
+    local stat `dflt'
+    mata: st_local("has", strofreal(ustrregexm(st_local("t"), "^\(([^()]*)\)(.*)$")))
+    if `has' {
+        mata: st_local("stat", strtrim(ustrregexs(1))); st_local("t", ustrregexs(2))
+        local known mean median sum count min max sd semean sebinomial sepoisson iqr rawsum `more'
+        mata: st_local("pct", strofreal(ustrregexm(st_local("stat"), "^p([1-9][0-9]?)$")))
+        if !`pct' & !`: list stat in known' {
+            mata: _dash_say("err", "(", st_local("stat"), ") is not a statistic dash " + st_local("word") + " knows")
+            exit 198
+        }
+    }
+    mata: st_strscalar(st_local("text_sc"), st_local("t"))
+    c_local _ex_stat `stat'
+end
+
+// ================================================================
+// _dash_extra_tally <touse> <stat> <yvar|.> <wtype|.> <wvar|.> <sort>
+//                   <subtotal values|.> <byvars>  -- the statistic of
+// each category, as Stata's collapse reckons it
+// ================================================================
+// Over the rows <touse> keeps: (stat) of <yvar> (. : a count of rows)
+// under the weight, by <byvars> (one or two variables; a missing value
+// is a category).  Sets the caller's locals _ex_tn (the categories),
+// _ex_tpos (those whose value is above zero), _ex_tsum (the values'
+// sum) and, for one variable, _ex_torder -- the categories' places
+// among the variable's levels (from 0; the one of the rows with no
+// level last), in the levels' order for <sort> 0, by value least first
+// for 1, greatest first for 2 -- and _ex_tsub, the places of the
+// values of <subtotal values> (a numlist; one that is no level of a
+// numeric variable is refused, r(198)).  The work is done on a frame of
+// the rows (_dash_extra_tally_in), so the data in memory are untouched.
+// ================================================================
+program _dash_extra_tally
+    version 19
+    gettoken touse 0 : 0
+    gettoken stat 0 : 0
+    gettoken yv 0 : 0
+    gettoken wtype 0 : 0
+    gettoken wv 0 : 0
+    gettoken sort 0 : 0
+    gettoken subs byvars : 0
+    // (A frame of the rows, not preserve: the caller's data may be
+    // preserved already.)
+    tempname fr
+    local keep `byvars'
+    if "`yv'" != "." local keep `keep' `yv'
+    if "`wtype'" != "." local keep `keep' `wv'
+    local keep : list uniq keep
+    frame put `keep' if `touse', into(`fr')
+    capture noisily frame `fr': _dash_extra_tally_in `stat' `yv' `wtype' `wv' `sort' "`subs'" `byvars'
+    local rc = _rc
+    frame drop `fr'
+    if `rc' exit `rc'
+    foreach l in tn tpos tsum torder tsub {
+        c_local _ex_`l' `_ex_`l''
+    }
+end
+
+// _dash_extra_tally_in -- _dash_extra_tally's work, on the frame of the
+// rows: the same arguments less <touse>, the same locals set.
+program _dash_extra_tally_in
+    version 19
+    gettoken stat 0 : 0
+    gettoken yv 0 : 0
+    gettoken wtype 0 : 0
+    gettoken wv 0 : 0
+    gettoken sort 0 : 0
+    gettoken subs byvars : 0
+    local byvars : list retokenize byvars
+    local nb : word count `byvars'
+    tempvar v one idx
+    local wgt ""
+    if "`wtype'" != "." local wgt [`wtype' = `wv']
+    foreach b of local byvars {
+        capture confirm numeric variable `b'
+        if !_rc quietly replace `b' = . if missing(`b')
+    }
+    if "`yv'" == "." {
+        quietly generate byte `one' = 1
+        quietly collapse (count) `v' = `one' `wgt', by(`byvars')
+    }
+    else quietly collapse (`stat') `v' = `yv' `wgt', by(`byvars')
+    quietly count
+    c_local _ex_tn `r(N)'
+    quietly count if `v' > 0 & !missing(`v')
+    c_local _ex_tpos `r(N)'
+    quietly summarize `v', meanonly
+    local sum = cond(r(N), r(sum), 0)
+    c_local _ex_tsum `sum'
+    c_local _ex_torder ""
+    c_local _ex_tsub ""
+    if `nb' != 1 exit
+    sort `byvars'
+    quietly count if !missing(`byvars')
+    local k = r(N)
+    quietly generate long `idx' = sum(!missing(`byvars')) - 1
+    quietly replace `idx' = `k' if missing(`byvars')
+    local found ""
+    if "`subs'" != "." {
+        capture confirm numeric variable `byvars'
+        if _rc {
+            display as error "subtotal() needs a numeric over() variable"
+            exit 198
+        }
+        foreach s of numlist `subs' {
+            quietly summarize `idx' if `byvars' == `s', meanonly
+            if !r(N) {
+                display as error "subtotal(): `s' is not a value of `byvars'"
+                exit 198
+            }
+            local found `found' `=r(min)'
+        }
+    }
+    c_local _ex_tsub `found'
+    if `sort' == 1 sort `v' `idx'
+    else if `sort' == 2 {
+        gsort -`v' `idx'
+    }
+    else sort `idx'
+    local order ""
+    forvalues i = 1/`=_N' {
+        local order `order' `=`idx'[`i']'
+    }
+    c_local _ex_torder `order'
+end
+
+// ================================================================
 // _dash_extra_k_radialbar  -- dash radialbar [(stat)] yvar, over(catvar)
 // ================================================================
 // One bar a level of over() (one variable, numeric or string; required),
@@ -1152,19 +1294,9 @@ end
 program _dash_extra_k_radialbar, rclass
     version 19
     args text_sc opts_sc plot_sc vars_sc touse word
-    mata: st_local("0", strtrim(st_strscalar(st_local("text_sc"))))
-    local stat mean
-    mata: st_local("hasstat", strofreal(ustrregexm(st_local("0"), "^\(([^()]*)\)(.*)$")))
-    if `hasstat' {
-        mata: st_local("stat", strtrim(ustrregexs(1)))
-        mata: st_local("0", ustrregexs(2))
-        local known mean median sum count min max sd var cv semean sebinomial sepoisson iqr range rawsum skewness kurtosis
-        mata: st_local("pct", strofreal(ustrregexm(st_local("stat"), "^p([1-9][0-9]?)$")))
-        if !`pct' & !`: list stat in known' {
-            mata: _dash_say("err", "(", st_local("stat"), ") is not a statistic dash radialbar knows")
-            exit 198
-        }
-    }
+    _dash_extra_stat `text_sc' mean radialbar var cv range skewness kurtosis
+    local stat `_ex_stat'
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
     syntax varlist(min=1 max=1 numeric) [fweight aweight pweight]
     local yv `varlist'
     _dash_extra_weight wv `weight' `exp'
@@ -1254,6 +1386,219 @@ program _dash_extra_k_radialbar, rclass
     capture scalar drop `rest_sc'
     return scalar N = `N'
     return scalar k = `k'
+end
+
+// ================================================================
+// _dash_extra_k_treemap  -- dash treemap [(stat)] [yvar], over(var)
+//                           [over(var2)]
+// ================================================================
+// One rectangle a level of over(), its area (stat) of yvar over the
+// level's rows: sum with none typed (the statistics of
+// _dash_extra_stat); with no yvar a count of rows.  A second over()
+// is the groups the first's levels are nested in (as graph bar nests
+// them).  A level whose value is not above zero is left out, which a
+// note says.  Own options: labels(name|value|percent|none) the text in
+// a rectangle (name), pad(#) the room round a group in percent of the
+// region's height (0 to 10; 1), sort (the largest is always first:
+// taken for a do-file that types it), missing, and the look color()
+// fcolor() lcolor() lwidth() fintensity() (a list a group, or a level
+// without groups).  r(N) the rows drawn, r(k) the rectangles.
+// ================================================================
+program _dash_extra_k_treemap, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    _dash_extra_stat `text_sc' sum treemap
+    local stat `_ex_stat'
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    syntax [varlist(max=1 numeric default=none)] [fweight aweight pweight]
+    local yv `varlist'
+    if "`yv'" == "" local stat count
+    _dash_extra_weight wv `weight' `exp'
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "over:over labels:labels pad:pad sort:sort! missing:missing! color:color fcolor:fcolor lcolor:lcolor lwidth:lwidth fintensity:fintensity")
+    if !`_ct_n_over' {
+        display as error "option over() required"
+        exit 198
+    }
+    if `_ct_n_over' > 2 {
+        display as error "dash treemap takes one over() or two"
+        exit 198
+    }
+    capture unab overs : `_ct_over', max(`_ct_n_over')
+    if _rc == 103 | (!_rc & `: word count `overs'' != `_ct_n_over') {
+        display as error "too many variables specified"
+        exit 103
+    }
+    else if _rc unab overs : `_ct_over', max(`_ct_n_over')
+    local over : word 1 of `overs'
+    local group : word 2 of `overs'
+    if !`_ct_n_missing' markout `touse' `overs', strok
+    local show name
+    if `_ct_n_labels' {
+        local show = strtrim(`"`_ct_labels'"')
+        if !inlist(`"`show'"', "name", "value", "percent", "none") {
+            display as error "option labels() incorrectly specified"
+            exit 198
+        }
+    }
+    local pad 1
+    if `_ct_n_pad' {
+        capture confirm number `_ct_pad'
+        if _rc {
+            display as error "option pad() incorrectly specified"
+            exit 198
+        }
+        if !(`_ct_pad' >= 0 & `_ct_pad' <= 10) {
+            display as error "pad() must be between 0 and 10"
+            exit 198
+        }
+        local pad `_ct_pad'
+    }
+    _dash_extra_rows `touse' `yv' `wv'
+    local N = r(N)
+    _dash_extra_tally `touse' `stat' `=cond("`yv'" == "", ".", "`yv'")' `=cond("`weight'" == "", ".", "`weight'")' `=cond("`wv'" == "", ".", "`wv'")' 0 . `group' `over'
+    if `_ex_tpos' == 0 {
+        display as error "dash treemap: no level has a value above zero"
+        exit 2000
+    }
+    if `_ex_tn' > `_ex_tpos' display as text "dash: `=`_ex_tn' - `_ex_tpos'' levels with a value of zero or less are left out by dash treemap"
+    local k `_ex_tpos'
+    mata: _dash_extra_levels("`over'", "`touse'", `_ct_n_missing', "", "", 0)
+    local gl ""
+    local gb ""
+    local gt ""
+    local gm 0
+    if "`group'" != "" {
+        local ol : copy local _ex_olevels
+        local ob : copy local _ex_olabels
+        local ot `_ex_otype'
+        local om `_ex_omiss'
+        mata: _dash_extra_levels("`group'", "`touse'", `_ct_n_missing', "", "", 0)
+        local gl : copy local _ex_olevels
+        local gb : copy local _ex_olabels
+        local gt `_ex_otype'
+        local gm `_ex_omiss'
+        local _ex_olevels : copy local ol
+        local _ex_olabels : copy local ob
+        local _ex_otype `ot'
+        local _ex_omiss `om'
+    }
+    tempname rest_sc
+    // The rectangles fill the plot region: no axis, no title of one.
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_local("_ct_rest"), "y", "", 0, ""))
+    _dash_extra_by `touse' 0 `rest_sc'
+    mata: _xp = ("stat", "`stat'", "over", "`over'", "olevels", st_local("_ex_olevels"), "olabels", st_local("_ex_olabels"), "otype", "`_ex_otype'", "omiss", "`_ex_omiss'", "group", "`group'", "glevels", st_local("gl"), "glabels", st_local("gb"), "gtype", "`gt'", "gmiss", "`gm'", "show", "`show'", "pad", _dash_extra_num(`pad'), "shape", _dash_extra_num(`_ex_shape'), "weight", "`weight'", "wexp", "`wv'", "colors", st_local("_ct_color"), "fcolors", st_local("_ct_fcolor"), "lcolors", st_local("_ct_lcolor"), "lwidth", st_local("_ct_lwidth"), "fintensity", st_local("_ct_fintensity"), "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    mata: _dash_extra_plot("treemap", "`yv'", "", _xp, "`yv' `over' `group' `wv' `_ex_byvars'")
+    mata: mata drop _xp
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    capture scalar drop `rest_sc'
+    return scalar N = `N'
+    return scalar k = `k'
+end
+
+// ================================================================
+// _dash_extra_k_waterfall  -- dash waterfall [(stat)] yvar, over(stepvar)
+// ================================================================
+// One bar a level of over() (one variable), from the running total
+// before it to the one after: the step's change is (stat) of yvar over
+// the level's rows, sum with none typed (the statistics of
+// _dash_extra_stat).  Own options: total or total(text) the last bar,
+// from zero to the total ("Total"; drawn unless nototal); subtotal(
+// numlist) a bar of the running total after each of those values of a
+// numeric over(); sort(1) the steps by change, least first, descending
+// greatest first; horizontal; noconnect (no line between two bars);
+// blabel(bar|total|none) each bar's change or running total written at
+// its end; risecolor() fallcolor() totalcolor(); missing.  The steps
+// are named along the axis unless its label option is typed, and the
+// value axis is titled with yvar's label.  r(N) the rows drawn,
+// r(total) the total.
+// ================================================================
+program _dash_extra_k_waterfall, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    _dash_extra_stat `text_sc' sum waterfall
+    local stat `_ex_stat'
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    syntax varlist(min=1 max=1 numeric) [fweight aweight pweight]
+    local yv `varlist'
+    _dash_extra_weight wv `weight' `exp'
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "over:over total:total totalword:total! nototal:nototal! subtotal:subtotal sort:sort descending:descending! horizontal:horizontal! noconnect:noconnect! blabel:blabel risecolor:risecolor fallcolor:fallcolor totalcolor:totalcolor missing:missing!")
+    if !`_ct_n_over' {
+        display as error "option over() required"
+        exit 198
+    }
+    capture unab over : `_ct_over', max(1)
+    if _rc == 103 {
+        display as error "too many variables specified"
+        exit 103
+    }
+    else if _rc unab over : `_ct_over', max(1)
+    if !`_ct_n_missing' markout `touse' `over', strok
+    if (`_ct_n_total' | `_ct_n_totalword') & `_ct_n_nototal' {
+        display as error "options total and nototal may not be combined"
+        exit 198
+    }
+    mata: st_local("ttext", strtrim(st_local("_ct_total")))
+    mata: st_local("ttext", ustrregexm(st_local("ttext"), "^" + char(34) + "(.*)" + char(34) + "$") ? ustrregexs(1) : st_local("ttext"))
+    if `: length local ttext' == 0 local ttext Total
+    local sort 0
+    if `_ct_n_sort' {
+        if strtrim(`"`_ct_sort'"') != "1" {
+            display as error "option sort() incorrectly specified"
+            exit 198
+        }
+        local sort = 1 + `_ct_n_descending'
+    }
+    local blabel ""
+    if `_ct_n_blabel' {
+        local blabel = strtrim(`"`_ct_blabel'"')
+        if !inlist(`"`blabel'"', "bar", "total", "none") {
+            display as error "option blabel() incorrectly specified"
+            exit 198
+        }
+        if "`blabel'" == "none" local blabel ""
+    }
+    local subs .
+    if `_ct_n_subtotal' {
+        capture numlist `"`_ct_subtotal'"'
+        if _rc {
+            display as error "option subtotal() incorrectly specified"
+            exit 198
+        }
+        local subs `r(numlist)'
+    }
+    _dash_extra_rows `touse' `yv' `wv'
+    local N = r(N)
+    _dash_extra_tally `touse' `stat' `yv' `=cond("`weight'" == "", ".", "`weight'")' `=cond("`wv'" == "", ".", "`wv'")' `sort' "`subs'" `over'
+    local total `_ex_tsum'
+    local order `_ex_torder'
+    local subidx `_ex_tsub'
+    mata: _dash_extra_levels("`over'", "`touse'", `_ct_n_missing', "", "", 0)
+    // The bars' names along the axis, in drawn order.
+    mata: _wl = tokens(st_local("_ex_olabels") + (`_ex_omiss' ? char(9) + "." : ""), char(9)); _wl = select(_wl, _wl :!= char(9)); _wt = J(1, 0, "")
+    foreach i of local order {
+        mata: _wt = _wt, _wl[`i' + 1]
+        if `: list i in subidx' mata: _wt = _wt, "Subtotal"
+    }
+    if !`_ct_n_nototal' mata: _wt = _wt, st_local("ttext")
+    mata: st_local("ticks", invtokens(_wt, char(9)))
+    mata: mata drop _wl _wt
+    tempname rest_sc
+    local cat = cond(`_ct_n_horizontal', "y", "x")
+    local val = cond(`_ct_n_horizontal', "x", "y")
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_local("_ct_rest"), "`cat'", st_local("ticks"), `_ct_n_horizontal', ""))
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_strscalar(st_local("rest_sc")), "`val'", "", 0, "`yv'"))
+    _dash_extra_by `touse' 0 `rest_sc'
+    mata: _xp = ("stat", "`stat'", "over", "`over'", "olevels", st_local("_ex_olevels"), "olabels", st_local("_ex_olabels"), "otype", "`_ex_otype'", "omiss", "`_ex_omiss'", "order", "`order'", "subtotals", "`subidx'", "nototal", "`_ct_n_nototal'", "noconnect", "`_ct_n_noconnect'", "horizontal", "`_ct_n_horizontal'", "total_text", st_local("ttext"), "blabel", "`blabel'", "risecolor", st_local("_ct_risecolor"), "fallcolor", st_local("_ct_fallcolor"), "totalcolor", st_local("_ct_totalcolor"), "weight", "`weight'", "wexp", "`wv'", "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    mata: _dash_extra_plot("waterfall", "`yv'", "", _xp, "`yv' `over' `wv' `_ex_byvars'")
+    mata: mata drop _xp
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    capture scalar drop `rest_sc'
+    return scalar N = `N'
+    return scalar total = `total'
 end
 
 // ================================================================

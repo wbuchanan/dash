@@ -722,6 +722,152 @@ class TestRadialBars:
         assert kept[_P + "a0"] == pytest.approx(got[_P + "a0"])
 
 
+class TestTreemapAndWaterfall:
+    """dash_x_treemap and dash_x_waterfall against pandas' sums and the
+    layout's own rules."""
+
+    _SUB = _AUTO[_AUTO["rep78"].notna()]
+    _SPEC = {"y": "price", "over": "rep78",
+             "levels": ["1", "2", "3", "4", "5"],
+             "labels": ["one", "two", "three", "four", "five"],
+             "otype": "num", "miss": 0, "stat": "sum"}
+    _GRP = {"over": "foreign", "levels": ["0", "1"],
+            "labels": ["Domestic", "Foreign"], "otype": "num", "miss": 0}
+
+    def _data(self, key, shift=0.0, **over):
+        frame = _frame(self._SUB, ["price", "rep78", "foreign"])
+        frame["price"] = frame["price"] - shift
+        return dr._dash_cmd_data(key, frame, dict(self._SPEC, **over))
+
+    @staticmethod
+    def _boxes(got):
+        return np.array([got[_P + c] for c in ("x0", "x1", "y0", "y1")],
+                        float).T
+
+    def test_rectangles_in_proportion_that_fill_the_region(self):
+        sums = self._SUB.groupby("rep78")["price"].sum().to_numpy(float)
+        got = self._data("treemap", shape=1.5, show="name",
+                         paint={"fill": ["#0072B2", "#F0E442"]})
+        b = self._boxes(got)
+        area = (b[:, 1] - b[:, 0]) * (b[:, 3] - b[:, 2])
+        assert got[_P + "value"] == list(sums)
+        assert area == pytest.approx(1.5 * sums / sums.sum())
+        assert (b[:, 0].min(), b[:, 1].max(), b[:, 2].min(),
+                b[:, 3].max()) == pytest.approx((0, 1.5, 0, 1))
+        # No two rectangles overlap.
+        for i in range(5):
+            for j in range(i + 1, 5):
+                wide = min(b[i, 1], b[j, 1]) - max(b[i, 0], b[j, 0])
+                high = min(b[i, 3], b[j, 3]) - max(b[i, 2], b[j, 2])
+                assert wide <= 1e-9 or high <= 1e-9
+        # The largest is first: at the left edge, reaching the top.
+        big = int(np.argmax(sums))
+        assert (b[big, 0], b[big, 3]) == pytest.approx((0, 1))
+        assert got[_P + "share"] == [
+            "%.1f%%" % (100 * v / sums.sum()) for v in sums]
+        assert got[_P + "n"] == [2, 8, 30, 18, 11]
+        # A text has a rectangle with room for it, else none; it is
+        # black on a light fill and white on a dark one.
+        assert got[_P + "lt"][2] == "three"
+        small = self._data("treemap", shape=1.5, show="name", px=[60, 40])
+        assert small[_P + "lt"][0] == ""
+        assert got[_P + "ink"] == ["#ffffff", "#000000", "#ffffff",
+                                   "#000000", "#ffffff"]
+        assert self._data("treemap", show="percent")[_P + "lt"][2] == \
+            got[_P + "share"][2]
+        assert set(self._data("treemap", show="none")[_P + "lt"]) == {""}
+        # A value that is not above zero has no rectangle; no variable
+        # counts the rows.
+        mean = self._SUB.groupby("rep78")["price"].mean() - 6000
+        part = self._data("treemap", shift=6000.0, stat="mean")
+        assert part[_P + "label"] == [
+            self._SPEC["labels"][i] for i in np.flatnonzero(mean > 0)]
+        assert self._data("treemap", y="")[_P + "value"] == [2, 8, 30, 18,
+                                                             11]
+
+    def test_levels_nested_in_their_groups(self):
+        sums = self._SUB.groupby(["foreign", "rep78"])["price"].sum()
+        got = self._data("treemap", shape=1.5, pad=2, group=self._GRP,
+                         paint={"fill": ["#111111", "#eeeeee"]})
+        b = self._boxes(got)
+        assert got[_P + "value"] == list(sums.to_numpy(float))
+        assert got[_P + "group"] == ["Domestic"] * 5 + ["Foreign"] * 3
+        assert got[_P + "fill"] == ["#111111"] * 5 + ["#eeeeee"] * 3
+        # A group's rectangle is its share of the region; its levels
+        # fill it less the room round it (2% of the height a side).
+        tot = sums.groupby("foreign").sum().to_numpy(float)
+        for lo, hi, share in ((0, 5, tot[0]), (5, 8, tot[1])):
+            x0, x1 = b[lo:hi, 0].min() - .02, b[lo:hi, 1].max() + .02
+            y0, y1 = b[lo:hi, 2].min() - .02, b[lo:hi, 3].max() + .02
+            assert (x1 - x0) * (y1 - y0) == pytest.approx(
+                1.5 * share / tot.sum())
+            area = (b[lo:hi, 1] - b[lo:hi, 0]) * (b[lo:hi, 3] - b[lo:hi, 2])
+            assert area / area.sum() == pytest.approx(
+                sums.to_numpy(float)[lo:hi] / share)
+
+    def test_a_waterfalls_running_total(self):
+        v = (self._SUB.groupby("rep78")["price"].mean() - 6000).to_numpy()
+        run = np.cumsum(v)
+        got = self._data("waterfall", shift=6000.0, stat="mean",
+                         order=[0, 1, 2, 3, 4], blabel="bar")
+        before = np.concatenate([[0], run[:-1]])
+        assert got[_P + "label"] == self._SPEC["labels"] + ["Total"]
+        assert got[_P + "kind"] == [
+            "fall" if x < 0 else "rise" for x in v] + ["total"]
+        assert got[_P + "change"] == pytest.approx(list(v) + [run[-1]])
+        assert got[_P + "lo"] == pytest.approx(
+            list(np.minimum(before, run)) + [min(0, run[-1])])
+        assert got[_P + "hi"] == pytest.approx(
+            list(np.maximum(before, run)) + [max(0, run[-1])])
+        assert got[_P + "fill"] == [
+            "#E69F00" if x < 0 else "#0072B2" for x in v] + ["#999999"]
+        assert got[_P + "pos"] == [1, 2, 3, 4, 5, 6]
+        assert got[_P + "p0"][0] == pytest.approx(0.65)
+        # A connector runs from a bar to the next at the running total.
+        assert got[_P + "ky"][:5] == pytest.approx(run)
+        assert (got[_P + "k0"][0], got[_P + "k1"][0]) == pytest.approx(
+            (1.35, 1.65))
+        assert got[_P + "ky"][5] != got[_P + "ky"][5]
+        assert got[_P + "n"] == [2, 8, 30, 18, 11, 69]
+        assert len(got[_P + "members"][5]) == 69
+        assert got[_P + "bt"][5] == got[_P + "rtext"][5]
+        assert got[_P + "by"] == got[_P + "hi"]
+
+    def test_subtotals_order_and_what_a_filter_keeps(self):
+        v = self._SUB.groupby("rep78")["price"].sum().to_numpy(float)
+        # With no order given: the levels', or by change under sort.
+        got = self._data("waterfall", sort=1, descending=1, nototal=1)
+        order = list(np.argsort(-v, kind="stable"))
+        assert got[_P + "change"] == list(v[order])
+        assert got[_P + "kind"] == ["rise"] * 5
+        sub = self._data("waterfall", order=[0, 1, 2, 3, 4], subtotals=[1],
+                         total_text="All", noconnect=1, paint={
+                             "rise": "#111111", "total": "#222222"})
+        assert sub[_P + "label"] == ["one", "two", "Subtotal", "three",
+                                     "four", "five", "All"]
+        assert sub[_P + "kind"][2] == "subtotal"
+        assert (sub[_P + "lo"][2], sub[_P + "hi"][2]) == (0, v[:2].sum())
+        assert sub[_P + "n"][2] == 10
+        assert sub[_P + "fill"] == ["#111111", "#111111", "#222222",
+                                    "#111111", "#111111", "#111111",
+                                    "#222222"]
+        assert all(k != k for k in sub[_P + "ky"])
+        # The build's steps are kept: one with no row changes nothing.
+        rows = [100 + i for i in np.flatnonzero(self._SUB["foreign"] == 1)]
+        kept = self._data("waterfall", order=[0, 1, 2, 3, 4], rows=rows)
+        f = self._SUB[self._SUB["foreign"] == 1].groupby("rep78")[
+            "price"].sum().to_numpy(float)
+        assert kept[_P + "change"] == [0, 0] + list(f) + [f.sum()]
+        assert kept[_P + "n"] == [0, 0, 3, 9, 9, 21]
+        # horizontal: the first bar at the highest place.
+        lying = self._data("waterfall", order=[0, 1, 2, 3, 4], horizontal=1)
+        assert lying[_P + "pos"] == [6, 5, 4, 3, 2, 1]
+        assert (lying[_P + "p0"][0], lying[_P + "p1"][0]) == pytest.approx(
+            (5.65, 6.35))
+        assert (lying[_P + "k0"][0], lying[_P + "k1"][0]) == pytest.approx(
+            (5.65, 5.35))
+
+
 class TestTheLayers:
 
     def test_hexagons_a_key_and_the_axes(self, tmp_path):
@@ -1087,6 +1233,87 @@ class TestTheLayers:
             "#0072B2", "#E69F00"]
         assert [t for t, _sw in bars._dash_shape_keys] == [
             "Domestic", "Foreign"]
+
+    def test_a_treemaps_rectangles_and_texts(self, tmp_path):
+        opts = {"stat": "sum", "over": "foreign", "olevels": "0\t1",
+                "olabels": "Domestic\tForeign", "otype": "num",
+                "omiss": "0", "show": "value", "pad": "1", "shape": "1.45"}
+        plot = {"type": "treemap", "yvar": "price", "xvar": "",
+                "vars": "price foreign", "options": opts}
+        r, fig, said = _render(plot, tmp_path)
+        (q,) = _of(fig, "Quad")
+        d = q.data_source.data
+        sums = _DF.groupby("foreign")["price"].sum().to_numpy()
+        assert list(d[_P + "value"]) == list(sums)
+        assert [c.upper() for c in d[_P + "fill"]] == ["#0072B2", "#E69F00"]
+        assert q.glyph.fill_color == _P + "fill"
+        cfg = q._dash_agg_config
+        assert cfg["key"] == "treemap" and cfg["spec"]["show"] == "value"
+        assert cfg["spec"]["px"] == [345.0 * 1.45, 345.0]
+        assert [t for t, _c in q._dash_shape_hover] == [
+            "foreign", "sum of price", "share", "rows"]
+        (text,) = _of(fig, "Text")
+        assert text.data_source is q.data_source
+        assert (text.glyph.text, text.glyph.text_color) == (
+            _P + "lt", _P + "ink")
+        assert list(d[_P + "lt"]) == list(d[_P + "text"])
+        assert not any(ax.visible for ax in fig.xaxis + fig.yaxis)
+        assert q._dash_rows_hull["x"] == [_P + "x0", _P + "x1"]
+        # group: a colour and a key a group; no variable: a count.
+        r, fig, said = _render(dict(plot, yvar="", vars="mpg foreign",
+                                    options=dict(
+            opts, stat="count", over="mpg", olevels="\t".join(
+                str(int(v)) for v in sorted(_DF["mpg"])),
+            olabels="\t".join(str(int(v)) for v in sorted(_DF["mpg"])),
+            group="foreign", glevels="0\t1", glabels="Domestic\tForeign",
+            gtype="num", gmiss="0")), tmp_path)
+        (q,) = [x for x in _of(fig, "Quad")
+                if hasattr(x, "_dash_agg_config")]
+        assert list(q.data_source.data[_P + "value"]) == [1] * 10
+        assert [t for t, _sw in q._dash_shape_keys] == ["Domestic",
+                                                        "Foreign"]
+        assert [t for t, _c in q._dash_shape_hover][:3] == [
+            "foreign", "mpg", "count"]
+
+    def test_a_waterfalls_bars_and_connectors(self, tmp_path):
+        opts = {"stat": "sum", "over": "foreign", "olevels": "0\t1",
+                "olabels": "Domestic\tForeign", "otype": "num",
+                "omiss": "0", "order": "1 0", "subtotals": "1",
+                "nototal": "0", "noconnect": "0", "horizontal": "0",
+                "total_text": "All", "blabel": "bar",
+                "fallcolor": "navy"}
+        plot = {"type": "waterfall", "yvar": "price", "xvar": "",
+                "vars": "price foreign", "options": opts}
+        r, fig, said = _render(plot, tmp_path)
+        (q,) = _of(fig, "Quad")
+        d = q.data_source.data
+        sums = _DF.groupby("foreign")["price"].sum().to_numpy()
+        assert list(d[_P + "label"]) == ["Foreign", "Subtotal", "Domestic",
+                                         "All"]
+        assert list(d[_P + "run"]) == [sums[1], sums[1], sums.sum(),
+                                       sums.sum()]
+        assert (q.glyph.left, q.glyph.top) == (_P + "p0", _P + "hi")
+        cfg = q._dash_agg_config["spec"]
+        assert (cfg["order"], cfg["subtotals"]) == ([1, 0], [1])
+        # Rise and fall are told apart by every viewer unless typed.
+        assert cfg["paint"]["rise"].upper() == "#0072B2"
+        assert cfg["paint"]["fall"].upper() != "#E69F00"
+        assert cfg["paint"]["total"].upper() == "#999999"
+        (joins,) = _of(fig, "Segment")
+        assert (joins.glyph.x0, joins.glyph.y0) == (_P + "k0", _P + "ky")
+        (text,) = _of(fig, "Text")
+        assert (text.glyph.x, text.glyph.y, text.glyph.text) == (
+            _P + "pos", _P + "by", _P + "bt")
+        assert [t for t, _c in q._dash_shape_hover] == [
+            "foreign", "sum of price", "running total", "rows"]
+        assert q._dash_rows_hull["y"] == [_P + "lo", _P + "hi", _P + "by"]
+        # horizontal: the bars lie; no blabel(): no text.
+        r, fig, said = _render(dict(plot, options=dict(
+            opts, horizontal="1", blabel="")), tmp_path)
+        (q,) = _of(fig, "Quad")
+        assert (q.glyph.left, q.glyph.top) == (_P + "lo", _P + "p1")
+        assert not _of(fig, "Text")
+        assert _of(fig, "Segment")[0].glyph.x0 == _P + "ky"
 
     def test_a_cap_is_said_once(self, tmp_path):
         spec = make_spec(

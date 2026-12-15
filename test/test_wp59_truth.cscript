@@ -1087,6 +1087,152 @@ if inlist("`only'", "", "S07") & `: list posof "S07" in w59_run' {
 }
 * ==== end S07 ====
 
+* ==== S08 treemap and waterfall: the grammar, the rows and what is handed on (section 59-08) ====
+local only : env WP59_ONLY
+if inlist("`only'", "", "S08") & `: list posof "S08" in w59_run' {
+    display as text "S08 start " c(current_date) " " c(current_time)
+    capture dash clear
+    sysuse auto, clear
+    generate s08_net = price - 6000
+
+    // ------------------------------------------------------------
+    // Q5908-1: treemap.  (stat) yvar, over() once or twice (the second
+    // the groups); no yvar counts rows; r(N) the rows, r(k) the
+    // rectangles; a level not above zero is left out with a note.
+    // ------------------------------------------------------------
+    capture noisily _dash_extra treemap price, over(rep78)
+    _w59_expect Q5908-1 "(_rc == 0 & r(N) == 69 & r(k) == 5)" "price, over(rep78): rc `=_rc' N `r(N)' k `r(k)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s08_a 1
+    foreach s08_p in stat|sum over|rep78 show|name pad|1 {
+        tokenize "`s08_p'", parse("|")
+        mata: st_local("s08_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s08_a = `s08_a' & `s08_b'
+    }
+    mata: st_local("s08_b", strofreal(strpos(st_local("_gf_opts"), "ytitle(" + char(34) + char(34) + ")") > 0 & strpos(st_local("_gf_plot"), char(34) + "group" + char(34)) == 0))
+    _w59_expect Q5908-1 `"(`s08_a' == 1 & `s08_b' == 1 & "`_gf_key'" == "treemap" & "`_gf_vars'" == "price rep78")"' `"defaults handed on: vars `_gf_vars', `_gf_opts', `_gf_plot'"'
+    capture noisily _dash_extra treemap (mean) price [aweight=weight], over(rep78) over(foreign) labels(percent) pad(3) sort missing color(navy orange)
+    _w59_expect Q5908-1 "(_rc == 0 & r(N) == 74 & r(k) == 10)" "two over(), missing: rc `=_rc' N `r(N)' k `r(k)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s08_a 1
+    foreach s08_p in stat|mean over|rep78 group|foreign show|percent pad|3 omiss|1 weight|aweight wexp|weight "colors|navy orange" {
+        tokenize "`s08_p'", parse("|")
+        mata: st_local("s08_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s08_a = `s08_a' & `s08_b'
+    }
+    _w59_expect Q5908-1 `"(`s08_a' == 1 & "`_gf_vars'" == "price rep78 foreign weight")"' `"options handed on: vars `_gf_vars', `_gf_plot'"'
+    capture noisily _dash_extra treemap, over(rep78)
+    _w59_expect Q5908-1 "(_rc == 0 & r(N) == 69 & r(k) == 5)" "no variable: rc `=_rc' N `r(N)' k `r(k)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s08_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "stat" + char(34) + ":" + char(34) + "count" + char(34)) > 0))
+    _w59_expect Q5908-1 "(`s08_a' == 1)" `"no variable is a count: `_gf_plot'"'
+    // Levels not above zero: the mean of price less 6,000 is above zero
+    // in repair records 4 and 5 alone.
+    local s08_log "`w59_work'/w59s08.log"
+    capture log close w59s08
+    quietly log using `"`s08_log'"', text replace name(w59s08)
+    preserve
+    capture noisily _dash_extra treemap (mean) s08_net, over(rep78)
+    local s08_rc = _rc
+    local s08_k = r(k)
+    restore
+    quietly log close w59s08
+    quietly count
+    _w59_expect Q5908-1 "(`s08_rc' == 0 & `s08_k' == 2 & r(N) == 74)" "levels not above zero, data preserved by the caller: rc `s08_rc' k `s08_k' rows `r(N)'"
+    cert_file_has "`s08_log'", needle("dash: 3 levels with a value of zero or less are left out by dash treemap")
+    _w59_expect Q5908-1 "(r(found) == 1)" "the log lacks the note of the levels left out"
+    generate s08_neg = -price
+    foreach s08_c in "price|198" "price, over(rep78) over(foreign) over(mpg)|198" "price, over(rep78 foreign)|103" "price mpg, over(rep78)|103" "(foo) price, over(rep78)|198" "(var) price, over(rep78)|198" "price, over(rep78) labels(big)|198" "price, over(rep78) pad(50)|198" "price, over(rep78) pad(x)|198" "s08_neg, over(rep78)|2000" "make, over(rep78)|109" "price, over(nosuch)|111" "price [iweight=weight], over(rep78)|101" {
+        tokenize "`s08_c'", parse("|")
+        capture noisily _dash_extra treemap `1'
+        _w59_expect Q5908-1 "(_rc == `3')" "treemap `1': rc `=_rc', expected `3'"
+    }
+    _w59_done Q5908-1 "treemap's statistic, rectangles and options are as typed"
+
+    // ------------------------------------------------------------
+    // Q5908-2: waterfall.  The steps in order, the total and
+    // subtotals, sort(1), the bars' names along the axis, r(total)
+    // Stata's own sum of the steps' statistics.
+    // ------------------------------------------------------------
+    capture noisily _dash_extra waterfall price, over(rep78)
+    quietly summarize price if !missing(rep78), meanonly
+    _w59_expect Q5908-2 "(_rc == 0 & r(N) == 69)" "price, over(rep78): rc `=_rc'"
+    capture noisily _dash_extra waterfall price, over(rep78)
+    _w59_expect Q5908-2 "(r(N) == 69 & r(total) == 424077)" "price, over(rep78): N `r(N)' total `r(total)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s08_a 1
+    foreach s08_p in stat|sum over|rep78 "order|0 1 2 3 4" nototal|0 noconnect|0 horizontal|0 total_text|Total {
+        tokenize "`s08_p'", parse("|")
+        mata: st_local("s08_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s08_a = `s08_a' & `s08_b'
+    }
+    mata: st_local("s08_b", strofreal(strpos(st_local("_gf_opts"), "6 " + char(34) + "Total" + char(34)) > 0 & strpos(st_local("_gf_opts"), "ytitle(" + char(34) + "Price" + char(34) + ")") > 0))
+    _w59_expect Q5908-2 `"(`s08_a' == 1 & `s08_b' == 1 & "`_gf_key'" == "waterfall" & "`_gf_vars'" == "price rep78")"' `"defaults handed on: vars `_gf_vars', `_gf_opts', `_gf_plot'"'
+    // sort(1) descending: the steps by their mean, greatest first
+    // (repair records 3, 4, 2, 5, 1: the places 2 3 1 4 0 among the
+    // levels); subtotal(3) is the place of the value 3 there.
+    forvalues s08_i = 1/5 {
+        quietly summarize s08_net if rep78 == `s08_i', meanonly
+        local s08_m`s08_i' = r(mean)
+    }
+    local s08_tot = `s08_m1' + `s08_m2' + `s08_m3' + `s08_m4' + `s08_m5'
+    capture noisily _dash_extra waterfall (mean) s08_net, over(rep78) sort(1) descending subtotal(3) total("Net") horizontal noconnect blabel(total) risecolor(navy) fallcolor(orange) totalcolor(gs10)
+    _w59_expect Q5908-2 "(_rc == 0 & reldif(r(total), `s08_tot') < 1e-6)" "(mean): rc `=_rc' total `r(total)', expected `s08_tot'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s08_a 1
+    foreach s08_p in stat|mean "order|2 3 1 4 0" subtotals|2 noconnect|1 horizontal|1 total_text|Net blabel|total risecolor|navy fallcolor|orange totalcolor|gs10 {
+        tokenize "`s08_p'", parse("|")
+        mata: st_local("s08_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s08_a = `s08_a' & `s08_b'
+    }
+    mata: st_local("s08_b", strofreal(strpos(st_local("_gf_opts"), "ylabel(") > 0 & strpos(st_local("_gf_opts"), char(34) + "Subtotal" + char(34)) > 0 & strpos(st_local("_gf_opts"), char(34) + "Net" + char(34)) > 0 & strpos(st_local("_gf_opts"), "xtitle(" + char(34) + "s08_net" + char(34) + ")") > 0))
+    _w59_expect Q5908-2 "(`s08_a' == 1 & `s08_b' == 1)" `"sorted, lying: `_gf_opts', `_gf_plot'"'
+    capture noisily _dash_extra waterfall price, over(rep78) nototal missing
+    _w59_expect Q5908-2 "(_rc == 0 & r(N) == 74)" "nototal missing: rc `=_rc' N `r(N)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s08_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "order" + char(34) + ":" + char(34) + "0 1 2 3 4 5" + char(34)) > 0 & strpos(st_local("_gf_opts"), "Total") == 0))
+    _w59_expect Q5908-2 "(`s08_a' == 1)" `"nototal missing handed on: `_gf_opts', `_gf_plot'"'
+    generate str8 s08_grp = cond(foreign, "Import", "Home")
+    foreach s08_c in "price|198" "price, over(rep78 foreign)|103" "price mpg, over(rep78)|103" "price, over(rep78) sort(2)|198" "price, over(rep78) subtotal(9)|198" "price, over(s08_grp) subtotal(3)|198" "price, over(rep78) subtotal(a)|198" "price, over(rep78) total nototal|198" "price, over(rep78) blabel(huge)|198" "(var) price, over(rep78)|198" "make, over(rep78)|109" "price, over(nosuch)|111" "price [iweight=weight], over(rep78)|101" "price if price > 1e9, over(rep78)|2000" {
+        tokenize "`s08_c'", parse("|")
+        capture noisily _dash_extra waterfall `1'
+        _w59_expect Q5908-2 "(_rc == `3')" "waterfall `1': rc `=_rc', expected `3'"
+    }
+    _w59_done Q5908-2 "waterfall's steps, totals and options are as typed"
+
+    // ------------------------------------------------------------
+    // Q5908-3: each type saves a page, under by() too, and both join a
+    // dashboard with a filter and a link.
+    // ------------------------------------------------------------
+    capture noisily dash treemap price, over(rep78) over(foreign) by(foreign) saving("`w59_work'/q59083a.html", replace)
+    _w59_expect Q5908-3 "(_rc == 0 & r(N) == 69 & r(k) == 8)" "dash treemap, by(): rc `=_rc' N `r(N)' k `r(k)'"
+    capture confirm file "`w59_work'/q59083a.html"
+    _w59_expect Q5908-3 "(_rc == 0)" "dash treemap saved no page"
+    capture noisily dash waterfall (mean) s08_net, over(rep78) by(foreign) blabel(bar) subtotal(2) saving("`w59_work'/q59083b.html", replace)
+    _w59_expect Q5908-3 "(_rc == 0 & r(N) == 69)" "dash waterfall, by(): rc `=_rc' N `r(N)'"
+    capture confirm file "`w59_work'/q59083b.html"
+    _w59_expect Q5908-3 "(_rc == 0)" "dash waterfall saved no page"
+    capture dash clear
+    capture noisily dash treemap, over(rep78) name(q59083t)
+    _w59_expect Q5908-3 "(_rc == 0)" "dash treemap, name() rc `=_rc'"
+    capture noisily dash waterfall price, over(rep78) horizontal name(q59083w)
+    _w59_expect Q5908-3 "(_rc == 0)" "dash waterfall, name() rc `=_rc'"
+    capture noisily dash build, saving("`w59_work'/q59083c.html") replace filter(foreign, type(dropdown)) link(_all)
+    _w59_expect Q5908-3 "(_rc == 0)" "dash build of both rc `=_rc'"
+    cert_file_has "`w59_work'/q59083c.html", needle("dash_x_squarify")
+    _w59_expect Q5908-3 "(r(found) == 1)" "the built page lacks the page function dash_x_squarify"
+    _w59_done Q5908-3 "both types save a page and join a filtered, linked dashboard"
+
+    foreach s08_f in q59083a q59083b q59083c {
+        capture erase "`w59_work'/`s08_f'.html"
+    }
+    capture erase "`s08_log'"
+    capture drop s08_net s08_neg s08_grp
+    capture dash clear
+    display as text "S08 end " c(current_date) " " c(current_time)
+}
+* ==== end S08 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

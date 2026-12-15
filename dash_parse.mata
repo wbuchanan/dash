@@ -2452,8 +2452,8 @@ string matrix _dash_first_words()
              "streamgraph", "", "streamgraph", "", "streamgraph", "_dash_extra", "", "1", "" \
              "donut", "", "donut", "", "donut", "_dash_extra", "", "1", "" \
              "radialbar", "", "radialbar", "", "radialbar", "_dash_extra", "", "1", "" \
-             "treemap", "", "treemap", "", "treemap", "_dash_extra", "", "0", "" \
-             "waterfall", "", "waterfall", "", "waterfall", "_dash_extra", "", "0", "" \
+             "treemap", "", "treemap", "", "treemap", "_dash_extra", "", "1", "" \
+             "waterfall", "", "waterfall", "", "waterfall", "_dash_extra", "", "1", "" \
              "candlestick", "", "candlestick", "", "candlestick", "_dash_extra", "", "0", "" \
              "parallel", "", "parallel", "", "parallel", "_dash_extra", "", "0", "")
     // END table first_words
