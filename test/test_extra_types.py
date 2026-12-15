@@ -1315,6 +1315,120 @@ class TestTheLayers:
         assert not _of(fig, "Text")
         assert _of(fig, "Segment")[0].glyph.x0 == _P + "ky"
 
+    def test_candles_their_places_and_colours(self, tmp_path):
+        opts = {"open": "weight", "high": "price", "low": "mpg",
+                "close": "price", "time": "mpg", "ohlc": "0", "nogaps": "0",
+                "barwidth": ".6"}
+        plot = {"type": "candlestick", "yvar": "price", "xvar": "mpg",
+                "vars": "mpg weight price", "options": opts}
+        r, fig, said = _render(plot, tmp_path)
+        (q,) = _of(fig, "Quad")
+        d = q.data_source.data
+        mpg = _DF["mpg"].to_numpy()
+        # The least step between two periods is 1: a body is 0.6 wide.
+        assert (q.glyph.left, q.glyph.right, q.glyph.top, q.glyph.bottom) \
+            == (_P + "cl", _P + "cr", "weight", "price")
+        assert list(d[_P + "cl"]) == pytest.approx(list(mpg - 0.3))
+        assert list(d[_P + "cr"]) == pytest.approx(list(mpg + 0.3))
+        # Every period closes above its opening: the colour-blind-safe
+        # blue, never a green.
+        assert {c.upper() for c in d[_P + "cc"]} == {"#0072B2"}
+        (wick,) = _of(fig, "Segment")
+        assert (wick.glyph.x0, wick.glyph.y0, wick.glyph.y1) == (
+            _P + "cx", "mpg", "price")
+        assert wick.data_source is q.data_source
+        assert len(q._dash_shape_hover) == 5
+        assert q._dash_rows_hull["y"] == ["mpg", "price"]
+        # ohlc, nogaps: ticks for a body, the periods at 1, 2, ... in
+        # the order of time; a close below the opening is downcolor().
+        r, fig, said = _render(dict(plot, xvar="", options=dict(
+            opts, open="price", close="weight", ohlc="1", nogaps="1",
+            barwidth=".8", downcolor="navy")), tmp_path)
+        assert not _of(fig, "Quad")
+        wick, first, shut = _of(fig, "Segment")
+        d = first.data_source.data
+        rank = np.argsort(np.argsort(mpg)) + 1.0
+        assert list(d[_P + "cx"]) == list(rank)
+        assert list(d[_P + "cl"]) == pytest.approx(list(rank - 0.4))
+        assert (first.glyph.x0, first.glyph.x1, first.glyph.y0) == (
+            _P + "cl", _P + "cx", "price")
+        assert (shut.glyph.x0, shut.glyph.x1, shut.glyph.y0) == (
+            _P + "cx", _P + "cr", "weight")
+        navy = dr.OptionTranslator.parse_color_alpha(
+            "navy", option="downcolor")[0]
+        assert set(d[_P + "cc"]) == {navy}
+
+    def test_parallel_lines_scales_and_corners(self, tmp_path):
+        opts = {"vlist": "price mpg weight", "standardize": "range",
+                "reverse": "mpg", "alpha": ".5", "over": "foreign",
+                "olevels": "0\t1", "olabels": "Domestic\tForeign",
+                "otype": "num", "omiss": "0"}
+        plot = {"type": "parallel", "yvar": "price", "xvar": "",
+                "vars": "price mpg weight foreign", "options": opts}
+        r, fig, said = _render(plot, tmp_path)
+        lines = [s for s in _of(fig, "Segment")
+                 if s.glyph.y0 == _P + "pv0" or s.glyph.y0 == _P + "pv1"]
+        assert [(s.glyph.x0, s.glyph.x1, s.glyph.y0, s.glyph.y1)
+                for s in lines] == [
+            (1.0, 2.0, _P + "pv0", _P + "pv1"),
+            (2.0, 3.0, _P + "pv1", _P + "pv2")]
+        d = lines[0].data_source.data
+
+        def unit(name):
+            v = _DF[name].to_numpy()
+            return (v - v.min()) / (v.max() - v.min())
+        assert list(d[_P + "pv0"]) == pytest.approx(list(unit("price")))
+        assert list(d[_P + "pv1"]) == pytest.approx(list(1 - unit("mpg")))
+        assert [c.upper() for c in d[_P + "pcl"]] == [
+            "#E69F00" if f else "#0072B2" for f in _DF["foreign"]]
+        assert list(d[_P + "pgl"]) == [
+            "Foreign" if f else "Domestic" for f in _DF["foreign"]]
+        assert lines[0].glyph.line_alpha == 0.5
+        assert [t for t, _c in lines[1]._dash_shape_hover] == [
+            "foreign", "price", "mpg", "weight"]
+        # A corner a row and variable, not painted, on the rows' source:
+        # a box over one selects the row.
+        marks = [s for s in _of(fig, "Scatter")
+                 if s.data_source is lines[0].data_source
+                 and str(s.glyph.y).startswith(_P + "pv")]
+        assert [(m.glyph.x, m.glyph.y) for m in marks] == [
+            (1.0, _P + "pv0"), (2.0, _P + "pv1"), (3.0, _P + "pv2")]
+        assert all(m.glyph.fill_alpha == 0 and m.glyph.line_alpha == 0
+                   and m.nonselection_glyph.fill_alpha == 0 for m in marks)
+        # Each axis writes its variable's values; mpg's is upside down.
+        words = _of(fig, "Text")[0].data_source.data
+        assert list(words[_P + "tt"]) == [
+            "3799", "7592", "11385", "14", "22", "30", "1800", "2940",
+            "4080"]
+        assert list(words[_P + "ty"]) == [0, .5, 1, 1, .5, 0, 0, .5, 1]
+        assert not any(ax.visible for ax in fig.yaxis)
+        assert [t for t, _sw in lines[0]._dash_shape_keys] == [
+            "Domestic", "Foreign"]
+        # The scales Stata hands on are used: by()'s panels share them.
+        r, fig, said = _render(dict(plot, options=dict(
+            opts, reverse="", pmin="0 0 0", pmax="20000 50 5000")),
+            tmp_path)
+        d = [s for s in _of(fig, "Segment")
+             if s.glyph.y0 == _P + "pv0"][0].data_source.data
+        assert list(d[_P + "pv0"]) == pytest.approx(
+            list(_DF["price"] / 20000))
+        # z: standard deviations from the mean, the y axis shown.
+        r, fig, said = _render(dict(plot, options=dict(
+            opts, standardize="z")), tmp_path)
+        d = [s for s in _of(fig, "Segment")
+             if s.glyph.y0 == _P + "pv0"][0].data_source.data
+        for j, (name, sign) in enumerate((("price", 1), ("mpg", -1))):
+            v = _DF[name]
+            assert list(d[_P + "pv%d" % j]) == pytest.approx(
+                list(sign * (v - v.mean()) / v.std()))
+        assert not _of(fig, "Text") and all(ax.visible for ax in fig.yaxis)
+        r, fig, said = _render(dict(plot, options=dict(
+            opts, standardize="none", reverse="", over="")), tmp_path)
+        seg = [s for s in _of(fig, "Segment")
+               if s.glyph.y0 == _P + "pv0"][0]
+        assert list(seg.data_source.data[_P + "pv2"]) == list(_DF["weight"])
+        assert seg._dash_shape_keys == []
+
     def test_a_cap_is_said_once(self, tmp_path):
         spec = make_spec(
             [{"type": "heatmap", "yvar": "mpg", "xvar": "foreign",

@@ -1129,7 +1129,288 @@ def _map_waterfall(self, fig, source, yvar, xvar, options, view=None,
     return r
 
 
-_DASH_EXTRA_TYPES = {"donut": _map_donut, "radialbar": _map_radialbar,
+def _dash_extra_row_hover(mapper, r, names):
+    """Give *r*, a layer of one shape a row, a tooltip row a variable of
+    *names*, each written in its Stata display format (a value-labelled
+    one as the saved page writes any tooltip's)."""
+    rows, formats = [], {}
+    for v in names:
+        row, fmt = _dash_hover_row(
+            v, _dash_var_label(mapper.variable_labels, v, v),
+            mapper.formats.get(v, ""), mapper.date_vars.get(v, ""),
+            mapper.storage_types.get(v, ""), None)
+        rows.append(row)
+        if fmt:
+            formats[fmt[0]] = fmt[1]
+    r._dash_shape_hover = rows
+    r._dash_shape_hover_formats = formats
+
+
+def _map_candlestick(self, fig, source, yvar, xvar, options, view=None,
+                     color_idx=0):
+    """dash candlestick: one candle a row -- a line from ``low`` to
+    ``high`` and a body from ``open`` to ``close`` -- at the row's time.
+    A period that closes at or above its opening is ``upcolor()``, one
+    that closes below it ``downcolor()``: blue and orange with none
+    typed, which every viewer tells apart.  ``ohlc`` draws a tick to the
+    left at the opening and one to the right at the close in place of the
+    body; ``barwidth`` is the body's width as a share of the least step
+    between two periods; ``nogaps`` stands the periods side by side at
+    1, 2, ... in the order of time.
+
+    A candle is its row: selected, filtered and linked as a scatter's
+    point.  Its places are columns of this layer's own on the rows'
+    source.  Returns the bodies (the ticks under ``ohlc``)."""
+    P = _DASH_RP + "_"
+    names = [str(options.get(k) or "") for k in ("open", "high", "low",
+                                                 "close")]
+    tvar = str(options.get("time") or xvar or "")
+    lost = [c for c in names + [tvar] if c not in source.data]
+    if lost:
+        raise ValueError("dash: the layer's rows hold no variable "
+                         + ", ".join(lost))
+    o, h, lo, c = (_dash_float_values(source.data[v]) for v in names)
+    t = _dash_float_values(source.data[tvar])
+    ok = np.isfinite(o) & np.isfinite(h) & np.isfinite(lo) \
+        & np.isfinite(c) & np.isfinite(t)
+    steps = np.unique(t[ok])
+    nogaps = str(options.get("nogaps") or "") == "1"
+    if nogaps:
+        at = np.full(len(t), np.nan)
+        at[ok] = np.searchsorted(steps, t[ok]) + 1.0
+        step = 1.0
+    else:
+        at = np.where(ok, t, np.nan)
+        gaps = np.diff(steps)
+        # One period alone: a day of a date, else one unit.
+        step = float(gaps.min()) if len(gaps) else (
+            86400000.0 if self.date_vars.get(tvar) else 1.0)
+    try:
+        share = float(options.get("barwidth"))
+    except (TypeError, ValueError):
+        share = 0.6
+    half = step * share / 2.0
+
+    def colour(name, dflt):
+        word = str(options.get(name) or "").strip().strip('"')
+        hexv = OptionTranslator.parse_color_alpha(word, option=name)[0] \
+            if word else None
+        return hexv or dflt
+    up = colour("upcolor", _DASH_EXTRA_SAFE[0])
+    down = colour("downcolor", _DASH_EXTRA_SAFE[1])
+    cols = {"x": _dash_extra_column(source, "cx", at),
+            "l": _dash_extra_column(source, "cl", at - half),
+            "r": _dash_extra_column(source, "cr", at + half)}
+    paint = P + "cc"
+    k = 1
+    while paint in source.data:
+        k += 1
+        paint = "%scc_%d" % (P, k)
+    source.data[paint] = [down if (b < a) else up for a, b in zip(o, c)]
+    kw = {"source": source}
+    if view is not None:
+        kw["view"] = view
+    width = self.scheme.plot_line_width(color_idx, "mark") or 1.0
+    wick = fig.segment(x0=cols["x"], x1=cols["x"], y0=names[2], y1=names[1],
+                       line_color=paint, line_width=width, **kw)
+    wick._dash_no_hover = True
+    if str(options.get("ohlc") or "") == "1":
+        r = fig.segment(x0=cols["l"], x1=cols["x"], y0=names[0],
+                        y1=names[0], line_color=paint, line_width=width,
+                        **kw)
+        shut = fig.segment(x0=cols["x"], x1=cols["r"], y0=names[3],
+                           y1=names[3], line_color=paint, line_width=width,
+                           **kw)
+        shut._dash_no_hover = True
+        wick._dash_no_hover = False
+        _dash_extra_row_hover(self, wick, [tvar] + names)
+    else:
+        r = fig.quad(left=cols["l"], right=cols["r"], top=names[0],
+                     bottom=names[3], fill_color=paint, line_color=paint,
+                     line_width=width, **kw)
+    _dash_extra_row_hover(self, r, [tvar] + names)
+    r._dash_rows_hull = {"source": source, "view": view,
+                         "x": [cols["l"], cols["r"]],
+                         "y": [names[2], names[1]], "peers": [r, wick],
+                         "static": False}
+    return r
+
+
+def _map_parallel(self, fig, source, yvar, xvar, options, view=None,
+                  color_idx=0):
+    """dash parallel: one line a row across the variables, each on an
+    upright axis of its own at 1, 2, ....  ``standardize``: ``range``
+    (each variable from its least value, 0, to its greatest, 1; the
+    axes write the values), ``z`` (standard deviations from its mean) or
+    ``none`` (the values as they are); ``reverse`` turns the named
+    variables upside down; ``over()`` colours the lines by group;
+    ``alpha`` is their opacity.
+
+    The scales are those of the rows the graph was built with (the
+    options ``pmin pmax pmean psd``, a number a variable: by()'s panels
+    share them), kept when a filter moves.  A line is its row: a click on it, or a box or a
+    lasso over one of its corners (marks that are not painted, one a
+    variable, on the rows' own source), selects the row here and in
+    every linked graph.  Returns the lines' first part (a line is drawn
+    as a segment a pair of neighbouring axes)."""
+    from bokeh.models import ColumnDataSource, Scatter
+    P = _DASH_RP + "_"
+    vars_ = str(options.get("vlist") or "").split()
+    over = str(options.get("over") or "")
+    lost = [c for c in vars_ + ([over] if over else [])
+            if c not in source.data]
+    if lost or len(vars_) < 2:
+        raise ValueError("dash: the layer's rows hold no variable "
+                         + ", ".join(lost or ["(two are needed)"]))
+    how = str(options.get("standardize") or "range")
+    turned = set(str(options.get("reverse") or "").split())
+    raw = np.array([_dash_float_values(source.data[v]) for v in vars_])
+    ok = np.isfinite(raw).all(axis=0)
+    n, k = raw.shape[1], len(vars_)
+    _dash_extra_cap(self, int(ok.sum()), "lines")
+    std = np.full(raw.shape, np.nan)
+    ends = []
+
+    def scale(name, j, own):
+        """Variable *j*'s *name* as Stata reckoned it over all the
+        graph's rows (by()'s panels share a scale), else *own*."""
+        words = str(options.get(name) or "").split()
+        try:
+            return float(words[j]) if len(words) == k else own
+        except ValueError:
+            return own
+    for j, v in enumerate(vars_):
+        col = raw[j, ok]
+        lo = scale("pmin", j, float(col.min()) if len(col) else 0.0)
+        hi = scale("pmax", j, float(col.max()) if len(col) else 0.0)
+        if how == "range":
+            z = (raw[j] - lo) / (hi - lo) if hi > lo \
+                else np.full(n, 0.5)
+            if v in turned:
+                z = 1.0 - z
+        elif how == "z":
+            sd = scale("psd", j, float(col.std(ddof=1))
+                       if len(col) > 1 else 0.0)
+            mean = scale("pmean", j, float(col.mean()) if len(col) else 0.0)
+            z = (raw[j] - mean) / sd if sd > 0 else np.zeros(n)
+            if v in turned:
+                z = -z
+        else:
+            z = raw[j].copy()
+        std[j] = np.where(ok, z, np.nan)
+        ends.append((lo, hi))
+    names = [_dash_extra_column(source, "pv%d" % j, std[j])
+             for j in range(k)]
+    paint, group = P + "pcl", P + "pgl"
+    places = np.arange(1.0, k + 1.0)
+    # A colour a group of over(), the rows of no level the last.
+    levels = _dash_extra_list(options, "olevels")
+    labels = _dash_extra_list(options, "olabels")
+    miss = str(options.get("omiss") or "") == "1"
+    look = _dash_extra_look(options, max(1, len(levels) + int(miss)))
+    if over:
+        text = options.get("otype") == "str"
+        at = {}
+        for i, lev in enumerate(levels):
+            at[lev if text else float(lev)] = i
+
+        def place(v):
+            if text:
+                return at.get("" if v is None else str(v), len(levels))
+            try:
+                return at.get(float(v), len(levels))
+            except (TypeError, ValueError):
+                return len(levels)
+        where = [place(v) for v in source.data[over]]
+        source.data[paint] = [look["fill"][w % len(look["fill"])]
+                              for w in where]
+        source.data[group] = [labels[w] if w < len(labels) else "."
+                              for w in where]
+    else:
+        source.data[paint] = [look["fill"][0]] * n
+    try:
+        alpha = min(1.0, max(0.0, float(options.get("alpha"))))
+    except (TypeError, ValueError):
+        alpha = 0.5
+    kw = {"source": source}
+    if view is not None:
+        kw["view"] = view
+    # A line is a segment a pair of neighbouring axes, each from the
+    # row's own columns: a filter rebuilds a source's plain columns, not
+    # a column of lists.
+    from bokeh.models import TapTool
+    parts = [fig.segment(x0=float(j + 1), x1=float(j + 2), y0=names[j],
+                         y1=names[j + 1], line_color=paint,
+                         line_alpha=alpha, line_width=look["width"], **kw)
+             for j in range(k - 1)]
+    r = parts[0]
+    for part in parts:
+        _dash_extra_row_hover(self, part, vars_)
+        if over:
+            part._dash_shape_hover.insert(0, (
+                _dash_var_label(self.variable_labels, over, over),
+                "@{%s}" % group))
+    fig.add_tools(TapTool(renderers=parts))
+    for j in range(k):
+        mark = fig.scatter(x=float(j + 1), y=names[j], size=9,
+                           fill_alpha=0.0, line_alpha=0.0, **kw)
+        unseen = Scatter(x=float(j + 1), y=names[j], size=9,
+                         fill_alpha=0.0, line_alpha=0.0)
+        mark.selection_glyph = unseen
+        mark.nonselection_glyph = unseen
+        mark._dash_no_hover = True
+        mark._dash_key_glyph = True
+    # The upright axes, and under range the values at their marks.
+    flat = std[np.isfinite(std)]
+    lo, hi = (0.0, 1.0) if how == "range" else (
+        (float(flat.min()), float(flat.max())) if len(flat) else (0.0, 1.0))
+    axes = ColumnDataSource({
+        P + "ax": list(places), P + "a0": [lo] * k, P + "a1": [hi] * k,
+        P + "x0": [0.6] * k, P + "x1": [k + 0.4] * k})
+    rule = fig.segment(x0=P + "ax", x1=P + "ax", y0=P + "a0", y1=P + "a1",
+                       source=axes, line_color="#555555", line_width=1)
+    rule._dash_no_hover = True
+    rule._dash_key_glyph = True
+    _dash_extra_hull(rule, [P + "x0", P + "x1"], [P + "a0", P + "a1"])
+    if how == "range":
+        size, colour = _dash_gbar_textstyle(self.scheme, "small_label")
+        size = size or self.scheme.bar_label_size
+        tx, ty, tt, ta = [], [], [], []
+        for j, v in enumerate(vars_):
+            a, b = ends[j]
+            for f in (0.0, 0.5, 1.0):
+                val = a + (b - a) * f
+                tx.append(j + 1.0)
+                ty.append(1.0 - f if v in turned else f)
+                tt.append(_dash_fmt(val, self.formats.get(v) or "%9.0g",
+                                    self.storage_types.get(v) or None,
+                                    strip=True))
+                ta.append("right" if j == k - 1 else "left")
+        marks = ColumnDataSource({P + "tx": tx, P + "ty": ty, P + "tt": tt,
+                                  P + "ta": ta})
+        for side, off in (("left", 4), ("right", -4)):
+            from bokeh.models import CDSView, GroupFilter
+            words = fig.text(
+                x=P + "tx", y=P + "ty", text=P + "tt", source=marks,
+                view=CDSView(filter=GroupFilter(column_name=P + "ta",
+                                                group=side)),
+                text_align=side, text_baseline="middle", x_offset=off,
+                text_font_size=size, text_color=colour or "#000000",
+                background_fill_color="#ffffff", background_fill_alpha=0.7)
+            words._dash_no_hover = True
+            words._dash_key_glyph = True
+        for ax in fig.yaxis:
+            ax.visible = False
+        for g in fig.ygrid:
+            g.visible = False
+    _dash_extra_keys(fig, r, (labels + (["."] if miss else []))
+                     if over else [], look["fill"], look["fill"], 1.0)
+    return r
+
+
+_DASH_EXTRA_TYPES = {"candlestick": _map_candlestick,
+                     "parallel": _map_parallel,
+                     "donut": _map_donut, "radialbar": _map_radialbar,
                      "treemap": _map_treemap, "waterfall": _map_waterfall,
                      "hexbin": _map_hexbin, "heatmap": _map_heatmap,
                      "ridgeline": _map_ridgeline, "violin": _map_violin,

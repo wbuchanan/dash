@@ -63,7 +63,7 @@ program _dash_extra, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another type's grammar is
     // a program in memory.
-    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar treemap waterfall
+    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar treemap waterfall candlestick parallel
     if !`: list _ex_type in _ex_own' capture program list _dash_extra_k_`_ex_type'
     else capture
     if _rc {
@@ -1599,6 +1599,210 @@ program _dash_extra_k_waterfall, rclass
     capture scalar drop `rest_sc'
     return scalar N = `N'
     return scalar total = `total'
+end
+
+// ================================================================
+// _dash_extra_k_candlestick  -- dash candlestick open high low close
+//                               [timevar]
+// ================================================================
+// One candle a row: a line from low to high, a body from open to
+// close, at the row's time -- the fifth variable, else the time
+// variable tsset names (none set: r(111), tsset's words).  Two rows of
+// one time are refused in tsset's words, r(451).  Own options: ohlc
+// (ticks at the opening and the close, no body), nogaps (the periods
+// side by side in order of time, dates written at some of them unless
+// xlabel() is typed), barwidth(#) the body's share of the least step
+// between periods (above 0, to 1; 0.6), upcolor() and downcolor().
+// A row whose high is below its low is drawn as given.  r(N) the rows
+// drawn, r(up) those that close at or above their opening, r(down) the
+// rest.
+// ================================================================
+program _dash_extra_k_candlestick, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    syntax varlist(min=4 max=5 numeric)
+    tokenize `varlist'
+    local vo `1'
+    local vh `2'
+    local vl `3'
+    local vc `4'
+    local tv `5'
+    if "`tv'" == "" {
+        capture quietly tsset
+        if !_rc local tv `r(timevar)'
+        if "`tv'" == "" {
+            display as error "time variable not set"
+            display as error "    type the time variable after close, or use {bf:tsset} {it:varname} ..."
+            exit 111
+        }
+    }
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "ohlc:ohlc! nogaps:nogaps! barwidth:barwidth upcolor:upcolor downcolor:downcolor")
+    local bw 0.6
+    if `_ct_n_barwidth' {
+        capture confirm number `_ct_barwidth'
+        if _rc {
+            display as error "option barwidth() incorrectly specified"
+            exit 198
+        }
+        if !(`_ct_barwidth' > 0 & `_ct_barwidth' <= 1) {
+            display as error "barwidth() must be above 0 and at most 1"
+            exit 198
+        }
+        local bw = strtrim("`_ct_barwidth'")
+    }
+    markout `touse' `vo' `vh' `vl' `vc' `tv'
+    _dash_extra_rows `touse' `vo' `vh' `vl' `vc' `tv'
+    local N = r(N)
+    // (Counted in Mata: the data's sort order is not touched.)
+    mata: st_local("dups", strofreal(rows(st_data(., "`tv'", "`touse'")) - rows(uniqrows(st_data(., "`tv'", "`touse'")))))
+    if `dups' {
+        display as error "repeated time values in sample"
+        exit 451
+    }
+    quietly count if `touse' & `vc' >= `vo'
+    local up = r(N)
+    tempname rest_sc
+    mata: st_strscalar(st_local("rest_sc"), st_local("_ct_rest"))
+    _dash_extra_by `touse' 0 `rest_sc'
+    if `_ct_n_nogaps' {
+        // Some six of the periods are named, each at its place (three
+        // in by()'s narrower panels).
+        mata: _ct = sort(st_data(., "`tv'", "`touse'"), 1)
+        local cstep = max(1, ceil(`N' / cond("`_ex_byvars'" == "", 6, 3)))
+        local clab ""
+        forvalues ci = 1(`cstep')`N' {
+            mata: st_local("clab", st_local("clab") + " `ci' " + char(34) + strtrim(sprintf(st_varformat("`tv'"), _ct[`ci'])) + char(34))
+        }
+        mata: mata drop _ct
+        mata: st_local("typed", strofreal(ustrregexm(st_strscalar(st_local("rest_sc")), "(^|[ ,])xlab(e|el)?\(")))
+        if !`typed' mata: st_strscalar(st_local("rest_sc"), st_strscalar(st_local("rest_sc")) + " xlabel(" + st_local("clab") + ")")
+        mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_strscalar(st_local("rest_sc")), "x", "", 0, "`tv'"))
+    }
+    mata: _xp = ("open", "`vo'", "high", "`vh'", "low", "`vl'", "close", "`vc'", "time", "`tv'", "ohlc", "`_ct_n_ohlc'", "nogaps", "`_ct_n_nogaps'", "barwidth", "`bw'", "upcolor", st_local("_ct_upcolor"), "downcolor", st_local("_ct_downcolor"), "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    mata: _dash_extra_plot("candlestick", "`vc'", (`_ct_n_nogaps' ? "" : "`tv'"), _xp, "`vo' `vh' `vl' `vc' `tv' `_ex_byvars'")
+    mata: mata drop _xp
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    capture scalar drop `rest_sc'
+    return scalar N = `N'
+    return scalar up = `up'
+    return scalar down = `N' - `up'
+end
+
+// ================================================================
+// _dash_extra_k_parallel  -- dash parallel varlist, [over(groupvar)]
+// ================================================================
+// One line a row across the variables (two at least, numeric), each on
+// an upright axis of its own.  Own options: standardize(range|z|none)
+// (range), over(var) the lines' colours by group, alpha(#) their
+// opacity (0 to 1; 0.5), reverse(varlist) the variables turned upside
+// down (not with standardize(none)), order(varlist) the variables
+// drawn first, in that order, missing (over()'s missing value a
+// group), color() and lwidth().  A row with no value of one of the
+// variables is left out.  The variables are named along the x axis
+// unless xlabel() is typed.  r(N) the rows drawn, r(k) the variables.
+// ================================================================
+program _dash_extra_k_parallel, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    syntax varlist(min=2 numeric)
+    local vl : list uniq varlist
+    if `: word count `vl'' < 2 {
+        display as error "too few variables specified"
+        exit 102
+    }
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "over:over standardize:standardize alpha:alpha reverse:reverse order:order missing:missing! color:color lwidth:lwidth")
+    local over ""
+    if `_ct_n_over' {
+        capture unab over : `_ct_over', max(1)
+        if _rc == 103 {
+            display as error "too many variables specified"
+            exit 103
+        }
+        else if _rc unab over : `_ct_over', max(1)
+        if !`_ct_n_missing' markout `touse' `over', strok
+    }
+    local how range
+    if `_ct_n_standardize' {
+        local how = strtrim(`"`_ct_standardize'"')
+        if !inlist(`"`how'"', "range", "z", "none") {
+            display as error "option standardize() incorrectly specified"
+            exit 198
+        }
+    }
+    local alpha 0.5
+    if `_ct_n_alpha' {
+        capture confirm number `_ct_alpha'
+        if _rc {
+            display as error "option alpha() incorrectly specified"
+            exit 198
+        }
+        if !(`_ct_alpha' >= 0 & `_ct_alpha' <= 1) {
+            display as error "alpha() must be between 0 and 1"
+            exit 198
+        }
+        local alpha = strtrim("`_ct_alpha'")
+    }
+    foreach o in reverse order {
+        local `o' ""
+        if `_ct_n_`o'' {
+            unab `o' : `_ct_`o''
+            local `o' : list uniq `o'
+            local stray : list `o' - vl
+            if "`stray'" != "" {
+                display as error "`o'(): `: word 1 of `stray'' is not among the variables"
+                exit 198
+            }
+        }
+    }
+    if "`reverse'" != "" & "`how'" == "none" {
+        display as error "reverse() may not be combined with standardize(none)"
+        exit 198
+    }
+    local rest : list vl - order
+    local vl `order' `rest'
+    markout `touse' `vl'
+    _dash_extra_rows `touse' `vl'
+    local N = r(N)
+    local k : word count `vl'
+    // Each variable's scale, over all the rows drawn: by()'s panels
+    // share it.
+    foreach st in min max mean sd {
+        local p`st' ""
+    }
+    foreach v of local vl {
+        quietly summarize `v' if `touse'
+        foreach st in min max mean sd {
+            mata: st_local("p`st'", st_local("p`st'") + " " + (st_numscalar("r(`st')") >= . ? "0" : _dash_extra_num(st_numscalar("r(`st')"))))
+        }
+    }
+    if "`over'" != "" mata: _dash_extra_levels("`over'", "`touse'", `_ct_n_missing', "", "", 0)
+    else {
+        local _ex_olevels ""
+        local _ex_olabels ""
+        local _ex_otype ""
+        local _ex_omiss ""
+    }
+    tempname rest_sc
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_local("_ct_rest"), "x", invtokens(tokens(st_local("vl")), char(9)), 0, ""))
+    if "`how'" == "z" {
+        mata: st_local("typed", strofreal(ustrregexm(st_local("_ct_rest"), "(^|[ ,])yti(t|tl|tle)?\(")))
+        if !`typed' mata: st_strscalar(st_local("rest_sc"), st_strscalar(st_local("rest_sc")) + " ytitle(" + char(34) + "Standard deviations from the mean" + char(34) + ")")
+    }
+    else mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_strscalar(st_local("rest_sc")), "y", "", 0, ""))
+    _dash_extra_by `touse' 0 `rest_sc'
+    mata: _xp = ("vlist", "`vl'", "standardize", "`how'", "reverse", "`reverse'", "alpha", "`alpha'", "pmin", strtrim("`pmin'"), "pmax", strtrim("`pmax'"), "pmean", strtrim("`pmean'"), "psd", strtrim("`psd'"), "over", "`over'", "olevels", st_local("_ex_olevels"), "olabels", st_local("_ex_olabels"), "otype", "`_ex_otype'", "omiss", "`_ex_omiss'", "colors", st_local("_ct_color"), "lwidth", st_local("_ct_lwidth"), "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    mata: _dash_extra_plot("parallel", "`: word 1 of `vl''", "", _xp, "`vl' `over' `_ex_byvars'")
+    mata: mata drop _xp
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    capture scalar drop `rest_sc'
+    return scalar N = `N'
+    return scalar k = `k'
 end
 
 // ================================================================

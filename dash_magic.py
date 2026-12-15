@@ -248,8 +248,8 @@ _FIRST_WORDS = (
     (("radialbar",), (), "radialbar", True),
     (("treemap",), (), "treemap", True),
     (("waterfall",), (), "waterfall", True),
-    (("candlestick",), (), "candlestick", False),
-    (("parallel",), (), "parallel", False),
+    (("candlestick",), (), "candlestick", True),
+    (("parallel",), (), "parallel", True),
     # END table first_words
 )
 

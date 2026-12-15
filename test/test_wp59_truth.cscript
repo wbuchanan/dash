@@ -284,11 +284,9 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
     local s02_log "`w59_work'/w59s02.log"
 
     // ------------------------------------------------------------
-    // Q5902-1: _dash_extra knows the fifteen words and no other; a type
-    // whose drawing code has not landed says so;
+    // Q5902-1: _dash_extra knows the fifteen words and no other, and
     // joining another plot is refused in the words Stata's sunflower
-    // has (measured 15dec2026: "| invalid name", r(198)); and until a
-    // word is routed dash refuses it as it did.
+    // has (measured 15dec2026: "| invalid name", r(198)).
     // ------------------------------------------------------------
     foreach s02_w in hexbin sunflower heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar treemap waterfall candlestick parallel {
         mata: st_local("s02_k", strofreal(_dash_extra_known("`s02_w'")))
@@ -305,64 +303,32 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
     quietly log using `"`s02_log'"', text replace name(w59s02)
     capture noisily _dash_extra scatter mpg weight
     local s02_r1 = _rc
-    capture noisily _dash_extra candlestick mpg
-    local s02_r2 = _rc
-    capture noisily _dash_extra parallel mpg weight
-    local s02_r3 = _rc
     capture noisily _dash_extra ellipse mpg weight || scatter mpg weight
     local s02_r4 = _rc
     capture noisily _dash_extra strip (mpg
     local s02_r5 = _rc
     quietly log close w59s02
-    _w59_expect Q5902-1 "(`s02_r1' == 198 & `s02_r2' == 198 & `s02_r3' == 198 & `s02_r4' == 198 & `s02_r5' == 198)" "return codes `s02_r1' `s02_r2' `s02_r3' `s02_r4' `s02_r5', expected 198 each"
-    foreach s02_n in "dash: internal error: _dash_extra was asked for a type that does not exist." "dash: internal error: candlestick has no drawing code yet." "dash: internal error: parallel has no drawing code yet." "| invalid name" "parentheses do not balance" {
+    _w59_expect Q5902-1 "(`s02_r1' == 198 & `s02_r4' == 198 & `s02_r5' == 198)" "return codes `s02_r1' `s02_r4' `s02_r5', expected 198 each"
+    foreach s02_n in "dash: internal error: _dash_extra was asked for a type that does not exist." "| invalid name" "parentheses do not balance" {
         cert_file_has "`s02_log'", needle("`s02_n'")
         _w59_expect Q5902-1 "(r(found) == 1)" "the log lacks: `s02_n'"
     }
-    capture noisily dash parallel mpg weight
-    _w59_expect Q5902-1 "(_rc == 198)" "dash parallel before its drawing code rc `=_rc', expected 198"
-    _w59_done Q5902-1 "the entry program knows its words, refuses a joined plot in Stata's words and routes no word before its drawing code"
+    _w59_done Q5902-1 "the entry program knows its words and refuses a joined plot in Stata's words"
 
     // ------------------------------------------------------------
-    // Q5902-2: a grammar in memory is run on the text before the comma
-    // with the rows if and the weight keep (21 of the 22 foreign cars
-    // have a repair record) and the word as typed, and its pieces come
-    // back in the stage hand-over under the type's name; its r() is
-    // returned.
+    // Q5902-2: a type's grammar is run on the text before the comma
+    // with the rows if and the weight keep (the 22 foreign cars, 21 of
+    // them with a repair record to weight by), and its pieces come back
+    // in the stage hand-over under the type's name, an option that is
+    // not the type's own left for twoway; its r() is returned.
     // ------------------------------------------------------------
-    capture program drop _dash_extra_k_parallel
-    program define _dash_extra_k_parallel, rclass
-        args text_sc opts_sc plot_sc vars_sc touse word
-        local 0 = scalar(`text_sc')
-        syntax varlist(min=2 max=2 numeric) [fweight]
-        quietly count if `touse'
-        return scalar N = r(N)
-        return local word "`word'"
-        return local weight "`weight'`exp'"
-        scalar `plot_sc' = "{}"
-        scalar `vars_sc' = "`varlist'"
-        scalar `opts_sc' = "left"
-    end
-    capture noisily _dash_extra parallel mpg weight if foreign [fweight=rep78], binwidth(3) title("a, b")
-    _w59_expect Q5902-2 "(_rc == 0)" "_dash_extra parallel rc `=_rc'"
-    _w59_expect Q5902-2 `"(r(N) == 21 & "`r(word)'" == "parallel" & "`r(weight)'" == "fweight= rep78")"' "r(N) `r(N)', r(word) `r(word)', r(weight) `r(weight)'"
+    capture noisily _dash_extra ellipse mpg weight if foreign [fweight=rep78], level(90) title("a, b")
+    _w59_expect Q5902-2 "(_rc == 0 & r(N) == 21 & r(level) == 90)" "_dash_extra ellipse rc `=_rc' N `r(N)' level `r(level)'"
     mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
-    _w59_expect Q5902-2 `"("`_gf_key'" == "parallel" & "`_gf_plot'" == "{}" & "`_gf_vars'" == "mpg weight" & "`_gf_opts'" == "left")"' "handed back: key `_gf_key', plot `_gf_plot', vars `_gf_vars', opts `_gf_opts'"
+    mata: st_local("s02_b", strofreal(strpos(st_local("_gf_opts"), "title(" + char(34) + "a, b" + char(34) + ")") > 0 & strpos(st_local("_gf_opts"), "level(") == 0 & strpos(st_local("_gf_plot"), char(34) + "type" + char(34) + ":" + char(34) + "ellipse" + char(34)) > 0))
+    _w59_expect Q5902-2 `"("`_gf_key'" == "ellipse" & `s02_b' == 1 & strpos("`_gf_vars'", "mpg weight rep78") == 1)"' `"handed back: key `_gf_key', vars `_gf_vars', opts `_gf_opts', plot `_gf_plot'"'
     _w59_expect Q5902-2 `"(strtrim("`_gf_if'") == "if foreign" & "`_gf_in'" == "")"' "handed back: if `_gf_if', in `_gf_in'"
-    // Stata's own words from the grammar's -syntax-: the codes of the
-    // rules common to every type.
-    capture noisily _dash_extra parallel mpg
-    _w59_expect Q5902-2 "(_rc == 102)" "one variable rc `=_rc', expected 102"
-    capture noisily _dash_extra parallel mpg weight length
-    _w59_expect Q5902-2 "(_rc == 103)" "three variables rc `=_rc', expected 103"
-    capture noisily _dash_extra parallel make weight
-    _w59_expect Q5902-2 "(_rc == 109)" "a string variable rc `=_rc', expected 109"
-    capture noisily _dash_extra parallel nosuch weight
-    _w59_expect Q5902-2 "(_rc == 111)" "a variable not found rc `=_rc', expected 111"
-    capture noisily _dash_extra parallel mpg weight [pweight=rep78]
-    _w59_expect Q5902-2 "(_rc == 101)" "a weight not taken rc `=_rc', expected 101"
-    capture program drop _dash_extra_k_parallel
-    _w59_done Q5902-2 "a grammar is run and its pieces handed back; -syntax- gives Stata's codes"
+    _w59_done Q5902-2 "a grammar is run and its pieces handed back"
 
     // ------------------------------------------------------------
     // Q5902-3: the library's function is dropped and the guard puts it
@@ -1232,6 +1198,164 @@ if inlist("`only'", "", "S08") & `: list posof "S08" in w59_run' {
     display as text "S08 end " c(current_date) " " c(current_time)
 }
 * ==== end S08 ====
+
+* ==== S09 candlestick and parallel: the grammar, the rows and what is handed on (section 59-09) ====
+local only : env WP59_ONLY
+if inlist("`only'", "", "S09") & `: list posof "S09" in w59_run' {
+    display as text "S09 start " c(current_date) " " c(current_time)
+    capture dash clear
+    sysuse sp500, clear
+    quietly keep in 1/60
+    generate long s09_n = _n
+    gsort -volume
+
+    // ------------------------------------------------------------
+    // Q5909-1: candlestick.  Four prices and the time (the fifth
+    // variable, else tsset's); r(N) the rows, r(up) those that close at
+    // or above their opening; the data's order is left alone; a time
+    // twice is refused in tsset's words.
+    // ------------------------------------------------------------
+    quietly count if close >= open
+    local s09_up = r(N)
+    capture noisily _dash_extra candlestick open high low close date
+    _w59_expect Q5909-1 "(_rc == 0 & r(N) == 60 & r(up) == `s09_up' & r(down) == 60 - `s09_up')" "five variables: rc `=_rc' N `r(N)' up `r(up)' down `r(down)', expected up `s09_up'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s09_a 1
+    foreach s09_p in type|candlestick yvar|close xvar|date open|open high|high low|low close|close time|date ohlc|0 nogaps|0 barwidth|0.6 {
+        tokenize "`s09_p'", parse("|")
+        mata: st_local("s09_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s09_a = `s09_a' & `s09_b'
+    }
+    mata: st_local("s09_b", strofreal(strpos(st_local("_gf_plot"), "upcolor") == 0 & strpos(st_local("_gf_opts"), "xlabel") == 0))
+    _w59_expect Q5909-1 `"(`s09_a' == 1 & `s09_b' == 1 & "`_gf_key'" == "candlestick" & "`: list sort _gf_vars'" == "close date high low open")"' `"defaults handed on: vars `_gf_vars', `_gf_opts', `_gf_plot'"'
+    // The data's order is as it was (volume, greatest first).
+    quietly count if volume[_n] > volume[_n - 1] & _n > 1
+    _w59_expect Q5909-1 "(r(N) == 0)" "dash candlestick sorted the data: `r(N)' rows out of order"
+    // nogaps: no x variable; the periods at 1, 2, ... with some dates
+    // written (the first day at place 1) and the axis titled.
+    capture noisily _dash_extra candlestick open high low close date if s09_n > 20, nogaps ohlc barwidth(.8) upcolor(navy) downcolor(orange)
+    _w59_expect Q5909-1 "(_rc == 0 & r(N) == 40)" "nogaps ohlc, if: rc `=_rc' N `r(N)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    quietly summarize date if s09_n > 20, meanonly
+    local s09_d : display %td r(min)
+    local s09_a 1
+    foreach s09_p in xvar| time|date ohlc|1 nogaps|1 barwidth|.8 upcolor|navy downcolor|orange {
+        tokenize "`s09_p'", parse("|")
+        mata: st_local("s09_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s09_a = `s09_a' & `s09_b'
+    }
+    mata: st_local("s09_b", strofreal(strpos(st_local("_gf_opts"), "xlabel( 1 " + char(34) + "`s09_d'" + char(34) + " 8 ") > 0 & strpos(st_local("_gf_opts"), "xtitle(" + char(34) + "Date" + char(34) + ")") > 0))
+    _w59_expect Q5909-1 "(`s09_a' == 1 & `s09_b' == 1)" `"nogaps handed on (first day `s09_d'): `_gf_opts', `_gf_plot'"'
+    capture noisily _dash_extra candlestick open high low close date, nogaps xlabel(1 "start")
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s09_b", strofreal(strpos(st_local("_gf_opts"), "02jan2001") == 0 & strpos(st_local("_gf_opts"), "start") > 0))
+    _w59_expect Q5909-1 "(`s09_b' == 1)" `"a typed xlabel() is kept: `_gf_opts'"'
+    // The time variable tsset names.
+    capture noisily _dash_extra candlestick open high low close
+    _w59_expect Q5909-1 "(_rc == 111)" "no time variable: rc `=_rc', expected 111"
+    sort date
+    quietly tsset date
+    capture noisily _dash_extra candlestick open high low close
+    _w59_expect Q5909-1 "(_rc == 0 & r(N) == 60)" "tsset's time variable: rc `=_rc' N `r(N)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s09_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "time" + char(34) + ":" + char(34) + "date" + char(34)) > 0))
+    _w59_expect Q5909-1 "(`s09_b' == 1)" `"tsset's time variable handed on: `_gf_plot'"'
+    quietly tsset, clear
+    generate byte s09_half = s09_n > 30
+    generate str4 s09_s = "a"
+    foreach s09_c in "open high low|102" "open high low close date volume|103" "open high low close s09_half|451" "open high low close s09_s|109" "open high low close date, barwidth(2)|198" "open high low close date, barwidth(0)|198" "open high low close date, barwidth(x)|198" "open high low close date [fweight=s09_half]|101" "open high low close date if open > 1e9|2000" {
+        tokenize "`s09_c'", parse("|")
+        capture noisily _dash_extra candlestick `1'
+        _w59_expect Q5909-1 "(_rc == `3')" "candlestick `1': rc `=_rc', expected `3'"
+    }
+    _w59_done Q5909-1 "candlestick's prices, time and options are as typed"
+
+    // ------------------------------------------------------------
+    // Q5909-2: parallel.  The variables in order() first; each
+    // variable's scale Stata's own summarize over the rows drawn;
+    // r(N) the rows with every value, r(k) the variables.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    capture noisily _dash_extra parallel price mpg rep78
+    _w59_expect Q5909-2 "(_rc == 0 & r(N) == 69 & r(k) == 3)" "price mpg rep78: rc `=_rc' N `r(N)' k `r(k)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s09_a 1
+    foreach s09_p in type|parallel yvar|price xvar| "vlist|price mpg rep78" standardize|range alpha|0.5 "pmin|3291 12 1" "pmax|15906 41 5" {
+        tokenize "`s09_p'", parse("|")
+        mata: st_local("s09_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s09_a = `s09_a' & `s09_b'
+    }
+    mata: st_local("s09_b", strofreal(strpos(st_local("_gf_opts"), "xlabel( 1 " + char(34) + "price" + char(34) + " 2 " + char(34) + "mpg" + char(34) + " 3 " + char(34) + "rep78" + char(34) + ")") > 0 & strpos(st_local("_gf_opts"), "ytitle(" + char(34) + char(34) + ")") > 0 & strpos(st_local("_gf_plot"), char(34) + "over" + char(34)) == 0))
+    _w59_expect Q5909-2 `"(`s09_a' == 1 & `s09_b' == 1 & "`_gf_key'" == "parallel" & "`_gf_vars'" == "price mpg rep78")"' `"defaults handed on: vars `_gf_vars', `_gf_opts', `_gf_plot'"'
+    // The mean and the standard deviation handed on are summarize's.
+    capture noisily _dash_extra parallel price mpg weight if price < 10000, standardize(z) over(foreign) reverse(mpg) order(weight mpg) alpha(.7) color(navy orange) lwidth(thick)
+    _w59_expect Q5909-2 "(_rc == 0 & r(N) == 64 & r(k) == 3)" "z, over, if: rc `=_rc' N `r(N)' k `r(k)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s09_a 1
+    foreach s09_p in "vlist|weight mpg price" standardize|z reverse|mpg alpha|.7 over|foreign "olabels|Domestic\tForeign" "colors|navy orange" lwidth|thick {
+        tokenize "`s09_p'", parse("|")
+        mata: st_local("s09_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s09_a = `s09_a' & `s09_b'
+    }
+    mata: st_local("s09_m", ustrregexm(st_local("_gf_plot"), char(34) + "pmean" + char(34) + ":" + char(34) + "([^ ]+) ([^ ]+) ([^ " + char(34) + "]+)" + char(34)) ? ustrregexs(1) + " " + ustrregexs(3) : ". .")
+    mata: st_local("s09_s", ustrregexm(st_local("_gf_plot"), char(34) + "psd" + char(34) + ":" + char(34) + "([^ ]+) ([^ ]+) ([^ " + char(34) + "]+)" + char(34)) ? ustrregexs(2) : ".")
+    quietly summarize weight if price < 10000
+    local s09_w = r(mean)
+    quietly summarize price if price < 10000
+    local s09_p = r(mean)
+    quietly summarize mpg if price < 10000
+    _w59_expect Q5909-2 "(`s09_a' == 1 & reldif(`: word 1 of `s09_m'', `s09_w') < 1e-12 & reldif(`: word 2 of `s09_m'', `s09_p') < 1e-12 & reldif(`s09_s', r(sd)) < 1e-12)" `"z's scales (means `s09_m', mpg's sd `s09_s'): `_gf_plot'"'
+    mata: st_local("s09_b", strofreal(strpos(st_local("_gf_opts"), "Standard deviations from the mean") > 0))
+    _w59_expect Q5909-2 "(`s09_b' == 1)" `"z titles the y axis: `_gf_opts'"'
+    capture noisily _dash_extra parallel price mpg, over(rep78) missing
+    _w59_expect Q5909-2 "(_rc == 0 & r(N) == 74)" "over() missing: rc `=_rc' N `r(N)'"
+    capture noisily _dash_extra parallel price mpg, over(rep78)
+    _w59_expect Q5909-2 "(_rc == 0 & r(N) == 69)" "over(): rc `=_rc' N `r(N)'"
+    foreach s09_c in "price|102" "price price|102" "price make|109" "price mpg, standardize(big)|198" "price mpg, alpha(3)|198" "price mpg, alpha(x)|198" "price mpg, reverse(weight)|198" "price mpg, order(weight)|198" "price mpg, reverse(nosuch)|111" "price mpg, standardize(none) reverse(mpg)|198" "price mpg, over(rep78 foreign)|103" "price mpg, over(nosuch)|111" "price mpg [aweight=weight]|101" "price mpg if price > 1e9|2000" {
+        tokenize "`s09_c'", parse("|")
+        capture noisily _dash_extra parallel `1'
+        _w59_expect Q5909-2 "(_rc == `3')" "parallel `1': rc `=_rc', expected `3'"
+    }
+    _w59_done Q5909-2 "parallel's variables, scales and options are as typed"
+
+    // ------------------------------------------------------------
+    // Q5909-3: each type saves a page, under by() too, and both join a
+    // dashboard with a filter and a link.
+    // ------------------------------------------------------------
+    capture noisily dash parallel price mpg weight, over(foreign) by(foreign) saving("`w59_work'/q59093a.html", replace)
+    _w59_expect Q5909-3 "(_rc == 0 & r(N) == 74 & r(k) == 3)" "dash parallel, by(): rc `=_rc' N `r(N)' k `r(k)'"
+    capture confirm file "`w59_work'/q59093a.html"
+    _w59_expect Q5909-3 "(_rc == 0)" "dash parallel saved no page"
+    capture dash clear
+    capture noisily dash parallel price mpg weight, standardize(z) name(q59093p)
+    _w59_expect Q5909-3 "(_rc == 0)" "dash parallel, name() rc `=_rc'"
+    capture noisily dash scatter mpg weight, name(q59093s)
+    capture noisily dash build, saving("`w59_work'/q59093b.html") replace filter(foreign, type(dropdown)) link(_all)
+    _w59_expect Q5909-3 "(_rc == 0)" "dash build with parallel rc `=_rc'"
+    capture dash clear
+    sysuse sp500, clear
+    quietly keep in 1/60
+    generate byte s09_half = _n > 30
+    capture noisily dash candlestick open high low close date, by(s09_half) nogaps saving("`w59_work'/q59093c.html", replace)
+    _w59_expect Q5909-3 "(_rc == 0 & r(N) == 60)" "dash candlestick, by(): rc `=_rc' N `r(N)'"
+    capture confirm file "`w59_work'/q59093c.html"
+    _w59_expect Q5909-3 "(_rc == 0)" "dash candlestick saved no page"
+    capture noisily dash candlestick open high low close date, ohlc name(q59093k)
+    _w59_expect Q5909-3 "(_rc == 0)" "dash candlestick, name() rc `=_rc'"
+    capture noisily dash scatter volume change, name(q59093v)
+    capture noisily dash build, saving("`w59_work'/q59093d.html") replace filter(s09_half, type(dropdown)) link(_all)
+    _w59_expect Q5909-3 "(_rc == 0)" "dash build with candlestick rc `=_rc'"
+    capture confirm file "`w59_work'/q59093d.html"
+    _w59_expect Q5909-3 "(_rc == 0)" "dash build saved no page"
+    _w59_done Q5909-3 "both types save a page and join a filtered, linked dashboard"
+
+    foreach s09_f in q59093a q59093b q59093c q59093d {
+        capture erase "`w59_work'/`s09_f'.html"
+    }
+    capture dash clear
+    display as text "S09 end " c(current_date) " " c(current_time)
+}
+* ==== end S09 ====
 
 * ==== append new blocks above this line ====
 

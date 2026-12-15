@@ -682,6 +682,9 @@ COVERAGE = {
         "_dash_extra_tally_in": ("test_wp59_truth.cscript:Q5908-2",),
         "_dash_extra_k_treemap": ("test_wp59_truth.cscript:Q5908-1",),
         "_dash_extra_k_waterfall": ("test_wp59_truth.cscript:Q5908-2",),
+        # 59-09: candlestick and parallel, direct.
+        "_dash_extra_k_candlestick": ("test_wp59_truth.cscript:Q5909-1",),
+        "_dash_extra_k_parallel": ("test_wp59_truth.cscript:Q5909-2",),
     },
     "_dash_cmd.ado": {
         # WP-54 TR-54.1, TR-54.2: the entry program, through dash
