@@ -1610,6 +1610,7 @@ FUNCTIONS = {
  '_dash_auto_base_props': 'test/test_bar_range_geometry.py::TestTheMappersMarkTheirBase::test_each_mapper_tags_its_base',
  '_dash_axis_scale': 'test/test_bar_range_geometry.py::TestTheFill::test_the_axis_scale',
  '_dash_area_ring': 'test/test_area_outline.py::TestTheRing::test_the_helper',
+ '_dash_area_runs_one_way': 'test/test_area_outline.py::TestTheRing::test_runs_turn_one_way',
  '_dash_area_ring_write': 'test/test_area_outline.py::TestTheRing::test_the_finish_rewrites_the_ring',
  '_dash_base_spec': 'test/test_bar_range_geometry.py::TestTheBaseSpec::test_reads_only_well_formed_tags',
  '_dash_batched_js': 'test/test_layout_batch_js.py::test_the_batched_scripts_wrap_their_code',

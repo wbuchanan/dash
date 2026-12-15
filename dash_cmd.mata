@@ -1767,6 +1767,11 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
         kept = ""
         risk = ""
         for (i = 1; i <= cols(o); i++) {
+            // mlabel() of a series only the graph holds (grmap's
+            // label(): __LAB_L): the layer's stored labels are drawn.
+            if (ustrregexm(o[i], "^mlab(e(l)?)?[ ]*\([ ]*([A-Za-z_][A-Za-z0-9_]*)[ ]*\)$")) {
+                if (_st_varindex(ustrregexs(3)) >= .) continue
+            }
             if (ustrregexm(o[i], "^sort([ ]*\(.*\))?$")) {
                 sorted = 1
                 continue

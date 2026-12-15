@@ -693,8 +693,12 @@ class TestHelpers:
         assert m("roctab a b, summary gr", 0) == (0, 0, "dash ", "rewritten")
         for masked in ("avplot", "fp plot", "fp plo, x", "estat coef",
                        "roctab a b", "roccomp a b, plot1opts(graph)",
-                       "lroc, nograph", "lsens, title(x) nog"):
+                       "lroc, nograph", "lsens, title(x) nog",
+                       "grmap, activate"):
             assert m(masked, 0) is None, masked
+        # (WP-58: a map is drawn by dash.)
+        assert m("grmap v using shp, id(_ID)", 0) == (0, 0, "dash ",
+                                                      "rewritten")
         assert dm._top_options("a b (c, d) if e, f(g, h) ij  k", 0) == [
             "f", "ij", "k"]
         assert dm._top_options("a b", 0) == []

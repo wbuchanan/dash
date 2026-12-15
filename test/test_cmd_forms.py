@@ -799,7 +799,9 @@ class TestStoredPoints:
         "c_teoverlap", "c_lateoverlap", "c_latebal_density",
         "c_estat_trendplots", "c_estat_grangerplot", "c_estat_atetplot",
         "c_estat_aggregation", "c_estat_effectsplot", "c_categraph",
-        "c_irtgraph", "c_bayesgraph", "c_bmagraph"])
+        "c_irtgraph", "c_bayesgraph", "c_bmagraph",
+        # WP-58: a map is computed from the data and the shape file.
+        "c_grmap"])
     def test_a_graph_stata_computed_is_kept_and_marked(self, key, tmp_path):
         """Under a filter a graph of Stata's own command the page does
         not count again is kept as drawn with the status line and the
@@ -823,7 +825,7 @@ class TestStoredPoints:
                              for r in rends)
         data = key in dr._DASH_CMD_DATA_KEYS
         assert data == (key in ("c_power", "c_ciwidth", "c_gsdesign",
-                                "c_gsbounds"))
+                                "c_gsbounds", "c_grmap"))
         assert ("computed by Stata when the page was built" in html) == data
         assert ("was drawn from a fitted model" in html) == (not data)
         assert not [s for s in said if "no glyph mapper" in s], said

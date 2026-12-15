@@ -1,0 +1,467 @@
+*! test_wp58_truth.cscript
+*! WP-58's ONE certification script (.ultraplan/sections/index.md PD-6):
+*! every comparison with twoway's drawing or with Stata's own values that
+*! WP-58's sections need lives here, one block per GAPS4 row (or per
+*! harness tool), appended above the "append new blocks above this line"
+*! marker in section order.  Refusal, message and return-code checks join
+*! the EXISTING script for their area (merge rule R1).
+*!
+*! Made from test/templates/wp_truth_template.cscript (58 -> the WP's
+*! number).  S00 is the scaffold smoke (Q5800-1).  A section appends
+*! `* ==== S<MM> <lead id>: <what> ====` ... `* ==== end S<MM> ====` (or
+*! `S<MM> tool: <what>` for a section with no item), its helper programs
+*! directly above its first header, and writes only inside its own
+*! blocks.  Case ids are Q58<MM>-<k> (PD-5).
+*!
+*! Usage: via run_all_cscripts.do.  One block alone: WP58_ONLY=S<MM> in
+*! the driver's environment.  Each block prints "S<MM> start" and "S<MM>
+*! end" with the date and time.  Its row in run_all_cscripts.do's shard
+*! table is `*' when the script is long enough to split
+*! (scripts/cert_shards.py's rule), else a shard number, and then the
+*! session that runs it runs every block; under a `*' row
+*! DASH_CERT_SHARD=k/N runs part k of N of the blocks, and a part with no
+*! block ends 0.  A new WP's row: `python3 scripts/cert_shards.py add
+*! test_wpNN_truth.cscript'.
+
+cscript "WP-58 truth: twoway comparisons" adodir ".."
+
+clear all
+// Certification timing: run_all_cscripts.do reads timer 100 when this
+// script ends; with DASH_CERT_PROFILE set it also prints the profile.
+timer clear 100
+timer on 100
+local _cert_prof : environment DASH_CERT_PROFILE
+if "`_cert_prof'" != "" {
+    capture profiler clear
+    profiler on
+}
+set more off
+
+
+do "cert_helpers.do"
+quietly do "cert_svg.do"
+qui run "../dash_parse.mata"
+qui run "../dash.ado"
+global dash_nobrowser 1
+
+// ----------------------------------------------------------------
+// Tally helpers -- test_wp29_truth.cscript's _w29_expect/_w29_done,
+// renamed _w58_ for this script.  A case is any number of
+// _w58_expect lines closed by one _w58_done.
+// ----------------------------------------------------------------
+global w58_nfail    = 0
+global w58_faillist ""
+global w58_bad      = 0
+global w58_ncase    = 0
+
+capture program drop _w58_expect
+program define _w58_expect
+    version 19
+    args id cond msg
+    if !(`cond') {
+        display as error `"`id' FAIL: `macval(msg)'"'
+        global w58_bad = 1
+    }
+end
+
+capture program drop _w58_done
+program define _w58_done
+    version 19
+    args id msg
+    if ${w58_bad} {
+        global w58_nfail    = ${w58_nfail} + 1
+        global w58_faillist "${w58_faillist} `id'"
+    }
+    else display as text `"`id' PASS: `macval(msg)'"'
+    global w58_bad   = 0
+    global w58_ncase = ${w58_ncase} + 1
+end
+
+// A fresh directory for this run's files, never one that already exists:
+// a fixed name in a shared temp directory could be planted by another
+// account (rule 1), so a name Stata has not handed out before is made and
+// the run fails if it cannot be.  Every block writes only under it.
+tempfile w58_base
+local w58_work "`w58_base'_w58"
+capture mkdir "`w58_work'"
+if _rc {
+    display as error "test_wp58_truth: cannot create the work directory `w58_work' (rc `=_rc')"
+    exit 9
+}
+
+// ---- parts: begin (WP-58 test performance) ----
+// Its row in run_all_cscripts.do's shard table is "*" when the script is
+// long enough to split (scripts/cert_shards.py's rule), else a shard
+// number, and then the session that runs it runs every block
+// (_w58_whole reads the row).  Under a "*" row, with
+// DASH_CERT_SHARD=k/N set, the session runs part k of N of the blocks.
+// The parts are balanced longest first onto the least loaded part (the
+// lowest numbered of equals), by the blocks' seconds -- a block not listed
+// counts 1 s (section-01 D-01.f) -- the rule scripts/cert_shards.py uses
+// for the scripts.  Unset, or with WP58_ONLY set
+// (which keeps its precedence), every block runs.  A block runs when its
+// gate finds its id in w58_run.
+// Seconds: the runner's block seconds line for this script (secs
+// test_wp58_truth.cscript S00 1 ..., after the shard table), where
+// cert_shards.py write puts each block's start/end lines of a measured
+// certification run, rounded up, at least 1; no line: S00 1.
+capture mata: mata drop _w58_part()
+capture mata: mata drop _w58_whole()
+capture mata: mata drop _w58_secs()
+mata:
+// 1 when the runner's shard table gives the script a shard number for n
+// sessions (its row's word n + 2), so that it runs whole; 0 for "*" or
+// "*r", no runner, no table or no row (the script then splits).
+real scalar _w58_whole(string scalar runner, string scalar script,
+                       real scalar n)
+{
+    string colvector l
+    string rowvector t
+    real scalar i, inside
+
+    if (n < 2 | !fileexists(runner)) return(0)
+    l = cat(runner)
+    inside = 0
+    for (i = 1; i <= rows(l); i++) {
+        if (strpos(l[i], "// ---- shards: begin") == 1) inside = 1
+        else if (strpos(l[i], "// ---- shards: end") == 1) inside = 0
+        else if (inside) {
+            t = tokens(l[i])
+            if (cols(t) < n + 2) continue
+            if (t[1] != script) continue
+            return(ustrregexm(t[n + 2], "^[0-9]+$"))
+        }
+    }
+    return(0)
+}
+// The blocks' seconds, "S00 1 S01 12 ...", from the runner's
+// block seconds line for the script; none (or no runner): "S00 1".
+string scalar _w58_secs(string scalar runner, string scalar script)
+{
+    string colvector l
+    string rowvector t
+    real scalar i
+
+    if (!fileexists(runner)) return("S00 1")
+    l = cat(runner)
+    for (i = 1; i <= rows(l); i++) {
+        t = tokens(l[i])
+        if (cols(t) < 5) continue
+        if (t[1] == "//" & t[2] == "secs" & t[3] == script) {
+            return(invtokens(t[|4 \ cols(t)|]))
+        }
+    }
+    return("S00 1")
+}
+end
+mata: st_local("w58_secs", _w58_secs("run_all_cscripts.do", "test_wp58_truth.cscript"))
+local w58_sh : environment DASH_CERT_SHARD
+mata: st_local("w58_ok", strofreal(st_local("w58_sh") == "" | ustrregexm(st_local("w58_sh"), "^[1-8]/[1-8]$")))
+if !`w58_ok' {
+    display as error "test_wp58_truth: DASH_CERT_SHARD must be k/N, 1 <= k <= N <= 8"
+    exit 198
+}
+local w58_k 1
+local w58_N 1
+if "`w58_sh'" != "" {
+    local w58_k = real(substr("`w58_sh'", 1, 1))
+    local w58_N = real(substr("`w58_sh'", 3, 1))
+}
+local w58_only : env WP58_ONLY
+if `"`macval(w58_only)'"' != "" | `w58_N' == 1 {
+    local w58_k 1
+    local w58_N 1
+}
+if `w58_k' > `w58_N' {
+    display as error "test_wp58_truth: DASH_CERT_SHARD must be k/N, 1 <= k <= N <= 8"
+    exit 198
+}
+// A shard number in its row: the runner runs the script only in that
+// shard's session, so the session runs every block.
+local w58_how ""
+if `w58_N' > 1 {
+    mata: st_local("w58_whole", strofreal(_w58_whole("run_all_cscripts.do", "test_wp58_truth.cscript", `w58_N')))
+    if `w58_whole' {
+        local w58_how " whole (shard `w58_k'/`w58_N')"
+        local w58_k 1
+        local w58_N 1
+    }
+}
+capture confirm file "test_wp58_truth.cscript"
+if _rc {
+    display as error "test_wp58_truth: run it from test/, where it reads its own blocks"
+    exit 601
+}
+mata:
+// The ids of the blocks (their header lines, in file order), and those of
+// part k of n: longest first onto the least loaded part.
+void _w58_part(string scalar file, string scalar table, real scalar k,
+               real scalar n)
+{
+    string colvector lines, ids
+    string rowvector tok
+    real colvector sec, o, at
+    real rowvector load
+    real scalar i, j, p, best
+    string scalar run
+
+    lines = cat(file)
+    ids = J(0, 1, "")
+    for (i = 1; i <= rows(lines); i++) {
+        if (ustrregexm(lines[i], "^\* ==== (S[0-9]+) ")) {
+            if (!anyof(ids, ustrregexs(1))) ids = ids \ ustrregexs(1)
+        }
+    }
+    sec = J(rows(ids), 1, 1)
+    tok = tokens(table)
+    for (j = 1; j + 1 <= cols(tok); j = j + 2) {
+        for (i = 1; i <= rows(ids); i++) {
+            if (ids[i] == tok[j]) sec[i] = strtoreal(tok[j + 1])
+        }
+    }
+    o = order((-sec, (1::rows(ids))), (1, 2))
+    load = J(1, n, 0)
+    at = J(rows(ids), 1, 0)
+    for (i = 1; i <= rows(o); i++) {
+        best = 1
+        for (p = 2; p <= n; p++) if (load[p] < load[best]) best = p
+        load[best] = load[best] + sec[o[i]]
+        at[o[i]] = best
+    }
+    run = ""
+    for (i = 1; i <= rows(ids); i++) if (at[i] == k) run = run + " " + ids[i]
+    st_local("w58_run", strtrim(run))
+}
+end
+// The part this session runs: the runner's shard table may turn the
+// parts (cert_helpers.do's cert_split_part, 11nov2026), so that
+// each script's longest part lands on a different session.
+cert_split_part "test_wp58_truth.cscript" `w58_k' `w58_N'
+local w58_p = r(part)
+mata: _w58_part("test_wp58_truth.cscript", st_local("w58_secs"), `w58_p', `w58_N')
+if "`w58_how'" != "" display as text "test_wp58_truth: runs`w58_how', `: word count `w58_run'' blocks: `w58_run'"
+else display as text "test_wp58_truth: session `w58_k'/`w58_N' runs part `w58_p', `: word count `w58_run'' blocks: `w58_run'"
+// ---- parts: end ----
+
+* ==== S00 scaffold: the helpers load and a twoway SVG is read ====
+local only : env WP58_ONLY
+if inlist("`only'", "", "S00") & `: list posof "S00" in w58_run' {
+    display as text "S00 start " c(current_date) " " c(current_time)
+
+    // ------------------------------------------------------------
+    // Q5800-1: cert_svg_export and cert_svg_texts on one twoway scatter,
+    // and dash's own programs are loaded from this tree.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    quietly twoway scatter mpg weight, name(w58s01, replace)
+    cert_svg_export, name(w58s01) file("`w58_work'/w58s01.svg")
+    local s01_rc   = r(rc)
+    local s01_file "`r(file)'"
+    _w58_expect Q5800-1 "(`s01_rc' == 0)" "cert_svg_export rc `s01_rc'"
+    capture confirm file "`s01_file'"
+    _w58_expect Q5800-1 "(_rc == 0)" "r(file) `s01_file' does not exist"
+    cert_svg_texts, file("`s01_file'")
+    local s01_n    = r(n)
+    local s01_list "`r(list)'"
+    _w58_expect Q5800-1 "(`s01_n' > 0)" "cert_svg_texts found no text elements"
+    capture program list _dash_serve
+    _w58_expect Q5800-1 "(_rc == 0)" "dash.ado's _dash_serve is not loaded"
+    _w58_done Q5800-1 "a twoway SVG was written and read (`s01_n' texts); dash is loaded"
+
+    capture erase "`s01_file'"
+    capture erase "`s01_list'"
+    capture graph drop w58s01
+    display as text "S00 end " c(current_date) " " c(current_time)
+}
+* ==== end S00 ====
+
+* ==== S06 grmap (section 58-06 to 58-08) ====
+if inlist("`only'", "", "S06") & `: list posof "S06" in w58_run' {
+    display as text "S06 start " c(current_date) " " c(current_time)
+    global cert_pt_expect _w58_expect
+    global cert_pt_inside
+    global cert_pt_nodraw off
+    quietly do "cert_points.do"
+    capture dash clear
+    capture graph drop _all
+
+    // The shapes: area 1 a square with a ring inside it turning the
+    // other way, area 2 of two parts, area 3 a triangle, area 4 with no
+    // value; and the data of the layers.
+    local s06_d "`w58_work'/s06"
+    capture mkdir "`s06_d'"
+    clear
+    input _ID _X _Y
+    1 . .
+    1 0 0
+    1 4 0
+    1 4 4
+    1 0 4
+    1 0 0
+    1 . .
+    1 1 1
+    1 1 3
+    1 3 3
+    1 3 1
+    1 1 1
+    2 . .
+    2 5 0
+    2 7 0
+    2 7 2
+    2 5 2
+    2 5 0
+    2 . .
+    2 5 3
+    2 6 3
+    2 6 4
+    2 5 4
+    2 5 3
+    3 . .
+    3 8 0
+    3 10 0
+    3 9 3
+    3 8 0
+    4 . .
+    4 8 3.5
+    4 10 3.5
+    4 10 4
+    4 8 4
+    4 8 3.5
+    end
+    // (grmap merges on the id: the shapes are sorted by it, in order.)
+    quietly generate long s06_o = _n
+    sort _ID s06_o
+    drop s06_o
+    quietly save "`s06_d'/shp", replace
+    clear
+    input _ID _X _Y
+    1 . .
+    1 0.5 0.5
+    1 9.5 0.5
+    1 9.5 3.8
+    1 0.5 0.5
+    end
+    quietly save "`s06_d'/poly", replace
+    clear
+    input _ID _X _Y
+    1 . .
+    1 0 2
+    1 5 2.5
+    1 10 2
+    2 . .
+    2 4.5 0
+    2 4.5 4
+    end
+    quietly save "`s06_d'/lines", replace
+    clear
+    input x y sz str3 nm g a b
+    2 2 10 "aa" 1 3 7
+    6 1 30 "bb" 2 5 5
+    9 1 20 "cc" 1 8 2
+    9 3.7 5 "dd" 2 1 9
+    end
+    quietly save "`s06_d'/pts", replace
+    clear
+    input _ID _X1 _Y1 _X2 _Y2
+    1 2 2 6 1
+    2 6 1 9 1
+    end
+    quietly save "`s06_d'/arr", replace
+    clear
+    input _ID v
+    1 10
+    2 20
+    3 30
+    4 .
+    end
+    sort _ID
+    quietly save "`s06_d'/attr", replace
+
+    // ------------------------------------------------------------
+    // Q5806-1: every measured form of grmap draws Stata's own plots
+    // with Stata's points (cert_stored): the choropleth by quantiles,
+    // custom breaks, equal intervals and unique values, a map with no
+    // attribute, under if, and each layer -- polygon(), line(),
+    // point(), label(), diagram(), arrow(), scalebar().
+    // options @ plots @ a text the stored graph holds.
+    // ------------------------------------------------------------
+    local s06_u `"using "`s06_d'/shp", id(_ID)"'
+    local s06_k 0
+    foreach c in "@4@(20,30]" "clmethod(custom) clbreaks(0 15 25 40) ndfcolor(red) fcolor(Blues)@4@(25,40]" "clmethod(eqint) clnumber(3) fcolor(Reds)@4@No data" "clmethod(unique) fcolor(Set1)@4@No data" "legstyle(2) title(Map) osize(thick)@4@20 - 30" "polygon(data(S06D/poly) fcolor(red))@5@(20,30]" "line(data(S06D/lines) color(red) size(thick))@5@(20,30]" "point(data(S06D/pts) xcoord(x) ycoord(y) fcolor(red) size(large))@5@(20,30]" "label(data(S06D/pts) xcoord(x) ycoord(y) label(nm))@5@(20,30]" "arrow(data(S06D/arr) lcolor(red))@5@(20,30]" "diagram(data(S06D/pts) xcoord(x) ycoord(y) variables(a) fcolor(red))@8@(20,30]" "scalebar(units(4) scale(1) label(Units))@7@Units" {
+        local ++s06_k
+        mata: st_local("s06_o", subinstr(ustrsplit(st_local("c"), "@")[1], "S06D", char(34) + st_local("s06_d"), .))
+        mata: st_local("s06_o", ustrregexra(st_local("s06_o"), "(/poly|/lines|/pts|/arr)\)", "$1" + char(34) + ")"))
+        mata: st_local("s06_o", ustrregexra(st_local("s06_o"), "(/poly|/lines|/pts|/arr) ", "$1" + char(34) + " "))
+        mata: st_local("s06_n", ustrsplit(st_local("c"), "@")[2])
+        mata: st_local("s06_text", ustrsplit(st_local("c"), "@")[3])
+        quietly use "`s06_d'/attr", clear
+        cert_stored Q5806-1 q5806a`s06_k' `s06_n' `"`s06_text'"' : grmap v `s06_u' `s06_o'
+        capture graph drop _all
+    }
+    quietly use "`s06_d'/attr", clear
+    cert_stored Q5806-1 q5806b1 3 "No data" : grmap v if v > 10 `s06_u'
+    capture graph drop _all
+    cert_stored Q5806-1 q5806b2 2 "" : grmap `s06_u' fcolor(yellow)
+    capture graph drop _all
+    _w58_done Q5806-1 "grmap draws Stata's plots"
+
+    // ------------------------------------------------------------
+    // Q5806-2: Stata's refusals are dash's, with Stata's return code;
+    // dash grmap, activate is refused without running Stata's.
+    // ------------------------------------------------------------
+    quietly use "`s06_d'/attr", clear
+    foreach c in `"v using "`s06_d'/nosuch", id(_ID)"' `"v using "`s06_d'/shp""' `"v using "`s06_d'/shp", id(_ID) point(data("`s06_d'/pts") xcoord(x) ycoord(y) legenda(on))"' `"nosuchvar using "`s06_d'/shp", id(_ID)"' {
+        capture grmap `c'
+        local s06_rc = _rc
+        capture graph drop _all
+        capture dash clear
+        capture dash grmap `c'
+        _w58_expect Q5806-2 "(_rc == `s06_rc' & `s06_rc' != 0)" `"grmap `c': Stata r(`s06_rc'), dash r(`=_rc')"'
+    }
+    capture dash grmap, activate
+    _w58_expect Q5806-2 "(_rc == 198)" "dash grmap, activate rc `=_rc'"
+    _w58_done Q5806-2 "grmap's refusals are Stata's; dash does not activate grmap"
+
+    capture dash clear
+    capture graph drop _all
+    display as text "S06 end " c(current_date) " " c(current_time)
+}
+* ==== end S06 ====
+
+* ==== append new blocks above this line ====
+
+// ----------------------------------------------------------------
+// Summary (test_wp29_truth.cscript's shape)
+// ----------------------------------------------------------------
+capture graph drop _all
+capture dash clear
+capture rmdir "`w58_work'"
+local nfail    = ${w58_nfail}
+local faillist "${w58_faillist}"
+local ncase    = ${w58_ncase}
+local only : env WP58_ONLY
+macro drop w58_nfail w58_faillist w58_bad w58_ncase
+display as text ""
+display as text "============================================================"
+if `ncase' == 0 {
+    if `w58_N' > 1 & `"`macval(only)'"' == "" & "`w58_run'" == "" {
+        display as text "test_wp58_truth: part `w58_k'/`w58_N' has no block to run"
+        display as text "============================================================"
+        exit 0
+    }
+    // A WP58_ONLY that names no block, or only a stub, ran nothing:
+    // that is not a pass.
+    display as error "  test_wp58_truth: no case ran (WP58_ONLY=`only')"
+    display as text "============================================================"
+    exit 9
+}
+else if `nfail' == 0 {
+    display as text "  test_wp58_truth: ALL CHECKS PASSED"
+    display as text "============================================================"
+}
+else {
+    display as error "  test_wp58_truth: `nfail' CHECK(S) FAILED"
+    display as error "  failing:`faillist'"
+    display as text "============================================================"
+    exit 9
+}

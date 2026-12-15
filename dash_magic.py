@@ -233,6 +233,7 @@ _FIRST_WORDS = (
     (("irtgraph",), (), "c_irtgraph", True),
     (("bayesgraph",), (), "c_bayesgraph", True),
     (("bmagraph",), (), "c_bmagraph", True),
+    (("grmap",), (), "c_grmap", True),
     # END table first_words
 )
 
@@ -350,7 +351,9 @@ _DRAWS_WITHOUT = {
     "c_cchart": (("nograph", 2),), "c_pchart": (("nograph", 2),),
     "c_rchart": (("nograph", 2),), "c_xchart": (("nograph", 2),),
     "c_shewhart": (("nograph", 2),), "c_cusum": (("nograph", 2),),
-    "c_serrbar": (("nograph", 7),), "c_biplot": (("nograph", 7),)}
+    "c_serrbar": (("nograph", 7),), "c_biplot": (("nograph", 7),),
+    # (WP-58: grmap, activate draws nothing and is Stata's to run.)
+    "c_grmap": (("activate", 3),)}
 #: What may follow `sts' on a line that draws: sts's other subcommands
 #: (list, test, generate) draw nothing (measured, group "sub").
 _STS_GRAPH_WORDS = frozenset(

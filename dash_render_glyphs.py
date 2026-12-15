@@ -5223,6 +5223,17 @@ class GlyphMapper:
         _pin_rows = None
         _ok = np.isfinite(x_arr) & np.isfinite(y_arr)
         _nodrop = bool(str(options.get("nodropbase", "") or "").strip())
+        if _nodrop and not bool(_ok.all()):
+            # twoway fills each run of a broken nodropbase area on its
+            # own; the page's one path would leave a run inside another
+            # empty when the two turn opposite ways (grmap's areas with a
+            # hole, pairs gm-*, 15dec2026): every run turns as the first.
+            _perm = _dash_area_runs_one_way(x_arr, y_arr, _ok)
+            if _perm is not None:
+                area_source.data = {
+                    k: (np.asarray(v)[_perm] if isinstance(v, np.ndarray)
+                        else [v[i] for i in _perm])
+                    for k, v in area_source.data.items()}
         if _cmiss_n and not _nodrop and not bool(_ok.all()):
             _gap_rid = area_source.data.get(_ROW_ID_COLUMN)
             area_source.data, _own = _dash_fill_rebuild(
@@ -14818,3 +14829,36 @@ def _dash_rarea_stairs_columns(cols, order, xvar, y1var, y2var, style,
                    od[y1var], od[y2var], arrays="numpy")
     rows = _dash_vertex_rows(out.pop(_DASH_SI_POS))
     return {k: np.asarray(v, dtype=float) for k, v in out.items()}, rows
+
+
+def _dash_area_runs_one_way(x, y, ok):
+    """The row order in which every run of finite points of a broken
+    polygon turns the way its first run turns, or None when it already
+    does: a run that turns the other way (its signed area's sign) is
+    reversed in place.  A canvas path fills by winding, so two runs
+    turning opposite ways leave the inner one empty; twoway fills each
+    run by itself."""
+    n = len(ok)
+    perm = list(range(n))
+    first = 0.0
+    changed = False
+    i = 0
+    while i < n:
+        if not ok[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and ok[j]:
+            j += 1
+        xs = [float(v) for v in x[i:j]]
+        ys = [float(v) for v in y[i:j]]
+        a = sum(xs[k] * ys[(k + 1) % len(xs)] - xs[(k + 1) % len(xs)] * ys[k]
+                for k in range(len(xs)))
+        if a != 0.0:
+            if first == 0.0:
+                first = a
+            elif (a > 0) != (first > 0):
+                perm[i:j] = range(j - 1, i - 1, -1)
+                changed = True
+        i = j
+    return perm if changed else None

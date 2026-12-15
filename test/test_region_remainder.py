@@ -199,6 +199,14 @@ class TestGraphMargin:
                 if got is not None and abs(got - f.min_border) > 1.0:
                     bad.append((side, got, None))
                 continue
+            if d < 0:
+                # A narrower side comes off the graph region's own
+                # margin and the border stays (pairs mz-*, 15dec2026).
+                i = [n for n, _a in _SIDES].index(side)
+                cut = (getattr(f, "_dash_gmargin_rs", None) or [None] * 4)[i]
+                if got is not None or cut is None:
+                    bad.append((side, got, cut))
+                continue
             want = max(0.0, f.min_border + d / 100.0 * short)
             if got is None or abs(got - want) > 1.0:
                 bad.append((side, got, round(want, 2)))

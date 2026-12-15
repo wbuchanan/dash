@@ -392,6 +392,11 @@ class TestAspect:
         assert dr._dash_frame_borders(figure())["above"] == 5
         g = figure(title="T", title_location="left")
         assert dr._dash_frame_borders(g)["left"] > 5
+        # An axis a scale's off hides takes no room (grmap's maps).
+        h = figure()
+        assert dr._dash_frame_borders(h)["below"] == 45
+        h.xaxis.visible = False
+        assert dr._dash_frame_borders(h)["below"] == 5
         assert dr._dash_frame_borders(g)["above"] == 5
 
     def test_the_frame_rule(self):

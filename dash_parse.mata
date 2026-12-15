@@ -2438,7 +2438,8 @@ string matrix _dash_first_words()
              "categraph", "", "categraph", "", "c_categraph", "_dash_cmd", "", "1", "" \
              "irtgraph", "", "irtgraph", "", "c_irtgraph", "_dash_cmd", "", "1", "" \
              "bayesgraph", "", "bayesgraph", "", "c_bayesgraph", "_dash_cmd", "", "1", "" \
-             "bmagraph", "", "bmagraph", "", "c_bmagraph", "_dash_cmd", "", "1", "")
+             "bmagraph", "", "bmagraph", "", "c_bmagraph", "_dash_cmd", "", "1", "" \
+             "grmap", "", "grmap", "", "c_grmap", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

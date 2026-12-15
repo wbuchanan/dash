@@ -3950,7 +3950,10 @@ def _dash_frame_borders(fig):
         tot = 0.0
         for m in getattr(fig, side, None) or []:
             if isinstance(m, Axis):
-                tot += 45.0
+                # (An axis xscale(off) or yscale(off) hides takes no
+                # room: grmap's maps, 15dec2026.)
+                if getattr(m, "visible", True) is not False:
+                    tot += 45.0
             else:
                 tot += _text_px(m)
         if isinstance(own_title, Title) \

@@ -1640,6 +1640,15 @@ def _dash_graph_margin(fig, scheme, graph_opts):
     if not (short > 0):
         return
     follow = []
+    # A side narrower than the scheme's comes off the graph region's own
+    # margin, the box's padding (_dash_graph_region_box), and its border
+    # stays: a border cannot go below what its axis takes, and the plot
+    # stood short of twoway's (pairs mz-*, 15dec2026: 25 px, now 2).
+    if any(sides[i] < start[i] for i in range(4)) \
+            and getattr(fig, "_dash_gmargin_rs", None) is None:
+        fig._dash_gmargin_rs = [max(0.0, min(sides[i], start[i]))
+                                for i in range(4)]
+        sides = [max(sides[i], start[i]) for i in range(4)]
     for name, i in (("min_border_left", 0), ("min_border_right", 1),
                     ("min_border_bottom", 2), ("min_border_top", 3)):
         rel = sides[i] - start[i]

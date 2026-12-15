@@ -218,6 +218,22 @@ class TestTheRing:
         x, y = ring([], [], [])
         assert len(x) == 0 and len(y) == 0
 
+    def test_runs_turn_one_way(self):
+        """A broken nodropbase area: a run turning against the first is
+        reversed, so the page's one path fills a run inside another as
+        twoway fills each (grmap's areas with a hole, pairs gm-*)."""
+        nan = float("nan")
+        # A square turning left, a gap, a square inside it turning right.
+        x = [0, 4, 4, 0, nan, 1, 1, 3, 3]
+        y = [0, 0, 4, 4, nan, 1, 3, 3, 1]
+        ok = [v == v for v in x]
+        assert dr._dash_area_runs_one_way(x, y, ok) == [
+            0, 1, 2, 3, 4, 8, 7, 6, 5]
+        # Both turning the same way: nothing to do.
+        x2 = x[:5] + [1, 3, 3, 1]
+        y2 = y[:5] + [1, 1, 3, 3]
+        assert dr._dash_area_runs_one_way(x2, y2, ok) is None
+
     @requires_node
     def test_js_twin(self):
         xs = [1.0, 2.0, 2.0, 4.0, 4.0, 5.0, 6.0]

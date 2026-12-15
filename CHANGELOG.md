@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0, in progress
+
+### New in WP-58
+
+- `dash grmap` draws Stata's maps: the areas of a shape file filled by the classes of a variable (`clmethod()`, `clnumber()`, `clbreaks()`, `fcolor()`, `ndfcolor()`, the legend's forms), and the layers of `polygon()`, `line()`, `point()`, `label()`, `diagram()`, `arrow()` and `scalebar()`, each from the numbers Stata's own `grmap` computes. `grmap` must be activated in Stata first (`grmap, activate`, typed in Stata; dash does not activate it); what Stata's `grmap` refuses, `dash grmap` refuses with Stata's return code.
+
+### Fixed in 0.8.0
+
+- An axis switched off (`xscale(off)`, `yscale(off)`) no longer takes room when `aspectratio()` fits the plot region.
+- `graphregion(margin())` narrower than the scheme's margin (`margin(zero)`) is honoured.
+- A `nodropbase` area of several runs of points fills each run, as Stata does, when one run lies inside another and turns the other way.
+- A graph of Stata's own command whose plot is labelled from a variable only the graph holds is drawn with those labels; it was refused, r(111).
+
 ## 0.7.1, 14dec2026
 
 ### New in WP-57b
