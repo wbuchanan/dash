@@ -138,6 +138,27 @@ if `"`_dash_cmatalib'"' != "" {
     capture quietly mata: mata describe _dash_cmd_only()
     if _rc capture quietly run "`_dash_cmatalib'"
 }
+
+// The Mata library of the graph types Stata does not have (dash_extra.mata; WP-59 TR-59.1), found and loaded as the other three are, and repaired by _dash_require_extra_mata (_dash_extra.ado).
+local _dash_xmatalib ""
+capture findfile dash_extra.mata
+if _rc == 0 {
+    local _dash_xmatalib "`r(fn)'"
+}
+else {
+    capture findfile dash.ado
+    if _rc == 0 {
+        local _dash_xado_fn "`r(fn)'"
+        local _dash_xmatalib = substr("`_dash_xado_fn'", 1, ///
+            strlen("`_dash_xado_fn'") - strlen("dash.ado")) + "dash_extra.mata"
+        capture confirm file "`_dash_xmatalib'"
+        if _rc != 0 local _dash_xmatalib ""
+    }
+}
+if `"`_dash_xmatalib'"' != "" {
+    capture quietly mata: mata describe _dash_extra_known()
+    if _rc capture quietly run "`_dash_xmatalib'"
+}
 capture _return restore _dash_rload
 
 program define dash, rclass

@@ -235,6 +235,21 @@ _FIRST_WORDS = (
     (("bayesgraph",), (), "c_bayesgraph", True),
     (("bmagraph",), (), "c_bmagraph", True),
     (("grmap",), (), "c_grmap", True),
+    (("hexbin",), (), "hexbin", False),
+    (("sunflower",), (), "sunflower", False),
+    (("heatmap",), (), "heatmap", False),
+    (("ridgeline",), (), "ridgeline", False),
+    (("violin",), (), "violin", False),
+    (("ellipse",), (), "ellipse", False),
+    (("strip",), (), "strip", False),
+    (("stackarea",), (), "stackarea", False),
+    (("streamgraph",), (), "streamgraph", False),
+    (("donut",), (), "donut", False),
+    (("radialbar",), (), "radialbar", False),
+    (("treemap",), (), "treemap", False),
+    (("waterfall",), (), "waterfall", False),
+    (("candlestick",), (), "candlestick", False),
+    (("parallel",), (), "parallel", False),
     # END table first_words
 )
 

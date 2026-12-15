@@ -3436,6 +3436,10 @@ def _dash_add_glyph(mapper, fig, source, plot_type, yvar, xvar, options,
             # (WP-54 TR-54.5).
             fn = _dash_cmd_dispatch(mapper).get(pt)
         if fn is None:
+            # The table of the types Stata does not have
+            # (dash_render_extra.py), read after those (WP-59 TR-59.4).
+            fn = _dash_extra_dispatch(mapper).get(pt)
+        if fn is None:
             # Loud, because silence here is how 38 plot types came to be missing
             # from one render mode without anything noticing.
             warnings.warn(

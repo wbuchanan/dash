@@ -629,6 +629,7 @@ FUNCTIONS = {
  '_dash_glyph_dispatch': 'test/test_server.py::TestTheServerDispatchesThroughTheSharedTable::test_every_shipped_plot_type_has_a_mapper',
  '_dash_family_dispatch': 'test/test_graph_part.py::TestTheFamilyTable::test_a_page_builds_and_no_family_key_is_a_twoway_type',
  '_dash_cmd_dispatch': 'test/test_graph_part.py::TestTheFamilyTable::test_a_page_builds_and_no_family_key_is_a_twoway_type',
+ '_dash_extra_dispatch': 'test/test_graph_part.py::TestTheFamilyTable::test_a_page_builds_and_no_family_key_is_a_twoway_type',
  '_dash_cmd_data': 'test/test_cmd_forms.py::TestQuantile::test_the_columns_are_statas_plotted_values',
  '_dash_cmd_layer': 'test/test_cmd_forms.py::TestTheLayers::test_points_and_line_on_the_commands_columns',
  '_dash_cmd_held_source': 'test/test_cmd_forms.py::TestCountedAgain::test_a_plot_is_counted_where_the_function_gives_statas_points',

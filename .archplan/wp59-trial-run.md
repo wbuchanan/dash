@@ -81,3 +81,7 @@ Hit tests, asked of each glyph in the browser at a point inside its first shape 
 ## Files
 
 - `<T>/build.py`, `<T>/probe.py`; pages `<T>/pages39/`, `<T>/pages38/` with `report.json`; sizes `<T>/cap5000/`, `cap20000/`, `cap100000/`; Stata's words `<T>/words/w.do`, `w.log`.
+
+## Groundwork (section 59-02, 15dec2026)
+
+Built before the rulings, as A-97 proposes: `_dash_extra.ado` (the entry program `_dash_extra` and the guard of its Mata library), `dash_extra.mata`, the renderer part `dash_render_extra.py` (row `extra` after `cmd`; its table is read after the command forms'), fifteen rows of `tables/first_words.tsv`, none routed.  `sunflower` has its own key in the table, which takes a key once, and `_dash_extra_type()` makes it hexbin.  A type's grammar gets Stata's words and codes for a string variable, too few or too many variables, a variable not found and a weight not taken from `-syntax-`; the rule for missing values and "no observations" is written with the first type (59-03).  Truth block S02 (Q5902-1 to -3).

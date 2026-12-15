@@ -32,7 +32,8 @@ SLOT_CMD = (os.path.join(REPO, "scripts", "stata_slot.sh"),)
 #: recorded with the commit and -dirty.
 DASH_FILES = ("dash.ado", "dash_parse.mata", "dash_render.py",
               "dash_render_*.py", "_dash_graph.ado", "dash_graph.mata",
-              "_dash_cmd.ado", "dash_cmd.mata")
+              "_dash_cmd.ado", "dash_cmd.mata",
+              "_dash_extra.ado", "dash_extra.mata")
 
 _NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 _ROW = re.compile(r"^\| ([a-z][a-z0-9-]*) \| ([0-9a-f]{64}) \| ([0-9a-f]+(?:-dirty)?) \|$")

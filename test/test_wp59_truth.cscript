@@ -275,6 +275,124 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w59_run' {
 }
 * ==== end S00 ====
 
+* ==== S02 groundwork: the entry program and its Mata library (section 59-02) ====
+local only : env WP59_ONLY
+if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
+    display as text "S02 start " c(current_date) " " c(current_time)
+    capture dash clear
+    sysuse auto, clear
+    local s02_log "`w59_work'/w59s02.log"
+
+    // ------------------------------------------------------------
+    // Q5902-1: _dash_extra knows the fifteen words and no other; a type
+    // whose drawing code has not landed says so, sunflower as hexbin;
+    // joining another plot is refused in the words Stata's sunflower
+    // has (measured 15dec2026: "| invalid name", r(198)); and until a
+    // word is routed dash refuses it as it did.
+    // ------------------------------------------------------------
+    foreach s02_w in hexbin sunflower heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar treemap waterfall candlestick parallel {
+        mata: st_local("s02_k", strofreal(_dash_extra_known("`s02_w'")))
+        _w59_expect Q5902-1 "(`s02_k' == 1)" "_dash_extra_known(`s02_w') is `s02_k'"
+        mata: st_local("s02_t", _dash_extra_type("`s02_w'"))
+        local s02_want = cond("`s02_w'" == "sunflower", "hexbin", "`s02_w'")
+        _w59_expect Q5902-1 `"("`s02_t'" == "`s02_want'")"' "_dash_extra_type(`s02_w') is `s02_t'"
+    }
+    foreach s02_w in scatter gbar c_quantile "" {
+        mata: st_local("s02_k", strofreal(_dash_extra_known("`s02_w'")))
+        _w59_expect Q5902-1 "(`s02_k' == 0)" "_dash_extra_known(`s02_w') is `s02_k'"
+    }
+    capture log close w59s02
+    quietly log using `"`s02_log'"', text replace name(w59s02)
+    capture noisily _dash_extra scatter mpg weight
+    local s02_r1 = _rc
+    capture noisily _dash_extra violin mpg
+    local s02_r2 = _rc
+    capture noisily _dash_extra sunflower mpg weight
+    local s02_r3 = _rc
+    capture noisily _dash_extra ellipse mpg weight || scatter mpg weight
+    local s02_r4 = _rc
+    capture noisily _dash_extra strip (mpg
+    local s02_r5 = _rc
+    quietly log close w59s02
+    _w59_expect Q5902-1 "(`s02_r1' == 198 & `s02_r2' == 198 & `s02_r3' == 198 & `s02_r4' == 198 & `s02_r5' == 198)" "return codes `s02_r1' `s02_r2' `s02_r3' `s02_r4' `s02_r5', expected 198 each"
+    foreach s02_n in "dash: internal error: _dash_extra was asked for a type that does not exist." "dash: internal error: violin has no drawing code yet." "dash: internal error: hexbin has no drawing code yet." "| invalid name" "parentheses do not balance" {
+        cert_file_has "`s02_log'", needle("`s02_n'")
+        _w59_expect Q5902-1 "(r(found) == 1)" "the log lacks: `s02_n'"
+    }
+    capture noisily dash hexbin mpg weight
+    _w59_expect Q5902-1 "(_rc == 198)" "dash hexbin before its drawing code rc `=_rc', expected 198"
+    _w59_done Q5902-1 "the entry program knows its words, refuses a joined plot in Stata's words and routes nothing yet"
+
+    // ------------------------------------------------------------
+    // Q5902-2: a grammar in memory is run on the text before the comma
+    // with the rows if and the weight keep (21 of the 22 foreign cars
+    // have a repair record) and the word as typed, and its pieces come
+    // back in the stage hand-over under the type's name; its r() is
+    // returned.
+    // ------------------------------------------------------------
+    capture program drop _dash_extra_k_hexbin
+    program define _dash_extra_k_hexbin, rclass
+        args text_sc opts_sc plot_sc vars_sc touse word
+        local 0 = scalar(`text_sc')
+        syntax varlist(min=2 max=2 numeric) [fweight]
+        quietly count if `touse'
+        return scalar N = r(N)
+        return local word "`word'"
+        return local weight "`weight'`exp'"
+        scalar `plot_sc' = "{}"
+        scalar `vars_sc' = "`varlist'"
+        scalar `opts_sc' = "left"
+    end
+    capture noisily _dash_extra sunflower mpg weight if foreign [fweight=rep78], binwidth(3) title("a, b")
+    _w59_expect Q5902-2 "(_rc == 0)" "_dash_extra sunflower rc `=_rc'"
+    _w59_expect Q5902-2 `"(r(N) == 21 & "`r(word)'" == "sunflower" & "`r(weight)'" == "fweight= rep78")"' "r(N) `r(N)', r(word) `r(word)', r(weight) `r(weight)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    _w59_expect Q5902-2 `"("`_gf_key'" == "hexbin" & "`_gf_plot'" == "{}" & "`_gf_vars'" == "mpg weight" & "`_gf_opts'" == "left")"' "handed back: key `_gf_key', plot `_gf_plot', vars `_gf_vars', opts `_gf_opts'"
+    _w59_expect Q5902-2 `"(strtrim("`_gf_if'") == "if foreign" & "`_gf_in'" == "")"' "handed back: if `_gf_if', in `_gf_in'"
+    // Stata's own words from the grammar's -syntax-: the codes of the
+    // rules common to every type.
+    capture noisily _dash_extra hexbin mpg
+    _w59_expect Q5902-2 "(_rc == 102)" "one variable rc `=_rc', expected 102"
+    capture noisily _dash_extra hexbin mpg weight length
+    _w59_expect Q5902-2 "(_rc == 103)" "three variables rc `=_rc', expected 103"
+    capture noisily _dash_extra hexbin make weight
+    _w59_expect Q5902-2 "(_rc == 109)" "a string variable rc `=_rc', expected 109"
+    capture noisily _dash_extra hexbin nosuch weight
+    _w59_expect Q5902-2 "(_rc == 111)" "a variable not found rc `=_rc', expected 111"
+    capture noisily _dash_extra hexbin mpg weight [pweight=rep78]
+    _w59_expect Q5902-2 "(_rc == 101)" "a weight not taken rc `=_rc', expected 101"
+    capture program drop _dash_extra_k_hexbin
+    _w59_done Q5902-2 "a grammar is run and its pieces handed back; -syntax- gives Stata's codes"
+
+    // ------------------------------------------------------------
+    // Q5902-3: the library's function is dropped and the guard puts it
+    // back; every dash function is dropped, dash's own repair reloads
+    // twoway's library and the guard the rest.
+    // ------------------------------------------------------------
+    capture mata: mata drop _dash_extra_known()
+    capture noisily _dash_extra scatter
+    _w59_expect Q5902-3 "(_rc == 198)" "_dash_extra after the drop rc `=_rc', expected 198"
+    capture quietly mata: mata describe _dash_extra_known()
+    _w59_expect Q5902-3 "(_rc == 0)" "the guard did not put _dash_extra_known() back (rc `=_rc')"
+    capture noisily dash scatter mpg weight, name(q59023)
+    _w59_expect Q5902-3 "(_rc == 0)" "dash scatter after the repair rc `=_rc'"
+    capture mata: mata drop _dash_*()
+    capture noisily dash scatter mpg weight, name(q59023b)
+    _w59_expect Q5902-3 "(_rc == 0)" "dash scatter after every function was dropped rc `=_rc'"
+    capture noisily _dash_extra scatter
+    _w59_expect Q5902-3 "(_rc == 198)" "_dash_extra after every function was dropped rc `=_rc', expected 198"
+    capture quietly mata: mata describe _dash_extra_known() _dash_extra_type() _dash_graph_overlay() _dash_cmd_only()
+    _w59_expect Q5902-3 "(_rc == 0)" "the guard did not reload every library (rc `=_rc')"
+    capture noisily dash scatter mpg weight, name(q59023c)
+    _w59_expect Q5902-3 "(_rc == 0)" "dash scatter after the guard rc `=_rc'"
+    _w59_done Q5902-3 "the guard repaired its library and left the others whole"
+
+    capture erase `"`s02_log'"'
+    capture dash clear
+    display as text "S02 end " c(current_date) " " c(current_time)
+}
+* ==== end S02 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

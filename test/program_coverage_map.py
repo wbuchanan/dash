@@ -647,6 +647,13 @@ COVERAGE = {
         "_dash_require_graph_mata": ("test_wp52_truth.cscript:Q5203-2",
                                      "test_wp52_truth.cscript:Q5203-3"),
     },
+    "_dash_extra.ado": {
+        # WP-59 TR-59.3: direct (no word is routed before its drawing
+        # code lands).
+        "_dash_extra": ("test_wp59_truth.cscript:Q5902-1",
+                        "test_wp59_truth.cscript:Q5902-2"),
+        "_dash_require_extra_mata": ("test_wp59_truth.cscript:Q5902-3",),
+    },
     "_dash_cmd.ado": {
         # WP-54 TR-54.1, TR-54.2: the entry program, through dash
         # (Q5402-3) and direct (Q5402-2, Q5402-4).
@@ -882,6 +889,10 @@ COVERAGE = {
         # Q5402-4: its own function dropped and put back, then every
         # dash function dropped and the three files run again.
         "_dash_require_cmd_mata": ("test_wp54_truth.cscript:Q5402-4",),
+    },
+    "dash_extra.mata": {
+        "_dash_extra_known": ("test_wp59_truth.cscript:Q5902-1",),
+        "_dash_extra_type": ("test_wp59_truth.cscript:Q5902-1",),
     },
     "dash_cmd.mata": {
         # e2e: through _dash_cmd_split.

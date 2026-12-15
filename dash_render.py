@@ -209,6 +209,7 @@ _DASH_RENDER_PARTS = (
     "glyphs",
     "graph",
     "cmd",
+    "extra",
     "axes",
     "text",
     "legend",

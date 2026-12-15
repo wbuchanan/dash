@@ -2440,7 +2440,22 @@ string matrix _dash_first_words()
              "irtgraph", "", "irtgraph", "", "c_irtgraph", "_dash_cmd", "", "1", "" \
              "bayesgraph", "", "bayesgraph", "", "c_bayesgraph", "_dash_cmd", "", "1", "" \
              "bmagraph", "", "bmagraph", "", "c_bmagraph", "_dash_cmd", "", "1", "")
-    t = t \ ("grmap", "", "grmap", "", "c_grmap", "_dash_cmd", "", "1", "")
+    t = t \ ("grmap", "", "grmap", "", "c_grmap", "_dash_cmd", "", "1", "" \
+             "hexbin", "", "hexbin", "", "hexbin", "_dash_extra", "", "0", "" \
+             "sunflower", "", "sunflower", "", "sunflower", "_dash_extra", "", "0", "" \
+             "heatmap", "", "heatmap", "", "heatmap", "_dash_extra", "", "0", "" \
+             "ridgeline", "", "ridgeline", "", "ridgeline", "_dash_extra", "", "0", "" \
+             "violin", "", "violin", "", "violin", "_dash_extra", "", "0", "" \
+             "ellipse", "", "ellipse", "", "ellipse", "_dash_extra", "", "0", "" \
+             "strip", "", "strip", "", "strip", "_dash_extra", "", "0", "" \
+             "stackarea", "", "stackarea", "", "stackarea", "_dash_extra", "", "0", "" \
+             "streamgraph", "", "streamgraph", "", "streamgraph", "_dash_extra", "", "0", "" \
+             "donut", "", "donut", "", "donut", "_dash_extra", "", "0", "" \
+             "radialbar", "", "radialbar", "", "radialbar", "_dash_extra", "", "0", "" \
+             "treemap", "", "treemap", "", "treemap", "_dash_extra", "", "0", "" \
+             "waterfall", "", "waterfall", "", "waterfall", "_dash_extra", "", "0", "" \
+             "candlestick", "", "candlestick", "", "candlestick", "_dash_extra", "", "0", "" \
+             "parallel", "", "parallel", "", "parallel", "_dash_extra", "", "0", "")
     // END table first_words
     return(t)
 }

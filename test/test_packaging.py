@@ -57,7 +57,8 @@ SHIPPED_SOURCES = ("dash.ado", "dash_setup.ado", *RENDER_FILES,
                    "dash_magic.py",  # WP-51 NB-1
                    "_dash_skip.ado",  # WP-51 NB-2
                    "_dash_graph.ado",  # WP-52 GW-3
-                   "_dash_cmd.ado")  # WP-54 TR-54.1
+                   "_dash_cmd.ado",  # WP-54 TR-54.1
+                   "_dash_extra.ado")  # WP-59 TR-59.1
 
 #: Directories that hold development-only material, never installed content.
 EXCLUDED_DIRS = frozenset({
@@ -297,7 +298,8 @@ _PACKAGE_FILES = ("dash.ado", "dash_setup.ado", "dash.sthlp",
                   "dash_magic.py",  # WP-51 NB-1
                   "_dash_skip.ado",  # WP-51 NB-2
                   "_dash_graph.ado", "dash_graph.mata",  # WP-52 GW-3
-                  "_dash_cmd.ado", "dash_cmd.mata")  # WP-54 TR-54.1
+                  "_dash_cmd.ado", "dash_cmd.mata",  # WP-54 TR-54.1
+                  "_dash_extra.ado", "dash_extra.mata")  # WP-59 TR-59.1
 
 
 def _findfile_targets() -> set[str]:

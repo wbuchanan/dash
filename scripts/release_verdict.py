@@ -63,7 +63,7 @@ import render_parts  # noqa: E402
 #: The renderer is dash_render.py and its parts (ARCH-7); each is installed.
 INSTALLED = ("dash.ado", "dash_setup.ado", "_dash_graph.ado",
              "_dash_cmd.ado", "dash_parse.mata", "dash_graph.mata",
-             "dash_cmd.mata",
+             "dash_cmd.mata", "_dash_extra.ado", "dash_extra.mata",
              *render_parts.names(), "dash_setup_lib.py", "locator")
 
 #: What the two venv-linked sessions must each report (WP-29 P0.19):

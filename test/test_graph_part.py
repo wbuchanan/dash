@@ -59,12 +59,25 @@ class TestTheFamilyTable:
                             "scatter": never},
             raising=False)
 
+        def extra(fig, source, yvar, xvar, options, view=None, color_idx=0):
+            return fig.scatter(xvar, yvar, source=source, size=11)
+
+        monkeypatch.setattr(
+            dr, "_dash_extra_dispatch",
+            lambda mapper: {"q5902type": extra, "q5402cmd": never,
+                            "q5203shape": never, "scatter": never},
+            raising=False)
+
         out, fig, said = _draw("q5203shape")
         assert out.glyph.size == 7
         assert not [s for s in said if "no glyph mapper" in s], said
 
         out, fig, said = _draw("q5402cmd")
         assert out.glyph.size == 9
+        assert not [s for s in said if "no glyph mapper" in s], said
+
+        out, fig, said = _draw("q5902type")
+        assert out.glyph.size == 11
         assert not [s for s in said if "no glyph mapper" in s], said
 
         out, fig, said = _draw("scatter")
@@ -91,3 +104,8 @@ class TestTheFamilyTable:
         assert isinstance(cmds, dict)
         assert not set(cmds) & (set(table) | set(dr._dash_plot_type_names()))
         assert all(k.startswith("c_") for k in cmds)
+
+        extras = dr._dash_extra_dispatch(dr.GlyphMapper())
+        assert isinstance(extras, dict)
+        assert not set(extras) & (set(cmds) | set(table)
+                                  | set(dr._dash_plot_type_names()))
