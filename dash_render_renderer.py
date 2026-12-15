@@ -2388,7 +2388,10 @@ def _dash_build_hover(fig, xvar, y1var, y2var, hover_extra,
               # WP-47 basic:PT-11: nor a back marker; its marker does.
               and "dash_backmarker" not in (getattr(r, "tags", None) or [])
               # WP-42 CV-7: a colorvar key's proxy draws nothing.
-              and "dash_key_proxy" not in (getattr(r, "tags", None) or [])]
+              and "dash_key_proxy" not in (getattr(r, "tags", None) or [])
+              # WP-58: nor a shape or text of a picture read from
+              # Stata's own (meta forestplot); its rows' band does.
+              and not getattr(r, "_dash_no_hover", False)]
     # WP-52 SE-3: a graph family's shape layer answers with its own rows
     # (its groups, its statistic by name, its row count), never with the
     # data variables', which its source does not hold.

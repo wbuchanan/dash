@@ -61,7 +61,8 @@ _DASH_CMD_KEYS = ("c_quantile", "c_histogram", "c_kdensity", "c_lpoly",
                   "c_latebal_density",
                   "c_estat_trendplots", "c_estat_grangerplot", "c_estat_atetplot",
                   "c_estat_aggregation", "c_estat_effectsplot", "c_categraph",
-                  "c_irtgraph", "c_bayesgraph", "c_bmagraph", "c_grmap")
+                  "c_irtgraph", "c_bayesgraph", "c_bmagraph", "c_grmap",
+                  "c_meta_forestplot")
 
 
 #: Those of them Stata computes from the data in memory, or from the
@@ -76,7 +77,7 @@ _DASH_CMD_DATA_KEYS = frozenset((
     "c_xchart", "c_shewhart", "c_serrbar", "c_cusum", "c_biplot",
     "c_cluster_dendrogram", "c_cluster_tree", "c_meta_funnelplot",
     "c_meta_labbeplot", "c_meta_galbraithplot", "c_power", "c_ciwidth",
-    "c_gsdesign", "c_gsbounds", "c_grmap"))
+    "c_gsdesign", "c_gsbounds", "c_grmap", "c_meta_forestplot"))
 
 
 def _dash_cmd_data(key, frame, spec):
@@ -701,6 +702,31 @@ def _dash_cmd_points_layer(mapper, key, fig, cm, options, color_idx=0,
             r._dash_points_frozen = True
             r._dash_points_model = True
         r._dash_shape_hover = [(t, "@{%s}" % f) for f, t in fields]
+    # A picture read from Stata's own (meta forestplot, WP-58): its
+    # shapes and texts answer for nothing under the pointer ("quiet");
+    # the layer that holds each row's values ("hover": the names and a
+    # column of texts each) answers with them.
+    hv = cm.get("hover")
+    if isinstance(hv, dict) and rends:
+        names = [str(t) for t in hv.get("names") or []]
+        rows_ = []
+        for i, col in enumerate(hv.get("cols") or []):
+            if i < len(names) and isinstance(col, list) \
+                    and len(col) == len(pts["x"]):
+                # (On the source each renderer draws from: a mapper
+                # may draw from a copy of the layer's rows.)
+                for ds in [src] + [r.data_source for r in rends]:
+                    if len(next(iter(ds.data.values()), col)) == len(col):
+                        ds.data[P + "h%d" % (i + 1)] = [
+                            "" if v is None else str(v) for v in col]
+                rows_.append((names[i], "@{%s}" % (P + "h%d" % (i + 1))))
+        for r in rends:
+            r._dash_shape_hover = rows_
+    elif cm.get("quiet"):
+        for r in list(rends) + [x for x in fig.renderers if getattr(
+                x, "data_source", None) is src]:
+            r._dash_shape_hover = None
+            r._dash_no_hover = True
     half = next((dict(r._dash_bar_half) for r in rends if isinstance(
         getattr(r, "_dash_bar_half", None), dict)), None)
     if half and rends:
@@ -847,7 +873,7 @@ def _dash_cmd_area_follow(fig, src, rends, col, where):
 _DASH_CMD_OWN_KEYS = frozenset((
     "layer", "base", "y", "y2", "x", "yname", "y2name", "xname", "also",
     "vars", "area", "points", "ser", "count", "labpos", "risk", "step",
-    "xjit", "follow", "barw"))
+    "xjit", "follow", "barw", "hover", "quiet"))
 
 
 def _dash_cmd_held_source(key, fig, source, view, cm):

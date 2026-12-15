@@ -275,6 +275,104 @@ if inlist("`only'", "", "S00") & `: list posof "S00" in w58_run' {
 }
 * ==== end S00 ====
 
+* ==== S02 meta forestplot (section 58-01 to 58-05) ====
+if inlist("`only'", "", "S02") & `: list posof "S02" in w58_run' {
+    display as text "S02 start " c(current_date) " " c(current_time)
+    capture dash clear
+    capture graph drop _all
+    local s02_gfx `c(graphics)'
+
+    // Six studies: an effect size and its standard error, a group, a
+    // size to order by, and the cells of a 2 x 2 table.
+    clear
+    input str8 study es se grp n1 a b c d
+    "A" .2 .1 1 40 10 30 15 25
+    "B" .5 .2 1 60 12 48 20 40
+    "C" -.1 .15 2 55 9 46 8 47
+    "D" .3 .12 2 80 20 60 25 55
+    "E" .4 .25 2 35 5 30 9 26
+    "F" .1 .3 1 20 4 16 5 15
+    end
+    tempfile s02_raw
+    quietly save "`s02_raw'"
+    quietly meta set es se, studylabel(study)
+
+    // ------------------------------------------------------------
+    // Q5802-1: dash meta forestplot draws Stata's own picture: each
+    // form's texts as Stata writes them -- the study labels, the
+    // overall estimate meta summarize returns, the form's own words
+    // -- every shape and text silent under the pointer but the band
+    // of the study rows, which answers with the study and its row's
+    // values; the user's graphics setting is kept.
+    // options @ a text of the form's own.
+    // ------------------------------------------------------------
+    quietly meta summarize
+    local s02_theta : display %4.2f r(theta)
+    local s02_k 0
+    foreach c in "@Random-effects REML model" "subgroup(grp)@Test of group differences" "cumulative(n1)@p-value" "leaveoneout@Omitted study" "transform(exp) sort(es)@exp(ES)" "common nullrefline esrefline@Common-effect inverse-variance model" "crop(-.2 .6) nowmarkers@Weight" {
+        local ++s02_k
+        mata: st_local("s02_o", ustrsplit(st_local("c"), "@")[1])
+        mata: st_local("s02_text", ustrsplit(st_local("c"), "@")[2])
+        capture noisily dash meta forestplot, `s02_o' name(q5802a`s02_k')
+        _w58_expect Q5802-1 "(_rc == 0)" "dash meta forestplot, `s02_o' rc `=_rc'"
+        mata: s02_j = _dash_spts_joined("q5802a`s02_k'")
+        mata: st_local("s02_ok", strofreal(strpos(s02_j, st_local("s02_text")) > 0))
+        _w58_expect Q5802-1 "(`s02_ok' == 1)" "dash meta forestplot, `s02_o': the text `s02_text' is not drawn"
+        mata: s02_n = 0
+        foreach l in A B C D E F {
+            mata: s02_n = s02_n + (strpos(s02_j, char(34) + "`l'" + char(34)) > 0)
+        }
+        mata: st_local("s02_ok", strofreal(s02_n == 6))
+        _w58_expect Q5802-1 "(`s02_ok' == 1)" "dash meta forestplot, `s02_o': not every study label is drawn"
+        mata: s02_h = char(34) + "hover" + char(34) + ":{" + char(34) + "names" + char(34) + ":[" + char(34) + "Study" + char(34)
+        mata: s02_l = length(ustrsplit(s02_j, char(34) + "points" + char(34))) - 1
+        mata: s02_q = length(ustrsplit(s02_j, char(34) + "quiet" + char(34) + ":1")) - 1
+        mata: st_local("s02_ok", strofreal(strpos(s02_j, s02_h) > 0 & s02_l > 3 & s02_q == s02_l - 1))
+        _w58_expect Q5802-1 "(`s02_ok' == 1)" "dash meta forestplot, `s02_o': the study rows' band, or the silence of the rest, is missing"
+    }
+    // (The overall estimate as Stata's table gives it, and a study's
+    // row of values in the band.)
+    mata: s02_j = _dash_spts_joined("q5802a1")
+    mata: st_local("s02_ok", strofreal(ustrregexm(s02_j, char(34) + "`s02_theta' \[") & ustrregexm(s02_j, char(34) + "cols" + char(34) + ":\[\[" + char(34) + "A" + char(34) + ".*\],\[" + char(34) + "0\.20 \[")))
+    _w58_expect Q5802-1 "(`s02_ok' == 1)" "dash meta forestplot: the overall estimate `s02_theta', or study A's row in the band, is not Stata's"
+    _w58_expect Q5802-1 `"("`c(graphics)'" == "`s02_gfx'")"' "dash meta forestplot changed the graphics setting"
+    // (After meta esize, the 2 x 2 cells' columns.)
+    quietly use "`s02_raw'", clear
+    quietly meta esize a b c d, studylabel(study)
+    capture noisily dash meta forestplot, name(q5802b)
+    _w58_expect Q5802-1 "(_rc == 0)" "dash meta forestplot after meta esize rc `=_rc'"
+    mata: st_local("s02_ok", strofreal(strpos(_dash_spts_joined("q5802b"), "Log odds-ratio") > 0 & strpos(_dash_spts_joined("q5802b"), "Treatment") > 0))
+    _w58_expect Q5802-1 "(`s02_ok' == 1)" "dash meta forestplot after meta esize: the columns' headings are not drawn"
+    _w58_done Q5802-1 "meta forestplot is Stata's picture"
+
+    // ------------------------------------------------------------
+    // Q5802-2: Stata's refusals are dash's, with Stata's return code:
+    // by(), addplot(), a plot after ||, a column that is not one, and
+    // data that are not meta set.
+    // ------------------------------------------------------------
+    quietly use "`s02_raw'", clear
+    quietly meta set es se, studylabel(study)
+    foreach c in ", by(grp)" ", addplot(scatter es se)" "|| scatter es se" "_id _nosuch" {
+        capture meta forestplot `c'
+        local s02_rc = _rc
+        capture graph drop _all
+        capture dash clear
+        capture dash meta forestplot `c'
+        _w58_expect Q5802-2 "(_rc == `s02_rc' & `s02_rc' != 0)" "meta forestplot `c': Stata r(`s02_rc'), dash r(`=_rc')"
+    }
+    quietly use "`s02_raw'", clear
+    capture meta forestplot
+    local s02_rc = _rc
+    capture dash meta forestplot
+    _w58_expect Q5802-2 "(_rc == `s02_rc' & `s02_rc' != 0)" "meta forestplot on data not meta set: Stata r(`s02_rc'), dash r(`=_rc')"
+    _w58_done Q5802-2 "meta forestplot's refusals are Stata's"
+
+    capture dash clear
+    capture graph drop _all
+    display as text "S02 end " c(current_date) " " c(current_time)
+}
+* ==== end S02 ====
+
 * ==== S06 grmap (section 58-06 to 58-08) ====
 if inlist("`only'", "", "S06") & `: list posof "S06" in w58_run' {
     display as text "S06 start " c(current_date) " " c(current_time)

@@ -86,6 +86,7 @@ cluster	tree	cluster	tr	c_cluster_tree	_dash_cmd		1
 meta	funnelplot	meta	funnel	c_meta_funnelplot	_dash_cmd		1	
 meta	labbeplot	meta	labbe	c_meta_labbeplot	_dash_cmd		1	
 meta	galbraithplot	meta	galbr	c_meta_galbraithplot	_dash_cmd		1	
+meta	forestplot	meta	forest	c_meta_forestplot	_dash_cmd		1	
 estat	bubbleplot	estat	bubble	c_estat_bubbleplot	_dash_cmd		1	
 power		power		c_power	_dash_cmd		1	
 ciwidth		ciwidth		c_ciwidth	_dash_cmd		1	

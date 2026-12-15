@@ -49,7 +49,7 @@ program define _dash_cmd
     }
     // The grammars of this file, private to it; another key's is a
     // program in memory.
-    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density c_estat_trendplots c_estat_grangerplot c_estat_atetplot c_estat_aggregation c_estat_effectsplot c_categraph c_irtgraph c_bayesgraph c_bmagraph c_grmap
+    local _dc_own c_quantile c_histogram c_kdensity c_lowess c_lpoly c_qnorm c_pnorm c_qchi c_pchi c_qqplot c_symplot c_spikeplot c_grmeanby c_dotplot c_gladder c_qladder c_rvfplot c_rvpplot c_lvr2plot c_avplot c_cprplot c_acprplot c_lroc c_lsens c_roctab c_roccomp c_rocplot c_rocregplot c_npgraph c_fracplot c_fp_plot c_avplots c_marginsplot c_estat_coefplot c_estat_waldplot c_ac c_pac c_xcorr c_pergram c_cumsp c_wntestb c_xtline c_fcast_graph c_irf_graph c_irf_cgraph c_irf_ograph c_estat_sbcusum c_estat_aroots c_estat_acplot c_varstable c_vecstable c_bayesfcast_graph c_bayesirf_graph c_bayesirf_cgraph c_bayesirf_ograph c_sts_graph c_sts c_ltable c_stcurve c_stphplot c_stcoxkm c_stintphplot c_stintcoxnp c_estat_gofplot c_estat_phtest c_tabodds c_strate c_stci c_pkexamine c_cchart c_pchart c_rchart c_xchart c_shewhart c_serrbar c_cusum c_screeplot c_scree c_biplot c_cluster_dendrogram c_cluster_tree c_meta_funnelplot c_meta_labbeplot c_meta_galbraithplot c_estat_bubbleplot c_power c_ciwidth c_gsdesign c_gsbounds c_coefpath c_cvplot c_bicplot c_loadingplot c_scoreplot c_cabiplot c_caprojection c_mcaplot c_mcaprojection c_mdsconfig c_mdsshepard c_procoverlay c_tebalance_box c_tebalance_density c_teffects_overlap c_teoverlap c_lateoverlap c_latebal_density c_estat_trendplots c_estat_grangerplot c_estat_atetplot c_estat_aggregation c_estat_effectsplot c_categraph c_irtgraph c_bayesgraph c_bmagraph c_grmap c_meta_forestplot
     if !`: list _dc_key in _dc_own' capture program list _dash_cmd_k_`_dc_key'
     else capture
     if _rc {
@@ -418,6 +418,16 @@ program define _dash_cmd_k_c_grmap, rclass
         exit 198
     }
     _dash_cmd_stata_points "grmap" "" `macval(0)'
+    return add
+end
+
+// _dash_cmd_k_c_meta_forestplot <rest>  -- meta forestplot (WP-58): not
+// a twoway graph; Stata's own picture of it is read (the flag "svg":
+// _dash_cmd_sp_svg), every text, line, marker and diamond at Stata's
+// place.  Stata's refusals are its own.
+program define _dash_cmd_k_c_meta_forestplot, rclass
+    version 19
+    _dash_cmd_stata_points "meta forestplot" "svg goff" `macval(0)'
     return add
 end
 
@@ -1134,6 +1144,9 @@ program define _dash_cmd_stata_points, rclass
         }
         else if "$dash__sp_sfx" != "" mata: st_local("_sp_own", ustrregexrf(st_local("_sp_own"), "^(.*name[ ]*\([ ]*[A-Za-z_][A-Za-z0-9_]*)", "$1" + st_global("dash__sp_sfx")))
         local _sp_fam `"`.`_sp_g'.graphfamily'"'
+        // A graph that is not twoway's (meta forestplot, the flag
+        // "svg"): read below from the picture Stata exports of it.
+        if `: list posof "svg" in _sp_flags' local _sp_fam svg
         // A graph of panels is graph combine's when its own command
         // says so, and by()'s otherwise: after a combined graph has been
         // drawn Stata can report a by() graph's family as combine (sts
@@ -1151,7 +1164,7 @@ program define _dash_cmd_stata_points, rclass
         if `_sp_grid' local _sp_nq = `.`_sp_g'.n'
         // A graph matrix (loadingplot, scoreplot of three or more
         // components): read below as dash matrix is, from its serset.
-        else if `"`_sp_fam'"' == "matrix" local _sp_nq 0
+        else if inlist(`"`_sp_fam'"', "matrix", "svg") local _sp_nq 0
         else if `"`_sp_fam'"' != "twoway" {
             display as error "dash: internal error: `_sp_cmd' drew a graph of the family `_sp_fam', which this route does not read."
             exit 198
@@ -1216,6 +1229,34 @@ program define _dash_cmd_stata_points, rclass
             }
             mata: _dash_cmd_sp_ride(st_local("_sp_line"), "", "", "", "", "", st_local("_sp_own"), 0)
             local _sp_off 1
+        }
+        if `"`_sp_fam'"' == "svg" {
+            tempfile _sp_svg
+            // (Exported with graphics off: no window is opened, and
+            // the user's setting is put back.)
+            local _sp_gfx2 `c(graphics)'
+            set graphics off
+            capture noisily quietly graph export "`_sp_svg'", as(svg) name(`_sp_g') replace
+            local _sp_xrc = _rc
+            set graphics `_sp_gfx2'
+            if `_sp_xrc' exit `_sp_xrc'
+            mata: _dash_cmd_sp_pl = J(0, 6, "")
+            // (The graph's own rows: its study labels, for the hover.)
+            local _sp_sid .
+            capture local _sp_sid = `.`_sp_g'.sersets[1].id'
+            frame `_sp_fr' {
+                mata: _dash_cmd_sp_rl = J(0, 1, "")
+                if `_sp_sid' < . {
+                    serset set `_sp_sid'
+                    serset use, clear
+                    capture confirm string variable _meta_studylabel
+                    if !_rc mata: _dash_cmd_sp_rl = st_sdata(., "_meta_studylabel")
+                }
+                mata: _dash_cmd_sp_svg(st_local("_sp_svg"), _dash_cmd_sp_rl)
+            }
+            capture mata: mata drop _dash_cmd_sp_rl
+            mata: _dash_cmd_sp_ride(st_local("_sp_line"), "", "", "", "", "", st_local("_sp_own"), 0)
+            local _sp_off `_sp_n'
         }
         local _sp_cmdline `"`.`_sp_g'.command'"'
         local _sp_byscale ""

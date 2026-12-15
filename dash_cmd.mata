@@ -686,6 +686,405 @@ void _dash_cmd_sp_layer(real scalar k, string scalar type, real scalar x, real s
     _dash_cmd_sp_pl = _dash_cmd_sp_pl \ (type, yname, (x2 < . ? "4" : (y2 < . ? "3" : "2")), strofreal(rows(D)), xname, "")
 }
 
+// _dash_cmd_sp_svg_at(att, name) -- the value of the attribute name in
+// the text of an SVG tag ("" for none).
+string scalar _dash_cmd_sp_svg_at(string scalar att, string scalar name)
+{
+    if (ustrregexm(" " + att, "[ \t\n]" + name + "=" + char(34) + "([^" + char(34) + "]*)" + char(34))) return(ustrregexs(1))
+    return("")
+}
+
+// _dash_cmd_sp_svg_css(sty, name) -- the value of the property name in
+// an SVG style attribute ("" for none).
+string scalar _dash_cmd_sp_svg_css(string scalar sty, string scalar name)
+{
+    if (ustrregexm(";" + sty, ";[ ]*" + name + ":[ ]*([^;]*)")) return(strtrim(ustrregexs(1)))
+    return("")
+}
+
+// _dash_cmd_sp_svg_col(c[, a]) -- an SVG colour (#RRGGBB) as a twoway
+// colour, quoted: "r g b", with its opacity a (0 to 1; "" for none) as
+// %NN; none for none or what is not such a colour.
+string scalar _dash_cmd_sp_svg_col(string scalar c, | string scalar a)
+{
+    real scalar o
+
+    if (!ustrregexm(c, "^#[0-9A-Fa-f]{6}$")) return("none")
+    o = args() > 1 ? strtoreal(a) : .
+    return(char(34) + strofreal(frombase(16, substr(c, 2, 2))) + " " + strofreal(frombase(16, substr(c, 4, 2))) + " " + strofreal(frombase(16, substr(c, 6, 2))) + (o <= 1 & o >= 0 ? "%" + strofreal(round(100 * o)) : "") + char(34))
+}
+
+// _dash_cmd_sp_svg_txt(t) -- the text of an SVG element, its character
+// references read.
+string scalar _dash_cmd_sp_svg_txt(string scalar t)
+{
+    string scalar r
+
+    r = subinstr(subinstr(subinstr(subinstr(t, "&lt;", "<"), "&gt;", ">"), "&quot;", char(34)), "&apos;", "'")
+    while (ustrregexm(r, "&#([0-9]+);")) r = subinstr(r, ustrregexs(0), uchar(strtoreal(ustrregexs(1))))
+    while (ustrregexm(r, "&#x([0-9A-Fa-f]+);")) r = subinstr(r, ustrregexs(0), uchar(frombase(16, ustrregexs(1))))
+    return(subinstr(r, "&amp;", "&"))
+}
+
+// _dash_cmd_sp_svg_adv(t, bold) -- the width of the text t in
+// Helvetica, in thousandths of its size (the font's own advance
+// widths; a character outside its Latin set as a digit, theta 556 and
+// tau 396): where the next part of a text of several parts starts.
+real scalar _dash_cmd_sp_svg_adv(string scalar t)
+{
+    real rowvector W
+    real scalar    i, c, w
+
+    W = (278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584)
+    w = 0
+    for (i = 1; i <= ustrlen(t); i++) {
+        c = ustrtohex(usubstr(t, i, 1)) == "" ? . : frombase(16, subinstr(ustrtohex(usubstr(t, i, 1)), "\u", ""))
+        if (c >= 32 & c <= 126) w = w + W[c - 31]
+        else if (c == 160) w = w + 278
+        else if (c == 964) w = w + 396
+        else w = w + 556
+    }
+    return(w)
+}
+
+// _dash_cmd_sp_svg_pts(d) -- the corners of an SVG path (its last move
+// and the ends of what follows it), an n x 2 matrix.
+real matrix _dash_cmd_sp_svg_pts(string scalar d)
+{
+    string rowvector w
+    real matrix      P
+    real rowvector   v
+    real scalar      i, n
+
+    P = J(0, 2, .)
+    w = ustrsplit(ustrregexra(strtrim(d), "([MLCQHVZmlcqz])", char(1) + "$1"), char(1))
+    for (i = 1; i <= cols(w); i++) {
+        if (strtrim(w[i]) == "") continue
+        v = strtoreal(tokens(subinstr(substr(strtrim(w[i]), 2, .), ",", " ")))
+        n = cols(v)
+        if (substr(strtrim(w[i]), 1, 1) == "M") P = J(0, 2, .)
+        if (n >= 2 & !hasmissing(v)) P = P \ v[(n - 1, n)]
+    }
+    return(P)
+}
+
+// _dash_cmd_sp_svg_put(k, kind, D, L) -- layer k of a picture read from
+// its SVG, recorded as _dash_cmd_sp_layer records a plot: the data in
+// memory become the layer's numbers (D: a row a segment x1 y1 x2 y2 for
+// kind "line"; a row a corner x y, a missing row between two shapes,
+// for "poly"; a row a text x y and its clock position for "text", its
+// texts in L).
+void _dash_cmd_sp_svg_put(real scalar k, string scalar kind, real matrix D, string colvector L)
+{
+    real rowvector v
+
+    if (st_nvar()) st_dropvar(.)
+    st_addobs(rows(D))
+    if (kind == "line") {
+        v = st_addvar("double", ("x", "y", "y2", "x2"))
+        st_store(., v, D[., (1, 2, 4, 3)])
+        st_global("dash__sp_lab", "")
+        st_global("dash__sp_pos", "")
+        _dash_cmd_sp_layer(k, "pcspike", 1, 2, 3, "y", "x", 4)
+    }
+    else if (kind == "poly") {
+        v = st_addvar("double", ("x", "y"))
+        st_store(., v, D[., (1, 2)])
+        st_global("dash__sp_lab", "")
+        st_global("dash__sp_pos", "")
+        _dash_cmd_sp_layer(k, "area", 1, 2, ., "y", "x")
+    }
+    else {
+        v = st_addvar("double", ("x", "y"))
+        st_store(., v, D[., (1, 2)])
+        (void) st_addvar("strL", "t")
+        st_sstore(., 3, L)
+        (void) st_addvar("double", "p")
+        st_store(., 4, D[., 3])
+        st_global("dash__sp_lab", "3")
+        st_global("dash__sp_pos", "4")
+        _dash_cmd_sp_layer(k, "scatter", 1, 2, ., "y", "x")
+        st_global("dash__sp_lab", "")
+        st_global("dash__sp_pos", "")
+    }
+}
+
+// _dash_cmd_sp_svg(file) -- the layers of a graph that is not twoway's
+// (meta forestplot, WP-58), read from the SVG file Stata exports of it:
+// every line a paired-coordinate spike, every filled or outlined shape
+// (rectangle, path, circle) an area of its corners, every text a marker
+// label at Stata's place for it -- its start, middle or end by its
+// anchor, a raised or lowered part as {sup:} or {sub:}, bold as {bf:},
+// italic as {it:} -- each in Stata's colour, width and size, in points.
+// Shapes and texts that follow one another in one style are one layer,
+// so the layers are in the picture's order.  The picture's own units
+// are the axes' (x across, y down), both switched off, the plot region
+// the whole graph.  Left in the caller's locals: _sp_n, the count of
+// layers, and _sp_line, the twoway command _dash_cmd_sp_ride reads.
+// Each layer is recorded by _dash_cmd_sp_layer on the data in memory, a
+// frame of the route's own.
+void _dash_cmd_sp_svg(string scalar file, string colvector rowlabs)
+{
+    string colvector hs, hv
+    real colvector   at, o, hy
+    real scalar      g
+    string scalar    s, q, tag, att, sty, body, opts, was, kind, plots, lab, tlab, seg, fill, strk, d, id
+    string rowvector parts
+    string colvector L, ids, ds, filled
+    real matrix      D, P
+    real scalar      i, k, W, H, m, x, y, w, h, sw, fs, sfs, cum, dy, bold, intext, tx, ty, off, pos, j, r, split, adv
+    string colvector TL, TS, st
+    real matrix      TD
+    string rowvector parts2, one
+    string colvector A
+
+    q = char(34)
+    s = ""
+    A = cat(file)
+    for (i = 1; i <= rows(A); i++) s = s + A[i] + char(10)
+    if (!ustrregexm(s, "viewBox=" + q + "[ ]*[-0-9.]+[ ]+[-0-9.]+[ ]+([0-9.]+)[ ]+([0-9.]+)")) {
+        _dash_say("err", "", "dash: internal error: the picture Stata exported has no size", "")
+        exit(198)
+    }
+    W = strtoreal(ustrregexs(1))
+    H = strtoreal(ustrregexs(2))
+    m = min((W, H))
+    // (Stata's own gap between a point with no marker and its label,
+    // measured: 24.87 of a graph 4,766 units high.)
+    off = 24.87 * m / 4766
+    parts = ustrsplit(s, "<")
+    ids = J(0, 1, "")
+    ds = J(0, 1, "")
+    filled = J(0, 1, "")
+    k = 0
+    plots = ""
+    was = ""
+    kind = ""
+    D = J(0, 4, .)
+    L = J(0, 1, "")
+    TL = J(0, 1, "")
+    TS = J(0, 1, "")
+    TD = J(0, 3, .)
+    intext = 0
+    for (i = 1; i <= cols(parts) + 1; i++) {
+        tag = ""
+        opts = ""
+        P = J(0, 4, .)
+        lab = ""
+        if (i <= cols(parts)) {
+            if (!ustrregexm(parts[i], "(?s)^(/?[A-Za-z]+)([^>]*)>(.*)$")) continue
+            tag = ustrregexs(1)
+            att = ustrregexs(2)
+            body = ustrregexs(3)
+            sty = _dash_cmd_sp_svg_at(att, "style")
+            if (tag == "rect" | tag == "circle" | tag == "use" | (tag == "path" & sty != "")) {
+                if (tag == "rect") {
+                    x = strtoreal(_dash_cmd_sp_svg_at(att, "x"))
+                    y = strtoreal(_dash_cmd_sp_svg_at(att, "y"))
+                    w = strtoreal(_dash_cmd_sp_svg_at(att, "width"))
+                    h = strtoreal(_dash_cmd_sp_svg_at(att, "height"))
+                    P = (x, y) \ (x + w, y) \ (x + w, y + h) \ (x, y + h) \ (x, y)
+                }
+                else if (tag == "circle") {
+                    x = strtoreal(_dash_cmd_sp_svg_at(att, "cx"))
+                    y = strtoreal(_dash_cmd_sp_svg_at(att, "cy"))
+                    r = strtoreal(_dash_cmd_sp_svg_at(att, "r"))
+                    P = J(37, 2, .)
+                    for (j = 0; j <= 36; j++) P[j + 1, .] = (x + r * cos(j * pi() / 18), y + r * sin(j * pi() / 18))
+                }
+                else {
+                    d = _dash_cmd_sp_svg_at(att, "d")
+                    id = ""
+                    if (tag == "use") {
+                        id = ustrregexm(att, "href=" + q + "#([^" + q + "]*)" + q) ? ustrregexs(1) : ""
+                        d = ""
+                        for (j = 1; j <= rows(ids); j++) if (ids[j] == id) d = ds[j]
+                    }
+                    P = _dash_cmd_sp_svg_pts(d)
+                    if (rows(P)) P = P \ P[1, .]
+                }
+                if (rows(P) < 3 | hasmissing(P)) continue
+                fill = _dash_cmd_sp_svg_css(sty, "fill")
+                strk = _dash_cmd_sp_svg_css(sty, "stroke")
+                sw = strtoreal(_dash_cmd_sp_svg_css(sty, "stroke-width"))
+                // (An outline cut to its own shape, in the shape's fill
+                // colour, adds nothing to the fill before it.)
+                if (tag == "use" & fill == "none" & strpos(att, "clip-path")) {
+                    if (anyof(filled, id + strk)) continue
+                    sw = sw / 2
+                }
+                if (tag == "use" & fill != "none" & fill != "") filled = filled \ (id + fill)
+                if ((fill == "none" | fill == "") & (strk == "none" | strk == "")) {
+                    // (SVG's own default: a shape with no fill named is black.)
+                    if (fill == "none") continue
+                    fill = "#000000"
+                }
+                opts = "nodropbase cmissing(n) fintensity(100) fcolor(" + _dash_cmd_sp_svg_col(fill, _dash_cmd_sp_svg_css(sty, "fill-opacity") == "" ? "1" : _dash_cmd_sp_svg_css(sty, "fill-opacity")) + ")"
+                if (strk == "none" | strk == "" | !(sw > 0)) opts = opts + " lwidth(none)"
+                else opts = opts + " lcolor(" + _dash_cmd_sp_svg_col(strk, _dash_cmd_sp_svg_css(sty, "stroke-opacity")) + ") lwidth(" + strofreal(sw / 10) + "pt)"
+                P = (P, J(rows(P), 2, .))
+                tag = "poly"
+            }
+            else if (tag == "path") {
+                // (A path of the definitions: drawn where it is used.)
+                ids = ids \ _dash_cmd_sp_svg_at(att, "id")
+                ds = ds \ _dash_cmd_sp_svg_at(att, "d")
+                continue
+            }
+            else if (tag == "line") {
+                P = strtoreal((_dash_cmd_sp_svg_at(att, "x1"), _dash_cmd_sp_svg_at(att, "y1"), _dash_cmd_sp_svg_at(att, "x2"), _dash_cmd_sp_svg_at(att, "y2")))
+                if (hasmissing(P) | (P[1] == P[3] & P[2] == P[4])) continue
+                sw = strtoreal(_dash_cmd_sp_svg_css(sty, "stroke-width"))
+                opts = "lcolor(" + _dash_cmd_sp_svg_col(_dash_cmd_sp_svg_css(sty, "stroke"), _dash_cmd_sp_svg_css(sty, "stroke-opacity")) + ") lwidth(" + strofreal((sw > 0 & sw < . ? sw : 5.76) / 10) + "pt)"
+                d = _dash_cmd_sp_svg_css(sty, "stroke-dasharray")
+                if (d == "") d = _dash_cmd_sp_svg_at(att, "stroke-dasharray")
+                if (d != "" & d != "none") opts = opts + " lpattern(" + (strtoreal(tokens(subinstr(d, ",", " "))[1]) <= 2.5 * sw ? "dot" : "dash") + ")"
+            }
+            else if (tag == "text") {
+                intext = 1
+                tx = strtoreal(_dash_cmd_sp_svg_at(att, "x"))
+                ty = strtoreal(_dash_cmd_sp_svg_at(att, "y"))
+                pos = _dash_cmd_sp_svg_at(att, "text-anchor") == "end" ? 9 : (_dash_cmd_sp_svg_at(att, "text-anchor") == "middle" ? 0 : 3)
+                fill = _dash_cmd_sp_svg_css(sty, "fill")
+                fs = strtoreal(subinstr(_dash_cmd_sp_svg_css(sty, "font-size"), "px", ""))
+                bold = _dash_cmd_sp_svg_css(sty, "font-weight") == "bold"
+                seg = _dash_cmd_sp_svg_txt(body)
+                if (ustrtrim(seg) == "") seg = ""
+                if (seg != "" & _dash_cmd_sp_svg_css(sty, "font-style") == "italic") seg = "{it:" + seg + "}"
+                tlab = seg
+                cum = 0
+                id = ""
+                continue
+            }
+            else if (tag == "tspan" & intext) {
+                sfs = strtoreal(subinstr(_dash_cmd_sp_svg_css(sty, "font-size"), "px", ""))
+                dy = strtoreal(subinstr(_dash_cmd_sp_svg_at(att, "dy"), "px", ""))
+                if (dy < .) cum = cum + dy
+                // (The text's size is its largest part's; a smaller part
+                // off the line is raised or lowered.)
+                if (fs >= . | (sfs < . & sfs > fs)) fs = sfs
+                seg = _dash_cmd_sp_svg_txt(body)
+                if (_dash_cmd_sp_svg_css(sty, "font-weight") == "bold") bold = 1
+                id = id + (id == "" ? "" : char(1)) + strofreal(sfs) + char(2) + strofreal(cum) + char(2) + seg
+                if (_dash_cmd_sp_svg_css(sty, "fill") != "") fill = _dash_cmd_sp_svg_css(sty, "fill")
+                continue
+            }
+            else if (tag == "/text" & intext) {
+                intext = 0
+                fill = _dash_cmd_sp_svg_col(fill == "" ? "#000000" : fill)
+                // A text of parts of several sizes or heights (a raised
+                // 2, a lowered i): each part a text of its own, at its
+                // own size, where the parts before it end.
+                split = 0
+                parts2 = J(1, 0, "")
+                if (id != "") {
+                    parts2 = ustrsplit(id, char(1))
+                    for (j = 1; j <= cols(parts2); j++) {
+                        one = ustrsplit(parts2[j], char(2))
+                        if (strtoreal(one[1]) != fs | strtoreal(one[2]) != 0) split = 1
+                    }
+                }
+                if (fs >= . | tx >= . | ty >= .) continue
+                if (!split) {
+                    lab = tlab
+                    for (j = 1; j <= cols(parts2); j++) {
+                        one = ustrsplit(parts2[j], char(2))
+                        if (cols(one) > 2) lab = lab + one[3]
+                    }
+                    if (lab == "") continue
+                    if (bold) lab = "{bf:" + lab + "}"
+                    TD = TD \ (tx + (pos == 3 ? -off : (pos == 9 ? off : 0)), ty - 0.35 * fs, pos)
+                    TL = TL \ lab
+                    TS = TS \ ("msymbol(none) mlabgap(0) mlabsize(" + strofreal(fs / 10) + "pt) mlabcolor(" + fill + ")")
+                    continue
+                }
+                // (The whole text's width, for one that ends at its
+                // place or is centred on it.)
+                adv = 0
+                for (j = 1; j <= cols(parts2); j++) {
+                    one = ustrsplit(parts2[j], char(2))
+                    if (cols(one) > 2) adv = adv + _dash_cmd_sp_svg_adv(one[3]) * strtoreal(one[1]) / 1000
+                }
+                x = tx - (pos == 9 ? adv : (pos == 0 ? adv / 2 : 0))
+                for (j = 1; j <= cols(parts2); j++) {
+                    one = ustrsplit(parts2[j], char(2))
+                    if (cols(one) < 3) continue
+                    sfs = strtoreal(one[1])
+                    TD = TD \ (x - off, ty + strtoreal(one[2]) - 0.35 * sfs, 3)
+                    TL = TL \ (bold ? "{bf:" + one[3] + "}" : one[3])
+                    TS = TS \ ("msymbol(none) mlabgap(0) mlabsize(" + strofreal(sfs / 10) + "pt) mlabcolor(" + fill + ")")
+                    x = x + _dash_cmd_sp_svg_adv(one[3]) * sfs / 1000
+                }
+                continue
+            }
+            else continue
+        }
+        // A new style, or the end: the shapes gathered are a layer.
+        if ((tag + opts != was | i > cols(parts)) & rows(D)) {
+            k++
+            _dash_cmd_sp_svg_put(k, kind, D, L)
+            plots = plots + " (" + (kind == "line" ? "pcspike v v v v" : (kind == "poly" ? "area v v" : "scatter v v")) + ", " + substr(was, strlen(kind) + 1, .) + ")"
+            D = J(0, 4, .)
+            L = J(0, 1, "")
+        }
+        if (i > cols(parts)) break
+        was = tag + opts
+        kind = tag
+        if (kind == "poly" & rows(D)) D = D \ J(1, 4, .)
+        D = D \ P
+        if (kind == "text") L = L \ lab
+    }
+    // The texts, over the shapes: a layer a size and colour.
+    st = uniqrows(TS)
+    for (j = 1; j <= rows(st); j++) {
+        k++
+        _dash_cmd_sp_svg_put(k, "text", (select(TD, TS :== st[j]), J(sum(TS :== st[j]), 1, .)), select(TL, TS :== st[j]))
+        plots = plots + " (scatter v v, " + st[j] + ")"
+    }
+    // The picture's shapes and texts answer for nothing under the
+    // pointer ("quiet").
+    for (g = 1; g <= k; g++) st_global("dash__cm_m" + strofreal(g), substr(st_global("dash__cm_m" + strofreal(g)), 1, strlen(st_global("dash__cm_m" + strofreal(g))) - 1) + "," + q + "quiet" + q + ":1}")
+    // A row a study (rowlabs, the graph's own study labels): where each
+    // label stands in the first column, a band across the picture that
+    // draws nothing and answers with the study and the values Stata
+    // wrote on its row ("hover").  Labels that cannot be told apart in
+    // the picture leave no band.
+    at = J(0, 1, .)
+    if (rows(rowlabs) & rows(TD)) {
+        for (j = 1; j <= rows(TL); j++) if (anyof(rowlabs, TL[j]) & TD[j, 3] == 3) at = at \ j
+        if (rows(at)) at = select(at, abs(TD[at, 1] :- min(TD[at, 1])) :< 1)
+    }
+    if (rows(at) == rows(rowlabs) & rows(at)) {
+        hs = TL[at]
+        hy = TD[at, 2]
+        hv = J(rows(at), 1, "")
+        for (j = 1; j <= rows(at); j++) {
+            o = selectindex((abs(TD[., 2] :- hy[j]) :< 0.5) :& (TD[., 1] :> TD[at[j], 1] :+ 1))
+            if (rows(o)) {
+                o = o[order(TD[o, 1], 1)]
+                for (i = 1; i <= rows(o); i++) hv[j] = hv[j] + (hv[j] == "" ? "" : "  ") + ustrtrim(TL[o[i]])
+            }
+        }
+        k++
+        fs = strtoreal(ustrregexm(TS[at[1]], "mlabsize\(([0-9.]+)pt\)") ? ustrregexs(1) : "11")
+        _dash_cmd_sp_svg_put(k, "line", (J(rows(at), 1, 0), hy, J(rows(at), 1, W), hy), J(0, 1, ""))
+        plots = plots + " (pcspike v v v v, lcolor(" + q + "0 0 0%0" + q + ") lwidth(" + strofreal(1.5 * fs) + "pt))"
+        lab = ""
+        seg = ""
+        for (j = 1; j <= rows(at); j++) {
+            lab = lab + (j > 1 ? "," : "") + q + _dash_json_escape(hs[j]) + q
+            seg = seg + (j > 1 ? "," : "") + q + _dash_json_escape(hv[j]) + q
+        }
+        st_global("dash__cm_m" + strofreal(k), substr(st_global("dash__cm_m" + strofreal(k)), 1, strlen(st_global("dash__cm_m" + strofreal(k))) - 1) + "," + q + "hover" + q + ":{" + q + "names" + q + ":[" + q + "Study" + q + "," + q + "Values" + q + "]," + q + "cols" + q + ":[[" + lab + "],[" + seg + "]]}}")
+    }
+    if (!k) {
+        _dash_say("err", "", "dash: internal error: the picture Stata exported holds nothing to draw", "")
+        exit(198)
+    }
+    st_local("_sp_n", strofreal(k))
+    st_local("_sp_line", "twoway" + plots + ", yscale(reverse off range(0 " + strofreal(H) + ")) xscale(off range(0 " + strofreal(W) + ")) ylabel(0 " + strofreal(H) + ") xlabel(0 " + strofreal(W) + ") ytitle(" + q + q + ") xtitle(" + q + q + ") legend(off) plotregion(margin(zero) style(none)) graphregion(margin(zero) style(none)) xsize(" + strofreal(W / 720) + ") ysize(" + strofreal(H / 720) + ")")
+}
+
 // _dash_cmd_sp_box() -- the layers of a box plot Stata's own command
 // drew under by() (tebalance box: graph box <control> <treated>,
 // by(<raw or matched>); WP-57b 57b-02), from the panel's serset, the

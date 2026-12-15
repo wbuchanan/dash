@@ -201,6 +201,7 @@ _FIRST_WORDS = (
     (("meta",), ("funnel", "funnelp", "funnelpl", "funnelplo", "funnelplot"), "c_meta_funnelplot", True),
     (("meta",), ("labbe", "labbep", "labbepl", "labbeplo", "labbeplot"), "c_meta_labbeplot", True),
     (("meta",), ("galbr", "galbra", "galbrai", "galbrait", "galbraith", "galbraithp", "galbraithpl", "galbraithplo", "galbraithplot"), "c_meta_galbraithplot", True),
+    (("meta",), ("forest", "forestp", "forestpl", "forestplo", "forestplot"), "c_meta_forestplot", True),
     (("estat",), ("bubble", "bubblep", "bubblepl", "bubbleplo", "bubbleplot"), "c_estat_bubbleplot", True),
     (("power",), (), "c_power", True),
     (("ciwidth",), (), "c_ciwidth", True),
@@ -296,6 +297,7 @@ _TWO_WORD_ALONE_KEYS = frozenset({
     "c_estat_aroots", "c_estat_acplot", "c_estat_sbcusum",
     "c_estat_gofplot", "c_cluster_dendrogram", "c_cluster_tree",
     "c_meta_funnelplot", "c_meta_labbeplot", "c_meta_galbraithplot",
+    "c_meta_forestplot",
     "c_estat_bubbleplot", "c_tebalance_box", "c_tebalance_density",
     "c_teffects_overlap", "c_estat_trendplots", "c_estat_grangerplot",
     "c_estat_atetplot", "c_estat_aggregation", "c_estat_effectsplot"})

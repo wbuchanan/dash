@@ -2407,6 +2407,7 @@ string matrix _dash_first_words()
              "meta", "funnelplot", "meta", "funnel", "c_meta_funnelplot", "_dash_cmd", "", "1", "" \
              "meta", "labbeplot", "meta", "labbe", "c_meta_labbeplot", "_dash_cmd", "", "1", "" \
              "meta", "galbraithplot", "meta", "galbr", "c_meta_galbraithplot", "_dash_cmd", "", "1", "" \
+             "meta", "forestplot", "meta", "forest", "c_meta_forestplot", "_dash_cmd", "", "1", "" \
              "estat", "bubbleplot", "estat", "bubble", "c_estat_bubbleplot", "_dash_cmd", "", "1", "" \
              "power", "", "power", "", "c_power", "_dash_cmd", "", "1", "" \
              "ciwidth", "", "ciwidth", "", "c_ciwidth", "_dash_cmd", "", "1", "" \
@@ -2418,9 +2419,9 @@ string matrix _dash_first_words()
              "loadingplot", "", "loadingplot", "", "c_loadingplot", "_dash_cmd", "", "1", "" \
              "scoreplot", "", "scoreplot", "", "c_scoreplot", "_dash_cmd", "", "1", "" \
              "cabiplot", "", "cabiplot", "", "c_cabiplot", "_dash_cmd", "", "1", "" \
-             "caprojection", "", "caprojection", "", "c_caprojection", "_dash_cmd", "", "1", "" \
-             "mcaplot", "", "mcaplot", "", "c_mcaplot", "_dash_cmd", "", "1", "")
-    t = t \ ("mcaprojection", "", "mcaprojection", "", "c_mcaprojection", "_dash_cmd", "", "1", "" \
+             "caprojection", "", "caprojection", "", "c_caprojection", "_dash_cmd", "", "1", "")
+    t = t \ ("mcaplot", "", "mcaplot", "", "c_mcaplot", "_dash_cmd", "", "1", "" \
+             "mcaprojection", "", "mcaprojection", "", "c_mcaprojection", "_dash_cmd", "", "1", "" \
              "mdsconfig", "", "mdsconfig", "", "c_mdsconfig", "_dash_cmd", "", "1", "" \
              "mdsshepard", "", "mdsshepard", "", "c_mdsshepard", "_dash_cmd", "", "1", "" \
              "procoverlay", "", "procoverlay", "", "c_procoverlay", "_dash_cmd", "", "1", "" \
@@ -2438,8 +2439,8 @@ string matrix _dash_first_words()
              "categraph", "", "categraph", "", "c_categraph", "_dash_cmd", "", "1", "" \
              "irtgraph", "", "irtgraph", "", "c_irtgraph", "_dash_cmd", "", "1", "" \
              "bayesgraph", "", "bayesgraph", "", "c_bayesgraph", "_dash_cmd", "", "1", "" \
-             "bmagraph", "", "bmagraph", "", "c_bmagraph", "_dash_cmd", "", "1", "" \
-             "grmap", "", "grmap", "", "c_grmap", "_dash_cmd", "", "1", "")
+             "bmagraph", "", "bmagraph", "", "c_bmagraph", "_dash_cmd", "", "1", "")
+    t = t \ ("grmap", "", "grmap", "", "c_grmap", "_dash_cmd", "", "1", "")
     // END table first_words
     return(t)
 }

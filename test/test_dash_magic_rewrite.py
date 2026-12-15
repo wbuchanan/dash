@@ -696,7 +696,11 @@ class TestHelpers:
                        "lroc, nograph", "lsens, title(x) nog",
                        "grmap, activate"):
             assert m(masked, 0) is None, masked
-        # (WP-58: a map is drawn by dash.)
+        # (WP-58: a forest plot, in Stata's short spelling too, and a
+        # map are drawn by dash.)
+        assert m("meta forestplot, subgroup(g)", 0) == (0, 0, "dash ",
+                                                        "rewritten")
+        assert m("meta forest", 0) == (0, 0, "dash ", "rewritten")
         assert m("grmap v using shp, id(_ID)", 0) == (0, 0, "dash ",
                                                       "rewritten")
         assert dm._top_options("a b (c, d) if e, f(g, h) ij  k", 0) == [

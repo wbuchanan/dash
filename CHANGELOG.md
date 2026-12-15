@@ -4,6 +4,7 @@
 
 ### New in WP-58
 
+- `dash meta forestplot` draws Stata's forest plot as Stata draws it: every column, text, confidence line, weighted marker and diamond at Stata's own place, size and colour, for `subgroup()`, `cumulative()`, `leaveoneout`, `transform()`, `crop()`, chosen columns and every other option Stata takes, after `meta set` or `meta esize`. A study's row answers under the pointer with the study and the values Stata wrote on it. What Stata's `meta forestplot` refuses (`by()`, `addplot()`, a plot after `||`, data not meta set), `dash meta forestplot` refuses with Stata's return code.
 - `dash grmap` draws Stata's maps: the areas of a shape file filled by the classes of a variable (`clmethod()`, `clnumber()`, `clbreaks()`, `fcolor()`, `ndfcolor()`, the legend's forms), and the layers of `polygon()`, `line()`, `point()`, `label()`, `diagram()`, `arrow()` and `scalebar()`, each from the numbers Stata's own `grmap` computes. `grmap` must be activated in Stata first (`grmap, activate`, typed in Stata; dash does not activate it); what Stata's `grmap` refuses, `dash grmap` refuses with Stata's return code.
 
 ### Fixed in 0.8.0

@@ -801,7 +801,7 @@ class TestStoredPoints:
         "c_estat_aggregation", "c_estat_effectsplot", "c_categraph",
         "c_irtgraph", "c_bayesgraph", "c_bmagraph",
         # WP-58: a map is computed from the data and the shape file.
-        "c_grmap"])
+        "c_grmap", "c_meta_forestplot"])
     def test_a_graph_stata_computed_is_kept_and_marked(self, key, tmp_path):
         """Under a filter a graph of Stata's own command the page does
         not count again is kept as drawn with the status line and the
@@ -825,9 +825,41 @@ class TestStoredPoints:
                              for r in rends)
         data = key in dr._DASH_CMD_DATA_KEYS
         assert data == (key in ("c_power", "c_ciwidth", "c_gsdesign",
-                                "c_gsbounds", "c_grmap"))
+                                "c_gsbounds", "c_grmap",
+                                "c_meta_forestplot"))
         assert ("computed by Stata when the page was built" in html) == data
         assert ("was drawn from a fitted model" in html) == (not data)
+        assert not [s for s in said if "no glyph mapper" in s], said
+
+    def test_a_picture_is_silent_but_for_its_rows_band(self, tmp_path):
+        """A picture read from Stata's own (meta forestplot, WP-58): a
+        layer marked quiet -- a shape, a text -- answers for nothing
+        under the pointer, and the layer that holds each row's values
+        (hover: names and a column of texts each) answers with them."""
+        from bokeh.models import HoverTool
+
+        def lay(k, base, pts, **more):
+            return {"type": "c_meta_forestplot", "yvar": "mpg",
+                    "xvar": "weight", "options": {"cm": dict(
+                        {"layer": k, "base": base, "yname": "y",
+                         "xname": "x", "points": pts}, **more)}}
+        plots = [
+            lay(1, "area", {"x": [0, 10, 10, 0, 0], "y": [0, 0, 5, 5, 0]},
+                quiet=1),
+            lay(2, "scatter", {"x": [1.0], "y": [1.0], "labels": ["A"],
+                               "labvpos": [3]}, quiet=1),
+            lay(3, "pcspike", {"x": [0.0, 0.0], "y": [1.0, 2.0],
+                               "y2": [1.0, 2.0], "x2": [10.0, 10.0]},
+                hover={"names": ["Study", "Values"],
+                       "cols": [["A", "B"], ["0.20 [0.00, 0.40]", "0.50"]]})]
+        figs, _html, said = standalone(tmp_path, make_spec(plots))
+        [tool] = figs[0].select(HoverTool)
+        assert [t for t, _f in tool.tooltips] == ["Study", "Values"]
+        [band] = tool.renderers
+        cols = [f[2:-1] for _t, f in tool.tooltips]
+        assert list(band.data_source.data[cols[0]]) == ["A", "B"]
+        assert list(band.data_source.data[cols[1]]) == [
+            "0.20 [0.00, 0.40]", "0.50"]
         assert not [s for s in said if "no glyph mapper" in s], said
 
     @pytest.mark.parametrize("key,base", [
