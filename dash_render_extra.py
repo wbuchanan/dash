@@ -774,7 +774,193 @@ def _map_streamgraph(self, fig, source, yvar, xvar, options, view=None,
                              options, view)
 
 
-_DASH_EXTRA_TYPES = {"hexbin": _map_hexbin, "heatmap": _map_heatmap,
+def _dash_safe_pie(scheme):
+    """A copy of *scheme* as ``_gpie_look`` reads one, its slice colours
+    ``_DASH_EXTRA_SAFE`` at full strength; everything else is the
+    scheme's own."""
+    import copy
+    safe = copy.copy(scheme)
+    safe.p_colors = list(_DASH_EXTRA_SAFE)
+    safe.pie_fill = list(_DASH_EXTRA_SAFE)
+    safe.pie_fill_intensity = 1.0
+    return safe
+
+
+def _map_donut(self, fig, source, yvar, xvar, options, view=None,
+               color_idx=0):
+    """dash donut: graph pie's slices (``_shapes_gpie``, every option of
+    graph pie; coloured from ``_DASH_EXTRA_SAFE`` where graph pie takes
+    the scheme's) drawn as a ring, its hole ``hole`` percent of the radius
+    (50 with none typed; 0 is the pie), with under ``total`` one text in
+    the hole: ``total_text``, or with none the slices' total.  The text
+    is the page function's, so a recount rewrites it.  Returns the
+    slices' renderer."""
+    try:
+        hole = float(options.get("hole"))
+    except (TypeError, ValueError):
+        hole = 50.0
+    hole = min(99.0, max(0.0, hole)) / 100.0
+    total = str(options.get("total") or "") == "1"
+
+    def compute(mapper, row, fig_, source_, yvar_, xvar_, options_, view_,
+                color_idx_):
+        spec, look = _shapes_gpie(mapper, row, fig_, source_, yvar_, xvar_,
+                                  options_, view_, color_idx_)
+        # The slices' colours are dash's own choice here, so they are
+        # those every viewer can tell apart (D139), not the scheme's.
+        look.update(_gpie_look(options_, _dash_safe_pie(mapper.scheme),
+                               mapper))
+        spec["pie"]["hole"] = hole
+        if total:
+            spec["pie"]["total"] = {
+                "text": str(options.get("total_text") or "")}
+        look["hole"] = hole
+        return spec, look
+    r = self._map_shapes("gpie", compute, fig, source, yvar, xvar, options,
+                         view, color_idx)
+    P = r._dash_shape_spec["prefix"] + "_"
+    if total and P + "tt" in r.data_source.data:
+        size, colour = _dash_gbar_textstyle(self.scheme, "text_option")
+        tb = _dash_shape_textbox(self, fig, r, _dash_gbar_subs([], box=True),
+                                 size or self.scheme.bar_label_size,
+                                 colour or "#000000")
+        r._dash_donut_total = tb.add(
+            P + "tt", tb.where(dict(x=P + "tx", y=P + "ty"), 0, 0, 0, 0),
+            P + "tt")
+    return r
+
+
+def _map_radialbar(self, fig, source, yvar, xvar, options, view=None,
+                   color_idx=0):
+    """dash radialbar: one bar a level of ``over()`` standing round a
+    circle, its length the statistic ``stat`` of the y variable over the
+    level's rows; under ``group`` the bars are gathered by a second
+    variable, a band outside them naming each group and colouring its
+    bars.
+
+    The bars, the rings of the scale and the bands are the page's
+    ``dash_x_radialbar``.  The bars are those of the build's rows, kept
+    when a filter moves; the rings follow the values.  A click on a bar
+    selects its rows; Bokeh's box and lasso tools do not test a bar here.
+    Returns the bars' renderer."""
+    import math
+    from bokeh.models import ColumnDataSource
+    P = _DASH_RP + "_"
+    over = str(options.get("over") or "")
+    group = str(options.get("group") or "")
+    spec = {"y": yvar, "over": over,
+            "levels": _dash_extra_list(options, "olevels"),
+            "labels": _dash_extra_list(options, "olabels"),
+            "otype": "str" if options.get("otype") == "str" else "num",
+            "miss": 1 if str(options.get("omiss") or "") == "1" else 0,
+            "stat": str(options.get("stat") or "mean"),
+            "scale": str(options.get("scale") or "linear"),
+            "sort": 1 if str(options.get("sort") or "") == "1" else 0,
+            "descending": 1 if str(options.get("descending") or "") == "1"
+            else 0,
+            "fmt": str(self.formats.get(yvar) or ""),
+            "storage": str(self.storage_types.get(yvar) or "")}
+    for name, dflt in (("inner", 30.0), ("angle0", 90.0)):
+        try:
+            spec[name] = float(options.get(name))
+        except (TypeError, ValueError):
+            spec[name] = dflt
+    ng = 1
+    if group:
+        spec["group"] = {
+            "over": group, "levels": _dash_extra_list(options, "glevels"),
+            "labels": _dash_extra_list(options, "glabels"),
+            "otype": "str" if options.get("gtype") == "str" else "num",
+            "miss": 1 if str(options.get("gmiss") or "") == "1" else 0}
+        ng = len(spec["group"]["levels"]) + spec["group"]["miss"]
+    wvar = _dash_extra_weight(options, spec)
+    look = _dash_extra_look(options, max(1, ng), alpha=0.9)
+    spec["paint"] = {"fill": look["fill"]}
+    cols = [yvar, over, group, wvar]
+    # The bars of the build's rows: the slots every later count keeps.
+    first, _spec, _names = _dash_extra_source("radialbar", source, view,
+                                              spec, cols)
+    spec["slots"] = [[int(g), int(l)] for g, l in first.data[P + "slot"]]
+    src, spec, names = _dash_extra_source("radialbar", source, view, spec,
+                                          cols)
+    _dash_extra_cap(self, len(spec["slots"]), "bars")
+    size, colour = _dash_gbar_textstyle(self.scheme, "small_label")
+    size = size or self.scheme.bar_label_size
+    colour = colour or "#000000"
+    # The rings of the scale, under the bars, and their values.
+    rings, rspec, rnames = _dash_extra_source(
+        "radialbar", source, view, dict(spec, flat="rings"), cols)
+    ring = fig.arc(x=0, y=0, radius=P + "rr", start_angle=0.0,
+                   end_angle=2 * math.pi, source=rings,
+                   line_color="#d0d0d0", line_width=1, level="underlay")
+    ring._dash_no_hover = True
+    ring._dash_agg_source = rings
+    ring._dash_agg_config = {"type": "cmd", "key": "radialbar",
+                             "spec": rspec, "cols": rnames}
+    ring._dash_agg_rows = GlyphMapper._agg_member_ids(source, view)
+    r = fig.annular_wedge(
+        x=0, y=0, inner_radius=P + "r0", outer_radius=P + "r1",
+        start_angle=P + "a0", end_angle=P + "a1", source=src,
+        fill_color=P + "fill", fill_alpha=look["alpha"],
+        line_color=(look["line"] or ["#ffffff"])[0], line_width=look["width"]
+        if options.get("lwidth") else 0.5,
+        nonselection_fill_alpha=_NONSELECTION_ALPHA,
+        nonselection_line_alpha=_NONSELECTION_ALPHA)
+    marks = fig.text(x=P + "rx", y=P + "ry", text=P + "rt", source=rings,
+                     angle=P + "ra", text_font_size=size, text_color="#606060",
+                     text_align="center", text_baseline="middle",
+                     background_fill_color="#ffffff",
+                     background_fill_alpha=0.7)
+    names_ = fig.text(x=P + "lx", y=P + "ly", text=P + "label", source=src,
+                      angle=P + "la", text_align=P + "lal",
+                      text_baseline="middle", text_font_size=size,
+                      text_color=colour)
+    r._dash_radial_parts = [ring, marks, names_]
+    for part in (marks, names_):
+        part._dash_no_hover = True
+    labels = self.variable_labels
+    otitle = _dash_var_label(labels, over, over)
+    ytitle = _dash_var_label(labels, yvar, yvar)
+    what = ("count" if spec["stat"] == "count"
+            else "%s of %s" % (spec["stat"], ytitle))
+    hover = [(otitle, "@{%slabel}" % P)]
+    table = [(P + "label", otitle)]
+    if group:
+        gtitle = _dash_var_label(labels, group, group)
+        hover.insert(0, (gtitle, "@{%sgroup}" % P))
+        table.insert(0, (P + "group", gtitle))
+        bands = ColumnDataSource(_dash_cmd_data(
+            "radialbar", {c: source.data[c] for c in names},
+            dict(spec, flat="bands", rows=(
+                GlyphMapper._agg_member_ids(source, view)
+                if view is not None else None))))
+        band = fig.annular_wedge(
+            x=0, y=0, inner_radius=0.64, outer_radius=0.71,
+            start_angle=P + "b0", end_angle=P + "b1", source=bands,
+            fill_color=P + "bfill", fill_alpha=0.35, line_color=None)
+        btext = fig.text(x=P + "bx", y=P + "by", text=P + "bl", source=bands,
+                         angle=P + "ba", text_align="center",
+                         text_baseline="middle", text_font_size=size,
+                         text_color=colour)
+        for part in (band, btext):
+            part._dash_no_hover = True
+        r._dash_radial_parts += [band, btext]
+        fills = [look["fill"][i % len(look["fill"])] for i in range(ng)]
+        glabels = list(spec["group"]["labels"]) + (
+            ["."] if spec["group"]["miss"] else [])
+        _dash_extra_keys(fig, r, glabels, fills, fills, look["alpha"])
+    hover += [(what, "@{%stext}" % P), ("rows", "@{%sn}" % P)]
+    table += [(P + "text", what), (P + "n", "rows")]
+    _dash_extra_wire(fig, r, "radialbar", source, view, spec, names, hover,
+                     table)
+    # No axis; data units square at every drawn size (the pie's frame:
+    # the circle of radius 1 fills the plot region's smaller side).
+    _gpie_frame(self, fig, r, options, {"whole": None})
+    return r
+
+
+_DASH_EXTRA_TYPES = {"donut": _map_donut, "radialbar": _map_radialbar,
+                     "hexbin": _map_hexbin, "heatmap": _map_heatmap,
                      "ridgeline": _map_ridgeline, "violin": _map_violin,
                      "ellipse": _map_ellipse, "strip": _map_strip,
                      "stackarea": _map_stackarea,

@@ -2450,8 +2450,8 @@ string matrix _dash_first_words()
              "strip", "", "strip", "", "strip", "_dash_extra", "", "1", "" \
              "stackarea", "", "stackarea", "", "stackarea", "_dash_extra", "", "1", "" \
              "streamgraph", "", "streamgraph", "", "streamgraph", "_dash_extra", "", "1", "" \
-             "donut", "", "donut", "", "donut", "_dash_extra", "", "0", "" \
-             "radialbar", "", "radialbar", "", "radialbar", "_dash_extra", "", "0", "" \
+             "donut", "", "donut", "", "donut", "_dash_extra", "", "1", "" \
+             "radialbar", "", "radialbar", "", "radialbar", "_dash_extra", "", "1", "" \
              "treemap", "", "treemap", "", "treemap", "_dash_extra", "", "0", "" \
              "waterfall", "", "waterfall", "", "waterfall", "_dash_extra", "", "0", "" \
              "candlestick", "", "candlestick", "", "candlestick", "_dash_extra", "", "0", "" \

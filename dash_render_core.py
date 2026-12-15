@@ -5112,8 +5112,8 @@ def _dash_plot_margin(scheme, graph_opts, panels=1, mult=None, plots=None,
         if not math.isfinite(rs) or rs < 0:
             rs = 2.2
         sides = [rs] * 4
-    if any(isinstance(p, dict) and str(p.get("type", "") or "").lower()
-           in getattr(GlyphMapper, "_SHAPE_ROWS", ()) for p in plots or ()):
+    if any(isinstance(p, dict) and _dash_shape_row(p.get("type"))
+           for p in plots or ()):
         # WP-52 GB-3: graph bar's plot region has the scheme's bargraph
         # margin, 3.5% a side (graph_family_geometry_truth.json: 100.75 of
         # 2880 units under s2color, 113.4 of 3240 under stcolor).

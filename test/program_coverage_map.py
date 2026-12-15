@@ -672,6 +672,9 @@ COVERAGE = {
         "_dash_extra_stacked": ("test_wp59_truth.cscript:Q5906-1",),
         "_dash_extra_k_stackarea": ("test_wp59_truth.cscript:Q5906-1",),
         "_dash_extra_k_streamgraph": ("test_wp59_truth.cscript:Q5906-2",),
+        # 59-07: donut and radialbar, direct.
+        "_dash_extra_k_donut": ("test_wp59_truth.cscript:Q5907-1",),
+        "_dash_extra_k_radialbar": ("test_wp59_truth.cscript:Q5907-2",),
     },
     "_dash_cmd.ado": {
         # WP-54 TR-54.1, TR-54.2: the entry program, through dash

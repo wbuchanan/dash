@@ -23,6 +23,20 @@ def _dash_family_dispatch(mapper):
     return {k: getattr(mapper, "map_" + k) for k in GlyphMapper._SHAPE_ROWS}
 
 
+#: The plot types drawn by a graph family's row under a name of their
+#: own: dash donut (WP-59) is graph pie's slices with a hole.
+_DASH_SHAPE_ALIASES = {"donut": "gpie"}
+
+
+def _dash_shape_row(ptype):
+    """The graph family's row plot type *ptype* is drawn by: its own
+    (``GlyphMapper._SHAPE_ROWS``), or the row of the family a type of
+    ``_DASH_SHAPE_ALIASES`` is drawn as; None for any other type."""
+    rows = getattr(GlyphMapper, "_SHAPE_ROWS", {})
+    t = str(ptype or "").strip().lower()
+    return rows.get(t) or rows.get(_DASH_SHAPE_ALIASES.get(t, ""))
+
+
 def _dash_agg_shapes(frame, spec, outside=False):
     """The shapes of one aggregated layer and its category axis (WP-52
     SE-1): the page's ``dash_agg_shapes`` over *frame* (a mapping of
@@ -1142,7 +1156,7 @@ def _dash_family_series(plot):
     ``_dash_layer_series`` answers for a twoway layer (WP-52 GB-3): the
     value axis's default title on the side the row's orientation gives
     it; the category axis has none."""
-    row = GlyphMapper._SHAPE_ROWS[str(plot.get("type", "")).lower()]
+    row = _dash_shape_row(plot.get("type"))
     title = row["title"](plot.get("options"))
     return [("", title)] if row["orient"] == "h" else [(title, "")]
 
@@ -2328,13 +2342,18 @@ def _gpie_wedges(fig, src, P, look, fill, line):
     *line*, the layer's colour transforms), the outline
     ``look["line_width"]`` pixels wide.  A slice takes a click and a
     tooltip; Bokeh's box and lasso tools do not test a wedge (stated in
-    the help).  Returns the renderer."""
-    r = fig.wedge(source=src, x=P + "cx", y=P + "cy", radius=P + "rad",
-                  start_angle=P + "a0", end_angle=P + "a1",
-                  fill_color=fill, line_color=line,
-                  line_width=look.get("line_width", 1),
-                  nonselection_fill_alpha=_NONSELECTION_ALPHA,
-                  nonselection_line_alpha=_NONSELECTION_ALPHA)
+    the help).  Under ``look["hole"]`` (dash donut, WP-59) a slice is a
+    ring's part, from the page function's inner radius ``rin`` out.
+    Returns the renderer."""
+    place = (dict(inner_radius=P + "rin", outer_radius=P + "rad")
+             if look.get("hole") else dict(radius=P + "rad"))
+    draw = fig.annular_wedge if look.get("hole") else fig.wedge
+    r = draw(source=src, x=P + "cx", y=P + "cy",
+             start_angle=P + "a0", end_angle=P + "a1",
+             fill_color=fill, line_color=line,
+             line_width=look.get("line_width", 1),
+             nonselection_fill_alpha=_NONSELECTION_ALPHA,
+             nonselection_line_alpha=_NONSELECTION_ALPHA, **place)
     r.tags = [_DASH_GPIE_TAG]
     return r
 

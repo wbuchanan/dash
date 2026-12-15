@@ -604,6 +604,124 @@ class TestStacks:
         assert len(tot[_P + "xs"][0]) == 2 * 33
 
 
+class TestRadialBars:
+    """dash_x_radialbar against pandas' statistics and the circle
+    reckoned here."""
+
+    _SUB = _AUTO[_AUTO["rep78"].notna()]
+    _SPEC = {"y": "price", "over": "rep78",
+             "levels": ["1", "2", "3", "4", "5"],
+             "labels": ["one", "two", "three", "four", "five"],
+             "otype": "num", "miss": 0, "stat": "mean", "inner": 30,
+             "angle0": 90, "scale": "linear"}
+
+    def _data(self, **over):
+        frame = _frame(self._SUB, ["price", "rep78", "foreign", "mpg"])
+        return dr._dash_cmd_data("radialbar", frame, dict(self._SPEC, **over))
+
+    def test_a_bar_a_level_round_the_circle(self):
+        want = self._SUB.groupby("rep78")["price"].mean()
+        got = self._data(paint={"fill": ["#123456"]})
+        assert got[_P + "label"] == ["one", "two", "three", "four", "five"]
+        assert got[_P + "value"] == pytest.approx(want.to_numpy())
+        assert got[_P + "n"] == [2, 8, 30, 18, 11]
+        assert got[_P + "fill"] == ["#123456"] * 5
+        assert sorted(got[_P + "members"][0]) == [
+            100 + i for i in np.flatnonzero(self._SUB["rep78"] == 1)]
+        # Five bars and the empty slot of the marks: six slots; a bar
+        # fills four fifths of its own, clockwise from twelve o'clock.
+        unit = 2 * np.pi / 6
+        mid = np.pi / 2 - (np.arange(5) + 1.5) * unit
+        assert got[_P + "a0"] == pytest.approx(mid - 0.4 * unit)
+        assert got[_P + "a1"] == pytest.approx(mid + 0.4 * unit)
+        # The scale: round marks over zero and the values, the bars from
+        # the ring of zero out, between 30% of .62 and .62.
+        rings = self._data(flat="rings")
+        assert rings[_P + "rt"] == ["0", "2000", "4000", "6000", "8000"]
+        r0 = 0.62 * 0.3
+        assert rings[_P + "rr"] == pytest.approx(
+            r0 + (0.62 - r0) * np.arange(5) / 4)
+        assert got[_P + "r0"] == pytest.approx([r0] * 5)
+        assert got[_P + "r1"] == pytest.approx(
+            r0 + (0.62 - r0) * want.to_numpy() / 8000)
+        # A label stands outside its bar and reads left to right.
+        assert got[_P + "lx"] == pytest.approx(0.645 * np.cos(mid))
+        assert got[_P + "lal"] == ["left" if np.cos(m) >= 0 else "right"
+                                   for m in mid]
+        assert got[_P + "la"] == pytest.approx(
+            [m if np.cos(m) >= 0 else m + np.pi for m in mid])
+
+    def test_the_statistics_the_order_and_the_scales(self):
+        med = self._SUB.groupby("rep78")["mpg"].median()
+        got = self._data(y="mpg", stat="median", sort=1)
+        order = np.argsort(med.to_numpy(), kind="stable")
+        assert got[_P + "value"] == list(med.to_numpy()[order])
+        assert [s[1] for s in got[_P + "slot"]] == list(order)
+        back = self._data(y="mpg", stat="median", sort=1, descending=1)
+        assert back[_P + "value"] == got[_P + "value"][::-1]
+        n = self._data(stat="count")
+        assert n[_P + "value"] == [2, 8, 30, 18, 11]
+        # sqrt: the root of the value over the root of the last mark;
+        # log: the whole powers of ten round the values.
+        root = self._data(stat="count", scale="sqrt", inner=0)
+        marks = self._data(stat="count", scale="sqrt", inner=0, flat="rings")
+        top = float(marks[_P + "rt"][-1])
+        assert root[_P + "r1"] == pytest.approx(
+            0.62 * np.sqrt([2, 8, 30, 18, 11]) / np.sqrt(top))
+        log = self._data(stat="count", scale="log", inner=0)
+        assert self._data(stat="count", scale="log", inner=0,
+                          flat="rings")[_P + "rt"] == ["1", "10", "100"]
+        assert log[_P + "r1"] == pytest.approx(
+            0.62 * np.log10([2, 8, 30, 18, 11]) / 2)
+        # A value below zero runs inward from the ring of zero.
+        frame = _frame(self._SUB, ["price", "rep78"])
+        frame["price"] = frame["price"] - 6000
+        neg = dr._dash_cmd_data("radialbar", frame, dict(self._SPEC, inner=0))
+        v = (self._SUB.groupby("rep78")["price"].mean() - 6000).to_numpy()
+        ring = dr._dash_cmd_data("radialbar", frame,
+                                 dict(self._SPEC, inner=0, flat="rings"))
+        lo, hi = float(ring[_P + "rt"][0]), float(ring[_P + "rt"][-1])
+        zero = 0.62 * (0 - lo) / (hi - lo)
+        at = 0.62 * (v - lo) / (hi - lo)
+        assert neg[_P + "r0"] == pytest.approx(np.minimum(zero, at))
+        assert neg[_P + "r1"] == pytest.approx(np.maximum(zero, at))
+
+    def test_groups_bands_and_kept_slots(self):
+        grp = {"over": "foreign", "levels": ["0", "1"],
+               "labels": ["Domestic", "Foreign"], "otype": "num", "miss": 0}
+        want = self._SUB.groupby(["foreign", "rep78"])["price"].mean()
+        got = self._data(group=grp, paint={"fill": ["#111111", "#222222"]})
+        assert got[_P + "value"] == pytest.approx(want.to_numpy())
+        assert got[_P + "group"] == ["Domestic"] * 5 + ["Foreign"] * 3
+        assert got[_P + "fill"] == ["#111111"] * 5 + ["#222222"] * 3
+        assert got[_P + "slot"] == [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4],
+                                    [1, 2], [1, 3], [1, 4]]
+        # Eight bars, the marks' slot and half a slot at each of the two
+        # places where the group changes.
+        unit = 2 * np.pi / (8 + 1 + 1)
+        assert got[_P + "a1"][0] - got[_P + "a0"][0] == pytest.approx(
+            0.8 * unit)
+        assert got[_P + "a0"][4] - got[_P + "a1"][5] == pytest.approx(
+            0.7 * unit)
+        bands = self._data(group=grp, flat="bands",
+                           paint={"fill": ["#111111", "#222222"]})
+        assert bands[_P + "bl"] == ["Domestic", "Foreign"]
+        assert bands[_P + "bfill"] == ["#111111", "#222222"]
+        assert bands[_P + "b1"][0] == pytest.approx(
+            got[_P + "a1"][0] + 0.05 * unit)
+        assert bands[_P + "b0"][1] == pytest.approx(
+            got[_P + "a0"][7] - 0.05 * unit)
+        # The build's bars are kept when the rows move: one with no row
+        # has no value and no radius.
+        rows = [100 + i for i in np.flatnonzero(self._SUB["foreign"] == 1)]
+        kept = self._data(group=grp, slots=got[_P + "slot"], rows=rows)
+        assert kept[_P + "label"] == got[_P + "label"]
+        assert kept[_P + "n"] == [0, 0, 0, 0, 0, 3, 9, 9]
+        assert all(v != v for v in kept[_P + "r1"][:5])
+        assert kept[_P + "value"][5:] == pytest.approx(want.to_numpy()[5:])
+        assert kept[_P + "a0"] == pytest.approx(got[_P + "a0"])
+
+
 class TestTheLayers:
 
     def test_hexagons_a_key_and_the_axes(self, tmp_path):
@@ -874,6 +992,101 @@ class TestTheLayers:
             opts, baseline="wiggle")), tmp_path)
         assert _of(fig, "Patches")[0]._dash_agg_config["spec"][
             "baseline"] == "wiggle"
+
+    def test_a_donut_is_a_pie_with_a_hole(self, tmp_path):
+        opts = {"gb_stats": [["sum", "price", ""]],
+                "gb_over": [["foreign", {}]], "gb_flags": {}, "gb_look": {},
+                "gb_opts": {"plabel": [[0, "percent", [], []]]},
+                "gb_labels": {"price": "Price"},
+                "gb_formats": {"price": "%8.0gc"},
+                "gb_types": {"price": "int"},
+                "hole": "40", "total": "1", "total_text": ""}
+        plot = {"type": "donut", "yvar": "price", "xvar": "",
+                "vars": "price foreign", "options": opts}
+        r, fig, said = _render(plot, tmp_path)
+        (ring,) = _of(fig, "AnnularWedge")
+        d = ring.data_source.data
+        sums = _DF.groupby("foreign")["price"].sum().to_numpy()
+        assert list(d[_P + "value"]) == list(sums)
+        assert list(d[_P + "rin"]) == pytest.approx([0.4, 0.4])
+        assert ring.glyph.inner_radius == _P + "rin"
+        assert ring.glyph.outer_radius == _P + "rad"
+        # A slice's label stands in the middle of the ring.
+        far = np.hypot(np.asarray(d[_P + "lx0"], float),
+                       np.asarray(d[_P + "ly0"], float))
+        assert far == pytest.approx([0.7, 0.7])
+        # The hole's text: the slices' total, on the first slice's row.
+        # (in the variable's format, as a slice's value is written).
+        assert list(d[_P + "tt"]) == [format(int(sums.sum()), ","), ""]
+        assert (d[_P + "tx"][0], d[_P + "ty"][0]) == (0, 0)
+        texts = [t for t in _of(fig, "Text")
+                 if t.glyph.text == _P + "tt"]
+        assert len(texts) == 1 and texts[0].data_source is ring.data_source
+        cfg = ring._dash_agg_config["spec"]["pie"]
+        assert (cfg["hole"], cfg["total"]) == (0.4, {"text": ""})
+        # The slices' colours are those every viewer tells apart, not
+        # the scheme's; the legend and the frame are the pie's.
+        fills = ring.glyph.fill_color.transform.args["colors"]
+        assert [c.upper() for c in fills[:2]] == ["#0072B2", "#E69F00"]
+        assert dr._dash_layer_series(plot) == [("", "")]
+        assert dr._dash_shape_row("donut") is dr._dash_shape_row("gpie")
+        assert dr._dash_shape_row("scatter") is None
+
+        # total(text) writes the text; hole(0) is the pie itself.
+        r, fig, said = _render(dict(plot, options=dict(
+            opts, total_text="All", hole="0")), tmp_path)
+        (pie,) = _of(fig, "Wedge")
+        assert list(pie.data_source.data[_P + "tt"]) == ["All", ""]
+        assert not _of(fig, "AnnularWedge")
+
+    def test_radial_bars_their_rings_and_bands(self, tmp_path):
+        opts = {"stat": "mean", "over": "foreign", "olevels": "0\t1",
+                "olabels": "Domestic\tForeign", "otype": "num",
+                "omiss": "0", "inner": "30", "angle0": "90",
+                "scale": "linear", "sort": "0", "descending": "0"}
+        plot = {"type": "radialbar", "yvar": "price", "xvar": "",
+                "vars": "price foreign", "options": opts}
+        r, fig, said = _render(plot, tmp_path)
+        (bars,) = _of(fig, "AnnularWedge")
+        d = bars.data_source.data
+        means = _DF.groupby("foreign")["price"].mean().to_numpy()
+        assert list(d[_P + "value"]) == pytest.approx(means)
+        assert list(d[_P + "label"]) == ["Domestic", "Foreign"]
+        assert set(d[_P + "fill"]) == {"#0072B2"}
+        cfg = bars._dash_agg_config
+        assert cfg["key"] == "radialbar"
+        # The build's bars are the slots every later count keeps.
+        assert cfg["spec"]["slots"] == [[0, 0], [0, 1]]
+        assert [t for t, _c in bars._dash_shape_hover] == [
+            "foreign", "mean of price", "rows"]
+        # The rings follow the values: a source and a count of their own.
+        (ring,) = _of(fig, "Arc")
+        assert ring._dash_agg_config["spec"]["flat"] == "rings"
+        assert ring.glyph.radius == _P + "rr"
+        texts = {t.glyph.text: t for t in _of(fig, "Text")}
+        assert texts[_P + "rt"].data_source is ring.data_source
+        assert texts[_P + "label"].data_source is bars.data_source
+        assert texts[_P + "label"].glyph.angle == _P + "la"
+        # No axis is drawn round a circle.
+        assert not any(ax.visible for ax in fig.xaxis + fig.yaxis)
+
+        # group(): a band a group outside the bars, a colour and a key a
+        # group.
+        r, fig, said = _render(dict(plot, options=dict(
+            opts, over="mpg", olevels="\t".join(
+                str(int(v)) for v in sorted(_DF["mpg"])),
+            olabels="\t".join(str(int(v)) for v in sorted(_DF["mpg"])),
+            group="foreign", glevels="0\t1", glabels="Domestic\tForeign",
+            gtype="num", gmiss="0"),
+            vars="price mpg foreign"), tmp_path)
+        bars, band = _of(fig, "AnnularWedge")
+        assert len(bars.data_source.data[_P + "value"]) == 10
+        assert list(band.data_source.data[_P + "bl"]) == [
+            "Domestic", "Foreign"]
+        assert [c.upper() for c in band.data_source.data[_P + "bfill"]] == [
+            "#0072B2", "#E69F00"]
+        assert [t for t, _sw in bars._dash_shape_keys] == [
+            "Domestic", "Foreign"]
 
     def test_a_cap_is_said_once(self, tmp_path):
         spec = make_spec(

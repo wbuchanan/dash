@@ -970,6 +970,123 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w59_run' {
 }
 * ==== end S06 ====
 
+* ==== S07 donut and radialbar: the grammar, the rows and what is handed on (section 59-07) ====
+local only : env WP59_ONLY
+if inlist("`only'", "", "S07") & `: list posof "S07" in w59_run' {
+    display as text "S07 start " c(current_date) " " c(current_time)
+    capture dash clear
+    sysuse auto, clear
+
+    // ------------------------------------------------------------
+    // Q5907-1: donut.  graph pie's three forms and options, read by
+    // graph pie's grammar with its refusals; hole() and total are
+    // donut's own; the plot is graph pie's under the type donut.
+    // ------------------------------------------------------------
+    capture noisily _dash_extra donut price, over(rep78) plabel(_all percent) hole(35) total("All cars") sort
+    _w59_expect Q5907-1 "(_rc == 0 & r(N) == 69)" "price, over(rep78): rc `=_rc' N `r(N)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s07_a 1
+    foreach s07_p in type|donut hole|35 total|1 "total_text|All cars" {
+        tokenize "`s07_p'", parse("|")
+        mata: st_local("s07_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s07_a = `s07_a' & `s07_b'
+    }
+    mata: st_local("s07_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "gb_stats" + char(34) + ":[[" + char(34) + "sum" + char(34) + "," + char(34) + "price" + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "plabel" + char(34) + ":[[0," + char(34) + "percent" + char(34)) > 0 & strpos(st_local("_gf_plot"), "gpie") == 0))
+    _w59_expect Q5907-1 `"(`s07_a' == 1 & `s07_b' == 1 & "`_gf_key'" == "donut" & "`_gf_vars'" == "price rep78")"' `"handed on: key `_gf_key' vars `_gf_vars', `_gf_plot'"'
+    // The defaults: a hole of 50 and no text; the bare word total; the
+    // frequencies' form; the variables' form; missing keeps the rows.
+    capture noisily _dash_extra donut, over(rep78) total
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s07_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "hole" + char(34) + ":" + char(34) + "50" + char(34) + "," + char(34) + "total" + char(34) + ":" + char(34) + "1" + char(34) + "," + char(34) + "total_text" + char(34) + ":" + char(34) + char(34)) > 0))
+    _w59_expect Q5907-1 "(_rc == 0 & r(N) == 69 & `s07_a' == 1)" `"donut, over(rep78) total: rc `=_rc' N `r(N)', `_gf_plot'"'
+    capture noisily _dash_extra donut price, over(rep78) missing
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s07_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "total" + char(34) + ":" + char(34) + "0" + char(34)) > 0))
+    _w59_expect Q5907-1 "(_rc == 0 & r(N) == 74 & `s07_a' == 1)" `"missing: rc `=_rc' N `r(N)', `_gf_plot'"'
+    capture noisily _dash_extra donut price weight length [aweight=mpg] if foreign, hole(0)
+    _w59_expect Q5907-1 "(_rc == 0 & r(N) == 22)" "three variables, a weight, if: rc `=_rc' N `r(N)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    _w59_expect Q5907-1 `"("`_gf_if'" == "if foreign" & "`_gf_vars'" == "price weight length mpg")"' `"if and vars handed on: `_gf_if', `_gf_vars'"'
+    generate s07_neg = -price
+    foreach s07_c in "price, over(rep78) hole(100)|198" "price, over(rep78) hole(-1)|198" "price, over(rep78) hole(abc)|198" "price mpg, over(rep78)|198" "|198" "make|109" "price [iweight=weight]|101" "price, over(rep78) nosuch|198" "s07_neg, over(rep78)|459" "price, over(nosuch)|111" {
+        tokenize "`s07_c'", parse("|")
+        if "`1'" == "|" {
+            local 3 `2'
+            local 1 ""
+        }
+        capture noisily _dash_extra donut `1'
+        _w59_expect Q5907-1 "(_rc == `3')" "donut `1': rc `=_rc', expected `3'"
+    }
+    _w59_done Q5907-1 "donut reads graph pie's grammar and its own hole() and total"
+
+    // ------------------------------------------------------------
+    // Q5907-2: radialbar.  (stat) yvar, over() required; group(),
+    // inner(), scale(), sort, descending, angle0(), missing; r(N) the
+    // rows drawn and r(k) the bars.
+    // ------------------------------------------------------------
+    capture noisily _dash_extra radialbar price, over(rep78)
+    _w59_expect Q5907-2 "(_rc == 0 & r(N) == 69 & r(k) == 5)" "price, over(rep78): rc `=_rc' N `r(N)' k `r(k)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s07_a 1
+    foreach s07_p in stat|mean over|rep78 inner|30 angle0|90 scale|linear sort|0 descending|0 {
+        tokenize "`s07_p'", parse("|")
+        mata: st_local("s07_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s07_a = `s07_a' & `s07_b'
+    }
+    mata: st_local("s07_b", strofreal(strpos(st_local("_gf_opts"), "ytitle(" + char(34) + char(34) + ")") > 0 & strpos(st_local("_gf_plot"), char(34) + "group" + char(34)) == 0))
+    _w59_expect Q5907-2 `"(`s07_a' == 1 & `s07_b' == 1 & "`_gf_key'" == "radialbar" & "`_gf_vars'" == "price rep78")"' `"defaults handed on: vars `_gf_vars', `_gf_opts', `_gf_plot'"'
+    capture noisily _dash_extra radialbar (p75) mpg [fweight=rep78], over(rep78) group(foreign) inner(45) scale(sqrt) sort descending angle0(0) missing color(navy orange)
+    _w59_expect Q5907-2 "(_rc == 0 & r(N) == 69 & r(k) == 8)" "(p75), group(foreign): rc `=_rc' N `r(N)' k `r(k)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s07_a 1
+    foreach s07_p in stat|p75 group|foreign inner|45 angle0|0 scale|sqrt sort|1 descending|1 weight|fweight wexp|rep78 "colors|navy orange" {
+        tokenize "`s07_p'", parse("|")
+        mata: st_local("s07_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s07_a = `s07_a' & `s07_b'
+    }
+    mata: st_local("s07_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "glabels" + char(34) + ":" + char(34) + "Domestic" + char(92) + "tForeign" + char(34)) > 0))
+    _w59_expect Q5907-2 `"(`s07_a' == 1 & `s07_b' == 1 & "`_gf_vars'" == "mpg rep78 foreign")"' `"options handed on: vars `_gf_vars', `_gf_plot'"'
+    capture noisily _dash_extra radialbar (count) price, over(rep78) group(foreign) missing
+    _w59_expect Q5907-2 "(_rc == 0 & r(N) == 74 & r(k) == 10)" "missing keeps the rows with no level: rc `=_rc' N `r(N)' k `r(k)'"
+    foreach s07_c in "price|198" "(foo) price, over(rep78)|198" "price mpg, over(rep78)|103" "make, over(rep78)|109" "price, over(rep78 foreign)|103" "price, over(rep78) group(foreign mpg)|103" "price, over(rep78) inner(99)|198" "price, over(rep78) inner(x)|198" "price, over(rep78) scale(cube)|198" "price, over(rep78) angle0(up)|198" "price, over(nosuch)|111" "price [iweight=weight], over(rep78)|101" "price if price > 1e9, over(rep78)|2000" {
+        tokenize "`s07_c'", parse("|")
+        capture noisily _dash_extra radialbar `1'
+        _w59_expect Q5907-2 "(_rc == `3')" "radialbar `1': rc `=_rc', expected `3'"
+    }
+    _w59_done Q5907-2 "radialbar's statistic, bars and options are as typed"
+
+    // ------------------------------------------------------------
+    // Q5907-3: each type saves a page, under by() too, and both join a
+    // dashboard with a filter and a link.
+    // ------------------------------------------------------------
+    capture noisily dash donut price, over(rep78) by(foreign) total saving("`w59_work'/q59073a.html", replace)
+    _w59_expect Q5907-3 "(_rc == 0 & r(N) == 69)" "dash donut, by(): rc `=_rc' N `r(N)'"
+    capture confirm file "`w59_work'/q59073a.html"
+    _w59_expect Q5907-3 "(_rc == 0)" "dash donut saved no page"
+    capture noisily dash radialbar (median) price, over(rep78) by(foreign) scale(log) saving("`w59_work'/q59073b.html", replace)
+    _w59_expect Q5907-3 "(_rc == 0 & r(N) == 69 & r(k) == 5)" "dash radialbar, by(): rc `=_rc' N `r(N)' k `r(k)'"
+    capture confirm file "`w59_work'/q59073b.html"
+    _w59_expect Q5907-3 "(_rc == 0)" "dash radialbar saved no page"
+    capture dash clear
+    capture noisily dash donut, over(rep78) total name(q59073d)
+    _w59_expect Q5907-3 "(_rc == 0)" "dash donut, name() rc `=_rc'"
+    capture noisily dash radialbar mpg, over(rep78) group(foreign) name(q59073r)
+    _w59_expect Q5907-3 "(_rc == 0)" "dash radialbar, name() rc `=_rc'"
+    capture noisily dash build, saving("`w59_work'/q59073c.html") replace filter(foreign, type(dropdown)) link(_all)
+    _w59_expect Q5907-3 "(_rc == 0)" "dash build of both rc `=_rc'"
+    cert_file_has "`w59_work'/q59073c.html", needle("dash_x_radialbar")
+    _w59_expect Q5907-3 "(r(found) == 1)" "the built page lacks the page function dash_x_radialbar"
+    _w59_done Q5907-3 "both types save a page and join a filtered, linked dashboard"
+
+    foreach s07_f in q59073a q59073b q59073c {
+        capture erase "`w59_work'/`s07_f'.html"
+    }
+    capture drop s07_neg
+    capture dash clear
+    display as text "S07 end " c(current_date) " " c(current_time)
+}
+* ==== end S07 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

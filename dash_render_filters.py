@@ -2866,6 +2866,12 @@ function dash_shapes_place_bar(table, groups, spec) {
 // the texts as lines; '' and no place for a slice the label is not for
 // and for a slice of nothing.  A label's `turn' (radians) is the angle
 // of its first text, column la<k>, 0 for the others.
+// pie.hole (dash donut: a share of the radius, 0 to under 1) adds the
+// column rin, each slice's inner radius, and a label that is not
+// outside then stands in the middle of the ring.  pie.total ({text})
+// adds the one text of the hole, columns tx, ty and tt, on the first
+// slice's row at the unexploded centre: the text typed, or with none
+// the slices' total as a slice's value is written.
 function dash_shapes_pie_fill(slots, table, spec, wsum) {
     const SEP = String.fromCharCode(31);
     const P = spec.prefix + '_';
@@ -2933,8 +2939,20 @@ function dash_shapes_pie_fill(slots, table, spec, wsum) {
     out[P + 'cx'] = cx;
     out[P + 'cy'] = cy;
     out[P + 'rad'] = value.map(() => R);
+    const hole = (pie.hole === undefined || pie.hole === null) ? 0
+        : Math.min(0.99, Math.max(0, Number(pie.hole) || 0));
+    if (pie.hole !== undefined && pie.hole !== null) out[P + 'rin'] = value.map(() => R * hole);
+    if (pie.total) {
+        const s0 = stats[0] || ['', ''];
+        const whole = pie.total.text ? String(pie.total.text)
+            : dash_kpi_text(total, s0[1] ? (formats[s0[1]] || '%9.0g') : '%9.0g',
+                null, s0[1] ? storage[s0[1]] : undefined);
+        out[P + 'tx'] = value.map((v, r) => r === 0 ? 0 : NaN);
+        out[P + 'ty'] = value.map((v, r) => r === 0 ? 0 : NaN);
+        out[P + 'tt'] = value.map((v, r) => r === 0 ? whole : '');
+    }
     (pie.labels || []).forEach(function (L, k) {
-        const d = (L.outside ? R : R * 2 / 3) + (Number(L.gap) || 0) / 50;
+        const d = (L.outside ? R : hole > 0 ? R * (1 + hole) / 2 : R * 2 / 3) + (Number(L.gap) || 0) / 50;
         const fmt = L.fmt || '%6.4g';
         const lt = [];
         for (let r = 0; r < n; r++) {
@@ -5134,7 +5152,204 @@ function dash_x_stack(frame, spec) {
     });
     return out;
 }
-const DASH_CMD = {hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, ellipse: dash_x_ellipse, strip: dash_x_strip, stackarea: dash_x_stack, streamgraph: dash_x_stack, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
+// Round marks over lo to hi, about n of them: steps of 1, 2 or 5 times a
+// power of ten, from the last mark at or below lo to the first at or
+// above hi.
+function dash_x_marks(lo, hi, n) {
+    if (!(hi > lo)) hi = lo + 1;
+    const raw = (hi - lo) / Math.max(1, n);
+    const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const m = raw / p;
+    const step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+    const out = [];
+    const a = Math.floor(lo / step + 1e-9), b = Math.ceil(hi / step - 1e-9);
+    for (let i = a; i <= b; i++) out.push(Number((i * step).toPrecision(12)));
+    return out;
+}
+// dash radialbar: one bar a category, standing round a circle.  A bar is
+// a level of spec.over (dash_x_row_levels), or under spec.group
+// ({over, levels, labels, otype, miss}: a second grouping read the same
+// way) a level within a group; its value is spec.stat of spec.y over its
+// rows with a number there (dash_stat_value, under spec.wvar's weight;
+// "count" counts them).  The bars are spec.slots when given ([[group,
+// level], ...]: the build's, kept when a filter moves, a bar with no row
+// then having no value), else those with a row: by group, then by level,
+// or under spec.sort by value, least first; spec.descending turns the
+// order round.
+//
+// The circle: the bars start spec.angle0 degrees counter-clockwise from
+// three o'clock (90: twelve o'clock) and run clockwise, each in a slot
+// of equal angle of which it fills four fifths; one slot is left empty
+// at the start, where the rings' values are written, and half a slot
+// between two groups.  A bar runs from the ring of zero out to its value
+// between the radii .62 * spec.inner / 100 and .62 (the rest of the
+// circle of radius 1 is the bands' and the labels'); a value below zero
+// runs inward.  The scale is spec.scale: "linear" over dash_x_marks of
+// the values and zero; "sqrt" the root, from zero; "log" over the whole
+// powers of ten round the values; under the last two a value that is
+// not above zero has no bar.
+//
+// One row a bar: P_a0 < P_a1 its edges (radians), P_r0 < P_r1 its radii
+// (NaN with no value), P_label, P_group (its group's label), P_series
+// (its group's index), P_slot ([group, level]), P_value, P_text (the
+// value in spec.fmt, the variable's format; a count as it is), P_n,
+// P_members, P_fill (spec.paint.fill by group), and its label's place
+// outside the circle: P_lx, P_ly, P_la (its angle, read left to right)
+// and P_lal ("left" or "right").  spec.flat "rings": one row a mark of
+// the scale (one too near the next one out is left out), P_rr its
+// radius, P_rt its text, P_rx, P_ry the text's place and P_ra its
+// angle, across the radius.  spec.flat "bands": one row a group, P_b0 < P_b1 its edges,
+// P_bl its label, P_bfill, P_bx, P_by, P_ba, the label's place and angle.
+function dash_x_radialbar(frame, spec) {
+    const P = spec.prefix + "_";
+    const rid = frame[spec.row_id] || [];
+    const y = frame[spec.y] || [];
+    const w = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const lv = dash_x_row_levels(frame, spec);
+    const G = spec.group || null;
+    const gspec = G ? Object.assign({}, G, {row_id: spec.row_id, rows: spec.rows}) : null;
+    const gl = G ? dash_x_row_levels(frame, gspec) : null;
+    const count = spec.stat === "count";
+    const cells = new Map();
+    for (let i = 0; i < rid.length; i++) {
+        if (lv[i] < 0 || (gl && gl[i] < 0)) continue;
+        if (y[i] === null || y[i] === undefined || !Number.isFinite(y[i])) continue;
+        const key = (gl ? gl[i] : 0) + ":" + lv[i];
+        let c = cells.get(key);
+        if (!c) { c = {g: gl ? gl[i] : 0, l: lv[i], vals: [], ws: [], ids: []}; cells.set(key, c); }
+        c.vals.push(count ? 1 : y[i]); c.ws.push(w ? w[i] : 1); c.ids.push(rid[i]);
+    }
+    const value_of = c => (c && c.vals.length)
+        ? dash_stat_value(c.vals, c.ws, w ? (spec.wkind || "") : "", spec.stat, !!w) : NaN;
+    let slots = spec.slots;
+    if (!slots) {
+        const list = Array.from(cells.values());
+        for (const c of list) c.v = value_of(c);
+        list.sort((a, b) => (a.g - b.g) || (spec.sort ? ((a.v - b.v) || (a.l - b.l)) : (a.l - b.l)));
+        if (spec.descending) {
+            // The groups keep their order; the bars turn within each.
+            list.reverse();
+            list.sort((a, b) => a.g - b.g);
+        }
+        slots = list.map(c => [c.g, c.l]);
+    }
+    const k = slots.length;
+    const vals = slots.map(s => {
+        const v = value_of(cells.get(s[0] + ":" + s[1]));
+        return (v === null || v === undefined || !Number.isFinite(v)) ? NaN : v;
+    });
+    // The scale.
+    const scale = spec.scale || "linear";
+    const drawn = vals.filter(v => Number.isFinite(v) && (scale === "linear" || v > 0));
+    let marks, at;
+    if (scale === "log") {
+        const lo = drawn.length ? Math.min(...drawn) : 1, hi = drawn.length ? Math.max(...drawn) : 10;
+        let a = Math.floor(Math.log10(lo) + 1e-12), b = Math.ceil(Math.log10(hi) - 1e-12);
+        if (b <= a) b = a + 1;
+        marks = [];
+        for (let e = a; e <= b; e++) marks.push(Math.pow(10, e));
+        at = v => v > 0 ? (Math.log10(v) - a) / (b - a) : NaN;
+    } else if (scale === "sqrt") {
+        marks = dash_x_marks(0, drawn.length ? Math.max(...drawn) : 1, 4);
+        const top = Math.sqrt(marks[marks.length - 1]);
+        at = v => v >= 0 ? Math.sqrt(v) / top : NaN;
+    } else {
+        marks = dash_x_marks(Math.min(0, ...drawn), Math.max(0, ...drawn), 4);
+        const a = marks[0], b = marks[marks.length - 1];
+        at = v => (v - a) / (b - a);
+    }
+    const RB = 0.62, R0 = RB * Math.min(95, Math.max(0, Number(spec.inner) || 0)) / 100;
+    const rad = f => R0 + (RB - R0) * Math.min(1, Math.max(0, f));
+    const zero = scale === "linear" ? at(0) : 0;
+    // The slots: one empty at the start, half a one between two groups.
+    let breaks = 0;
+    for (let s = 1; s < k; s++) if (slots[s][0] !== slots[s - 1][0]) breaks++;
+    if (G && k > 1 && slots[0][0] !== slots[k - 1][0]) breaks++;
+    const unit = 2 * Math.PI / (k + 1 + breaks / 2);
+    const deg = Number(spec.angle0);
+    const from = (Number.isFinite(deg) ? deg : 90) * Math.PI / 180;
+    const mid = [];
+    let pos = 1;
+    for (let s = 0; s < k; s++) {
+        if (s > 0 && slots[s][0] !== slots[s - 1][0]) pos += 0.5;
+        mid.push(from - (pos + 0.5) * unit);
+        pos += 1;
+    }
+    const turn = a => {
+        // A text along angle a, read left to right.
+        const c = Math.cos(a);
+        return c < -1e-9 ? [a + Math.PI, "right"] : [a, "left"];
+    };
+    const out = {};
+    if (spec.flat === "rings") {
+        // From the outermost in, a mark too near the last one kept is
+        // left out (the root and the logarithm crowd them).
+        const shown = [];
+        let last = Infinity;
+        for (let i = marks.length - 1; i >= 0; i--) {
+            const r = rad(at(marks[i]));
+            if (last - r >= 0.06 || last === Infinity) { shown.unshift(marks[i]); last = r; }
+        }
+        out[P + "rr"] = shown.map(m => rad(at(m)));
+        out[P + "rt"] = shown.map(m => dash_x_num(m));
+        out[P + "rx"] = out[P + "rr"].map(r => r * Math.cos(from - unit * 0.5));
+        out[P + "ry"] = out[P + "rr"].map(r => r * Math.sin(from - unit * 0.5));
+        // Written across the radius, so two marks never run together.
+        let across = from - unit * 0.5 - Math.PI / 2;
+        if (Math.cos(across) < -1e-9) across += Math.PI;
+        out[P + "ra"] = shown.map(() => across);
+        return out;
+    }
+    const fills = (spec.paint || {}).fill || ["#0072B2"];
+    if (spec.flat === "bands") {
+        for (const c of ["b0", "b1", "bl", "bfill", "bx", "by", "ba"]) out[P + c] = [];
+        if (!G) return out;
+        let s = 0;
+        while (s < k) {
+            let e = s;
+            while (e + 1 < k && slots[e + 1][0] === slots[s][0]) e++;
+            const hi = mid[s] + unit * 0.45, lo = mid[e] - unit * 0.45, m = (hi + lo) / 2;
+            out[P + "b0"].push(lo); out[P + "b1"].push(hi);
+            out[P + "bl"].push(dash_x_level_label(gspec, slots[s][0]));
+            out[P + "bfill"].push(fills[slots[s][0] % fills.length]);
+            out[P + "bx"].push(0.675 * Math.cos(m)); out[P + "by"].push(0.675 * Math.sin(m));
+            // Along the band, upright: across the radius.
+            let t = m - Math.PI / 2;
+            if (Math.sin(m) < 0) t += Math.PI;
+            out[P + "ba"].push(t);
+            s = e + 1;
+        }
+        return out;
+    }
+    const names = ["a0", "a1", "r0", "r1", "label", "group", "series", "slot", "value", "text", "n",
+                   "members", "fill", "lx", "ly", "la", "lal"];
+    for (const c of names) out[P + c] = [];
+    const LR = G ? 0.725 : 0.645;
+    for (let s = 0; s < k; s++) {
+        const c = cells.get(slots[s][0] + ":" + slots[s][1]);
+        const v = vals[s], f = Number.isFinite(v) ? at(v) : NaN;
+        const ok = Number.isFinite(f);
+        const ra = ok ? rad(zero) : NaN, rb = ok ? rad(f) : NaN;
+        out[P + "a0"].push(mid[s] - unit * 0.4); out[P + "a1"].push(mid[s] + unit * 0.4);
+        out[P + "r0"].push(Math.min(ra, rb)); out[P + "r1"].push(Math.max(ra, rb));
+        out[P + "label"].push(dash_x_level_label(spec, slots[s][1]));
+        out[P + "group"].push(G ? dash_x_level_label(gspec, slots[s][0]) : "");
+        out[P + "series"].push(slots[s][0]);
+        out[P + "slot"].push([slots[s][0], slots[s][1]]);
+        out[P + "value"].push(v);
+        out[P + "text"].push(!Number.isFinite(v) ? ""
+            : (spec.fmt && !count) ? String(dash_kpi_text(v, spec.fmt, null, spec.storage)).trim()
+            : dash_x_num(v));
+        out[P + "n"].push(c ? c.ids.length : 0);
+        out[P + "members"].push(c ? c.ids : []);
+        out[P + "fill"].push(fills[slots[s][0] % fills.length]);
+        const t = turn(mid[s]);
+        out[P + "lx"].push(LR * Math.cos(mid[s])); out[P + "ly"].push(LR * Math.sin(mid[s]));
+        out[P + "la"].push(t[0]); out[P + "lal"].push(t[1]);
+    }
+    return out;
+}
+const DASH_CMD = {radialbar: dash_x_radialbar, hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, ellipse: dash_x_ellipse, strip: dash_x_strip, stackarea: dash_x_stack, streamgraph: dash_x_stack, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

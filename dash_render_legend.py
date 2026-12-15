@@ -2995,7 +2995,7 @@ def _dash_layer_series(plot, var_labels=None, default_level=None,
     opts = plot.get("options")
     opts = opts if isinstance(opts, dict) else {}
     ptype = str(plot.get("type", "") or "").strip().lower()
-    if ptype in getattr(GlyphMapper, "_SHAPE_ROWS", ()):
+    if _dash_shape_row(ptype):
         # WP-52 GB-3: a graph family's layer titles its value axis alone.
         return _dash_family_series(plot)
     # WP-46 RH-3: a range source drawn as a yx type (dash.ado's

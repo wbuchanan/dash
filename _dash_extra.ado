@@ -63,7 +63,7 @@ program _dash_extra, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another type's grammar is
     // a program in memory.
-    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph
+    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar
     if !`: list _ex_type in _ex_own' capture program list _dash_extra_k_`_ex_type'
     else capture
     if _rc {
@@ -1075,6 +1075,185 @@ program _dash_extra_k_streamgraph, rclass
     args text_sc opts_sc plot_sc vars_sc touse word
     _dash_extra_stacked 1 `text_sc' `opts_sc' `plot_sc' `vars_sc' `touse'
     return add
+end
+
+// ================================================================
+// _dash_extra_k_donut  -- dash donut's grammar
+// ================================================================
+// graph pie's three forms and every option of graph pie, read by graph
+// pie's own grammar (_dash_graph, its refusals in Stata's words and
+// codes), plus two of dash donut's own: hole(#), the hole's radius in
+// percent of the ring's (0 to under 100; 50 with none typed; 0 is the
+// pie), and total or total(text), one text in the hole -- the text
+// typed, or the slices' total.  The plot is graph pie's with the type
+// donut and these.  With no positive slice nothing is drawn, as graph
+// pie draws nothing.  r(N) the rows read.
+// ================================================================
+program _dash_extra_k_donut, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "hole:hole total:total totalword:total!")
+    local hole 50
+    if `_ct_n_hole' {
+        capture confirm number `_ct_hole'
+        if _rc | `_ct_n_hole' > 1 {
+            display as error "option hole() incorrectly specified"
+            exit 198
+        }
+        if !(`_ct_hole' >= 0 & `_ct_hole' < 100) {
+            display as error "hole() must be 0 or more and less than 100"
+            exit 198
+        }
+        local hole `_ct_hole'
+    }
+    local total = (`_ct_n_total' + `_ct_n_totalword') > 0
+    mata: st_local("ttext", strtrim(st_local("_ct_total")))
+    mata: st_local("ttext", ustrregexm(st_local("ttext"), "^" + char(34) + "(.*)" + char(34) + "$") ? ustrregexs(1) : st_local("ttext"))
+    tempname cmd_sc
+    mata: st_strscalar(st_local("cmd_sc"), "gpie " + st_strscalar(st_local("text_sc")) + " if " + st_local("touse") + (strtrim(st_local("_ct_rest")) != "" ? ", " + st_local("_ct_rest") : ""))
+    mata: st_local("cmd", st_strscalar(st_local("cmd_sc")))
+    capture scalar drop `cmd_sc'
+    _dash_graph `cmd'
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    // The rows read: those of if and in, less a row with no over()
+    // value unless missing is typed.
+    mata: _dash_cmd_take(st_local("_ct_rest"), "over:over missing:missing!")
+    if `_ct_n_over' & !`_ct_n_missing' {
+        capture unab _dn_over : `_ct_over'
+        if !_rc markout `touse' `_dn_over', strok
+    }
+    quietly count if `touse'
+    return scalar N = r(N)
+    if `: length local _gf_plot' {
+        mata: st_local("_gf_plot", subinstr(st_local("_gf_plot"), char(34) + "type" + char(34) + ":" + char(34) + "gpie" + char(34), char(34) + "type" + char(34) + ":" + char(34) + "donut" + char(34), 1))
+        mata: st_local("_gf_plot", subinstr(st_local("_gf_plot"), char(34) + "options" + char(34) + ":{", char(34) + "options" + char(34) + ":{" + char(34) + "hole" + char(34) + ":" + char(34) + "`hole'" + char(34) + "," + char(34) + "total" + char(34) + ":" + char(34) + "`total'" + char(34) + "," + char(34) + "total_text" + char(34) + ":" + char(34) + _dash_json_escape(st_local("ttext")) + char(34) + ",", 1))
+    }
+    mata: st_strscalar(st_local("plot_sc"), st_local("_gf_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_gf_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_local("_gf_opts"))
+end
+
+// ================================================================
+// _dash_extra_k_radialbar  -- dash radialbar [(stat)] yvar, over(catvar)
+// ================================================================
+// One bar a level of over() (one variable, numeric or string; required),
+// its length (stat) of yvar over the level's rows: mean with none typed,
+// or one of median sum count min max sd var cv semean sebinomial
+// sepoisson iqr range rawsum skewness kurtosis p1 to p99.  Own options:
+// group(var) gathers the bars by a second variable under a band a group;
+// inner(#) the hole's radius in percent of the bars' (0 to 95; 30);
+// scale(linear|sqrt|log); sort the bars by value (within a group),
+// descending the other way round; angle0(#) where the first bar starts,
+// degrees counter-clockwise from three o'clock (90); missing keeps the
+// rows with no level (of over() and of group()) as a last bar or group;
+// the look color() fcolor() lcolor() lwidth() fintensity() (a list a
+// group).  r(N) the rows drawn, r(k) the bars.
+// ================================================================
+program _dash_extra_k_radialbar, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    mata: st_local("0", strtrim(st_strscalar(st_local("text_sc"))))
+    local stat mean
+    mata: st_local("hasstat", strofreal(ustrregexm(st_local("0"), "^\(([^()]*)\)(.*)$")))
+    if `hasstat' {
+        mata: st_local("stat", strtrim(ustrregexs(1)))
+        mata: st_local("0", ustrregexs(2))
+        local known mean median sum count min max sd var cv semean sebinomial sepoisson iqr range rawsum skewness kurtosis
+        mata: st_local("pct", strofreal(ustrregexm(st_local("stat"), "^p([1-9][0-9]?)$")))
+        if !`pct' & !`: list stat in known' {
+            mata: _dash_say("err", "(", st_local("stat"), ") is not a statistic dash radialbar knows")
+            exit 198
+        }
+    }
+    syntax varlist(min=1 max=1 numeric) [fweight aweight pweight]
+    local yv `varlist'
+    _dash_extra_weight wv `weight' `exp'
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "over:over group:group inner:inner scale:scale angle0:angle0 sort:sort! descending:descending! missing:missing! color:color fcolor:fcolor lcolor:lcolor lwidth:lwidth fintensity:fintensity")
+    if !`_ct_n_over' {
+        display as error "option over() required"
+        exit 198
+    }
+    foreach o in over group {
+        local `o' ""
+        if `_ct_n_`o'' {
+            capture unab `o' : `_ct_`o'', max(1)
+            if _rc == 103 {
+                display as error "too many variables specified"
+                exit 103
+            }
+            else if _rc unab `o' : `_ct_`o'', max(1)
+            if !`_ct_n_missing' markout `touse' ``o'', strok
+        }
+    }
+    local inner 30
+    if `_ct_n_inner' {
+        capture confirm number `_ct_inner'
+        if _rc {
+            display as error "option inner() incorrectly specified"
+            exit 198
+        }
+        if !(`_ct_inner' >= 0 & `_ct_inner' <= 95) {
+            display as error "inner() must be between 0 and 95"
+            exit 198
+        }
+        local inner `_ct_inner'
+    }
+    local angle0 90
+    if `_ct_n_angle0' {
+        capture confirm number `_ct_angle0'
+        if _rc {
+            display as error "option angle0() incorrectly specified"
+            exit 198
+        }
+        local angle0 `_ct_angle0'
+    }
+    local scale linear
+    if `_ct_n_scale' {
+        local scale = strtrim(`"`_ct_scale'"')
+        if !inlist(`"`scale'"', "linear", "sqrt", "log") {
+            display as error "option scale() incorrectly specified"
+            exit 198
+        }
+    }
+    _dash_extra_rows `touse' `yv' `wv'
+    local N = r(N)
+    mata: _dash_extra_levels("`over'", "`touse'", `_ct_n_missing', "", "", 0)
+    local gl ""
+    local gb ""
+    local gt ""
+    local gm 0
+    if "`group'" != "" {
+        local ol : copy local _ex_olevels
+        local ob : copy local _ex_olabels
+        local ot `_ex_otype'
+        local om `_ex_omiss'
+        mata: _dash_extra_levels("`group'", "`touse'", `_ct_n_missing', "", "", 0)
+        local gl : copy local _ex_olevels
+        local gb : copy local _ex_olabels
+        local gt `_ex_otype'
+        local gm `_ex_omiss'
+        local _ex_olevels : copy local ol
+        local _ex_olabels : copy local ob
+        local _ex_otype `ot'
+        local _ex_omiss `om'
+    }
+    tempvar tag
+    quietly egen byte `tag' = tag(`group' `over') if `touse', missing
+    quietly count if `tag' == 1 & `touse'
+    local k = r(N)
+    tempname rest_sc
+    // A circle has no axis: no title is drawn for one.
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_local("_ct_rest"), "y", "", 0, ""))
+    _dash_extra_by `touse' 0 `rest_sc'
+    mata: _xp = ("stat", "`stat'", "over", "`over'", "olevels", st_local("_ex_olevels"), "olabels", st_local("_ex_olabels"), "otype", "`_ex_otype'", "omiss", "`_ex_omiss'", "group", "`group'", "glevels", st_local("gl"), "glabels", st_local("gb"), "gtype", "`gt'", "gmiss", "`gm'", "inner", _dash_extra_num(`inner'), "angle0", _dash_extra_num(`angle0'), "scale", "`scale'", "sort", "`_ct_n_sort'", "descending", "`_ct_n_descending'", "weight", "`weight'", "wexp", "`wv'", "colors", st_local("_ct_color"), "fcolors", st_local("_ct_fcolor"), "lcolors", st_local("_ct_lcolor"), "lwidth", st_local("_ct_lwidth"), "fintensity", st_local("_ct_fintensity"), "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    mata: _dash_extra_plot("radialbar", "`yv'", "", _xp, "`yv' `over' `group' `wv' `_ex_byvars'")
+    mata: mata drop _xp
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    capture scalar drop `rest_sc'
+    return scalar N = `N'
+    return scalar k = `k'
 end
 
 // ================================================================
