@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0, unreleased
+
+### New in WP-59
+
+- Nothing a user can type yet: the certification script of the graph types Stata does not have is in place.
+
 ## 0.8.0, 15dec2026
 
 ### New in WP-58
