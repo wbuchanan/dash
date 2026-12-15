@@ -7874,6 +7874,12 @@
   - Suggested fix: Beside the panels, the page sets the cell's width from its drawn labels and title, and keeps the title's distance from the axis in step with the labels' size.
   - Resolution: Fixed 15dec2026. Pinned by test_by_cells_browser.py::TestTheTitleIsPainted::test_ytitle (the band inside the cell and at least 10 px wide, the title's left at or past the labels' right; seen failing with the fix off: band 3 px). Pages of hexbin and heatmap under by() redrawn at 1300 px and looked at.
 
+- [x] Title: A waterfall's bar labels were cut off at the end of the value axis when no bar rose past the axis' last tick
+  - File Names and Line Numbers: dash_render_filters.py dash_x_waterfall; dash_render_extra.py _map_waterfall
+  - Description: Found 15dec2026 (WP-59 59-10) on the gallery page of `dash waterfall (mean) net, over(rep78) subtotal(3) blabel(bar)`, whose bars all fall below zero: the labels of the bars that start at zero stood above the plot's top edge and were drawn cut in half.  The value axis held the bars' ends only, not the labels beyond them.
+  - Suggested fix: Let the value axis hold where each label ends: the bar's end and the label's height (its width when the bars lie).
+  - Resolution: Fixed 15dec2026. Pinned by test_extra_types.py::TestTreemapAndWaterfall::test_a_waterfalls_running_total and TestTheLayers::test_a_waterfalls_bars_and_connectors (seen failing before the fix). The gallery page rebuilt and looked at: every label whole, standing and lying.
+
 - [ ] Title: Five release-tier browser checks of by()'s legend and outer y axis fail on the saved page (found failing on c0cb372a, before WP-59 59-03's changes)
   - File Names and Line Numbers: test/test_legend_span_browser.py TestByLegendWithoutSpan::test_3_oclock_is_centred_on_the_panels_height, TestByLegendInAHole::test_the_legend_sits_at_its_compass_in_the_hole (three positions); test/test_by_axes_keys_browser.py::test_the_png_holds_the_pages_ink[stcolor]
   - Description: Found 15dec2026 while checking a by() colour key fix; the same five fail on the commit before it, so they are not that fix's. Measured: the 3 o'clock legend's canvas ends 1 px short of the panels' right (1060.6 against 1061.6); a legend in an at() hole ends 13.5 px left of its hole's right edge (1369.1 against 1382.6); the saved PNG of `dash_by_yaxis_0` holds 480 dark px where the page holds 135. These tests run only in the release tier, so the commit that broke them is not known.

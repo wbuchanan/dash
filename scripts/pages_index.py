@@ -61,7 +61,8 @@ GALLERY_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 #: The footer's first sentence on a gallery page.
 GALLERY_NOTE = ("Each page is a dash build of examples of Stata's graph commands: "
                 "Stata's own graph of each command beside the live graph dash "
-                "draws from it.")
+                "draws from it. The pages of the graph types Stata does not have "
+                "hold dash's graph alone.")
 #: The pages of Stata's other graph commands, in the menu's order: page
 #: name -> the Stata command it shows (bar.html and dot.html are twoway's).
 FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "graph dot",
@@ -133,7 +134,22 @@ FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "gra
                  "categraph": "categraph", "irtgraph": "irtgraph",
                  "bayesgraph": "bayesgraph", "bmagraph": "bmagraph",
                  # WP-58: the forest plot and the maps.
-                 "metaforestplot": "meta forestplot", "grmap": "grmap"}
+                 "metaforestplot": "meta forestplot", "grmap": "grmap",
+                 # WP-59: the graph types Stata does not have (OWN_PAGES).
+                 "hexbin": "dash hexbin", "heatmap": "dash heatmap",
+                 "ridgeline": "dash ridgeline", "violin": "dash violin",
+                 "ellipse": "dash ellipse", "strip": "dash strip",
+                 "stackarea": "dash stackarea",
+                 "streamgraph": "dash streamgraph", "donut": "dash donut",
+                 "radialbar": "dash radialbar", "treemap": "dash treemap",
+                 "waterfall": "dash waterfall",
+                 "candlestick": "dash candlestick",
+                 "parallel": "dash parallel"}
+#: The pages of the graph types Stata does not have: there is no Stata
+#: graph to put beside dash's, so a page holds dash's graphs alone.
+OWN_PAGES = ("hexbin", "heatmap", "ridgeline", "violin", "ellipse", "strip",
+             "stackarea", "streamgraph", "donut", "radialbar", "treemap",
+             "waterfall", "candlestick", "parallel")
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"

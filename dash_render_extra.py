@@ -1123,7 +1123,7 @@ def _map_waterfall(self, fig, source, yvar, xvar, options, view=None,
               (P + "rtext", "running total"), (P + "n", "rows")]
     _dash_extra_wire(fig, r, "waterfall", source, view, spec, names,
                      [(t, "@{%s}" % c) for c, t in fields], fields)
-    place, value = [P + "p0", P + "p1"], [P + "lo", P + "hi", P + "by"]
+    place, value = [P + "p0", P + "p1"], [P + "lo", P + "hi", P + "be"]
     _dash_extra_hull(r, value if lying else place,
                      place if lying else value)
     return r

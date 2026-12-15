@@ -84,6 +84,9 @@ FAMILY_PATH = os.path.join(REPO, "scripts", "corpus", "family_examples.txt")
 #: The graph families' pages, in the order they are built: page name -> the
 #: Stata command it shows (D-52-08.h: bar.html and dot.html are twoway's).
 FAMILY_LABELS = pages_index.FAMILY_LABELS
+#: The pages of the graph types Stata does not have (WP-59): dash's
+#: graphs alone, two a row, with no Stata panel (write_page, panel_page).
+OWN_PAGES = pages_index.OWN_PAGES
 
 #: Frames one Stata session held, `default' included (measured 22oct2026: 99 created).
 FRAME_LIMIT = 100
@@ -218,11 +221,15 @@ def family_page(cmd):
     by its key in that table, so every spelling Stata takes has its
     command's page ("irf cg" is on "irfcgraph", "sts" alone on
     "stsgraph", "stcurv" on "stcurve"); COMMAND_PAGES' for histogram,
-    kdensity, lowess and lpoly; None for any other command."""
+    kdensity, lowess and lpoly; the word of a graph type Stata does not
+    have ("treemap"; sunflower, which dash draws as hexbin, is on
+    "hexbin"); None for any other command."""
     m = _TWO_WORDS_RE.match(cmd)
     if not m:
         return None
     w1, w2 = m.group(1), m.group(2) or ""
+    if w1 in dash_magic._EXTRA_WORDS:
+        return "hexbin" if w1 == "sunflower" else w1
     if (w1, w2) in dash_magic._TWO_WORD_COMMANDS:
         return dash_magic._KEY_OF[(w1, w2)][2:].replace("_", "")
     if w1 in dash_magic._BARE_COMMAND_WORDS:
@@ -278,7 +285,7 @@ def family_rows(path):
             ident = "\n".join(fit + [cmd])
             if page is None or data is None or ident in seen:
                 raise ValueError("gallery: %s line %d: %s" % (path, n, (
-                    "not a graph bar, graph hbar or graph dot command" if page is None else
+                    "not a command the gallery has a page for" if page is None else
                     "no data: line before it" if data is None else "listed twice")))
             seen.add(ident)
             rows.append({
@@ -289,7 +296,15 @@ def family_rows(path):
                 "verdict": {"gallery": True}})
             if fit:
                 rows[-1]["example"]["refit"] = list(fit)
+            if page in OWN_PAGES:
+                rows[-1]["example"]["own"] = True
     return rows
+
+
+def _own(row):
+    """Whether *row* is of a graph type Stata does not have: its page
+    shows dash's graph alone."""
+    return bool(row["example"].get("own"))
 
 
 def _family(row):
@@ -443,6 +458,12 @@ def captions(row, kind):
     return "", _clean(("Stata: " if _family(row) else "twoway: ") + cmd, ALT_MAX)
 
 
+def own_cell(k):
+    """(row, column), from 0, of the *k*-th graph (from 0) of a page of
+    OWN_PAGES: two graphs a row."""
+    return k // 2, k % 2
+
+
 # ---- panels -------------------------------------------------------------------
 
 PANEL_LABELS = {"twoway": "Stata on twoway", "dash": "Stata on dash"}
@@ -468,8 +489,11 @@ _DOC_RE = re.compile(r'(<script type="application/json" id="[^"]+">)(.*?)(</scri
 
 def panel_label(row, side):
     """The label above a row's "twoway" or "dash" panel: PANEL_LABELS', but
-    "Stata on graph bar" (hbar, dot) on the Stata side of a family's row."""
+    "Stata on graph bar" (hbar, dot) on the Stata side of a family's row,
+    and the command's own name ("dash treemap") on a row of OWN_PAGES."""
     family = _family(row)
+    if _own(row):
+        return family
     return "Stata on " + family if family and side == "twoway" else PANEL_LABELS[side]
 
 
@@ -551,6 +575,29 @@ def panel_page(path, rows, shown):
     if any(isinstance(c[0], dict) and str((c[0].get("attributes") or {}).get("name", ""))
            .startswith(_PANEL_NAME) for c in cells):
         return 0
+    if name[:-5].split("-")[0] in OWN_PAGES:
+        # dash's graphs alone, two a row: each in a panel of its own.
+        at = {(c[1], c[2]): c[0] for c in cells if len(c) == 3}
+        if len(at) != len(cells) or set(at) != {own_cell(k) for k in range(len(rows))}:
+            raise ValueError("gallery: %s's grid holds %d cells, not its %d graphs"
+                             % (name, len(cells), len(rows)))
+        out = []
+        for k, r in enumerate(rows):
+            label, cmd, _note = panel_texts(r, "dash", "live")
+            ident = "gallery-%d-dash" % (k + 1)
+            out.append([_panel(ident, "dash", [
+                _div(ident + "-label", _LABEL_HTML % html.escape(label)),
+                at[own_cell(k)],
+                _div(ident + "-command", _CMD_HTML % html.escape(cmd))]),
+                *own_cell(k)])
+        grid["attributes"]["children"] = out
+        if root is not grid:
+            # (write_page's title: the page's heading is the site's.)
+            root["attributes"]["children"] = [grid]
+        body = html.escape(json.dumps(docs, separators=(",", ":")), quote=False)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text[:m.start(2)] + body + text[m.end(2):])
+        return len(out)
     at = {}
     for c in cells:
         if len(c) != 3 or (c[1], c[2]) in at or c[2] not in (0, 1):
@@ -588,9 +635,15 @@ def panel_page(path, rows, shown):
 # ---- page do-files ------------------------------------------------------------
 
 def _header(repo):
-    return ["version 19", "set more off", "set linesize 255",
-            'adopath ++ "%s/"' % repo.rstrip("/"), "global dash_nobrowser 1",
-            "global dash_max_graphs 1000", "global dash_max_images 1000", "dash clear"]
+    """The first lines of a page's do-file.  With DASH_CORPUS_PYTHON_EXEC
+    set, the session's Python is that one, as a corpus run's is
+    (dash_run): for the session only, never `permanently'."""
+    out = ["version 19", "set more off", "set linesize 255",
+           'adopath ++ "%s/"' % repo.rstrip("/"), "global dash_nobrowser 1",
+           "global dash_max_graphs 1000", "global dash_max_images 1000"]
+    if os.environ.get("DASH_CORPUS_PYTHON_EXEC"):
+        out.append('set python_exec "%s"' % os.environ["DASH_CORPUS_PYTHON_EXEC"])
+    return out + ["dash clear"]
 
 
 def _image(path, name, cell, marker, label):
@@ -634,8 +687,14 @@ def write_page(page, rows, out_dir, page_dir, repo):
     for k, r in enumerate(rows, 1):
         i, kind = r["id"], kinds[r["id"]]
         lines.append("* row %d: %s (%s)" % (k, i, kind))
-        caps += list(captions(r, "twoway"))
-        lines += _image("%s/%s-twoway.svg" % (svg, i), "t%d" % k, "%d,1" % k, "IMAGE", i)
+        cell = "%d,2" % k
+        if _own(r):
+            # No Stata graph: dash's alone, two a row.
+            cell = "%d,%d" % tuple(v + 1 for v in own_cell(k - 1))
+        else:
+            caps += list(captions(r, "twoway"))
+            lines += _image("%s/%s-twoway.svg" % (svg, i), "t%d" % k, "%d,1" % k,
+                            "IMAGE", i)
         if kind == "live":
             if r["example"].get("refit"):
                 # A fitted model and margins' results are the session's,
@@ -645,7 +704,7 @@ def write_page(page, rows, out_dir, page_dir, repo):
             lines += ["frame %s: capture noisily %s"
                       % (frame_of[i], with_name(r["example"]["dash_cmd"], "g%d" % k)),
                       "local rc = _rc",
-                      "if `rc' == 0 local lay `\"`lay' g%d:%d,2\"'" % (k, k),
+                      "if `rc' == 0 local lay `\"`lay' g%d:%s\"'" % (k, cell),
                       'display "##GRAPH %s `rc\'"' % i]
         elif kind == "static" and r["dash"].get("svg"):
             caps += list(captions(r, "static"))
@@ -653,10 +712,16 @@ def write_page(page, rows, out_dir, page_dir, repo):
     # scheme(`c(scheme)'): each twoway example was drawn alone in the
     # session's scheme; without a page scheme, dash draws every graph that
     # names none in the first scheme() a graph on the page names.
-    # No title(): the page's heading is the site's (dress_pages).
+    # No title(): the page's heading is the site's (dress_pages).  A page
+    # of OWN_PAGES has no image panel, whose text is what makes dash build
+    # embed the part of BokehJS that draws a panel's label and command: it
+    # is built with a title, which is that kind of text, and panel_page
+    # takes the title out again.
+    own_title = ' title("%s")' % FAMILY_LABELS[page.split("-")[0]] \
+        if page.split("-")[0] in OWN_PAGES else ""
     lines += ["file close _cap",
               'capture noisily dash build, saving("%s/%s.html") replace '
-              "layout(`lay') scheme(`c(scheme)') nobrowser" % (out_dir, page),
+              "layout(`lay') scheme(`c(scheme)') nobrowser%s" % (out_dir, page, own_title),
               'display "##BUILD " _rc']
     with open(cap_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(caps) + "\n")
@@ -791,6 +856,10 @@ _KEY_FMT = ('<ul class="key" aria-label="Key">'
             '<li><span class="swatch dash"></span>Stata on dash: the live dash graph '
             "of the same command</li></ul>")
 _KEY_HTML = _KEY_FMT % "twoway"
+#: The key of a page of OWN_PAGES: dash's panel alone.
+_KEY_OWN = ('<ul class="key" aria-label="Key">'
+            '<li><span class="swatch dash"></span>The live dash graph of the '
+            "command under it</li></ul>")
 
 
 def _drawn(meta):
@@ -808,15 +877,19 @@ def page_hero(page, parts, n, meta):
     k = parts.index(page) + 1
     family = FAMILY_LABELS.get(pt)
     name = family or "twoway %s" % pt
-    title = "%s beside dash" % name + (
+    own = pt in OWN_PAGES
+    title = (name if own else "%s beside dash" % name) + (
         ", part %d of %d" % (k, len(parts)) if len(parts) > 1 else "")
-    lead = ("%d example%s of %s: each row puts Stata's %s beside the "
-            "live graph dash draws from the same %s. %s"
-            % (n, "" if n == 1 else "s", name, "graph" if family else "twoway graph",
-               "data and options" if family else "command", _drawn(meta)))
+    lead = ("%d example%s of %s, a graph type Stata does not have: each is the "
+            "live graph dash draws from the command under it. %s"
+            % (n, "" if n == 1 else "s", name, _drawn(meta))) if own else (
+        "%d example%s of %s: each row puts Stata's %s beside the "
+        "live graph dash draws from the same %s. %s"
+        % (n, "" if n == 1 else "s", name, "graph" if family else "twoway graph",
+           "data and options" if family else "command", _drawn(meta)))
     hero = ['<section class="hero">', "<h1>%s</h1>" % html.escape(title, quote=False),
             '<p class="lead">%s</p>' % html.escape(lead, quote=False),
-            _KEY_FMT % family if family else _KEY_HTML]
+            _KEY_OWN if own else _KEY_FMT % family if family else _KEY_HTML]
     if len(parts) > 1:
         hero += ['<nav class="parts" aria-label="Parts of %s">' % name,
                  "<span>Parts:</span>"]
@@ -1132,6 +1205,15 @@ def _family_stata(rows, run_dir):
     d = os.path.join(run_dir, "tw")
     svg = os.path.join(d, "svg")
     os.makedirs(svg, exist_ok=True)
+    # (A graph type Stata does not have has no Stata graph to draw.)
+    for r in rows:
+        if _own(r):
+            r["twoway"] = {"id": r["id"], "rc": None, "svg": None}
+            r["dash"] = {"id": r["id"], "rc": 0, "svg": None, "first_line": None}
+            r["verdict"].update(rc_twoway=None, rc_dash=0)
+    rows = [r for r in rows if not _own(r)]
+    if not rows:
+        return
     examples = [dict(r["example"], id=r["id"]) for r in rows]
     do, log = os.path.join(d, "twoway.do"), os.path.join(d, "twoway.log")
     with open(do, "w", encoding="utf-8") as fh:
@@ -1197,6 +1279,8 @@ def _families(a, only):
             if f.startswith("family-%s-" % p):
                 os.remove(os.path.join(svg, f))
         for r in prow:
+            if _own(r):
+                continue
             f = "%s-twoway.svg" % r["id"]
             shutil.copyfile(os.path.join(out_dir, "svg", f), os.path.join(svg, f))
         shutil.copyfile(os.path.join(out_dir, p + ".html"),

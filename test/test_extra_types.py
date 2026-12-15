@@ -832,6 +832,19 @@ class TestTreemapAndWaterfall:
         assert len(got[_P + "members"][5]) == 69
         assert got[_P + "bt"][5] == got[_P + "rtext"][5]
         assert got[_P + "by"] == got[_P + "hi"]
+        # A label stands past its bar's end: the axis holds it (be), so
+        # one on a bar that ends at the axis' last tick is not cut off.
+        span = max(got[_P + "hi"]) - min(got[_P + "lo"])
+        assert [e - y for e, y in zip(got[_P + "be"], got[_P + "by"])] \
+            == pytest.approx([0.07 * span] * 6)
+        bare = self._data("waterfall", order=[0, 1, 2, 3, 4])
+        assert bare[_P + "be"] == bare[_P + "by"]
+        lying = self._data("waterfall", order=[0, 1, 2, 3, 4],
+                           blabel="bar", horizontal=1)
+        span = max(lying[_P + "hi"]) - min(lying[_P + "lo"])
+        assert [e - y for e, y in zip(lying[_P + "be"], lying[_P + "by"])] \
+            == pytest.approx([(0.02 + 0.018 * len(t)) * span
+                              for t in lying[_P + "bt"]])
 
     def test_subtotals_order_and_what_a_filter_keeps(self):
         v = self._SUB.groupby("rep78")["price"].sum().to_numpy(float)
@@ -1306,7 +1319,7 @@ class TestTheLayers:
             _P + "pos", _P + "by", _P + "bt")
         assert [t for t, _c in q._dash_shape_hover] == [
             "foreign", "sum of price", "running total", "rows"]
-        assert q._dash_rows_hull["y"] == [_P + "lo", _P + "hi", _P + "by"]
+        assert q._dash_rows_hull["y"] == [_P + "lo", _P + "hi", _P + "be"]
         # horizontal: the bars lie; no blabel(): no text.
         r, fig, said = _render(dict(plot, options=dict(
             opts, horizontal="1", blabel="")), tmp_path)

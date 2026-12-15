@@ -67,11 +67,15 @@ def wrapper(repo, do_path):
     for p in (repo, do_path):
         if '"' in p or "`" in p or "$" in p:
             raise ValueError("guide: a path Stata would misread: %r" % p)
+    # With DASH_CORPUS_PYTHON_EXEC set the session's Python is that one, as
+    # a gallery build's is: for the session only, never `permanently'.
+    pyx = os.environ.get("DASH_CORPUS_PYTHON_EXEC")
     return "\n".join(["version 19", "set more off", "set linesize 255",
                       'adopath ++ "%s/"' % repo.rstrip("/"),
-                      "global dash_nobrowser 1",
-                      'capture noisily do "%s"' % do_path,
-                      'display "##RC " _rc', ""])
+                      "global dash_nobrowser 1"]
+                     + (['set python_exec "%s"' % pyx] if pyx else [])
+                     + ['capture noisily do "%s"' % do_path,
+                        'display "##RC " _rc', ""])
 
 
 def rc_of(log_text):

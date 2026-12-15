@@ -21,6 +21,7 @@ from its row: run make guide to rebuild its page.
 | kpi | e5fcbab303b33edef312e3baa6c804df517c3a3cd435281f8bfb1d90c9e564a7 | ddd97071 |
 | linked | cab5cb7231538991c6b4afc3303da7fca01411bca9ee5a9aa1ad6ba12c01d626 | ddd97071 |
 | model | bb1976ef72fc51c4a300e33f4c98584f8dfa649da0ea5c9bd2f30a9fd20698ff | a9c0b9ac |
+| own-types | 4dc451e6c268a56685c0554a1cc5584c5d78638c5046244fafaada230e9f8d22 | d8af3535 |
 | quality | 2304bb6c6ba6aeb7670120137e710bbbf1affa3443a4bec86fcfc4ef14fdfe3b | 108c5dcb |
 | survival | 0a579ac596aa51d9549cb11439d1d60b849b6bf35dcfefaaaea721a112df9f15 | 45428412 |
 | tables | 643054be2d44208f1d8453a8ee2a46bd9d3a2b1e6e43a7ac77e6821e6937d7a7 | ddd97071 |

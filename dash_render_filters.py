@@ -5520,7 +5520,8 @@ function dash_x_treemap(frame, spec) {
 // (spec.paint: rise, fall, total), the connector to the next bar P_k0,
 // P_k1 (places) at P_ky (NaN on the last bar and under spec.noconnect),
 // and its label P_bt -- spec.blabel "bar" the change, "total" the
-// running total, else "" -- at P_by, the bar's upper end.  Under
+// running total, else "" -- at P_by, the bar's upper end, and ending
+// at P_be, which the value axis holds so the label is not cut off.  Under
 // spec.horizontal the places run the other way, the first bar at the
 // highest.
 function dash_x_waterfall(frame, spec) {
@@ -5537,7 +5538,7 @@ function dash_x_waterfall(frame, spec) {
     }
     const out = {};
     const names = ["pos", "p0", "p1", "lo", "hi", "label", "kind", "change", "run", "ctext", "rtext",
-                   "n", "members", "fill", "k0", "k1", "ky", "bt", "by"];
+                   "n", "members", "fill", "k0", "k1", "ky", "bt", "by", "be"];
     for (const n of names) out[P + n] = [];
     const paint = spec.paint || {};
     const subs = new Set(spec.subtotals || []);
@@ -5569,6 +5570,15 @@ function dash_x_waterfall(frame, spec) {
     }
     if (!spec.nototal) push(spec.total_text || "Total", "total", 0, run, run, sofar.length, sofar.slice());
     const m = pos;
+    // P_be: where a bar's label ends, which the value axis must hold: the
+    // label's height past the bar's end (7% of the bars' span) or, lying,
+    // its width (2% and 1.8% a character).
+    const span = m ? Math.max.apply(null, out[P + "hi"]) - Math.min.apply(null, out[P + "lo"]) : 0;
+    for (let i = 0; i < m; i++) {
+        const t = out[P + "bt"][i];
+        out[P + "be"].push(out[P + "by"][i] + (t === "" ? 0
+            : (spec.horizontal ? 0.02 + 0.018 * t.length : 0.07) * span));
+    }
     for (let i = 0; i < m; i++) {
         const last = i === m - 1 || spec.noconnect;
         out[P + "k0"].push(last ? NaN : i + 1 + 0.35);

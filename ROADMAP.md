@@ -5927,6 +5927,46 @@ Sizes and the time to open in headless Chrome as the build measured them on 15de
 
 - **Gate (15dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the stored records were not re-taken.  Each item was held by its own tests as it landed: `test_wp58_truth.cscript` (blocks S02 and S06), `test_cmd_forms.py`, `test_dash_magic_rewrite.py`, `test_corpus_gallery.py` and the legend, sizing and area tests of the faults fixed.
 
+## WP-59 · Graph types Stata does not have — DONE
+
+As a Stata user, I want the graph types Stata has no command for (a hexagon plot, a heat map, ridgelines, violins, a treemap, a waterfall and the others) typed as `dash <type>` with the options I know from twoway, so that they join my other graphs on a page and in a notebook without leaving Stata.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/section-59-00-outline.md.  Version 0.9.0.
+
+- **Fourteen types (59-03 to 59-09).**  `dash hexbin` (and `dash sunflower`, the same graph), `heatmap`, `ridgeline`, `violin`, `ellipse`, `strip`, `stackarea`, `streamgraph`, `donut`, `radialbar`, `treemap`, `waterfall`, `candlestick` and `parallel`.  Each is a row of `tables/first_words.tsv` handed to a program of `_dash_extra.ado`, which checks what was typed as Stata's commands do (the same messages and return codes), and a layer of `dash_render_extra.py`.  Each takes `if`, `in`, weights where they have a meaning, `by()`, `name()` and the title, axis, legend and scheme options of the other graphs.
+- **Rulings (D135 to D139, 15dec2026).**  The words are typed in full; `dash heatmap` takes `y x z`; `dash sunflower`'s petal options are accepted with a note; a type that counts or summarizes its rows is counted again in the page under a filter; on `stackarea` and `streamgraph` a click selects a series' rows and a box or lasso selects nothing; no default is red beside green: a rise and a fall, an up and a down day are blue (`#0072B2`) and orange (`#E69F00`), with options to change them.
+- **Filters, selections and hover.**  The counted types (hexbin, heatmap, ridgeline, violin, ellipse, stackarea, streamgraph, donut, radialbar, treemap, waterfall) are made by the page's own script from the rows a filter keeps, and by the same script at the build; strip, candlestick and parallel draw a shape a row on the rows' source.  A click on a shape selects its rows in every linked graph.  A shape's tooltip names its group, value and number of rows.
+- **Faults found on the way.**  A colour key's title was drawn over wide tick labels; under `by()` the one colour key lost its swatches on a page drawn larger than built; a waterfall's bar labels were cut off at the end of the value axis when no bar rose past its last tick.  Each is in BUGS.md with its test.
+- **Help, notebooks, gallery and guide (59-10).**  The help has a section on the fourteen types; in a dash cell a line that starts with one of the words is rewritten to dash (`parallel`'s own subcommands are left to Stata); the gallery has a page a type, which holds dash's graph alone since Stata has none to put beside it; the guide has a dashboard of five graphs with a filter and a link.
+
+### Gallery pages
+
+Sizes and the time to open in headless Chrome as the build measured them on 15dec2026.  No test holds these numbers.
+
+| Command | Page | Examples | File | Opens in |
+| --- | --- | --- | --- | --- |
+| dash hexbin | `hexbin.html` | 5 | 2.09 MB | 0.31 s |
+| dash heatmap | `heatmap.html` | 4 | 2.13 MB | 0.28 s |
+| dash ridgeline | `ridgeline.html` | 4 | 2.13 MB | 0.14 s |
+| dash violin | `violin.html` | 4 | 2.20 MB | 0.18 s |
+| dash ellipse | `ellipse.html` | 4 | 2.03 MB | 0.20 s |
+| dash strip | `strip.html` | 4 | 2.32 MB | 0.22 s |
+| dash stackarea | `stackarea.html` | 3 | 2.16 MB | 0.20 s |
+| dash streamgraph | `streamgraph.html` | 3 | 2.52 MB | 0.20 s |
+| dash donut | `donut.html` | 4 | 2.33 MB | 0.30 s |
+| dash radialbar | `radialbar.html` | 4 | 1.99 MB | 0.20 s |
+| dash treemap | `treemap.html` | 4 | 1.94 MB | 0.18 s |
+| dash waterfall | `waterfall.html` | 4 | 2.05 MB | 0.18 s |
+| dash candlestick | `candlestick.html` | 3 | 2.77 MB | 0.17 s |
+| dash parallel | `parallel.html` | 4 | 4.83 MB | 0.33 s |
+
+Together 33.5 MB.
+
+- **Gate (15dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the stored records were not re-taken.  Each item was held by its own tests as it landed: `test_wp59_truth.cscript` (blocks S00 to S09, release tier), `test_extra_types.py`, `test_dash_magic_rewrite.py` and `test_corpus_gallery.py`.
+- **Left open:** five release-tier browser checks of `by()`'s legend and outer y axis that failed before this package's changes (BUGS.md, open); `dash hexbin`'s `binar()`.
+
 ## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
 
 Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.

@@ -227,7 +227,21 @@
       "bayesgraph",
       "bmagraph",
       "metaforestplot",
-      "grmap"
+      "grmap",
+      "candlestick",
+      "hexbin",
+      "heatmap",
+      "ridgeline",
+      "violin",
+      "ellipse",
+      "strip",
+      "stackarea",
+      "streamgraph",
+      "donut",
+      "radialbar",
+      "treemap",
+      "waterfall",
+      "parallel"
     ],
     "stata_version": "19.5"
   },

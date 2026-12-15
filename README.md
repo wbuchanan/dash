@@ -19,6 +19,9 @@ its treatment-effect, item-response, Bayesian and model-averaging graphs
 (tebalance, teffects overlap, estat trendplots, estat atetplot, categraph,
 irtgraph, bayesgraph, bmagraph and more),
 the forest plot of a meta-analysis (meta forestplot) and the maps of grmap,
+fourteen graph types Stata does not have (dash hexbin, heatmap, ridgeline,
+violin, ellipse, strip, stackarea, streamgraph, donut, radialbar, treemap,
+waterfall, candlestick and parallel),
 multi-graph layouts, linked brushing, filter widgets
 (dropdown/multi/slider/range) and KPI cards. Options are written as for
 twoway: what twoway refuses is refused, the options dash draws are drawn,

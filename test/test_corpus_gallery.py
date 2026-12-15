@@ -285,6 +285,8 @@ class TestFamilies:
                           ("bayesgraph trace _all", "bayesgraph"),
                           ("meta forest, subgroup(g)", "metaforestplot"),
                           ("grmap v using shp, id(id)", "grmap"),
+                          ("treemap price, over(g)", "treemap"),
+                          ("sunflower mpg weight", "hexbin"),
                           ("tebalance summarize", None),
                           ("cluster list", None), ("meta summarize", None),
                           ("estat summarize", None), ("fp generate x", None),
@@ -1226,7 +1228,8 @@ class TestMain:
         def check(pages):
             got = _tree(str(g))
             mine = {"%s.html" % p for p in pages} | {
-                "svg/%s-twoway.svg" % r["id"] for p in pages for r in want[p]}
+                "svg/%s-twoway.svg" % r["id"] for p in pages for r in want[p]
+                if not r["example"].get("own")}
             assert set(got) == set(before) | mine
             # Nothing of twoway's changed but corpus.json's list of pages.
             assert {k: v for k, v in got.items() if k not in mine | {"corpus.json"}} == {
@@ -1237,7 +1240,11 @@ class TestMain:
             assert now == corpus
             out = capsys.readouterr().out
             for p in pages:
-                assert "<title>%s " % gallery.FAMILY_LABELS[p] in (
+                # ("graph bar beside dash"; a page of dash's own types
+                # is titled by its command alone, "dash treemap".)
+                assert "<title>%s%s" % (
+                    gallery.FAMILY_LABELS[p],
+                    "" if p in gallery.OWN_PAGES else " beside dash") in (
                     g / (p + ".html")).read_text(encoding="utf-8")
                 assert re.search(r"gallery: %s\.html is \d+\.\d\d MB, loads in 0\.25 s in "
                                  r"headless Chrome \(%d examples\)" % (p, len(want[p])), out)
@@ -1361,7 +1368,9 @@ class TestTheCommittedGallery:
             want |= {e[k] for k in ("twoway_svg", "dash_svg") if e[k]}
         theirs = {"%s.html" % p for p in family} | {
             "svg/%s-twoway.svg" % r["id"] for r in gallery.family_rows(gallery.FAMILY_PATH)
-            if r["example"]["plottype"] in family}
+            if r["example"]["plottype"] in family
+            # (A graph type Stata does not have has no Stata picture.)
+            and not r["example"].get("own")}
         got = {os.path.relpath(p, "docs/gallery") for p in _git_ls("docs/gallery")}
         assert got - theirs == want
         assert got & theirs in (set(), theirs)

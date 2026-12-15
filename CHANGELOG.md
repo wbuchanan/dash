@@ -27,11 +27,13 @@
 - On both, the pointer's x shows each series' value and share there; a click on an area selects the series' rows in linked graphs, and a box or lasso selects nothing on these two types. The stack is recomputed in the page when a filter moves, on the x the graph was built with.
 - Ridges and violins are recomputed in the page when a filter moves, and one selects its rows in linked graphs. Variables of different units each have a scale of their own.
 - Both are recounted in the page when a filter moves, and a hexagon or cell selects its rows in linked graphs. Their default colours run from light to dark blue, one hue, legible without colour sight.
+- The gallery has a page for each of the fourteen graph types Stata does not have, which holds dash's graph alone, and the guide a dashboard of them with a filter and a link (`docs/guide/examples/own-types.do`).
 
 ### Fixed in 0.9.0
 
 - A colour key's title is no longer drawn over wide tick labels: it stands off by the widest label's width, as Stata's does.
 - Under `by(, clegend(on))` the colour key keeps its swatches and a clear title in a window wider than the page was built for.
+- A waterfall's bar labels (`blabel()`) are no longer cut off at the end of the value axis: the axis holds each label whole, standing or lying.
 
 ## 0.8.0, 15dec2026
 

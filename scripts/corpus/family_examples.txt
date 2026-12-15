@@ -1445,3 +1445,67 @@ grmap v using "dash_gallery_shp", id(id) clmethod(eqint) clnumber(3) fcolor(Reds
 grmap v using "dash_gallery_shp", id(id) point(data("dash_gallery_pts") xcoord(x) ycoord(y) proportional(sz) fcolor(green))
 grmap v using "dash_gallery_shp", id(id) label(data("dash_gallery_pts") xcoord(x) ycoord(y) label(nm) size(large))
 grmap v using "dash_gallery_shp", id(id) title(Areas) legend(position(5))
+
+# ---- WP-59: the graph types Stata does not have.  Each line is the
+# ---- command as a notebook's dash cell takes it; its page shows dash's
+# ---- graph alone (gallery.OWN_PAGES).
+data: auto
+hexbin mpg weight
+hexbin price weight, binwidth(300) orientation(flattop)
+hexbin mpg weight, statistic(mean price) mincount(2)
+sunflower mpg weight
+heatmap rep78 foreign
+heatmap mpg weight, xbins(8) ybins(6)
+heatmap rep78 foreign price, statistic(median) values
+ridgeline mpg, over(rep78)
+ridgeline price, over(foreign) overlap(1)
+ridgeline mpg trunk turn
+violin mpg, over(foreign)
+violin price, over(rep78) horizontal
+violin mpg trunk turn, nobox
+ellipse mpg weight
+ellipse mpg weight, over(foreign)
+ellipse price mpg, over(foreign) level(50) nofill
+ellipse mpg weight, mean noscatter
+strip mpg, over(rep78)
+strip mpg, over(foreign) jitter(40) jitterseed(1) mean
+strip price, over(rep78) stack horizontal median
+stackarea price rep78, over(foreign)
+streamgraph weight rep78, over(foreign)
+donut, over(rep78)
+donut price, over(foreign) total
+donut mpg weight length, hole(70) total("three")
+donut, over(rep78) by(foreign)
+radialbar price, over(rep78)
+radialbar (median) mpg, over(rep78) group(foreign)
+treemap, over(rep78)
+treemap price, over(rep78) over(foreign) labels(value)
+waterfall price, over(rep78)
+waterfall price, over(rep78) horizontal sort(1) descending total("All cars") blabel(total)
+parallel price mpg weight length turn
+parallel price mpg weight length, over(foreign)
+parallel price mpg weight length, standardize(z) over(rep78)
+fit: generate net = price - 6000
+waterfall (mean) net, over(rep78) subtotal(3) blabel(bar)
+waterfall (mean) net, over(rep78) nototal noconnect
+data: nlsw88
+hexbin wage tenure
+heatmap race collgrad wage, values
+ridgeline wage, over(race) sort(median)
+violin wage, over(race) scale(count)
+strip wage, over(race) jitter(60) jitterseed(7)
+radialbar wage, over(occupation) sort
+radialbar (sum) hours, over(industry) inner(50) scale(sqrt)
+treemap wage, over(occupation)
+treemap (mean) wage, over(industry) over(collgrad)
+parallel wage hours tenure ttl_exp, over(collgrad) alpha(.2)
+data: uslifeexp
+stackarea le_wmale le_wfemale le_bmale le_bfemale year
+stackarea le_male le_female year, percent
+streamgraph le_wmale le_wfemale le_bmale le_bfemale year
+streamgraph le_wmale le_wfemale le_bmale le_bfemale year, baseline(wiggle) smooth
+data: sp500
+fit: keep in 1/60
+candlestick open high low close date
+candlestick open high low close date, nogaps
+candlestick open high low close date, ohlc upcolor(navy) downcolor(orange)

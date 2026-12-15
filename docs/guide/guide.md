@@ -277,6 +277,14 @@ The forest plot of a meta-analysis is typed as for Stata with `dash` in front, a
 
 @example forest 620
 
+## Graph types Stata does not have
+
+Fourteen graph types have no Stata command of their own and are typed with `dash` in front like any other graph: `dash hexbin` and `dash heatmap` count or summarize the observations in hexagons or in a grid; `dash ridgeline`, `dash violin` and `dash strip` show a variable's distribution in each group; `dash ellipse` draws a confidence ellipse; `dash stackarea` and `dash streamgraph` stack series over time; `dash donut`, `dash radialbar`, `dash treemap` and `dash waterfall` show the parts of a total; `dash candlestick` draws opening, high, low and closing prices; and `dash parallel` draws each observation as a line across several variables. Each takes `if`, `in`, weights, `by()`, `name()` and the title, axis and legend options of the other graphs, and joins a dashboard with them. `help dash` lists the options of each.
+
+In the dashboard below, choose an origin in the filter: the treemap and the hexagons are counted again from the cars that are kept. The scatter, the parallel coordinates and the treemap are linked: drag a box in the scatter and the same cars' lines are picked out in the parallel coordinates; click a rectangle of the treemap and its cars are picked out in both. Where a type has a rise and a fall, they are blue and orange, never red and green.
+
+@example own-types 1100
+
 ## Jupyter notebooks
 
 In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar`, `graph dot`, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines are drawn by `dash` too, and so are the distribution commands (`qnorm`, `gladder` and the others) and the graphs from a fitted model (`marginsplot` right after `margins`, `rvfplot` after `regress` and the others); a cell's `histogram`, `kdensity`, `lowess` or `lpoly` line gives the Stata command's picture. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.
