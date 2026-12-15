@@ -703,6 +703,19 @@ class TestHelpers:
         assert m("meta forest", 0) == (0, 0, "dash ", "rewritten")
         assert m("grmap v using shp, id(_ID)", 0) == (0, 0, "dash ",
                                                       "rewritten")
+        # (WP-59: the graph types Stata does not have are dash's words,
+        # not graph's; the community-contributed parallel command's own
+        # lines are left to Stata.)
+        for word in sorted(dm._EXTRA_WORDS):
+            assert m(word + " a b, over(g)", 0) == (0, 0, "dash ",
+                                                    "rewritten"), word
+            assert m(word, 0) is None, word
+            assert m("graph " + word + " a b", 0) is None, word
+        assert len(dm._EXTRA_WORDS) == 15
+        assert m("treemap, over(g)", 0) == (0, 0, "dash ", "rewritten")
+        for masked in ("parallel setclusters 4", "parallel do f.do",
+                       "parallel: gen x = 1", "parallel, by(g): reg y x"):
+            assert m(masked, 0) is None, masked
         assert dm._top_options("a b (c, d) if e, f(g, h) ij  k", 0) == [
             "f", "ij", "k"]
         assert dm._top_options("a b", 0) == []

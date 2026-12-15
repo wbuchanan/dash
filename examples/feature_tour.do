@@ -16,7 +16,7 @@
 *!         (run from the dash/ directory)
 *!
 *! Produces: feature_tour.html
-*! Version: 0.8.0  15dec2026
+*! Version: 0.9.0  15dec2026
 
 sysuse auto, clear
 dash clear

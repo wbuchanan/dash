@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.8.0  15dec2026}{...}
+{* *! version 0.9.0  15dec2026}{...}
 {viewerjumpto "Syntax"            "dash##syntax"}{...}
 {viewerjumpto "Description"       "dash##description"}{...}
 {viewerjumpto "Installation"      "dash##install"}{...}
@@ -19,6 +19,7 @@
 {viewerjumpto "Differences from Stata's treatment-effect, item-response and Bayesian graphs" "dash##differences_teib"}{...}
 {viewerjumpto "Forest plots and maps" "dash##fmforms"}{...}
 {viewerjumpto "Differences from Stata's forest plot and from grmap" "dash##differences_fm"}{...}
+{viewerjumpto "Graph types Stata does not have" "dash##extraforms"}{...}
 {viewerjumpto "Subcommands"       "dash##subcommands"}{...}
 {viewerjumpto "The registry"      "dash##registry"}{...}
 {viewerjumpto "Dashboard Options" "dash##dashboard_options"}{...}
@@ -274,6 +275,15 @@ more; see
 {cmd:dash} draws the forest plot of a meta-analysis,
 {cmd:meta forestplot}, and the maps of {cmd:grmap}; see
 {help dash##fmforms:Forest plots and maps}.
+
+{pstd}
+{cmd:dash} also draws fourteen kinds of graph Stata has no command
+for -- {cmd:dash hexbin}, {cmd:dash heatmap}, {cmd:dash ridgeline},
+{cmd:dash violin}, {cmd:dash ellipse}, {cmd:dash strip},
+{cmd:dash stackarea}, {cmd:dash streamgraph}, {cmd:dash donut},
+{cmd:dash radialbar}, {cmd:dash treemap}, {cmd:dash waterfall},
+{cmd:dash candlestick} and {cmd:dash parallel}; see
+{help dash##extraforms:Graph types Stata does not have}.
 
 {pstd}
 In a Jupyter notebook, {cmd:dash} draws {cmd:twoway}'s graphs in the cell; see
@@ -3302,6 +3312,215 @@ Where {cmd:grmap} stops, the message and the return code are its own.
     graph's size of Stata's place.
 
 
+{marker extraforms}{...}
+{title:Graph types Stata does not have}
+
+{pstd}
+Fourteen kinds of graph that Stata has no command for are typed in the
+style of Stata's own graph commands, in saved pages, dashboards and
+notebooks:
+
+{p 8 16 2}{cmd:dash hexbin} {it:yvar} {it:xvar} {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash heatmap} {it:yvar} {it:xvar} [{it:zvar}] {ifin} {weight} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash ridgeline} {varlist} {ifin} {weight} [{cmd:,} {cmd:over(}{varname}{cmd:)} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash violin} {varlist} {ifin} {weight} [{cmd:,} {cmd:over(}{varname}{cmd:)} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash ellipse} {it:yvar} {it:xvar} {ifin} {weight} [{cmd:,} {cmd:over(}{varname}{cmd:)} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash strip} {varlist} {ifin} [{cmd:,} {cmd:over(}{varname}{cmd:)} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash stackarea} {it:yvars} {it:xvar} {ifin} {weight} [{cmd:,} {cmd:over(}{varname}{cmd:)} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash streamgraph} {it:yvars} {it:xvar} {ifin} {weight} [{cmd:,} {cmd:over(}{varname}{cmd:)} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash donut} ... (the three forms of {helpb graph pie}) [{cmd:,} {cmd:hole(}{it:#}{cmd:)} {cmd:total}[{cmd:(}{it:text}{cmd:)}] {it:graph_pie_options}]{p_end}
+{p 8 16 2}{cmd:dash radialbar} [{cmd:(}{it:stat}{cmd:)}] {it:yvar} {ifin} {weight}{cmd:,} {cmd:over(}{varname}{cmd:)} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash treemap} [[{cmd:(}{it:stat}{cmd:)}] {it:yvar}] {ifin} {weight}{cmd:,} {cmd:over(}{varname}{cmd:)} [{cmd:over(}{varname}{cmd:)} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash waterfall} [{cmd:(}{it:stat}{cmd:)}] {it:yvar} {ifin} {weight}{cmd:,} {cmd:over(}{varname}{cmd:)} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash candlestick} {it:open} {it:high} {it:low} {it:close} [{it:timevar}] {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash parallel} {varlist} {ifin} [{cmd:,} {cmd:over(}{varname}{cmd:)} {it:options}]{p_end}
+
+{pstd}
+Each type's own options are listed below and are typed in full, in
+lower case.  Every other option is {cmd:twoway}'s and does what it does
+there: titles, axis options, {cmd:legend()}, {cmd:by()},
+{cmd:scheme()}, {cmd:name()}, {cmd:saving()}.  {cmd:if}, {cmd:in} and,
+where shown, weights choose and weight the rows as they do for Stata's
+commands; a fault is refused in Stata's words and return code where
+Stata has words for it (a string variable, too few variables, no
+observations, weights not allowed).  None of these types is joined to
+another plot with {cmd:||} or parentheses.
+
+{pstd}
+{ul:hexbin.}  The points are counted in a grid of regular hexagons and
+each hexagon is coloured by its count.  {cmd:binwidth(}{it:#}{cmd:)} is
+a hexagon's width in x units (a thirtieth of x's range);
+{cmd:orientation(pointytop}|{cmd:flattop)};
+{cmd:statistic(}{it:stat} {it:zvar}{cmd:)} colours by a statistic of a
+third variable in place of the count; {cmd:mincount(}{it:#}{cmd:)}
+leaves out hexagons of fewer rows.  {cmd:dash sunflower} is the same
+graph: Stata's {cmd:sunflower} syntax is taken, and its options that
+draw petals are named in a note and draw nothing.  Saved:
+{cmd:r(N)}, {cmd:r(binwidth)}, {cmd:r(n_bins)}, {cmd:r(max)}.
+
+{pstd}
+{ul:heatmap.}  One cell for each pair of an x and a y value, coloured
+by the rows in it: their count, or {cmd:statistic(}{it:stat}{cmd:)} of
+{it:zvar} (the mean unless said).  An axis is cut into
+{cmd:xbins(}{it:#}{cmd:)} or {cmd:ybins(}{it:#}{cmd:)} equal bins, or
+has a cell for each distinct value ({cmd:xdiscrete}, {cmd:ydiscrete});
+with neither typed, a variable of more than 20 distinct values is cut
+into 10 bins.  {cmd:values} writes the statistic in each cell;
+{cmd:missing} keeps the rows with a missing value on a discrete axis.
+Note the order: y first, then x, then z.  Saved: {cmd:r(N)},
+{cmd:r(n_cells)}.
+
+{pstd}
+{ul:ridgeline and violin.}  One kernel density for each level of
+{cmd:over()}, or for each variable without it -- the density
+{cmd:dash kdensity} draws for the same rows, with {cmd:kernel()},
+{cmd:bwidth(}{it:#}{cmd:)}, {cmd:n(}{it:#}{cmd:)} and {cmd:common}
+(one bandwidth for all groups).  {cmd:dash ridgeline} stands the
+densities one above the other, overlapping by
+{cmd:overlap(}{it:#}{cmd:)} rows (1.5), ordered by
+{cmd:sort(mean}|{cmd:median)} and {cmd:descending}.  {cmd:dash violin}
+mirrors each density about its place and draws a box inside (the
+median, the quartiles and the adjacent values of {cmd:graph box}):
+{cmd:scale(area}|{cmd:count}|{cmd:width)},
+{cmd:side(both}|{cmd:left}|{cmd:right)}, {cmd:horizontal},
+{cmd:nobox}, {cmd:nomedian}.  Both take {cmd:missing} and the colour
+options below.  Saved: {cmd:r(N)}, {cmd:r(n_groups)}, {cmd:r(bwidth)}.
+
+{pstd}
+{ul:ellipse.}  The points, and over them one ellipse for each level of
+{cmd:over()}: the data's ellipse at {cmd:level(}{it:#}{cmd:)} percent
+(the chi-squared quantile with 2 degrees of freedom; {cmd:c(level)}
+unless typed), or with {cmd:mean} the confidence ellipse of the two
+means.  {cmd:noscatter} draws no points, {cmd:nofill} no fill,
+{cmd:n(}{it:#}{cmd:)} sets the vertices; {cmd:msymbol()} and
+{cmd:msize()} are the points'.  Saved: {cmd:r(N)}, {cmd:r(level)},
+{cmd:r(n_groups)}.
+
+{pstd}
+{ul:strip.}  One point for each row at its group's place: in a line,
+spread at random by {cmd:jitter(}{it:#}{cmd:)} percent of the group's
+room (repeatable with {cmd:jitterseed(}{it:#}{cmd:)}), or piled side by
+side with {cmd:stack}.  {cmd:mean} and {cmd:median} draw a mark across
+each group; {cmd:horizontal}; {cmd:mcolor()}, {cmd:msymbol()},
+{cmd:msize()}; {cmd:missing}.  Saved: {cmd:r(N)}, {cmd:r(n_groups)}.
+
+{pstd}
+{ul:stackarea and streamgraph.}  A series for each y variable, or with
+one y variable for each level of {cmd:over()}, stacked along x; a
+series' value at an x is the sum of its rows there.
+{cmd:dash stackarea} stacks from zero, or with {cmd:percent} to each
+x's shares.  {cmd:dash streamgraph} stacks about a centre line:
+{cmd:baseline(silhouette}|{cmd:wiggle)}, {cmd:smooth}; a value below
+zero is drawn as zero, which a note says.  Both take {cmd:reverse},
+{cmd:missing} and the colour options.  Saved: {cmd:r(N)}, {cmd:r(k)}.
+
+{pstd}
+{ul:donut.}  {helpb graph pie} with a hole: every form and option of
+{cmd:graph pie}, plus {cmd:hole(}{it:#}{cmd:)}, the hole's radius in
+percent of the ring's (50), and {cmd:total} or
+{cmd:total(}{it:text}{cmd:)}, the slices' total or a text of yours in
+the hole.  Saved: {cmd:r(N)}.
+
+{pstd}
+{ul:radialbar.}  One bar round a circle for each level of
+{cmd:over()}, its length {it:stat} of {it:yvar} (the mean; any
+statistic of {helpb collapse}, and {cmd:var}, {cmd:cv}, {cmd:range},
+{cmd:skewness}, {cmd:kurtosis}).  {cmd:group(}{varname}{cmd:)} gathers
+the bars under a band for each group; {cmd:inner(}{it:#}{cmd:)} is the
+hole (30 percent); {cmd:scale(linear}|{cmd:sqrt}|{cmd:log)};
+{cmd:sort}, {cmd:descending}; {cmd:angle0(}{it:#}{cmd:)} is where the
+first bar starts, in degrees counter-clockwise from three o'clock (90);
+{cmd:missing}.  Saved: {cmd:r(N)}, {cmd:r(k)}.
+
+{pstd}
+{ul:treemap.}  One rectangle for each level of {cmd:over()}, its area
+{it:stat} of {it:yvar} (the sum; with no variable, a count of rows),
+laid out so the rectangles are as near square as can be, the largest
+first.  A second {cmd:over()} is the groups the first's levels are
+nested in: a colour and a legend key for each group.
+{cmd:labels(name}|{cmd:value}|{cmd:percent}|{cmd:none)} is the text
+in a rectangle with room for it; {cmd:pad(}{it:#}{cmd:)} the room round
+a group; {cmd:missing}.  A level whose value is not above zero is left
+out, which a note says.  Saved: {cmd:r(N)}, {cmd:r(k)}.
+
+{pstd}
+{ul:waterfall.}  One bar for each level of {cmd:over()}, from the
+running total before it to the one after; the step's change is
+{it:stat} of {it:yvar} (the sum).  A last bar from zero shows the
+total: {cmd:total(}{it:text}{cmd:)} names it, {cmd:nototal} leaves it
+out; {cmd:subtotal(}{it:numlist}{cmd:)} adds a bar of the running
+total after each of those values of a numeric {cmd:over()}.
+{cmd:sort(1)} orders the steps by change, {cmd:descending} the other
+way; {cmd:horizontal}; {cmd:noconnect};
+{cmd:blabel(bar}|{cmd:total}|{cmd:none)} writes each bar's change or
+running total; {cmd:risecolor()}, {cmd:fallcolor()},
+{cmd:totalcolor()}; {cmd:missing}.  Saved: {cmd:r(N)}, {cmd:r(total)}.
+
+{pstd}
+{ul:candlestick.}  One candle for each row: a line from {it:low} to
+{it:high} and a body from {it:open} to {it:close}, at the row's time --
+{it:timevar}, or the time variable of {helpb tsset} when none is
+typed.  {cmd:ohlc} draws a tick at the opening and one at the close in
+place of the body; {cmd:nogaps} stands the periods side by side, with
+no room for the days without a row, and writes dates along the axis;
+{cmd:barwidth(}{it:#}{cmd:)} is the body's share of the least step
+between two periods (0.6); {cmd:upcolor()}, {cmd:downcolor()}.  Two
+rows of one time are refused, r(451).  Saved: {cmd:r(N)}, {cmd:r(up)},
+{cmd:r(down)}.
+
+{pstd}
+{ul:parallel.}  One line for each row across the variables, each
+variable on an upright axis of its own.
+{cmd:standardize(range}|{cmd:z}|{cmd:none)}: each variable from its
+least to its greatest value, with the values written on its axis (the
+default); standard deviations from its mean; or the values as they
+are.  {cmd:over()} colours the lines by group;
+{cmd:alpha(}{it:#}{cmd:)} is their opacity (0.5);
+{cmd:reverse(}{varlist}{cmd:)} turns those axes upside down;
+{cmd:order(}{varlist}{cmd:)} draws those variables first;
+{cmd:missing}.  A row with no value of one of the variables is left
+out.  Saved: {cmd:r(N)}, {cmd:r(k)}.
+
+{pstd}
+{ul:Colours.}  Where a type takes them, {cmd:color()}, {cmd:fcolor()},
+{cmd:lcolor()}, {cmd:lwidth()} and {cmd:fintensity()} take a list, one
+entry for each group or series.  The colours {cmd:dash} picks itself
+can be told apart whatever a viewer's colour vision: no graph pairs
+red with green.  The groups take a fixed list starting with blue and
+orange; a rise and a fall, and a period that closes up and one that
+closes down, are blue and orange; a graph coloured by value runs from
+light to dark blue.
+
+{pstd}
+{ul:Filters.}  Under a dashboard's filter, the types that count or
+summarize rows -- hexbin, heatmap, ridgeline, violin, ellipse,
+stackarea, streamgraph, donut, radialbar, treemap, waterfall -- are
+computed again in the page from the rows the filter keeps, and the
+strip's marks with them; strip, candlestick and parallel draw the rows
+kept.  Scales that were set from the data when the graph was made stay
+as they were: a parallel plot's axes, a hexbin's grid, a waterfall's
+steps.
+
+{pstd}
+{ul:Selections.}  In a dashboard with {cmd:link()}, a click on a shape
+selects the rows it was made from in every linked graph, and rows
+selected elsewhere mark their shapes.  A box selects rows on hexbin,
+heatmap, strip, treemap, waterfall, candlestick and parallel, and the
+shapes that lie wholly inside it on ridgeline, violin and ellipse; a
+lasso selects on strip and parallel, and the shapes wholly inside it on
+ridgeline, violin and ellipse.  On parallel a box or a lasso is drawn
+over a line's corner at an axis.
+{cmd:dash stackarea} and {cmd:dash streamgraph} answer a click on a
+series, which selects that series' rows; a box or a lasso selects
+nothing on them.  {cmd:dash donut} and {cmd:dash radialbar} answer a
+click only.
+
+{pstd}
+{ul:Hover.}  A shape shows what it stands for: its group, its value
+and its rows; a candle its date and four prices; a parallel line the
+row's value of every variable.
+
+
 {marker subcommands}
 {title:Subcommands}
 
@@ -5251,6 +5470,7 @@ after {cmd:else} and a one-line {cmd:if}'s condition:
 {p2col:{cmd:cchart}, {cmd:pchart}, {cmd:rchart}, {cmd:xchart}, {cmd:shewhart}, {cmd:serrbar}, {cmd:cusum}, {cmd:screeplot}, {cmd:scree}, {cmd:loadingplot}, {cmd:scoreplot}, {cmd:biplot}, {cmd:cluster dendrogram}, {cmd:cluster tree}, {cmd:cabiplot}, {cmd:caprojection}, {cmd:mcaplot}, {cmd:mcaprojection}, {cmd:mdsconfig}, {cmd:mdsshepard}, {cmd:procoverlay}, {cmd:meta funnelplot}, {cmd:meta labbeplot}, {cmd:meta galbraithplot}, {cmd:estat bubbleplot}, {cmd:coefpath}, {cmd:cvplot}, {cmd:bicplot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:tebalance box}, {cmd:tebalance density}, {cmd:teffects overlap}, {cmd:teoverlap}, {cmd:lateoverlap}, {cmd:latebalance density}, {cmd:estat trendplots}, {cmd:estat grangerplot}, {cmd:estat atetplot}, {cmd:estat effectsplot}, {cmd:categraph histogram}, {cmd:categraph gateplot}, {cmd:categraph iateplot}, {cmd:irtgraph icc}, {cmd:irtgraph tcc}, {cmd:irtgraph iif}, {cmd:irtgraph tif}, {cmd:bayesgraph trace}, {cmd:bayesgraph ac}, {cmd:bayesgraph cusum}, {cmd:bayesgraph histogram}, {cmd:bayesgraph kdensity}, {cmd:bayesgraph matrix}, {cmd:bayesgraph diagnostics}, {cmd:bmagraph pmp}, {cmd:bmagraph msize}, {cmd:bmagraph varmap}, {cmd:bmagraph coefdensity}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:meta forestplot}, {cmd:meta forest}, {cmd:grmap}}the same, with {cmd:dash} in front{p_end}
+{p2col:{cmd:hexbin}, {cmd:sunflower}, {cmd:heatmap}, {cmd:ridgeline}, {cmd:violin}, {cmd:ellipse}, {cmd:strip}, {cmd:stackarea}, {cmd:streamgraph}, {cmd:donut}, {cmd:radialbar}, {cmd:treemap}, {cmd:waterfall}, {cmd:candlestick}, {cmd:parallel}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}
@@ -5328,6 +5548,13 @@ nothing in Stata is left to Stata: {cmd:tebalance summarize},
 {pstd}
 {cmd:meta forestplot} is rewritten with nothing after it too.
 {cmd:grmap, activate} draws nothing and is left to Stata.
+
+{pstd}
+A line that begins with one of the graph types Stata does not have
+({cmd:hexbin}, {cmd:treemap} and the others) and goes on is sent to
+{cmd:dash}.  The lines of the community-contributed {cmd:parallel}
+command -- {cmd:parallel setclusters}, {cmd:parallel do} and its other
+subcommands, and its prefix form before a colon -- are left to Stata.
 
 {pstd}
 Stata's echo of each command in the cell's output shows it as rewritten:

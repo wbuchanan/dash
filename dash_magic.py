@@ -273,7 +273,20 @@ _FAMILY_FIRST_WORDS = frozenset(w for first, two, _k, on in _FIRST_WORDS
 _COMMAND_WORDS = frozenset(w for first, two, k, on in _FIRST_WORDS
                            if on and not two and k.startswith("c_")
                            for w in first)
-_GRAPH_FAMILY_WORDS = _FAMILY_FIRST_WORDS - _COMMAND_WORDS
+#: The graph types Stata does not have (WP-59): the rows whose key is
+#: their word.  They are dash's own words, never graph's second word; a
+#: line that begins with one and goes on gains `dash ' (US-59.6).
+_EXTRA_WORDS = frozenset(w for first, two, k, on in _FIRST_WORDS
+                         if on and not two and first == (k,)
+                         for w in first)
+_GRAPH_FAMILY_WORDS = _FAMILY_FIRST_WORDS - _COMMAND_WORDS - _EXTRA_WORDS
+#: `parallel' is also a community-contributed command that runs Stata in
+#: several processes: its own lines -- these subcommands, its prefix
+#: form `parallel ...:', and `parallel' before a comma, which dash's
+#: type never is -- are left to Stata.
+_PARALLEL_OWN = frozenset({
+    "setclusters", "initialize", "do", "bs", "sim", "append", "clean",
+    "version", "printlog", "viewlog", "seelog", "numprocessors", "break"})
 #: The four commands that are twoway plot types too, in the spellings
 #: Stata takes for the command (measured:
 #: test/fixtures/wp54_command_words_truth.json).  `dash histogram v' is
@@ -674,8 +687,10 @@ def _match(masked, pos):
     ...), without the one that stops its graph (lroc, xcorr, estat
     aroots ...), `sts' not before another subcommand, and the two-word
     commands (55-11 DC-1, 56-08 DC-1); categraph, irtgraph, bayesgraph
-    and bmagraph before a second word Stata draws from (57b-08); a
-    do-file line is reported."""
+    and bmagraph before a second word Stata draws from (57b-08); one of
+    the graph types Stata does not have with something after it gains
+    `dash ' (WP-59; not the community-contributed `parallel' command's
+    own lines); a do-file line is reported."""
     w1, e1 = _word(masked, pos)
     if not w1 or not _bounded(masked, e1):
         return None
@@ -735,6 +750,12 @@ def _match(masked, pos):
                 and _draws(_KEY_OF.get((w1,)), masked, e1):
             return pos, pos, "dash ", "rewritten"
         return None
+    if w1 in _EXTRA_WORDS:
+        rest = masked[e1:].strip(" \t\r\n")
+        if not rest or (w1 == "parallel" and (
+                w2 in _PARALLEL_OWN or rest[0] in ":,")):
+            return None
+        return pos, pos, "dash ", "rewritten"
     if w1 in _BARE_COMMAND_WORDS:
         if masked[e1:].strip(" \t\r\n"):
             return pos, pos, "dash %s " % _COMMAND_MARK, "rewritten"

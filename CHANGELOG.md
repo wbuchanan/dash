@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0, unreleased
+## 0.9.0, 15dec2026
 
 ### New in WP-59
 
@@ -11,6 +11,8 @@
 - `dash ellipse y x [, over(g)]` draws the points and one ellipse a group over them: the data's ellipse at `level(#)` percent (the chi-squared quantile with 2 degrees of freedom), or under `mean` the ellipse of the means (`noscatter`, `nofill`, `n()`, `missing`, colour and marker options, weights, `by()`). The covariance is `correlate`'s; a level out of range is refused in Stata's words.
 - `dash strip varlist [, over(g)]` draws one point a row at its group's place: in a line, spread at random by `jitter(#)` (kept by `jitterseed(#)`), or piled side by side by `stack`; `mean` and `median` draw a mark across each group (`horizontal`, `missing`, `mcolor()`, `msymbol()`, `msize()`, `by()`).
 - An ellipse and a strip's marks are recomputed in the page when a filter moves; their points are the graph's rows, filtered and selected in linked graphs as a scatter's, and an ellipse or a mark selects its group's rows.
+- In a notebook's dash cell, a line that begins with one of the fourteen types' words (or `sunflower`) and goes on is sent to dash; the community-contributed `parallel` command's own lines (`parallel setclusters`, `parallel do`, its prefix form) are left to Stata. `graph` followed by one of these words is no longer rewritten.
+- The help has a section on the fourteen types: each one's syntax, options, saved results, default colours, and what a filter, a click, a box and a lasso do.
 - `dash candlestick open high low close [timevar]` draws one candle a row: a line from low to high and a body from open to close, at the row's time (the fifth variable, else the one `tsset` names). `ohlc` draws ticks for the body, `nogaps` stands the periods side by side with dates written along the axis, `barwidth(#)` sets the body's width. A period that closes at or above its opening is blue and one that closes below it orange, which every viewer can tell apart; `upcolor()` and `downcolor()` change them. Two rows of one time are refused. `r(up)` and `r(down)` count the periods.
 - `dash parallel varlist` draws one line a row across the variables, each on an upright axis of its own that writes its values: `standardize(range|z|none)`, `over()` for the lines' colours, `alpha(#)`, `reverse(varlist)`, `order(varlist)`, `missing`, `by()` (the panels share the scales).
 - On both, a shape is its row: a click, a box or a lasso selects rows here and in linked graphs (on parallel, a box or lasso over a line's corner at an axis), and a filter keeps the rows it keeps.

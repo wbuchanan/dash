@@ -1,4 +1,4 @@
-*! dash_cmd.mata  v0.8.0
+*! dash_cmd.mata  v0.9.0
 *! Mata utilities for dash's command forms (histogram, kdensity, lowess
 *! and lpoly as Stata's commands draw them, and the distribution
 *! commands; WP-54, TR-54.1).  The twoway commands' library is

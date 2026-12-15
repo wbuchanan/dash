@@ -1,4 +1,4 @@
-*! dash.ado  v0.8.0
+*! dash.ado  v0.9.0
 *! Main entry point for the dash command — interactive HTML dashboards
 *! from Stata twoway syntax.
 *!
@@ -10,7 +10,7 @@
 *!   dash clear
 *!   dash serve [, <serve_opts>]
 *!
-*! Architecture (0.8.0):
+*! Architecture (0.9.0):
 *!   - Every option is parsed by Stata's -syntax-.  twoway's options are
 *!     declared with twoway's own minimum abbreviations, so -syntax-
 *!     resolves a prefix as twoway does; nothing rewrites an option word
@@ -26,7 +26,7 @@
 *!     immediate values' records are written by dash_parse.mata.
 *!
 *! Author:  (see dash.sthlp)
-*! Version: 0.8.0  15dec2026
+*! Version: 0.9.0  15dec2026
 
 // ================================================================
 // Load Mata library (dash_parse.mata)

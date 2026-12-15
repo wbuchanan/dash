@@ -1248,8 +1248,9 @@ def _map_parallel(self, fig, source, yvar, xvar, options, view=None,
 
     The scales are those of the rows the graph was built with (the
     options ``pmin pmax pmean psd``, a number a variable: by()'s panels
-    share them), kept when a filter moves.  A line is its row: a click on it, or a box or a
-    lasso over one of its corners (marks that are not painted, one a
+    share them), kept when a filter moves.  A line is its row: a click
+    on it, or a box or a lasso over one of its corners (marks that are
+    not painted, one a
     variable, on the rows' own source), selects the row here and in
     every linked graph.  Returns the lines' first part (a line is drawn
     as a segment a pair of neighbouring axes)."""
