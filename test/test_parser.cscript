@@ -4140,8 +4140,10 @@ def _q9_no_advice(path):
     got = _q9_lines(path)
     at = [i for i, ln in enumerate(got) if ln.startswith("rscatter function")]
     rest = got[at[-1] + 1:] if at else None
-    _q9M.setLocal("q9bad", "" if rest in (
-        [], ["Also: hbar, graph bar, graph dot"])
+    # (One line, which each package of commands lengthens.)
+    _q9M.setLocal("q9bad", "" if rest == [] or (
+        rest is not None and len(rest) == 1
+        and rest[0].startswith("Also: hbar, graph bar, graph dot"))
                   else "a line follows the Supported list: %r" % got[-1:])
 end
 

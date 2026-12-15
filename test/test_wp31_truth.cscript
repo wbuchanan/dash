@@ -4635,7 +4635,9 @@ def _u20_rows(sp, dp):
         r.render()
     n = sum(len(next(iter(x.data_source.data.values()), []))
             for f in r.figures.values() for x in f.renderers
-            if getattr(x, "data_source", None) is not None)
+            if getattr(x, "data_source", None) is not None
+            # (not the legend-only key of a layer with no row, 11dec2026)
+            and "dash_key_proxy" not in (x.tags or []))
     Macro.setGlobal("u20_n", str(n))
 end
 
@@ -5695,10 +5697,12 @@ def _u24_draw(sp, dp, app):
         Macro.setGlobal("u24_y" + sfx, _minor(f, "y", "default"))
         Macro.setGlobal("u24_y2" + sfx, _minor(f, "y", "y2"))
         rows = []
-        for mdl in f.center:
-            if isinstance(mdl, LabelSet) and mdl.name == "dash_minor_labels" \
+        for mdl in f.renderers:
+            # (one drawn layer per axis since 15dec2026, BUGS.md "A minor
+            # tick label at the plot's edge is cut")
+            if mdl.name == "dash_minor_labels" \
                     and list(mdl.tags or [])[:1] == ["x"]:
-                d = mdl.source.data
+                d = mdl.data_source.data
                 rows += ["%s|%s" % (format(float(p), ".10g"), t)
                          for p, t in zip(d["pos"], d["text"])]
         Macro.setGlobal("u24_l" + sfx, " ".join(rows))
@@ -9615,11 +9619,13 @@ def _u35_minor_pos(fig, letter, num):
     from bokeh.models import Label, LabelSet
     pos = []
     for m in list(fig.center) + list(fig.left) + list(fig.right) \
-            + list(fig.above) + list(fig.below):
+            + list(fig.above) + list(fig.below) + list(fig.renderers):
         if getattr(m, "name", None) != "dash_minor_labels" \
                 or list(m.tags or []) != [letter, str(num)]:
             continue
-        if isinstance(m, LabelSet):
+        if hasattr(m, "data_source"):
+            pos += [float(v) for v in m.data_source.data["pos"]]
+        elif isinstance(m, LabelSet):
             pos += [float(v) for v in m.source.data["pos"]]
         elif isinstance(m, Label) and m.visible:
             pos.append(float(m.x if letter == "x" else m.y))
@@ -9760,7 +9766,9 @@ def _u35_date_fact(fig, name, fact, lo, hi):
             if getattr(m, "name", None) != "dash_minor_labels" \
                     or list(m.tags or []) != [letter, name[1:]]:
                 continue
-            if isinstance(m, LabelSet):
+            if hasattr(m, "data_source"):
+                pos += [_u35_days(v) for v in m.data_source.data["pos"]]
+            elif isinstance(m, LabelSet):
                 pos += [_u35_days(v) for v in m.source.data["pos"]]
             elif isinstance(m, Label) and m.visible:
                 pos.append(_u35_days(m.x if letter == "x" else m.y))
@@ -13725,16 +13733,17 @@ if inlist("`only'", "", "S45") & `: list posof "S45" in w31_run' {
 
 python:
 def _u45_pool(page, need):
-    """u45_bad: "" when the saved page's axis-2 minor-label pool holds at
-    least *need* Labels, else its size (WP-31 D1d)."""
+    """u45_bad: "" when the saved page draws axis 2's minor labels as one
+    layer, which holds as many as a move needs (WP-31 D1d; a pool of
+    *need* Labels before 15dec2026)."""
     import json
     import re
     from sfi import Macro
     with open(page, encoding="utf-8") as fh:
         html = fh.read()
-    n = len(re.findall(r'"name":"Label","id":"[^"]+","attributes":\{[^{}]*"name":"dash_minor_labels","tags":\["y","2"\]', html))
+    n = len(re.findall(r'"name":"GlyphRenderer","id":"[^"]+","attributes":\{[^{}]*"name":"dash_minor_labels","tags":\["y","2"\]', html))
     Macro.setGlobal("u45_pool", str(n))
-    Macro.setGlobal("u45_bad", "" if n >= int(need) else "pool %d < %s" % (n, need))
+    Macro.setGlobal("u45_bad", "" if n == 1 else "%d minor-label layers on axis 2" % n)
 end
 
 * ==== S45 D1d: The outer axis's minor-label pool covers a move ====
@@ -13780,7 +13789,7 @@ if inlist("`only'", "", "S45") & `: list posof "S45" in w31_run' {
     python: import __main__ as _u45_m; _u45_m._u45_pool(r"`u45d'/p.html", "`u45need'")
     _w31_expect U45-05 "(`u45need' > 0)" "twoway drew no minor label"
     _w31_expect U45-05 `"("${u45_bad}" == "")"' `"${u45_bad}"'
-    _w31_done U45-05 "the axis-2 pool (${u45_pool}) covers twoway's `u45need' kept-row labels"
+    _w31_done U45-05 "axis 2's minor labels are one layer (${u45_pool}), which holds twoway's `u45need' kept-row labels"
     capture graph drop u45g
     macro drop u45_*
     display as text "S45 end " c(current_date) " " c(current_time)
@@ -14308,7 +14317,9 @@ def _u46_kd_empty(sp, dp):
         r.render()
     bad = []
     lines = [g for f in r.figures.values() for g in f.renderers
-             if type(g.glyph).__name__ == "Line"]
+             if type(g.glyph).__name__ == "Line"
+             # (not the legend-only key of a layer with no row, 11dec2026)
+             and "dash_key_proxy" not in (g.tags or [])]
     n = sum(len(g.data_source.data.get(g.glyph.x, [])) for g in lines)
     if n:
         bad.append("dash drew %d points" % n)

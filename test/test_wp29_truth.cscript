@@ -4424,6 +4424,9 @@ def _lw_read(path, prefix, kind="line", first="."):
         for blob in _lw_re.findall(r'<script type="application/json" id="[^"]*">\s*(.*?)\s*</script>', page, _lw_re.S):
             for dd in _lw_json.loads(blob).values():
                 srcs += [dict(m.data) for m in _lw_Doc.from_json(dd).select(dict(type=_lw_CDS))]
+        # (not the one stand-in row, every cell -1, of the legend-only key
+        # of a layer that drew nothing, 11dec2026)
+        srcs = [s for s in srcs if not (s and all(list(v) == [-1.0] for v in s.values()))]
         if kind == "ci":
             cand = [s for s in srcs if "x_lp" in s and "y_lower" in s]
         else:

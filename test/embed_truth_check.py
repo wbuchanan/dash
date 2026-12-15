@@ -115,6 +115,10 @@ def page_rows(path):
         rid = d.get(_ROW)
         if rid is None:
             continue
+        # (A legend-only key's one stand-in row, 11dec2026, is no data
+        # row: its every cell, the row id with them, is -1.)
+        if list(rid) == [-1.0]:
+            continue
         ids.update(int(x) for x in rid)
         for col, vals in d.items():
             if col == _ROW:

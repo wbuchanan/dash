@@ -353,6 +353,9 @@ def _c3_finite(value):
 def _c3_drawn(fig):
     return sum(1 for r in fig.renderers
                if isinstance(r, GlyphRenderer) and r.visible
+               # (not a legend-only key stand-in of a layer with no row,
+               # BUGS.md 11dec2026 "t-emptykey": it is on no axis)
+               and "dash_key_proxy" not in (r.tags or [])
                and any(_c3_finite(c) for c in r.data_source.data.values()))
 
 

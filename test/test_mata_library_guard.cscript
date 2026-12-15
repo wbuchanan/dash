@@ -184,6 +184,14 @@ program define _mlg_write_stub
     foreach f in _dash_first_words _dash_fw_spelled _dash_first_word_in {
         file write `fh' "void `f'() {}" _n
     }
+    // And for the stored points' functions that only _dash_cmd.ado
+    // calls (WP-54..57: the commands that run Stata's own): the guard
+    // names them, dash.ado's own text does not call them.
+    foreach f in _dash_spts_reset _dash_spts_body _dash_spts_add _dash_spts_more _dash_spts_get _dash_spts_joined {
+        if strpos(" $MLG_CALLED ", " `f' ") == 0 {
+            file write `fh' "void `f'() {}" _n
+        }
+    }
     foreach f of global MLG_CALLED {
         if "`f'" != "`omit'" {
             file write `fh' "void `f'() {}" _n
@@ -334,6 +342,20 @@ if "`notback6'" != "" {
 }
 assert "`notback6'" == ""
 display "MLG-06 PASS: a library in memory lacking any one function is mended from the file on the ado-path, and the guard passes"
+
+// MLG-07 -- loading dash's libraries leaves the user's Mata settings as
+// they were (BUGS.md 15dec2026: dash_cmd.mata turned matastrict on for
+// the rest of the session, and a user's own Mata function with an
+// undeclared variable then stopped with r(3000)).
+capture mata: mata clear
+mata: mata set matastrict off
+quietly sysuse auto, clear
+capture dash clear
+global dash_nobrowser 1
+dash qnorm mpg, name(mlg7)
+capture dash clear
+assert c(matastrict) == "off"
+display "MLG-07 PASS: after a command that loads every library, matastrict is as the user set it"
 
 macro drop MLG_CALLED
 display ""

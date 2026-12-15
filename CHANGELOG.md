@@ -21,6 +21,9 @@ Stata's treatment-effect, item-response, Bayesian and model-averaging graphs (te
 
 ### Fixed in 0.7.1
 
+- A dash command for one of Stata's other graph commands no longer leaves Mata's `matastrict` on for the rest of the session; a user's own Mata function with an undeclared variable stopped with r(3000) after it.
+- An older copy of dash's Mata library that lacks one of five functions dash calls is now refused with dash's reinstall message, not Mata's error.
+- The examples for box plots, pie charts and scatterplot matrices in the help load `auto` first, so each can be typed into a new session.
 - The first and last tick labels of a `by()` panel (dates above all) are drawn whole and centred on their ticks, as Stata's: they were pushed inside the panel, where two touched, or cut.
 - `dash sts graph, risktable(, rowtitle(, justification(left)))` and the other titles Stata places from their drawn widths are drawn (they were refused with Stata's nodraw message); a risk table's titles follow their `justification()`.
 - A marker or arrow label that runs past the plot region on the right is drawn into the graph region's margin, or over the room beside a combined graph's panel, as Stata draws it; it was cut 1 px past the plot region.

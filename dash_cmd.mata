@@ -40,6 +40,8 @@
 *!       parted, a layer's stored points, the twoway command.
 
 version 19
+// Strict while this file compiles, and the user's setting again after it.
+local _dash_cmd_strict = c(matastrict)
 mata:
 mata set matastrict on
 
@@ -1848,3 +1850,4 @@ void _dash_cmd_sp_ride(string scalar line, string scalar drop, string scalar tx,
 }
 
 end
+mata: mata set matastrict `_dash_cmd_strict'

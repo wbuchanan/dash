@@ -2275,6 +2275,7 @@ observations, a click on an outside value that observation.  After a
 filter move the boxes keep their places, colors and keys and are
 counted again from the observations left.
 
+{p 12 12 2}{cmd:. sysuse auto, clear}{p_end}
 {p 12 12 2}{cmd:. dash box price, over(rep78)}{p_end}
 {p 12 12 2}{cmd:. dash hbox price mpg, over(foreign) medtype(marker)}{p_end}
 
@@ -2304,6 +2305,7 @@ again after a filter move; a slice with no observation left has none.
 Under {cmd:by()} a slice has one color in every panel, and
 {cmd:allcategories} is refused, as in Stata.
 
+{p 12 12 2}{cmd:. sysuse auto, clear}{p_end}
 {p 12 12 2}{cmd:. dash pie, over(rep78)}{p_end}
 {p 12 12 2}{cmd:. dash pie price, over(rep78) sort descending}{p_end}
 {p 12 12 2}{cmd:. dash pie, over(rep78) pie(3, explode) plabel(_all percent)}{p_end}
@@ -2353,6 +2355,7 @@ first column, and the label suboptions that move or restyle ticks
 drawn as Stata draws them; a minor label is drawn at Stata's smaller
 size.
 
+{p 12 12 2}{cmd:. sysuse auto, clear}{p_end}
 {p 12 12 2}{cmd:. dash matrix price mpg weight}{p_end}
 {p 12 12 2}{cmd:. dash matrix price mpg weight length, half msymbol(Oh)}{p_end}
 {p 12 12 2}{cmd:. dash matrix price mpg weight, diagonal("Cost" . "Mass", fcolor(yellow)) maxes(ylabel(#5) xlabel(, grid))}{p_end}

@@ -501,7 +501,11 @@ def _q3404_cmp(svg, page, ar):
     else:
         f = figs[0]
         fw, fh_ = f.get("frame_width"), f.get("frame_height")
-        dw = (fh_ / fw) if fw and fh_ else None
+        # The ratio is the region's inside its margin, in twoway and,
+        # since db313a1c (13dec2026), in dash, whose frame is the whole
+        # plot region: the margin, m units of twoway's SVG, comes off.
+        mp = m / 720.0 * 96.0
+        dw = ((fh_ - 2 * mp) / (fw - 2 * mp)) if fw and fh_ else None
         if dw is None or abs(dw - ar) > 0.02 * ar:
             bad.append("dash's frame %sx%s is not ratio %s" % (fw, fh_, ar))
         if abs(tw - ar) > 0.02 * ar:

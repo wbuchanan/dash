@@ -599,6 +599,25 @@ _hx_pin shown fragment `"dash build, server"'
 // it.
 _hx_pin shown fragment `"dash kpi p25(price)"'
 _hx_pin shown fragment `"dash kpi p97.5(price)"'
+//   (WP-52..57) the other graph commands' section: a command's name with
+//   a comma or dots where its own text goes on, a twoway type named as the
+//   command the section compares with, and the placeholder of the
+//   notebook's rewriter
+_hx_pin shown fragment `"dash __command"'
+_hx_pin shown fragment `"dash cluster list"'
+_hx_pin shown fragment `"dash estat aggregation,"'
+_hx_pin shown fragment `"dash estat phtest,"'
+_hx_pin shown fragment `"dash gsbounds,"'
+_hx_pin shown fragment `"dash histogram"'
+_hx_pin shown fragment `"dash histogram mpg"'
+_hx_pin shown fragment `"dash kdensity"'
+_hx_pin shown fragment `"dash lowess"'
+_hx_pin shown fragment `"dash lpoly"'
+_hx_pin shown fragment `"dash mat"'
+_hx_pin shown fragment `"dash meta summarize"'
+_hx_pin shown fragment `"dash pac ..., yw"'
+_hx_pin shown fragment `"dash stcurve,"'
+_hx_pin shown fragment `"dash sts graph, risktable"'
 //   (WP-29 P0.8) two illustrations of the date-unit rule in a sentence,
 //   on sp500's date, which no example loads
 _hx_pin shown fragment `"dash histogram date, width(7)"'
@@ -612,15 +631,11 @@ _hx_pin shown fragment `"dash scatter mpg weight, name(g1)"'
 //   test_wp40_truth.cscript runs it on 200,000 (Q4001-1)
 _hx_pin shown fragment `"dash scatter y x in 1/100"'
 // Stata's other graph commands (WP-52 DC-2): the names in prose.
-_hx_pin shown described `"dash graph bar"'
-_hx_pin shown described `"dash hbar"'
-_hx_pin shown described `"dash graph dot"'
 _hx_pin shown fragment `"dash bar"'
 _hx_pin shown fragment `"dash dot"'
 _hx_pin shown fragment `"dash gr bar"'
 _hx_pin shown fragment `"dash gr dot"'
 _hx_pin shown fragment `"dash graph"'
-_hx_pin shown fragment `"dash graph hbar"'
 _hx_pin shown fragment `"dash twoway"'
 //   recipe  (WP-48 ECO-16) the dash line of a recipe block in Commands
 //           that draw through twoway; test_help_claims_8.cscript

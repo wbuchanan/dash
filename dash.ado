@@ -746,6 +746,7 @@ program define _dash_require_mata
         _dash_axisn_clear _dash_axisn_json _dash_axisn_tf_in _dash_axisn_tf_out ///
         _dash_axreq_accept_line _dash_reflines_positions ///
         _dash_axbound_list ///
+        _dash_cmd_word _dash_expand_plottype_str _dash_axlabel_head _dash_rep_toks _dash_cm_tag ///
         _dash_taxis_unit _dash_taxis_fmt _dash_tdate_ticks _dash_tdate_lines ///
         _dash_tdate_range _dash_xdate_find ///
         _dash_subreq_check _dash_subreq_accept _dash_so_unsafe ///

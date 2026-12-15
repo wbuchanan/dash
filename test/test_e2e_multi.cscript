@@ -456,7 +456,15 @@ python: _q37M.setLocal("dig", _q37_digest(_q37M.getLocal("q37s"), _q37M.getLocal
 // which S3 batch 7 (2925c9f6) ships in dash-stcolor.scheme; with the
 // tree paths masked the spec differs from a6539ec1's by those five keys
 // alone and the data are byte for byte the same (measured 21nov2026).
-local base_digest "9bce4eac5ba4b64802454fa0101f12e63ebf1e381acec38b8e5f4e000fafc08f"
+// 9bce4eac... -> 3c32a426...: the spec's build_options._stata_props
+// no longer carries 29 of stcolor's rows for bars, boxes, pies, dot
+// charts and scatterplot matrices (color dot_area, gsize pie_explode,
+// linestyle box_whiskers, ...), which WP-53 SC-1 (f76516c3) ships in
+// dash-stcolor.scheme; with the tree paths masked the spec differs from
+// 806ef3d0's by those 29 keys alone, the data are byte for byte the
+// same, and the spec is the one of the WP-55 and WP-56 closes
+// (measured 15dec2026).
+local base_digest "3c32a426ac2ef9af89abbfbe0851a8b290932b9174d30f795b313c9714183aee"
 display "Q3307-5 digest `dig'"
 assert "`dig'" == "`base_digest'"
 display "Q3307-5 PASS: a build whose graphs share its frame writes the same spec and data"

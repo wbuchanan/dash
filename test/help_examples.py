@@ -330,10 +330,45 @@ _NOT_A_MENTION = re.compile(
     r"^dash(?:\s+(?:build|serve|kpi|clear|image))?\s*$|^dash(?:\s+\w+)?\s*:")
 
 
+_COMMAND_NAMES = None
+
+
+def _command_names():
+    """The first words of Stata's other graph commands dash takes
+    (tables/first_words.tsv), each with ``graph`` in front too."""
+    global _COMMAND_NAMES
+    if _COMMAND_NAMES is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            os.pardir, "tables", "first_words.tsv")
+        names = set()
+        with open(path, encoding="utf-8") as fh:
+            for row in list(fh)[1:]:
+                cells = row.rstrip("\n").split("\t")
+                name = " ".join(c for c in cells[:2] if c)
+                if name:
+                    names.add(name)
+                    names.add("graph " + name)
+        _COMMAND_NAMES = names
+    return _COMMAND_NAMES
+
+
+def _is_command_name(t):
+    """``dash`` and the bare name of one of Stata's other graph commands,
+    or that name and one subcommand word: the command is named, not shown
+    with anything to run."""
+    words = t.split()[1:]
+    if not words or not all(re.match(r"^[a-z][a-z0-9]*$", w) for w in words):
+        return False
+    names = _command_names()
+    return (" ".join(words) in names
+            or (len(words) > 1 and " ".join(words[:-1]) in names))
+
+
 def is_mention(content):
     """Is this inline ``{cmd:...}`` text a dash command written in prose?"""
     t = " ".join(content.split())
-    return bool(re.match(r"^dash\s+\S", t)) and not _NOT_A_MENTION.match(t)
+    return (bool(re.match(r"^dash\s+\S", t)) and not _NOT_A_MENTION.match(t)
+            and not _is_command_name(t))
 
 
 def _lenient_unescape(s):
