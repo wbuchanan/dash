@@ -711,7 +711,14 @@ class TestHelpers:
                                                     "rewritten"), word
             assert m(word, 0) is None, word
             assert m("graph " + word + " a b", 0) is None, word
-        assert len(dm._EXTRA_WORDS) == 15
+        assert len(dm._EXTRA_WORDS) == 16
+        # (WP-60: dash network; the network meta-analysis suite's own
+        # lines are left to Stata.)
+        assert m("network, edges(e, from(a) to(b))", 0) == (
+            0, 0, "dash ", "rewritten")
+        for masked in ("network setup d n, studyvar(s)", "network meta c",
+                       "network forest", "network map"):
+            assert m(masked, 0) is None, masked
         assert m("treemap, over(g)", 0) == (0, 0, "dash ", "rewritten")
         for masked in ("parallel setclusters 4", "parallel do f.do",
                        "parallel: gen x = 1", "parallel, by(g): reg y x"):

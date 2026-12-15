@@ -16,6 +16,10 @@
 // _dash_extra_type() of it (sunflower draws hexbin).  A type's own
 // grammar is one program:
 //     _dash_extra_k_<type> <text_sc> <opts_sc> <plot_sc> <vars_sc> <touse> <word>
+//                          <using_sc> <if_sc> <in_sc>
+// (the last three, string scalars' names, are read by a type that takes
+// a file: the file after using, and the if and in typed when they are
+// the type's own to read)
 // rclass, its first four arguments the names of string scalars read and
 // written by value, its fifth a variable that is 1 on the rows if and in
 // keep, its sixth the word as routed.  In: <text_sc> the text before the
@@ -63,25 +67,59 @@ program _dash_extra, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another type's grammar is
     // a program in memory.
-    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar treemap waterfall candlestick parallel
+    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar treemap waterfall candlestick parallel network
     if !`: list _ex_type in _ex_own' capture program list _dash_extra_k_`_ex_type'
     else capture
     if _rc {
         display as error "dash: internal error: `_ex_type' has no drawing code yet."
         exit 198
     }
-    local 0 : copy local _ex_seg
-    syntax [anything(equalok)] [if] [in] [aweight fweight pweight iweight]
+    // A network whose links are not the data in memory (using, edges()):
+    // if and in are read on the link rows where they are, by its grammar,
+    // and are no qualifier of the data in memory; -syntax- would check
+    // them against those data, so the text is parted without it.
+    local _ex_far 0
+    if "`_ex_type'" == "network" {
+        mata: _dash_extra_far(st_local("_ex_seg"), ustrregexm(st_local("_ex_opts"), "(^|[ ,])edges\("))
+    }
+    if `_ex_far' {
+        local 0 : copy local _xf_any
+        syntax [anything(equalok)] [aweight fweight pweight iweight]
+        local using : copy local _xf_using
+        local if : copy local _xf_if
+        local in : copy local _xf_in
+    }
+    else {
+        local 0 : copy local _ex_seg
+        syntax [anything(equalok)] [if] [in] [using/] [aweight fweight pweight iweight]
+    }
+    // using is read by the types that take a file (WP-60): network, whose
+    // links may be a dataset's rows, and map; another type refuses it in
+    // Stata's words.
+    if `: length local using' & !inlist("`_ex_type'", "network", "map") {
+        display as error "using not allowed"
+        exit 101
+    }
     local _ex_if : copy local if
     local _ex_in : copy local in
-    marksample _ex_touse, novarlist
-    tempname text_sc opts_sc plot_sc vars_sc
+    tempname text_sc opts_sc plot_sc vars_sc using_sc if_sc in_sc
+    mata: st_strscalar(st_local("using_sc"), st_local("using"))
+    mata: st_strscalar(st_local("if_sc"), strtoreal(st_local("_ex_far")) ? st_local("if") : "")
+    mata: st_strscalar(st_local("in_sc"), strtoreal(st_local("_ex_far")) ? st_local("in") : "")
+    if `_ex_far' {
+        tempvar _ex_touse
+        quietly generate byte `_ex_touse' = 1
+        local _ex_if ""
+        local _ex_in ""
+    }
+    else marksample _ex_touse, novarlist
     mata: st_strscalar(st_local("text_sc"), st_local("anything") + (st_local("weight") != "" ? " [" + st_local("weight") + st_local("exp") + "]" : ""))
     mata: st_strscalar(st_local("opts_sc"), st_local("_ex_opts"))
     mata: st_strscalar(st_local("plot_sc"), "")
     mata: st_strscalar(st_local("vars_sc"), "")
-    capture noisily _dash_extra_k_`_ex_type' `text_sc' `opts_sc' `plot_sc' `vars_sc' `_ex_touse' `_ex_key'
+    capture noisily _dash_extra_k_`_ex_type' `text_sc' `opts_sc' `plot_sc' `vars_sc' `_ex_touse' `_ex_key' `using_sc' `if_sc' `in_sc'
     local _ex_rc = _rc
+    capture scalar drop `using_sc' `if_sc' `in_sc'
     if `_ex_rc' {
         capture scalar drop `text_sc' `opts_sc' `plot_sc' `vars_sc'
         exit `_ex_rc'
@@ -1832,6 +1870,341 @@ program _dash_extra_k_parallel, rclass
 end
 
 // ================================================================
+// _dash_extra_source <newframe> <if_sc> <in_sc> <source>  -- a table
+// that is not the data in memory, read into a frame of its own
+// ================================================================
+// <source> is a frame's name, or a dataset's file: a text that is in
+// double quotes, ends in .dta or holds a path separator.  Its rows that
+// the if and in of the string scalars <if_sc> and <in_sc> keep ("" for a
+// scalar's name: none) are put in the new frame <newframe> with every
+// variable; the data in memory, the source frame and the file are as
+// they were.  A frame or a file that is not found is refused as Stata
+// refuses it (r(111), r(601)), and so is an if or in it cannot read.
+// ================================================================
+program _dash_extra_source
+    version 19
+    gettoken fr 0 : 0
+    gettoken if_sc 0 : 0
+    gettoken in_sc 0 : 0
+    local qif ""
+    local qin ""
+    if "`if_sc'" != "." mata: st_local("qif", st_strscalar(st_local("if_sc")))
+    if "`in_sc'" != "." mata: st_local("qin", st_strscalar(st_local("in_sc")))
+    mata: st_local("src", strtrim(st_local("0")))
+    mata: st_local("src", substr(st_local("src"), 1, 1) == char(96) ? substr(st_local("src"), 2, strlen(st_local("src")) - 2) : st_local("src"))
+    mata: st_local("quoted", strofreal(substr(st_local("src"), 1, 1) == char(34)))
+    if `quoted' mata: st_local("src", subinstr(st_local("src"), char(34), ""))
+    mata: st_local("isfile", strofreal(strtoreal(st_local("quoted")) | ustrregexm(st_local("src"), "\.dta$") | strpos(st_local("src"), "/") > 0 | strpos(st_local("src"), char(92)) > 0))
+    if `: length local src' == 0 {
+        display as error "dash: a frame's name or a dataset's file is needed"
+        exit 198
+    }
+    if `isfile' {
+        frame create `fr'
+        capture noisily frame `fr': use `macval(qif)' `macval(qin)' using `"`macval(src)'"'
+        if _rc {
+            local rc = _rc
+            capture frame drop `fr'
+            exit `rc'
+        }
+        exit
+    }
+    confirm name `src'
+    confirm frame `src'
+    frame `src': frame put * `macval(qif)' `macval(qin)', into(`fr')
+end
+
+// ================================================================
+// _dash_extra_k_network  -- dash network, a diagram of nodes and links
+// ================================================================
+// Four input forms (D140):
+//   dash network from to [if] [in]
+//       the links are the rows of the data in memory
+//   dash network from to [if] [in] using links.dta
+//       the links are the rows of a dataset on disk
+//   dash network [if] [in], edges(source, from(var) to(var))
+//       the links are the rows of a frame, or of a dataset's file
+//   dash network varlist [if] [in], adjacency
+//       a square table: row i and variable i are node i, a cell that is
+//       not zero a link weighted by its value
+// if and in are read on the link rows, wherever they are.  A link with a
+// missing end is left out.
+// Own options: nodes(source, id(var)) a table of the nodes, a frame or a
+// dataset's file (an end that is no row of it is a node with no
+// attributes; a row with no link is drawn); nsize(var) ncolor(var)
+// nlabel(var) variables of it (under adjacency of the data in memory);
+// ewidth(var) ecolor(var) elabel(var) eweight(var) variables of the
+// links (not under adjacency: a cell's value is its link's weight);
+// directed; curved[(#)]; layout(circular|force|grid|random, or one of
+// networkx's: spectral shell spiral planar kamadakawai, or
+// xy(xvar yvar) of the node table); seed(#); iterations(#);
+// select(nodes|links).
+// The node and link tables are filed beside the graph
+// (_dash_net_build); no variable of the data in memory is exported.
+// r(N_nodes), r(N_edges), r(layout).
+// ================================================================
+program _dash_extra_k_network, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word using_sc if_sc in_sc
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    mata: st_local("usingf", st_strscalar(st_local("using_sc")))
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "nodes:nodes edges:edges adjacency:adjacency! directed:directed! curved:curved layout:layout seed:seed iterations:iterations select:select nsize:nsize ncolor:ncolor nlabel:nlabel ewidth:ewidth ecolor:ecolor elabel:elabel eweight:eweight")
+    // curved with no number: the bare word, taken here.
+    local curved ""
+    if `_ct_n_curved' local curved = strtrim(`"`_ct_curved'"')
+    mata: st_local("_nk_bare", strofreal(ustrregexm(" " + st_local("_ct_rest") + " ", "[ ]curved[ ]")))
+    if `_nk_bare' {
+        mata: st_local("_ct_rest", strtrim(ustrregexrf(" " + st_local("_ct_rest") + " ", "[ ]curved[ ]", " ")))
+        if "`curved'" == "" local curved 0.2
+    }
+    if "`curved'" != "" {
+        capture confirm number `curved'
+        if _rc {
+            display as error "option curved() incorrectly specified"
+            exit 198
+        }
+        if !(`curved' >= -1 & `curved' <= 1) {
+            display as error "curved() must be between -1 and 1"
+            exit 198
+        }
+    }
+    foreach o in seed iterations {
+        local `o' ""
+        if `_ct_n_`o'' {
+            local `o' = strtrim(`"`_ct_`o''"')
+            capture confirm integer number ``o''
+            if _rc {
+                display as error "option `o'() incorrectly specified"
+                exit 198
+            }
+            if ``o'' < 0 | ("`o'" == "iterations" & ``o'' < 1) {
+                display as error "option `o'() incorrectly specified"
+                exit 198
+            }
+        }
+    }
+    local select nodes
+    if `_ct_n_select' {
+        local select = strtrim(`"`_ct_select'"')
+        if !inlist(`"`select'"', "nodes", "links") {
+            display as error "option select() incorrectly specified"
+            exit 198
+        }
+    }
+    // layout(): a word, or xy(xvar yvar).
+    local layout force
+    local lxy ""
+    if `_ct_n_layout' {
+        local layout = strtrim(`"`_ct_layout'"')
+        if ustrregexm(`"`layout'"', "^xy\((.*)\)$") {
+            local lxy = ustrregexs(1)
+            local layout xy
+            if `: word count `lxy'' != 2 {
+                display as error "layout(xy()) takes two variables: the nodes' x and y"
+                exit 198
+            }
+        }
+        else if !inlist(`"`layout'"', "circular", "force", "grid", "random", "spectral", "shell", "spiral", "planar", "kamadakawai") {
+            display as error "option layout() incorrectly specified"
+            exit 198
+        }
+    }
+    if inlist("`layout'", "spectral", "shell", "spiral", "planar", "kamadakawai") {
+        _dash_extra_needs networkx "layout(`layout')"
+        if "`layout'" == "kamadakawai" {
+            python: import sys, os; _dash_xn_sp = list(sys.path); sys.path[:] = [p for p in sys.path if p not in ("", os.getcwd())]
+            capture python: import scipy
+            local _nk_rc = _rc
+            python: import sys; sys.path[:] = _dash_xn_sp
+            if `_nk_rc' {
+                display as error "dash: layout(kamadakawai) needs the Python package scipy as well as networkx; dash does not install scipy"
+                exit 198
+            }
+        }
+    }
+    // Which form.
+    local form 1
+    if `_ct_n_adjacency' local form 4
+    else if `_ct_n_edges' local form 2
+    else if `: length local usingf' local form 3
+    if `_ct_n_adjacency' & (`_ct_n_edges' | `: length local usingf') {
+        display as error "adjacency may not be combined with " cond(`_ct_n_edges', "edges()", "using")
+        exit 198
+    }
+    if `_ct_n_edges' & `: length local usingf' {
+        display as error "edges() may not be combined with using"
+        exit 198
+    }
+    if `form' == 4 {
+        foreach o in ewidth ecolor elabel eweight {
+            if `_ct_n_`o'' {
+                display as error "`o'() may not be combined with adjacency: a cell's value is its link's weight"
+                exit 198
+            }
+        }
+        if `_ct_n_nodes' {
+            display as error "nodes() may not be combined with adjacency: the nodes are the rows of the data in memory"
+            exit 198
+        }
+    }
+    else if !`_ct_n_nodes' {
+        foreach o in nsize ncolor nlabel {
+            if `_ct_n_`o'' {
+                display as error "`o'() needs nodes(), the table its variable is in"
+                exit 198
+            }
+        }
+        if "`lxy'" != "" {
+            display as error "layout(xy()) needs nodes(), the table its variables are in"
+            exit 198
+        }
+    }
+    local cur = c(frame)
+    tempname lf nf
+    local nt_lf ""
+    local nt_nf ""
+    local fromv ""
+    local tov ""
+    local idv ""
+    local adj ""
+    local lmem 0
+    capture noisily {
+        if `form' == 4 {
+            syntax varlist(min=2 numeric)
+            local adj `varlist'
+            if `: word count `: list uniq adj'' != `: word count `adj'' {
+                display as error "adjacency: a variable is named twice"
+                exit 198
+            }
+            _dash_extra_rows `touse'
+        }
+        else if `form' == 1 {
+            syntax varlist(min=2 max=2)
+            gettoken fromv tov : varlist
+            local tov = strtrim("`tov'")
+            _dash_extra_rows `touse'
+            // The link rows, in a frame of their own: the ends and the
+            // links' attributes, read below as every form's are.
+            local evars ""
+            foreach o in ewidth ecolor elabel eweight {
+                if `_ct_n_`o'' {
+                    unab one : `_ct_`o'', max(1)
+                    local _ct_`o' `one'
+                    local evars `evars' `one'
+                }
+            }
+            local put `fromv' `tov' `evars'
+            local put : list uniq put
+            frame put `put' if `touse', into(`lf')
+            local nt_lf `lf'
+            local lmem 1
+        }
+        else {
+            if `form' == 3 {
+                syntax namelist(min=2 max=2)
+                gettoken fromv tov : namelist
+                local tov = strtrim("`tov'")
+                _dash_extra_source `lf' `if_sc' `in_sc' "`macval(usingf)'"
+            }
+            else {
+                if `: length local 0' {
+                    display as error "edges() names the links' ends: no variable is typed before the comma"
+                    exit 198
+                }
+                gettoken esrc erest : _ct_edges, parse(",") quotes
+                local 0 `"`macval(erest)'"'
+                capture syntax , FROM(name) TO(name)
+                if _rc {
+                    display as error "option edges() incorrectly specified: edges(source, from(var) to(var))"
+                    exit 198
+                }
+                local fromv `from'
+                local tov `to'
+                _dash_extra_source `lf' `if_sc' `in_sc' `macval(esrc)'
+            }
+            local nt_lf `lf'
+            frame `lf' {
+                confirm variable `fromv' `tov', exact
+                foreach o in ewidth ecolor elabel eweight {
+                    if `_ct_n_`o'' {
+                        unab one : `_ct_`o'', max(1)
+                        local _ct_`o' `one'
+                    }
+                }
+            }
+        }
+        // The links' attributes, a number for a width and a weight.
+        local ev ""
+        foreach o in ewidth ecolor elabel eweight {
+            local one .
+            if `form' != 4 {
+                if `_ct_n_`o'' local one `_ct_`o''
+                if "`one'" != "." & inlist("`o'", "ewidth", "eweight") frame `lf': confirm numeric variable `one'
+            }
+            local ev `ev' `one'
+        }
+        // The node table.
+        if `_ct_n_nodes' {
+            gettoken nsrc nrest : _ct_nodes, parse(",") quotes
+            local 0 `"`macval(nrest)'"'
+            capture syntax , ID(name)
+            if _rc {
+                display as error "option nodes() incorrectly specified: nodes(source, id(var))"
+                exit 198
+            }
+            local idv `id'
+            _dash_extra_source `nf' . . `macval(nsrc)'
+            local nt_nf `nf'
+            frame `nf': confirm variable `idv', exact
+        }
+        // The nodes' attributes: variables of the node table, under
+        // adjacency of the data in memory.
+        local nv ""
+        local where = cond(`form' == 4, "`cur'", "`nt_nf'")
+        gettoken lx ly : lxy
+        local ly = strtrim("`ly'")
+        local _ct_n_lx = "`lx'" != ""
+        local _ct_n_ly = "`ly'" != ""
+        local _ct_lx `lx'
+        local _ct_ly `ly'
+        foreach o in nsize ncolor nlabel lx ly {
+            local one .
+            if `_ct_n_`o'' {
+                frame `where' {
+                    unab one : `_ct_`o'', max(1)
+                    if inlist("`o'", "nsize", "lx", "ly") confirm numeric variable `one'
+                }
+            }
+            local nv `nv' `one'
+        }
+        mata: _dash_net_build("`nt_lf'", "`fromv'", "`tov'", "`ev'", `lmem', "`nt_nf'", "`idv'", "`nv'", "`adj'", "`touse'", `_ct_n_directed')
+    }
+    local rc = _rc
+    quietly frame change `cur'
+    capture frame drop `lf'
+    capture frame drop `nf'
+    if `rc' exit `rc'
+    if "`_nt_rc'" != "" {
+        mata: _dash_say("err", "", st_local("_nt_msg"), "")
+        exit `_nt_rc'
+    }
+    if `_nt_ne' == 0 {
+        display as error "no observations"
+        exit 2000
+    }
+    mata: _xp = ("layout", "`layout'", "seed", "`seed'", "iterations", "`iterations'", "curved", "`curved'", "directed", "`_ct_n_directed'", "select", "`select'", "form", "`form'", "n_nodes", "`_nt_nn'", "n_links", "`_nt_ne'")
+    mata: _dash_extra_plot("network", "", "", _xp, "")
+    mata: mata drop _xp
+    mata: _dash_extra_table("network")
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_local("_ct_rest"))
+    return scalar N_nodes = `_nt_nn'
+    return scalar N_edges = `_nt_ne'
+    return local layout "`layout'"
+end
+
+// ================================================================
 // _dash_require_extra_mata -- these types' Mata library is in memory, or
 // is put back, or the command stops naming the file
 // ================================================================
@@ -1849,7 +2222,7 @@ program _dash_require_extra_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_extra_known _dash_extra_type _dash_extra_num _dash_extra_plot _dash_extra_hexcount _dash_extra_levels _dash_extra_axis_text _dash_kernel_full _dash_graph_overlay _dash_graph_parens _dash_cmd_take
+    local _needed _dash_net_build _dash_extra_table _dash_extra_far _dash_extra_known _dash_extra_type _dash_extra_num _dash_extra_plot _dash_extra_hexcount _dash_extra_levels _dash_extra_axis_text _dash_kernel_full _dash_graph_overlay _dash_graph_parens _dash_cmd_take
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

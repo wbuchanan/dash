@@ -280,8 +280,10 @@ local only : env WP60_ONLY
 if inlist("`only'", "", "S02") & `: list posof "S02" in w60_run' {
     display as text "S02 start " c(current_date) " " c(current_time)
     // The helper programs of the two files are defined when the file loads.
-    quietly run "../dash_setup.ado"
-    quietly run "../_dash_extra.ado"
+    capture program list _dash_setup_optional
+    if _rc quietly run "../dash_setup.ado"
+    capture program list _dash_extra_needs
+    if _rc quietly run "../_dash_extra.ado"
 
     // ------------------------------------------------------------
     // Q6002-1: the table names networkx and its window; optional()
@@ -333,6 +335,138 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w60_run' {
     display as text "S02 end " c(current_date) " " c(current_time)
 }
 * ==== end S02 ====
+
+* ==== S03 network inputs: the four input forms, the node and link tables and the refusals (section 60-03) ====
+capture program drop _w60_net
+program define _w60_net
+    version 19
+    // Runs dash network's grammar on `0' and leaves in the caller's
+    // locals rc, nn, ne, lay (its r()) and tab (the table it filed).
+    capture noisily _dash_extra network `macval(0)'
+    c_local rc = _rc
+    c_local nn = r(N_nodes)
+    c_local ne = r(N_edges)
+    c_local lay "`r(layout)'"
+    mata: st_local("tab", _dash_spts_take())
+    c_local tab : copy local tab
+end
+
+local only : env WP60_ONLY
+if inlist("`only'", "", "S03") & `: list posof "S03" in w60_run' {
+    display as text "S03 start " c(current_date) " " c(current_time)
+    capture program list _dash_extra_needs
+    if _rc quietly run "../_dash_extra.ado"
+    capture frame drop w60people
+    capture frame drop w60links
+    // The people: a node table, in a frame and in a file.
+    clear
+    quietly set obs 6
+    generate str6 who = word("ann bob cat dan eve fay", _n)
+    generate age = real(word("31 45 28 52 39 61", _n))
+    generate str1 team = word("a b a b a b", _n)
+    label variable age "Age in years"
+    quietly save "`w60_work'/people.dta", replace
+    frame put *, into(w60people)
+    // The links: five rows, one with a missing end, one to a person the
+    // node table does not hold.
+    clear
+    quietly set obs 5
+    generate str6 src = word("ann bob cat dan eve", _n)
+    generate str6 dst = word("bob cat ann gus", _n)
+    generate w = real(word("1 2 3 1 5", _n))
+    quietly save "`w60_work'/links.dta", replace
+    frame put *, into(w60links)
+    local q = char(34)
+
+    // ------------------------------------------------------------
+    // Q6003-1: links in memory.  A link with a missing end is left
+    // out; the nodes are the ends, in the order met; if and in are
+    // read on the link rows; nothing is exported from the data.
+    // ------------------------------------------------------------
+    _w60_net src dst
+    _w60_expect Q6003-1 `"(`rc' == 0 & `nn' == 5 & `ne' == 4 & "`lay'" == "force")"' "form 1: rc `rc' nodes `nn' links `ne' layout `lay'"
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""id":["ann","bob","cat","dan","gus"]"') > 0 & strpos(st_local("tab"), `""from":[0,1,2,3],"to":[1,2,0,4],"obs":[1,2,3,4]"') > 0))
+    _w60_expect Q6003-1 "(`ok' == 1)" "form 1: the table is not the four links of five nodes"
+    _w60_net src dst if w < 3, nodes(w60people, id(who)) nsize(age) ncolor(team) ewidth(w) directed curved layout(circular) seed(3)
+    _w60_expect Q6003-1 `"(`rc' == 0 & `nn' == 7 & `ne' == 3 & "`lay'" == "circular")"' "form 1 with nodes(): rc `rc' nodes `nn' links `ne' layout `lay'"
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""size_title":"Age in years","size":[31,45,28,52,39,61]"') > 0 & strpos(st_local("tab"), `""color_kind":"cat","color":["a","b","a","b","a","b"]"') > 0 & strpos(st_local("tab"), `""rows":6,"extra_label":["gus"]"') > 0 & strpos(st_local("tab"), `""from":[0,1,3],"to":[1,2,6],"width_title":"w","width":[1,2,1],"obs":[1,2,4]"') > 0 & strpos(st_local("tab"), `""directed":1"') > 0))
+    _w60_expect Q6003-1 "(`ok' == 1)" "form 1 with nodes(): the attributes, the extra node or the links are wrong"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts")
+    mata: st_local("ok", strofreal(strpos(st_local("_gf_plot"), `""xtab":{"layer":1,"base":"network","off":1}"') > 0 & strpos(st_local("_gf_plot"), `""curved":"0.2""') > 0 & strpos(st_local("_gf_plot"), `""seed":"3""') > 0))
+    _w60_expect Q6003-1 `"(`ok' == 1 & "`_gf_key'" == "network" & "`_gf_vars'" == "")"' "form 1: the plot handed on is [`_gf_key'] vars [`_gf_vars']"
+    _w60_done Q6003-1 "links in memory make the node and link tables"
+
+    // ------------------------------------------------------------
+    // Q6003-2: links in a dataset's file (using) and in a frame or a
+    // file (edges()), with the data in memory empty: if and in are
+    // read on those rows, and the data, the frames and the files are
+    // as they were.
+    // ------------------------------------------------------------
+    clear
+    _w60_net src dst using "`w60_work'/links.dta" if w >= 2, nodes("`w60_work'/people.dta", id(who)) nlabel(who)
+    _w60_expect Q6003-2 "(`rc' == 0 & `nn' == 6 & `ne' == 2)" "using: rc `rc' nodes `nn' links `ne'"
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""links":{"from":[1,2],"to":[2,0]}"') > 0))
+    _w60_expect Q6003-2 "(`ok' == 1)" "using: the links are not bob-cat and cat-ann"
+    _w60_net in 1/2, edges(w60links, from(src) to(dst)) elabel(w)
+    _w60_expect Q6003-2 "(`rc' == 0 & `nn' == 3 & `ne' == 2)" "edges(frame): rc `rc' nodes `nn' links `ne'"
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""label_title":"w","label":["1","2"]"') > 0))
+    _w60_expect Q6003-2 "(`ok' == 1)" "edges(frame): the links' labels are wrong"
+    _w60_net , edges("`w60_work'/links.dta", from(src) to(dst))
+    _w60_expect Q6003-2 "(`rc' == 0 & `nn' == 5 & `ne' == 4)" "edges(file): rc `rc' nodes `nn' links `ne'"
+    frame w60links: quietly describe, short
+    _w60_expect Q6003-2 "(r(N) == 5 & r(k) == 3 & c(N) == 0 & c(k) == 0)" "the links' frame or the data in memory changed"
+    _w60_done Q6003-2 "links in a file or a frame are read where they are"
+
+    // ------------------------------------------------------------
+    // Q6003-3: a square table.  Undirected, one link a pair; directed,
+    // one a cell; a cell's value is the link's weight; the nodes'
+    // labels are the variables' labels, or nlabel()'s.
+    // ------------------------------------------------------------
+    clear
+    quietly set obs 3
+    generate a = real(word("0 1 0", _n))
+    generate b = real(word("1 0 0", _n))
+    generate c = real(word("0 2 3", _n))
+    label variable b "Bee"
+    generate str3 nm = "n" + string(_n)
+    _w60_net a b c, adjacency nlabel(nm)
+    _w60_expect Q6003-3 "(`rc' == 0 & `nn' == 3 & `ne' == 3)" "adjacency: rc `rc' nodes `nn' links `ne'"
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""label":["n1","n2","n3"]"') > 0 & strpos(st_local("tab"), `""from":[0,1,2],"to":[1,2,2],"weight":[1,2,3]"') > 0))
+    _w60_expect Q6003-3 "(`ok' == 1)" "adjacency: the links or the labels are wrong"
+    _w60_net a b c, adjacency directed
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""label":["a","Bee","c"]"') > 0 & strpos(st_local("tab"), `""from":[1,0,1,2],"to":[0,1,2,2],"weight":[1,1,2,3]"') > 0))
+    _w60_expect Q6003-3 "(`rc' == 0 & `ne' == 4 & `ok' == 1)" "adjacency directed: rc `rc' links `ne'"
+    _w60_done Q6003-3 "a square table makes the nodes and the links"
+
+    // ------------------------------------------------------------
+    // Q6003-4: the refusals, each with the code Stata gives the same
+    // fault.
+    // ------------------------------------------------------------
+    local s03_cases `" "198|a b, adjacency" "198|a b c, adjacency ewidth(a)" "198|a b c, adjacency nodes(w60people, id(who))" "109|a nm" "111|a b, nodes(nosuchframe, id(who))" "601|a b using `w60_work'/nosuchfile.dta" "198|a b, nsize(a)" "198|a b, layout(tree)" "198|a b, layout(xy(a b))" "198|a b, select(both)" "198|a b, curved(3)" "198|a b, seed(x)" "198|a b, nodes(w60people)" "198|a b, edges(w60links, from(src) to(dst))" "198|, edges(w60links, from(src))" "111|, edges(w60links, from(src) to(nosuchvar))" "2000|a b if a > 5" "103|a b c" "102|a" "111|if nosuchvar == 1, edges(w60links, from(src) to(dst))" "'
+    foreach s03_c of local s03_cases {
+        gettoken s03_want s03_cmd : s03_c, parse("|")
+        gettoken s03_bar s03_cmd : s03_cmd, parse("|")
+        _w60_net `macval(s03_cmd)'
+        _w60_expect Q6003-4 "(`rc' == `s03_want')" "dash network`s03_cmd': rc `rc', not `s03_want'"
+    }
+    capture noisily _dash_extra hexbin a b using "`w60_work'/links.dta"
+    _w60_expect Q6003-4 "(_rc == 101)" "hexbin with using: rc `=_rc', not 101"
+    frame w60people: quietly replace who = "ann" in 2
+    _w60_net src dst using "`w60_work'/links.dta", nodes(w60people, id(who))
+    _w60_expect Q6003-4 "(`rc' == 459)" "an id that repeats: rc `rc', not 459"
+    quietly frame dir
+    local s03_fr "`r(frames)'"
+    local s03_fr : list sort s03_fr
+    _w60_expect Q6003-4 `"("`s03_fr'" == "default w60links w60people")"' "a refusal left a frame: `s03_fr'"
+    _w60_done Q6003-4 "dash network refuses in Stata's codes and leaves no frame"
+
+    frame drop w60people
+    frame drop w60links
+    capture erase "`w60_work'/people.dta"
+    capture erase "`w60_work'/links.dta"
+    display as text "S03 end " c(current_date) " " c(current_time)
+}
+* ==== end S03 ====
 
 * ==== append new blocks above this line ====
 

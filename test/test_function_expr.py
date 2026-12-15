@@ -427,8 +427,13 @@ class TestAttach:
                  "plots": [lay(1), lay(2, mx={"names": ["a", "b"]}),
                            {"type": "scatter", "options": {}}, lay(4)]},
                 {"graph_options": {"name": "g2"}, "plots": [lay(1)]},
+                # A type Stata does not have files its table under "xtab".
+                {"graph_options": {"name": "g3"}, "plots": [
+                    {"type": "network", "options": {"layout": "force", "xtab": {
+                        "layer": 1, "base": "network", "off": 1}}}]},
             ],
-            "stored_points": {"g1": {
+            "stored_points": {"g3": {"1": {"net": {"nodes": {"id": ["a"]}}}},
+                              "g1": {
                 "1": {"points": {"x": [1, 2], "y": [3, 4]}},
                 "2": {"points": {"x": [], "y": []},
                       "mx": {"cols": [[1, 2], [3, 4]]}}}},
@@ -444,6 +449,9 @@ class TestAttach:
         # A layer with no entry, and a graph with no table, are left.
         assert p[3]["options"]["cm"].get("off") == 1
         assert out["graphs"][1] == spec["graphs"][1]
+        assert out["graphs"][2]["plots"][0]["options"] == {
+            "layout": "force", "xtab": {"layer": 1, "base": "network",
+                                        "net": {"nodes": {"id": ["a"]}}}}
         assert spec["graphs"][0]["plots"][0]["options"]["cm"].get("off") == 1
         # The function points' step runs it too (the served page's path).
         both = getattr(dr, "_dash_attach_function_points")(spec)

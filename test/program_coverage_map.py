@@ -681,6 +681,9 @@ COVERAGE = {
         # and the tally through them.
         "_dash_extra_stat": ("test_wp59_truth.cscript:Q5908-1",),
         "_dash_extra_needs": ("test_wp60_truth.cscript:Q6002-2",),
+        # 60-03: dash network's input forms, direct.
+        "_dash_extra_source": ("test_wp60_truth.cscript:Q6003-2",),
+        "_dash_extra_k_network": ("test_wp60_truth.cscript:Q6003-1",),
         "_dash_extra_tally": ("test_wp59_truth.cscript:Q5908-2",),
         "_dash_extra_tally_in": ("test_wp59_truth.cscript:Q5908-2",),
         "_dash_extra_k_treemap": ("test_wp59_truth.cscript:Q5908-1",),
@@ -933,6 +936,15 @@ COVERAGE = {
         "_dash_extra_hexcount": ("test_wp59_truth.cscript:Q5903-1",),
         "_dash_extra_levels": ("test_wp59_truth.cscript:Q5904-1",),
         "_dash_extra_axis_text": ("test_wp59_truth.cscript:Q5904-2",),
+        # 60-03: dash network's tables.
+        "_dash_net_ids": ("test_wp60_truth.cscript:Q6003-1",),
+        "_dash_net_text": ("test_wp60_truth.cscript:Q6003-2",),
+        "_dash_net_jstr": ("test_wp60_truth.cscript:Q6003-1",),
+        "_dash_net_jnum": ("test_wp60_truth.cscript:Q6003-1",),
+        "_dash_net_attr": ("test_wp60_truth.cscript:Q6003-1",),
+        "_dash_net_build": ("test_wp60_truth.cscript:Q6003-3",),
+        "_dash_extra_far": ("test_wp60_truth.cscript:Q6003-2",),
+        "_dash_extra_table": ("test_wp60_truth.cscript:Q6003-1",),
     },
     "dash_cmd.mata": {
         # e2e: through _dash_cmd_split.

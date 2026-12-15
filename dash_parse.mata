@@ -2455,7 +2455,8 @@ string matrix _dash_first_words()
              "treemap", "", "treemap", "", "treemap", "_dash_extra", "", "1", "" \
              "waterfall", "", "waterfall", "", "waterfall", "_dash_extra", "", "1", "" \
              "candlestick", "", "candlestick", "", "candlestick", "_dash_extra", "", "1", "" \
-             "parallel", "", "parallel", "", "parallel", "_dash_extra", "", "1", "")
+             "parallel", "", "parallel", "", "parallel", "_dash_extra", "", "1", "" \
+             "network", "", "network", "", "network", "_dash_extra", "", "1", "")
     // END table first_words
     return(t)
 }

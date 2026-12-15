@@ -250,6 +250,7 @@ _FIRST_WORDS = (
     (("waterfall",), (), "waterfall", True),
     (("candlestick",), (), "candlestick", True),
     (("parallel",), (), "parallel", True),
+    (("network",), (), "network", True),
     # END table first_words
 )
 
@@ -287,6 +288,13 @@ _GRAPH_FAMILY_WORDS = _FAMILY_FIRST_WORDS - _COMMAND_WORDS - _EXTRA_WORDS
 _PARALLEL_OWN = frozenset({
     "setclusters", "initialize", "do", "bs", "sim", "append", "clean",
     "version", "printlog", "viewlog", "seelog", "numprocessors", "break"})
+#: `network' is also a community-contributed suite for network
+#: meta-analysis: a line whose second word is one of its subcommands is
+#: left to Stata (WP-60).
+_NETWORK_OWN = frozenset({
+    "setup", "import", "convert", "query", "unset", "table", "pattern",
+    "map", "meta", "rank", "sidesplit", "forest", "compare", "bayes",
+    "loopsplit"})
 #: The four commands that are twoway plot types too, in the spellings
 #: Stata takes for the command (measured:
 #: test/fixtures/wp54_command_words_truth.json).  `dash histogram v' is
@@ -753,7 +761,8 @@ def _match(masked, pos):
     if w1 in _EXTRA_WORDS:
         rest = masked[e1:].strip(" \t\r\n")
         if not rest or (w1 == "parallel" and (
-                w2 in _PARALLEL_OWN or rest[0] in ":,")):
+                w2 in _PARALLEL_OWN or rest[0] in ":,")) or (
+                w1 == "network" and w2 in _NETWORK_OWN):
             return None
         return pos, pos, "dash ", "rewritten"
     if w1 in _BARE_COMMAND_WORDS:

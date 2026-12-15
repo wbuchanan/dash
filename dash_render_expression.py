@@ -16,7 +16,8 @@ def _dash_attach_stored_points(spec):
     and the spec carries them beside the graphs, as the top-level member
     ``"stored_points"``: ``{<graph name>: {<layer>: {"points": ..}}}``
     (dash.ado's _dash_fn_spec_tail).  A layer whose command member
-    (``options.cm``) holds ``"off"`` takes its entry: each member of the
+    (``options.cm``; ``options.xtab`` on a type Stata does not have)
+    holds ``"off"`` takes its entry: each member of the
     entry goes to ``cm``, a dict joining the member's of the same key (a
     graph matrix's ``mx``: its names in the text, its series in the
     table), and ``"off"`` is dropped.  A graph is named as
@@ -49,17 +50,21 @@ def _dash_attach_stored_points(spec):
         plots = list(plots)
         for k, p in enumerate(plots):
             o = p.get("options") if isinstance(p, dict) else None
-            cm = o.get("cm") if isinstance(o, dict) else None
-            if not isinstance(cm, dict) or not cm.get("off"):
-                continue
-            ent = stab.get(str(cm.get("layer")))
-            if not isinstance(ent, dict):
-                continue
-            cm = {a: b for a, b in cm.items() if a != "off"}
-            for a, b in ent.items():
-                cm[a] = dict(cm[a], **b) if isinstance(b, dict) \
-                    and isinstance(cm.get(a), dict) else b
-            plots[k] = dict(p, options=dict(o, cm=cm))
+            # (WP-60: "xtab" is the same member on a plot of a type Stata
+            # does not have -- dash network's node and link tables.)
+            for member in ("cm", "xtab"):
+                cm = o.get(member) if isinstance(o, dict) else None
+                if not isinstance(cm, dict) or not cm.get("off"):
+                    continue
+                ent = stab.get(str(cm.get("layer")))
+                if not isinstance(ent, dict):
+                    continue
+                cm = {a: b for a, b in cm.items() if a != "off"}
+                for a, b in ent.items():
+                    cm[a] = dict(cm[a], **b) if isinstance(b, dict) \
+                        and isinstance(cm.get(a), dict) else b
+                o = dict(o, **{member: cm})
+                plots[k] = dict(p, options=o)
         graphs[gi] = dict(g, plots=plots)
     out["graphs"] = graphs
     return out
