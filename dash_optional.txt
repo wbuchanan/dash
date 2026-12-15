@@ -1,0 +1,7 @@
+# dash_optional.txt -- the optional Python packages dash_setup, optional() installs,
+# pinned by version and sha256 hash (pip install --require-hashes; WP-60).
+# Written by scripts/make_requirements_lock.py --optional on 15dec2026; do not edit by hand.
+# Regenerate: python3 scripts/make_requirements_lock.py --optional (network access to PyPI).
+# requirements: networkx>=3.4,<3.7
+networkx==3.6.1 \
+    --hash=sha256:d47fbf302e7d9cbbb9e2555a0d267983d2aa476bac30e90dfbe5669bd57f3762

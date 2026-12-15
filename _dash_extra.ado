@@ -1137,6 +1137,32 @@ end
 // _dash_extra_stat <text_sc> <default> <word> [more statistics]  -- the
 // (stat) before a type's variable
 // ================================================================
+// _dash_extra_needs <module> <what>  -- an optional package (WP-60 60-02)
+// ================================================================
+// Passes when the Python package <module> can be imported in dash's own
+// Python session; else stops with r(198), the code dash gives when a
+// required package is missing, naming <what> needs it and the command
+// that installs it (D142).  Nothing is run outside Stata's Python, and
+// the working directory is kept off the import path while it is asked.
+// ================================================================
+program _dash_extra_needs
+    version 19
+    args mod what
+    if !ustrregexm("`mod'", "^[a-z][a-z0-9_]*$") {
+        display as error "dash: `mod' is not a package name"
+        exit 198
+    }
+    python: import sys, os; _dash_xn_sp = list(sys.path); sys.path[:] = [p for p in sys.path if p not in ("", os.getcwd())]
+    capture python: import `mod'
+    local _xn_rc = _rc
+    python: import sys; sys.path[:] = _dash_xn_sp
+    if `_xn_rc' {
+        display as error "dash: `what' needs the Python package `mod'; type {bf:dash_setup, optional(`mod')} to install it"
+        exit 198
+    }
+end
+
+// ================================================================
 // Reads the string scalar <text_sc> ("(stat) varname ..."), takes a
 // leading (stat) out of it and sets the caller's local _ex_stat to it,
 // <default> with none typed.  The statistics known: mean median sum

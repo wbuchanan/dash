@@ -68,14 +68,16 @@ _SPECS = ["packaging", "bokeh>=3.8,<3.10", "numpy>=2.3,<2.5", "pandas>=2.3,<3.1"
 class TestTheCommittedLock:
 
     def test_it_is_well_formed(self, lib):
-        entries = lib.read_lock(_read(LOCK))
-        assert entries
-        for e in entries:
-            assert e["hashes"] and all(re.fullmatch(r"[0-9a-f]{64}", h)
-                                       for h in e["hashes"]), e["name"]
-            assert len(set(e["hashes"])) == len(e["hashes"]), e["name"]
-        keys = [(e["name"], e["marker"]) for e in entries]
-        assert len(set(keys)) == len(keys)
+        # The required packages' lock and the optional packages' (WP-60).
+        for path in (LOCK, lib.optional_lock_path()):
+            entries = lib.read_lock(_read(path))
+            assert entries
+            for e in entries:
+                assert e["hashes"] and all(re.fullmatch(r"[0-9a-f]{64}", h)
+                                           for h in e["hashes"]), e["name"]
+                assert len(set(e["hashes"])) == len(e["hashes"]), e["name"]
+            keys = [(e["name"], e["marker"]) for e in entries]
+            assert len(set(keys)) == len(keys)
 
     def test_it_is_generated_from_dash_setups_requirements(self, gen):
         text = _read(LOCK)
@@ -95,6 +97,19 @@ class TestTheCommittedLock:
         # Raises when a requirement is missing or pinned outside its window.
         lines = lib.lock_lines(entries, reqs, {})
         assert len(lines) == len(entries)
+        # The optional packages: each a row of _dash_setup_optional, pinned
+        # at its tested version in a lock of its own, which holds no
+        # required package.
+        opt = gen.optional_requirements(_read(ADO))
+        assert opt == ["networkx>=3.4,<3.7"]
+        mine = lib.read_lock(_read(lib.optional_lock_path()))
+        assert [(e["name"], e["version"]) for e in mine] == sorted(
+            gen.OPTIONAL_TESTED.items())
+        assert len(lib.lock_lines(mine, opt, {})) == len(mine)
+        assert lib.lock_lines(mine, opt, {"networkx": "3.5"}) == []
+        assert not {e["name"] for e in mine} & {e["name"] for e in entries}
+        with pytest.raises(ValueError):
+            gen.optional_requirements('return local min_x "1.0"')
 
     def test_it_pins_the_tested_versions(self, lib, gen):
         """The maintainer's ruling (19oct2026): the lock pins the newest
@@ -113,7 +128,9 @@ class TestTheCommittedLock:
             "%s==%s" % kv for kv in sorted(tested.items())) + "\n" in _read(LOCK)
 
     def test_the_package_ships_it(self):
-        assert "f dash_requirements.txt" in _read(os.path.join(ROOT, "dash.pkg"))
+        pkg = _read(os.path.join(ROOT, "dash.pkg"))
+        assert "f dash_requirements.txt" in pkg
+        assert "f dash_optional.txt" in pkg
 
 
 # ===========================================================================
@@ -262,6 +279,17 @@ class TestDashSetupRequiresHashes:
         assert req.splitlines() == want
         assert all("--hash=sha256:" in ln for ln in want)
         assert not [ln for ln in want if ln.startswith("numpy==")]
+        # An optional package comes from the optional packages' lock, with
+        # the same hash check, and brings no required package with it.
+        seen[:] = []
+        fake_sfi["local"].update(spec="networkx>=3.4,<3.7", lock="optional")
+        lib.stata_pip()
+        assert fake_sfi["local"]["pip_outcome"] == "ok"
+        (argv, req, mode), = seen
+        assert "--require-hashes" in argv and mode == "0o600"
+        assert req.splitlines() == [e["line"] for e in lib.read_lock(
+            _read(lib.optional_lock_path()))]
+        assert req.startswith("networkx==") and req.count("==") == 1
 
     def test_the_user_retry_requires_hashes_too(self, lib, fake_sfi, monkeypatch):
         answers = [(1, "", "ERROR: something"), (0, "done", "")]

@@ -1,0 +1,373 @@
+*! test_wp60_truth.cscript
+*! WP-60's ONE certification script (.ultraplan/sections/index.md PD-6):
+*! every comparison with twoway's drawing or with Stata's own values that
+*! WP-60's sections need lives here, one block per GAPS4 row (or per
+*! harness tool), appended above the "append new blocks above this line"
+*! marker in section order.  Refusal, message and return-code checks join
+*! the EXISTING script for their area (merge rule R1).
+*!
+*! Made from test/templates/wp_truth_template.cscript (60 -> the WP's
+*! number).  S00 is the scaffold smoke (Q6000-1).  A section appends
+*! `* ==== S<MM> <lead id>: <what> ====` ... `* ==== end S<MM> ====` (or
+*! `S<MM> tool: <what>` for a section with no item), its helper programs
+*! directly above its first header, and writes only inside its own
+*! blocks.  Case ids are Q60<MM>-<k> (PD-5).
+*!
+*! Usage: via run_all_cscripts.do.  One block alone: WP60_ONLY=S<MM> in
+*! the driver's environment.  Each block prints "S<MM> start" and "S<MM>
+*! end" with the date and time.  Its row in run_all_cscripts.do's shard
+*! table is `*' when the script is long enough to split
+*! (scripts/cert_shards.py's rule), else a shard number, and then the
+*! session that runs it runs every block; under a `*' row
+*! DASH_CERT_SHARD=k/N runs part k of N of the blocks, and a part with no
+*! block ends 0.  A new WP's row: `python3 scripts/cert_shards.py add
+*! test_wpNN_truth.cscript'.
+
+cscript "WP-60 truth: twoway comparisons" adodir ".."
+
+clear all
+// Certification timing: run_all_cscripts.do reads timer 100 when this
+// script ends; with DASH_CERT_PROFILE set it also prints the profile.
+timer clear 100
+timer on 100
+local _cert_prof : environment DASH_CERT_PROFILE
+if "`_cert_prof'" != "" {
+    capture profiler clear
+    profiler on
+}
+set more off
+
+
+do "cert_helpers.do"
+quietly do "cert_svg.do"
+qui run "../dash_parse.mata"
+qui run "../dash.ado"
+global dash_nobrowser 1
+
+// ----------------------------------------------------------------
+// Tally helpers -- test_wp29_truth.cscript's _w29_expect/_w29_done,
+// renamed _w60_ for this script.  A case is any number of
+// _w60_expect lines closed by one _w60_done.
+// ----------------------------------------------------------------
+global w60_nfail    = 0
+global w60_faillist ""
+global w60_bad      = 0
+global w60_ncase    = 0
+
+capture program drop _w60_expect
+program define _w60_expect
+    version 19
+    args id cond msg
+    if !(`cond') {
+        display as error `"`id' FAIL: `macval(msg)'"'
+        global w60_bad = 1
+    }
+end
+
+capture program drop _w60_done
+program define _w60_done
+    version 19
+    args id msg
+    if ${w60_bad} {
+        global w60_nfail    = ${w60_nfail} + 1
+        global w60_faillist "${w60_faillist} `id'"
+    }
+    else display as text `"`id' PASS: `macval(msg)'"'
+    global w60_bad   = 0
+    global w60_ncase = ${w60_ncase} + 1
+end
+
+// A fresh directory for this run's files, never one that already exists:
+// a fixed name in a shared temp directory could be planted by another
+// account (rule 1), so a name Stata has not handed out before is made and
+// the run fails if it cannot be.  Every block writes only under it.
+tempfile w60_base
+local w60_work "`w60_base'_w60"
+capture mkdir "`w60_work'"
+if _rc {
+    display as error "test_wp60_truth: cannot create the work directory `w60_work' (rc `=_rc')"
+    exit 9
+}
+
+// ---- parts: begin (WP-60 test performance) ----
+// Its row in run_all_cscripts.do's shard table is "*" when the script is
+// long enough to split (scripts/cert_shards.py's rule), else a shard
+// number, and then the session that runs it runs every block
+// (_w60_whole reads the row).  Under a "*" row, with
+// DASH_CERT_SHARD=k/N set, the session runs part k of N of the blocks.
+// The parts are balanced longest first onto the least loaded part (the
+// lowest numbered of equals), by the blocks' seconds -- a block not listed
+// counts 1 s (section-01 D-01.f) -- the rule scripts/cert_shards.py uses
+// for the scripts.  Unset, or with WP60_ONLY set
+// (which keeps its precedence), every block runs.  A block runs when its
+// gate finds its id in w60_run.
+// Seconds: the runner's block seconds line for this script (secs
+// test_wp60_truth.cscript S00 1 ..., after the shard table), where
+// cert_shards.py write puts each block's start/end lines of a measured
+// certification run, rounded up, at least 1; no line: S00 1.
+capture mata: mata drop _w60_part()
+capture mata: mata drop _w60_whole()
+capture mata: mata drop _w60_secs()
+mata:
+// 1 when the runner's shard table gives the script a shard number for n
+// sessions (its row's word n + 2), so that it runs whole; 0 for "*" or
+// "*r", no runner, no table or no row (the script then splits).
+real scalar _w60_whole(string scalar runner, string scalar script,
+                       real scalar n)
+{
+    string colvector l
+    string rowvector t
+    real scalar i, inside
+
+    if (n < 2 | !fileexists(runner)) return(0)
+    l = cat(runner)
+    inside = 0
+    for (i = 1; i <= rows(l); i++) {
+        if (strpos(l[i], "// ---- shards: begin") == 1) inside = 1
+        else if (strpos(l[i], "// ---- shards: end") == 1) inside = 0
+        else if (inside) {
+            t = tokens(l[i])
+            if (cols(t) < n + 2) continue
+            if (t[1] != script) continue
+            return(ustrregexm(t[n + 2], "^[0-9]+$"))
+        }
+    }
+    return(0)
+}
+// The blocks' seconds, "S00 1 S01 12 ...", from the runner's
+// block seconds line for the script; none (or no runner): "S00 1".
+string scalar _w60_secs(string scalar runner, string scalar script)
+{
+    string colvector l
+    string rowvector t
+    real scalar i
+
+    if (!fileexists(runner)) return("S00 1")
+    l = cat(runner)
+    for (i = 1; i <= rows(l); i++) {
+        t = tokens(l[i])
+        if (cols(t) < 5) continue
+        if (t[1] == "//" & t[2] == "secs" & t[3] == script) {
+            return(invtokens(t[|4 \ cols(t)|]))
+        }
+    }
+    return("S00 1")
+}
+end
+mata: st_local("w60_secs", _w60_secs("run_all_cscripts.do", "test_wp60_truth.cscript"))
+local w60_sh : environment DASH_CERT_SHARD
+mata: st_local("w60_ok", strofreal(st_local("w60_sh") == "" | ustrregexm(st_local("w60_sh"), "^[1-8]/[1-8]$")))
+if !`w60_ok' {
+    display as error "test_wp60_truth: DASH_CERT_SHARD must be k/N, 1 <= k <= N <= 8"
+    exit 198
+}
+local w60_k 1
+local w60_N 1
+if "`w60_sh'" != "" {
+    local w60_k = real(substr("`w60_sh'", 1, 1))
+    local w60_N = real(substr("`w60_sh'", 3, 1))
+}
+local w60_only : env WP60_ONLY
+if `"`macval(w60_only)'"' != "" | `w60_N' == 1 {
+    local w60_k 1
+    local w60_N 1
+}
+if `w60_k' > `w60_N' {
+    display as error "test_wp60_truth: DASH_CERT_SHARD must be k/N, 1 <= k <= N <= 8"
+    exit 198
+}
+// A shard number in its row: the runner runs the script only in that
+// shard's session, so the session runs every block.
+local w60_how ""
+if `w60_N' > 1 {
+    mata: st_local("w60_whole", strofreal(_w60_whole("run_all_cscripts.do", "test_wp60_truth.cscript", `w60_N')))
+    if `w60_whole' {
+        local w60_how " whole (shard `w60_k'/`w60_N')"
+        local w60_k 1
+        local w60_N 1
+    }
+}
+capture confirm file "test_wp60_truth.cscript"
+if _rc {
+    display as error "test_wp60_truth: run it from test/, where it reads its own blocks"
+    exit 601
+}
+mata:
+// The ids of the blocks (their header lines, in file order), and those of
+// part k of n: longest first onto the least loaded part.
+void _w60_part(string scalar file, string scalar table, real scalar k,
+               real scalar n)
+{
+    string colvector lines, ids
+    string rowvector tok
+    real colvector sec, o, at
+    real rowvector load
+    real scalar i, j, p, best
+    string scalar run
+
+    lines = cat(file)
+    ids = J(0, 1, "")
+    for (i = 1; i <= rows(lines); i++) {
+        if (ustrregexm(lines[i], "^\* ==== (S[0-9]+) ")) {
+            if (!anyof(ids, ustrregexs(1))) ids = ids \ ustrregexs(1)
+        }
+    }
+    sec = J(rows(ids), 1, 1)
+    tok = tokens(table)
+    for (j = 1; j + 1 <= cols(tok); j = j + 2) {
+        for (i = 1; i <= rows(ids); i++) {
+            if (ids[i] == tok[j]) sec[i] = strtoreal(tok[j + 1])
+        }
+    }
+    o = order((-sec, (1::rows(ids))), (1, 2))
+    load = J(1, n, 0)
+    at = J(rows(ids), 1, 0)
+    for (i = 1; i <= rows(o); i++) {
+        best = 1
+        for (p = 2; p <= n; p++) if (load[p] < load[best]) best = p
+        load[best] = load[best] + sec[o[i]]
+        at[o[i]] = best
+    }
+    run = ""
+    for (i = 1; i <= rows(ids); i++) if (at[i] == k) run = run + " " + ids[i]
+    st_local("w60_run", strtrim(run))
+}
+end
+// The part this session runs: the runner's shard table may turn the
+// parts (cert_helpers.do's cert_split_part, 11nov2026), so that
+// each script's longest part lands on a different session.
+cert_split_part "test_wp60_truth.cscript" `w60_k' `w60_N'
+local w60_p = r(part)
+mata: _w60_part("test_wp60_truth.cscript", st_local("w60_secs"), `w60_p', `w60_N')
+if "`w60_how'" != "" display as text "test_wp60_truth: runs`w60_how', `: word count `w60_run'' blocks: `w60_run'"
+else display as text "test_wp60_truth: session `w60_k'/`w60_N' runs part `w60_p', `: word count `w60_run'' blocks: `w60_run'"
+// ---- parts: end ----
+
+* ==== S00 scaffold: the helpers load and a twoway SVG is read ====
+local only : env WP60_ONLY
+if inlist("`only'", "", "S00") & `: list posof "S00" in w60_run' {
+    display as text "S00 start " c(current_date) " " c(current_time)
+
+    // ------------------------------------------------------------
+    // Q6000-1: cert_svg_export and cert_svg_texts on one twoway scatter,
+    // and dash's own programs are loaded from this tree.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    quietly twoway scatter mpg weight, name(w60s01, replace)
+    cert_svg_export, name(w60s01) file("`w60_work'/w60s01.svg")
+    local s01_rc   = r(rc)
+    local s01_file "`r(file)'"
+    _w60_expect Q6000-1 "(`s01_rc' == 0)" "cert_svg_export rc `s01_rc'"
+    capture confirm file "`s01_file'"
+    _w60_expect Q6000-1 "(_rc == 0)" "r(file) `s01_file' does not exist"
+    cert_svg_texts, file("`s01_file'")
+    local s01_n    = r(n)
+    local s01_list "`r(list)'"
+    _w60_expect Q6000-1 "(`s01_n' > 0)" "cert_svg_texts found no text elements"
+    capture program list _dash_serve
+    _w60_expect Q6000-1 "(_rc == 0)" "dash.ado's _dash_serve is not loaded"
+    _w60_done Q6000-1 "a twoway SVG was written and read (`s01_n' texts); dash is loaded"
+
+    capture erase "`s01_file'"
+    capture erase "`s01_list'"
+    capture graph drop w60s01
+    display as text "S00 end " c(current_date) " " c(current_time)
+}
+* ==== end S00 ====
+
+* ==== S02 optional packages: the table, optional()'s refusals and the refusal a feature gives (section 60-02) ====
+local only : env WP60_ONLY
+if inlist("`only'", "", "S02") & `: list posof "S02" in w60_run' {
+    display as text "S02 start " c(current_date) " " c(current_time)
+    // The helper programs of the two files are defined when the file loads.
+    quietly run "../dash_setup.ado"
+    quietly run "../_dash_extra.ado"
+
+    // ------------------------------------------------------------
+    // Q6002-1: the table names networkx and its window; optional()
+    // takes those names alone, in lower case, and is given alone (D142).
+    // ------------------------------------------------------------
+    capture noisily _dash_setup_optional
+    _w60_expect Q6002-1 `"(_rc == 0 & "`r(names)'" == "networkx" & "`r(min_networkx)'" == "3.4" & "`r(max_networkx)'" == "3.7")"' "the table: rc `=_rc' names `r(names)' window `r(min_networkx)' `r(max_networkx)'"
+    foreach s02_o in "nosuchpackage" "NetworkX" "networkx;x" "networkx nosuchpackage" {
+        capture dash_setup, optional(`s02_o')
+        _w60_expect Q6002-1 "(_rc == 198)" "dash_setup, optional(`s02_o'): rc `=_rc', not 198"
+    }
+    capture dash_setup, optional(networkx) venv("`w60_work'/v")
+    _w60_expect Q6002-1 "(_rc == 198)" "optional() with venv(): rc `=_rc', not 198"
+    capture dash_setup, optional(networkx) notebook
+    _w60_expect Q6002-1 "(_rc == 198)" "optional() with notebook: rc `=_rc', not 198"
+    capture confirm file "`w60_work'/v"
+    _w60_expect Q6002-1 "(_rc != 0)" "a refused optional() made a folder"
+    _w60_done Q6002-1 "optional() takes the table's names alone and is given alone"
+
+    // ------------------------------------------------------------
+    // Q6002-2: a feature that needs a package passes when it is there
+    // and stops with r(198) when it is not; a name that is no package
+    // name is refused before Python is asked.
+    // ------------------------------------------------------------
+    capture noisily _dash_extra_needs numpy "this test"
+    _w60_expect Q6002-2 "(_rc == 0)" "numpy is there, rc `=_rc'"
+    capture noisily _dash_extra_needs dash_no_such_package_60 "layout(spectral)"
+    _w60_expect Q6002-2 "(_rc == 198)" "a missing package: rc `=_rc', not 198"
+    capture noisily _dash_extra_needs "os; x" "this test"
+    _w60_expect Q6002-2 "(_rc == 198)" "a bad name: rc `=_rc', not 198"
+    _w60_done Q6002-2 "a missing optional package stops the feature with r(198)"
+
+    // ------------------------------------------------------------
+    // Q6002-3: dash_setup reports each optional package and leaves
+    // r(optional), the ones that are there; nothing is installed.
+    // ------------------------------------------------------------
+    python: import importlib.util as _s02_u; from sfi import Macro; Macro.setLocal("s02_has", "networkx" if _s02_u.find_spec("networkx") else "")
+    capture quietly dash_setup
+    local s02_rc = _rc
+    local s02_opt "`r(optional)'"
+    _w60_expect Q6002-3 `"(`s02_rc' == 0 & "`s02_opt'" == "`s02_has'")"' "dash_setup: rc `s02_rc' r(optional) [`s02_opt'], networkx found [`s02_has']"
+    if "`s02_has'" != "" {
+        // (Only where it is there already: a test installs nothing.)
+        capture quietly dash_setup, optional(networkx)
+        _w60_expect Q6002-3 `"(_rc == 0 & "`r(optional)'" == "networkx")"' "optional(networkx) where it is installed: rc `=_rc' [`r(optional)']"
+    }
+    _w60_done Q6002-3 "dash_setup reports the optional packages it finds"
+
+    display as text "S02 end " c(current_date) " " c(current_time)
+}
+* ==== end S02 ====
+
+* ==== append new blocks above this line ====
+
+// ----------------------------------------------------------------
+// Summary (test_wp29_truth.cscript's shape)
+// ----------------------------------------------------------------
+capture graph drop _all
+capture dash clear
+capture rmdir "`w60_work'"
+local nfail    = ${w60_nfail}
+local faillist "${w60_faillist}"
+local ncase    = ${w60_ncase}
+local only : env WP60_ONLY
+macro drop w60_nfail w60_faillist w60_bad w60_ncase
+display as text ""
+display as text "============================================================"
+if `ncase' == 0 {
+    if `w60_N' > 1 & `"`macval(only)'"' == "" & "`w60_run'" == "" {
+        display as text "test_wp60_truth: part `w60_k'/`w60_N' has no block to run"
+        display as text "============================================================"
+        exit 0
+    }
+    // A WP60_ONLY that names no block, or only a stub, ran nothing:
+    // that is not a pass.
+    display as error "  test_wp60_truth: no case ran (WP60_ONLY=`only')"
+    display as text "============================================================"
+    exit 9
+}
+else if `nfail' == 0 {
+    display as text "  test_wp60_truth: ALL CHECKS PASSED"
+    display as text "============================================================"
+}
+else {
+    display as error "  test_wp60_truth: `nfail' CHECK(S) FAILED"
+    display as error "  failing:`faillist'"
+    display as text "============================================================"
+    exit 9
+}

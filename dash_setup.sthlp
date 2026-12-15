@@ -19,10 +19,10 @@
 {title:Syntax}
 
 {p 8 17 2}
-{cmd:dash_setup} [{cmd:,} {opt venv(path)} | {opt notebook} | {opt notebook(on)} | {opt nonotebook}]
+{cmd:dash_setup} [{cmd:,} {opt venv(path)} | {opt optional(names)} | {opt notebook} | {opt notebook(on)} | {opt nonotebook}]
 
 {pstd}
-An option other than {opt venv()} is r(198), and an argument is r(101),
+An option other than {opt venv()} and {opt optional()} is r(198), and an argument is r(101),
 unless it is one of the notebook options (see {help dash_setup##notebook:below}).
 {cmd:venv()} with nothing in it is the same as no option.
 
@@ -154,6 +154,17 @@ above {it:path} inside your home directory are created, readable by you
 alone.  If a step fails, {cmd:dash_setup} names it and leaves the
 environment in place; you may delete it.
 
+{marker optional}{...}
+{phang}
+{opt optional(names)} also installs the optional packages named, after the
+required ones are checked: see {help dash_setup##optionalpkgs:Optional packages}
+for the names.  Each is installed only when it is missing, from a
+hash-pinned lock of its own ({cmd:dash_optional.txt}, beside
+{cmd:dash_setup.ado}) and under the same rules as a required package.  A
+name that is not in the list is r(198).  {opt optional()} is given alone,
+without {opt venv()} or a notebook option; for a private environment, link
+Stata to it first and then type {cmd:dash_setup, optional(}{it:names}{cmd:)}.
+
 {marker notebook}{...}
 {phang}
 {opt notebook}, {opt notebook(on)} and {opt nonotebook} set {cmd:dash}'s
@@ -264,10 +275,24 @@ any of them {cmd:dash} cannot draw anything at all:
 {synopt:{opt mini-racer}}0.14 or later{p_end}
 {synoptline}
 
-{pstd}Nothing else is needed.  Earlier versions listed {cmd:scipy} and
+{pstd}Nothing else is needed to draw.  Earlier versions listed {cmd:scipy} and
 {cmd:statsmodels} as optional; no plot type uses either now -- every
 statistical layer is computed with {cmd:numpy} -- so {cmd:dash_setup}
-neither installs nor checks them, and an installed copy is not used.
+neither installs nor checks them.
+
+{marker optionalpkgs}{...}
+{pstd}{ul:Optional packages}.  One package is used by some features only,
+and {cmd:dash} draws everything else without it:
+
+{synoptset 20 tabbed}{...}
+{synopt:{opt networkx}}3.4 or later, before 3.7: the layouts of
+{cmd:dash network} that {cmd:dash} does not compute itself{p_end}
+{synoptline}
+
+{pstd}{cmd:dash_setup} reports whether each is installed and installs none
+unless asked: {cmd:dash_setup, optional(networkx)}.  A feature that needs a
+package that is missing stops with r(198) and names that command.  The
+names that are installed are returned in {cmd:r(optional)}.
 
 {pstd}{cmd:dash_setup} also installs {cmd:packaging}, before the packages
 above, because the version comparisons use it.

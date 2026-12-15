@@ -416,6 +416,18 @@ def lock_path():
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), LOCK_NAME)
 
 
+#: The optional packages' lock (WP-60 60-02, D142), shipped beside this
+#: file and apart from the required one: ``dash_setup, optional(<name>)``
+#: installs from it, with the same hash check.
+OPTIONAL_LOCK_NAME = "dash_optional.txt"
+
+
+def optional_lock_path():
+    """The optional packages' lock shipped beside this file."""
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        OPTIONAL_LOCK_NAME)
+
+
 def installed_dists(exe, version=()):
     """{normalised name: version} of what interpreter *exe* has installed,
     read in a child (INSTALLED_CODE), or None when it cannot be read."""
@@ -1109,11 +1121,14 @@ def stata_pip():
     """pip install the local `spec' with the linked Python from the
     hash-pinned lock (WP-32, I3; lock_install); one --user retry when `user'
     is "1" and the failure was an ordinary one.  Sets pip_outcome and
-    pip_user."""
+    pip_user.  With the local `lock' "optional" the lock is the optional
+    packages' (optional_lock_path; WP-60 60-02)."""
     import sfi
     outcome, user_ran = "other", "0"
     try:
         spec = sfi.Macro.getLocal("spec")
+        lock = (optional_lock_path()
+                if sfi.Macro.getLocal("lock") == "optional" else None)
         allow_user = sfi.Macro.getLocal("user") == "1"
         ver = version_tuple(sfi.Macro.getLocal("ver"))
         exe, raw = _linked()
@@ -1128,7 +1143,7 @@ def stata_pip():
                 print("  " + str(exc))
                 ok = False
             if ok:
-                rc, out, err = lock_install(exe, [spec], ver)
+                rc, out, err = lock_install(exe, [spec], ver, lock=lock)
                 outcome = classify_failure(rc, err)
                 if outcome == "externally-managed":
                     print((err.splitlines() or [""])[0])
@@ -1138,7 +1153,8 @@ def stata_pip():
                 if outcome == "other" and allow_user:
                     print("      retrying with --user...")
                     user_ran = "1"
-                    rc, out, err = lock_install(exe, [spec], ver, user=True)
+                    rc, out, err = lock_install(exe, [spec], ver, user=True,
+                                                lock=lock)
                     outcome = classify_failure(rc, err)
                     print(out[-500:])
                     print(err[-200:])

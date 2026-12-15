@@ -12,7 +12,8 @@
 *!   (No Stata package: dash writes its data from Python and has not used
 *!   jsonio since 24sep2026, so it neither checks nor installs it.)
 *!
-*! Usage: dash_setup [, venv(path) | notebook | notebook(on) | nonotebook]
+*! Usage: dash_setup [, venv(path) | notebook | notebook(on) | nonotebook
+*!                      | optional(names)]
 *!
 *! Author:  (see dash.sthlp)
 *! Version: 0.9.0  15dec2026
@@ -71,7 +72,32 @@ program define dash_setup, rclass
     if `_ds_nn' == 1 {
         local 0 `"`macval(_ds_lhs)' , `macval(_ds_keep)'"'
     }
-    syntax [, VENV(string)]
+    syntax [, VENV(string) OPTIONAL(string)]
+
+    // WP-60 60-02 (D142): optional(names) installs the named optional
+    // packages after the required ones are checked.  Each name is one of
+    // _dash_setup_optional's, in lower case; what was typed is never
+    // echoed.  It is given alone: venv() makes a Python and a notebook
+    // option writes a preference, and neither installs an optional package.
+    local opt_ask ""
+    if `"`macval(optional)'"' != "" {
+        _dash_setup_optional
+        local _opt_all "`r(names)'"
+        local _opt_ok = ustrregexm(`"`macval(optional)'"', "^[a-z0-9 ]+$")
+        if `_opt_ok' {
+            local opt_ask : list uniq optional
+            local _opt_bad : list opt_ask - _opt_all
+            if "`_opt_bad'" != "" local _opt_ok 0
+        }
+        if !`_opt_ok' {
+            display as error "dash_setup: optional() takes the names of optional packages: `_opt_all'"
+            exit 198
+        }
+        if "`_ds_nb'" != "" | `"`macval(venv)'"' != "" {
+            display as error "dash_setup: optional() is given alone, without venv() or a notebook option."
+            exit 198
+        }
+    }
 
     // WP-51 NB-8: the notebook preference does the preference only: it
     // writes or removes dash's IPython startup file (dash_setup_lib.py
@@ -676,6 +702,92 @@ program define dash_setup, rclass
     }
 
     // ----------------------------------------------------------------
+    // 3b. Optional packages (WP-60 60-02, D142)
+    // ----------------------------------------------------------------
+    // A package only some features need (_dash_setup_optional's rows).
+    // Each is reported; one named in optional() and missing is installed
+    // from the optional packages' own lock, with the same hash check as a
+    // required one, and never replaced when it is there.  A missing one
+    // that was not asked for is no fault: dash says how to install it when
+    // a feature needs it.
+    _dash_setup_optional
+    local _opt_all "`r(names)'"
+    foreach pkg of local _opt_all {
+        local _omin_`pkg' "`r(min_`pkg')'"
+        local _omax_`pkg' "`r(max_`pkg')'"
+        local _ofor_`pkg' `"`r(for_`pkg')'"'
+    }
+    local opt_have ""
+    foreach pkg of local _opt_all {
+        python: import sys, os; _dash_sp = list(sys.path); sys.path[:] = [p for p in sys.path if p not in ("", os.getcwd())]
+        capture python: import `pkg'
+        local _imp_rc = _rc
+        python: import sys; sys.path[:] = _dash_sp
+        local _asked : list pkg in opt_ask
+        if `_imp_rc' != 0 & `_asked' {
+            if `det_done' == 0 {
+                _dash_setup_detect
+                local d_lib "`r(lib)'"
+                local d_ok "`r(ok)'"
+                local d_py `"`r(python)'"'
+                local d_managed "`r(managed)'"
+                local d_pip "`r(pip)'"
+                local d_ensurepip "`r(ensurepip)'"
+                local d_user "`r(user)'"
+                local d_version "`r(version)'"
+                local det_done 1
+                if "`d_lib'" == "1" & "`d_ok'" == "1" {
+                    local det_managed "`d_managed'"
+                    local det_pip "`d_pip'"
+                    local det_ensurepip "`d_ensurepip'"
+                    local det_user "`d_user'"
+                    local det_version "`d_version'"
+                }
+            }
+            if "`det_managed'" == "1" | "`det_pip'" == "0" {
+                display as text "  `pkg' (optional) .. {err}missing{txt}"
+                if `guide_shown' == 0 {
+                    local _okind = cond("`det_managed'" == "1", "managed", "nopip")
+                    _dash_setup_guide `_okind' "`det_ensurepip'" "`det_managed'" "`pyok'" "`c_pymin'"
+                    local hint_cmd `"`r(cmd)'"'
+                    local guide_shown 1
+                }
+                local n_fail = `n_fail' + 1
+                local fail_items `"`fail_items' `pkg' (`=cond("`det_managed'" == "1", "externally managed Python", "no pip")')"'
+            }
+            else {
+                display as text "  `pkg' (optional) .. {res}missing{txt} — installing via pip..."
+                local _user = ("`det_user'" == "1" & "`det_managed'" != "1")
+                _dash_setup_pip "`pkg'>=`_omin_`pkg'',<`_omax_`pkg''" `_user' "`det_version'" optional
+                if "`r(outcome)'" == "ok" local installed_now "`installed_now' `pkg'"
+                python: import importlib; importlib.invalidate_caches()
+                python: import sys, os; _dash_sp = list(sys.path); sys.path[:] = [p for p in sys.path if p not in ("", os.getcwd())]
+                capture python: import `pkg'
+                local _imp_rc = _rc
+                python: import sys; sys.path[:] = _dash_sp
+                if `_imp_rc' != 0 {
+                    display as error "  Failed to install `pkg'. Please install manually:"
+                    _dash_pip_command "`pkg'" "`_omin_`pkg''" manual "`_omax_`pkg''"
+                    local hint_cmd `"`r(cmd)'"'
+                    local n_fail = `n_fail' + 1
+                    local fail_items `"`fail_items' `pkg' (could not install)"'
+                }
+            }
+        }
+        if `_imp_rc' == 0 {
+            _dash_pkg_version "`pkg'" pkgver
+            display as text "  `pkg' (optional) .. {res}OK{txt} (version `pkgver')"
+            local opt_have "`opt_have' `pkg'"
+        }
+        else if !`_asked' {
+            display as text "  `pkg' (optional) .. not installed"
+            display as text `"      for `_ofor_`pkg''; to install it: {bf:dash_setup, optional(`pkg')}"'
+        }
+    }
+    local opt_have : list retokenize opt_have
+    return local optional "`opt_have'"
+
+    // ----------------------------------------------------------------
     // 4. Check dash's own files
     // ----------------------------------------------------------------
     // Setup checked Python, its packages and (then) jsonio, and never asked
@@ -719,6 +831,25 @@ end
 // The lookup below needs no exception handling at all: it scans the
 // installed distributions and takes a default when none matches.
 // ================================================================
+// ================================================================
+// _dash_setup_optional  -- the optional packages (WP-60 60-02, D142)
+// ================================================================
+// A package only some features need: r(names), and for each name
+// r(min_<name>), r(max_<name>) (the window; the ceiling is exclusive) and
+// r(for_<name>), what needs it.  scripts/make_requirements_lock.py
+// --optional reads the windows from these lines and writes
+// dash_optional.txt, the lock optional() installs from.  networkx's
+// layouts need numpy, which dash requires; its Kamada-Kawai layout needs
+// scipy as well, which dash does not install.
+// ================================================================
+program define _dash_setup_optional, rclass
+    version 19
+    return local names "networkx"
+    return local min_networkx "3.4"
+    return local max_networkx "3.7"
+    return local for_networkx "the layouts of dash network that dash does not compute itself"
+end
+
 program define _dash_pymin, rclass
     /*
         The minimum Python version dash requires, named once.
@@ -1321,16 +1452,17 @@ end
 // ================================================================
 // _dash_setup_pip  — one pip install, through the helper (WP-29 P0.19)
 // ================================================================
-// Syntax: _dash_setup_pip spec user ver
+// Syntax: _dash_setup_pip spec user ver [lock]
 //   spec  the requirement (a name and minimum from this file's constants)
 //   user  1 allows one --user retry after an ordinary failure
 //   ver   the linked Python's version (decides -P)
+//   lock  "optional" installs from the optional packages' lock (WP-60)
 // Returns r(outcome) (ok, externally-managed, no-pip, user-unavailable,
 // timeout, missing-interpreter, other) and r(user_tried).
 // ================================================================
 program define _dash_setup_pip, rclass
     version 19
-    args spec user ver
+    args spec user ver lock
     local pip_outcome "other"
     local pip_user "0"
     python: import sys; sys.modules["_dash_setup_lib"].stata_pip()

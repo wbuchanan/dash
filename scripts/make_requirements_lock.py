@@ -292,12 +292,87 @@ def fetch_release(name, version):
         return json.loads(r.read().decode("utf-8"))
 
 
+#: The optional packages' lock (WP-60 60-02, D142), beside the required
+#: one and apart from it: ``dash_setup, optional(<name>)`` installs from it.
+OPTIONAL_OUT = "dash_optional.txt"
+#: The version of each optional package that was tried (the trial run of
+#: 15dec2026): the lock pins what was tested.
+OPTIONAL_TESTED = {"networkx": "3.6.1"}
+_OPT_ROW = re.compile(r'return local (min|max)_([a-z0-9]+) "([0-9][0-9.]*)"')
+
+
+def optional_requirements(ado_text):
+    """The optional packages' requirements (``networkx>=3.4,<3.7``), in
+    name order, from the rows of dash_setup.ado's _dash_setup_optional:
+    ``return local min_<name> "<minimum>"`` and ``max_<name>``.
+
+    Raises:
+        ValueError: if a package has a minimum without a ceiling, or the
+            other way round.
+    """
+    rows = {}
+    for which, name, v in _OPT_ROW.findall(ado_text):
+        rows.setdefault(name, {})[which] = v
+    out = []
+    for name in sorted(rows):
+        if set(rows[name]) != {"min", "max"}:
+            raise ValueError("optional package %s needs a minimum and a ceiling" % name)
+        out.append("%s>=%s,<%s" % (name, rows[name]["min"], rows[name]["max"]))
+    return out
+
+
+def render_optional(entries, hashes, requirements, today):
+    """The optional lock's text: its own header, then render's entries."""
+    body = render(entries, hashes, requirements, today).split("\n")
+    head = [
+        "# %s -- the optional Python packages dash_setup, optional() installs," % OPTIONAL_OUT,
+        "# pinned by version and sha256 hash (pip install --require-hashes; WP-60).",
+        "# Written by scripts/make_requirements_lock.py --optional on %s; do not edit by hand." % today,
+        "# Regenerate: python3 scripts/make_requirements_lock.py --optional (network access to PyPI).",
+    ]
+    return "\n".join(head + [ln for ln in body if not ln.startswith("# ") or
+                             ln.startswith("# requirements:")])
+
+
+def optional_main(out):
+    """Write the optional lock: each optional package at its tested version,
+    every wheel of that release hashed (network: PyPI's JSON, one release a
+    package).  A package that needs another package is refused: the lock
+    holds no resolution."""
+    with open(os.path.join(ROOT, "dash_setup.ado"), encoding="utf-8") as fh:
+        requirements = optional_requirements(fh.read())
+    entries, hashes = [], {}
+    for req in requirements:
+        r = Requirement(req)
+        version = OPTIONAL_TESTED.get(normalize(r.name))
+        if version is None or not r.specifier.contains(version):
+            raise SystemExit("%s: no tested version inside its window" % req)
+        rel = fetch_release(r.name, version)
+        needs = [d for d in (rel["info"].get("requires_dist") or [])
+                 if "extra ==" not in d.replace("'", '"').replace('extra=="', 'extra == "')]
+        if needs:
+            raise SystemExit("%s %s needs %s: not a package of one wheel"
+                             % (r.name, version, ", ".join(needs)))
+        entries.append((r.name, version, ""))
+        hashes[(r.name, version)] = wheel_hashes(rel)
+    text = render_optional(entries, hashes, requirements,
+                           datetime.date.today().strftime("%d%b%Y").lower())
+    with open(out, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    print("wrote %s: %d packages" % (out, len(entries)))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(ROOT, "dash_requirements.txt"))
     ap.add_argument("--python", default=sys.executable,
                     help="the Python whose pip resolves (default: this one)")
+    ap.add_argument("--optional", action="store_true",
+                    help="write %s, the optional packages' lock, instead" % OPTIONAL_OUT)
     a = ap.parse_args(argv)
+    if a.optional:
+        return optional_main(os.path.join(ROOT, OPTIONAL_OUT))
     with open(os.path.join(ROOT, "dash_setup.ado"), encoding="utf-8") as fh:
         requirements, pymin = ado_requirements(fh.read())
     if PYTHONS[0] != pymin:

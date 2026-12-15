@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0, in progress
+
+### New in WP-60
+
+- `dash_setup, optional(networkx)` installs an optional package: one that only some features need. It is installed only when missing, from a hash-pinned lock of its own (`dash_optional.txt`), and `dash_setup` reports each optional package and returns the installed ones in `r(optional)`. A feature that needs a missing one stops with r(198) and names the command that installs it.
+
 ## 0.9.0, 15dec2026
 
 ### New in WP-59

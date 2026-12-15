@@ -583,6 +583,8 @@ COVERAGE = {
                        "test_notebook.cscript:Q5106-4",
                        "test_notebook.cscript:Q5106-9",
                        "test_notebook.cscript:Q5106-11"),
+        # WP-60 60-02: the optional packages' table.
+        "_dash_setup_optional": ("test_wp60_truth.cscript:Q6002-1",),
         "_dash_pymin": ("test_setup_python_gate.cscript",
                         "test_program_coverage.cscript:PC-16"),
         "_dash_pyver_ok": ("test_setup_python_gate.cscript",
@@ -678,6 +680,7 @@ COVERAGE = {
         # 59-08: treemap and waterfall, direct; the statistic reader
         # and the tally through them.
         "_dash_extra_stat": ("test_wp59_truth.cscript:Q5908-1",),
+        "_dash_extra_needs": ("test_wp60_truth.cscript:Q6002-2",),
         "_dash_extra_tally": ("test_wp59_truth.cscript:Q5908-2",),
         "_dash_extra_tally_in": ("test_wp59_truth.cscript:Q5908-2",),
         "_dash_extra_k_treemap": ("test_wp59_truth.cscript:Q5908-1",),
