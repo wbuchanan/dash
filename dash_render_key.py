@@ -2363,6 +2363,11 @@ def _dash_key_wrap(fig, graph_opts, fixed_w=None):
         gap = _DASH_KEY_GAP_TITLE * mpx + (
             float(_tg) - _DASH_KEY_S2_TITLE_GAP_PX
             if isinstance(_tg, (int, float)) else 0.0)
+        # ... and by what the widest tick label is wider than K1's one
+        # digit (K_cont's "15,000": 484.4 units against K1's 227.1).
+        gap += max(0.0, max((_dash_key_label_em(t) for t in dict(
+            ax.major_label_overrides or {}).values()), default=0.0)
+            - _dash_key_label_em("1")) * lpx
         if tl is not None:
             # In the band's px (its x range is its width): the axis to the
             # title's centre, K1's.
@@ -3593,6 +3598,19 @@ def _dash_key_ends(lo, hi, ticks):
     return tuple(_dash_js("dash_key_ends", None, None, vals))
 
 
+def _dash_key_label_em(text):
+    """The width of a colour key's tick label *text* in ems of its font,
+    as twoway's key gives it room (colorvar_key_truth.json: the title of
+    K_cont, C_plain, K2, K3 and K7 against K1's -- a digit .567, a comma
+    or a period .304, a capital near .70, any other letter near .52)."""
+    out = 0.0
+    for ch in str(text or ""):
+        out += (0.567 if ch.isdigit() else 0.304 if ch in ",.:;'|! "
+                else 0.34 if ch in "-()[]/" else 0.70 if ch.isupper()
+                else 0.52)
+    return out
+
+
 def _dash_key_cell_extent(cell, band_px):
     """A key cell's thickness: its swatch band *band_px* plus its axis's
     ticks, standoff and labels (the longest label's characters at 0.6 of
@@ -3767,7 +3785,15 @@ def _dash_key_cell(spec):
     from bokeh.models import Label
     tlab = None
     if title:
-        tlab = Label(x=float(band) + 30.0 if side == "right" else -30.0,
+        # 30 px past the axis and, as twoway's, further by what the widest
+        # tick label is wider than one digit (_dash_key_wrap places a
+        # wrapped key's again, by the same rule).
+        _lpx = (OptionTranslator.css_to_pt(axis.major_label_text_font_size)
+                or 9.0) * 4.0 / 3.0
+        _tx = 30.0 + max(0.0, max((_dash_key_label_em(t)
+                                   for t in dict(labels or {}).values()),
+                                  default=0.0) - _dash_key_label_em("1")) * _lpx
+        tlab = Label(x=float(band) + _tx if side == "right" else -_tx,
                      y=((lo + hi) / 2.0) if lo is not None else 0.5,
                      text=title, angle=_DASH_KEY_TITLE_UP,
                      text_align="center", text_baseline="middle",

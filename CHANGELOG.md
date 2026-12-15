@@ -4,7 +4,14 @@
 
 ### New in WP-59
 
-- Nothing a user can type yet: the certification script of the graph types Stata does not have is in place.
+- `dash hexbin y x` counts the points in a grid of hexagons and colours each by its count (`binwidth()`, `orientation(pointytop|flattop)`, `mincount()`, `statistic(<stat> <var>)`, weights, `by()`). `dash sunflower` is the same command; Stata's petal options are accepted and named in a note.
+- `dash heatmap y x [z]` draws a grid of cells coloured by the count, or by a statistic of a third variable (`statistic()`, `xbins()`, `ybins()`, `xdiscrete`, `ydiscrete`, `missing`, `values`, weights, `by()`). A variable of few values has a cell a value, labelled by its value label.
+- Both are recounted in the page when a filter moves, and a hexagon or cell selects its rows in linked graphs. Their default colours run from light to dark blue, one hue, legible without colour sight.
+
+### Fixed in 0.9.0
+
+- A colour key's title is no longer drawn over wide tick labels: it stands off by the widest label's width, as Stata's does.
+- Under `by(, clegend(on))` the colour key keeps its swatches and a clear title in a window wider than the page was built for.
 
 ## 0.8.0, 15dec2026
 

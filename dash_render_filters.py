@@ -4339,7 +4339,203 @@ function dash_c_qc(frame, spec) {
     }
     return done();
 }
-const DASH_CMD = {c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
+// ---- The graph types Stata does not have (WP-59) ----
+// Each is counted by one function of DASH_CMD under its type's name, as a
+// command form is: over frame (equal-length columns by variable name,
+// with the row-id column spec.row_id) for spec, at the build and again
+// after every filter move (D137).
+// The positions of the rows a type counts: those whose value is a number
+// in every column of names and, with spec.rows (row ids), are among them;
+// with spec.wvar, those whose weight is above zero.
+function dash_x_rows(frame, spec, names) {
+    const rid = frame[spec.row_id] || [];
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const cols = names.map(c => frame[c] || []);
+    const w = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const n = cols.length ? cols[0].length : rid.length, idx = [];
+    for (let i = 0; i < n; i++) {
+        let ok = true;
+        for (const c of cols) {
+            const v = c[i];
+            if (v === null || v === undefined || !Number.isFinite(v)) { ok = false; break; }
+        }
+        if (!ok || (w && !(w[i] > 0))) continue;
+        if (keep && !keep.has(rid[i])) continue;
+        idx.push(i);
+    }
+    return idx;
+}
+// A number rounded to the nearest whole one, a half away from zero, as
+// Mata's round() rounds (the count Stata returns is the page's).
+function dash_x_round(v) {
+    return (v < 0 ? -1 : 1) * Math.floor(Math.abs(v) + 0.5);
+}
+// The hexagon a point falls in, as Bokeh's cartesian_to_axial and its
+// rounding place it: axial [q, r] for hexagons of size (centre to
+// vertex, in y units upright and in x units lying), asp the y units a
+// pixel over the x units a pixel.
+function dash_x_hex_of(x, y, size, asp, flat) {
+    const a = x / size * (flat ? 1 : asp), b = -y / size / (flat ? asp : 1);
+    const s3 = Math.sqrt(3);
+    const q = flat ? 2 / 3 * a : s3 / 3 * a - b / 3;
+    const r = flat ? -a / 3 + s3 / 3 * b : 2 / 3 * b;
+    const rx = dash_x_round(q), rz = dash_x_round(r), ry = dash_x_round(-q - r);
+    const dx = Math.abs(rx - q), dy = Math.abs(ry + q + r), dz = Math.abs(rz - r);
+    const first = dx > dy && dx > dz;
+    return [first ? -(ry + rz) : rx, (!first && !(dy > dz)) ? -(rx + ry) : rz];
+}
+// dash hexbin: one row a hexagon that holds a counted row.  Columns P_q,
+// P_r (axial), P_x, P_y (its centre), P_x0, P_x1, P_y0, P_y1 (the box
+// around it, which the axes cover), P_n (rows), P_count (the rows, or
+// their weights' sum by the statistics rule), P_value (the count, or
+// spec.stat of spec.zvar over the hexagon's rows), P_members.  A hexagon
+// whose count is under spec.mincount is left out.  The grid is spec's
+// (size, asp, orientation), so a recount keeps the build's hexagons'
+// places.
+function dash_x_hexbin(frame, spec) {
+    const P = spec.prefix + "_";
+    const X = frame[spec.x] || [], Y = frame[spec.var] || [], rid = frame[spec.row_id] || [];
+    const W = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const Z = spec.zvar ? (frame[spec.zvar] || []) : null;
+    const size = Number(spec.size), asp = Number(spec.asp);
+    const flat = spec.orientation === "flattop";
+    const minc = Number(spec.mincount) || 1, s3 = Math.sqrt(3);
+    const cells = new Map();
+    for (const i of dash_x_rows(frame, spec, [spec.var, spec.x])) {
+        const h = dash_x_hex_of(X[i], Y[i], size, asp, flat);
+        const k = h[0] + "," + h[1];
+        let c = cells.get(k);
+        if (!c) { c = {q: h[0], r: h[1], rows: []}; cells.set(k, c); }
+        c.rows.push(i);
+    }
+    const out = {};
+    for (const c of ["q", "r", "x", "y", "x0", "x1", "y0", "y1", "n", "count", "value", "members"]) out[P + c] = [];
+    const hx = flat ? size : size * s3 / 2 / asp, hy = flat ? size * s3 / 2 * asp : size;
+    const list = Array.from(cells.values()).sort((a, b) => (a.r - b.r) || (a.q - b.q));
+    for (const c of list) {
+        const ws = c.rows.map(i => W ? W[i] : 1);
+        const count = dash_stat_value(c.rows.map(() => 1), ws, spec.wkind || "", "count", !!W);
+        if (count < minc) continue;
+        let value = count;
+        if (Z) {
+            const zi = c.rows.filter(i => Z[i] !== null && Z[i] !== undefined && Number.isFinite(Z[i]));
+            value = dash_stat_value(zi.map(i => Z[i]), zi.map(i => W ? W[i] : 1), spec.wkind || "", spec.stat, !!W);
+            if (value === null || value === undefined || !Number.isFinite(value)) continue;
+        }
+        out[P + "q"].push(c.q);
+        out[P + "r"].push(c.r);
+        const cx = flat ? size * 1.5 * c.q : size * s3 * (c.q + c.r / 2) / asp;
+        const cy = flat ? -size * s3 * (c.r + c.q / 2) * asp : -size * 1.5 * c.r;
+        out[P + "x"].push(cx);
+        out[P + "y"].push(cy);
+        out[P + "x0"].push(cx - hx);
+        out[P + "x1"].push(cx + hx);
+        out[P + "y0"].push(cy - hy);
+        out[P + "y1"].push(cy + hy);
+        out[P + "n"].push(c.rows.length);
+        out[P + "count"].push(count);
+        out[P + "value"].push(value);
+        out[P + "members"].push(c.rows.map(i => rid[i]));
+    }
+    return out;
+}
+// The cell an axis gives a value: ax is {levels, miss} (the value's
+// place 1..k among the sorted levels; k + 1 for a missing value under
+// miss) or {lo, w, n} (n bins of width w from lo, the last closed);
+// null for a value the axis has no cell for.
+function dash_x_axis_cell(v, ax) {
+    const ok = v !== null && v !== undefined && Number.isFinite(v);
+    if (ax.levels) {
+        const L = ax.levels;
+        if (!ok) return ax.miss ? L.length + 1 : null;
+        let lo = 0, hi = L.length - 1;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (L[mid] < v) lo = mid + 1; else hi = mid;
+        }
+        let best = null;
+        for (const k of [lo - 1, lo]) {
+            if (k < 0 || k >= L.length) continue;
+            if (Math.abs(L[k] - v) <= 1e-6 * Math.max(1, Math.abs(v))
+                && (best === null || Math.abs(L[k] - v) < Math.abs(L[best] - v))) best = k;
+        }
+        return best === null ? null : best + 1;
+    }
+    if (!ok) return null;
+    const k = Math.floor((v - ax.lo) / ax.w + 1e-9);
+    if (k < 0 || k > ax.n) return null;
+    return Math.min(k, ax.n - 1);
+}
+// A cell's centre, its size and its name on an axis.
+function dash_x_axis_place(k, ax) {
+    if (ax.levels) {
+        const lab = k > ax.levels.length ? "." : String((ax.labels || [])[k - 1] ?? ax.levels[k - 1]);
+        return [k, 1, lab];
+    }
+    const a = ax.lo + k * ax.w;
+    return [a + ax.w / 2, ax.w, dash_x_num(a) + " to " + dash_x_num(a + ax.w)];
+}
+// A number as a cell's text: whole as it is, else to three digits.
+function dash_x_num(v) {
+    if (v === null || v === undefined || !Number.isFinite(v)) return "";
+    return Number.isInteger(v) ? String(v) : String(parseFloat(v.toPrecision(3)));
+}
+// dash heatmap: one row a cell of spec.xax by spec.yax that holds a
+// counted row.  Columns P_x, P_y (its centre), P_w, P_h, P_x0, P_x1,
+// P_y0, P_y1 (its edges, which the axes cover), P_n (rows), P_value (the
+// rows' count by the statistics rule, or spec.stat of spec.zvar),
+// P_text (the value as text), P_tc (the text's colour: white in the
+// upper half of the values drawn, black in the lower), P_xl, P_yl (the
+// cell's names), P_members.
+// The cells are spec's, so a recount keeps their places.
+function dash_x_heatmap(frame, spec) {
+    const P = spec.prefix + "_";
+    const X = frame[spec.x] || [], Y = frame[spec.var] || [], rid = frame[spec.row_id] || [];
+    const W = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const Z = spec.zvar ? (frame[spec.zvar] || []) : null;
+    const cells = new Map();
+    for (const i of dash_x_rows(frame, spec, spec.zvar ? [spec.zvar] : [])) {
+        const cx = dash_x_axis_cell(X[i], spec.xax), cy = dash_x_axis_cell(Y[i], spec.yax);
+        if (cx === null || cy === null) continue;
+        const k = cx + "," + cy;
+        let c = cells.get(k);
+        if (!c) { c = {x: cx, y: cy, rows: []}; cells.set(k, c); }
+        c.rows.push(i);
+    }
+    const out = {};
+    for (const c of ["x", "y", "w", "h", "x0", "x1", "y0", "y1", "n", "value", "text", "tc", "xl", "yl", "members"]) out[P + c] = [];
+    const list = Array.from(cells.values()).sort((a, b) => (a.y - b.y) || (a.x - b.x));
+    for (const c of list) {
+        const ws = c.rows.map(i => W ? W[i] : 1);
+        const value = Z
+            ? dash_stat_value(c.rows.map(i => Z[i]), ws, spec.wkind || "", spec.stat, !!W)
+            : dash_stat_value(c.rows.map(() => 1), ws, spec.wkind || "", "count", !!W);
+        if (value === null || value === undefined || !Number.isFinite(value)) continue;
+        const px = dash_x_axis_place(c.x, spec.xax), py = dash_x_axis_place(c.y, spec.yax);
+        out[P + "x"].push(px[0]);
+        out[P + "y"].push(py[0]);
+        out[P + "w"].push(px[1]);
+        out[P + "h"].push(py[1]);
+        out[P + "x0"].push(px[0] - px[1] / 2);
+        out[P + "x1"].push(px[0] + px[1] / 2);
+        out[P + "y0"].push(py[0] - py[1] / 2);
+        out[P + "y1"].push(py[0] + py[1] / 2);
+        out[P + "n"].push(c.rows.length);
+        out[P + "value"].push(value);
+        out[P + "text"].push(dash_x_num(value));
+        out[P + "xl"].push(px[2]);
+        out[P + "yl"].push(py[2]);
+        out[P + "members"].push(c.rows.map(i => rid[i]));
+    }
+    // The scale the cells are coloured on: by()'s panels together
+    // (spec.dom), else the cells' own.
+    const vs = out[P + "value"], dom = spec.dom || [];
+    const lo = dom.length === 2 ? dom[0] : Math.min(...vs);
+    const hi = dom.length === 2 ? dom[1] : Math.max(...vs);
+    out[P + "tc"] = vs.map(v => (hi > lo && (v - lo) / (hi - lo) > 0.55) ? "#ffffff" : "#000000");
+    return out;
+}
+const DASH_CMD = {hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

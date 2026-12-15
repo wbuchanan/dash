@@ -653,6 +653,13 @@ COVERAGE = {
         "_dash_extra": ("test_wp59_truth.cscript:Q5902-1",
                         "test_wp59_truth.cscript:Q5902-2"),
         "_dash_require_extra_mata": ("test_wp59_truth.cscript:Q5902-3",),
+        # 59-03: hexbin (sunflower) and heatmap, direct.
+        "_dash_extra_rows": ("test_wp59_truth.cscript:Q5903-1",),
+        "_dash_extra_weight": ("test_wp59_truth.cscript:Q5903-1",),
+        "_dash_extra_colour": ("test_wp59_truth.cscript:Q5903-3",),
+        "_dash_extra_by": ("test_wp59_truth.cscript:Q5903-1",),
+        "_dash_extra_k_hexbin": ("test_wp59_truth.cscript:Q5903-1",),
+        "_dash_extra_k_heatmap": ("test_wp59_truth.cscript:Q5903-2",),
     },
     "_dash_cmd.ado": {
         # WP-54 TR-54.1, TR-54.2: the entry program, through dash
@@ -893,6 +900,9 @@ COVERAGE = {
     "dash_extra.mata": {
         "_dash_extra_known": ("test_wp59_truth.cscript:Q5902-1",),
         "_dash_extra_type": ("test_wp59_truth.cscript:Q5902-1",),
+        "_dash_extra_num": ("test_wp59_truth.cscript:Q5903-1",),
+        "_dash_extra_plot": ("test_wp59_truth.cscript:Q5903-2",),
+        "_dash_extra_hexcount": ("test_wp59_truth.cscript:Q5903-1",),
     },
     "dash_cmd.mata": {
         # e2e: through _dash_cmd_split.

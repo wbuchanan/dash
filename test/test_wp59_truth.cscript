@@ -285,7 +285,7 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
 
     // ------------------------------------------------------------
     // Q5902-1: _dash_extra knows the fifteen words and no other; a type
-    // whose drawing code has not landed says so, sunflower as hexbin;
+    // whose drawing code has not landed says so;
     // joining another plot is refused in the words Stata's sunflower
     // has (measured 15dec2026: "| invalid name", r(198)); and until a
     // word is routed dash refuses it as it did.
@@ -307,7 +307,7 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
     local s02_r1 = _rc
     capture noisily _dash_extra violin mpg
     local s02_r2 = _rc
-    capture noisily _dash_extra sunflower mpg weight
+    capture noisily _dash_extra parallel mpg weight
     local s02_r3 = _rc
     capture noisily _dash_extra ellipse mpg weight || scatter mpg weight
     local s02_r4 = _rc
@@ -315,13 +315,13 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
     local s02_r5 = _rc
     quietly log close w59s02
     _w59_expect Q5902-1 "(`s02_r1' == 198 & `s02_r2' == 198 & `s02_r3' == 198 & `s02_r4' == 198 & `s02_r5' == 198)" "return codes `s02_r1' `s02_r2' `s02_r3' `s02_r4' `s02_r5', expected 198 each"
-    foreach s02_n in "dash: internal error: _dash_extra was asked for a type that does not exist." "dash: internal error: violin has no drawing code yet." "dash: internal error: hexbin has no drawing code yet." "| invalid name" "parentheses do not balance" {
+    foreach s02_n in "dash: internal error: _dash_extra was asked for a type that does not exist." "dash: internal error: violin has no drawing code yet." "dash: internal error: parallel has no drawing code yet." "| invalid name" "parentheses do not balance" {
         cert_file_has "`s02_log'", needle("`s02_n'")
         _w59_expect Q5902-1 "(r(found) == 1)" "the log lacks: `s02_n'"
     }
-    capture noisily dash hexbin mpg weight
-    _w59_expect Q5902-1 "(_rc == 198)" "dash hexbin before its drawing code rc `=_rc', expected 198"
-    _w59_done Q5902-1 "the entry program knows its words, refuses a joined plot in Stata's words and routes nothing yet"
+    capture noisily dash parallel mpg weight
+    _w59_expect Q5902-1 "(_rc == 198)" "dash parallel before its drawing code rc `=_rc', expected 198"
+    _w59_done Q5902-1 "the entry program knows its words, refuses a joined plot in Stata's words and routes no word before its drawing code"
 
     // ------------------------------------------------------------
     // Q5902-2: a grammar in memory is run on the text before the comma
@@ -330,8 +330,8 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
     // back in the stage hand-over under the type's name; its r() is
     // returned.
     // ------------------------------------------------------------
-    capture program drop _dash_extra_k_hexbin
-    program define _dash_extra_k_hexbin, rclass
+    capture program drop _dash_extra_k_parallel
+    program define _dash_extra_k_parallel, rclass
         args text_sc opts_sc plot_sc vars_sc touse word
         local 0 = scalar(`text_sc')
         syntax varlist(min=2 max=2 numeric) [fweight]
@@ -343,25 +343,25 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
         scalar `vars_sc' = "`varlist'"
         scalar `opts_sc' = "left"
     end
-    capture noisily _dash_extra sunflower mpg weight if foreign [fweight=rep78], binwidth(3) title("a, b")
-    _w59_expect Q5902-2 "(_rc == 0)" "_dash_extra sunflower rc `=_rc'"
-    _w59_expect Q5902-2 `"(r(N) == 21 & "`r(word)'" == "sunflower" & "`r(weight)'" == "fweight= rep78")"' "r(N) `r(N)', r(word) `r(word)', r(weight) `r(weight)'"
+    capture noisily _dash_extra parallel mpg weight if foreign [fweight=rep78], binwidth(3) title("a, b")
+    _w59_expect Q5902-2 "(_rc == 0)" "_dash_extra parallel rc `=_rc'"
+    _w59_expect Q5902-2 `"(r(N) == 21 & "`r(word)'" == "parallel" & "`r(weight)'" == "fweight= rep78")"' "r(N) `r(N)', r(word) `r(word)', r(weight) `r(weight)'"
     mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
-    _w59_expect Q5902-2 `"("`_gf_key'" == "hexbin" & "`_gf_plot'" == "{}" & "`_gf_vars'" == "mpg weight" & "`_gf_opts'" == "left")"' "handed back: key `_gf_key', plot `_gf_plot', vars `_gf_vars', opts `_gf_opts'"
+    _w59_expect Q5902-2 `"("`_gf_key'" == "parallel" & "`_gf_plot'" == "{}" & "`_gf_vars'" == "mpg weight" & "`_gf_opts'" == "left")"' "handed back: key `_gf_key', plot `_gf_plot', vars `_gf_vars', opts `_gf_opts'"
     _w59_expect Q5902-2 `"(strtrim("`_gf_if'") == "if foreign" & "`_gf_in'" == "")"' "handed back: if `_gf_if', in `_gf_in'"
     // Stata's own words from the grammar's -syntax-: the codes of the
     // rules common to every type.
-    capture noisily _dash_extra hexbin mpg
+    capture noisily _dash_extra parallel mpg
     _w59_expect Q5902-2 "(_rc == 102)" "one variable rc `=_rc', expected 102"
-    capture noisily _dash_extra hexbin mpg weight length
+    capture noisily _dash_extra parallel mpg weight length
     _w59_expect Q5902-2 "(_rc == 103)" "three variables rc `=_rc', expected 103"
-    capture noisily _dash_extra hexbin make weight
+    capture noisily _dash_extra parallel make weight
     _w59_expect Q5902-2 "(_rc == 109)" "a string variable rc `=_rc', expected 109"
-    capture noisily _dash_extra hexbin nosuch weight
+    capture noisily _dash_extra parallel nosuch weight
     _w59_expect Q5902-2 "(_rc == 111)" "a variable not found rc `=_rc', expected 111"
-    capture noisily _dash_extra hexbin mpg weight [pweight=rep78]
+    capture noisily _dash_extra parallel mpg weight [pweight=rep78]
     _w59_expect Q5902-2 "(_rc == 101)" "a weight not taken rc `=_rc', expected 101"
-    capture program drop _dash_extra_k_hexbin
+    capture program drop _dash_extra_k_parallel
     _w59_done Q5902-2 "a grammar is run and its pieces handed back; -syntax- gives Stata's codes"
 
     // ------------------------------------------------------------
@@ -392,6 +392,181 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
     display as text "S02 end " c(current_date) " " c(current_time)
 }
 * ==== end S02 ====
+
+* ==== S03 hexbin and heatmap: the counts dash returns and what it hands on (section 59-03) ====
+local only : env WP59_ONLY
+if inlist("`only'", "", "S03") & `: list posof "S03" in w59_run' {
+    display as text "S03 start " c(current_date) " " c(current_time)
+    capture dash clear
+    local s03_log "`w59_work'/w59s03.log"
+
+    // ------------------------------------------------------------
+    // Q5903-1: hexagons counted by hand.  Three places far apart hold
+    // 5, 2 and 1 rows (weights 6, 4 and 1; group 1 has 2, 1 and 1):
+    // r(N), r(n_bins), r(max) and r(binwidth) are those, under
+    // mincount(), a frequency weight and if; binwidth() not above zero
+    // takes the default, a thirtieth of x's range, as Stata's sunflower
+    // takes its own; sunflower is the same command and names the petal
+    // options it does not draw.
+    // ------------------------------------------------------------
+    clear
+    input double(y x) byte(w g)
+    1 1 1 0
+    1 1 1 0
+    1 1 2 0
+    1 1 1 1
+    1 1 1 1
+    50 100 3 0
+    50 100 1 1
+    99 200 1 1
+    end
+    capture noisily _dash_extra hexbin y x, binwidth(10)
+    _w59_expect Q5903-1 "(_rc == 0)" "hexbin rc `=_rc'"
+    _w59_expect Q5903-1 "(r(N) == 8 & r(n_bins) == 3 & r(max) == 5 & r(binwidth) == 10)" "N `r(N)' n_bins `r(n_bins)' max `r(max)' binwidth `r(binwidth)', expected 8 3 5 10"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    _w59_expect Q5903-1 `"("`_gf_key'" == "hexbin" & "`_gf_vars'" == "y x")"' "handed back: key `_gf_key', vars `_gf_vars'"
+    capture log close w59s03
+    quietly log using `"`s03_log'"', text replace name(w59s03)
+    capture noisily _dash_extra sunflower y x, binwidth(10) mincount(2) light(3) flowersonly
+    local s03_rc = _rc
+    local s03_nb = r(n_bins)
+    local s03_mx = r(max)
+    quietly log close w59s03
+    _w59_expect Q5903-1 "(`s03_rc' == 0 & `s03_nb' == 2 & `s03_mx' == 5)" "sunflower mincount(2): rc `s03_rc' n_bins `s03_nb' max `s03_mx', expected 0 2 5"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    _w59_expect Q5903-1 `"("`_gf_key'" == "hexbin")"' "sunflower handed back the key `_gf_key'"
+    foreach s03_n in "dash: option light is not drawn by dash sunflower" "dash: option flowersonly is not drawn by dash sunflower" {
+        cert_file_has "`s03_log'", needle("`s03_n'")
+        _w59_expect Q5903-1 "(r(found) == 1)" "the log lacks: `s03_n'"
+    }
+    capture noisily _dash_extra hexbin y x [fweight=w], binwidth(10)
+    _w59_expect Q5903-1 "(_rc == 0 & r(N) == 8 & r(n_bins) == 3 & r(max) == 6)" "fweight: rc `=_rc' N `r(N)' n_bins `r(n_bins)' max `r(max)', expected 0 8 3 6"
+    capture noisily _dash_extra hexbin y x if g, binwidth(10) orientation(flattop)
+    _w59_expect Q5903-1 "(_rc == 0 & r(N) == 4 & r(n_bins) == 3 & r(max) == 2)" "if g, flattop: rc `=_rc' N `r(N)' n_bins `r(n_bins)' max `r(max)', expected 0 4 3 2"
+    capture noisily _dash_extra hexbin y x
+    local s03_bw = r(binwidth)
+    _w59_expect Q5903-1 "(_rc == 0 & reldif(`s03_bw', 199 / 30) < 1e-12)" "default binwidth `s03_bw', expected 199/30"
+    capture noisily _dash_extra hexbin y x, binwidth(-1)
+    _w59_expect Q5903-1 "(_rc == 0 & r(binwidth) == `s03_bw')" "binwidth(-1): rc `=_rc' binwidth `r(binwidth)', expected the default"
+    // by(): the one colour key is drawn unless clegend() was typed.
+    capture noisily _dash_extra hexbin y x, binwidth(10) by(g) title("t")
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s03_a", strofreal(strpos(st_local("_gf_opts"), "by(g, clegend(on))") > 0 & strpos(st_local("_gf_opts"), "title(") > 0 & strpos(st_local("_gf_plot"), char(34) + "byvars" + char(34) + ":" + char(34) + "g" + char(34)) > 0))
+    _w59_expect Q5903-1 "(`s03_a' == 1)" `"by(g) handed on as: `_gf_opts'"'
+    capture noisily _dash_extra hexbin y x, binwidth(10) by(g, clegend(off))
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s03_a", strofreal(strpos(st_local("_gf_opts"), "by(g, clegend(off))") > 0 & strpos(st_local("_gf_opts"), "clegend(on)") == 0))
+    _w59_expect Q5903-1 "(`s03_a' == 1)" `"by(g, clegend(off)) handed on as: `_gf_opts'"'
+    // The refusals.
+    capture noisily _dash_extra hexbin y x, orientation(sideways)
+    _w59_expect Q5903-1 "(_rc == 198)" "orientation(sideways) rc `=_rc', expected 198"
+    capture noisily _dash_extra hexbin y x, mincount(0)
+    _w59_expect Q5903-1 "(_rc == 198)" "mincount(0) rc `=_rc', expected 198"
+    capture noisily _dash_extra hexbin y x, statistic(median)
+    _w59_expect Q5903-1 "(_rc == 198)" "statistic(median) rc `=_rc', expected 198"
+    capture noisily _dash_extra hexbin y x, statistic(mean nosuch)
+    _w59_expect Q5903-1 "(_rc == 111)" "statistic(mean nosuch) rc `=_rc', expected 111"
+    capture noisily _dash_extra hexbin y x [fweight=w+1]
+    _w59_expect Q5903-1 "(_rc == 198)" "a weight that is no variable rc `=_rc', expected 198"
+    capture noisily _dash_extra hexbin y x if g > 5
+    _w59_expect Q5903-1 "(_rc == 2000)" "no observations rc `=_rc', expected 2000"
+    _w59_done Q5903-1 "hexbin and sunflower return the counts made by hand"
+
+    // ------------------------------------------------------------
+    // Q5903-2: heatmap's cells are Stata's own groups.  A variable of
+    // at most 20 values has a cell a value, labelled by its value label
+    // on an axis from the first cell's edge to the last's; one of more
+    // is cut into 10 bins; missing keeps the rows with no value; the
+    // third variable is the statistic's, the mean unless said.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    capture noisily _dash_extra heatmap rep78 foreign
+    local s03_rc = _rc
+    local s03_N  = r(N)
+    local s03_nc = r(n_cells)
+    quietly egen long s03_g = group(rep78 foreign)
+    quietly summarize s03_g, meanonly
+    _w59_expect Q5903-2 "(`s03_rc' == 0 & `s03_N' == r(N) & `s03_nc' == r(max))" "rep78 by foreign: rc `s03_rc' N `s03_N' n_cells `s03_nc', expected 0 `r(N)' `r(max)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s03_a", strofreal(strpos(st_local("_gf_opts"), "1 " + char(34) + "Domestic" + char(34) + " 2 " + char(34) + "Foreign" + char(34)) > 0 & strpos(st_local("_gf_opts"), "xscale(range(.5 2.5))") > 0 & strpos(st_local("_gf_opts"), "yscale(range(.5 5.5))") > 0 & strpos(st_local("_gf_opts"), "angle(horizontal)") > 0))
+    _w59_expect Q5903-2 "(`s03_a' == 1)" `"the axes handed on as: `_gf_opts'"'
+    capture noisily _dash_extra heatmap rep78 foreign, missing xlabel(1 "a" 2 "b")
+    local s03_rc = _rc
+    local s03_N  = r(N)
+    local s03_nc = r(n_cells)
+    quietly egen long s03_m = group(rep78 foreign), missing
+    quietly summarize s03_m, meanonly
+    _w59_expect Q5903-2 "(`s03_rc' == 0 & `s03_N' == 74 & `s03_nc' == r(max))" "missing: rc `s03_rc' N `s03_N' n_cells `s03_nc', expected 0 74 `r(max)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s03_a", strofreal(strpos(st_local("_gf_opts"), "Domestic") == 0 & strpos(st_local("_gf_opts"), "yscale(range(.5 6.5))") > 0 & strpos(st_local("_gf_plot"), char(34) + "ymiss" + char(34) + ":" + char(34) + "1" + char(34)) > 0))
+    _w59_expect Q5903-2 "(`s03_a' == 1)" `"missing with a typed xlabel() handed on as: `_gf_opts'"'
+    capture noisily _dash_extra heatmap mpg weight price
+    local s03_rc = _rc
+    local s03_nc = r(n_cells)
+    foreach s03_v in mpg weight {
+        quietly summarize `s03_v', meanonly
+        quietly generate double s03_b`s03_v' = min(floor((`s03_v' - r(min)) / ((r(max) - r(min)) / 10)), 9)
+    }
+    quietly egen long s03_c = group(s03_bmpg s03_bweight)
+    quietly summarize s03_c, meanonly
+    _w59_expect Q5903-2 "(`s03_rc' == 0 & `s03_nc' == r(max))" "mpg by weight: rc `s03_rc' n_cells `s03_nc', expected 0 `r(max)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s03_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "stat" + char(34) + ":" + char(34) + "mean" + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "zvar" + char(34) + ":" + char(34) + "price" + char(34) + "," + char(34) + "options") > 0 & strpos(st_local("_gf_opts"), "label(") == 0))
+    _w59_expect Q5903-2 `"(`s03_a' == 1 & "`_gf_vars'" == "mpg weight price")"' `"the statistic's plot: `_gf_plot'"'
+    capture noisily _dash_extra heatmap rep78 mpg, xbins(4) ydiscrete
+    local s03_nc = r(n_cells)
+    quietly summarize mpg, meanonly
+    quietly generate double s03_b4 = min(floor((mpg - r(min)) / ((r(max) - r(min)) / 4)), 3)
+    quietly egen long s03_d = group(rep78 s03_b4)
+    quietly summarize s03_d, meanonly
+    _w59_expect Q5903-2 "(`s03_nc' == r(max))" "xbins(4): n_cells `s03_nc', expected `r(max)'"
+    // The refusals.
+    capture noisily _dash_extra heatmap rep78 foreign, statistic(mean)
+    _w59_expect Q5903-2 "(_rc == 198)" "a statistic with no third variable rc `=_rc', expected 198"
+    capture noisily _dash_extra heatmap rep78 foreign, xbins(0)
+    _w59_expect Q5903-2 "(_rc == 198)" "xbins(0) rc `=_rc', expected 198"
+    capture noisily _dash_extra heatmap rep78 foreign, ybins(3) ydiscrete
+    _w59_expect Q5903-2 "(_rc == 198)" "ybins() with ydiscrete rc `=_rc', expected 198"
+    capture noisily _dash_extra heatmap rep78
+    _w59_expect Q5903-2 "(_rc == 102)" "one variable rc `=_rc', expected 102"
+    capture noisily _dash_extra heatmap rep78 foreign price mpg
+    _w59_expect Q5903-2 "(_rc == 103)" "four variables rc `=_rc', expected 103"
+    capture noisily _dash_extra heatmap rep78 foreign if price > 1e9
+    _w59_expect Q5903-2 "(_rc == 2000)" "no observations rc `=_rc', expected 2000"
+    _w59_done Q5903-2 "heatmap's cells are Stata's groups and its axes are labelled"
+
+    // ------------------------------------------------------------
+    // Q5903-3: each type saves a page, alone and under by(), and a
+    // dashboard of both with a filter and a link is built.
+    // ------------------------------------------------------------
+    sysuse auto, clear
+    capture noisily dash hexbin mpg weight, by(foreign) saving("`w59_work'/q59033a.html", replace)
+    _w59_expect Q5903-3 "(_rc == 0 & r(N) == 74)" "dash hexbin, by() rc `=_rc' N `r(N)'"
+    capture confirm file "`w59_work'/q59033a.html"
+    _w59_expect Q5903-3 "(_rc == 0)" "dash hexbin saved no page"
+    capture noisily dash heatmap rep78 foreign price [aweight=weight], statistic(sd) values saving("`w59_work'/q59033b.html", replace)
+    _w59_expect Q5903-3 "(_rc == 0 & r(N) == 69 & r(n_cells) == 8)" "dash heatmap rc `=_rc' N `r(N)' n_cells `r(n_cells)'"
+    capture confirm file "`w59_work'/q59033b.html"
+    _w59_expect Q5903-3 "(_rc == 0)" "dash heatmap saved no page"
+    capture dash clear
+    capture noisily dash sunflower mpg weight, name(q59033h)
+    _w59_expect Q5903-3 "(_rc == 0)" "dash sunflower, name() rc `=_rc'"
+    capture noisily dash heatmap rep78 foreign, name(q59033m)
+    _w59_expect Q5903-3 "(_rc == 0)" "dash heatmap, name() rc `=_rc'"
+    capture noisily dash build, saving("`w59_work'/q59033c.html") replace filter(foreign, type(dropdown)) link(_all)
+    _w59_expect Q5903-3 "(_rc == 0)" "dash build of both rc `=_rc'"
+    cert_file_has "`w59_work'/q59033c.html", needle("dash_x_heatmap")
+    _w59_expect Q5903-3 "(r(found) == 1)" "the built page lacks the page function dash_x_heatmap"
+    _w59_done Q5903-3 "both types save a page and join a filtered, linked dashboard"
+
+    foreach s03_f in q59033a q59033b q59033c {
+        capture erase "`w59_work'/`s03_f'.html"
+    }
+    capture erase `"`s03_log'"'
+    capture dash clear
+    display as text "S03 end " c(current_date) " " c(current_time)
+}
+* ==== end S03 ====
 
 * ==== append new blocks above this line ====
 

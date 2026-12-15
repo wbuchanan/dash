@@ -6807,11 +6807,12 @@ class DashRenderer:
                     masks_render      = self._facet_masks.get(name, [])
                     # WP-52 GB-6: a graph bar's panels keep every
                     # category of the whole graph (the Total panel's rows
-                    # are the others' again).
+                    # are the others' again).  WP-59: a counted type
+                    # colours every panel on the whole graph's scale.
                     self.mapper._dash_by_whole = None
                     if any(str((_p or {}).get("type", "")).lower()
                            in ("gbar", "ghbar", "gdot", "gbox", "ghbox",
-                               "gpie")
+                               "gpie") + tuple(_DASH_EXTRA_TYPES)
                            for _p in g.get("plots") or ()
                            if isinstance(_p, dict)):
                         _shared = (shared_src_render is not None

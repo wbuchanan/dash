@@ -3101,7 +3101,7 @@ class GlyphMapper:
         if kind is None:
             g = type(getattr(renderer, "glyph", None)).__name__
             kind = ("rect" if g in ("VBar", "HBar", "Quad", "Rect",
-                                    "Segment", "Block")
+                                    "Segment", "Block", "HexTile")
                     else "line" if g in ("Line", "MultiLine", "Step")
                     else "marker")
         try:
@@ -3154,6 +3154,9 @@ class GlyphMapper:
         # plot's marker: K1's key circles are its markers' size).
         _ms = getattr(getattr(renderer, "glyph", None), "size", None)
         _ms = _ms.get("value") if isinstance(_ms, dict) else _ms
+        if type(getattr(renderer, "glyph", None)).__name__ == "HexTile":
+            # A hexagon tile's size is in its axis's units: no marker's.
+            _ms = None
         spec = {"kind": kind, "side": side, "lo": lo, "hi": hi,
                 "altaxis": bool(cleg.get("altaxis")), "region": region,
                 "bmargin": cleg.get("bmargin"),

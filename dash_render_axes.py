@@ -1779,7 +1779,11 @@ def _dash_apply_scale(fig, factor, keep=None):
                       m.hover_glyph, m.muted_glyph):
                 if g is None or isinstance(g, str):
                     continue
-                num(g, "line_width", "size", "x_offset", "y_offset")
+                # (A hexagon tile's size is in its axis's units, never
+                # pixels: no scale touches it.)
+                num(g, "line_width", "x_offset", "y_offset")
+                if type(g).__name__ != "HexTile":
+                    num(g, "size")
                 css(g, "text_font_size")
                 sz = getattr(g, "size", None)
                 fld = sz if isinstance(sz, str) else (
@@ -1921,7 +1925,8 @@ def _dash_width_scale_entries(models):
                 if kind == "int" and span_key:
                     continue  # the span hook sizes a placed key
                 for p in row[1:]:
-                    if p not in m.properties():
+                    if p not in m.properties() or (
+                            p == "size" and type(m).__name__ == "HexTile"):
                         continue
                     v = getattr(m, p, None)
                     if kind == "int" and isinstance(v, (tuple, list)) \

@@ -7861,3 +7861,21 @@
   - Suggested fix: Leave the x scale of a box plot read from its serset to dash.
   - Resolution: Fixed 14dec2026. Pinned by test_wp57b_truth.cscript Q57b02-2 (the stored graph holds no xscale range(0 100)). Pairs tebal-box-psm, -nnm, -noarg, -title, -wage redrawn and looked at: the boxes are Stata's.
 
+
+- [x] Title: A colour key's title was drawn over its tick labels when they were wide (four or more digits)
+  - File Names and Line Numbers: dash_render_key.py _dash_key_wrap, _dash_key_cell, _dash_key_label_em
+  - Description: Found 15dec2026 (WP-59 59-03) on a hexbin's key and on twoway's own `colorvar()` key. The title stood at a fixed distance from the key's axis, the place Stata gives it beside labels of one digit; Stata moves it out by the widest label's width (measured in test/fixtures/colorvar_key_truth.json, K_cont and K3: 34.3 and 41.8 px further than dash drew it).
+  - Suggested fix: Add the widest tick label's width, less one digit's, to the title's distance.
+  - Resolution: Fixed 15dec2026. Pinned by test_colorvar_key.py::test_the_key_gaps_follow_the_scheme (rows K_cont and K3 added; seen failing by 34.3 and 41.8 px before the fix).
+
+- [x] Title: Under by(), the one colour key lost its swatches and its title overlapped its tick labels when the page was drawn larger than it was built
+  - File Names and Line Numbers: dash_render_text.py _DASH_SPAN_JS (the key cell, mode "side"); dash_render_by.py _dash_by_keys (_place_cell)
+  - Description: Found 15dec2026 (WP-59 59-03) on `dash hexbin mpg weight, by(foreign)`; the same for twoway's `colorvar()` under `by(, clegend(on))`. Beside the panels the key's cell kept its built width while the page's text grew with the window: at 1200 px the swatch band was 3 px wide, starting 3 px left of the cell, and the title stood over the labels.
+  - Suggested fix: Beside the panels, the page sets the cell's width from its drawn labels and title, and keeps the title's distance from the axis in step with the labels' size.
+  - Resolution: Fixed 15dec2026. Pinned by test_by_cells_browser.py::TestTheTitleIsPainted::test_ytitle (the band inside the cell and at least 10 px wide, the title's left at or past the labels' right; seen failing with the fix off: band 3 px). Pages of hexbin and heatmap under by() redrawn at 1300 px and looked at.
+
+- [ ] Title: Five release-tier browser checks of by()'s legend and outer y axis fail on the saved page (found failing on c0cb372a, before WP-59 59-03's changes)
+  - File Names and Line Numbers: test/test_legend_span_browser.py TestByLegendWithoutSpan::test_3_oclock_is_centred_on_the_panels_height, TestByLegendInAHole::test_the_legend_sits_at_its_compass_in_the_hole (three positions); test/test_by_axes_keys_browser.py::test_the_png_holds_the_pages_ink[stcolor]
+  - Description: Found 15dec2026 while checking a by() colour key fix; the same five fail on the commit before it, so they are not that fix's. Measured: the 3 o'clock legend's canvas ends 1 px short of the panels' right (1060.6 against 1061.6); a legend in an at() hole ends 13.5 px left of its hole's right edge (1369.1 against 1382.6); the saved PNG of `dash_by_yaxis_0` holds 480 dark px where the page holds 135. These tests run only in the release tier, so the commit that broke them is not known.
+  - Suggested fix: Find the commit by running the three tests back along wp57; correct the legend cell's width and the PNG painter's copy of the outer y axis.
+  - Resolution: Open.

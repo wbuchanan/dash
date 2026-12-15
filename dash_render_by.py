@@ -1581,8 +1581,11 @@ def _dash_by_scale_panel(fig, m):
             if g is not None and not isinstance(g, str):
                 # A marker label scales its offsets, as a LabelSet did.
                 _mn = getattr(r, "name", None) == "dash_minor_labels"
+                # (A hexagon tile's size is in the axis's units, not
+                # pixels: its outline alone is scaled.)
                 scale(g, "text" if _mn or _DASH_MLABEL_TAG in (
-                    getattr(g, "tags", None) or ()) else "glyph")
+                    getattr(g, "tags", None) or ()) else
+                    "line" if type(g).__name__ == "HexTile" else "glyph")
                 if _mn and slot == "glyph":
                     # an axis's minor labels: the stand-off the page
                     # sets them at scales with the texts
@@ -4033,6 +4036,19 @@ def _dash_by_keys(figs, opts, scheme):
         c = _dash_key_cell_reside(c, "left" if side == "left" and not at
                                   else "right")
         c.name = "dash_by_clegend"
+        _tl, _ax = getattr(c, "_dash_key_title", None), \
+            getattr(c, "_dash_key_axis", None)
+        if _tl is not None and _ax is not None \
+                and isinstance(_tl.x, (int, float)):
+            # The title's distance from the axis and the labels' px as
+            # built: the page keeps their ratio (_DASH_SPAN_JS "key").
+            _lp0 = (OptionTranslator.css_to_pt(
+                _ax.major_label_text_font_size) or 9.0) * 4.0 / 3.0
+            _left = getattr(c, "_dash_key_side", "right") == "left"
+            _g0 = -float(_tl.x) if _left else \
+                float(_tl.x) - float(c._dash_key_band)
+            _tl.tags = ["dash_key_title", _g0, _lp0,
+                        "left" if _left else "right"]
         c.sizing_mode = None
         c.width_policy = "fixed"
         if side in ("right", "left") and not at:

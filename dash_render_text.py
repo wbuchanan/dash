@@ -862,17 +862,35 @@ for (const it of items) {
       }
       // The axis's labels and the title beside them (a Label in its
       // panel).
-      let aw = 0, lw = 0;
+      let aw = 0, lw = 0, tl = null;
       for (const [am, av] of (v.renderer_views || [])) {
         if (String(am.type || "").endsWith("Axis") && av.bbox != null) {
           aw = av.bbox.width;
         } else if (am.type === "Label" && av.bbox != null) {
           lw = av.bbox.width;
+          tl = am;
         }
       }
       aw += lw;
       const band = (m.x_range != null && +m.x_range.end > 0) ? +m.x_range.end
         : 24;
+      // The title's distance from the axis grows with the labels' size
+      // (its tags: the build's distance and label px), so a page drawn
+      // larger keeps the title clear of the labels.
+      const tg = tl != null && Array.isArray(tl.tags) ? tl.tags : [];
+      let reach = 0;
+      if (tg[0] === "dash_key_title" && +tg[2] > 0 && lp > 0) {
+        const gk = (+tg[1] || 0) * lp / +tg[2];
+        const tx = tg[3] === "left" ? -gk : band + gk;
+        if (Math.abs((+tl.x || 0) - tx) > 0.5) { tl.x = tx; }
+        reach = gk + lw / 2 + 2;
+      }
+      if (mode === "side" && aw > 0) {
+        // Beside the panels the cell is the key's width: its swatches,
+        // its labels and its title, and 5 px each side.
+        const wk = Math.ceil(band + Math.max(aw, reach) + 10);
+        if (m.width !== wk) { m.width = wk; }
+      }
       if (mode === "hole" && aw > 0) {
         // In a hole the cell is the key's own width and 5 px each side;
         // its place across the hole is its alignment (left, centre or
@@ -882,7 +900,11 @@ for (const it of items) {
       }
       const W0 = Math.round(mode === "hole" ? +m.width : +m.outer_width || 0);
       if (W0 > 0 && aw > 0) {
-        const slack = Math.max(0, W0 - band - aw);
+        // Beside the panels the cell was sized to the title's reach;
+        // elsewhere the key is centred as it was, on its band, labels
+        // and title.
+        const slack = Math.max(0, W0 - band
+                               - (mode === "side" ? Math.max(aw, reach) : aw));
         const l0 = Math.round(mode === "hole" ? 5
           : place === "left" ? Math.min(5, slack)
           : place === "right" ? Math.max(0, slack - 5) : slack / 2);

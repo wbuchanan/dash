@@ -120,9 +120,9 @@ irtgraph		irtgraph		c_irtgraph	_dash_cmd		1
 bayesgraph		bayesgraph		c_bayesgraph	_dash_cmd		1	
 bmagraph		bmagraph		c_bmagraph	_dash_cmd		1	
 grmap		grmap		c_grmap	_dash_cmd		1	
-hexbin		hexbin		hexbin	_dash_extra		0	
-sunflower		sunflower		sunflower	_dash_extra		0	
-heatmap		heatmap		heatmap	_dash_extra		0	
+hexbin		hexbin		hexbin	_dash_extra		1	
+sunflower		sunflower		sunflower	_dash_extra		1	
+heatmap		heatmap		heatmap	_dash_extra		1	
 ridgeline		ridgeline		ridgeline	_dash_extra		0	
 violin		violin		violin	_dash_extra		0	
 ellipse		ellipse		ellipse	_dash_extra		0	

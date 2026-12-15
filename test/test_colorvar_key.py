@@ -690,7 +690,9 @@ class TestTheLayoutIsUnchanged:
                                           yvar="mpg", xvar="weight")])
         (cell,) = _key_cells(root)
         assert isinstance(cell.width, int)
-        assert cell.width == dr._dash_key_cell_extent(cell,
+        # (At least its labels' and title's room: the title sits past
+        # the widest label, "15,000".)
+        assert cell.width >= dr._dash_key_cell_extent(cell,
                                                       cell._dash_key_band)
         refs = root.references() if hasattr(root, "references") else [
             m for r in root.roots for m in r.references()]
@@ -1379,13 +1381,18 @@ def _no_warn():
 @pytest.mark.usefixtures("_auto")
 @pytest.mark.parametrize("mode", _MODES)
 @pytest.mark.parametrize("scheme,pid", [("s2color", "K1"),
-                                        ("stcolor", "K1_stcolor")])
+                                        ("stcolor", "K1_stcolor"),
+                                        ("s2color", "K_cont"),
+                                        ("s2color", "K3")])
 def test_the_key_gaps_follow_the_scheme(mode, scheme, pid):
     """K1 under s2color and stcolor (colorvar_key_truth.json K1,
     K1_stcolor): the plot region to the swatches and the axis to the
     title, as shares of the graph's smaller side, are twoway's under each
     scheme (stcolor's title sits further out by its larger axis title
-    gap, tiny against s2color's minuscule)."""
+    gap, tiny against s2color's minuscule).  K_cont and K3: the title
+    sits past the widest tick label ("15,000", "2.33333"), further out
+    than past K1's one digit (BUGS.md "A colour key's title was drawn
+    over its tick labels")."""
     t = _key_truth()[pid]
     side = min(t["canvas"]["w"], t["canvas"]["h"])
     k = t["key"]
@@ -1394,17 +1401,17 @@ def test_the_key_gaps_follow_the_scheme(mode, scheme, pid):
     ax = k["vlines"][0]["x1"]
     (title,) = [x for x in t["texts"] if x["rotate"]
                 and x["x"] > t["plot"]["right"]]
-    root = _layout_of(mode, [plot_for("scatter", _KEY_OPTS["K1"],
-                                      yvar="mpg", xvar="weight")])
-    spec = tp._spec([plot_for("scatter", _KEY_OPTS["K1"], yvar="mpg",
+    opts = _KEY_OPTS.get(pid, _KEY_OPTS["K1"])
+    spec = tp._spec([plot_for("scatter", opts, yvar="mpg",
                               xvar="weight")], {"scheme": scheme}, {})
     root = _render_root(spec, mode)
     (fig,), (cell,) = _figs_and_cells(root)
     mpx = min(fig._dash_nominal_px) / (
         dr.OptionTranslator.size_ref_of(fig) / 4.0)
     band = cell._dash_key_band
-    assert abs(fig.min_border_right + band / 2.0
-               - (sw - t["plot"]["right"]) / side * mpx) <= 1.0
+    if pid.startswith("K1"):
+        assert abs(fig.min_border_right + band / 2.0
+                   - (sw - t["plot"]["right"]) / side * mpx) <= 1.0
     mid = title["x"] - dr._DASH_KEY_TITLE_INK * title["size"]
     assert abs(cell._dash_key_title.x - band
                - (mid - ax) / side * mpx) <= 0.6

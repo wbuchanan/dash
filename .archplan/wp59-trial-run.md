@@ -85,3 +85,11 @@ Hit tests, asked of each glyph in the browser at a point inside its first shape 
 ## Groundwork (section 59-02, 15dec2026)
 
 Built before the rulings, as A-97 proposes: `_dash_extra.ado` (the entry program `_dash_extra` and the guard of its Mata library), `dash_extra.mata`, the renderer part `dash_render_extra.py` (row `extra` after `cmd`; its table is read after the command forms'), fifteen rows of `tables/first_words.tsv`, none routed.  `sunflower` has its own key in the table, which takes a key once, and `_dash_extra_type()` makes it hexbin.  A type's grammar gets Stata's words and codes for a string variable, too few or too many variables, a variable not found and a weight not taken from `-syntax-`; the rule for missing values and "no observations" is written with the first type (59-03).  Truth block S02 (Q5902-1 to -3).
+
+## Rulings (15dec2026)
+
+- **D135 (Q-59.1).** The syntax, options and defaults stand as proposed, full words only, with one change: heatmap is `dash heatmap y x [z]`, the value last.
+- **D136 (Q-59.2).** `dash sunflower` takes sunflower's petal options and says in a note that each is not drawn.
+- **D137 (Q-59.3).** Every aggregated type is counted again in the page under a filter.
+- **D138 (Q-59.4).** On stackarea and streamgraph a click selects a series' rows; box and lasso select nothing there, and the help says so.
+- **D139 (Q-59.6).** No graph has red and green as default colours.  A default colour dash picks itself must be told apart by every viewer whatever their colour vision: waterfall's rise and fall and candlestick's up and down are blue `#0072B2` and orange `#E69F00` (the Okabe-Ito pair), with options to change them.

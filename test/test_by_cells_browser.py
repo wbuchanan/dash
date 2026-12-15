@@ -68,13 +68,21 @@ addEventListener('load', () => setTimeout(() => {
         }
       }
       const bars = [], axes = [];
+      let axr = null, tll = null;
       for (const [m, rv] of (v.renderer_views || [])) {
         if (m.type === 'ColorBar' && rv.bbox) bars.push(rv.bbox.height);
         // WP-42 CV-3: a key cell's z axis.
-        if ((m.type || '').endsWith('Axis') && rv.bbox) axes.push(rv.bbox.height);
+        if ((m.type || '').endsWith('Axis') && rv.bbox) {
+          axes.push(rv.bbox.height);
+          axr = rv.bbox.right;
+        }
+        // The key's title, a Label beside the axis's labels.
+        if (m.type === 'Label' && rv.bbox) tll = rv.bbox.left;
       }
+      const fb = v.frame && v.frame.bbox;
       out.push({name, w: cv.width / r, h: cv.height / r, dark, bars, axes,
-                mh: v.model.height});
+                mh: v.model.height, axr, tll,
+                frame: fb ? [fb.left, fb.width] : null});
     }
     for (const c of (v.child_views || [])) visit(c);
   };
@@ -124,6 +132,13 @@ class TestTheTitleIsPainted:
         # swatches beside a z axis, a key cell with its axis drawn.
         assert not key["bars"] and key["axes"] and max(key["axes"]) > 1, key
         assert key["dark"] >= 50, key
+        # The page is drawn larger than it was built (1200 px): the key's
+        # swatches keep their band inside the cell and its title stands
+        # clear of its labels (BUGS.md "Under by(), the one colour key's
+        # title overlaps its tick labels ..."; before: the band 3 px wide
+        # from 3 px left of the cell, the title over the labels).
+        assert key["frame"][0] >= 0 and key["frame"][1] >= 10, key
+        assert key["tll"] >= key["axr"] - 1, key
 
         c = _cells(mode, _KEYED[:1], {"by": "foreign, clegend(on pos(6))",
                                   "ytitle": '"Price"'})

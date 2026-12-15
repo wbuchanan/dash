@@ -1,4 +1,4 @@
-"""dash_render_extra.py -- a part of dash's renderer: the graph types Stata does not have (hexbin, heatmap, ridgeline, violin, ellipse, strip, stackarea, streamgraph, donut, radialbar, treemap, waterfall, candlestick, parallel): their table of plot types.
+"""dash_render_extra.py -- a part of dash's renderer: the graph types Stata does not have (hexbin, heatmap, ridgeline, violin, ellipse, strip, stackarea, streamgraph, donut, radialbar, treemap, waterfall, candlestick, parallel): their table of plot types and their mappers.
 
 Not a module: dash_render.py runs this file in its own namespace, after the
 parts its ``_DASH_RENDER_PARTS`` lists before it (ARCH-7).  A name not
@@ -6,9 +6,22 @@ defined here is defined in another part or in dash_render.py.
 
 WP-59; the twoway types' tables are in dash_render_core.py, the graph
 families' in dash_render_graph.py, the command forms' in
-dash_render_cmd.py.
+dash_render_cmd.py.  Each type's rows are counted by the page's function
+for it (``DASH_CMD[<type>]``, through ``_dash_cmd_data``) at the build and
+again after every filter move, so no rule of arithmetic is held here.
 """
 from __future__ import annotations
+
+
+#: The colour-key options a type whose shapes are coloured by a value
+#: hands to ``GlyphMapper._apply_colorvar`` as typed.
+_DASH_EXTRA_COLOUR_OPTS = ("colorcuts", "colorlevels", "colorrule",
+                           "colorlist", "colorstart", "colorend",
+                           "colormissing", "colorkeysrange")
+
+#: D139: the ends of the default colour ramp of a value-coloured type, a
+#: light and a dark blue (no red, no green; told apart by lightness).
+_DASH_EXTRA_RAMP = ("198 219 239", "8 48 107")
 
 
 def _dash_extra_dispatch(mapper):
@@ -21,4 +34,269 @@ def _dash_extra_dispatch(mapper):
     key of ``_dash_cmd_dispatch`` (the command forms').  The table gains a
     row in the section that lands the type's drawing code.
     """
-    return {}
+    return {k: getattr(mapper, "map_" + k) for k in _DASH_EXTRA_TYPES}
+
+
+def _dash_extra_source(key, source, view, spec, cols):
+    """The counted rows of one layer of type *key*: ``(a source of the
+    page function's columns, the spec, the columns of *source* it
+    reads)``.  *spec* gains the row-id column and the column prefix;
+    *cols* are the variables the function reads, the row ids added.  The
+    rows counted are those *view* selects."""
+    from bokeh.models import ColumnDataSource
+    spec = dict(spec)
+    spec.setdefault("prefix", _DASH_RP)
+    rid = spec.setdefault("row_id", _ROW_ID_COLUMN)
+    names = list(dict.fromkeys([c for c in cols if c] + [rid]))
+    lost = [c for c in names if c not in source.data]
+    if lost:
+        raise ValueError("dash: the layer's rows hold no variable "
+                         + ", ".join(lost))
+    members = (GlyphMapper._agg_member_ids(source, view)
+               if view is not None else None)
+    data = _dash_cmd_data(key, {c: source.data[c] for c in names},
+                          dict(spec, rows=members))
+    return ColumnDataSource(data), spec, names
+
+
+def _dash_extra_wire(fig, r, key, source, view, spec, names, hover, table):
+    """What the rest of the renderer reads of a counted layer, set on its
+    renderer *r* (as ``_dash_cmd_layer`` sets a command form's): the
+    recount config, the tooltip rows *hover* (``[(title, "@{column}"),
+    ...]``), the table of its drawn rows (*table*: ``[(column, title),
+    ...]``) and the row source for a click.  A click or a box on shapes
+    selects their rows; rows selected elsewhere select their shapes."""
+    from bokeh.models import TapTool
+    r._dash_agg_source = r.data_source
+    r._dash_agg_config = {"type": "cmd", "key": key, "spec": spec,
+                          "cols": names}
+    r._dash_agg_rows = GlyphMapper._agg_member_ids(source, view)
+    r._dash_shape_hover = list(hover)
+    r._dash_shape_table = {
+        "columns": [c for c, _t in table], "titles": [t for _c, t in table],
+        "rows": list(range(len(next(iter(r.data_source.data.values()),
+                                    []))))}
+    r._dash_bin_raw = source
+    fig.add_tools(TapTool(renderers=[r]))
+    source.selected.js_on_change(
+        "indices", _dash_shape_select_callback(r.data_source, source))
+
+
+def _dash_extra_cap(mapper, n, noun):
+    """The size note of a layer of *n* drawn shapes called *noun*: said
+    once a render when *n* is over the ``bar_shapes`` soft cap."""
+    _dash_soft_cap("bar_shapes", n, getattr(mapper, "build_options", None),
+                   noun=noun)
+
+
+def _dash_extra_weight(options, spec):
+    """A layer's weight written into the page function's *spec*: ``wvar``
+    its variable and ``wkind`` its type in full.  Returns the variable,
+    "" for none."""
+    wtype, wexp = _dash_weight_spec(options)
+    if not wexp:
+        return ""
+    spec["wvar"] = wexp
+    spec["wkind"] = _DASH_GBAR_WEIGHTS[wtype]
+    return wexp
+
+
+def _dash_extra_value_colours(mapper, fig, r, options, column, title,
+                              domain=None):
+    """Paint *r*'s shapes by their *column* and draw its colour key under
+    *title*, as ``colorvar()`` paints a twoway layer: the levels, the
+    colours and the key are ``_apply_colorvar``'s, read from the colour
+    options typed.  *domain*: the values the levels are cut from when
+    they are not *r*'s own alone (by()'s panels together)."""
+    opts = {k: options[k] for k in _DASH_EXTRA_COLOUR_OPTS
+            if options.get(k) not in (None, "")}
+    opts["colorvar"] = column
+    if not any(opts.get(k) for k in ("colorrule", "colorlist", "colorstart",
+                                     "colorend")):
+        # D139: with no colour typed, one hue from light to dark, which
+        # every viewer tells apart by its lightness alone.
+        opts.update(colorrule="linear", colorstart=_DASH_EXTRA_RAMP[0],
+                    colorend=_DASH_EXTRA_RAMP[1])
+    held = (getattr(mapper, "colorvar_domain", None),
+            getattr(mapper, "variable_labels", None),
+            getattr(mapper, "colorvar_type", None))
+    mapper.colorvar_domain = domain
+    # The key's swatches are blocks, as a bar's are.
+    mapper.colorvar_type = "bar"
+    mapper.variable_labels = dict(held[1] or {}, **{column: title})
+    try:
+        mapper._apply_colorvar(fig, r, r.data_source, opts)
+    finally:
+        (mapper.colorvar_domain, mapper.variable_labels,
+         mapper.colorvar_type) = held
+    # The plot legend's stand-in for the layer is not wanted: the shapes
+    # are keyed by the colour key alone.
+    proxy = getattr(r, "_dash_key_proxy", None)
+    if proxy is not None:
+        fig.renderers = [x for x in fig.renderers if x is not proxy]
+        r._dash_key_proxy = None
+
+
+def _dash_extra_by_values(mapper, key, source, spec, names, options,
+                          column):
+    """The values of *column* the page function *key* gives in every
+    panel of ``by()`` together (``options["byvars"]``, written by
+    ``_dash_extra.ado``; the panel of all rows too under ``bytotal``), so
+    every panel is coloured on one scale; None without ``by()``.  The
+    rows are the whole graph's (``mapper._dash_by_whole``, every panel's
+    but the total's); counted once a graph (kept on *mapper*)."""
+    whole = getattr(mapper, "_dash_by_whole", None) or {}
+    rid = spec["row_id"]
+    byvars = [v for v in str(options.get("byvars") or "").split()
+              if v in whole]
+    if not byvars or any(c not in whole for c in names):
+        return None
+    held = getattr(mapper, "_dash_extra_by_kept", None)
+    mark = (id(whole), key, tuple(byvars),
+            str(options.get("bytotal") or ""), repr(sorted(
+                (k, v) for k, v in spec.items() if k != "rows")))
+    if held is not None and held[0] == mark:
+        return held[1]
+    groups = {}
+    cols = [list(whole[v]) for v in byvars]
+    for i, row in enumerate(whole[rid]):
+        groups.setdefault(tuple(str(c[i]) for c in cols), []).append(row)
+    if str(options.get("bytotal") or "") == "1":
+        groups[None] = None
+    frame = {c: whole[c] for c in names}
+    out = []
+    for rows in groups.values():
+        out += list(_dash_cmd_data(key, frame, dict(spec, rows=rows))[column])
+    out = np.asarray(out, dtype=float)
+    mapper._dash_extra_by_kept = (mark, out)
+    return out
+
+
+def _dash_extra_hull(r, xcols, ycols):
+    """Tell the axes what *r*'s shapes cover: the columns of its own
+    source whose values the x axis and the y axis must hold, read again
+    by the saved page after a recount."""
+    r._dash_rows_hull = {"source": r.data_source, "view": None,
+                         "x": list(xcols), "y": list(ycols), "peers": [r],
+                         "static": False}
+
+
+def _map_hexbin(self, fig, source, yvar, xvar, options, view=None,
+                color_idx=0):
+    """dash hexbin (and dash sunflower): one hexagon a group of rows,
+    coloured by its count or by ``statistic()`` of a third variable.
+
+    The grid is the plot's (``size``, ``asp``, ``orientation``, written
+    by ``_dash_extra.ado``), the rows in each hexagon the page's
+    ``dash_x_hexbin``.  Returns the hexagons' renderer."""
+    P = _DASH_RP + "_"
+    size, asp = float(options["size"]), float(options["asp"])
+    orient = ("flattop" if options.get("orientation") == "flattop"
+              else "pointytop")
+    stat, zvar = str(options.get("stat") or ""), str(options.get("zvar") or "")
+    spec = {"var": yvar, "x": xvar, "size": size, "asp": asp,
+            "orientation": orient,
+            "mincount": float(options.get("mincount") or 1)}
+    if zvar:
+        spec.update({"zvar": zvar, "stat": stat})
+    wvar = _dash_extra_weight(options, spec)
+    src, spec, names = _dash_extra_source(
+        "hexbin", source, view, spec, [yvar, xvar, zvar, wvar])
+    _dash_extra_cap(self, len(src.data[P + "q"]), "hexagons")
+    r = fig.hex_tile(q=P + "q", r=P + "r", size=size, aspect_scale=asp,
+                     orientation=orient, source=src, line_color="white",
+                     line_width=0.5,
+                     nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                     nonselection_line_alpha=_NONSELECTION_ALPHA)
+    name = "%s of %s" % (stat, zvar) if zvar else "count"
+    _dash_extra_value_colours(
+        self, fig, r, options, P + "value", name,
+        _dash_extra_by_values(self, "hexbin", source, spec, names, options,
+                              P + "value"))
+    _dash_extra_hull(r, [P + "x0", P + "x1"], [P + "y0", P + "y1"])
+    fields = [(P + "value", name),
+              (P + "x", _dash_var_label(self.variable_labels, xvar, xvar)),
+              (P + "y", _dash_var_label(self.variable_labels, yvar, yvar)),
+              (P + "n", "rows")]
+    _dash_extra_wire(fig, r, "hexbin", source, view, spec, names,
+                     [(t, "@{%s}" % c) for c, t in fields], fields)
+    return r
+
+
+def _dash_extra_axis(mapper, options, letter, var):
+    """One axis of dash heatmap as the page function reads it, from the
+    plot's options (``_dash_extra.ado``): ``{"levels", "labels", "miss"}``
+    (a cell a value, named by its value label or its number) or ``{"lo",
+    "w", "n"}`` (bins)."""
+    if options.get(letter + "mode") == "bins":
+        return {"lo": float(options[letter + "lo"]),
+                "w": float(options[letter + "w"]),
+                "n": int(options[letter + "n"])}
+    levels = [float(v) for v in str(options.get(letter + "levels")
+                                    or "").split()]
+    named = _dash_value_labels_for(var, mapper.value_labels,
+                                   mapper.value_label_names) or {}
+    # (The codes are text as the data file writes them, "0".)
+    named = {str(k): t for k, t in named.items()}
+    labels = [str(named.get("%.16g" % v, "%g" % v)) for v in levels]
+    return {"levels": levels, "labels": labels,
+            "miss": 1 if str(options.get(letter + "miss") or "") == "1"
+            else 0}
+
+
+def _map_heatmap(self, fig, source, yvar, xvar, options, view=None,
+                 color_idx=0):
+    """dash heatmap: one rectangle a pair of cells of x and y, coloured
+    by its rows' count or by ``stat`` of a third variable; ``values``
+    prints the number in each.
+
+    The cells are the plot's (``_dash_extra.ado``), the rows in each the
+    page's ``dash_x_heatmap``.  Returns the rectangles' renderer."""
+    P = _DASH_RP + "_"
+    stat, zvar = str(options.get("stat") or "count"), \
+        str(options.get("zvar") or "")
+    spec = {"var": yvar, "x": xvar,
+            "xax": _dash_extra_axis(self, options, "x", xvar),
+            "yax": _dash_extra_axis(self, options, "y", yvar)}
+    if zvar:
+        spec.update({"zvar": zvar, "stat": stat})
+    wvar = _dash_extra_weight(options, spec)
+    src, spec, names = _dash_extra_source(
+        "heatmap", source, view, spec, [yvar, xvar, zvar, wvar])
+    _dash_extra_cap(self, len(src.data[P + "x"]), "cells")
+    r = fig.rect(x=P + "x", y=P + "y", width=P + "w", height=P + "h",
+                 source=src, line_color="white", line_width=0.5,
+                 nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                 nonselection_line_alpha=_NONSELECTION_ALPHA)
+    name = "%s of %s" % (stat, zvar) if zvar else "count"
+    domain = _dash_extra_by_values(self, "heatmap", source, spec, names,
+                                   options, P + "value")
+    if domain is not None and len(domain):
+        # A number's colour is chosen on the scale its cell is coloured
+        # on: every panel's together.
+        spec["dom"] = [float(np.nanmin(domain)), float(np.nanmax(domain))]
+        src.data[P + "tc"] = _dash_cmd_data(
+            "heatmap", {c: source.data[c] for c in names},
+            dict(spec, rows=GlyphMapper._agg_member_ids(source, view)
+                 if view is not None else None))[P + "tc"]
+    _dash_extra_value_colours(self, fig, r, options, P + "value", name,
+                              domain)
+    _dash_extra_hull(r, [P + "x0", P + "x1"], [P + "y0", P + "y1"])
+    if str(options.get("values") or "") == "1":
+        t = fig.text(x=P + "x", y=P + "y", text=P + "text", source=src,
+                     text_align="center", text_baseline="middle",
+                     text_font_size="9pt", text_color=P + "tc")
+        t._dash_no_hover = True
+    fields = [(P + "value", name),
+              (P + "xl", _dash_var_label(self.variable_labels, xvar, xvar)),
+              (P + "yl", _dash_var_label(self.variable_labels, yvar, yvar)),
+              (P + "n", "rows")]
+    _dash_extra_wire(fig, r, "heatmap", source, view, spec, names,
+                     [(t_, "@{%s}" % c) for c, t_ in fields], fields)
+    return r
+
+
+_DASH_EXTRA_TYPES = {"hexbin": _map_hexbin, "heatmap": _map_heatmap}
+for _dash_extra_k, _dash_extra_fn in _DASH_EXTRA_TYPES.items():
+    setattr(GlyphMapper, "map_" + _dash_extra_k, _dash_extra_fn)
+del _dash_extra_k, _dash_extra_fn
