@@ -490,7 +490,7 @@ FUNCTIONS = {
  '_dash_legend_key_order': 'test/test_legend_keys.py::TestKeyOrder::test_only_fixed_words',
  '_dash_key_painter': 'test/test_legend_keys.py::TestKeyPainter::test_unpaintable_glyphs_keep_their_key',
  '_dash_legend_key_boxes': 'test/test_legend_keys.py::TestKeyBoxes::test_marker_beside_a_line',
- '_dash_key_is_area': 'test/test_legend_box.py::TestKeyRowSymysize::test_line_or_area_beside_a_large_marker',
+ '_dash_legend_key_boxes.<locals>._dash_key_is_area': 'test/test_legend_box.py::TestKeyRowSymysize::test_line_or_area_beside_a_large_marker',
  '_dash_legend_grid_columns': 'test/test_legend_keys.py::TestKeyBoxes::test_column_shares_the_widest',
  '_dash_legend_fit': 'test/test_legend_keys.py::TestLegendFit::test_the_fit_sheet',
  '_dash_legend_tracks': 'test/test_legend_column.py::TestDrawn::test_scale_2',

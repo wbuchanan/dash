@@ -822,21 +822,6 @@ def _dash_legend_grid_columns(legend, n):
     return cols
 
 
-#: The glyphs whose key the canvas draws as a rectangle a tenth of the
-#: key box in from each side.
-_DASH_KEY_AREA_GLYPHS = frozenset((
-    "Quad", "VBar", "HBar", "Block", "Rect", "Patch", "Patches",
-    "MultiPolygons"))
-
-
-def _dash_key_is_area(item):
-    """True when a legend item's key is drawn from a bar or an area
-    glyph (its first renderer's), which the canvas insets."""
-    rends = list(getattr(item, "renderers", None) or ())
-    glyph = getattr(rends[0], "glyph", None) if rends else None
-    return type(glyph).__name__ in _DASH_KEY_AREA_GLYPHS
-
-
 def _dash_legend_key_boxes(legend, words, infos=None, symx=None,
                            place=None, symy=None):
     """Each key in twoway's key column (WP-43 LT-21, ruling D69): twoway's
@@ -866,6 +851,17 @@ def _dash_legend_key_boxes(legend, words, infos=None, symx=None,
     west and east put a key narrower than its column at the column's left
     or right.  Only numbers reach the CSS.  Records the inputs for by()'s cell
     (``_dash_key_boxes``); returns the CSS ('' for none)."""
+
+    def _dash_key_is_area(item):
+        # A key drawn from a bar or an area glyph (its first renderer's):
+        # the canvas draws it as a rectangle a tenth of the key box in
+        # from each side.  (Kept inside: this function is copied whole.)
+        rends = list(getattr(item, "renderers", None) or ())
+        glyph = getattr(rends[0], "glyph", None) if rends else None
+        return type(glyph).__name__ in (
+            "Quad", "VBar", "HBar", "Block", "Rect", "Patch", "Patches",
+            "MultiPolygons")
+
     from bokeh.models import InlineStyleSheet
     T = OptionTranslator
     items = list(getattr(legend, "items", None) or ())
