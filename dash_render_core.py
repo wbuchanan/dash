@@ -742,6 +742,11 @@ _DASH_WARN_LIMITS = {
     # WP-53 MG-2 (D104): a matrix's scatter cells; more than twelve
     # variables is over it.
     "matrix_panels": (132, 100_000, "dash_max_matrix_panels", "panels"),
+    # WP-60 (D147): a network's nodes under the force layout, which takes
+    # 5 seconds at 2,000 here, and its links, which a browser draws
+    # (measured in the trial run of 15dec2026).
+    "network_nodes": (2_000, 1_000_000, "dash_max_network_nodes", "nodes"),
+    "network_edges": (20_000, 10_000_000, "dash_max_network_edges", "links"),
 }
 #: WP-29 P0.17 (M3): what a marked layer's legend key gains, by kind.
 _DASH_STALE_SUFFIX = {"fit": " (unfiltered)", "bins": " (bins unfiltered)",

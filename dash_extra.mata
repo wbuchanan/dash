@@ -312,6 +312,21 @@ string scalar _dash_net_jnum(real colvector x)
     return("[" + invtokens(t', ",") + "]")
 }
 
+// _dash_net_in(a, b) -- for each text of a, 1 when it is among b's.
+real colvector _dash_net_in(string colvector a, string colvector b)
+{
+    transmorphic   t
+    real colvector out
+    real scalar    i
+
+    t = asarray_create()
+    asarray_notfound(t, 0)
+    for (i = 1; i <= rows(b); i++) asarray(t, b[i], 1)
+    out = J(rows(a), 1, 0)
+    for (i = 1; i <= rows(a); i++) out[i] = asarray(t, a[i])
+    return(out)
+}
+
 // _dash_net_attr(v, name, keep) -- one attribute of the nodes or links,
 // read from variable v of the current frame on the rows keep, as members
 // of a JSON object: "<name>":[..] and, for a colour, "<name>_kind":"cat"
@@ -321,8 +336,10 @@ string scalar _dash_net_jnum(real colvector x)
 // label, else its name.  "" for no variable (v is ".").
 string scalar _dash_net_attr(string scalar v, string scalar name, real colvector keep)
 {
-    string scalar q, out, title
-    real scalar   cat
+    string scalar    q, out, title
+    real scalar      cat
+    string colvector lev
+    real colvector   x, idx
 
     if (v == "." | v == "") return("")
     q     = char(34)
@@ -332,6 +349,22 @@ string scalar _dash_net_attr(string scalar v, string scalar name, real colvector
     if (!cat & name == "color") cat = st_varvaluelabel(v) != ""
     if (name == "label") cat = 1
     if (name == "color") out = out + "," + q + "color_kind" + q + ":" + q + (cat ? "cat" : "num") + q
+    if (cat & name == "color") {
+        // Its levels in the order of the values (a value label's
+        // numbers, a string's texts), each once.
+        if (st_isstrvar(v)) lev = uniqrows(st_sdata(., v)[keep])
+        else {
+            x   = st_data(., v)
+            idx = order(x, 1)
+            lev = _dash_net_text(v)[idx]
+            idx = selectindex(x[idx] :< .)
+            lev = rows(idx) ? lev[idx] : J(0, 1, "")
+            if (rows(keep)) lev = select(lev, _dash_net_in(lev, _dash_net_text(v)[keep]))
+            if (rows(lev) > 1) lev = select(lev, (1 \ (lev[2::rows(lev)] :!= lev[1::(rows(lev) - 1)])))
+        }
+        lev = select(lev, lev :!= "")
+        out = out + "," + q + "color_levels" + q + ":" + _dash_net_jstr(lev)
+    }
     if (cat) return(out + "," + q + name + q + ":" + _dash_net_jstr(_dash_net_text(v)[keep]))
     return(out + "," + q + name + q + ":" + _dash_net_jnum(st_data(., v)[keep]))
 }

@@ -5592,7 +5592,32 @@ function dash_x_waterfall(frame, spec) {
     }
     return out;
 }
-const DASH_CMD = {treemap: dash_x_treemap, waterfall: dash_x_waterfall, radialbar: dash_x_radialbar, hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, ellipse: dash_x_ellipse, strip: dash_x_strip, stackarea: dash_x_stack, streamgraph: dash_x_stack, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
+// dash network (WP-60): the rows of one of a network's tables (spec.table:
+// its links', its arrowheads' or its nodes' columns) that the kept rows
+// leave drawn.  spec.keys holds, a table row, the ids of the data rows it
+// stands on (null: on none, always drawn); with spec.need "all" a row is
+// drawn when every one of them is kept, else when any is.  The places
+// are the build's: nothing moves.  The column <prefix>_members holds each
+// drawn row's kept data rows.
+function dash_x_network(frame, spec) {
+    const have = new Set(frame[spec.row_id] || []);
+    const keys = spec.keys || [], all = spec.need === "all";
+    const keep = [], members = [];
+    for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (!k) { keep.push(i); members.push([]); continue; }
+        const got = k.filter(v => have.has(v));
+        if (all ? got.length === k.length : got.length > 0) { keep.push(i); members.push(got); }
+    }
+    const out = {};
+    for (const c of Object.keys(spec.table)) {
+        const col = spec.table[c];
+        out[c] = keep.map(i => col[i]);
+    }
+    out[spec.prefix + "_members"] = members;
+    return out;
+}
+const DASH_CMD = {network: dash_x_network, treemap: dash_x_treemap, waterfall: dash_x_waterfall, radialbar: dash_x_radialbar, hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, ellipse: dash_x_ellipse, strip: dash_x_strip, stackarea: dash_x_stack, streamgraph: dash_x_stack, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

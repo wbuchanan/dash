@@ -1937,8 +1937,8 @@ end
 // links (not under adjacency: a cell's value is its link's weight);
 // directed; curved[(#)]; layout(circular|force|grid|random, or one of
 // networkx's: spectral shell spiral planar kamadakawai, or
-// xy(xvar yvar) of the node table); seed(#); iterations(#);
-// select(nodes|links).
+// xy(xvar yvar) of the node table); seed(#); iterations(#); the
+// colour-key options, read when ncolor() is a number.
 // The node and link tables are filed beside the graph
 // (_dash_net_build); no variable of the data in memory is exported.
 // r(N_nodes), r(N_edges), r(layout).
@@ -1948,7 +1948,8 @@ program _dash_extra_k_network, rclass
     args text_sc opts_sc plot_sc vars_sc touse word using_sc if_sc in_sc
     mata: st_local("0", st_strscalar(st_local("text_sc")))
     mata: st_local("usingf", st_strscalar(st_local("using_sc")))
-    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "nodes:nodes edges:edges adjacency:adjacency! directed:directed! curved:curved layout:layout seed:seed iterations:iterations select:select nsize:nsize ncolor:ncolor nlabel:nlabel ewidth:ewidth ecolor:ecolor elabel:elabel eweight:eweight")
+    _dash_extra_colour
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "nodes:nodes edges:edges adjacency:adjacency! directed:directed! curved:curved layout:layout seed:seed iterations:iterations nsize:nsize ncolor:ncolor nlabel:nlabel ewidth:ewidth ecolor:ecolor elabel:elabel eweight:eweight " + st_local("_ex_colour_decl"))
     // curved with no number: the bare word, taken here.
     local curved ""
     if `_ct_n_curved' local curved = strtrim(`"`_ct_curved'"')
@@ -1981,14 +1982,6 @@ program _dash_extra_k_network, rclass
                 display as error "option `o'() incorrectly specified"
                 exit 198
             }
-        }
-    }
-    local select nodes
-    if `_ct_n_select' {
-        local select = strtrim(`"`_ct_select'"')
-        if !inlist(`"`select'"', "nodes", "links") {
-            display as error "option select() incorrectly specified"
-            exit 198
         }
     }
     // layout(): a word, or xy(xvar yvar).
@@ -2192,13 +2185,35 @@ program _dash_extra_k_network, rclass
         display as error "no observations"
         exit 2000
     }
-    mata: _xp = ("layout", "`layout'", "seed", "`seed'", "iterations", "`iterations'", "curved", "`curved'", "directed", "`_ct_n_directed'", "select", "`select'", "form", "`form'", "n_nodes", "`_nt_nn'", "n_links", "`_nt_ne'")
-    mata: _dash_extra_plot("network", "", "", _xp, "")
+    // by(): of the rows in memory, so of a network read from them.  The
+    // page tells a link's (an adjacency node's) row by its observation
+    // number, a column made at export ("wexp": _n).
+    tempname rest_sc
+    mata: st_strscalar(st_local("rest_sc"), st_local("_ct_rest"))
+    local _ex_byvars ""
+    local _ex_bytotal ""
+    local obsexp ""
+    if inlist(`form', 1, 4) {
+        _dash_extra_by `touse' 0 `rest_sc'
+        local obsexp _n
+    }
+    else {
+        mata: _dash_cmd_take(st_strscalar(st_local("rest_sc")), "by:by")
+        if `_ct_n_by' {
+            display as error "option by() not allowed with using or edges(): its variables are the data's in memory"
+            exit 198
+        }
+    }
+    mata: _xp = ("layout", "`layout'", "seed", "`seed'", "iterations", "`iterations'", "curved", "`curved'", "directed", "`_ct_n_directed'", "form", "`form'", "n_nodes", "`_nt_nn'", "n_links", "`_nt_ne'", "wexp", "`obsexp'", "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    foreach c of local _ex_colour_names {
+        mata: _xp = _xp, "`c'", st_local("_ct_`c'")
+    }
+    mata: _dash_extra_plot("network", "", "", _xp, "`_ex_byvars'")
     mata: mata drop _xp
     mata: _dash_extra_table("network")
     mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
     mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
-    mata: st_strscalar(st_local("opts_sc"), st_local("_ct_rest"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
     return scalar N_nodes = `_nt_nn'
     return scalar N_edges = `_nt_ne'
     return local layout "`layout'"

@@ -1409,7 +1409,540 @@ def _map_parallel(self, fig, source, yvar, xvar, options, view=None,
     return r
 
 
+def _dash_layout_circular(n):
+    """*n* nodes on a circle of radius 1, the first at 3 o'clock, going
+    anticlockwise: an ``(n, 2)`` array."""
+    a = 2.0 * np.pi * np.arange(n) / max(n, 1)
+    return np.column_stack([np.cos(a), np.sin(a)])
+
+
+def _dash_layout_grid(n):
+    """*n* nodes in rows of ``ceil(sqrt(n))``, the first top left."""
+    c = int(np.ceil(np.sqrt(max(n, 1))))
+    i = np.arange(n)
+    return np.column_stack([i % c, -(i // c)]).astype(float)
+
+
+def _dash_layout_random(n, seed=1):
+    """*n* nodes placed evenly at random in a square, the same places for
+    the same *seed*."""
+    return np.random.default_rng(int(seed)).uniform(-1.0, 1.0, (n, 2))
+
+
+def _dash_layout_force(n, edges, weights=None, iterations=50, seed=1):
+    """A force-directed layout (Fruchterman and Reingold's): every pair of
+    nodes pushes apart, a link pulls its ends together (*weights*: the
+    stronger the heavier, each over the weights' mean), and a pull to the
+    centre keeps the parts of a network that are not joined, and the nodes
+    with no link, in view.  *edges* is an ``(m, 2)`` array of node
+    numbers; a link from a node to itself pulls nothing.  The places
+    start at random by *seed* and move *iterations* times, each step
+    shorter than the last.  The pairs are taken in blocks, so the memory
+    held does not grow with the square of *n*."""
+    rng = np.random.default_rng(int(seed))
+    pos = rng.uniform(-1.0, 1.0, (n, 2))
+    if n < 2:
+        return pos
+    edges = np.asarray(edges, dtype=int).reshape(-1, 2)
+    keep = edges[:, 0] != edges[:, 1]
+    a, b = edges[keep, 0], edges[keep, 1]
+    w = np.ones(len(a))
+    if weights is not None:
+        ww = np.asarray(weights, dtype=float)[keep]
+        ok = np.isfinite(ww) & (ww > 0)
+        if ok.any():
+            w = np.where(ok, ww / ww[ok].mean(), 1.0)
+    k = np.sqrt(4.0 / n)
+    t = 0.2
+    dt = t / (int(iterations) + 1)
+    block = max(1, 2_000_000 // n)
+    for _ in range(int(iterations)):
+        disp = np.zeros((n, 2))
+        for s in range(0, n, block):
+            d = pos[s:s + block, None, :] - pos[None, :, :]
+            d2 = np.maximum((d ** 2).sum(-1), 1e-18)
+            disp[s:s + block] = (d * (k * k / d2)[:, :, None]).sum(1)
+        de = pos[a] - pos[b]
+        le = np.maximum(np.sqrt((de ** 2).sum(-1)), 1e-9)
+        f = de * (le / k * w)[:, None]
+        np.add.at(disp, a, -f)
+        np.add.at(disp, b, f)
+        disp -= pos * 2.5
+        ln = np.maximum(np.sqrt((disp ** 2).sum(-1)), 1e-9)
+        pos = pos + disp / ln[:, None] * np.minimum(ln, t)[:, None]
+        t -= dt
+    return pos
+
+
+#: The colours of a network's links by a level, when none is typed: told
+#: apart with any colour sight and from the nodes' first colours.
+_DASH_NET_LINK_COLOURS = ("#CC79A7", "#555555", "#56B4E9", "#E69F00",
+                          "#0072B2", "#999999")
+
+#: The layouts networkx computes (an optional package, D142): dash's word
+#: and networkx's function.
+_DASH_NX_LAYOUTS = {"spectral": "spectral_layout", "shell": "shell_layout",
+                    "spiral": "spiral_layout", "planar": "planar_layout",
+                    "kamadakawai": "kamada_kawai_layout"}
+
+
+def _dash_layout_nx(name, n, edges, weights=None):
+    """The layout *name* of :data:`_DASH_NX_LAYOUTS`, computed by
+    networkx on the network's *n* nodes and *edges*.
+
+    Raises:
+        DashSpecError: when networkx is not installed (the words name
+            the command that installs it), when the layout needs scipy
+            and it is not, and when ``planar`` is asked of a network that
+            cannot be drawn without crossing links.
+    """
+    try:
+        import networkx as nx
+    except ImportError:
+        raise DashSpecError(
+            "dash: layout(%s) needs the Python package networkx; type "
+            "dash_setup, optional(networkx) to install it" % name) from None
+    g = nx.Graph()
+    g.add_nodes_from(range(n))
+    ws = [1.0] * len(edges) if weights is None else [
+        float(v) if v is not None and np.isfinite(v) and v > 0 else 1.0
+        for v in weights]
+    g.add_weighted_edges_from(
+        (int(a), int(b), w) for (a, b), w in zip(edges, ws) if a != b)
+    try:
+        got = getattr(nx, _DASH_NX_LAYOUTS[name])(g)
+    except ImportError:
+        raise DashSpecError(
+            "dash: layout(%s) needs the Python package scipy as well as "
+            "networkx; dash does not install scipy" % name) from None
+    except nx.NetworkXException:
+        raise DashSpecError(
+            "dash: layout(%s) cannot place this network: it cannot be "
+            "drawn without two links crossing" % name) from None
+    return np.array([got[i] for i in range(n)], dtype=float).reshape(n, 2)
+
+
+def _dash_net_scale(values, lo, hi, missing, root=False):
+    """*values* (numbers, ``None`` for missing) as sizes from *lo* to *hi*
+    by their place in their own range (by its square root with *root*:
+    a marker's area then follows the value); *missing* for a missing
+    value; every value the same, the middle size."""
+    v = np.array([np.nan if x is None else x for x in values], dtype=float)
+    ok = np.isfinite(v)
+    out = np.full(len(v), float(missing))
+    if ok.any():
+        a, b = v[ok].min(), v[ok].max()
+        f = (v[ok] - a) / (b - a) if b > a else np.full(ok.sum(), 0.5)
+        out[ok] = lo + (hi - lo) * (np.sqrt(f) if root else f)
+    return out
+
+
+def _dash_net_colours(values, kind, base, levels=None, palette=None):
+    """The colours of nodes or links by an attribute's *values*: of kind
+    ``"cat"`` a colour a level from *palette* (:data:`_DASH_EXTRA_SAFE`
+    with none; the levels in *levels*' order, then any other sorted, a
+    missing text the last); of kind ``"num"`` a place on the ramp of
+    :data:`_DASH_EXTRA_RAMP`, a missing value *base*'s grey.  Returns
+    ``(the colours, the levels' labels, the levels' colours)``; no levels
+    for a number."""
+    palette = palette or _DASH_EXTRA_SAFE
+    if kind == "cat":
+        texts = ["" if v is None else str(v) for v in values]
+        seen = {t for t in texts if t != ""}
+        levels = [str(t) for t in levels or [] if str(t) in seen]
+        levels += sorted(seen - set(levels))
+        if "" in texts:
+            levels.append("")
+        fills = [palette[i % len(palette)] for i in range(len(levels))]
+        at = dict(zip(levels, fills))
+        return ([at[t] for t in texts],
+                ["." if t == "" else t for t in levels], fills)
+    f = _dash_net_scale(values, 0.0, 1.0, np.nan)
+    lo = [float(c) for c in _DASH_EXTRA_RAMP[0].split()]
+    hi = [float(c) for c in _DASH_EXTRA_RAMP[1].split()]
+    out = []
+    for x in f:
+        if not np.isfinite(x):
+            out.append("#bdbdbd")
+            continue
+        out.append("#%02x%02x%02x" % tuple(
+            int(round(lo[i] + (hi[i] - lo[i]) * x)) for i in range(3)))
+    return out, [], []
+
+
+def _dash_net_column(table, name, n, rows=None):
+    """Attribute *name* of a node or link table as a list of *n*: the
+    table's values, ``None`` after its *rows* (a node that is no row of
+    the node table) and for a table with no such attribute."""
+    got = list(table.get(name) or [])
+    if rows is not None:
+        got = got[:rows]
+    return got + [None] * (n - len(got))
+
+
+def _dash_net_paths(pos, fi, ti, curved, directed, back):
+    """The links' lines and arrowheads on the places *pos*: ``(xs, ys,
+    the label places, the arrowheads' xs and ys)``.  A link is straight,
+    or with *curved* (-1 to 1) an arc whose middle stands that share of
+    its length off the straight line; a link from a node to itself is a
+    small loop beside it.  With *directed* each link ends in a triangle
+    pointing at its second end, drawn *back* short of the node's centre
+    (its marker's radius)."""
+    s = np.linspace(0.0, 1.0, 12)
+    turn = np.linspace(0.0, 2.0 * np.pi, 24)
+    xs, ys, mid, ax, ay = [], [], [], [], []
+    for a, b in zip(fi, ti):
+        p, q = pos[a], pos[b]
+        if a == b:
+            rr = 0.045
+            c = p + np.array([rr, rr]) * 0.9
+            path = np.column_stack([c[0] + rr * 1.27 * np.cos(turn - 0.75 * np.pi),
+                                    c[1] + rr * 1.27 * np.sin(turn - 0.75 * np.pi)])
+        elif curved:
+            d = q - p
+            ctl = (p + q) / 2.0 + float(curved) * np.array([-d[1], d[0]])
+            path = (np.outer((1 - s) ** 2, p) + np.outer(2 * s * (1 - s), ctl)
+                    + np.outer(s ** 2, q))
+        else:
+            path = np.vstack([p, q])
+        xs.append([float(v) for v in path[:, 0]])
+        ys.append([float(v) for v in path[:, 1]])
+        m = path[len(path) // 2] if len(path) > 2 else (p + q) / 2.0
+        mid.append((float(m[0]), float(m[1])))
+        if directed:
+            # Back along the path from its end to the arrowhead's tip.
+            left = float(back)
+            tip, u = path[-1], None
+            for j in range(len(path) - 1, 0, -1):
+                seg = path[j] - path[j - 1]
+                ln = float(np.hypot(seg[0], seg[1]))
+                if ln <= 0:
+                    continue
+                u = seg / ln
+                if left <= ln or j == 1:
+                    tip = path[j] - u * min(left, ln * 0.9)
+                    break
+                left -= ln
+            if u is None:
+                u = np.array([1.0, 0.0])
+            nrm = np.array([-u[1], u[0]])
+            base = tip - u * 0.042
+            ax.append([float(tip[0]), float(base[0] + nrm[0] * 0.014),
+                       float(base[0] - nrm[0] * 0.014)])
+            ay.append([float(tip[1]), float(base[1] + nrm[1] * 0.014),
+                       float(base[1] - nrm[1] * 0.014)])
+    return xs, ys, mid, ax, ay
+
+
+def _dash_net_part(rids, spec):
+    """The rows of one of a network's tables that the data rows *rids*
+    (page row ids) leave drawn: the page's ``dash_x_network`` for *spec*
+    (``table``, ``keys``, ``need``; the keys are row ids), as the saved
+    page finds them again when a filter moves."""
+    at = {v: i for i, v in enumerate(rids)}
+    keys = [None if k is None else [at.get(v, -1) for v in k]
+            for k in spec["keys"]]
+    return _dash_cmd_data("network", {spec["row_id"]: list(rids)},
+                          dict(spec, keys=keys))
+
+
+def _map_network(self, fig, source, yvar, xvar, options, view=None,
+                 color_idx=0):
+    """dash network: nodes and the links between them, from the tables
+    ``_dash_extra.ado`` filed beside the graph (``options["xtab"]["net"]``:
+    the nodes' ids and attributes, the links' two ends as node numbers and
+    their attributes).
+
+    The nodes are placed by ``layout`` (``force``, ``circular``, ``grid``,
+    ``random``, one of networkx's, or ``xy``: the node table's own
+    places) and the places are fitted to a square.  A node is a marker,
+    sized by ``nsize()`` and coloured by ``ncolor()``; a link a line,
+    its width by ``ewidth()`` and its colour by ``ecolor()``, an arc
+    under ``curved``, with an arrowhead under ``directed``.  A click or
+    a box on nodes selects them and their links; a click on a link
+    selects it and its two ends.
+
+    A network read from the rows in memory stands on them: a link on its
+    row (a node of ``adjacency`` on its own), told by the observation
+    number the page holds (``options["wexp"]``).  A panel of ``by()``
+    and a filter of the dashboard draw the links whose rows they keep
+    and the nodes those links join (a node with no link at all stays);
+    under ``adjacency`` the nodes kept and the links between two of
+    them.  The places are the whole network's and do not move.  Rows
+    selected in a linked graph select their links, and back.  Returns
+    the nodes' renderer."""
+    from bokeh.models import ColumnDataSource, CustomJS, TapTool
+    P = _DASH_RP + "_"
+    net = (options.get("xtab") or {}).get("net") or {}
+    nodes, links = net.get("nodes") or {}, net.get("links") or {}
+    ids = [str(v) for v in nodes.get("id") or []]
+    n = len(ids)
+    fi = [int(v) for v in links.get("from") or []]
+    ti = [int(v) for v in links.get("to") or []]
+    m = len(fi)
+    if not n or not m or len(ti) != m or max(fi + ti) >= n or min(fi + ti) < 0:
+        raise ValueError("dash: the network's node and link tables were "
+                         "not found with the graph")
+    rows = int(nodes.get("rows", n))
+    label = [str(v) for v in (nodes.get("label") or ids[:rows])][:rows] \
+        + [str(v) for v in nodes.get("extra_label") or []]
+    if len(label) != n:
+        label = list(ids)
+    edges = np.column_stack([fi, ti]).astype(int)
+    weights = links.get("weight")
+    layout = str(options.get("layout") or "force")
+    seed = int(float(options.get("seed") or 1))
+    iters = int(float(options.get("iterations") or 50))
+    limits = _dash_limits(getattr(self, "build_options", None), kind="warn")
+    if layout == "force":
+        if n > limits["network_nodes"]:
+            _dash_warn_once(
+                ("softcap", "network_nodes"),
+                f"dash: the force layout of {n:,} nodes may take a while "
+                f"(over {limits['network_nodes']:,}); layout(circular) is "
+                "placed at once", stacklevel=3)
+        pos = _dash_layout_force(n, edges, weights, iters, seed)
+    elif layout == "circular":
+        pos = _dash_layout_circular(n)
+    elif layout == "grid":
+        pos = _dash_layout_grid(n)
+    elif layout == "random":
+        pos = _dash_layout_random(n, seed)
+    elif layout == "xy":
+        px = _dash_net_column(nodes, "x", n, rows)
+        py = _dash_net_column(nodes, "y", n, rows)
+        pos = np.array([[np.nan if a is None else a,
+                         np.nan if b is None else b]
+                        for a, b in zip(px, py)], dtype=float)
+        lost = ~np.isfinite(pos).all(1)
+        if lost.all():
+            raise DashSpecError("dash: layout(xy()): no node has a place")
+        if lost.any():
+            pos[lost] = pos[~lost].mean(0)
+            _dash_warn_once(
+                ("network", "noplace"),
+                "dash: %d node%s with no place in layout(xy()) drawn at "
+                "the middle" % (lost.sum(), "" if lost.sum() == 1 else "s"),
+                stacklevel=3)
+    elif layout in _DASH_NX_LAYOUTS:
+        pos = _dash_layout_nx(layout, n, edges, weights)
+    else:
+        raise DashSpecError("dash: layout(%s) is not a layout" % layout)
+    _dash_soft_cap("network_edges", m, getattr(self, "build_options", None),
+                   noun="links")
+    # The places fitted to the square -1 to 1, the network's shape kept.
+    pos = np.asarray(pos, dtype=float)
+    lo, hi = pos.min(0), pos.max(0)
+    span = float(max(hi - lo)) or 1.0
+    pos = (pos - (lo + hi) / 2.0) / (span / 2.0)
+    directed = str(options.get("directed") or "0") == "1"
+    try:
+        curved = float(options.get("curved") or 0.0)
+    except (TypeError, ValueError):
+        curved = 0.0
+    # The nodes.
+    has_size = "size" in nodes
+    npx = _dash_net_scale(_dash_net_column(nodes, "size", n, rows),
+                          7.0, 26.0, 7.0, root=True) \
+        if has_size else np.full(n, 11.0)
+    nfill, nlev, nlevfill = [_DASH_EXTRA_SAFE[0]] * n, [], []
+    nkind = str(nodes.get("color_kind") or "num") if "color" in nodes else ""
+    if nkind:
+        nfill, nlev, nlevfill = _dash_net_colours(
+            _dash_net_column(nodes, "color", n, rows), nkind, "#bdbdbd",
+            nodes.get("color_levels"))
+    deg = np.bincount(np.concatenate([fi, ti]), minlength=n)
+    # (The axes hold a margin round the places, for the markers and
+    # their texts: the columns hx and hy.)
+    ndata = {"x": [float(v) for v in pos[:, 0]],
+             "y": [float(v) for v in pos[:, 1]],
+             P + "hx": [float(v) * 1.14 for v in pos[:, 0]],
+             P + "hy": [float(v) * 1.14 for v in pos[:, 1]],
+             P + "id": ids, P + "label": label, P + "ni": list(range(n)),
+             P + "px": [float(v) for v in npx], P + "fill": nfill,
+             P + "links": [int(v) for v in deg]}
+    if nkind == "num":
+        ndata[P + "cval"] = [
+            None if v is None else float(v)
+            for v in _dash_net_column(nodes, "color", n, rows)]
+    nhover = [("node", "@{%slabel}" % P), ("links", "@{%slinks}" % P)]
+    ntable = [(P + "label", "node"), (P + "links", "links")]
+    for name in ("size", "color"):
+        if name in nodes:
+            col = P + "n" + name
+            ndata[col] = ["" if v is None else str(v) for v in
+                          _dash_net_column(nodes, name, n, rows)]
+            title = str(nodes.get(name + "_title") or name)
+            if title not in [t for t, _c in nhover]:
+                nhover.append((title, "@{%s}" % col))
+                ntable.append((col, title))
+    # The links.
+    back = 1.1 * float(np.mean(npx)) / 2.0 * (2.2 / 345.0)
+    xs, ys, mid, ax, ay = _dash_net_paths(pos, fi, ti, curved, directed,
+                                          back)
+    lpx = _dash_net_scale(_dash_net_column(links, "width", m), 0.75, 5.0,
+                          0.75) if "width" in links else np.full(m, 1.0)
+    lcol, llev, llevfill = ["#7f7f7f"] * m, [], []
+    if "color" in links:
+        lcol, llev, llevfill = _dash_net_colours(
+            _dash_net_column(links, "color", m),
+            str(links.get("color_kind") or "num"), "#bdbdbd",
+            links.get("color_levels"), _DASH_NET_LINK_COLOURS)
+    ldata = {"xs": xs, "ys": ys, P + "from": [label[a] for a in fi],
+             P + "to": [label[b] for b in ti], P + "fi": fi, P + "ti": ti,
+             P + "mx": [a for a, _b in mid], P + "my": [b for _a, b in mid],
+             P + "px": [float(v) for v in lpx], P + "ink": lcol}
+    lhover = [("from", "@{%sfrom}" % P), ("to", "@{%sto}" % P)]
+    for name in ("width", "color", "label", "weight"):
+        if name in links:
+            col = P + "e" + name
+            ldata[col] = ["" if v is None else str(v) for v in
+                          _dash_net_column(links, name, m)]
+            title = str(links.get(name + "_title") or name)
+            if title not in [t for t, _c in lhover]:
+                lhover.append((title, "@{%s}" % col))
+    adata = {"xs": ax, "ys": ay, P + "ink": lcol} if directed else None
+    # The data rows the tables stand on, when the network was read from
+    # the rows in memory and the page holds their observation numbers.
+    parts = {}
+    rid = source.data.get(_ROW_ID_COLUMN)
+    obs = source.data.get(str(options.get("wexp") or ""))
+    if rid is not None and obs is not None and (
+            "obs" in links or "obs" in nodes):
+        at = {int(round(float(o))): r for o, r in zip(obs, rid) if o == o}
+        kept = GlyphMapper._agg_member_ids(source, view) \
+            if view is not None else None
+        kept = list(rid) if kept is None else list(kept)
+        base = {"prefix": _DASH_RP, "row_id": _ROW_ID_COLUMN}
+        if "obs" in links:
+            lkeys = [[at.get(int(o), -1)] for o in links["obs"]]
+            mine = [[] for _ in range(n)]
+            for k, (a, b) in zip(lkeys, zip(fi, ti)):
+                mine[a] += k
+                if b != a:
+                    mine[b] += k
+            nkeys, need = [k or None for k in mine], "any"
+        else:
+            nkeys = [[at.get(int(o), -1)] for o in nodes["obs"]]
+            lkeys, need = [nkeys[a] + nkeys[b] for a, b in zip(fi, ti)], "all"
+        parts = {"links": dict(base, table=ldata, keys=lkeys, need=need),
+                 "nodes": dict(base, table=ndata, keys=nkeys, need="any")}
+        if directed:
+            parts["arrows"] = dict(base, table=adata, keys=lkeys, need=need)
+            adata = _dash_net_part(kept, parts["arrows"])
+        ldata = _dash_net_part(kept, parts["links"])
+        ndata = _dash_net_part(kept, parts["nodes"])
+        if not ldata["xs"]:
+            # A panel none of whose rows is a link: nothing to draw.
+            ndata = {c: [] for c in ndata}
+    ns, es = ColumnDataSource(ndata), ColumnDataSource(ldata)
+    lr = fig.multi_line(xs="xs", ys="ys", source=es, line_color=P + "ink",
+                        line_width=P + "px", line_alpha=0.7,
+                        selection_line_alpha=1.0,
+                        nonselection_line_alpha=0.12,
+                        hover_line_color="#000000", hover_line_alpha=1.0)
+    lr._dash_shape_hover = lhover
+    if directed:
+        ar = fig.patches(xs="xs", ys="ys", fill_color=P + "ink",
+                         line_color=None, fill_alpha=0.9,
+                         source=ColumnDataSource(adata))
+        ar._dash_no_hover = True
+    if "label" in links:
+        lt = fig.text(x=P + "mx", y=P + "my", text=P + "elabel", source=es,
+                      text_align="center", text_baseline="middle",
+                      text_font_size="8pt", text_color="#444444")
+        lt._dash_no_hover = True
+    r = fig.scatter(x="x", y="y", size=P + "px", source=ns,
+                    fill_color=P + "fill", line_color="#333333",
+                    fill_alpha=1.0, selection_line_color="#000000",
+                    selection_line_width=2.5,
+                    nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                    nonselection_line_alpha=_NONSELECTION_ALPHA,
+                    hover_line_color="#000000", hover_line_width=2.5)
+    r._dash_shape_hover = nhover
+    r._dash_shape_table = {"columns": [c for c, _t in ntable],
+                           "titles": [t for _c, t in ntable],
+                           "rows": list(range(len(ndata["x"])))}
+    # What the saved page's filters read: each table's recount, and the
+    # row source a selection of links (of adjacency's nodes) reaches.
+    for name, part in (("links", lr), ("nodes", r),
+                       ("arrows", ar if directed else None)):
+        if name in parts and part is not None:
+            part._dash_agg_source = part.data_source
+            part._dash_agg_config = {"type": "cmd", "key": "network",
+                                     "spec": parts[name],
+                                     "cols": [_ROW_ID_COLUMN]}
+            part._dash_agg_rows = GlyphMapper._agg_member_ids(source, view)
+    if parts:
+        held = lr if "obs" in links else r
+        held._dash_bin_raw = source
+        source.selected.js_on_change(
+            "indices", _dash_shape_select_callback(held.data_source, source))
+    r._dash_net_links = lr
+    if "label" in nodes or n <= 60:
+        size, _colour = _dash_gbar_textstyle(self.scheme, "small_label")
+        nt = fig.text(x="x", y="y", text=P + "label", source=ns,
+                      x_offset=7, y_offset=-7,
+                      text_font_size=size or self.scheme.bar_label_size)
+        nt._dash_no_hover = True
+    # A click on nodes selects their links too; one on a link its ends.
+    fig.add_tools(TapTool(renderers=[r, lr]))
+    # (A node is told by its number in the whole network, the column
+    # ni: a filter leaves fewer rows than nodes.  Each side notes, in
+    # the other's tags, the selection it wrote there, and a side whose
+    # selection is the one written for it writes nothing back: a click
+    # on a node selects its links and not, through them, its
+    # neighbours.)
+    args = {"ns": ns, "es": es, "FI": P + "fi", "TI": P + "ti",
+            "NI": P + "ni"}
+    ns.selected.js_on_change("indices", CustomJS(args=args, code=_dash_js_guarded(
+        "const sel = ns.selected.indices || [];\n"
+        "if (ns.tags.length && ns.tags[0] === sel.join(',')) return;\n"
+        "ns.tags = [];\n"
+        "const ni = ns.data[NI], on = new Set();\n"
+        "for (const i of sel) on.add(ni[i]);\n"
+        "const f = es.data[FI], t = es.data[TI], out = [];\n"
+        "if (on.size) for (let i = 0; i < f.length; i++) "
+        "if (on.has(f[i]) || on.has(t[i])) out.push(i);\n"
+        "es.tags = [out.join(',')];\n"
+        "es.selected.indices = out;\n")))
+    es.selected.js_on_change("indices", CustomJS(args=args, code=_dash_js_guarded(
+        "const sel = es.selected.indices || [];\n"
+        "if (es.tags.length && es.tags[0] === sel.join(',')) return;\n"
+        "es.tags = [];\n"
+        "const f = es.data[FI], t = es.data[TI], on = new Set();\n"
+        "for (const i of sel) { on.add(f[i]); on.add(t[i]); }\n"
+        "const ni = ns.data[NI], out = [];\n"
+        "if (on.size) for (let i = 0; i < ni.length; i++) "
+        "if (on.has(ni[i])) out.push(i);\n"
+        "ns.tags = [out.join(',')];\n"
+        "ns.selected.indices = out;\n")))
+    # The keys: a colour a level of the nodes' and of the links', each
+    # under its variable's title when both are keyed; a number's colours
+    # are the colour key's (the nodes' alone: a graph has one).
+    if nkind == "num":
+        # (One scale for every panel of by(): the whole network's.)
+        _dash_extra_value_colours(
+            self, fig, r, options, P + "cval",
+            str(nodes.get("color_title") or "color"),
+            np.asarray([v for v in _dash_net_column(nodes, "color", n, rows)
+                        if v is not None], dtype=float))
+    both = len(nlev) > 1 and len(llev) > 1
+    ntitle = str(nodes.get("color_title") or "") + ": " if both else ""
+    ltitle = str(links.get("color_title") or "") + ": " if both else ""
+    keys = [ntitle + t for t in (nlev if len(nlev) > 1 else [])] \
+        + [ltitle + t for t in (llev if len(llev) > 1 else [])]
+    fills = (nlevfill if len(nlev) > 1 else []) \
+        + (llevfill if len(llev) > 1 else [])
+    if len(keys) > 1:
+        _dash_extra_keys(fig, r, keys, fills, fills, 1.0)
+    _dash_extra_hull(r, [P + "hx"], [P + "hy"])
+    _dash_extra_no_axes(fig)
+    return r
+
+
 _DASH_EXTRA_TYPES = {"candlestick": _map_candlestick,
+                     "network": _map_network,
                      "parallel": _map_parallel,
                      "donut": _map_donut, "radialbar": _map_radialbar,
                      "treemap": _map_treemap, "waterfall": _map_waterfall,

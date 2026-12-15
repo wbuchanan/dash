@@ -945,6 +945,7 @@ COVERAGE = {
         "_dash_net_build": ("test_wp60_truth.cscript:Q6003-3",),
         "_dash_extra_far": ("test_wp60_truth.cscript:Q6003-2",),
         "_dash_extra_table": ("test_wp60_truth.cscript:Q6003-1",),
+        "_dash_net_in": ("test_wp60_truth.cscript:Q6003-1",),
     },
     "dash_cmd.mata": {
         # e2e: through _dash_cmd_split.

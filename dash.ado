@@ -6602,7 +6602,7 @@ program define _dash_limit_table
     // reader of the rows above takes them for refusing limits.  bar_shapes
     // is 10,000: graph bar's pages measured in a browser (WP-52 GB-5), the
     // largest count that draws in under 2 seconds.
-    local warn bar_shapes:10000:1000000 matrix_panels:132:100000
+    local warn bar_shapes:10000:1000000 matrix_panels:132:100000 network_nodes:2000:1000000 network_edges:20000:10000000
     c_local _dash_warn_rows "`warn'"
 end
 
@@ -15428,11 +15428,18 @@ program define _dash_imm_vars
     // draws it (measured 24sep2026; P1A-72).
     _dash_plottype_families
     local _varfree = 0
-    if "`needed_vars'" == "" & `_dts_n' == 0 {
+    // (WP-60: a network read from the rows in memory names no variable
+    // and yet needs its rows: their observation numbers, a column made
+    // at export, "wexp".  It is drawn from exported data as any graph.)
+    mata: st_local("_netrows", strofreal(_dash_spec_types_in(st_local("json_spec"), "network") & ///
+        strpos(st_local("json_spec"), char(34) + "wexp" + char(34) + ":" + char(34)) > 0))
+    if "`needed_vars'" == "" & `_dts_n' == 0 & !`_netrows' {
         // A graph with no plot (bare dash, as bare twoway) needs no
         // variable either: twoway draws it empty.
+        // (WP-60: so does a network, whose node and link tables are
+        // filed beside the graph and are no variable of the data.)
         mata: st_local("_varfree", strofreal(_dash_spec_types_in( ///
-            st_local("json_spec"), st_local("_pt_literal")) | ///
+            st_local("json_spec"), st_local("_pt_literal") + " network") | ///
             !_dash_spec_has_plots(st_local("json_spec"))))
         if !`_varfree' {
             mata: _dash_pn_flush(1)
@@ -18067,7 +18074,8 @@ program define _dash_prepare_spec, rclass
     // brush(), csv or KPI card; never served (a served app embeds every
     // observation).  The options as inherited, read by length.
     local _sel_mode = ("`server'" == "" & "`cmdname'" != "dash serve" & !`: length local filter' & !`: length local link' & !`: length local brush' & "`csv'" == "" & !`_has_kpi')
-    local _novars = ("`all_vars'" == "" & `_dts_n' == 0)
+    // (A column made at export counts: a network's observation numbers.)
+    local _novars = ("`all_vars'" == "" & `_dts_n' == 0 & `_dwx_n' == 0)
     if `_novars' {
         _dash_plottype_families
         forvalues k = 1/`ntok_reg' {
@@ -18076,7 +18084,7 @@ program define _dash_prepare_spec, rclass
             if "${dash_kpi_`gname'}" == "1" continue
             mata: st_local("_gvf", strofreal(_dash_spec_types_in( ///
                 st_global("dash_json_" + st_local("gname")), ///
-                st_local("_pt_literal")) | ///
+                st_local("_pt_literal") + " network") | ///
                 !_dash_spec_has_plots(st_global("dash_json_" + st_local("gname")))))
             if !`_gvf' {
                 display as error "`cmdname': no variables identified across registered graphs."

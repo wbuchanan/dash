@@ -389,7 +389,7 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w60_run' {
     _w60_expect Q6003-1 "(`ok' == 1)" "form 1: the table is not the four links of five nodes"
     _w60_net src dst if w < 3, nodes(w60people, id(who)) nsize(age) ncolor(team) ewidth(w) directed curved layout(circular) seed(3)
     _w60_expect Q6003-1 `"(`rc' == 0 & `nn' == 7 & `ne' == 3 & "`lay'" == "circular")"' "form 1 with nodes(): rc `rc' nodes `nn' links `ne' layout `lay'"
-    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""size_title":"Age in years","size":[31,45,28,52,39,61]"') > 0 & strpos(st_local("tab"), `""color_kind":"cat","color":["a","b","a","b","a","b"]"') > 0 & strpos(st_local("tab"), `""rows":6,"extra_label":["gus"]"') > 0 & strpos(st_local("tab"), `""from":[0,1,3],"to":[1,2,6],"width_title":"w","width":[1,2,1],"obs":[1,2,4]"') > 0 & strpos(st_local("tab"), `""directed":1"') > 0))
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""size_title":"Age in years","size":[31,45,28,52,39,61]"') > 0 & strpos(st_local("tab"), `""color_kind":"cat","color_levels":["a","b"],"color":["a","b","a","b","a","b"]"') > 0 & strpos(st_local("tab"), `""rows":6,"extra_label":["gus"]"') > 0 & strpos(st_local("tab"), `""from":[0,1,3],"to":[1,2,6],"width_title":"w","width":[1,2,1],"obs":[1,2,4]"') > 0 & strpos(st_local("tab"), `""directed":1"') > 0))
     _w60_expect Q6003-1 "(`ok' == 1)" "form 1 with nodes(): the attributes, the extra node or the links are wrong"
     mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts")
     mata: st_local("ok", strofreal(strpos(st_local("_gf_plot"), `""xtab":{"layer":1,"base":"network","off":1}"') > 0 & strpos(st_local("_gf_plot"), `""curved":"0.2""') > 0 & strpos(st_local("_gf_plot"), `""seed":"3""') > 0))
@@ -442,7 +442,7 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w60_run' {
     // Q6003-4: the refusals, each with the code Stata gives the same
     // fault.
     // ------------------------------------------------------------
-    local s03_cases `" "198|a b, adjacency" "198|a b c, adjacency ewidth(a)" "198|a b c, adjacency nodes(w60people, id(who))" "109|a nm" "111|a b, nodes(nosuchframe, id(who))" "601|a b using `w60_work'/nosuchfile.dta" "198|a b, nsize(a)" "198|a b, layout(tree)" "198|a b, layout(xy(a b))" "198|a b, select(both)" "198|a b, curved(3)" "198|a b, seed(x)" "198|a b, nodes(w60people)" "198|a b, edges(w60links, from(src) to(dst))" "198|, edges(w60links, from(src))" "111|, edges(w60links, from(src) to(nosuchvar))" "2000|a b if a > 5" "103|a b c" "102|a" "111|if nosuchvar == 1, edges(w60links, from(src) to(dst))" "'
+    local s03_cases `" "198|a b, adjacency" "198|a b c, adjacency ewidth(a)" "198|a b c, adjacency nodes(w60people, id(who))" "109|a nm" "111|a b, nodes(nosuchframe, id(who))" "601|a b using `w60_work'/nosuchfile.dta" "198|a b, nsize(a)" "198|a b, layout(tree)" "198|a b, layout(xy(a b))" "198|a b, curved(3)" "198|a b, seed(x)" "198|a b, nodes(w60people)" "198|a b, edges(w60links, from(src) to(dst))" "198|, edges(w60links, from(src))" "111|, edges(w60links, from(src) to(nosuchvar))" "2000|a b if a > 5" "103|a b c" "102|a" "111|if nosuchvar == 1, edges(w60links, from(src) to(dst))" "'
     foreach s03_c of local s03_cases {
         gettoken s03_want s03_cmd : s03_c, parse("|")
         gettoken s03_bar s03_cmd : s03_cmd, parse("|")
@@ -467,6 +467,96 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w60_run' {
     display as text "S03 end " c(current_date) " " c(current_time)
 }
 * ==== end S03 ====
+
+* ==== S04 network drawing: a page from every input form, a filtered and linked dashboard, by() (section 60-04) ====
+local only : env WP60_ONLY
+if inlist("`only'", "", "S04") & `: list posof "S04" in w60_run' {
+    display as text "S04 start " c(current_date) " " c(current_time)
+    capture dash clear
+    // Forty links among twelve people, their strength 1 to 4.
+    clear
+    quietly set obs 40
+    generate from = 1 + mod(_n * 7, 12)
+    generate to = 1 + mod(_n * 5 + 3, 12)
+    generate strength = 1 + mod(_n, 4)
+    generate byte heavy = strength >= 3
+    quietly save "`w60_work'/net40.dta", replace
+    quietly datasignature
+    local s04_sig "`r(datasignature)'"
+
+    // ------------------------------------------------------------
+    // Q6004-1: a page from the links in memory, from a file with no
+    // data in memory, and from a square table; the options that draw
+    // (widths, arrowheads, arcs, a layout) are taken.
+    // ------------------------------------------------------------
+    capture noisily dash network from to if strength > 1, ewidth(strength) elabel(strength) directed curved layout(circular) saving("`w60_work'/q60041a.html", replace)
+    _w60_expect Q6004-1 "(_rc == 0)" "links in memory: rc `=_rc'"
+    cert_file_has "`w60_work'/q60041a.html", needle("__dash_fi")
+    _w60_expect Q6004-1 "(r(found) == 1)" "the page of the links in memory holds no link table"
+    quietly datasignature
+    _w60_expect Q6004-1 `"("`r(datasignature)'" == "`s04_sig'")"' "dash network changed the data in memory"
+    preserve
+    clear
+    capture noisily dash network from to using "`w60_work'/net40.dta", layout(grid) saving("`w60_work'/q60041b.html", replace)
+    _w60_expect Q6004-1 "(_rc == 0 & c(N) == 0 & c(k) == 0)" "links in a file, nothing in memory: rc `=_rc', N `c(N)' k `c(k)'"
+    cert_file_has "`w60_work'/q60041b.html", needle("__dash_fi")
+    _w60_expect Q6004-1 "(r(found) == 1)" "the page of the links in a file holds no link table"
+    quietly set obs 4
+    generate a = inlist(_n, 2, 3)
+    generate b = inlist(_n, 1, 4)
+    generate c = inlist(_n, 1)
+    generate d = inlist(_n, 2)
+    capture noisily dash network a b c d, adjacency layout(random) seed(7) saving("`w60_work'/q60041c.html", replace)
+    _w60_expect Q6004-1 "(_rc == 0)" "a square table: rc `=_rc'"
+    cert_file_has "`w60_work'/q60041c.html", needle("__dash_ni")
+    _w60_expect Q6004-1 "(r(found) == 1)" "the page of the square table holds no node table"
+    restore
+    _w60_done Q6004-1 "every input form saves a page of nodes and links"
+
+    // ------------------------------------------------------------
+    // Q6004-2: a named network joins a dashboard with a filter and a
+    // linked graph: its links follow their rows.
+    // ------------------------------------------------------------
+    capture dash clear
+    capture noisily dash network from to, name(q60042n) ewidth(strength)
+    _w60_expect Q6004-2 "(_rc == 0)" "dash network, name() rc `=_rc'"
+    capture noisily dash scatter strength from, name(q60042s)
+    capture noisily dash build, saving("`w60_work'/q60042.html", replace) filter(heavy, type(dropdown)) link(_all)
+    _w60_expect Q6004-2 "(_rc == 0)" "dash build of a network and a scatter rc `=_rc'"
+    cert_file_has "`w60_work'/q60042.html", needle("function dash_x_network")
+    _w60_expect Q6004-2 "(r(found) == 1)" "the built page lacks the page function dash_x_network"
+    cert_file_has "`w60_work'/q60042.html", needle("__dash_fi")
+    _w60_expect Q6004-2 "(r(found) == 1)" "the built page holds no link table"
+    // A network alone in a dashboard, named: its rows are exported for
+    // the filter though it names no variable.
+    capture dash clear
+    capture noisily dash network from to, name(q60042n)
+    capture noisily dash build, saving("`w60_work'/q60042b.html", replace) filter(heavy, type(dropdown))
+    _w60_expect Q6004-2 "(_rc == 0)" "dash build of a network alone rc `=_rc'"
+    capture dash clear
+    _w60_done Q6004-2 "a network joins a filtered, linked dashboard"
+
+    // ------------------------------------------------------------
+    // Q6004-3: by() draws a panel a level from the rows in memory, and
+    // is refused where the links are not rows in memory.
+    // ------------------------------------------------------------
+    capture noisily dash network from to, by(heavy) saving("`w60_work'/q60043.html", replace)
+    _w60_expect Q6004-3 "(_rc == 0)" "by() of the links in memory: rc `=_rc'"
+    capture noisily dash network from to using "`w60_work'/net40.dta", by(heavy) saving("`w60_work'/q60043b.html", replace)
+    _w60_expect Q6004-3 "(_rc == 198)" "by() with using: rc `=_rc', not 198"
+    capture confirm file "`w60_work'/q60043b.html"
+    _w60_expect Q6004-3 "(_rc != 0)" "a refused network saved a page"
+    quietly datasignature
+    _w60_expect Q6004-3 `"("`r(datasignature)'" == "`s04_sig'")"' "by() changed the data in memory"
+    _w60_done Q6004-3 "by() draws panels of the rows in memory"
+
+    foreach s04_f in q60041a q60041b q60041c q60042 q60042b q60043 {
+        capture erase "`w60_work'/`s04_f'.html"
+    }
+    capture erase "`w60_work'/net40.dta"
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
 
 * ==== append new blocks above this line ====
 
