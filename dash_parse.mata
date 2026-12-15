@@ -2444,8 +2444,8 @@ string matrix _dash_first_words()
              "hexbin", "", "hexbin", "", "hexbin", "_dash_extra", "", "1", "" \
              "sunflower", "", "sunflower", "", "sunflower", "_dash_extra", "", "1", "" \
              "heatmap", "", "heatmap", "", "heatmap", "_dash_extra", "", "1", "" \
-             "ridgeline", "", "ridgeline", "", "ridgeline", "_dash_extra", "", "0", "" \
-             "violin", "", "violin", "", "violin", "_dash_extra", "", "0", "" \
+             "ridgeline", "", "ridgeline", "", "ridgeline", "_dash_extra", "", "1", "" \
+             "violin", "", "violin", "", "violin", "_dash_extra", "", "1", "" \
              "ellipse", "", "ellipse", "", "ellipse", "_dash_extra", "", "0", "" \
              "strip", "", "strip", "", "strip", "_dash_extra", "", "0", "" \
              "stackarea", "", "stackarea", "", "stackarea", "_dash_extra", "", "0", "" \

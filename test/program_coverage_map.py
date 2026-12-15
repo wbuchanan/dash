@@ -660,6 +660,10 @@ COVERAGE = {
         "_dash_extra_by": ("test_wp59_truth.cscript:Q5903-1",),
         "_dash_extra_k_hexbin": ("test_wp59_truth.cscript:Q5903-1",),
         "_dash_extra_k_heatmap": ("test_wp59_truth.cscript:Q5903-2",),
+        # 59-04: ridgeline and violin, direct.
+        "_dash_extra_density": ("test_wp59_truth.cscript:Q5904-1",),
+        "_dash_extra_k_ridgeline": ("test_wp59_truth.cscript:Q5904-1",),
+        "_dash_extra_k_violin": ("test_wp59_truth.cscript:Q5904-2",),
     },
     "_dash_cmd.ado": {
         # WP-54 TR-54.1, TR-54.2: the entry program, through dash
@@ -903,6 +907,8 @@ COVERAGE = {
         "_dash_extra_num": ("test_wp59_truth.cscript:Q5903-1",),
         "_dash_extra_plot": ("test_wp59_truth.cscript:Q5903-2",),
         "_dash_extra_hexcount": ("test_wp59_truth.cscript:Q5903-1",),
+        "_dash_extra_levels": ("test_wp59_truth.cscript:Q5904-1",),
+        "_dash_extra_axis_text": ("test_wp59_truth.cscript:Q5904-2",),
     },
     "dash_cmd.mata": {
         # e2e: through _dash_cmd_split.

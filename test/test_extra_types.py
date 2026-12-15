@@ -56,6 +56,10 @@ def _of(fig, kind):
 
 _HEX_OPTS = {"size": "1.5", "asp": "0.011", "orientation": "pointytop",
              "mincount": "1"}
+_DENS_OPTS = {"vlist": "mpg", "over": "foreign", "olevels": "0\t1",
+              "olabels": "Domestic\tForeign", "otype": "num",
+              "omiss": "0", "kernel": "epanechnikov", "bw": "0",
+              "n": "50", "common": "0"}
 _HEAT_OPTS = {"stat": "count", "xmode": "levels", "xlevels": "0 1",
               "xmiss": "0", "ymode": "bins", "ylo": "14", "yw": "4",
               "yn": "4"}
@@ -171,6 +175,161 @@ class TestHeatmapCount:
             {(int(a), int(b)): float(v) for (a, b), v in want.items()})
 
 
+def _stata_pctile(vals, p):
+    """summarize, detail's percentile of *vals* (no weights)."""
+    x = np.sort(np.asarray(vals, dtype=float))
+    at = len(x) * p / 100.0
+    if at == int(at):
+        return (x[int(at) - 1] + x[int(at)]) / 2.0
+    return x[int(np.ceil(at)) - 1]
+
+
+def _epan(vals, grid, h):
+    """kdensity's default kernel density of *vals* at *grid*."""
+    z = (np.asarray(grid)[:, None] - np.asarray(vals)[None, :]) / h
+    k = np.where(np.abs(z) < 5 ** 0.5, 0.75 * (1 - z * z / 5) / 5 ** 0.5, 0)
+    return k.sum(axis=1) / (len(vals) * h)
+
+
+def _dens_spec(**over):
+    spec = {"vars": ["mpg"], "over": "foreign", "levels": ["0", "1"],
+            "labels": ["Domestic", "Foreign"], "otype": "num", "miss": 0,
+            "kernel": "epanechnikov", "bw": 0, "n": 60, "common": 0}
+    spec.update(over)
+    return spec
+
+
+#: Stata's own bandwidths (kdensity mpg if foreign, nograph; the same
+#: with [fweight=rep78]; kdensity mpg [fweight=turn], kernel(gaussian):
+#: r(bwidth), measured 15dec2026).
+_BW_FOREIGN = 2.516773101034162963
+_BW_FOREIGN_FW = 2.413084699775083219
+_BW_ALL_FW_TURN = .9458811656104974
+
+
+class TestDensityTypes:
+    """dash_x_ridgeline and dash_x_violin against Stata's bandwidths and
+    a density and quartiles reckoned here."""
+
+    def test_a_ridge_is_kdensitys_curve_on_its_row(self):
+        frame = _frame(_AUTO, ["mpg", "foreign", "rep78", "turn"])
+        got = dr._dash_cmd_data("ridgeline", frame,
+                                _dens_spec(overlap=1.5))
+        assert got[_P + "label"] == ["Domestic", "Foreign"]
+        # The first group at the top.
+        assert got[_P + "pos"] == [2, 1]
+        assert got[_P + "n"] == [52, 22]
+        assert got[_P + "bw"][1] == pytest.approx(_BW_FOREIGN, rel=1e-14)
+        mpg = _AUTO.loc[_AUTO["foreign"] == 1, "mpg"].to_numpy(float)
+        xs, ys = (np.asarray(got[_P + c][1]) for c in ("xs", "ys"))
+        grid = xs[:-2]
+        h = got[_P + "bw"][1]
+        # From the kernel's reach below the least value to its reach
+        # above the greatest, closed along the row.
+        assert grid[0] == pytest.approx(mpg.min() - 5 ** 0.5 * h)
+        assert grid[-1] == pytest.approx(mpg.max() + 5 ** 0.5 * h)
+        assert len(grid) == 60 and list(ys[-2:]) == [1, 1]
+        d = _epan(mpg, grid, h)
+        dom = _AUTO.loc[_AUTO["foreign"] == 0, "mpg"].to_numpy(float)
+        g0 = np.asarray(got[_P + "xs"][0])[:-2]
+        top = max(d.max(), _epan(dom, g0, got[_P + "bw"][0]).max())
+        # One scale: the tallest ridge of all is overlap rows high.
+        assert ys[:-2] == pytest.approx(1 + d / top * 1.5)
+        assert max(max(got[_P + "y1"]) - 2, got[_P + "y1"][1] - 1) \
+            == pytest.approx(1.5)
+        assert got[_P + "med"][1] == _stata_pctile(mpg, 50)
+        assert sorted(got[_P + "members"][1]) == [
+            100 + i for i in np.flatnonzero(_AUTO["foreign"] == 1)]
+        # A frequency weight, and one bandwidth for all groups (common).
+        wtd = dr._dash_cmd_data("ridgeline", frame, _dens_spec(
+            wvar="rep78", wkind="fweight"))
+        assert wtd[_P + "bw"][1] == pytest.approx(_BW_FOREIGN_FW, rel=1e-14)
+        one = dr._dash_cmd_data("ridgeline", frame, _dens_spec(
+            wvar="turn", wkind="fweight", kernel="gaussian", common=1))
+        assert one[_P + "bw"] == pytest.approx([_BW_ALL_FW_TURN] * 2,
+                                               rel=1e-14)
+        # A typed bandwidth, the rows with no level as a last group, and
+        # each of several variables a ridge on a scale of its own.
+        typed = dr._dash_cmd_data("ridgeline", frame, _dens_spec(
+            over="rep78", levels=list("12345"), labels=list("abcde"),
+            miss=1, bw=2))
+        assert typed[_P + "bw"] == [2] * 6
+        assert typed[_P + "label"][-1] == "." and typed[_P + "n"][-1] == 5
+        two = dr._dash_cmd_data("ridgeline", frame, {
+            "vars": ["mpg", "turn"], "labels": ["Mileage", "Turn"],
+            "kernel": "epanechnikov", "n": 40, "overlap": 1})
+        assert two[_P + "label"] == ["Mileage", "Turn"]
+        assert [b - a for a, b in zip(two[_P + "y0"], two[_P + "y1"])] \
+            == pytest.approx([1, 1])
+
+    @pytest.mark.parametrize("how", ["area", "count", "width"])
+    def test_a_violin_is_the_curve_mirrored_about_its_place(self, how):
+        frame = _frame(_AUTO, ["mpg", "foreign", "trunk"])
+        got = dr._dash_cmd_data("violin", frame, _dens_spec(scale=how))
+        assert got[_P + "c"] == [1, 2]
+        mpg = [_AUTO.loc[_AUTO["foreign"] == k, "mpg"].to_numpy(float)
+               for k in (0, 1)]
+        tall = []
+        for k in (0, 1):
+            xs, ys = (np.asarray(got[_P + c][k]) for c in ("xs", "ys"))
+            n = len(xs) // 2
+            # Up one side and down the other, the same width each side.
+            assert list(ys[:n]) == list(ys[n:][::-1])
+            assert (k + 1) - xs[:n] == pytest.approx(xs[n:][::-1] - (k + 1))
+            d = _epan(mpg[k], ys[:n], got[_P + "bw"][k])
+            tall.append(d.max() * (len(mpg[k]) if how == "count" else 1))
+            assert (xs[n:][::-1] - (k + 1)) / (xs[n:] - (k + 1)).max() \
+                == pytest.approx(d / d.max())
+            # The box inside: summarize's quartiles, the adjacent values.
+            q1, q3 = _stata_pctile(mpg[k], 25), _stata_pctile(mpg[k], 75)
+            assert (got[_P + "q1"][k], got[_P + "med"][k],
+                    got[_P + "q3"][k]) == (q1, _stata_pctile(mpg[k], 50), q3)
+            inside = mpg[k][(mpg[k] >= q1 - 1.5 * (q3 - q1))
+                            & (mpg[k] <= q3 + 1.5 * (q3 - q1))]
+            assert (got[_P + "lo"][k], got[_P + "hi"][k]) == (
+                inside.min(), inside.max())
+        wide = [max(np.asarray(got[_P + "xs"][k])) - (k + 1) for k in (0, 1)]
+        if how == "width":
+            assert wide == pytest.approx([0.4, 0.4])
+        else:
+            assert max(wide) == pytest.approx(0.4)
+            assert wide[0] / wide[1] == pytest.approx(tall[0] / tall[1])
+
+    def test_halves_a_turned_graph_and_variables_side_by_side(self):
+        frame = _frame(_AUTO, ["mpg", "foreign", "trunk"])
+        right = dr._dash_cmd_data("violin", frame, _dens_spec(side="right"))
+        assert min(right[_P + "xs"][0]) == 1
+        left = dr._dash_cmd_data("violin", frame, _dens_spec(side="left"))
+        assert max(left[_P + "xs"][1]) == 2
+        # Turned: the value along x, the first group at the top.
+        turned = dr._dash_cmd_data("violin", frame,
+                                   _dens_spec(horizontal=1))
+        up = dr._dash_cmd_data("violin", frame, _dens_spec())
+        assert turned[_P + "c"] == [2, 1]
+        assert turned[_P + "xs"][0] == up[_P + "ys"][0]
+        assert turned[_P + "x0"] == up[_P + "y0"]
+        # Two variables in each level, each in its own colour and on its
+        # own scale; without over() a variable has a place of its own.
+        both = dr._dash_cmd_data("violin", frame, _dens_spec(
+            vars=["mpg", "trunk"],
+            paint={"fill": ["#111111", "#222222"],
+                   "line": ["#333333", "#444444"]}))
+        assert both[_P + "c"] == pytest.approx([0.8, 1.2, 1.8, 2.2])
+        assert both[_P + "series"] == [0, 1, 0, 1]
+        assert both[_P + "fill"] == ["#111111", "#222222"] * 2
+        assert both[_P + "line"] == ["#333333", "#444444"] * 2
+        for vi in (0, 1):
+            assert max(max(both[_P + "xs"][li * 2 + vi])
+                       - both[_P + "c"][li * 2 + vi] for li in (0, 1)) \
+                == pytest.approx(0.4 / 2 * 0.92)
+        alone = dr._dash_cmd_data("violin", frame, {
+            "vars": ["mpg", "trunk"], "labels": ["Mileage", "Trunk"],
+            "kernel": "epanechnikov", "n": 30})
+        assert alone[_P + "c"] == [1, 2]
+        assert alone[_P + "label"] == ["Mileage", "Trunk"]
+        assert len(set(alone[_P + "fill"])) == 1
+
+
 class TestTheLayers:
 
     def test_hexagons_a_key_and_the_axes(self, tmp_path):
@@ -230,6 +389,72 @@ class TestTheLayers:
         assert c._dash_rows_hull["y"] == [_P + "y0", _P + "y1"]
         assert c._dash_agg_config["spec"]["xax"]["levels"] == [0.0, 1.0]
 
+    def test_ridges_on_their_rows(self, tmp_path):
+        r, fig, said = _render({"type": "ridgeline", "yvar": "mpg",
+                                "xvar": "mpg", "vars": "mpg price foreign",
+                                "options": dict(
+                                    _DENS_OPTS, overlap="2",
+                                    color="navy")}, tmp_path)
+        (p,) = _of(fig, "Patches")
+        data = p.data_source.data
+        assert list(data[_P + "label"]) == ["Domestic", "Foreign"]
+        assert p._dash_agg_config["key"] == "ridgeline"
+        assert p._dash_agg_config["spec"]["overlap"] == 2.0
+        assert p._dash_agg_config["cols"] == ["mpg", "foreign", _RID]
+        # color(navy): the fill and the outline (Stata's navy).
+        assert p.glyph.fill_color == p.glyph.line_color == "#1a476f"
+        assert fig.y_range.start <= 1 and fig.y_range.end >= 4
+        assert fig.x_range.start <= min(data[_P + "x0"])
+        assert [t for t, _c in p._dash_shape_hover] == [
+            "foreign", "rows", "bandwidth", "median"]
+
+    def test_violins_their_boxes_and_a_key_a_variable(self, tmp_path):
+        opts = dict(_DENS_OPTS, vlist="mpg price",
+                    vlabels="Mileage\tPrice")
+        r, fig, said = _render({"type": "violin", "yvar": "mpg",
+                                "xvar": "mpg", "vars": "mpg price foreign",
+                                "options": opts}, tmp_path)
+        (p,) = _of(fig, "Patches")
+        segs, (dot,) = _of(fig, "Segment"), [
+            x for x in _of(fig, "Scatter") if x.data_source is p.data_source]
+        data = p.data_source.data
+        # Two variables in two levels: four violins, the variables'
+        # colours the first two safe ones (blue, orange: D139), and a
+        # legend key a variable.
+        assert len(data[_P + "c"]) == 4
+        assert list(data[_P + "fill"]) == ["#0072B2", "#E69F00"] * 2
+        assert p.glyph.fill_color == _P + "fill"
+        assert [t for t, _sw in p._dash_shape_keys] == ["mpg", "price"]
+        assert [sw.glyph.fill_color for _t, sw in p._dash_shape_keys] == [
+            "#0072B2", "#E69F00"]
+        # The box: the adjacent values thin, the quartiles thick, at the
+        # violin's place; the median a dot.
+        assert sorted(s_.glyph.line_width for s_ in segs) == [1.0, 4.0]
+        thick = max(segs, key=lambda s_: s_.glyph.line_width).glyph
+        assert (thick.x0, thick.x1, thick.y0, thick.y1) == (
+            _P + "c", _P + "c", _P + "q1", _P + "q3")
+        assert (dot.glyph.x, dot.glyph.y) == (_P + "c", _P + "med")
+        assert p._dash_agg_config["spec"]["paint"]["fill"][:2] == [
+            "#0072B2", "#E69F00"]
+
+        # Turned, with neither box nor median, one variable: no key.
+        r, fig, said = _render({"type": "violin", "yvar": "mpg",
+                                "xvar": "mpg", "vars": "mpg price foreign",
+                                "options": dict(
+                                    _DENS_OPTS, horizontal="1", nobox="1",
+                                    nomedian="1", fcolor="gs10",
+                                    lcolor="black", fintensity="40",
+                                    lwidth="thick")}, tmp_path)
+        (p,) = _of(fig, "Patches")
+        assert not _of(fig, "Segment")
+        assert not [x for x in _of(fig, "Scatter")
+                    if x.data_source is p.data_source]
+        assert not p._dash_shape_keys
+        assert p._dash_agg_config["spec"]["horizontal"] == 1
+        assert p.glyph.fill_alpha == 0.4
+        assert set(p.data_source.data[_P + "line"]) == {"#000000"}
+        assert p.glyph.line_width > 1
+
     def test_a_cap_is_said_once(self, tmp_path):
         spec = make_spec(
             [{"type": "heatmap", "yvar": "mpg", "xvar": "foreign",
@@ -256,6 +481,45 @@ class TestTheHelpers:
         assert dr._dash_extra_axis(
             m, {"ymode": "bins", "ylo": "1.5", "yw": "0.25", "yn": "8"},
             "y", "mpg") == {"lo": 1.5, "w": 0.25, "n": 8}
+
+    def test_the_density_types_spec(self):
+        m = dr.GlyphMapper()
+        spec, vars_, cols = dr._dash_extra_density_spec(m, dict(
+            _DENS_OPTS, vlist="mpg price", bw="2.5", n="64", common="1",
+            omiss="1", weight="fw", wexp="weight"), "mpg")
+        assert vars_ == ["mpg", "price"]
+        assert cols == ["mpg", "price", "foreign", "weight"]
+        assert spec == {
+            "vars": ["mpg", "price"], "kernel": "epanechnikov", "n": 64,
+            "common": 1, "bw": 2.5, "over": "foreign",
+            "levels": ["0", "1"], "labels": ["Domestic", "Foreign"],
+            "otype": "num", "miss": 1, "wvar": "weight",
+            "wkind": "fweight"}
+        # Without over() a variable is a group, named by its label.
+        spec, vars_, cols = dr._dash_extra_density_spec(
+            m, {"vlist": "mpg price", "vlabels": "Mileage\tPrice"}, "mpg")
+        assert spec["labels"] == ["Mileage", "Price"] and "over" not in spec
+        assert dr._dash_extra_list({"a": "x y\tz"}, "a") == ["x y", "z"]
+        assert dr._dash_extra_list({}, "a") == []
+
+    def test_the_look_of_series(self):
+        # None typed: the safe colours in order, the outline the caller's.
+        look = dr._dash_extra_look({}, 3)
+        assert look == {"fill": ["#0072B2", "#E69F00", "#56B4E9"],
+                        "line": None, "alpha": 0.75, "width": 1.0}
+        # No red and no green among the defaults (D139).
+        for c in dr._DASH_EXTRA_SAFE:
+            r_, g_, b_ = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+            assert not (r_ > 1.5 * max(g_, b_) or g_ > 1.3 * max(r_, b_)), c
+        look = dr._dash_extra_look({"color": 'navy "255 0 0"',
+                                    "fintensity": "30"}, 3)
+        assert look["fill"] == look["line"] == ["#1a476f", "#ff0000",
+                                                "#1a476f"]
+        assert look["alpha"] == 0.3
+        look = dr._dash_extra_look({"color": "navy", "fcolor": "white",
+                                    "lwidth": "thick"})
+        assert (look["fill"], look["line"]) == (["#ffffff"], ["#1a476f"])
+        assert look["width"] > 1.0
 
     def test_a_weight_is_written_in_full(self):
         spec = {}

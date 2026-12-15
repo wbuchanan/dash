@@ -568,6 +568,156 @@ if inlist("`only'", "", "S03") & `: list posof "S03" in w59_run' {
 }
 * ==== end S03 ====
 
+* ==== S04 ridgeline and violin: the groups, Stata's bandwidths and what is handed on (section 59-04) ====
+local only : env WP59_ONLY
+if inlist("`only'", "", "S04") & `: list posof "S04" in w59_run' {
+    display as text "S04 start " c(current_date) " " c(current_time)
+    capture dash clear
+    sysuse auto, clear
+    generate str8 s04_grp = cond(foreign, "Import", "Home")
+
+    // ------------------------------------------------------------
+    // Q5904-1: ridgeline.  A ridge a level of over(), the first at the
+    // top, labelled with its value label; r(N) the rows with a level
+    // and a value, r(n_groups) the ridges; r(bwidth) is kdensity's own
+    // for the same rows under common (and its weight and kernel), the
+    // number typed, else missing; sort() and descending order the
+    // ridges; missing keeps the rows with no level as a last ridge ".";
+    // several variables are a ridge each; a typed ylabel() or xtitle()
+    // is left alone.
+    // ------------------------------------------------------------
+    capture noisily _dash_extra ridgeline mpg, over(rep78)
+    _w59_expect Q5904-1 "(_rc == 0 & r(N) == 69 & r(n_groups) == 5 & r(bwidth) >= .)" "over(rep78): rc `=_rc' N `r(N)' n_groups `r(n_groups)' bwidth `r(bwidth)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s04_a", strofreal(strpos(st_local("_gf_opts"), "ylabel( 5 " + char(34) + "1" + char(34) + " 4 " + char(34) + "2" + char(34) + " 3 " + char(34) + "3" + char(34) + " 2 " + char(34) + "4" + char(34) + " 1 " + char(34) + "5" + char(34) + ", angle(horizontal))") > 0 & strpos(st_local("_gf_opts"), "ytitle(" + char(34) + "Repair record 1978" + char(34) + ")") > 0 & strpos(st_local("_gf_opts"), "xtitle(" + char(34) + "Mileage (mpg)" + char(34) + ")") > 0))
+    _w59_expect Q5904-1 `"(`s04_a' == 1 & "`_gf_key'" == "ridgeline" & "`_gf_vars'" == "mpg rep78")"' `"over(rep78) handed on: key `_gf_key', vars `_gf_vars', options `_gf_opts'"'
+    mata: st_local("s04_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "olevels" + char(34) + ":" + char(34) + "1" + char(92) + "t2" + char(92) + "t3" + char(92) + "t4" + char(92) + "t5" + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "overlap" + char(34) + ":" + char(34) + "1.5" + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "otype" + char(34) + ":" + char(34) + "num" + char(34)) > 0))
+    _w59_expect Q5904-1 "(`s04_a' == 1)" `"over(rep78) plot: `_gf_plot'"'
+    capture noisily _dash_extra ridgeline mpg, over(rep78) common
+    local s04_bw = r(bwidth)
+    quietly kdensity mpg if !missing(rep78), nograph
+    _w59_expect Q5904-1 "(`s04_bw' == r(bwidth))" "common: bwidth `s04_bw', kdensity's `r(bwidth)'"
+    capture noisily _dash_extra ridgeline mpg [fweight=turn], over(foreign) kernel(gau) common
+    local s04_bw = r(bwidth)
+    quietly kdensity mpg [fweight=turn], kernel(gaussian) nograph
+    _w59_expect Q5904-1 "(`s04_bw' == r(bwidth))" "fweight, gaussian, common: bwidth `s04_bw', kdensity's `r(bwidth)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s04_a", strofreal(strpos(st_local("_gf_opts"), "2 " + char(34) + "Domestic" + char(34) + " 1 " + char(34) + "Foreign" + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "kernel" + char(34) + ":" + char(34) + "gaussian" + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "wexp" + char(34) + ":" + char(34) + "turn" + char(34)) > 0))
+    _w59_expect Q5904-1 "(`s04_a' == 1)" `"over(foreign) handed on: `_gf_opts' and `_gf_plot'"'
+    // Domestic's median mileage is 19, Foreign's 24.5.
+    foreach s04_c in "sort(median)|Domestic|Foreign" "sort(median) descending|Foreign|Domestic" "descending|Foreign|Domestic" {
+        tokenize "`s04_c'", parse("|")
+        capture noisily _dash_extra ridgeline mpg, over(foreign) `1'
+        mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+        mata: st_local("s04_a", strofreal(strpos(st_local("_gf_opts"), "2 " + char(34) + "`3'" + char(34) + " 1 " + char(34) + "`5'" + char(34)) > 0))
+        _w59_expect Q5904-1 "(`s04_a' == 1)" `"`1': handed on `_gf_opts'"'
+    }
+    capture noisily _dash_extra ridgeline mpg, over(rep78) missing bwidth(3)
+    _w59_expect Q5904-1 "(_rc == 0 & r(N) == 74 & r(n_groups) == 6 & r(bwidth) == 3)" "missing bwidth(3): rc `=_rc' N `r(N)' n_groups `r(n_groups)' bwidth `r(bwidth)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s04_a", strofreal(strpos(st_local("_gf_opts"), " 1 " + char(34) + "." + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "omiss" + char(34) + ":" + char(34) + "1" + char(34)) > 0))
+    _w59_expect Q5904-1 "(`s04_a' == 1)" `"missing handed on: `_gf_opts'"'
+    capture noisily _dash_extra ridgeline mpg, over(rep78) bwidth(0)
+    _w59_expect Q5904-1 "(_rc == 0 & r(bwidth) >= .)" "bwidth(0): rc `=_rc' bwidth `r(bwidth)', expected the rule's (kdensity takes its own)"
+    // Means: mpg 21.3, weight 3019.5, price 6165.3.
+    capture noisily _dash_extra ridgeline price mpg weight, sort(mean)
+    _w59_expect Q5904-1 "(_rc == 0 & r(N) == 74 & r(n_groups) == 3)" "three variables: rc `=_rc' N `r(N)' n_groups `r(n_groups)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s04_a", strofreal(strpos(st_local("_gf_opts"), "3 " + char(34) + "Mileage (mpg)" + char(34) + " 2 " + char(34) + "Weight (lbs.)" + char(34) + " 1 " + char(34) + "Price" + char(34)) > 0 & strpos(st_local("_gf_opts"), "xtitle(" + char(34) + char(34) + ")") > 0 & strpos(st_local("_gf_plot"), char(34) + "vlist" + char(34) + ":" + char(34) + "mpg weight price" + char(34)) > 0))
+    _w59_expect Q5904-1 "(`s04_a' == 1)" `"three variables handed on: `_gf_opts' and `_gf_plot'"'
+    capture noisily _dash_extra ridgeline mpg, over(s04_grp) ylabel(1 "a") xtitle("t")
+    _w59_expect Q5904-1 "(_rc == 0 & r(n_groups) == 2)" "a string over(): rc `=_rc' n_groups `r(n_groups)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s04_a", strofreal(strpos(st_local("_gf_opts"), "Home") == 0 & strpos(st_local("_gf_opts"), "Mileage") == 0 & strpos(st_local("_gf_plot"), char(34) + "otype" + char(34) + ":" + char(34) + "str" + char(34)) > 0 & strpos(st_local("_gf_plot"), "Home" + char(92) + "tImport") > 0))
+    _w59_expect Q5904-1 "(`s04_a' == 1)" `"a typed ylabel() and xtitle() handed on: `_gf_opts' and `_gf_plot'"'
+    // The refusals, in kdensity's and graph box's words (their codes).
+    foreach s04_c in "mpg price, over(rep78)|198" "mpg, over(nosuch)|111" "mpg, over(foreign rep78)|103" "mpg, over(rep78) kernel(foo)|198" "mpg, over(rep78) kernel(GAUSSIAN)|198" "mpg, over(rep78) bwidth(-1)|198" "mpg, over(rep78) bwidth(x)|198" "mpg, over(rep78) overlap(0)|198" "mpg, over(rep78) sort(max)|198" "mpg, over(rep78) n(x)|198" "make|109" "mpg if price > 1e9|2000" "mpg [pweight=turn]|101" {
+        tokenize "`s04_c'", parse("|")
+        capture noisily _dash_extra ridgeline `1'
+        _w59_expect Q5904-1 "(_rc == `3')" "ridgeline `1': rc `=_rc', expected `3'"
+    }
+    _w59_done Q5904-1 "ridgeline's groups, order, labels and bandwidths are Stata's"
+
+    // ------------------------------------------------------------
+    // Q5904-2: violin.  A place a level of over() along x (along y,
+    // the first at the top, under horizontal), the variables side by
+    // side in each; without over() a variable has a place.  A graph of
+    // one group returns kdensity's bandwidth.
+    // ------------------------------------------------------------
+    capture noisily _dash_extra violin mpg, over(rep78) scale(count) side(left) nobox nomedian
+    _w59_expect Q5904-2 "(_rc == 0 & r(N) == 69 & r(n_groups) == 5 & r(bwidth) >= .)" "over(rep78): rc `=_rc' N `r(N)' n_groups `r(n_groups)' bwidth `r(bwidth)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s04_a", strofreal(strpos(st_local("_gf_opts"), "xlabel( 1 " + char(34) + "1" + char(34) + " 2 " + char(34) + "2" + char(34) + " 3 " + char(34) + "3" + char(34) + " 4 " + char(34) + "4" + char(34) + " 5 " + char(34) + "5" + char(34) + ")") > 0 & strpos(st_local("_gf_opts"), "xtitle(" + char(34) + "Repair record 1978" + char(34) + ")") > 0 & strpos(st_local("_gf_opts"), "ytitle(" + char(34) + "Mileage (mpg)" + char(34) + ")") > 0))
+    _w59_expect Q5904-2 `"(`s04_a' == 1 & "`_gf_key'" == "violin")"' `"over(rep78) handed on: `_gf_opts'"'
+    local s04_a 1
+    foreach s04_p in scale|count side|left nobox|1 nomedian|1 horizontal|0 {
+        tokenize "`s04_p'", parse("|")
+        mata: st_local("s04_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s04_a = `s04_a' & `s04_b'
+    }
+    _w59_expect Q5904-2 "(`s04_a' == 1)" `"the violin's own options in its plot: `_gf_plot'"'
+    capture noisily _dash_extra violin mpg, over(foreign) horizontal
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s04_a", strofreal(strpos(st_local("_gf_opts"), "ylabel( 2 " + char(34) + "Domestic" + char(34) + " 1 " + char(34) + "Foreign" + char(34) + ", angle(horizontal))") > 0 & strpos(st_local("_gf_opts"), "ytitle(" + char(34) + "Car origin" + char(34) + ")") > 0 & strpos(st_local("_gf_opts"), "xtitle(" + char(34) + "Mileage (mpg)" + char(34) + ")") > 0))
+    _w59_expect Q5904-2 "(`s04_a' == 1)" `"horizontal handed on: `_gf_opts'"'
+    capture noisily _dash_extra violin price mpg
+    _w59_expect Q5904-2 "(_rc == 0 & r(N) == 74 & r(n_groups) == 2)" "two variables: rc `=_rc' N `r(N)' n_groups `r(n_groups)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s04_a", strofreal(strpos(st_local("_gf_opts"), "xlabel( 1 " + char(34) + "Price" + char(34) + " 2 " + char(34) + "Mileage (mpg)" + char(34) + ")") > 0 & strpos(st_local("_gf_opts"), "ytitle(" + char(34) + char(34) + ")") > 0 & strpos(st_local("_gf_opts"), "xtitle(" + char(34) + char(34) + ")") > 0))
+    _w59_expect Q5904-2 "(`s04_a' == 1)" `"two variables handed on: `_gf_opts'"'
+    capture noisily _dash_extra violin mpg trunk, over(foreign)
+    _w59_expect Q5904-2 "(_rc == 0 & r(n_groups) == 2)" "two variables over(foreign): rc `=_rc' n_groups `r(n_groups)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s04_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "vlist" + char(34) + ":" + char(34) + "mpg trunk" + char(34)) > 0 & strpos(st_local("_gf_plot"), "Mileage (mpg)" + char(92) + "tTrunk space (cu. ft.)") > 0 & strpos(st_local("_gf_opts"), "ytitle(" + char(34) + char(34) + ")") > 0))
+    _w59_expect Q5904-2 `"(`s04_a' == 1 & "`_gf_vars'" == "mpg trunk foreign")"' `"two variables over(foreign) handed on: vars `_gf_vars', `_gf_plot'"'
+    capture noisily _dash_extra violin mpg if foreign
+    local s04_bw = r(bwidth)
+    local s04_N  = r(N)
+    quietly kdensity mpg if foreign, nograph
+    _w59_expect Q5904-2 "(`s04_bw' == r(bwidth) & `s04_N' == 22)" "one group: bwidth `s04_bw', kdensity's `r(bwidth)'; N `s04_N'"
+    foreach s04_c in "mpg, scale(big)|198" "mpg, side(up)|198" "mpg, over(nosuch)|111" "mpg, kernel(e)|198" "mpg|0" "make|109" {
+        tokenize "`s04_c'", parse("|")
+        capture noisily _dash_extra violin `1'
+        _w59_expect Q5904-2 "(_rc == `3')" "violin `1': rc `=_rc', expected `3'"
+    }
+    // sort() is ridgeline's alone: dash refuses it as any option it
+    // does not know.
+    capture noisily dash violin mpg, over(rep78) sort(mean)
+    _w59_expect Q5904-2 "(_rc == 198)" "violin, sort(): rc `=_rc', expected 198"
+    _w59_done Q5904-2 "violin's places, labels, options and bandwidth are as typed and Stata's"
+
+    // ------------------------------------------------------------
+    // Q5904-3: each type saves a page, under by() too, and both join a
+    // dashboard with a filter and a link.
+    // ------------------------------------------------------------
+    capture noisily dash ridgeline mpg, over(rep78) missing by(foreign) saving("`w59_work'/q59043a.html", replace)
+    _w59_expect Q5904-3 "(_rc == 0 & r(N) == 74 & r(n_groups) == 6)" "dash ridgeline, by(): rc `=_rc' N `r(N)' n_groups `r(n_groups)'"
+    capture confirm file "`w59_work'/q59043a.html"
+    _w59_expect Q5904-3 "(_rc == 0)" "dash ridgeline saved no page"
+    capture noisily dash violin mpg trunk [aweight=weight], over(s04_grp) horizontal color(navy orange) saving("`w59_work'/q59043b.html", replace)
+    _w59_expect Q5904-3 "(_rc == 0 & r(N) == 74 & r(n_groups) == 2)" "dash violin: rc `=_rc' N `r(N)' n_groups `r(n_groups)'"
+    capture confirm file "`w59_work'/q59043b.html"
+    _w59_expect Q5904-3 "(_rc == 0)" "dash violin saved no page"
+    capture dash clear
+    capture noisily dash violin mpg, over(rep78) name(q59043v)
+    _w59_expect Q5904-3 "(_rc == 0)" "dash violin, name() rc `=_rc'"
+    capture noisily dash ridgeline mpg, over(rep78) name(q59043r)
+    _w59_expect Q5904-3 "(_rc == 0)" "dash ridgeline, name() rc `=_rc'"
+    capture noisily dash build, saving("`w59_work'/q59043c.html") replace filter(foreign, type(dropdown)) link(_all)
+    _w59_expect Q5904-3 "(_rc == 0)" "dash build of both rc `=_rc'"
+    cert_file_has "`w59_work'/q59043c.html", needle("dash_x_violin")
+    _w59_expect Q5904-3 "(r(found) == 1)" "the built page lacks the page function dash_x_violin"
+    _w59_done Q5904-3 "both types save a page and join a filtered, linked dashboard"
+
+    foreach s04_f in q59043a q59043b q59043c {
+        capture erase "`w59_work'/`s04_f'.html"
+    }
+    capture drop s04_grp
+    capture dash clear
+    display as text "S04 end " c(current_date) " " c(current_time)
+}
+* ==== end S04 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

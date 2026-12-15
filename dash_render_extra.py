@@ -296,7 +296,197 @@ def _map_heatmap(self, fig, source, yvar, xvar, options, view=None,
     return r
 
 
-_DASH_EXTRA_TYPES = {"hexbin": _map_hexbin, "heatmap": _map_heatmap}
+#: D139: the colours of a type's series when none is typed, told apart
+#: with any colour sight (Okabe and Ito's, less its red and its green):
+#: blue, orange, sky blue, purple, yellow, grey.
+_DASH_EXTRA_SAFE = ("#0072B2", "#E69F00", "#56B4E9", "#CC79A7", "#F0E442",
+                    "#999999")
+
+
+def _dash_extra_list(options, name):
+    """A list one of ``_dash_extra.ado``'s options holds, its items
+    parted by tabs; empty for none."""
+    text = str(options.get(name) or "")
+    return text.split("\t") if text else []
+
+
+def _dash_extra_look(options, n=1):
+    """The fill and outline of a type's *n* series from the options typed
+    (``color()`` both, ``fcolor()``, ``lcolor()``, each a list a series;
+    ``fintensity()`` is the fill's opacity in percent, ``lwidth()`` the
+    outline's width): ``{"fill": [...], "line": [...], "alpha",
+    "width"}``.  With none typed, the series take ``_DASH_EXTRA_SAFE`` in
+    order and a dark outline of the same colour is left to the caller
+    (``line`` None)."""
+    def colours(name):
+        out = []
+        for word in re.findall(r'"[^"]*"|\S+', str(options.get(name) or "")):
+            word = word.strip('"')
+            hexv, _a = OptionTranslator.parse_color_alpha(word, option=name)
+            if hexv:
+                out.append(hexv)
+        return out
+    both = colours("color")
+    fill = colours("fcolor") or both or list(_DASH_EXTRA_SAFE)
+    line = colours("lcolor") or both or None
+    alpha = 0.75
+    try:
+        alpha = min(1.0, max(0.0, float(options.get("fintensity")) / 100.0))
+    except (TypeError, ValueError):
+        pass
+    width = OptionTranslator.translate_lwidth(
+        str(options.get("lwidth") or ""), default_px=1.0) \
+        if options.get("lwidth") else 1.0
+    return {"fill": [fill[i % len(fill)] for i in range(max(1, n))],
+            "line": None if line is None else
+            [line[i % len(line)] for i in range(max(1, n))],
+            "alpha": alpha, "width": float(width)}
+
+
+def _dash_extra_keys(fig, r, labels, fills, lines, alpha):
+    """Give *r* a legend key a series (as a graph bar's series have,
+    ``_dash_gbar_legend``): *labels* with swatches of *fills* and
+    *lines*.  One series has no key, as twoway draws none."""
+    nan = [float("nan")]
+    keys = []
+    for i, text in enumerate(labels if len(labels) > 1 else ()):
+        sw = fig.quad(left=nan, right=nan, top=nan, bottom=nan,
+                      fill_color=fills[i % len(fills)], fill_alpha=alpha,
+                      line_color=lines[i % len(lines)],
+                      legend_label=str(text) or " ",
+                      name="%sshape_key_%d" % (_DASH_SWATCH_PREFIX,
+                                               len(fig.renderers)))
+        sw._dash_key_glyph = True
+        sw._dash_key_box = True
+        keys.append((str(text), sw))
+    r._dash_shape_keys = keys
+    return keys
+
+
+def _dash_extra_density_spec(mapper, options, yvar):
+    """The part of the page function's spec that dash ridgeline and dash
+    violin share, from the plot's options (``_dash_extra.ado``): the
+    variables, ``over()``'s variable, its levels and their labels, the
+    kernel, the bandwidth, the number of points.  Returns ``(spec, the
+    variables, the columns read)``."""
+    vars_ = str(options.get("vlist") or yvar).split()
+    over = str(options.get("over") or "")
+    spec = {"vars": vars_, "kernel": str(options.get("kernel")
+                                         or "epanechnikov"),
+            "n": int(float(options.get("n") or 100)),
+            "common": 1 if str(options.get("common") or "") == "1" else 0}
+    try:
+        spec["bw"] = float(options.get("bw"))
+    except (TypeError, ValueError):
+        spec["bw"] = 0.0
+    if over:
+        spec.update({"over": over,
+                     "levels": _dash_extra_list(options, "olevels"),
+                     "labels": _dash_extra_list(options, "olabels"),
+                     "otype": "str" if options.get("otype") == "str"
+                     else "num",
+                     "miss": 1 if str(options.get("omiss") or "") == "1"
+                     else 0})
+    else:
+        spec["labels"] = _dash_extra_list(options, "vlabels") or list(vars_)
+    wvar = _dash_extra_weight(options, spec)
+    return spec, vars_, vars_ + [over, wvar]
+
+
+def _map_ridgeline(self, fig, source, yvar, xvar, options, view=None,
+                   color_idx=0):
+    """dash ridgeline: one ridge a level of ``over()`` (or a variable),
+    the group's kernel density standing on its row, the first at the top
+    and each drawn over the one above it.
+
+    The densities are the page's ``dash_x_ridgeline``, dash kdensity's
+    own arithmetic.  Returns the ridges' renderer."""
+    P = _DASH_RP + "_"
+    spec, vars_, cols = _dash_extra_density_spec(self, options, yvar)
+    try:
+        spec["overlap"] = float(options.get("overlap"))
+    except (TypeError, ValueError):
+        spec["overlap"] = 1.5
+    src, spec, names = _dash_extra_source("ridgeline", source, view, spec,
+                                          cols)
+    _dash_extra_cap(self, len(src.data[P + "pos"]), "ridges")
+    look = _dash_extra_look(options)
+    r = fig.patches(xs=P + "xs", ys=P + "ys", source=src,
+                    fill_color=look["fill"][0], fill_alpha=look["alpha"],
+                    line_color=(look["line"] or ["#ffffff"])[0],
+                    line_width=look["width"],
+                    nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                    nonselection_line_alpha=_NONSELECTION_ALPHA)
+    _dash_extra_hull(r, [P + "x0", P + "x1"], [P + "y0", P + "y1"])
+    what = (_dash_var_label(self.variable_labels, spec["over"],
+                            spec["over"]) if spec.get("over")
+            else "variable")
+    fields = [(P + "label", what), (P + "n", "rows"),
+              (P + "bw", "bandwidth"), (P + "med", "median")]
+    _dash_extra_wire(fig, r, "ridgeline", source, view, spec, names,
+                     [(t, "@{%s}" % c) for c, t in fields], fields)
+    return r
+
+
+def _map_violin(self, fig, source, yvar, xvar, options, view=None,
+                color_idx=0):
+    """dash violin: one violin a level of ``over()`` and variable (or a
+    variable), the group's kernel density mirrored about its place, with
+    a box inside: the adjacent values (a thin line), the quartiles (a
+    thick one) and the median (a dot).  ``nobox`` leaves the lines out,
+    ``nomedian`` the dot; ``horizontal`` turns the graph.
+
+    The densities and the box are the page's ``dash_x_violin``.  Returns
+    the violins' renderer."""
+    P = _DASH_RP + "_"
+    spec, vars_, cols = _dash_extra_density_spec(self, options, yvar)
+    hz = str(options.get("horizontal") or "") == "1"
+    spec.update({"scale": str(options.get("scale") or "area"),
+                 "side": str(options.get("side") or "both"),
+                 "horizontal": 1 if hz else 0})
+    series = len(vars_) if spec.get("over") else 1
+    look = _dash_extra_look(options, series)
+    lines = look["line"] or look["fill"]
+    # A row's colours are its variable's: columns the page function
+    # writes, so a recount keeps them.
+    spec["paint"] = {"fill": look["fill"], "line": lines}
+    src, spec, names = _dash_extra_source("violin", source, view, spec,
+                                          cols)
+    _dash_extra_cap(self, len(src.data[P + "c"]), "violins")
+    r = fig.patches(xs=P + "xs", ys=P + "ys", source=src,
+                    fill_color=P + "fill", fill_alpha=look["alpha"],
+                    line_color=P + "line", line_width=look["width"],
+                    nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                    nonselection_line_alpha=_NONSELECTION_ALPHA)
+    a, b = ("y", "x") if hz else ("x", "y")
+    if str(options.get("nobox") or "") != "1":
+        for lo, hi, w in ((P + "lo", P + "hi", 1.0),
+                          (P + "q1", P + "q3", 4.0)):
+            s = fig.segment(**{a + "0": P + "c", a + "1": P + "c",
+                               b + "0": lo, b + "1": hi},
+                            source=src, line_color="#222222", line_width=w)
+            s._dash_no_hover = True
+    if str(options.get("nomedian") or "") != "1":
+        m = fig.scatter(**{a: P + "c", b: P + "med"}, source=src, size=5,
+                        fill_color="#ffffff", line_color="#222222")
+        m._dash_no_hover = True
+    _dash_extra_keys(fig, r, [
+        _dash_var_label(self.variable_labels, v, v) for v in vars_]
+        if series > 1 else [], look["fill"], lines, look["alpha"])
+    _dash_extra_hull(r, [P + "x0", P + "x1"], [P + "y0", P + "y1"])
+    what = (_dash_var_label(self.variable_labels, spec["over"],
+                            spec["over"]) if spec.get("over")
+            else "variable")
+    fields = [(P + "label", what), (P + "n", "rows"),
+              (P + "med", "median"), (P + "q1", "lower quartile"),
+              (P + "q3", "upper quartile"), (P + "bw", "bandwidth")]
+    _dash_extra_wire(fig, r, "violin", source, view, spec, names,
+                     [(t, "@{%s}" % c) for c, t in fields], fields)
+    return r
+
+
+_DASH_EXTRA_TYPES = {"hexbin": _map_hexbin, "heatmap": _map_heatmap,
+                     "ridgeline": _map_ridgeline, "violin": _map_violin}
 for _dash_extra_k, _dash_extra_fn in _DASH_EXTRA_TYPES.items():
     setattr(GlyphMapper, "map_" + _dash_extra_k, _dash_extra_fn)
 del _dash_extra_k, _dash_extra_fn

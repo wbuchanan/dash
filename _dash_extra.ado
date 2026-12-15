@@ -63,7 +63,7 @@ program _dash_extra, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another type's grammar is
     // a program in memory.
-    local _ex_own hexbin heatmap
+    local _ex_own hexbin heatmap ridgeline violin
     if !`: list _ex_type in _ex_own' capture program list _dash_extra_k_`_ex_type'
     else capture
     if _rc {
@@ -452,6 +452,297 @@ program _dash_extra_k_heatmap, rclass
 end
 
 // ================================================================
+// _dash_extra_density <opts_sc> <lab_sc> <touse> <ridge> <wtype> <wvar>
+//                     <varlist>  -- what dash ridgeline and dash violin
+// share
+// ================================================================
+// Takes out of the string scalar <opts_sc> the options of a type that
+// draws one kernel density a group: over(varname) (numeric or string;
+// its levels the groups, missing keeps the rows with no level as a last
+// group), kernel() (kdensity's names and abbreviations), bwidth(#),
+// n(#) (the points of a curve, 100; below 2 takes that default, as
+// kdensity takes its own), common (one bandwidth a variable for all
+// groups), and the look: color() fcolor() lcolor() lwidth()
+// fintensity().  <ridge> 1 (ridgeline): sort(mean|median) and descending
+// order the groups, and over() with more than one variable is refused;
+// 0 (violin): the variables stand side by side in each level.  Without
+// over() each variable is a group.  A row is drawn when it has a level
+// and a value of at least one variable.
+//
+// Refusals are kdensity's and graph box's own words (measured
+// 15dec2026): "invalid kernel function" and "bandwidth must be
+// positive", r(198); over()'s variable not found r(111), more than one
+// r(103).  bwidth(0) takes the rule's bandwidth, as kdensity's does.
+//
+// Leaves the options to hand on in <opts_sc>, the groups' labels, parted
+// by tabs, in the string scalar <lab_sc>, the plot's pairs in the Mata
+// global _xp, and sets the caller's locals _ex_vars (the variables in
+// drawn order), _ex_over, _ex_ngroups (the places on the group axis),
+// _ex_N (the rows drawn) and _ex_rbw (the bandwidth typed, or the one
+// bandwidth of a graph of one group or under common -- kdensity's own
+// -- else missing).
+// ================================================================
+program _dash_extra_density
+    version 19
+    gettoken opts_sc 0 : 0
+    gettoken lab_sc 0 : 0
+    gettoken touse 0 : 0
+    gettoken ridge 0 : 0
+    gettoken wtype 0 : 0
+    gettoken wv 0 : 0
+    local vars `0'
+    local nv : word count `vars'
+    local decl over:over kernel:kernel bwidth:bwidth n:n common:common! missing:missing! color:color fcolor:fcolor lcolor:lcolor lwidth:lwidth fintensity:fintensity
+    if `ridge' local decl `decl' sort:sort descending:descending!
+    else local _ct_n_sort 0
+    if !`ridge' local _ct_n_descending 0
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), st_local("decl"))
+    mata: st_strscalar(st_local("opts_sc"), st_local("_ct_rest"))
+    local kernel epanechnikov
+    if `_ct_n_kernel' {
+        mata: st_local("kernel", ustrregexm(st_local("_ct_kernel"), "[A-Z]") ? "" : _dash_kernel_full(strtrim(st_local("_ct_kernel"))))
+        mata: st_local("ok", strofreal(anyof(("epanechnikov", "epan2", "biweight", "cosine", "gaussian", "parzen", "rectangle", "triangle"), st_local("kernel"))))
+        if !`ok' {
+            display as error "invalid kernel function"
+            exit 198
+        }
+    }
+    local bw 0
+    if `_ct_n_bwidth' {
+        capture confirm number `_ct_bwidth'
+        if _rc {
+            display as error "option bwidth() incorrectly specified"
+            exit 198
+        }
+        if `_ct_bwidth' < 0 {
+            display as error "bandwidth must be positive"
+            exit 198
+        }
+        // (bwidth(0) is the rule's bandwidth, as kdensity's is.)
+        local bw = `_ct_bwidth'
+    }
+    local n 100
+    if `_ct_n_n' {
+        capture confirm integer number `_ct_n'
+        if _rc {
+            display as error "option n() incorrectly specified"
+            exit 198
+        }
+        if `_ct_n' >= 2 local n = `_ct_n'
+    }
+    local stat ""
+    if `_ct_n_sort' {
+        local stat = strtrim(`"`_ct_sort'"')
+        if !inlist(`"`stat'"', "mean", "median") {
+            display as error "option sort() incorrectly specified"
+            exit 198
+        }
+    }
+    local over ""
+    if `_ct_n_over' {
+        unab over : `_ct_over', max(1)
+        if `ridge' & `nv' > 1 {
+            display as error "over() may not be combined with more than one variable"
+            exit 198
+        }
+        if !`_ct_n_missing' markout `touse' `over', strok
+    }
+    tempvar any
+    quietly generate byte `any' = 0
+    foreach v of local vars {
+        quietly replace `any' = 1 if !missing(`v')
+    }
+    quietly replace `touse' = 0 if !`any'
+    _dash_extra_rows `touse'
+    local N = r(N)
+    local w ""
+    if "`wtype'" != "" local w [`wtype'=`wv']
+    local v1 : word 1 of `vars'
+    if "`over'" != "" {
+        mata: _dash_extra_levels("`over'", "`touse'", `_ct_n_missing', "`stat'" != "" ? "`v1'" : "", "`stat'", `_ct_n_descending')
+        local ngroups `_ex_nlev'
+        mata: st_strscalar(st_local("lab_sc"), st_local("_ex_olabels") + (`_ex_omiss' ? (st_local("_ex_olabels") != "" ? char(9) : "") + "." : ""))
+    }
+    else {
+        if "`stat'" != "" {
+            // The variables in the order of their statistic.
+            tempname sv
+            matrix `sv' = J(`nv', 2, .)
+            local i 0
+            foreach v of local vars {
+                local ++i
+                quietly summarize `v' if `touse', detail
+                matrix `sv'[`i', 1] = cond("`stat'" == "median", r(p50), r(mean))
+                matrix `sv'[`i', 2] = `i'
+            }
+            mata: st_local("ord", invtokens(strofreal(order(st_matrix(st_local("sv")), (1, 2))')))
+            local sorted ""
+            foreach j of local ord {
+                local sorted `sorted' `: word `j' of `vars''
+            }
+            local vars `sorted'
+        }
+        if `_ct_n_descending' {
+            local rev ""
+            foreach v of local vars {
+                local rev `v' `rev'
+            }
+            local vars `rev'
+        }
+        local ngroups `nv'
+        local _ex_olevels ""
+        local _ex_olabels ""
+        local _ex_otype ""
+        local _ex_omiss 0
+    }
+    mata: _xl = J(1, 0, "")
+    foreach v of local vars {
+        mata: _xl = _xl, (st_varlabel("`v'") != "" ? st_varlabel("`v'") : "`v'")
+    }
+    mata: st_local("vlabels", invtokens(subinstr(_xl, char(9), " "), char(9)))
+    mata: mata drop _xl
+    if "`over'" == "" mata: st_strscalar(st_local("lab_sc"), st_local("vlabels"))
+    local rbw .
+    if `bw' > 0 local rbw `bw'
+    else if `nv' == 1 & (`_ct_n_common' | `ngroups' == 1) {
+        capture quietly kdensity `v1' if `touse' `w', nograph kernel(`kernel')
+        if !_rc local rbw = r(bwidth)
+    }
+    mata: _xp = ("vlist", "`vars'", "vlabels", st_local("vlabels"), "over", "`over'", "olevels", st_local("_ex_olevels"), "olabels", st_local("_ex_olabels"), "otype", "`_ex_otype'", "omiss", "`_ex_omiss'", "kernel", "`kernel'", "bw", _dash_extra_num(`bw'), "n", "`n'", "common", "`_ct_n_common'", "weight", "`wtype'", "wexp", "`wv'", "color", st_local("_ct_color"), "fcolor", st_local("_ct_fcolor"), "lcolor", st_local("_ct_lcolor"), "lwidth", st_local("_ct_lwidth"), "fintensity", st_local("_ct_fintensity"))
+    c_local _ex_vars `vars'
+    c_local _ex_over `over'
+    c_local _ex_ngroups `ngroups'
+    c_local _ex_N `N'
+    c_local _ex_rbw `rbw'
+end
+
+// ================================================================
+// _dash_extra_k_ridgeline  -- dash ridgeline varname, over(groupvar),
+// or dash ridgeline varlist (a ridge a variable)
+// ================================================================
+// One ridge a group: the group's kernel density -- dash kdensity's, for
+// the same rows -- standing on its row, the first group at the top and
+// each ridge drawn over the one above.  Own options: overlap(#) the
+// height of the tallest ridge in rows (1.5), and _dash_extra_density's.
+// The rows are labelled with the groups' labels by a ylabel() written
+// here unless one was typed; the y title is over()'s variable's label
+// and the x title the variable's (none for several), unless typed.
+// r(N) the rows drawn, r(n_groups) the ridges, r(bwidth) (see
+// _dash_extra_density).
+// ================================================================
+program _dash_extra_k_ridgeline, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    syntax varlist(numeric) [fweight aweight]
+    _dash_extra_weight wv `weight' `exp'
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "overlap:overlap")
+    local overlap 1.5
+    if `_ct_n_overlap' {
+        capture confirm number `_ct_overlap'
+        if _rc local overlap 0
+        else local overlap = `_ct_overlap'
+        if !(`overlap' > 0) {
+            display as error "option overlap() incorrectly specified"
+            exit 198
+        }
+    }
+    tempname rest_sc lab_sc
+    mata: st_strscalar(st_local("rest_sc"), st_local("_ct_rest"))
+    capture noisily _dash_extra_density `rest_sc' `lab_sc' `touse' 1 "`weight'" "`wv'" `varlist'
+    if _rc {
+        local rc = _rc
+        capture scalar drop `rest_sc' `lab_sc'
+        exit `rc'
+    }
+    local v1 : word 1 of `_ex_vars'
+    local onevar = cond(`: word count `_ex_vars'' == 1, "`v1'", "")
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_strscalar(st_local("rest_sc")), "y", st_strscalar(st_local("lab_sc")), 1, "`_ex_over'"))
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_strscalar(st_local("rest_sc")), "x", "", 0, "`onevar'"))
+    _dash_extra_by `touse' 0 `rest_sc'
+    mata: _xp = _xp, ("overlap", _dash_extra_num(`overlap'), "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    mata: _dash_extra_plot("ridgeline", "`v1'", "`v1'", _xp, "`_ex_vars' `_ex_over' `wv' `_ex_byvars'")
+    mata: mata drop _xp
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    capture scalar drop `rest_sc' `lab_sc'
+    return scalar N = `_ex_N'
+    return scalar n_groups = `_ex_ngroups'
+    return scalar bwidth = `_ex_rbw'
+end
+
+// ================================================================
+// _dash_extra_k_violin  -- dash violin varlist [, over(groupvar)]
+// ================================================================
+// One violin a group: the group's kernel density mirrored about its
+// place on the group axis, with a box inside (the adjacent values, the
+// quartiles and the median, as graph box reckons them).  The places are
+// over()'s levels, the variables side by side in each; without over()
+// each variable has a place.  Own options: scale(area|count|width) (one
+// density scale for all, so equal areas; the density times the group's
+// rows; or every violin as wide as its place), side(both|left|right),
+// horizontal, nobox, nomedian, and _dash_extra_density's.  The group
+// axis is labelled with the groups' labels and titled with over()'s
+// variable's label, the value axis with the variable's (none for
+// several), unless typed.  r(N), r(n_groups) (the places), r(bwidth).
+// ================================================================
+program _dash_extra_k_violin, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    syntax varlist(numeric) [fweight aweight]
+    _dash_extra_weight wv `weight' `exp'
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "scale:scale side:side horizontal:horizontal! nobox:nobox! nomedian:nomedian!")
+    local scale area
+    if `_ct_n_scale' {
+        local scale = strtrim(`"`_ct_scale'"')
+        if !inlist(`"`scale'"', "area", "count", "width") {
+            display as error "option scale() incorrectly specified"
+            exit 198
+        }
+    }
+    local side both
+    if `_ct_n_side' {
+        local side = strtrim(`"`_ct_side'"')
+        if !inlist(`"`side'"', "both", "left", "right") {
+            display as error "option side() incorrectly specified"
+            exit 198
+        }
+    }
+    local hz `_ct_n_horizontal'
+    local nobox `_ct_n_nobox'
+    local nomedian `_ct_n_nomedian'
+    tempname rest_sc lab_sc
+    mata: st_strscalar(st_local("rest_sc"), st_local("_ct_rest"))
+    capture noisily _dash_extra_density `rest_sc' `lab_sc' `touse' 0 "`weight'" "`wv'" `varlist'
+    if _rc {
+        local rc = _rc
+        capture scalar drop `rest_sc' `lab_sc'
+        exit `rc'
+    }
+    local v1 : word 1 of `_ex_vars'
+    // The value axis is titled by the variable when it is the only one,
+    // or when over() names the places.
+    local onevar = cond(`: word count `_ex_vars'' == 1 & "`_ex_over'" != "", "`v1'", "")
+    local ga = cond(`hz', "y", "x")
+    local va = cond(`hz', "x", "y")
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_strscalar(st_local("rest_sc")), "`ga'", st_strscalar(st_local("lab_sc")), `hz', "`_ex_over'"))
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_strscalar(st_local("rest_sc")), "`va'", "", 0, "`onevar'"))
+    _dash_extra_by `touse' 0 `rest_sc'
+    mata: _xp = _xp, ("scale", "`scale'", "side", "`side'", "horizontal", "`hz'", "nobox", "`nobox'", "nomedian", "`nomedian'", "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    mata: _dash_extra_plot("violin", "`v1'", "`v1'", _xp, "`_ex_vars' `_ex_over' `wv' `_ex_byvars'")
+    mata: mata drop _xp
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    capture scalar drop `rest_sc' `lab_sc'
+    return scalar N = `_ex_N'
+    return scalar n_groups = `_ex_ngroups'
+    return scalar bwidth = `_ex_rbw'
+end
+
+// ================================================================
 // _dash_require_extra_mata -- these types' Mata library is in memory, or
 // is put back, or the command stops naming the file
 // ================================================================
@@ -469,7 +760,7 @@ program _dash_require_extra_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_extra_known _dash_extra_type _dash_extra_num _dash_extra_plot _dash_extra_hexcount _dash_graph_overlay _dash_graph_parens _dash_cmd_take
+    local _needed _dash_extra_known _dash_extra_type _dash_extra_num _dash_extra_plot _dash_extra_hexcount _dash_extra_levels _dash_extra_axis_text _dash_kernel_full _dash_graph_overlay _dash_graph_parens _dash_cmd_take
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

@@ -4535,7 +4535,251 @@ function dash_x_heatmap(frame, spec) {
     out[P + "tc"] = vs.map(v => (hi > lo && (v - lo) / (hi - lo) > 0.55) ? "#ffffff" : "#000000");
     return out;
 }
-const DASH_CMD = {hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
+// The groups a density type draws (ridgeline, violin): the rows of each
+// variable of spec.vars, with a number there and a weight above zero
+// under spec.wvar, split by the levels of spec.over (spec.levels, texts;
+// spec.otype "num" or "str"; with spec.miss the rows with no level are a
+// last group); without spec.over a variable is one group.  [{li, vi,
+// vals, w, ids}], the levels in order and the variables within a level;
+// a level no row has is there with no value.
+function dash_x_groups(frame, spec) {
+    const rid = frame[spec.row_id] || [];
+    const keep = spec.rows ? new Set(spec.rows) : null;
+    const w = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const vars = spec.vars || [];
+    const levels = spec.over ? (spec.levels || []) : [null];
+    const nl = levels.length + ((spec.over && spec.miss) ? 1 : 0);
+    const str = spec.otype === "str";
+    const at = new Map();
+    levels.forEach((l, i) => at.set(str ? String(l) : Number(l), i));
+    const oc = spec.over ? (frame[spec.over] || []) : null;
+    const out = [];
+    for (let li = 0; li < nl; li++) {
+        for (let vi = 0; vi < vars.length; vi++) {
+            out.push({li: li, vi: vi, vals: [], w: w ? [] : null, ids: []});
+        }
+    }
+    const n = rid.length;
+    for (let i = 0; i < n; i++) {
+        if (keep && !keep.has(rid[i])) continue;
+        if (w && !(w[i] > 0)) continue;
+        let li = 0;
+        if (oc) {
+            const o = oc[i];
+            const none = o === null || o === undefined || (str ? o === "" : !Number.isFinite(o));
+            if (none) {
+                if (!spec.miss) continue;
+                li = levels.length;
+            } else {
+                li = at.get(str ? String(o) : Number(o));
+                if (li === undefined) continue;
+            }
+        }
+        for (let vi = 0; vi < vars.length; vi++) {
+            const v = (frame[vars[vi]] || [])[i];
+            if (v === null || v === undefined || !Number.isFinite(v)) continue;
+            const g = out[li * vars.length + vi];
+            g.vals.push(v); g.ids.push(rid[i]);
+            if (w) g.w.push(w[i]);
+        }
+    }
+    return out;
+}
+// How far past a group's least and greatest value a density is drawn,
+// in bandwidths: to where the kernel's density ends (three bandwidths
+// for the gaussian kernel, which has no end).
+function dash_x_kernel_reach(kernel) {
+    return kernel === "gaussian" ? 3 : kernel === "cosine" ? 0.5
+        : (kernel === "epanechnikov" || !kernel) ? Math.sqrt(5) : 1;
+}
+// Each group's kernel density, as dash kdensity draws it for the same
+// rows: the bandwidth is spec.bw when above zero, else the rule's
+// (dash_kde_bandwidth) for the group's rows -- under spec.common, for
+// the rows of every group of the variable together --, the kernel
+// spec.kernel, at spec.n points from the kernel's reach below the least
+// value to its reach above the greatest.  Adds to each group h (null
+// when the rule gives none: fewer than two rows), grid and d (empty
+// then), n (the rows, or the weights' sum under an fweight) and med (the
+// median); returns the groups.
+function dash_x_densities(groups, spec) {
+    const kern = spec.kernel || "epanechnikov";
+    const wk = spec.wkind === "fweight" ? "fw" : "aw";
+    const typed = Number(spec.bw) > 0 ? Number(spec.bw) : null;
+    const reach = dash_x_kernel_reach(kern);
+    const m = Math.max(2, Math.trunc(Number(spec.n) || 100));
+    const pooled = new Map();
+    if (typed === null && spec.common) {
+        for (const g of groups) {
+            const p = pooled.get(g.vi) || {vals: [], w: g.w ? [] : null};
+            for (let i = 0; i < g.vals.length; i++) {
+                p.vals.push(g.vals[i]);
+                if (g.w) p.w.push(g.w[i]);
+            }
+            pooled.set(g.vi, p);
+        }
+        for (const p of pooled.values()) {
+            p.h = p.vals.length ? dash_kde_bandwidth(p.vals, p.w, p.w ? wk : null) : null;
+        }
+    }
+    for (const g of groups) {
+        g.n = g.vals.length;
+        if (g.w && spec.wkind === "fweight") g.n = g.w.reduce((a, b) => a + b, 0);
+        // (The statistics rule reads a weight a row: ones for none.)
+        g.ws = g.w || g.vals.map(() => 1);
+        g.med = g.vals.length ? dash_stat_value(g.vals, g.ws, g.w ? spec.wkind : "", "median", !!g.w) : NaN;
+        g.h = !g.vals.length ? null : typed !== null ? typed
+            : spec.common ? pooled.get(g.vi).h
+            : dash_kde_bandwidth(g.vals, g.w, g.w ? wk : null);
+        g.grid = []; g.d = [];
+        if (g.h === null || !(g.h > 0)) continue;
+        let lo = Infinity, hi = -Infinity;
+        for (const v of g.vals) { if (v < lo) lo = v; if (v > hi) hi = v; }
+        g.grid = dash_linspace(lo - reach * g.h, hi + reach * g.h, m);
+        g.d = Array.from(dash_kde_density(g.vals, g.grid, g.h, kern, g.w));
+    }
+    return groups;
+}
+// The label of level li of a density type: spec.labels' text, "." for
+// the group of rows with no level.
+function dash_x_level_label(spec, li) {
+    const labs = spec.labels || [];
+    return li < labs.length ? String(labs[li]) : ".";
+}
+// dash ridgeline: one ridge a group, a closed outline of the group's
+// density standing on its row.  The rows are the levels of spec.over, or
+// the variables of spec.vars without it, the first at the top (row k of
+// k); the densities are drawn on one scale, the tallest of all spec.
+// overlap rows high (each of several variables on a scale of its own,
+// their units differing).  One row a ridge, top first, so that a lower ridge
+// is drawn over the one above it: P_xs, P_ys (the outline), P_pos (its
+// row), P_label, P_n, P_bw, P_med, P_members (its rows' ids) and its box
+// P_x0, P_x1, P_y0, P_y1.  A group with no density (fewer than two
+// rows) has an empty outline.
+function dash_x_ridgeline(frame, spec) {
+    const P = spec.prefix + "_";
+    const gs = dash_x_densities(dash_x_groups(frame, spec), spec);
+    const names = ["xs", "ys", "pos", "label", "n", "bw", "med", "members", "x0", "x1", "y0", "y1"];
+    const out = {};
+    for (const c of names) out[P + c] = [];
+    const k = gs.length;
+    const over = !!spec.over;
+    // One scale a variable: the ridges of over()'s levels share it, and
+    // each of several variables, whose units differ, has its own.
+    const tops = new Map();
+    for (const g of gs) for (const v of g.d) if (v > (tops.get(g.vi) || 0)) tops.set(g.vi, v);
+    const lift = Number(spec.overlap) > 0 ? Number(spec.overlap) : 1.5;
+    gs.forEach((g, i) => {
+        const base = k - i;
+        const top = tops.get(g.vi) || 0;
+        const xs = [], ys = [];
+        let peak = base;
+        for (let j = 0; j < g.grid.length; j++) {
+            const y = base + (top > 0 ? g.d[j] / top * lift : 0);
+            xs.push(g.grid[j]); ys.push(y);
+            if (y > peak) peak = y;
+        }
+        if (xs.length) {
+            xs.push(g.grid[g.grid.length - 1], g.grid[0]);
+            ys.push(base, base);
+        }
+        let lo = Infinity, hi = -Infinity;
+        for (const v of g.vals) { if (v < lo) lo = v; if (v > hi) hi = v; }
+        out[P + "xs"].push(xs); out[P + "ys"].push(ys);
+        out[P + "pos"].push(base);
+        out[P + "label"].push(over ? dash_x_level_label(spec, g.li) : String((spec.labels || [])[g.vi]));
+        out[P + "n"].push(g.n);
+        out[P + "bw"].push(g.h === null ? NaN : g.h);
+        out[P + "med"].push(g.med);
+        out[P + "members"].push(g.ids);
+        out[P + "x0"].push(xs.length ? xs[0] : (g.vals.length ? lo : NaN));
+        out[P + "x1"].push(xs.length ? g.grid[g.grid.length - 1] : (g.vals.length ? hi : NaN));
+        out[P + "y0"].push(base);
+        out[P + "y1"].push(peak);
+    });
+    return out;
+}
+// dash violin: one violin a group and variable, the group's density
+// mirrored about its place.  The places are the levels of spec.over (1,
+// 2, ...; under spec.horizontal the first at the top), the variables of
+// spec.vars side by side within a level; without spec.over each variable
+// has a place.  spec.scale: "area" (every violin of a variable on one
+// density scale, so equal areas), "count" (the density times the group's rows) or
+// "width" (every violin as wide as its place allows); spec.side "both",
+// "left" or "right" (a half).  One row a violin: P_xs, P_ys (the
+// outline, x the place and y the value; swapped under spec.horizontal),
+// P_c (its place), the box's P_q1, P_med, P_q3 and the adjacent values
+// P_lo, P_hi (dash_box_stat), P_label, P_series (the variable's index),
+// P_n, P_bw, P_members and its box P_x0, P_x1, P_y0, P_y1; P_fill and
+// P_line, its variable's colours of spec.paint ({fill, line}, a list a
+// variable; with no spec.over every violin takes the first).
+function dash_x_violin(frame, spec) {
+    const P = spec.prefix + "_";
+    const gs = dash_x_densities(dash_x_groups(frame, spec), spec);
+    const names = ["xs", "ys", "c", "q1", "med", "q3", "lo", "hi", "label", "series", "n", "bw", "members", "x0", "x1", "y0", "y1", "fill", "line"];
+    const paint = spec.paint || {};
+    const tint = (list, i) => (list && list.length) ? list[i % list.length] : "#0072B2";
+    const out = {};
+    for (const c of names) out[P + c] = [];
+    const nv = (spec.vars || []).length;
+    const over = !!spec.over;
+    const nl = over ? gs.length / Math.max(1, nv) : nv;
+    const slots = over ? nv : 1;
+    const half = 0.4 / slots * (slots > 1 ? 0.92 : 1);
+    const how = spec.scale || "area";
+    const tall = (g) => {
+        let t = 0;
+        for (const v of g.d) if (v > t) t = v;
+        return t * (how === "count" ? g.n : 1);
+    };
+    // One scale a variable (the units of two variables differ).
+    const tops = new Map();
+    for (const g of gs) { const t = tall(g); if (t > (tops.get(g.vi) || 0)) tops.set(g.vi, t); }
+    const side = spec.side || "both";
+    const hz = !!spec.horizontal;
+    for (const g of gs) {
+        const li = over ? g.li : g.vi;
+        const place = hz ? nl - li : li + 1;
+        const c = place + (over ? (g.vi - (nv - 1) / 2) * (0.8 / slots) * (hz ? -1 : 1) : 0);
+        const own = tall(g);
+        const unit = how === "width" ? own : (tops.get(g.vi) || 0);
+        const k = (how === "count" ? g.n : 1);
+        const cs = [], vs = [];
+        const m = g.grid.length;
+        if (m) {
+            const wd = g.d.map(v => unit > 0 ? v * k / unit * half : 0);
+            // Up the left side and down the right (a half: its straight
+            // edge at the place).
+            for (let j = 0; j < m; j++) {
+                cs.push(side === "right" ? c : c - wd[j]); vs.push(g.grid[j]);
+            }
+            for (let j = m - 1; j >= 0; j--) {
+                cs.push(side === "left" ? c : c + wd[j]); vs.push(g.grid[j]);
+            }
+        }
+        const b = dash_box_stat(g.vals, g.ws, g.w ? spec.wkind : "", g.ids);
+        let lo = Infinity, hi = -Infinity;
+        for (const v of g.vals) { if (v < lo) lo = v; if (v > hi) hi = v; }
+        const v0 = m ? g.grid[0] : (g.vals.length ? lo : NaN);
+        const v1 = m ? g.grid[m - 1] : (g.vals.length ? hi : NaN);
+        out[P + "xs"].push(hz ? vs : cs); out[P + "ys"].push(hz ? cs : vs);
+        out[P + "c"].push(c);
+        out[P + "q1"].push(b.q1); out[P + "med"].push(b.med); out[P + "q3"].push(b.q3);
+        out[P + "lo"].push(b.lo); out[P + "hi"].push(b.hi);
+        out[P + "label"].push(over ? dash_x_level_label(spec, g.li) : String((spec.labels || [])[g.vi]));
+        out[P + "series"].push(g.vi);
+        out[P + "fill"].push(tint(paint.fill, over ? g.vi : 0));
+        out[P + "line"].push(tint(paint.line, over ? g.vi : 0));
+        out[P + "n"].push(g.n);
+        out[P + "bw"].push(g.h === null ? NaN : g.h);
+        out[P + "members"].push(g.ids);
+        out[P + (hz ? "y0" : "x0")].push(c - half);
+        out[P + (hz ? "y1" : "x1")].push(c + half);
+        out[P + (hz ? "x0" : "y0")].push(v0);
+        out[P + (hz ? "x1" : "y1")].push(v1);
+    }
+    return out;
+}
+const DASH_CMD = {hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

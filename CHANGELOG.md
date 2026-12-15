@@ -6,6 +6,9 @@
 
 - `dash hexbin y x` counts the points in a grid of hexagons and colours each by its count (`binwidth()`, `orientation(pointytop|flattop)`, `mincount()`, `statistic(<stat> <var>)`, weights, `by()`). `dash sunflower` is the same command; Stata's petal options are accepted and named in a note.
 - `dash heatmap y x [z]` draws a grid of cells coloured by the count, or by a statistic of a third variable (`statistic()`, `xbins()`, `ybins()`, `xdiscrete`, `ydiscrete`, `missing`, `values`, weights, `by()`). A variable of few values has a cell a value, labelled by its value label.
+- `dash ridgeline y, over(g)` (or `dash ridgeline y1 y2 ...`) draws a kernel density a group, one above the other and overlapping (`overlap()`, `kernel()`, `bwidth()`, `n()`, `common`, `sort(mean|median)`, `descending`, `missing`, `color()` and the fill and outline options, weights, `by()`). Each density is `kdensity`'s for the group's rows: its kernel, its bandwidth rule, its words when it refuses.
+- `dash violin y [y2 ...], over(g)` draws each group's density mirrored about its place, with a box inside: the quartiles, the adjacent values and the median (`scale(area|count|width)`, `side(both|left|right)`, `horizontal`, `nobox`, `nomedian`, and ridgeline's density options). Several variables stand side by side in each group, in blue, orange and further colours told apart without colour sight, with a legend key each.
+- Ridges and violins are recomputed in the page when a filter moves, and one selects its rows in linked graphs. Variables of different units each have a scale of their own.
 - Both are recounted in the page when a filter moves, and a hexagon or cell selects its rows in linked graphs. Their default colours run from light to dark blue, one hue, legible without colour sight.
 
 ### Fixed in 0.9.0

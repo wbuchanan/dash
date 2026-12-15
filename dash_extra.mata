@@ -26,6 +26,10 @@
 *!       one plot's JSON object and the variables it needs.
 *!   _dash_extra_hexcount(yvar, xvar, touse, wvar, fw, size, asp, flat, mincount)
 *!       the hexagons dash hexbin draws and the largest count in one.
+*!   _dash_extra_levels(over, touse, keepmiss, sortvar, stat, desc)
+*!       the groups over()'s variable makes, their order and labels.
+*!   _dash_extra_axis_text(rest, letter, ticks, rev, titlevar)
+*!       a group axis's labels and an axis's title, unless typed.
 
 version 19
 
@@ -136,6 +140,107 @@ void _dash_extra_hexcount(string scalar yvar, string scalar xvar, string scalar 
     n = sum(cnt :>= mincount)
     st_local("_ex_nbins", strofreal(n))
     st_local("_ex_max", n ? _dash_extra_num(max(select(cnt, cnt :>= mincount))) : "0")
+}
+
+// _dash_extra_levels(over, touse, keepmiss, sortvar, stat, desc) -- the
+// groups over()'s variable makes of the rows touse keeps, for a type
+// that draws one shape a group (ridgeline, violin).  Sets the caller's
+// locals _ex_olevels (the distinct values in order, parted by tabs: a
+// number with every digit, a string as it is), _ex_olabels (their
+// texts: a value label's, else the number in the variable's format),
+// _ex_otype (num or str), _ex_omiss (1 when keepmiss and a row has no
+// value: the page draws those rows as a last group ".") and _ex_nlev
+// (the groups drawn).  With sortvar the levels are in the order of stat
+// (mean or median) of sortvar's values in each, least first, a level
+// with none last; desc reverses the order.  A tab in a text is written
+// as a blank.
+void _dash_extra_levels(string scalar over, string scalar touse, real scalar keepmiss, string scalar sortvar, string scalar stat, real scalar desc)
+{
+    real colvector   nv, lev, y, s, o, at, part
+    string colvector sv, slev, texts, labels
+    string scalar    vl
+    real scalar      isstr, k, i, nmiss
+
+    isstr = st_isstrvar(over)
+    if (isstr) {
+        sv    = st_sdata(., over, touse)
+        nmiss = sum(sv :== "")
+        slev  = (nmiss < rows(sv) ? uniqrows(select(sv, sv :!= "")) : J(0, 1, ""))
+        k     = rows(slev)
+        texts = labels = slev
+    }
+    else {
+        nv    = st_data(., over, touse)
+        nmiss = sum(nv :>= .)
+        lev   = (nmiss < rows(nv) ? uniqrows(select(nv, nv :< .)) : J(0, 1, .))
+        k     = rows(lev)
+        texts = labels = J(k, 1, "")
+        vl    = st_varvaluelabel(over)
+        for (i = 1; i <= k; i++) {
+            texts[i]  = _dash_extra_num(lev[i])
+            labels[i] = strtrim(strofreal(lev[i], st_varformat(over)))
+        }
+        if (vl != "") {
+            if (st_vlexists(vl) & k) {
+                slev = st_vlmap(vl, lev)
+                for (i = 1; i <= k; i++) if (slev[i] != "") labels[i] = slev[i]
+            }
+        }
+    }
+    o = (k ? (1::k) : J(0, 1, .))
+    if (sortvar != "" & k) {
+        y = st_data(., sortvar, touse)
+        s = J(k, 1, .)
+        for (i = 1; i <= k; i++) {
+            at   = (isstr ? (sv :== slev[i]) : (nv :== lev[i])) :& (y :< .)
+            if (!any(at)) continue
+            part = sort(select(y, at), 1)
+            if (stat == "median") s[i] = (mod(rows(part), 2) ? part[(rows(part) + 1) / 2] : (part[rows(part) / 2] + part[rows(part) / 2 + 1]) / 2)
+            else s[i] = mean(part)
+        }
+        o = order((s, (1::k)), (1, 2))
+    }
+    if (desc & k) o = o[k::1]
+    texts  = texts[o]
+    labels = subinstr(labels[o], char(9), " ")
+    st_local("_ex_olevels", k ? invtokens(texts', char(9)) : "")
+    st_local("_ex_olabels", k ? invtokens(labels', char(9)) : "")
+    st_local("_ex_otype", isstr ? "str" : "num")
+    st_local("_ex_omiss", strofreal(keepmiss & nmiss > 0))
+    st_local("_ex_nlev", strofreal(k + (keepmiss & nmiss > 0)))
+}
+
+// _dash_extra_axis_text(rest, letter, ticks, rev, titlevar) -- the
+// options rest with the labels and the title of the axis letter ("x" or
+// "y") of a type whose groups stand at 1, 2, ... along it.  ticks: the
+// groups' labels in order, parted by tabs ("" writes no labels); rev: the
+// first group at the highest place.  An xlabel() or ylabel() of them is
+// added unless rest holds one, and the axis's title -- titlevar's
+// variable label, else its name, none for "" -- unless rest holds one.
+// A double quote in a text is written as an apostrophe.
+string scalar _dash_extra_axis_text(string scalar rest, string scalar letter, string scalar ticks, real scalar rev, string scalar titlevar)
+{
+    string scalar    out, lab, text, q
+    string rowvector t
+    real scalar      i, k
+
+    q   = char(34)
+    out = rest
+    if (ticks != "" & !ustrregexm(rest, "(^|[ ,])" + letter + "lab(e|el)?\(")) {
+        t   = ustrsplit(ticks, char(9))
+        k   = cols(t)
+        lab = ""
+        for (i = 1; i <= k; i++) {
+            lab = lab + " " + strofreal(rev ? k - i + 1 : i) + " " + q + subinstr(t[i], q, "'") + q
+        }
+        out = out + " " + letter + "label(" + lab + (letter == "y" ? ", angle(horizontal)" : "") + ")"
+    }
+    if (!ustrregexm(rest, "(^|[ ,])" + letter + "ti(t|tl|tle)?\(")) {
+        text = ""
+        if (titlevar != "") text = (st_varlabel(titlevar) != "" ? st_varlabel(titlevar) : titlevar)
+        out = out + " " + letter + "title(" + q + subinstr(text, q, "'") + q + ")"
+    }
+    return(out)
 }
 
 end
