@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0, in progress
+## 0.8.0, 15dec2026
 
 ### New in WP-58
 

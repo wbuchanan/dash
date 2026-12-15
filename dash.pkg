@@ -22,6 +22,8 @@ d Stata's treatment-effect, item-response, Bayesian and model-averaging
 d graphs (tebalance, teffects overlap, estat trendplots, estat atetplot,
 d categraph, irtgraph, bayesgraph, bmagraph and the others, from Stata's
 d own numbers),
+d the forest plot of a meta-analysis (meta forestplot) and the maps of
+d grmap,
 d multi-graph layouts, linked brushing, filter widgets
 d (dropdown/multi/slider/range) and KPI cards.  Options are written as
 d for twoway: what twoway refuses is refused, the options dash draws are
@@ -47,8 +49,8 @@ d dependencies and installs the missing Python packages; where the
 d Python refuses pip installs (PEP 668), -dash_setup, venv(path)-
 d sets up a private environment instead.
 d
-d Version: 0.7.1  14dec2026
-d Distribution-Date: 20261214
+d Version: 0.8.0  15dec2026
+d Distribution-Date: 20261215
 d Author: Billy Buchanan
 d Support: william@williambuchanan.net
 d KW: twoway
@@ -79,6 +81,9 @@ d KW: teffects overlap
 d KW: irtgraph
 d KW: bayesgraph
 d KW: bmagraph
+d KW: forest plot
+d KW: grmap
+d KW: map
 d KW: dashboard
 d KW: bokeh
 d KW: interactive graphics

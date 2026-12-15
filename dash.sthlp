@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.7.1  14dec2026}{...}
+{* *! version 0.8.0  15dec2026}{...}
 {viewerjumpto "Syntax"            "dash##syntax"}{...}
 {viewerjumpto "Description"       "dash##description"}{...}
 {viewerjumpto "Installation"      "dash##install"}{...}
@@ -17,6 +17,8 @@
 {viewerjumpto "Differences from Stata's control charts and the other plots" "dash##differences_mvqc"}{...}
 {viewerjumpto "Treatment-effect, item-response, Bayesian and model-averaging graphs" "dash##teibforms"}{...}
 {viewerjumpto "Differences from Stata's treatment-effect, item-response and Bayesian graphs" "dash##differences_teib"}{...}
+{viewerjumpto "Forest plots and maps" "dash##fmforms"}{...}
+{viewerjumpto "Differences from Stata's forest plot and from grmap" "dash##differences_fm"}{...}
 {viewerjumpto "Subcommands"       "dash##subcommands"}{...}
 {viewerjumpto "The registry"      "dash##registry"}{...}
 {viewerjumpto "Dashboard Options" "dash##dashboard_options"}{...}
@@ -267,6 +269,11 @@ model-averaging estimators -- {cmd:tebalance density},
 {cmd:categraph}, {cmd:irtgraph}, {cmd:bayesgraph}, {cmd:bmagraph} and
 more; see
 {help dash##teibforms:Treatment-effect, item-response, Bayesian and model-averaging graphs}.
+
+{pstd}
+{cmd:dash} draws the forest plot of a meta-analysis,
+{cmd:meta forestplot}, and the maps of {cmd:grmap}; see
+{help dash##fmforms:Forest plots and maps}.
 
 {pstd}
 In a Jupyter notebook, {cmd:dash} draws {cmd:twoway}'s graphs in the cell; see
@@ -3211,6 +3218,90 @@ is filtered."  None is counted again.
     graph's size of Stata's place.
 
 
+{marker fmforms}{...}
+{title:Forest plots and maps}
+
+{pstd}
+{cmd:dash} draws Stata's forest plot of a meta-analysis and the maps of
+{cmd:grmap}, in saved pages and in notebooks.  Type the command as you
+type it for Stata, with {cmd:dash} in front:
+
+{p 8 16 2}{cmd:dash meta forestplot} [{it:column_list}] {ifin} [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash grmap} [{varname}] {ifin} [{cmd:using} {it:shapes}] [{cmd:,} {it:options}]{p_end}
+
+{pstd}
+The syntax, the options and what each command needs are Stata's: see
+{helpb meta forestplot} and {helpb grmap}.  {cmd:meta forestplot} is
+taken as short as Stata takes it, {cmd:meta forest}.  This section and
+the list after it say only what is different.
+
+{pstd}
+{ul:The forest plot.}  Declare the data with {cmd:meta set} or
+{cmd:meta esize} as always.  {cmd:dash meta forestplot} runs Stata's
+command with graphics off and draws the picture Stata made: every
+column of text, every confidence line, weighted marker, arrow of a
+cropped interval, diamond and reference line stands at Stata's place,
+in Stata's size and colour, for {cmd:subgroup()}, {cmd:cumulative()},
+{cmd:leaveoneout}, {cmd:transform()}, {cmd:sort()}, {cmd:crop()},
+{cmd:nullrefline}, {cmd:esrefline}, {cmd:nowmarkers}, a list of columns
+and every other option Stata's command takes.  What Stata prints is
+printed, and where Stata stops -- data that are not declared,
+{cmd:by()}, {cmd:addplot()}, a plot after {cmd:||}, a column that is
+not one -- the message and the return code are Stata's.  The data, the
+graphics setting and Stata's graphs in memory are as they were.
+
+{pstd}
+{ul:The maps.}  {cmd:grmap} is not part of Stata as installed: turn it
+on once in Stata with {cmd:grmap, activate}.  {cmd:dash} does not turn
+it on for you, and {cmd:dash grmap, activate} is refused with r(198).
+{cmd:dash grmap} runs {cmd:grmap} without its graph and draws what it
+computed: the areas in their classes for every {cmd:clmethod()}, the
+colours of {cmd:fcolor()}, the outlines, the class of the areas with
+no value, areas of several parts and areas with holes, the legend in
+each {cmd:legstyle()}, and the layers of {cmd:polygon()}, {cmd:line()},
+{cmd:point()}, {cmd:diagram()}, {cmd:arrow()}, {cmd:label()} and
+{cmd:scalebar()}.  The shapes are read as {cmd:grmap} reads them, from
+{cmd:spset} data or from the file after {cmd:using} with {cmd:id()}.
+Where {cmd:grmap} stops, the message and the return code are its own.
+
+
+{marker differences_fm}{...}
+{title:Differences from Stata's forest plot and from grmap}
+
+{phang2}1.  {ul:Overlays.}  Neither command can be joined to another
+    plot with {cmd:||} or parentheses: {cmd:dash} refuses the line with
+    the message and the code Stata's command gives for it.
+
+{phang2}2.  {ul:A filter changes nothing.}  The forest plot and the
+    map are drawn from what Stata computed on the data as they were
+    when the graph was made; the page does not compute them again.
+
+{phang2}3.  {ul:Hover on a forest plot.}  A study's row shows the
+    study and the values Stata wrote on the row.  The rest of the
+    picture shows nothing.  Stata's pictures have no hover.
+
+{phang2}4.  {ul:Hover on a map.}  A point of an area or of a layer
+    shows its coordinates.
+
+{phang2}5.  {ul:The letters of a forest plot.}  The texts stand where
+    Stata wrote them, in the browser's own sans-serif font; a text
+    with raised or lowered parts is drawn part by part, so the space
+    after such a part can differ by a pixel or two.
+
+{phang2}6.  {ul:Classes by k-means.}  {cmd:clmethod(kmeans)} starts
+    from random numbers in {cmd:grmap}: {cmd:dash grmap} draws the
+    classes {cmd:grmap} finds when it is run, which are Stata's own
+    for the same seed ({cmd:set seed}).
+
+{phang2}7.  {ul:The graph is made once more by Stata.}  Each command
+    runs Stata's command when {cmd:dash} registers the graph, so it
+    takes the time Stata's command takes.
+
+{phang2}8.  {ul:Places within a few pixels.}  Each command was laid
+    beside Stata's own picture: what is drawn stands within 2% of the
+    graph's size of Stata's place.
+
+
 {marker subcommands}
 {title:Subcommands}
 
@@ -5159,6 +5250,7 @@ after {cmd:else} and a one-line {cmd:if}'s condition:
 {p2col:{cmd:ac}, {cmd:pac}, {cmd:xcorr}, {cmd:pergram}, {cmd:cumsp}, {cmd:wntestb}, {cmd:xtline}, {cmd:fcast graph}, {cmd:irf graph}, {cmd:irf cgraph}, {cmd:irf ograph}, {cmd:estat sbcusum}, {cmd:estat aroots}, {cmd:estat acplot}, {cmd:bayesfcast graph}, {cmd:bayesirf graph}, {cmd:bayesirf cgraph}, {cmd:bayesirf ograph}, {cmd:sts graph}, {cmd:stcurve}, {cmd:stphplot}, {cmd:stcoxkm}, {cmd:stintphplot}, {cmd:stintcoxnp}, {cmd:estat gofplot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:cchart}, {cmd:pchart}, {cmd:rchart}, {cmd:xchart}, {cmd:shewhart}, {cmd:serrbar}, {cmd:cusum}, {cmd:screeplot}, {cmd:scree}, {cmd:loadingplot}, {cmd:scoreplot}, {cmd:biplot}, {cmd:cluster dendrogram}, {cmd:cluster tree}, {cmd:cabiplot}, {cmd:caprojection}, {cmd:mcaplot}, {cmd:mcaprojection}, {cmd:mdsconfig}, {cmd:mdsshepard}, {cmd:procoverlay}, {cmd:meta funnelplot}, {cmd:meta labbeplot}, {cmd:meta galbraithplot}, {cmd:estat bubbleplot}, {cmd:coefpath}, {cmd:cvplot}, {cmd:bicplot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:tebalance box}, {cmd:tebalance density}, {cmd:teffects overlap}, {cmd:teoverlap}, {cmd:lateoverlap}, {cmd:latebalance density}, {cmd:estat trendplots}, {cmd:estat grangerplot}, {cmd:estat atetplot}, {cmd:estat effectsplot}, {cmd:categraph histogram}, {cmd:categraph gateplot}, {cmd:categraph iateplot}, {cmd:irtgraph icc}, {cmd:irtgraph tcc}, {cmd:irtgraph iif}, {cmd:irtgraph tif}, {cmd:bayesgraph trace}, {cmd:bayesgraph ac}, {cmd:bayesgraph cusum}, {cmd:bayesgraph histogram}, {cmd:bayesgraph kdensity}, {cmd:bayesgraph matrix}, {cmd:bayesgraph diagnostics}, {cmd:bmagraph pmp}, {cmd:bmagraph msize}, {cmd:bmagraph varmap}, {cmd:bmagraph coefdensity}}the same, with {cmd:dash} in front{p_end}
+{p2col:{cmd:meta forestplot}, {cmd:meta forest}, {cmd:grmap}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}
@@ -5232,6 +5324,10 @@ nothing in Stata is left to Stata: {cmd:tebalance summarize},
 {cmd:estat ptrends}, {cmd:estat granger}, {cmd:bayesstats summary},
 {cmd:bmastats models}, and {cmd:categraph}, {cmd:irtgraph},
 {cmd:bayesgraph} or {cmd:bmagraph} before a word Stata does not take.
+
+{pstd}
+{cmd:meta forestplot} is rewritten with nothing after it too.
+{cmd:grmap, activate} draws nothing and is left to Stata.
 
 {pstd}
 Stata's echo of each command in the cell's output shows it as rewritten:
