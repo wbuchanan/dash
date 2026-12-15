@@ -664,6 +664,10 @@ COVERAGE = {
         "_dash_extra_density": ("test_wp59_truth.cscript:Q5904-1",),
         "_dash_extra_k_ridgeline": ("test_wp59_truth.cscript:Q5904-1",),
         "_dash_extra_k_violin": ("test_wp59_truth.cscript:Q5904-2",),
+        # 59-05: ellipse and strip, direct; the groups of a group axis.
+        "_dash_extra_places": ("test_wp59_truth.cscript:Q5905-2",),
+        "_dash_extra_k_ellipse": ("test_wp59_truth.cscript:Q5905-1",),
+        "_dash_extra_k_strip": ("test_wp59_truth.cscript:Q5905-2",),
     },
     "_dash_cmd.ado": {
         # WP-54 TR-54.1, TR-54.2: the entry program, through dash

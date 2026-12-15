@@ -330,6 +330,162 @@ class TestDensityTypes:
         assert len(set(alone[_P + "fill"])) == 1
 
 
+def _quad(xs, ys, x, y, w=None, ddof_n=None):
+    """(z - m)' S^-1 (z - m) at each vertex, m and S of the rows x, y
+    (weights w; S divided as correlate divides it for ddof_n rows)."""
+    w = np.ones(len(x)) if w is None else np.asarray(w, float)
+    n = len(x) if ddof_n is None else ddof_n
+    m = np.array([np.average(x, weights=w), np.average(y, weights=w)])
+    d = np.vstack([x - m[0], y - m[1]])
+    cov = (d * w) @ d.T / w.sum() * n / (n - 1)
+    z = np.vstack([np.asarray(xs) - m[0], np.asarray(ys) - m[1]])
+    return np.einsum("ij,ij->j", z, np.linalg.solve(cov, z)), m
+
+
+def _group_spec(**over):
+    spec = {"over": "foreign", "levels": ["0", "1"],
+            "labels": ["Domestic", "Foreign"], "otype": "num", "miss": 0}
+    spec.update(over)
+    return spec
+
+
+class TestEllipseAndStrip:
+    """dash_x_ellipse against numpy's covariance, dash_x_strip against
+    the places and statistics reckoned here."""
+
+    def test_an_ellipse_is_the_quadratic_forms_level_set(self):
+        frame = _frame(_AUTO, ["mpg", "weight", "foreign", "rep78"])
+        got = dr._dash_cmd_data("ellipse", frame, _group_spec(
+            var="mpg", x="weight", level=90, n=64,
+            paint={"fill": ["#111111", "#222222"],
+                   "line": ["#333333", "#444444"]}))
+        assert got[_P + "label"] == ["Domestic", "Foreign"]
+        assert got[_P + "n"] == [52, 22] and got[_P + "level"] == [90, 90]
+        assert got[_P + "fill"] == ["#111111", "#222222"]
+        assert got[_P + "line"] == ["#333333", "#444444"]
+        for k in (0, 1):
+            rows = _AUTO[_AUTO["foreign"] == k]
+            x, y = rows["weight"].to_numpy(float), rows["mpg"].to_numpy(float)
+            xs, ys = got[_P + "xs"][k], got[_P + "ys"][k]
+            assert len(xs) == len(ys) == 64
+            q, m = _quad(xs, ys, x, y)
+            # The chi-squared quantile with 2 degrees of freedom.
+            assert q == pytest.approx(np.full(64, -2 * np.log(0.1)))
+            assert (got[_P + "mx"][k], got[_P + "my"][k]) == \
+                pytest.approx(tuple(m))
+            assert got[_P + "rho"][k] == pytest.approx(
+                np.corrcoef(x, y)[0, 1])
+            assert (got[_P + "sdx"][k], got[_P + "sdy"][k]) == pytest.approx(
+                (x.std(ddof=1), y.std(ddof=1)))
+            # The box the axes cover is the vertices'.
+            assert (got[_P + "x0"][k], got[_P + "x1"][k], got[_P + "y0"][k],
+                    got[_P + "y1"][k]) == (min(xs), max(xs), min(ys), max(ys))
+            assert sorted(got[_P + "members"][k]) == [
+                100 + i for i in rows.index]
+        # The means' ellipse: Hotelling's, whose F quantile with 2 and
+        # n - 2 degrees of freedom has the closed form checked here
+        # against that distribution's own cdf.
+        mean = dr._dash_cmd_data("ellipse", frame, {
+            "var": "mpg", "x": "weight", "level": 95, "mean": 1})
+        n = len(_AUTO)
+        x, y = _AUTO["weight"].to_numpy(float), _AUTO["mpg"].to_numpy(float)
+        q, _m = _quad(mean[_P + "xs"][0], mean[_P + "ys"][0], x, y)
+        f = q[0] * n * (n - 2) / (2 * (n - 1))
+        assert 1 - (1 + 2 * f / (n - 2)) ** (-(n - 2) / 2) == \
+            pytest.approx(0.95)
+        assert q == pytest.approx(np.full(len(q), q[0]))
+        assert len(q) == 100 and mean[_P + "label"] == [""]
+
+    def test_an_ellipses_weights_groups_and_points(self):
+        sub = _AUTO[_AUTO["rep78"].notna()]
+        frame = _frame(sub, ["mpg", "weight", "foreign", "rep78"])
+        x, y, w = (sub[c].to_numpy(float) for c in ("weight", "mpg", "rep78"))
+        # An fweight is the row that many times; an aweight is scaled to
+        # the rows (correlate's covariance).
+        for kind, n in (("fweight", w.sum()), ("aweight", len(sub))):
+            got = dr._dash_cmd_data("ellipse", frame, {
+                "var": "mpg", "x": "weight", "level": 95, "wvar": "rep78",
+                "wkind": kind})
+            q, m = _quad(got[_P + "xs"][0], got[_P + "ys"][0], x, y, w, n)
+            assert q == pytest.approx(np.full(100, -2 * np.log(0.05)))
+            assert got[_P + "n"] == [n]
+        # The rows with no level are a last group "." under miss; a group
+        # of one row has no ellipse.
+        frame = _frame(_AUTO, ["mpg", "weight", "rep78"])
+        got = dr._dash_cmd_data("ellipse", frame, {
+            "var": "mpg", "x": "weight", "level": 95, "over": "rep78",
+            "levels": list("12345"), "labels": list("abcde"),
+            "otype": "num", "miss": 1,
+            "rows": [100 + i for i in range(74) if i != 0]})
+        assert got[_P + "label"] == list("abcde") + ["."]
+        assert got[_P + "n"] == [2, 8, 29, 18, 11, 5]
+        one = dr._dash_cmd_data("ellipse", frame, {
+            "var": "mpg", "x": "weight", "level": 95, "rows": [100]})
+        assert one[_P + "xs"] == [[]] and one[_P + "n"] == [1]
+        assert one[_P + "x0"] == one[_P + "x1"] == [float(_AUTO["weight"][0])]
+        # The points' columns: each row's group, and its x where drawn.
+        pts = dr._dash_cmd_data("ellipse", frame, {
+            "var": "mpg", "x": "weight", "over": "rep78",
+            "levels": list("12345"), "otype": "num", "miss": 0, "points": 1})
+        rep = _AUTO["rep78"].to_numpy(float)
+        assert pts[_P + "g"] == [0 if np.isnan(v) else int(v) - 1
+                                 for v in rep]
+        px = np.asarray(pts[_P + "px"], dtype=float)
+        assert np.array_equal(np.isnan(px), np.isnan(rep))
+        assert np.array_equal(px[~np.isnan(rep)],
+                              _AUTO["weight"].to_numpy(float)[~np.isnan(rep)])
+
+    @pytest.mark.parametrize("hz", [0, 1])
+    def test_a_strips_places_piles_and_marks(self, hz):
+        frame = _frame(_AUTO, ["mpg", "trunk", "foreign", "rep78"])
+        spec = _group_spec(vars=["mpg", "trunk"], horizontal=hz)
+        pts = dr._dash_cmd_data("strip", frame, dict(spec, points=1))
+        foreign = _AUTO["foreign"].to_numpy(int)
+        # A level's place (the first at the top when turned), the
+        # variables side by side in it.
+        place = np.where(foreign == 1, 1, 2) if hz else foreign + 1
+        side = -0.2 if not hz else 0.2
+        assert pts[_P + "p0"] == pytest.approx(place + side)
+        assert pts[_P + "p1"] == pytest.approx(place - side)
+        assert pts[_P + "half"] == [pytest.approx(0.4 / 2 * 0.92)]
+        # stack: the rows of one value in one group side by side about
+        # the place, one step apart; a value alone stays on it.
+        piled = dr._dash_cmd_data("strip", frame, dict(
+            spec, points=1, stack=1))
+        step = piled[_P + "step"][0]
+        off = np.asarray(piled[_P + "p0"]) - np.asarray(pts[_P + "p0"])
+        tied = _AUTO.groupby(["foreign", "mpg"]).cumcount().to_numpy()
+        size = _AUTO.groupby(["foreign", "mpg"])["mpg"].transform(
+            "size").to_numpy()
+        assert off == pytest.approx((tied - (size - 1) / 2) * step)
+        assert 0 < step <= 0.05 and size.max() * step <= 2 * 0.4 / 2
+        # A row with no level, or no number, is not drawn.
+        gone = dr._dash_cmd_data("strip", frame, {
+            "vars": ["rep78"], "points": 1})
+        assert np.array_equal(np.isnan(np.asarray(gone[_P + "p0"], float)),
+                              _AUTO["rep78"].isna().to_numpy())
+        # The marks: each group's mean and median across its place.
+        marks = dr._dash_cmd_data("strip", frame, spec)
+        assert marks[_P + "label"] == ["Domestic", "Domestic", "Foreign",
+                                      "Foreign"]
+        assert marks[_P + "series"] == [0, 1, 0, 1]
+        for i, (k, v) in enumerate(((0, "mpg"), (0, "trunk"), (1, "mpg"),
+                                    (1, "trunk"))):
+            vals = _AUTO.loc[_AUTO["foreign"] == k, v].to_numpy(float)
+            assert marks[_P + "mean"][i] == pytest.approx(vals.mean())
+            assert marks[_P + "med"][i] == _stata_pctile(vals, 50)
+            assert marks[_P + "n"][i] == len(vals)
+            c = marks[_P + "c"][i]
+            assert (marks[_P + "a0"][i], marks[_P + "a1"][i]) == \
+                pytest.approx((c - 0.4 / 2 * 0.92 * 0.9,
+                               c + 0.4 / 2 * 0.92 * 0.9))
+            lo, hi = ("y0", "y1") if not hz else ("x0", "x1")
+            assert (marks[_P + lo][i], marks[_P + hi][i]) == (vals.min(),
+                                                              vals.max())
+        assert marks[_P + "c"] == pytest.approx(
+            [2.2, 1.8, 1.2, 0.8] if hz else [0.8, 1.2, 1.8, 2.2])
+
+
 class TestTheLayers:
 
     def test_hexagons_a_key_and_the_axes(self, tmp_path):
@@ -394,7 +550,7 @@ class TestTheLayers:
                                 "xvar": "mpg", "vars": "mpg price foreign",
                                 "options": dict(
                                     _DENS_OPTS, overlap="2",
-                                    color="navy")}, tmp_path)
+                                    colors="navy")}, tmp_path)
         (p,) = _of(fig, "Patches")
         data = p.data_source.data
         assert list(data[_P + "label"]) == ["Domestic", "Foreign"]
@@ -442,8 +598,8 @@ class TestTheLayers:
                                 "xvar": "mpg", "vars": "mpg price foreign",
                                 "options": dict(
                                     _DENS_OPTS, horizontal="1", nobox="1",
-                                    nomedian="1", fcolor="gs10",
-                                    lcolor="black", fintensity="40",
+                                    nomedian="1", fcolors="gs10",
+                                    lcolors="black", fintensity="40",
                                     lwidth="thick")}, tmp_path)
         (p,) = _of(fig, "Patches")
         assert not _of(fig, "Segment")
@@ -454,6 +610,105 @@ class TestTheLayers:
         assert p.glyph.fill_alpha == 0.4
         assert set(p.data_source.data[_P + "line"]) == {"#000000"}
         assert p.glyph.line_width > 1
+
+    def test_an_ellipse_over_its_points(self, tmp_path):
+        opts = {"over": "foreign", "olevels": "0\t1",
+                "olabels": "Domestic\tForeign", "otype": "num", "omiss": "0",
+                "level": "90", "mean": "0", "n": "40", "msymbol": "Oh"}
+        plot = {"type": "ellipse", "yvar": "mpg", "xvar": "weight",
+                "vars": "mpg weight foreign", "options": opts}
+        r, fig, said = _render(plot, tmp_path)
+        (p,) = _of(fig, "Patches")
+        (pts,) = [x for x in _of(fig, "Scatter") if "mpg" in x.data_source.data]
+        assert p._dash_agg_config["key"] == "ellipse"
+        assert p._dash_agg_config["spec"]["level"] == 90.0
+        assert len(p.data_source.data[_P + "xs"][0]) == 40
+        # A faint fill and a firm outline, each group's own safe colour.
+        assert list(p.data_source.data[_P + "fill"]) == ["#0072B2",
+                                                         "#E69F00"]
+        assert p.glyph.fill_alpha == 0.2 and p.glyph.line_width == 1.5
+        assert [t for t, _sw in p._dash_shape_keys] == ["Domestic",
+                                                        "Foreign"]
+        # The points are the layer's rows, each in its group's colour:
+        # columns of the layer's own on the rows' source.
+        data = pts.data_source.data
+        assert pts.glyph.y == "mpg" and pts.glyph.x == _P + "ex"
+        assert list(data[_P + "ex"]) == list(data["weight"])
+        assert list(data[_P + "eg"]) == list(data["foreign"])
+        assert pts.glyph.fill_color.transform.args["colors"] == [
+            "#0072B2", "#E69F00"]
+        assert pts.glyph.fill_color.field == _P + "eg"
+        assert pts.glyph.fill_alpha == 0          # msymbol(Oh): hollow
+        assert [t for t, _c in p._dash_shape_hover] == [
+            "foreign", "rows", "level", "mean of weight", "mean of mpg"]
+        # Neither points nor fill, one group: no key.
+        r, fig, said = _render(dict(plot, options={
+            "level": "95", "noscatter": "1", "nofill": "1",
+            "lwidth": "thick", "colors": "navy"}), tmp_path)
+        (p,) = _of(fig, "Patches")
+        assert not [x for x in _of(fig, "Scatter")
+                    if "mpg" in x.data_source.data]
+        assert p.glyph.fill_alpha == 0 and p.glyph.line_width > 1.5
+        assert list(p.data_source.data[_P + "line"]) == ["#1a476f"]
+        assert not p._dash_shape_keys
+
+    def test_a_strips_points_on_the_rows(self, tmp_path):
+        opts = {"vlist": "mpg price", "vlabels": "Mileage\tPrice",
+                "over": "foreign", "olevels": "0\t1",
+                "olabels": "Domestic\tForeign", "otype": "num", "omiss": "0",
+                "jitter": "50", "jitterseed": "7", "mean": "1",
+                "median": "1", "msymbol": "D"}
+        plot = {"type": "strip", "yvar": "mpg", "xvar": "mpg",
+                "vars": "mpg price foreign", "options": opts}
+        r, fig, said = _render(plot, tmp_path)
+        pts = [x for x in _of(fig, "Scatter") if "mpg" in x.data_source.data]
+        assert [(x.glyph.x, x.glyph.y) for x in pts] == [
+            (_P + "sp", "mpg"), (_P + "sp_2", "price")]
+        assert [x.glyph.fill_color.upper() for x in pts] == ["#0072B2",
+                                                             "#E69F00"]
+        # msymbol(D): dash's own diamond, as twoway scatter's.
+        assert {x.glyph.marker for x in pts} == {"@dash_diamond"}
+        assert pts[0].data_source is pts[1].data_source
+        data = pts[0].data_source.data
+        # jitter(50): within half the room of a group about its place,
+        # and the same points for the same seed.
+        centre = np.asarray(data["foreign"], float) + 1 - 0.2
+        off = np.asarray(data[_P + "sp"]) - centre
+        assert np.abs(off).max() <= 0.4 / 2 * 0.92 * 0.5
+        assert np.unique(np.round(off, 9)).size == len(off) > 5
+        again = _render(plot, tmp_path)[1]
+        assert list([x for x in _of(again, "Scatter")
+                     if "mpg" in x.data_source.data][0]
+                    .data_source.data[_P + "sp"]) == list(data[_P + "sp"])
+        assert [t for t, _sw in pts[0]._dash_shape_keys] == ["mpg", "price"]
+        # The marks: the mean a full line, the median a dashed one,
+        # counted again by the page under a filter.
+        mean, med = _of(fig, "Segment")
+        assert (mean.glyph.y0, med.glyph.y0) == (_P + "mean", _P + "med")
+        assert (mean.glyph.x0, mean.glyph.x1) == (_P + "a0", _P + "a1")
+        assert (mean.glyph.line_dash, med.glyph.line_dash) == ("solid",
+                                                               "dashed")
+        assert mean._dash_agg_config["key"] == "strip"
+        assert mean.glyph.line_alpha == 1.0
+
+        # Turned and stacked, no marks: the place along y, no randomness,
+        # and a line that is not seen holds the groups' room for the axes.
+        r, fig, said = _render(dict(plot, options=dict(
+            opts, vlist="mpg", horizontal="1", stack="1", jitter="50",
+            mean="0", median="0")), tmp_path)
+        (p,) = [x for x in _of(fig, "Scatter") if "mpg" in x.data_source.data]
+        assert (p.glyph.x, p.glyph.y) == ("mpg", _P + "sp")
+        data = p.data_source.data
+        alone = pd.Series(list(data["mpg"])).groupby(
+            [list(data["foreign"]), list(data["mpg"])]).transform(
+                "size").to_numpy() == 1
+        assert np.allclose(np.asarray(data[_P + "sp"])[alone],
+                           (2 - np.asarray(data["foreign"], float))[alone])
+        (hold,) = _of(fig, "Segment")
+        assert hold.glyph.line_alpha == 0.0
+        assert not hasattr(hold, "_dash_agg_config")
+        assert hold._dash_rows_hull["y"] == [_P + "y0", _P + "y1"]
+        assert not p._dash_shape_keys
 
     def test_a_cap_is_said_once(self, tmp_path):
         spec = make_spec(
@@ -500,6 +755,27 @@ class TestTheHelpers:
             m, {"vlist": "mpg price", "vlabels": "Mileage\tPrice"}, "mpg")
         assert spec["labels"] == ["Mileage", "Price"] and "over" not in spec
         assert dr._dash_extra_list({"a": "x y\tz"}, "a") == ["x y", "z"]
+        # The groups alone, as dash strip and dash ellipse read them.
+        spec, vars_, cols = dr._dash_extra_group_spec(
+            dict(_DENS_OPTS, vlist="mpg price"), "mpg")
+        assert (vars_, cols) == (["mpg", "price"],
+                                 ["mpg", "price", "foreign", ""])
+        assert spec == {"vars": ["mpg", "price"], "over": "foreign",
+                        "levels": ["0", "1"],
+                        "labels": ["Domestic", "Foreign"], "otype": "num",
+                        "miss": 0}
+
+    def test_a_column_of_the_layers_own(self):
+        from bokeh.models import ColumnDataSource
+        src = ColumnDataSource({"mpg": [1.0, 2.0], _P + "sp": [0.0, 0.0]})
+        assert dr._dash_extra_column(src, "eg", [3, None]) == _P + "eg"
+        # Past any name the source holds.
+        assert dr._dash_extra_column(src, "sp", [5, 6]) == _P + "sp_2"
+        assert dr._dash_extra_column(src, "sp", [7, 8]) == _P + "sp_3"
+        assert list(src.data[_P + "sp"]) == [0.0, 0.0]
+        assert list(src.data[_P + "sp_2"]) == [5.0, 6.0]
+        assert src.data[_P + "eg"][0] == 3.0 and np.isnan(src.data[_P + "eg"][1])
+        assert dr._dash_extra_rgb("#0072B2") == "0 114 178"
         assert dr._dash_extra_list({}, "a") == []
 
     def test_the_look_of_series(self):
@@ -511,12 +787,12 @@ class TestTheHelpers:
         for c in dr._DASH_EXTRA_SAFE:
             r_, g_, b_ = (int(c[i:i + 2], 16) for i in (1, 3, 5))
             assert not (r_ > 1.5 * max(g_, b_) or g_ > 1.3 * max(r_, b_)), c
-        look = dr._dash_extra_look({"color": 'navy "255 0 0"',
+        look = dr._dash_extra_look({"colors": 'navy "255 0 0"',
                                     "fintensity": "30"}, 3)
         assert look["fill"] == look["line"] == ["#1a476f", "#ff0000",
                                                 "#1a476f"]
         assert look["alpha"] == 0.3
-        look = dr._dash_extra_look({"color": "navy", "fcolor": "white",
+        look = dr._dash_extra_look({"colors": "navy", "fcolors": "white",
                                     "lwidth": "thick"})
         assert (look["fill"], look["line"]) == (["#ffffff"], ["#1a476f"])
         assert look["width"] > 1.0

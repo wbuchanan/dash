@@ -2446,8 +2446,8 @@ string matrix _dash_first_words()
              "heatmap", "", "heatmap", "", "heatmap", "_dash_extra", "", "1", "" \
              "ridgeline", "", "ridgeline", "", "ridgeline", "_dash_extra", "", "1", "" \
              "violin", "", "violin", "", "violin", "_dash_extra", "", "1", "" \
-             "ellipse", "", "ellipse", "", "ellipse", "_dash_extra", "", "0", "" \
-             "strip", "", "strip", "", "strip", "_dash_extra", "", "0", "" \
+             "ellipse", "", "ellipse", "", "ellipse", "_dash_extra", "", "1", "" \
+             "strip", "", "strip", "", "strip", "_dash_extra", "", "1", "" \
              "stackarea", "", "stackarea", "", "stackarea", "_dash_extra", "", "0", "" \
              "streamgraph", "", "streamgraph", "", "streamgraph", "_dash_extra", "", "0", "" \
              "donut", "", "donut", "", "donut", "_dash_extra", "", "0", "" \

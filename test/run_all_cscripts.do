@@ -246,7 +246,7 @@ local _cert_suspended test_e2e_serve.cscript test_serve_browser.cscript test_ser
 // secs test_wp57_truth.cscript S00 1 S02 16 S03 12 S04 25 S05 15 S06 15 S07 8 S08 8
 // secs test_wp57b_truth.cscript S00 1 S02 25 S03 45 S04 11 S05 50 S06 12 S07 11
 // secs test_wp58_truth.cscript S00 1 S02 10 S06 11
-// secs test_wp59_truth.cscript S00 1 S02 4 S03 12 S04 4
+// secs test_wp59_truth.cscript S00 1 S02 4 S03 12 S04 4 S05 4
 // ---- block seconds: end ----
 local _cert_sh : environment DASH_CERT_SHARD
 mata: st_local("_cert_ok", strofreal(st_local("_cert_sh") == "" | ustrregexm(st_local("_cert_sh"), "^[1-8]/[1-8]$")))

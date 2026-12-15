@@ -305,7 +305,7 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
     quietly log using `"`s02_log'"', text replace name(w59s02)
     capture noisily _dash_extra scatter mpg weight
     local s02_r1 = _rc
-    capture noisily _dash_extra violin mpg
+    capture noisily _dash_extra candlestick mpg
     local s02_r2 = _rc
     capture noisily _dash_extra parallel mpg weight
     local s02_r3 = _rc
@@ -315,7 +315,7 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w59_run' {
     local s02_r5 = _rc
     quietly log close w59s02
     _w59_expect Q5902-1 "(`s02_r1' == 198 & `s02_r2' == 198 & `s02_r3' == 198 & `s02_r4' == 198 & `s02_r5' == 198)" "return codes `s02_r1' `s02_r2' `s02_r3' `s02_r4' `s02_r5', expected 198 each"
-    foreach s02_n in "dash: internal error: _dash_extra was asked for a type that does not exist." "dash: internal error: violin has no drawing code yet." "dash: internal error: parallel has no drawing code yet." "| invalid name" "parentheses do not balance" {
+    foreach s02_n in "dash: internal error: _dash_extra was asked for a type that does not exist." "dash: internal error: candlestick has no drawing code yet." "dash: internal error: parallel has no drawing code yet." "| invalid name" "parentheses do not balance" {
         cert_file_has "`s02_log'", needle("`s02_n'")
         _w59_expect Q5902-1 "(r(found) == 1)" "the log lacks: `s02_n'"
     }
@@ -717,6 +717,125 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w59_run' {
     display as text "S04 end " c(current_date) " " c(current_time)
 }
 * ==== end S04 ====
+
+* ==== S05 ellipse and strip: the rows, the groups and what is handed on (section 59-05) ====
+local only : env WP59_ONLY
+if inlist("`only'", "", "S05") & `: list posof "S05" in w59_run' {
+    display as text "S05 start " c(current_date) " " c(current_time)
+    capture dash clear
+    sysuse auto, clear
+    generate str8 s05_grp = cond(foreign, "Import", "Home")
+
+    // ------------------------------------------------------------
+    // Q5905-1: ellipse.  r(N) the rows with both values (and a level
+    // of over()), r(level) c(level) or the level typed, r(n_groups) the
+    // ellipses; missing keeps the rows with no level as a last group;
+    // the options are in the plot; a level outside 10 to 99.99 is
+    // refused in Stata's own words for it (mean's, the same text).
+    // ------------------------------------------------------------
+    capture noisily _dash_extra ellipse mpg weight
+    _w59_expect Q5905-1 "(_rc == 0 & r(N) == 74 & r(level) == c(level) & r(n_groups) == 1)" "plain: rc `=_rc' N `r(N)' level `r(level)' n_groups `r(n_groups)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    _w59_expect Q5905-1 `"("`_gf_key'" == "ellipse" & "`_gf_vars'" == "mpg weight")"' `"plain handed on: key `_gf_key', vars `_gf_vars'"'
+    capture noisily _dash_extra ellipse mpg weight [fweight=turn], over(rep78) level(90) mean noscatter nofill n(40) color(navy orange) msymbol(Oh)
+    _w59_expect Q5905-1 "(_rc == 0 & r(N) == 69 & r(level) == 90 & r(n_groups) == 5)" "over(rep78): rc `=_rc' N `r(N)' level `r(level)' n_groups `r(n_groups)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s05_a 1
+    foreach s05_p in level|90 mean|1 noscatter|1 nofill|1 n|40 otype|num omiss|0 wexp|turn weight|fweight "colors|navy orange" msymbol|Oh over|rep78 {
+        tokenize "`s05_p'", parse("|")
+        mata: st_local("s05_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s05_a = `s05_a' & `s05_b'
+    }
+    mata: st_local("s05_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "olevels" + char(34) + ":" + char(34) + "1" + char(92) + "t2" + char(92) + "t3" + char(92) + "t4" + char(92) + "t5" + char(34)) > 0))
+    _w59_expect Q5905-1 `"(`s05_a' == 1 & `s05_b' == 1 & "`_gf_vars'" == "mpg weight rep78 turn")"' `"over(rep78) handed on: vars `_gf_vars', `_gf_plot'"'
+    capture noisily _dash_extra ellipse mpg weight, over(rep78) missing n(3)
+    _w59_expect Q5905-1 "(_rc == 0 & r(N) == 74 & r(n_groups) == 6)" "missing: rc `=_rc' N `r(N)' n_groups `r(n_groups)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s05_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "omiss" + char(34) + ":" + char(34) + "1" + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "n" + char(34) + ":" + char(34) + "100" + char(34)) > 0))
+    _w59_expect Q5905-1 "(`s05_a' == 1)" `"missing, n(3) handed on: `_gf_plot'"'
+    capture noisily _dash_extra ellipse mpg weight, over(s05_grp)
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s05_a", strofreal(strpos(st_local("_gf_plot"), "Home" + char(92) + "tImport") > 0 & strpos(st_local("_gf_plot"), char(34) + "otype" + char(34) + ":" + char(34) + "str" + char(34)) > 0))
+    _w59_expect Q5905-1 "(_rc == 0 & `s05_a' == 1 & r(n_groups) == 2)" `"a string over(): rc `=_rc', `_gf_plot'"'
+    // Stata's own words for a level out of range.
+    capture noisily mean mpg, level(5)
+    local s05_rc = _rc
+    foreach s05_c in "mpg|102" "mpg weight price|103" "mpg weight, level(5)|`s05_rc'" "mpg weight, level(99.999)|`s05_rc'" "mpg weight, level(x)|`s05_rc'" "mpg weight, over(nosuch)|111" "mpg weight, over(foreign rep78)|103" "mpg weight, n(x)|198" "mpg make|109" "mpg weight if price > 1e9|2000" "mpg weight [pweight=turn]|101" "mpg weight, jitter(5)|0" {
+        tokenize "`s05_c'", parse("|")
+        capture noisily _dash_extra ellipse `1'
+        _w59_expect Q5905-1 "(_rc == `3')" "ellipse `1': rc `=_rc', expected `3'"
+    }
+    // An option of another type is refused by dash as any it does not know.
+    capture noisily dash ellipse mpg weight, jitter(5)
+    _w59_expect Q5905-1 "(_rc == 198)" "ellipse, jitter(): rc `=_rc', expected 198"
+    _w59_done Q5905-1 "ellipse's rows, level, groups and options are as typed"
+
+    // ------------------------------------------------------------
+    // Q5905-2: strip.  A place a level of over() (a variable without
+    // it), labelled and titled as violin's; the options are in the
+    // plot; no weight is taken.
+    // ------------------------------------------------------------
+    capture noisily _dash_extra strip mpg, over(rep78) jitter(60) jitterseed(7) mean median mcolor(navy) msymbol(D) msize(small)
+    _w59_expect Q5905-2 "(_rc == 0 & r(N) == 69 & r(n_groups) == 5)" "over(rep78): rc `=_rc' N `r(N)' n_groups `r(n_groups)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s05_a", strofreal(strpos(st_local("_gf_opts"), "xlabel( 1 " + char(34) + "1" + char(34) + " 2 " + char(34) + "2" + char(34) + " 3 " + char(34) + "3" + char(34) + " 4 " + char(34) + "4" + char(34) + " 5 " + char(34) + "5" + char(34) + ")") > 0 & strpos(st_local("_gf_opts"), "xtitle(" + char(34) + "Repair record 1978" + char(34) + ")") > 0 & strpos(st_local("_gf_opts"), "ytitle(" + char(34) + "Mileage (mpg)" + char(34) + ")") > 0))
+    _w59_expect Q5905-2 `"(`s05_a' == 1 & "`_gf_key'" == "strip" & "`_gf_vars'" == "mpg rep78")"' `"over(rep78) handed on: vars `_gf_vars', `_gf_opts'"'
+    local s05_a 1
+    foreach s05_p in jitter|60 jitterseed|7 mean|1 median|1 stack|0 horizontal|0 colors|navy msymbol|D msize|small vlist|mpg {
+        tokenize "`s05_p'", parse("|")
+        mata: st_local("s05_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s05_a = `s05_a' & `s05_b'
+    }
+    _w59_expect Q5905-2 "(`s05_a' == 1)" `"the strip's own options in its plot: `_gf_plot'"'
+    capture noisily _dash_extra strip mpg trunk turn, horizontal stack
+    _w59_expect Q5905-2 "(_rc == 0 & r(N) == 74 & r(n_groups) == 3)" "three variables: rc `=_rc' N `r(N)' n_groups `r(n_groups)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s05_a", strofreal(strpos(st_local("_gf_opts"), "ylabel( 3 " + char(34) + "Mileage (mpg)" + char(34) + " 2 " + char(34) + "Trunk space (cu. ft.)" + char(34) + " 1 " + char(34) + "Turn circle (ft.)" + char(34) + ", angle(horizontal))") > 0 & strpos(st_local("_gf_opts"), "xtitle(" + char(34) + char(34) + ")") > 0 & strpos(st_local("_gf_plot"), char(34) + "stack" + char(34) + ":" + char(34) + "1" + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "horizontal" + char(34) + ":" + char(34) + "1" + char(34)) > 0))
+    _w59_expect Q5905-2 "(`s05_a' == 1)" `"three variables, turned, handed on: `_gf_opts' and `_gf_plot'"'
+    capture noisily _dash_extra strip mpg, over(rep78) missing
+    _w59_expect Q5905-2 "(_rc == 0 & r(N) == 74 & r(n_groups) == 6)" "missing: rc `=_rc' N `r(N)' n_groups `r(n_groups)'"
+    capture noisily _dash_extra strip rep78 mpg
+    _w59_expect Q5905-2 "(_rc == 0 & r(N) == 74)" "a row with one value is drawn: rc `=_rc' N `r(N)'"
+    foreach s05_c in "mpg [fweight=rep78]|101" "mpg, jitter(-1)|198" "mpg, jitter(x)|198" "mpg, jitterseed(a)|198" "mpg, over(nosuch)|111" "mpg, over(foreign rep78)|103" "make|109" "mpg if price > 1e9|2000" "mpg, jitter(0)|0" {
+        tokenize "`s05_c'", parse("|")
+        capture noisily _dash_extra strip `1'
+        _w59_expect Q5905-2 "(_rc == `3')" "strip `1': rc `=_rc', expected `3'"
+    }
+    capture noisily dash strip mpg, kernel(gaussian)
+    _w59_expect Q5905-2 "(_rc == 198)" "strip, kernel(): rc `=_rc', expected 198"
+    _w59_done Q5905-2 "strip's places, labels and options are as typed"
+
+    // ------------------------------------------------------------
+    // Q5905-3: each type saves a page, under by() too, and both join a
+    // dashboard with a filter and a link.
+    // ------------------------------------------------------------
+    capture noisily dash ellipse price length, over(rep78) missing by(foreign) saving("`w59_work'/q59053a.html", replace)
+    _w59_expect Q5905-3 "(_rc == 0 & r(N) == 74 & r(n_groups) == 6)" "dash ellipse, by(): rc `=_rc' N `r(N)' n_groups `r(n_groups)'"
+    capture confirm file "`w59_work'/q59053a.html"
+    _w59_expect Q5905-3 "(_rc == 0)" "dash ellipse saved no page"
+    capture noisily dash strip mpg trunk, over(s05_grp) by(foreign) stack mean saving("`w59_work'/q59053b.html", replace)
+    _w59_expect Q5905-3 "(_rc == 0 & r(N) == 74 & r(n_groups) == 2)" "dash strip, by(): rc `=_rc' N `r(N)' n_groups `r(n_groups)'"
+    capture confirm file "`w59_work'/q59053b.html"
+    _w59_expect Q5905-3 "(_rc == 0)" "dash strip saved no page"
+    capture dash clear
+    capture noisily dash ellipse mpg weight, over(foreign) name(q59053e)
+    _w59_expect Q5905-3 "(_rc == 0)" "dash ellipse, name() rc `=_rc'"
+    capture noisily dash strip mpg, over(rep78) jitter(50) jitterseed(3) median name(q59053s)
+    _w59_expect Q5905-3 "(_rc == 0)" "dash strip, name() rc `=_rc'"
+    capture noisily dash build, saving("`w59_work'/q59053c.html") replace filter(foreign, type(dropdown)) link(_all)
+    _w59_expect Q5905-3 "(_rc == 0)" "dash build of both rc `=_rc'"
+    cert_file_has "`w59_work'/q59053c.html", needle("dash_x_ellipse")
+    _w59_expect Q5905-3 "(r(found) == 1)" "the built page lacks the page function dash_x_ellipse"
+    _w59_done Q5905-3 "both types save a page and join a filtered, linked dashboard"
+
+    foreach s05_f in q59053a q59053b q59053c {
+        capture erase "`w59_work'/`s05_f'.html"
+    }
+    capture drop s05_grp
+    capture dash clear
+    display as text "S05 end " c(current_date) " " c(current_time)
+}
+* ==== end S05 ====
 
 * ==== append new blocks above this line ====
 

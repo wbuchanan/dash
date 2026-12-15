@@ -310,14 +310,16 @@ def _dash_extra_list(options, name):
     return text.split("\t") if text else []
 
 
-def _dash_extra_look(options, n=1):
+def _dash_extra_look(options, n=1, alpha=0.75):
     """The fill and outline of a type's *n* series from the options typed
-    (``color()`` both, ``fcolor()``, ``lcolor()``, each a list a series;
-    ``fintensity()`` is the fill's opacity in percent, ``lwidth()`` the
-    outline's width): ``{"fill": [...], "line": [...], "alpha",
-    "width"}``.  With none typed, the series take ``_DASH_EXTRA_SAFE`` in
-    order and a dark outline of the same colour is left to the caller
-    (``line`` None)."""
+    (``colors`` both, ``fcolors``, ``lcolors``, each a list a series --
+    the type's ``color()``, ``fcolor()``, ``lcolor()``, written under
+    names dash does not read as one colour;
+    ``fintensity()`` is the fill's opacity in percent, *alpha* with none
+    typed; ``lwidth()`` the outline's width): ``{"fill": [...], "line":
+    [...], "alpha", "width"}``.  With none typed, the series take
+    ``_DASH_EXTRA_SAFE`` in order and a dark outline of the same colour
+    is left to the caller (``line`` None)."""
     def colours(name):
         out = []
         for word in re.findall(r'"[^"]*"|\S+', str(options.get(name) or "")):
@@ -326,10 +328,9 @@ def _dash_extra_look(options, n=1):
             if hexv:
                 out.append(hexv)
         return out
-    both = colours("color")
-    fill = colours("fcolor") or both or list(_DASH_EXTRA_SAFE)
-    line = colours("lcolor") or both or None
-    alpha = 0.75
+    both = colours("colors")
+    fill = colours("fcolors") or both or list(_DASH_EXTRA_SAFE)
+    line = colours("lcolors") or both or None
     try:
         alpha = min(1.0, max(0.0, float(options.get("fintensity")) / 100.0))
     except (TypeError, ValueError):
@@ -364,21 +365,30 @@ def _dash_extra_keys(fig, r, labels, fills, lines, alpha):
 
 
 def _dash_extra_density_spec(mapper, options, yvar):
-    """The part of the page function's spec that dash ridgeline and dash
-    violin share, from the plot's options (``_dash_extra.ado``): the
-    variables, ``over()``'s variable, its levels and their labels, the
-    kernel, the bandwidth, the number of points.  Returns ``(spec, the
-    variables, the columns read)``."""
-    vars_ = str(options.get("vlist") or yvar).split()
-    over = str(options.get("over") or "")
-    spec = {"vars": vars_, "kernel": str(options.get("kernel")
-                                         or "epanechnikov"),
-            "n": int(float(options.get("n") or 100)),
-            "common": 1 if str(options.get("common") or "") == "1" else 0}
+    """The page function's spec that dash ridgeline and dash violin
+    share, from the plot's options (``_dash_extra.ado``): the groups
+    (``_dash_extra_group_spec``), the kernel, the bandwidth, the number
+    of points.  Returns ``(spec, the variables, the columns read)``."""
+    spec, vars_, cols = _dash_extra_group_spec(options, yvar)
+    spec.update({"kernel": str(options.get("kernel") or "epanechnikov"),
+                 "n": int(float(options.get("n") or 100)),
+                 "common": 1 if str(options.get("common") or "") == "1"
+                 else 0})
     try:
         spec["bw"] = float(options.get("bw"))
     except (TypeError, ValueError):
         spec["bw"] = 0.0
+    return spec, vars_, cols
+
+
+def _dash_extra_group_spec(options, yvar):
+    """The groups of a type that draws one thing a group, as its page
+    function reads them, from the plot's options (``_dash_extra.ado``):
+    the variables, ``over()``'s variable, its levels and their labels,
+    the weight.  Returns ``(spec, the variables, the columns read)``."""
+    vars_ = str(options.get("vlist") or yvar).split()
+    over = str(options.get("over") or "")
+    spec = {"vars": vars_}
     if over:
         spec.update({"over": over,
                      "levels": _dash_extra_list(options, "olevels"),
@@ -485,8 +495,195 @@ def _map_violin(self, fig, source, yvar, xvar, options, view=None,
     return r
 
 
+def _dash_extra_column(source, stem, values):
+    """Add *values*, one a row, to *source* as a working column of this
+    layer's own, named from *stem* past any name the source holds (as a
+    jittered scatter's points are added, ``_linked_jitter_columns``).
+    Returns the column's name."""
+    name, k = "%s_%s" % (_DASH_RP, stem), 1
+    while name in source.data:
+        k += 1
+        name = "%s_%s_%d" % (_DASH_RP, stem, k)
+    source.data[name] = np.asarray(values, dtype=float)
+    return name
+
+
+def _dash_extra_rgb(colour):
+    """``#rrggbb`` as the ``"r g b"`` text a twoway colour option holds."""
+    return " ".join(str(int(colour[i:i + 2], 16)) for i in (1, 3, 5))
+
+
+def _dash_extra_points(mapper, fig, source, ycol, xcol, options, colour,
+                       view, color_idx):
+    """The points of a type, one a row of *source*, as twoway scatter
+    draws its markers: the scheme's symbol, size and outline, the type's
+    ``msymbol()`` and ``msize()``, in the hex *colour*.  Drawn from
+    *source* itself, a row with no number in *xcol* or *ycol* not drawn,
+    so the points are the rows a filter keeps and a linked graph
+    selects.  Returns the renderer."""
+    opts = {"mcolor": _dash_extra_rgb(colour)}
+    for k in ("msymbol", "msize"):
+        if options.get(k) not in (None, ""):
+            opts[k] = options[k]
+    marker, hollow, factor = mapper._marker_traits(color_idx, opts)
+    kw = dict(x=xcol, y=ycol, source=source, marker=marker,
+              size=mapper.scheme.default_marker_size(color_idx),
+              fill_color=colour, line_color=colour,
+              alpha=mapper._scheme_alpha(color_idx, "scatter"),
+              line_width=mapper.scheme.plot_line_width(color_idx, "mark"))
+    if view is not None:
+        kw["view"] = view
+    r = fig.scatter(**kw)
+    mapper._apply_marker_opts(r, opts, traits=(
+        hollow, factor, mapper._marker_symbol_name(color_idx, opts)))
+    return r
+
+
+def _map_ellipse(self, fig, source, yvar, xvar, options, view=None,
+                 color_idx=0):
+    """dash ellipse: the points, and over them one ellipse a group (a
+    level of ``over()``, or all rows): the data's at ``level`` percent,
+    or under ``mean`` the means'.  ``noscatter`` leaves the points out,
+    ``nofill`` the fill.
+
+    The ellipses are the page's ``dash_x_ellipse``; the points are the
+    layer's rows, each in its group's colour.  Returns the ellipses'
+    renderer."""
+    from bokeh.models import CustomJSTransform
+    from bokeh.transform import transform
+    P = _DASH_RP + "_"
+    spec, _vars, cols = _dash_extra_group_spec(options, yvar)
+    spec.pop("vars")
+    over = spec.get("over")
+    spec.update({"var": yvar, "x": xvar,
+                 "level": float(options.get("level") or 95),
+                 "mean": 1 if str(options.get("mean") or "") == "1" else 0,
+                 "n": int(float(options.get("n") or 100))})
+    labels = (list(spec["labels"]) + (["."] if spec.get("miss") else [])
+              if over else [])
+    # The fill is faint, as the band of a confidence interval is.
+    look = _dash_extra_look(options, max(1, len(labels)), alpha=0.2)
+    lines = look["line"] or look["fill"]
+    spec["paint"] = {"fill": look["fill"], "line": lines}
+    src, spec, names = _dash_extra_source("ellipse", source, view, spec,
+                                          cols + [xvar])
+    if str(options.get("noscatter") or "") != "1":
+        # Each row's group (every row of the source, so that a filter
+        # leaves the points their colours), and its x where it is drawn.
+        own = _dash_cmd_data("ellipse",
+                             {c: source.data[c] for c in names},
+                             dict(spec, points=1))
+        gcol = _dash_extra_column(source, "eg", own[P + "g"])
+        xcol = _dash_extra_column(source, "ex", own[P + "px"])
+        pts = _dash_extra_points(self, fig, source, yvar, xcol, options,
+                                 lines[0], view, color_idx)
+        paint = transform(gcol, CustomJSTransform(
+            args={"colors": lines}, func=_DASH_SHAPE_COLOR_JS[0],
+            v_func=_DASH_SHAPE_COLOR_JS[1]))
+        pts.glyph.fill_color = paint
+        pts.glyph.line_color = paint
+    r = fig.patches(xs=P + "xs", ys=P + "ys", source=src,
+                    fill_color=P + "fill",
+                    fill_alpha=0.0 if str(options.get("nofill") or "") == "1"
+                    else look["alpha"],
+                    line_color=P + "line",
+                    line_width=look["width"] if options.get("lwidth")
+                    else 1.5,
+                    nonselection_fill_alpha=0.05,
+                    nonselection_line_alpha=_NONSELECTION_ALPHA)
+    _dash_extra_keys(fig, r, labels, look["fill"], lines, look["alpha"])
+    _dash_extra_hull(r, [P + "x0", P + "x1"], [P + "y0", P + "y1"])
+    fields = ([(P + "label", _dash_var_label(self.variable_labels, over,
+                                             over))] if over else []) + [
+        (P + "n", "rows"), (P + "level", "level"),
+        (P + "mx", "mean of " + _dash_var_label(self.variable_labels, xvar,
+                                                xvar)),
+        (P + "my", "mean of " + _dash_var_label(self.variable_labels, yvar,
+                                                yvar))]
+    _dash_extra_wire(fig, r, "ellipse", source, view, spec, names,
+                     [(t, "@{%s}" % c) for c, t in fields], fields)
+    return r
+
+
+def _map_strip(self, fig, source, yvar, xvar, options, view=None,
+               color_idx=0):
+    """dash strip: one point a row and variable, at its value and at its
+    group's place (a level of ``over()``, the variables side by side; or
+    a variable).  ``jitter`` spreads the points at random over that
+    percent of a group's room (seeded by ``jitterseed``), ``stack``
+    stands the rows of one value side by side; ``mean`` and ``median``
+    draw a mark across each group; ``horizontal`` turns the graph.
+
+    The places and the marks are the page's ``dash_x_strip``.  A point is
+    its row, selected and filtered as a scatter's; its place is a column
+    of this layer's own on the rows' source, kept when a filter moves.
+    Returns the first variable's points."""
+    P = _DASH_RP + "_"
+    spec, vars_, cols = _dash_extra_group_spec(options, yvar)
+    hz = str(options.get("horizontal") or "") == "1"
+    stack = str(options.get("stack") or "") == "1"
+    spec["horizontal"] = 1 if hz else 0
+    full = dict(spec, prefix=_DASH_RP, row_id=_ROW_ID_COLUMN)
+    names = list(dict.fromkeys([c for c in cols if c] + [_ROW_ID_COLUMN]))
+    lost = [c for c in names if c not in source.data]
+    if lost:
+        raise ValueError("dash: the layer's rows hold no variable "
+                         + ", ".join(lost))
+    own = _dash_cmd_data("strip", {c: source.data[c] for c in names},
+                         dict(full, points=1, stack=1 if stack else 0))
+    try:
+        pct = max(0.0, min(100.0, float(options.get("jitter") or 0)))
+    except (TypeError, ValueError):
+        pct = 0.0
+    rng = np.random.default_rng(_jitter_seed(options))
+    series = len(vars_) if spec.get("over") else 1
+    look = _dash_extra_look({"colors": options.get("colors")}, series)
+    first = None
+    for vi, var in enumerate(vars_):
+        pos = np.asarray(own[P + "p%d" % vi], dtype=float)
+        if pct and not stack:
+            pos = pos + rng.uniform(-1.0, 1.0, len(pos)) \
+                * own[P + "half"][0] * pct / 100.0
+        col = _dash_extra_column(source, "sp", pos)
+        r = _dash_extra_points(
+            self, fig, source, col if hz else var, var if hz else col,
+            options, look["fill"][vi % len(look["fill"])], view,
+            color_idx + vi)
+        first = first or r
+    _dash_extra_keys(fig, first, [
+        _dash_var_label(self.variable_labels, v, v) for v in vars_]
+        if series > 1 else [], look["fill"], look["fill"], 1.0)
+    marks = [(c, dash) for k, c, dash in (
+        ("mean", P + "mean", "solid"), ("median", P + "med", "dashed"))
+        if str(options.get(k) or "") == "1"]
+    # The marks' rows also tell the axes how far the groups reach (half a
+    # place past the first and the last), so they are counted, and a
+    # line that is not seen is drawn along them, with no mark asked for.
+    src, spec, names = _dash_extra_source("strip", source, view, spec, cols)
+    a, b = ("y", "x") if hz else ("x", "y")
+    drawn = [fig.segment(**{a + "0": P + "a0", a + "1": P + "a1",
+                            b + "0": c, b + "1": c}, source=src,
+                         line_color="#222222", line_width=2,
+                         line_dash=dash, line_alpha=1.0 if marks else 0.0)
+             for c, dash in (marks or [(P + "med", "solid")])]
+    for extra in drawn[0 if not marks else 1:]:
+        extra._dash_no_hover = True
+    m = drawn[0]
+    _dash_extra_hull(m, [P + "x0", P + "x1"], [P + "y0", P + "y1"])
+    if marks:
+        what = (_dash_var_label(self.variable_labels, spec["over"],
+                                spec["over"]) if spec.get("over")
+                else "variable")
+        fields = [(P + "label", what), (P + "n", "rows"),
+                  (P + "mean", "mean"), (P + "med", "median")]
+        _dash_extra_wire(fig, m, "strip", source, view, spec, names,
+                         [(t, "@{%s}" % c) for c, t in fields], fields)
+    return first
+
+
 _DASH_EXTRA_TYPES = {"hexbin": _map_hexbin, "heatmap": _map_heatmap,
-                     "ridgeline": _map_ridgeline, "violin": _map_violin}
+                     "ridgeline": _map_ridgeline, "violin": _map_violin,
+                     "ellipse": _map_ellipse, "strip": _map_strip}
 for _dash_extra_k, _dash_extra_fn in _DASH_EXTRA_TYPES.items():
     setattr(GlyphMapper, "map_" + _dash_extra_k, _dash_extra_fn)
 del _dash_extra_k, _dash_extra_fn

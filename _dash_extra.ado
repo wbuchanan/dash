@@ -63,7 +63,7 @@ program _dash_extra, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another type's grammar is
     // a program in memory.
-    local _ex_own hexbin heatmap ridgeline violin
+    local _ex_own hexbin heatmap ridgeline violin ellipse strip
     if !`: list _ex_type in _ex_own' capture program list _dash_extra_k_`_ex_type'
     else capture
     if _rc {
@@ -452,6 +452,116 @@ program _dash_extra_k_heatmap, rclass
 end
 
 // ================================================================
+// _dash_extra_places <lab_sc> <touse> <ridge> <missing> "<stat>" <desc>
+//                    "<over>" <varlist>  -- the groups of a type that
+// draws one thing a group along a group axis (ridgeline, violin, strip)
+// ================================================================
+// <over> is over()'s text as typed, "" for none: one variable, numeric or
+// string, whose levels are the groups (r(111) not found, r(103) more
+// than one, as graph box's over(); <missing> 1 keeps the rows with no
+// level as a last group); without it each variable of <varlist> is a
+// group.  <ridge> 1: over() with more than one variable is refused.
+// <stat> (mean, median or "") orders the groups by that statistic, least
+// first, and <desc> 1 reverses the order.  A row is drawn when it has a
+// level and a value of at least one variable; none left is r(2000).
+//
+// Leaves the groups' labels, parted by tabs, in the string scalar
+// <lab_sc> and sets the caller's locals _ex_vars (the variables in drawn
+// order), _ex_vlabels (their labels, parted by tabs), _ex_over,
+// _ex_olevels _ex_olabels _ex_otype _ex_omiss (_dash_extra_levels'; ""
+// and 0 without over()), _ex_ngroups (the places on the group axis) and
+// _ex_N (the rows drawn).
+// ================================================================
+program _dash_extra_places
+    version 19
+    gettoken lab_sc 0 : 0
+    gettoken touse 0 : 0
+    gettoken ridge 0 : 0
+    gettoken keepmiss 0 : 0
+    gettoken stat 0 : 0
+    gettoken desc 0 : 0
+    gettoken otext 0 : 0
+    local vars `0'
+    local nv : word count `vars'
+    local over ""
+    if `: length local otext' {
+        capture unab over : `otext', max(1)
+        if _rc == 103 {
+            display as error "too many variables specified"
+            exit 103
+        }
+        else if _rc unab over : `otext', max(1)
+        if `ridge' & `nv' > 1 {
+            display as error "over() may not be combined with more than one variable"
+            exit 198
+        }
+        if !`keepmiss' markout `touse' `over', strok
+    }
+    tempvar any
+    quietly generate byte `any' = 0
+    foreach v of local vars {
+        quietly replace `any' = 1 if !missing(`v')
+    }
+    quietly replace `touse' = 0 if !`any'
+    _dash_extra_rows `touse'
+    local N = r(N)
+    local v1 : word 1 of `vars'
+    if "`over'" != "" {
+        mata: _dash_extra_levels("`over'", "`touse'", `keepmiss', "`stat'" != "" ? "`v1'" : "", "`stat'", `desc')
+        local ngroups `_ex_nlev'
+        mata: st_strscalar(st_local("lab_sc"), st_local("_ex_olabels") + (`_ex_omiss' ? (st_local("_ex_olabels") != "" ? char(9) : "") + "." : ""))
+    }
+    else {
+        if "`stat'" != "" {
+            // The variables in the order of their statistic.
+            tempname sv
+            matrix `sv' = J(`nv', 2, .)
+            local i 0
+            foreach v of local vars {
+                local ++i
+                quietly summarize `v' if `touse', detail
+                matrix `sv'[`i', 1] = cond("`stat'" == "median", r(p50), r(mean))
+                matrix `sv'[`i', 2] = `i'
+            }
+            mata: st_local("ord", invtokens(strofreal(order(st_matrix(st_local("sv")), (1, 2))')))
+            local sorted ""
+            foreach j of local ord {
+                local sorted `sorted' `: word `j' of `vars''
+            }
+            local vars `sorted'
+        }
+        if `desc' {
+            local rev ""
+            foreach v of local vars {
+                local rev `v' `rev'
+            }
+            local vars `rev'
+        }
+        local ngroups `nv'
+        local _ex_olevels ""
+        local _ex_olabels ""
+        local _ex_otype ""
+        local _ex_omiss 0
+    }
+    mata: _xl = J(1, 0, "")
+    foreach v of local vars {
+        mata: _xl = _xl, (st_varlabel("`v'") != "" ? st_varlabel("`v'") : "`v'")
+    }
+    mata: st_local("vlabels", invtokens(subinstr(_xl, char(9), " "), char(9)))
+    mata: mata drop _xl
+    if "`over'" == "" mata: st_strscalar(st_local("lab_sc"), st_local("vlabels"))
+    c_local _ex_vars `vars'
+    c_local _ex_vlabels : copy local vlabels
+    c_local _ex_over `over'
+    c_local _ex_olevels : copy local _ex_olevels
+    c_local _ex_olabels : copy local _ex_olabels
+    c_local _ex_otype `_ex_otype'
+    c_local _ex_omiss `_ex_omiss'
+    c_local _ex_ngroups `ngroups'
+    c_local _ex_N `N'
+end
+
+// ================================================================
 // _dash_extra_density <opts_sc> <lab_sc> <touse> <ridge> <wtype> <wvar>
 //                     <varlist>  -- what dash ridgeline and dash violin
 // share
@@ -474,13 +584,12 @@ end
 // positive", r(198); over()'s variable not found r(111), more than one
 // r(103).  bwidth(0) takes the rule's bandwidth, as kdensity's does.
 //
-// Leaves the options to hand on in <opts_sc>, the groups' labels, parted
-// by tabs, in the string scalar <lab_sc>, the plot's pairs in the Mata
-// global _xp, and sets the caller's locals _ex_vars (the variables in
-// drawn order), _ex_over, _ex_ngroups (the places on the group axis),
-// _ex_N (the rows drawn) and _ex_rbw (the bandwidth typed, or the one
-// bandwidth of a graph of one group or under common -- kdensity's own
-// -- else missing).
+// Leaves the options to hand on in <opts_sc>, the groups' labels in
+// <lab_sc> (_dash_extra_places), the plot's pairs in the Mata global
+// _xp, and sets the caller's locals _ex_vars, _ex_over, _ex_ngroups,
+// _ex_N (_dash_extra_places') and _ex_rbw (the bandwidth typed, or the
+// one bandwidth of a graph of one group or under common -- kdensity's
+// own -- else missing).
 // ================================================================
 program _dash_extra_density
     version 19
@@ -538,77 +647,22 @@ program _dash_extra_density
             exit 198
         }
     }
-    local over ""
-    if `_ct_n_over' {
-        unab over : `_ct_over', max(1)
-        if `ridge' & `nv' > 1 {
-            display as error "over() may not be combined with more than one variable"
-            exit 198
-        }
-        if !`_ct_n_missing' markout `touse' `over', strok
-    }
-    tempvar any
-    quietly generate byte `any' = 0
-    foreach v of local vars {
-        quietly replace `any' = 1 if !missing(`v')
-    }
-    quietly replace `touse' = 0 if !`any'
-    _dash_extra_rows `touse'
-    local N = r(N)
+    _dash_extra_places `lab_sc' `touse' `ridge' `_ct_n_missing' "`stat'" `_ct_n_descending' `"`_ct_over'"' `vars'
+    local vars `_ex_vars'
+    local over `_ex_over'
+    local ngroups `_ex_ngroups'
+    local N `_ex_N'
+    local vlabels : copy local _ex_vlabels
     local w ""
     if "`wtype'" != "" local w [`wtype'=`wv']
     local v1 : word 1 of `vars'
-    if "`over'" != "" {
-        mata: _dash_extra_levels("`over'", "`touse'", `_ct_n_missing', "`stat'" != "" ? "`v1'" : "", "`stat'", `_ct_n_descending')
-        local ngroups `_ex_nlev'
-        mata: st_strscalar(st_local("lab_sc"), st_local("_ex_olabels") + (`_ex_omiss' ? (st_local("_ex_olabels") != "" ? char(9) : "") + "." : ""))
-    }
-    else {
-        if "`stat'" != "" {
-            // The variables in the order of their statistic.
-            tempname sv
-            matrix `sv' = J(`nv', 2, .)
-            local i 0
-            foreach v of local vars {
-                local ++i
-                quietly summarize `v' if `touse', detail
-                matrix `sv'[`i', 1] = cond("`stat'" == "median", r(p50), r(mean))
-                matrix `sv'[`i', 2] = `i'
-            }
-            mata: st_local("ord", invtokens(strofreal(order(st_matrix(st_local("sv")), (1, 2))')))
-            local sorted ""
-            foreach j of local ord {
-                local sorted `sorted' `: word `j' of `vars''
-            }
-            local vars `sorted'
-        }
-        if `_ct_n_descending' {
-            local rev ""
-            foreach v of local vars {
-                local rev `v' `rev'
-            }
-            local vars `rev'
-        }
-        local ngroups `nv'
-        local _ex_olevels ""
-        local _ex_olabels ""
-        local _ex_otype ""
-        local _ex_omiss 0
-    }
-    mata: _xl = J(1, 0, "")
-    foreach v of local vars {
-        mata: _xl = _xl, (st_varlabel("`v'") != "" ? st_varlabel("`v'") : "`v'")
-    }
-    mata: st_local("vlabels", invtokens(subinstr(_xl, char(9), " "), char(9)))
-    mata: mata drop _xl
-    if "`over'" == "" mata: st_strscalar(st_local("lab_sc"), st_local("vlabels"))
     local rbw .
     if `bw' > 0 local rbw `bw'
     else if `nv' == 1 & (`_ct_n_common' | `ngroups' == 1) {
         capture quietly kdensity `v1' if `touse' `w', nograph kernel(`kernel')
         if !_rc local rbw = r(bwidth)
     }
-    mata: _xp = ("vlist", "`vars'", "vlabels", st_local("vlabels"), "over", "`over'", "olevels", st_local("_ex_olevels"), "olabels", st_local("_ex_olabels"), "otype", "`_ex_otype'", "omiss", "`_ex_omiss'", "kernel", "`kernel'", "bw", _dash_extra_num(`bw'), "n", "`n'", "common", "`_ct_n_common'", "weight", "`wtype'", "wexp", "`wv'", "color", st_local("_ct_color"), "fcolor", st_local("_ct_fcolor"), "lcolor", st_local("_ct_lcolor"), "lwidth", st_local("_ct_lwidth"), "fintensity", st_local("_ct_fintensity"))
+    mata: _xp = ("vlist", "`vars'", "vlabels", st_local("vlabels"), "over", "`over'", "olevels", st_local("_ex_olevels"), "olabels", st_local("_ex_olabels"), "otype", "`_ex_otype'", "omiss", "`_ex_omiss'", "kernel", "`kernel'", "bw", _dash_extra_num(`bw'), "n", "`n'", "common", "`_ct_n_common'", "weight", "`wtype'", "wexp", "`wv'", "colors", st_local("_ct_color"), "fcolors", st_local("_ct_fcolor"), "lcolors", st_local("_ct_lcolor"), "lwidth", st_local("_ct_lwidth"), "fintensity", st_local("_ct_fintensity"))
     c_local _ex_vars `vars'
     c_local _ex_over `over'
     c_local _ex_ngroups `ngroups'
@@ -740,6 +794,153 @@ program _dash_extra_k_violin, rclass
     return scalar N = `_ex_N'
     return scalar n_groups = `_ex_ngroups'
     return scalar bwidth = `_ex_rbw'
+end
+
+// ================================================================
+// _dash_extra_k_ellipse  -- dash ellipse yvar xvar [, over(groupvar)]
+// ================================================================
+// One ellipse a group over the group's points: the data's ellipse at
+// level(#) percent (c(level); the points z with (z - m)' S^-1 (z - m)
+// equal to the chi-squared quantile with 2 degrees of freedom), or under
+// mean the ellipse of the means (Hotelling's).  Own options: over()
+// (numeric or string; missing keeps the rows with no level as a last
+// group), level(#) (refused outside 10 to 99.99 in Stata's words for a
+// level, r(198)), mean, noscatter (no points), nofill, n(#) the vertices
+// (100; below 8 takes that default), the look color() fcolor() lcolor()
+// lwidth() fintensity() (a list a group) and the points' msymbol()
+// msize().  r(N) the rows drawn, r(level), r(n_groups).
+// ================================================================
+program _dash_extra_k_ellipse, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    syntax varlist(min=2 max=2 numeric) [fweight aweight]
+    gettoken yv xv : varlist
+    local xv `xv'
+    _dash_extra_weight wv `weight' `exp'
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "over:over level:level mean:mean! noscatter:noscatter! nofill:nofill! n:n missing:missing! color:color fcolor:fcolor lcolor:lcolor lwidth:lwidth fintensity:fintensity msymbol:msymbol msize:msize")
+    local level = c(level)
+    if `_ct_n_level' {
+        capture confirm number `_ct_level'
+        if _rc local level 0
+        else local level = `_ct_level'
+        if !(`level' >= 10 & `level' <= 99.99) {
+            display as error "level() must be between 10 and 99.99 inclusive"
+            exit 198
+        }
+    }
+    local n 100
+    if `_ct_n_n' {
+        capture confirm integer number `_ct_n'
+        if _rc {
+            display as error "option n() incorrectly specified"
+            exit 198
+        }
+        if `_ct_n' >= 8 local n = `_ct_n'
+    }
+    local over ""
+    if `_ct_n_over' {
+        capture unab over : `_ct_over', max(1)
+        if _rc == 103 {
+            display as error "too many variables specified"
+            exit 103
+        }
+        else if _rc unab over : `_ct_over', max(1)
+        if !`_ct_n_missing' markout `touse' `over', strok
+    }
+    _dash_extra_rows `touse' `yv' `xv'
+    local N = r(N)
+    local ngroups 1
+    local _ex_olevels ""
+    local _ex_olabels ""
+    local _ex_otype ""
+    local _ex_omiss 0
+    if "`over'" != "" {
+        mata: _dash_extra_levels("`over'", "`touse'", `_ct_n_missing', "", "", 0)
+        local ngroups `_ex_nlev'
+    }
+    tempname rest_sc
+    mata: st_strscalar(st_local("rest_sc"), st_local("_ct_rest"))
+    mata: _xp = ("over", "`over'", "olevels", st_local("_ex_olevels"), "olabels", st_local("_ex_olabels"), "otype", "`_ex_otype'", "omiss", "`_ex_omiss'", "level", _dash_extra_num(`level'), "mean", "`_ct_n_mean'", "noscatter", "`_ct_n_noscatter'", "nofill", "`_ct_n_nofill'", "n", "`n'", "weight", "`weight'", "wexp", "`wv'", "colors", st_local("_ct_color"), "fcolors", st_local("_ct_fcolor"), "lcolors", st_local("_ct_lcolor"), "lwidth", st_local("_ct_lwidth"), "fintensity", st_local("_ct_fintensity"), "msymbol", st_local("_ct_msymbol"), "msize", st_local("_ct_msize"))
+    _dash_extra_by `touse' 0 `rest_sc'
+    mata: _xp = _xp, ("byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    mata: _dash_extra_plot("ellipse", "`yv'", "`xv'", _xp, "`over' `wv' `_ex_byvars'")
+    mata: mata drop _xp
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    capture scalar drop `rest_sc'
+    return scalar N = `N'
+    return scalar level = `level'
+    return scalar n_groups = `ngroups'
+end
+
+// ================================================================
+// _dash_extra_k_strip  -- dash strip varlist [, over(groupvar)]
+// ================================================================
+// One point a row and variable, at its value along the value axis and at
+// its group's place along the group axis: the places are over()'s
+// levels, the variables side by side in each; without over() each
+// variable has a place.  Own options: over() and missing
+// (_dash_extra_places), jitter(#) (the points spread at random over #
+// percent of the room a group has; 0, the default, in a line) with
+// jitterseed(#), stack (the rows of one value side by side, no
+// randomness), horizontal, mean and median (a mark across each group at
+// that statistic), and the markers' mcolor() (a list a variable)
+// msymbol() msize().  The group axis is labelled and the axes titled as
+// dash violin's.  r(N) the rows drawn, r(n_groups) the places.
+// ================================================================
+program _dash_extra_k_strip, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    syntax varlist(numeric)
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "over:over missing:missing! jitter:jitter jitterseed:jitterseed stack:stack! horizontal:horizontal! mean:mean! median:median! mcolor:mcolor msymbol:msymbol msize:msize")
+    local jitter 0
+    if `_ct_n_jitter' {
+        capture confirm number `_ct_jitter'
+        if _rc local jitter -1
+        else local jitter = `_ct_jitter'
+        if `jitter' < 0 {
+            display as error "option jitter() incorrectly specified"
+            exit 198
+        }
+    }
+    local seed ""
+    if `_ct_n_jitterseed' {
+        capture confirm integer number `_ct_jitterseed'
+        if _rc {
+            display as error "option jitterseed() incorrectly specified"
+            exit 198
+        }
+        local seed = `_ct_jitterseed'
+    }
+    local hz `_ct_n_horizontal'
+    tempname rest_sc lab_sc
+    mata: st_strscalar(st_local("rest_sc"), st_local("_ct_rest"))
+    mata: st_strscalar(st_local("lab_sc"), "")
+    capture noisily _dash_extra_places `lab_sc' `touse' 0 `_ct_n_missing' "" 0 `"`_ct_over'"' `varlist'
+    if _rc {
+        local rc = _rc
+        capture scalar drop `rest_sc' `lab_sc'
+        exit `rc'
+    }
+    local v1 : word 1 of `_ex_vars'
+    local onevar = cond(`: word count `_ex_vars'' == 1 & "`_ex_over'" != "", "`v1'", "")
+    local ga = cond(`hz', "y", "x")
+    local va = cond(`hz', "x", "y")
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_strscalar(st_local("rest_sc")), "`ga'", st_strscalar(st_local("lab_sc")), `hz', "`_ex_over'"))
+    mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_strscalar(st_local("rest_sc")), "`va'", "", 0, "`onevar'"))
+    _dash_extra_by `touse' 0 `rest_sc'
+    mata: _xp = ("vlist", "`_ex_vars'", "vlabels", st_local("_ex_vlabels"), "over", "`_ex_over'", "olevels", st_local("_ex_olevels"), "olabels", st_local("_ex_olabels"), "otype", "`_ex_otype'", "omiss", "`_ex_omiss'", "jitter", _dash_extra_num(`jitter'), "jitterseed", "`seed'", "stack", "`_ct_n_stack'", "horizontal", "`hz'", "mean", "`_ct_n_mean'", "median", "`_ct_n_median'", "colors", st_local("_ct_mcolor"), "msymbol", st_local("_ct_msymbol"), "msize", st_local("_ct_msize"), "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    mata: _dash_extra_plot("strip", "`v1'", "`v1'", _xp, "`_ex_vars' `_ex_over' `_ex_byvars'")
+    mata: mata drop _xp
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    capture scalar drop `rest_sc' `lab_sc'
+    return scalar N = `_ex_N'
+    return scalar n_groups = `_ex_ngroups'
 end
 
 // ================================================================

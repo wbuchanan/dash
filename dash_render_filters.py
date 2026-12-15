@@ -4535,24 +4535,55 @@ function dash_x_heatmap(frame, spec) {
     out[P + "tc"] = vs.map(v => (hi > lo && (v - lo) / (hi - lo) > 0.55) ? "#ffffff" : "#000000");
     return out;
 }
-// The groups a density type draws (ridgeline, violin): the rows of each
-// variable of spec.vars, with a number there and a weight above zero
-// under spec.wvar, split by the levels of spec.over (spec.levels, texts;
-// spec.otype "num" or "str"; with spec.miss the rows with no level are a
-// last group); without spec.over a variable is one group.  [{li, vi,
-// vals, w, ids}], the levels in order and the variables within a level;
-// a level no row has is there with no value.
-function dash_x_groups(frame, spec) {
+// The group each row of a grouped type is in: the index of its level of
+// spec.over among spec.levels (texts; spec.otype "num" or "str"), the
+// index after the last for a row with no level under spec.miss, 0 for
+// every row without spec.over; -1 for a row not drawn (not among
+// spec.rows, a weight under spec.wvar not above zero, no level without
+// spec.miss, a level not listed).  One number a row of the frame.
+function dash_x_row_levels(frame, spec) {
     const rid = frame[spec.row_id] || [];
     const keep = spec.rows ? new Set(spec.rows) : null;
     const w = spec.wvar ? (frame[spec.wvar] || []) : null;
-    const vars = spec.vars || [];
     const levels = spec.over ? (spec.levels || []) : [null];
-    const nl = levels.length + ((spec.over && spec.miss) ? 1 : 0);
     const str = spec.otype === "str";
     const at = new Map();
     levels.forEach((l, i) => at.set(str ? String(l) : Number(l), i));
     const oc = spec.over ? (frame[spec.over] || []) : null;
+    const n = rid.length;
+    const out = new Array(n);
+    for (let i = 0; i < n; i++) {
+        let li = 0;
+        if ((keep && !keep.has(rid[i])) || (w && !(w[i] > 0))) li = -1;
+        else if (oc) {
+            const o = oc[i];
+            const none = o === null || o === undefined || (str ? o === "" : !Number.isFinite(o));
+            if (none) li = spec.miss ? levels.length : -1;
+            else {
+                li = at.get(str ? String(o) : Number(o));
+                if (li === undefined) li = -1;
+            }
+        }
+        out[i] = li;
+    }
+    return out;
+}
+// How many groups spec.over makes: its levels, and one more for the rows
+// with no level under spec.miss; 1 without spec.over.
+function dash_x_level_count(spec) {
+    return spec.over ? (spec.levels || []).length + (spec.miss ? 1 : 0) : 1;
+}
+// The groups a type of one value a group draws (ridgeline, violin,
+// strip): the rows of each variable of spec.vars with a number there,
+// split by their group (dash_x_row_levels); without spec.over a variable
+// is one group.  [{li, vi, vals, w, ids}], the levels in order and the
+// variables within a level; a level no row has is there with no value.
+function dash_x_groups(frame, spec) {
+    const rid = frame[spec.row_id] || [];
+    const w = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const vars = spec.vars || [];
+    const lv = dash_x_row_levels(frame, spec);
+    const nl = dash_x_level_count(spec);
     const out = [];
     for (let li = 0; li < nl; li++) {
         for (let vi = 0; vi < vars.length; vi++) {
@@ -4561,20 +4592,8 @@ function dash_x_groups(frame, spec) {
     }
     const n = rid.length;
     for (let i = 0; i < n; i++) {
-        if (keep && !keep.has(rid[i])) continue;
-        if (w && !(w[i] > 0)) continue;
-        let li = 0;
-        if (oc) {
-            const o = oc[i];
-            const none = o === null || o === undefined || (str ? o === "" : !Number.isFinite(o));
-            if (none) {
-                if (!spec.miss) continue;
-                li = levels.length;
-            } else {
-                li = at.get(str ? String(o) : Number(o));
-                if (li === undefined) continue;
-            }
-        }
+        const li = lv[i];
+        if (li < 0) continue;
         for (let vi = 0; vi < vars.length; vi++) {
             const v = (frame[vars[vi]] || [])[i];
             if (v === null || v === undefined || !Number.isFinite(v)) continue;
@@ -4698,6 +4717,27 @@ function dash_x_ridgeline(frame, spec) {
     });
     return out;
 }
+// Where the groups of a type with a group axis stand (violin, strip).
+// The places are the levels of spec.over at 1, 2, ... (under spec.
+// horizontal the first at the highest), the variables of spec.vars side
+// by side within a level; without spec.over each variable has a place.
+// {of(li, vi) the centre of level li's variable vi, half the half-width
+// one group may take}.
+function dash_x_places(spec) {
+    const nv = (spec.vars || []).length;
+    const over = !!spec.over;
+    const nl = over ? dash_x_level_count(spec) : nv;
+    const slots = over ? nv : 1;
+    const hz = !!spec.horizontal;
+    return {
+        half: 0.4 / slots * (slots > 1 ? 0.92 : 1),
+        of: (li, vi) => {
+            const k = over ? li : vi;
+            const place = hz ? nl - k : k + 1;
+            return place + (over ? (vi - (nv - 1) / 2) * (0.8 / slots) * (hz ? -1 : 1) : 0);
+        },
+    };
+}
 // dash violin: one violin a group and variable, the group's density
 // mirrored about its place.  The places are the levels of spec.over (1,
 // 2, ...; under spec.horizontal the first at the top), the variables of
@@ -4715,16 +4755,14 @@ function dash_x_ridgeline(frame, spec) {
 function dash_x_violin(frame, spec) {
     const P = spec.prefix + "_";
     const gs = dash_x_densities(dash_x_groups(frame, spec), spec);
+    const at = dash_x_places(spec);
     const names = ["xs", "ys", "c", "q1", "med", "q3", "lo", "hi", "label", "series", "n", "bw", "members", "x0", "x1", "y0", "y1", "fill", "line"];
     const paint = spec.paint || {};
     const tint = (list, i) => (list && list.length) ? list[i % list.length] : "#0072B2";
     const out = {};
     for (const c of names) out[P + c] = [];
-    const nv = (spec.vars || []).length;
     const over = !!spec.over;
-    const nl = over ? gs.length / Math.max(1, nv) : nv;
-    const slots = over ? nv : 1;
-    const half = 0.4 / slots * (slots > 1 ? 0.92 : 1);
+    const half = at.half;
     const how = spec.scale || "area";
     const tall = (g) => {
         let t = 0;
@@ -4737,9 +4775,7 @@ function dash_x_violin(frame, spec) {
     const side = spec.side || "both";
     const hz = !!spec.horizontal;
     for (const g of gs) {
-        const li = over ? g.li : g.vi;
-        const place = hz ? nl - li : li + 1;
-        const c = place + (over ? (g.vi - (nv - 1) / 2) * (0.8 / slots) * (hz ? -1 : 1) : 0);
+        const c = at.of(g.li, g.vi);
         const own = tall(g);
         const unit = how === "width" ? own : (tops.get(g.vi) || 0);
         const k = (how === "count" ? g.n : 1);
@@ -4779,7 +4815,172 @@ function dash_x_violin(frame, spec) {
     }
     return out;
 }
-const DASH_CMD = {hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
+// dash ellipse: one ellipse a group of rows with a number in spec.var
+// (y) and spec.x, the groups dash_x_row_levels'.  The ellipse is the
+// set of points z with (z - m)' S^-1 (z - m) = c2, m the means and S the
+// covariance matrix of the group's rows as correlate reckons them (a
+// weight under spec.wvar: an fweight's sum is the rows, an aweight is
+// scaled to them).  c2 for the data's ellipse at spec.level percent is
+// the chi-squared quantile with 2 degrees of freedom, -2 ln(1 - p); under
+// spec.mean, the ellipse of the means, Hotelling's (n - 1) / n *
+// ((1 - p)^(-2 / (n - 2)) - 1).  One row a group: P_xs, P_ys (spec.n
+// vertices; empty for fewer than two rows, or three under spec.mean),
+// P_label, P_series (the group's index), P_n, P_mx, P_my, P_sdx, P_sdy,
+// P_rho, P_level, P_members, the box P_x0, P_x1, P_y0, P_y1 and P_fill,
+// P_line, the group's colours of spec.paint ({fill, line}).  With
+// spec.points, instead, one number a row of the frame: P_g the row's
+// group (0 for a row not drawn) and P_px its x (NaN for a row not
+// drawn), for the points under the ellipses.
+function dash_x_ellipse(frame, spec) {
+    const P = spec.prefix + "_";
+    const rid = frame[spec.row_id] || [];
+    const yc = frame[spec.var] || [], xc = frame[spec.x] || [];
+    const w = spec.wvar ? (frame[spec.wvar] || []) : null;
+    const lv = dash_x_row_levels(frame, spec);
+    const nl = dash_x_level_count(spec);
+    if (spec.points) {
+        const g = [], px = [];
+        for (let i = 0; i < rid.length; i++) {
+            const on = lv[i] >= 0 && xc[i] !== null && Number.isFinite(xc[i]);
+            g.push(on ? lv[i] : 0); px.push(on ? xc[i] : NaN);
+        }
+        return {[P + "g"]: g, [P + "px"]: px};
+    }
+    const gs = [];
+    for (let li = 0; li < nl; li++) gs.push({x: [], y: [], w: [], ids: []});
+    for (let i = 0; i < rid.length; i++) {
+        if (lv[i] < 0 || !Number.isFinite(xc[i]) || !Number.isFinite(yc[i])
+            || xc[i] === null || yc[i] === null) continue;
+        const g = gs[lv[i]];
+        g.x.push(xc[i]); g.y.push(yc[i]); g.w.push(w ? w[i] : 1); g.ids.push(rid[i]);
+    }
+    const names = ["xs", "ys", "label", "series", "n", "mx", "my", "sdx", "sdy", "rho", "level", "members", "x0", "x1", "y0", "y1", "fill", "line"];
+    const out = {};
+    for (const c of names) out[P + c] = [];
+    const paint = spec.paint || {};
+    const tint = (list, i) => (list && list.length) ? list[i % list.length] : "#0072B2";
+    const level = Number(spec.level) > 0 ? Number(spec.level) : 95;
+    const p = Math.min(0.999999, level / 100);
+    const m = Math.max(8, Math.trunc(Number(spec.n) || 100));
+    gs.forEach((g, li) => {
+        const k = g.x.length;
+        let W = 0, mx = 0, my = 0;
+        for (let j = 0; j < k; j++) { W += g.w[j]; mx += g.w[j] * g.x[j]; my += g.w[j] * g.y[j]; }
+        mx = k ? mx / W : NaN; my = k ? my / W : NaN;
+        let sxx = 0, syy = 0, sxy = 0;
+        for (let j = 0; j < k; j++) {
+            const dx = g.x[j] - mx, dy = g.y[j] - my;
+            sxx += g.w[j] * dx * dx; syy += g.w[j] * dy * dy; sxy += g.w[j] * dx * dy;
+        }
+        const n = (w && spec.wkind === "fweight") ? W : k;
+        const f = n > 1 ? n / (n - 1) / W : NaN;
+        const sx = Math.sqrt(sxx * f), sy = Math.sqrt(syy * f);
+        const rho = (sx > 0 && sy > 0) ? Math.max(-1, Math.min(1, sxy * f / (sx * sy))) : 0;
+        const c2 = spec.mean
+            ? (n > 2 ? (n - 1) / n * (Math.pow(1 - p, -2 / (n - 2)) - 1) : NaN)
+            : -2 * Math.log(1 - p);
+        const xs = [], ys = [];
+        let x0 = mx, x1 = mx, y0 = my, y1 = my;
+        if (Number.isFinite(c2) && Number.isFinite(sx) && Number.isFinite(sy)) {
+            const c = Math.sqrt(c2), t = Math.sqrt(1 - rho * rho);
+            for (let j = 0; j < m; j++) {
+                const a = 2 * Math.PI * j / m, u = Math.cos(a), v = Math.sin(a);
+                const x = mx + c * sx * u, y = my + c * sy * (rho * u + t * v);
+                xs.push(x); ys.push(y);
+                if (x < x0) x0 = x; if (x > x1) x1 = x;
+                if (y < y0) y0 = y; if (y > y1) y1 = y;
+            }
+        }
+        out[P + "xs"].push(xs); out[P + "ys"].push(ys);
+        out[P + "label"].push(spec.over ? dash_x_level_label(spec, li) : "");
+        out[P + "series"].push(li);
+        out[P + "n"].push(n);
+        out[P + "mx"].push(mx); out[P + "my"].push(my);
+        out[P + "sdx"].push(sx); out[P + "sdy"].push(sy);
+        out[P + "rho"].push(k > 1 ? rho : NaN);
+        out[P + "level"].push(level);
+        out[P + "members"].push(g.ids);
+        out[P + "x0"].push(x0); out[P + "x1"].push(x1);
+        out[P + "y0"].push(y0); out[P + "y1"].push(y1);
+        out[P + "fill"].push(tint(paint.fill, li));
+        out[P + "line"].push(tint(paint.line, li));
+    });
+    return out;
+}
+// dash strip.  With spec.points, where each row's point stands on the
+// group axis: one column a variable of spec.vars, P_p0, P_p1, ..., a
+// number a row of the frame -- the place of its group (dash_x_places),
+// NaN for a row not drawn -- and P_half, the half-width a group may take
+// (one number).  Under spec.stack the rows of one group with one value
+// stand side by side about the place, P_step apart (one number: a
+// twentieth of a place, less when the longest pile would not fit).
+// Without spec.points, the marks: one row a group and variable, P_c (its
+// place), P_a0 and P_a1 (the ends of a mark across the place), P_mean,
+// P_med, P_label, P_series (the variable's index), P_n, P_members and
+// the box P_x0, P_x1, P_y0, P_y1 (swapped under spec.horizontal).
+function dash_x_strip(frame, spec) {
+    const P = spec.prefix + "_";
+    const at = dash_x_places(spec);
+    const vars = spec.vars || [];
+    const out = {};
+    if (spec.points) {
+        const rid = frame[spec.row_id] || [];
+        const lv = dash_x_row_levels(frame, spec);
+        const piles = [];
+        let longest = 1;
+        vars.forEach((v, vi) => {
+            const col = frame[v] || [];
+            const pos = new Array(rid.length).fill(NaN);
+            const ties = new Map();
+            for (let i = 0; i < rid.length; i++) {
+                if (lv[i] < 0 || col[i] === null || !Number.isFinite(col[i])) continue;
+                pos[i] = at.of(lv[i], vi);
+                if (!spec.stack) continue;
+                const key = lv[i] + "|" + col[i];
+                const pile = ties.get(key) || [];
+                pile.push(i); ties.set(key, pile);
+                if (pile.length > longest) longest = pile.length;
+            }
+            out[P + "p" + vi] = pos;
+            piles.push(ties);
+        });
+        const step = Math.min(0.05, 2 * at.half * 0.95 / longest);
+        piles.forEach((ties, vi) => {
+            for (const pile of ties.values()) {
+                pile.forEach((i, j) => { out[P + "p" + vi][i] += (j - (pile.length - 1) / 2) * step; });
+            }
+        });
+        out[P + "half"] = [at.half];
+        out[P + "step"] = [step];
+        return out;
+    }
+    const gs = dash_x_groups(frame, spec);
+    const names = ["c", "a0", "a1", "mean", "med", "label", "series", "n", "members", "x0", "x1", "y0", "y1"];
+    for (const c of names) out[P + c] = [];
+    const hz = !!spec.horizontal;
+    const over = !!spec.over;
+    for (const g of gs) {
+        const c = at.of(g.li, g.vi);
+        const ws = g.w || g.vals.map(() => 1);
+        const wk = g.w ? spec.wkind : "";
+        let lo = Infinity, hi = -Infinity;
+        for (const v of g.vals) { if (v < lo) lo = v; if (v > hi) hi = v; }
+        out[P + "c"].push(c);
+        out[P + "a0"].push(c - at.half * 0.9); out[P + "a1"].push(c + at.half * 0.9);
+        out[P + "mean"].push(g.vals.length ? dash_stat_value(g.vals, ws, wk, "mean", !!g.w) : NaN);
+        out[P + "med"].push(g.vals.length ? dash_stat_value(g.vals, ws, wk, "median", !!g.w) : NaN);
+        out[P + "label"].push(over ? dash_x_level_label(spec, g.li) : String((spec.labels || [])[g.vi]));
+        out[P + "series"].push(g.vi);
+        out[P + "n"].push((g.w && spec.wkind === "fweight") ? g.w.reduce((a, b) => a + b, 0) : g.vals.length);
+        out[P + "members"].push(g.ids);
+        out[P + (hz ? "y0" : "x0")].push(c - at.half);
+        out[P + (hz ? "y1" : "x1")].push(c + at.half);
+        out[P + (hz ? "x0" : "y0")].push(g.vals.length ? lo : NaN);
+        out[P + (hz ? "x1" : "y1")].push(g.vals.length ? hi : NaN);
+    }
+    return out;
+}
+const DASH_CMD = {hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, ellipse: dash_x_ellipse, strip: dash_x_strip, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,
