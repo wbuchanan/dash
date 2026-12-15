@@ -4980,7 +4980,161 @@ function dash_x_strip(frame, spec) {
     }
     return out;
 }
-const DASH_CMD = {hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, ellipse: dash_x_ellipse, strip: dash_x_strip, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
+// A curve through the points (xs[j], ys[j]), xs rising, at the places
+// at: the cubic of Fritsch and Carlson, which is monotone wherever the
+// points are (so it never passes above the higher or below the lower of
+// two neighbours).  A place outside xs takes the end's value.
+function dash_x_monotone(xs, ys, at) {
+    const n = xs.length;
+    if (n < 2) return at.map(() => (n ? ys[0] : NaN));
+    const h = [], d = [];
+    for (let j = 0; j < n - 1; j++) { h.push(xs[j + 1] - xs[j]); d.push((ys[j + 1] - ys[j]) / h[j]); }
+    const m = new Array(n);
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let j = 1; j < n - 1; j++) m[j] = d[j - 1] * d[j] <= 0 ? 0 : (d[j - 1] + d[j]) / 2;
+    for (let j = 0; j < n - 1; j++) {
+        if (d[j] === 0) { m[j] = 0; m[j + 1] = 0; continue; }
+        const a = m[j] / d[j], b = m[j + 1] / d[j];
+        const q = a * a + b * b;
+        if (q > 9) { const t = 3 / Math.sqrt(q); m[j] = t * a * d[j]; m[j + 1] = t * b * d[j]; }
+    }
+    let j = 0;
+    return at.map(x => {
+        if (x <= xs[0]) return ys[0];
+        if (x >= xs[n - 1]) return ys[n - 1];
+        while (j < n - 2 && x > xs[j + 1]) j++;
+        while (j > 0 && x < xs[j]) j--;
+        const t = (x - xs[j]) / h[j], t2 = t * t, t3 = t2 * t;
+        return (2 * t3 - 3 * t2 + 1) * ys[j] + (t3 - 2 * t2 + t) * h[j] * m[j]
+            + (-2 * t3 + 3 * t2) * ys[j + 1] + (t3 - t2) * h[j] * m[j + 1];
+    });
+}
+// dash stackarea and dash streamgraph: the series stacked along x.  The
+// series are the variables of spec.vars, or under spec.over the levels
+// of that variable (dash_x_row_levels) of the one variable; under
+// spec.reverse in the other order.  A series' value at an x is the sum
+// of its rows there (a row with no number adds nothing); the x are
+// spec.grid when given (the build's, kept when a filter moves), else the
+// distinct x of the rows, rising.  Under spec.percent a value is its
+// share, in percent, of the sum of the sizes of all values at that x.
+// spec.baseline "" (stackarea): values of zero or more are stacked up
+// from zero and values below zero down from it.  "silhouette": the
+// stack is centred, its foot at minus half the total; "wiggle": its foot
+// at -(1 / (k + 1)) * sum over series i = 1..k of (k - i + 1) * value i
+// (Byron and Wattenberg's); a value below zero counts as zero under
+// either.  Under spec.smooth each series is first drawn through its
+// values by dash_x_monotone at eight places an interval (never below
+// zero where no value is).
+//
+// One row a series: P_xs, P_ys (the outline: its upper edge, then its
+// lower edge back), P_label, P_series (its index as drawn), P_total (the
+// sum of its rows' values), P_n (its rows), P_members, P_fill (its colour of
+// spec.paint.fill) and the box P_x0, P_x1, P_y0, P_y1.  With spec.flat,
+// instead, one row an x: P_x, and for series k P_t<k> (its upper edge),
+// P_v<k> (its value) and P_s<k> (its share of the x's total, percent).
+function dash_x_stack(frame, spec) {
+    const P = spec.prefix + "_";
+    const rid = frame[spec.row_id] || [];
+    const xc = frame[spec.x] || [];
+    const lv = dash_x_row_levels(frame, spec);
+    const vars = spec.vars || [];
+    const over = !!spec.over;
+    const k = over ? dash_x_level_count(spec) : vars.length;
+    let grid = spec.grid;
+    if (!grid) {
+        const seen = new Set();
+        for (let i = 0; i < rid.length; i++) {
+            if (lv[i] >= 0 && xc[i] !== null && Number.isFinite(xc[i])) seen.add(xc[i]);
+        }
+        grid = Array.from(seen).sort((a, b) => a - b);
+    }
+    const at = new Map();
+    grid.forEach((x, j) => at.set(x, j));
+    let ser = [];
+    for (let s = 0; s < k; s++) {
+        ser.push({v: new Array(grid.length).fill(0), ids: [],
+                  label: over ? dash_x_level_label(spec, s) : String((spec.labels || [])[s]), fill: s});
+    }
+    for (let i = 0; i < rid.length; i++) {
+        if (lv[i] < 0) continue;
+        const j = at.get(xc[i]);
+        if (j === undefined) continue;
+        for (let s = 0; s < k; s++) {
+            if (over && s !== lv[i]) continue;
+            const y = (frame[over ? vars[0] : vars[s]] || [])[i];
+            if (y === null || y === undefined || !Number.isFinite(y)) continue;
+            ser[s].v[j] += y; ser[s].ids.push(rid[i]);
+        }
+    }
+    if (spec.reverse) ser = ser.reverse();
+    for (const q of ser) q.total = q.v.reduce((a, b) => a + b, 0);
+    const base = spec.baseline || "";
+    let xs = grid;
+    if (spec.smooth && grid.length > 2) {
+        xs = [];
+        for (let j = 0; j < grid.length - 1; j++) {
+            for (let t = 0; t < 8; t++) xs.push(grid[j] + (grid[j + 1] - grid[j]) * t / 8);
+        }
+        xs.push(grid[grid.length - 1]);
+        for (const q of ser) {
+            const floor = Math.min(0, ...q.v);
+            q.v = dash_x_monotone(grid, q.v, xs).map(v => Math.max(floor, v));
+        }
+    }
+    const m = xs.length;
+    if (base) for (const q of ser) q.v = q.v.map(v => Math.max(0, v));
+    const size = new Array(m).fill(0), sum = new Array(m).fill(0);
+    for (const q of ser) for (let j = 0; j < m; j++) { size[j] += Math.abs(q.v[j]); sum[j] += q.v[j]; }
+    for (const q of ser) q.share = q.v.map((v, j) => size[j] > 0 ? 100 * v / size[j] : 0);
+    if (spec.percent) for (const q of ser) q.v = q.share.slice();
+    const up = new Array(m).fill(0), down = new Array(m).fill(0);
+    if (base) {
+        for (let j = 0; j < m; j++) {
+            let foot = 0;
+            if (base === "wiggle") {
+                ser.forEach((q, i) => { foot -= (k - i) * q.v[j]; });
+                foot /= (k + 1);
+            } else {
+                for (const q of ser) foot -= q.v[j] / 2;
+            }
+            up[j] = foot;
+        }
+    }
+    for (const q of ser) {
+        q.lo = new Array(m); q.hi = new Array(m);
+        for (let j = 0; j < m; j++) {
+            if (q.v[j] >= 0 || base) { q.lo[j] = up[j]; up[j] += q.v[j]; q.hi[j] = up[j]; }
+            else { q.hi[j] = down[j]; down[j] += q.v[j]; q.lo[j] = down[j]; }
+        }
+    }
+    const out = {};
+    if (spec.flat) {
+        out[P + "x"] = xs.slice();
+        ser.forEach((q, i) => {
+            out[P + "t" + i] = q.hi; out[P + "v" + i] = q.v; out[P + "s" + i] = q.share;
+        });
+        return out;
+    }
+    const names = ["xs", "ys", "label", "series", "total", "n", "members", "fill", "x0", "x1", "y0", "y1"];
+    for (const c of names) out[P + c] = [];
+    const fills = (spec.paint || {}).fill || [];
+    ser.forEach((q, i) => {
+        let y0 = Infinity, y1 = -Infinity;
+        for (let j = 0; j < m; j++) { if (q.lo[j] < y0) y0 = q.lo[j]; if (q.hi[j] > y1) y1 = q.hi[j]; }
+        out[P + "xs"].push(xs.concat(xs.slice().reverse()));
+        out[P + "ys"].push(q.hi.concat(q.lo.slice().reverse()));
+        out[P + "label"].push(q.label);
+        out[P + "series"].push(i);
+        out[P + "total"].push(q.total);
+        out[P + "n"].push(q.ids.length);
+        out[P + "members"].push(q.ids);
+        out[P + "fill"].push(fills.length ? fills[q.fill % fills.length] : "#0072B2");
+        out[P + "x0"].push(m ? xs[0] : NaN); out[P + "x1"].push(m ? xs[m - 1] : NaN);
+        out[P + "y0"].push(m ? y0 : NaN); out[P + "y1"].push(m ? y1 : NaN);
+    });
+    return out;
+}
+const DASH_CMD = {hexbin: dash_x_hexbin, heatmap: dash_x_heatmap, ridgeline: dash_x_ridgeline, violin: dash_x_violin, ellipse: dash_x_ellipse, strip: dash_x_strip, stackarea: dash_x_stack, streamgraph: dash_x_stack, c_cchart: dash_c_qc, c_pchart: dash_c_qc, c_rchart: dash_c_qc, c_xchart: dash_c_qc, c_shewhart: dash_c_qc, c_serrbar: dash_c_qc, c_cusum: dash_c_qc, c_sts_graph: dash_c_sts, c_sts: dash_c_sts, c_ac: dash_c_corr, c_pac: dash_c_corr, c_xcorr: dash_c_corr, c_roctab: dash_c_roc, c_roccomp: dash_c_roc, c_quantile: dash_c_quantile, c_histogram: dash_c_histogram, c_kdensity: dash_c_kdensity, c_lpoly: dash_c_lpoly, c_qnorm: dash_c_qnorm, c_pnorm: dash_c_pnorm, c_qchi: dash_c_qchi, c_pchi: dash_c_pchi, c_qqplot: dash_c_qqplot, c_symplot: dash_c_symplot, c_spikeplot: dash_c_spikeplot, c_grmeanby: dash_c_grmeanby, c_dotplot: dash_c_dotplot};
 // The shapes of one aggregated layer and its category axis (WP-52 SE-1):
 // {shapes, axis} over frame (equal-length columns by variable name, with
 // the row-id column spec.row_id) for spec (kind, stats, over, flags,

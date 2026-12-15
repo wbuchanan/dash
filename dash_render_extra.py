@@ -681,9 +681,104 @@ def _map_strip(self, fig, source, yvar, xvar, options, view=None,
     return first
 
 
+def _dash_extra_stack(self, key, fig, source, yvar, xvar, options, view):
+    """The layer of dash stackarea and dash streamgraph (*key*): one area
+    a series -- a variable, or a level of ``over()`` -- stacked along x,
+    and over each area's upper edge a line that is not seen, which
+    answers the pointer with the series' value and share at that x.
+
+    The stack is the page's ``dash_x_stack``, on the x of the build's
+    rows, which a filter keeps.  A click on an area selects the series'
+    rows; a box or a lasso selects nothing here (D138).  Returns the
+    areas' renderer."""
+    P = _DASH_RP + "_"
+    spec, vars_, cols = _dash_extra_group_spec(options, yvar)
+    over = spec.get("over")
+    spec.update({"x": xvar,
+                 "percent": 1 if key == "stackarea"
+                 and str(options.get("percent") or "") == "1" else 0,
+                 "reverse": 1 if str(options.get("reverse") or "") == "1"
+                 else 0,
+                 "smooth": 1 if str(options.get("smooth") or "") == "1"
+                 else 0,
+                 "baseline": str(options.get("baseline") or "")
+                 if key == "streamgraph" else ""})
+    if key == "streamgraph" and not spec["baseline"]:
+        spec["baseline"] = "silhouette"
+    k = (len(spec["levels"]) + spec["miss"]) if over else len(vars_)
+    look = _dash_extra_look(options, max(1, k), alpha=0.85)
+    spec["paint"] = {"fill": look["fill"]}
+    cols = cols + [xvar]
+    # The x of the build's rows: the grid every later count is made on.
+    _src, first, names = _dash_extra_source(
+        key, source, view, dict(spec, flat=1, smooth=0), cols)
+    spec["grid"] = [float(v) for v in _src.data[P + "x"]]
+    src, spec, names = _dash_extra_source(key, source, view, spec, cols)
+    _dash_extra_cap(self, k * len(spec["grid"]), "points of the areas")
+    r = fig.patches(xs=P + "xs", ys=P + "ys", source=src,
+                    fill_color=P + "fill", fill_alpha=look["alpha"],
+                    line_color=(look["line"] or ["#ffffff"])[0],
+                    line_width=look["width"] if options.get("lwidth")
+                    else 0.5,
+                    nonselection_fill_alpha=_NONSELECTION_ALPHA,
+                    nonselection_line_alpha=_NONSELECTION_ALPHA)
+    labels = [str(t) for t in src.data[P + "label"]]
+    fills = list(src.data[P + "fill"])
+    _dash_extra_keys(fig, r, labels, fills, fills, look["alpha"])
+    _dash_extra_hull(r, [P + "x0", P + "x1"], [P + "y0", P + "y1"])
+    fields = [(P + "label", "series"), (P + "total", "total"),
+              (P + "n", "rows")]
+    _dash_extra_wire(fig, r, key, source, view, spec, names, [], fields)
+    # The areas answer through the lines below, each x its own values.
+    r._dash_no_hover = True
+    flat, fspec, fnames = _dash_extra_source(key, source, view,
+                                             dict(spec, flat=1), cols)
+    xrow, xfmt = _dash_hover_row(
+        P + "x", _dash_var_label(self.variable_labels, xvar, xvar),
+        self.formats.get(xvar, ""), self.date_vars.get(xvar, ""),
+        self.storage_types.get(xvar, ""), None)
+    what = "share" if spec["percent"] else "value"
+    for i, text in enumerate(labels):
+        edge = fig.line(x=P + "x", y=P + "t%d" % i, source=flat,
+                        line_alpha=0.0, line_width=6)
+        if i == 0:
+            edge._dash_agg_source = flat
+            edge._dash_agg_config = {"type": "cmd", "key": key,
+                                     "spec": fspec, "cols": fnames}
+            edge._dash_agg_rows = GlyphMapper._agg_member_ids(source, view)
+        rows = [("series", text), xrow, (what, "@{%sv%d}" % (P, i))]
+        if not spec["percent"]:
+            rows.append(("share", "@{%ss%d}{0.0}%%" % (P, i)))
+        # (The figure's hover builder makes the tool: _dash_build_hover.)
+        edge._dash_shape_hover = rows
+        edge._dash_shape_hover_mode = "vline"
+        edge._dash_shape_hover_formats = {xfmt[0]: xfmt[1]} if xfmt else {}
+    return r
+
+
+def _map_stackarea(self, fig, source, yvar, xvar, options, view=None,
+                   color_idx=0):
+    """dash stackarea: the series stacked up from zero (a value below
+    zero down from it); ``percent`` stacks each x's shares.  See
+    ``_dash_extra_stack``."""
+    return _dash_extra_stack(self, "stackarea", fig, source, yvar, xvar,
+                             options, view)
+
+
+def _map_streamgraph(self, fig, source, yvar, xvar, options, view=None,
+                     color_idx=0):
+    """dash streamgraph: the series stacked about a moving baseline
+    (``baseline``: silhouette or wiggle), ``smooth`` drawing each through
+    its values by a curve.  See ``_dash_extra_stack``."""
+    return _dash_extra_stack(self, "streamgraph", fig, source, yvar, xvar,
+                             options, view)
+
+
 _DASH_EXTRA_TYPES = {"hexbin": _map_hexbin, "heatmap": _map_heatmap,
                      "ridgeline": _map_ridgeline, "violin": _map_violin,
-                     "ellipse": _map_ellipse, "strip": _map_strip}
+                     "ellipse": _map_ellipse, "strip": _map_strip,
+                     "stackarea": _map_stackarea,
+                     "streamgraph": _map_streamgraph}
 for _dash_extra_k, _dash_extra_fn in _DASH_EXTRA_TYPES.items():
     setattr(GlyphMapper, "map_" + _dash_extra_k, _dash_extra_fn)
 del _dash_extra_k, _dash_extra_fn

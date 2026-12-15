@@ -486,6 +486,124 @@ class TestEllipseAndStrip:
             [2.2, 1.8, 1.2, 0.8] if hz else [0.8, 1.2, 1.8, 2.2])
 
 
+class TestStacks:
+    """dash_x_stack against pandas' sums and the stacks, shares and
+    baselines reckoned here."""
+
+    _SUB = _AUTO[_AUTO["rep78"].notna()]
+
+    def _sums(self, shift=0.0):
+        t = (self._SUB.assign(v=self._SUB["price"] - shift)
+             .pivot_table(index="rep78", columns="foreign", values="v",
+                          aggfunc="sum", fill_value=0.0))
+        return t.index.to_numpy(float), t[0].to_numpy(float), \
+            t[1].to_numpy(float)
+
+    def _frame(self, shift=0.0):
+        f = _frame(self._SUB, ["price", "rep78", "foreign", "mpg"])
+        f["price"] = f["price"] - shift
+        return f
+
+    def test_the_sums_stacked_from_zero(self):
+        x, a, b = self._sums()
+        spec = _group_spec(vars=["price"], x="rep78",
+                           paint={"fill": ["#111111", "#222222"]})
+        got = dr._dash_cmd_data("stackarea", self._frame(), spec)
+        assert got[_P + "label"] == ["Domestic", "Foreign"]
+        assert got[_P + "fill"] == ["#111111", "#222222"]
+        assert got[_P + "total"] == [a.sum(), b.sum()]
+        assert got[_P + "n"] == [48, 21]
+        # An area's outline: its upper edge, then its lower edge back.
+        assert got[_P + "xs"][0] == list(x) + list(x[::-1])
+        assert got[_P + "ys"][0] == list(a) + [0.0] * 5
+        assert got[_P + "ys"][1] == list(a + b) + list(a[::-1])
+        assert (got[_P + "y0"], got[_P + "y1"]) == (
+            [0.0, a.min()], [a.max(), (a + b).max()])
+        assert sorted(got[_P + "members"][1]) == [
+            100 + i for i in np.flatnonzero(self._SUB["foreign"] == 1)]
+        # One row an x: each series' upper edge, value and share.
+        flat = dr._dash_cmd_data("stackarea", self._frame(),
+                                 dict(spec, flat=1))
+        assert flat[_P + "x"] == list(x)
+        assert (flat[_P + "v0"], flat[_P + "t1"]) == (list(a), list(a + b))
+        assert flat[_P + "s1"] == pytest.approx(100 * b / (a + b))
+        # percent: the shares stacked; reverse: the other order.
+        pct = dr._dash_cmd_data("stackarea", self._frame(),
+                                dict(spec, percent=1, reverse=1, flat=1))
+        assert pct[_P + "t0"] == pytest.approx(100 * b / (a + b))
+        assert pct[_P + "t1"] == pytest.approx([100.0] * 5)
+        # A value below zero is stacked down from zero, apart from those
+        # above it.
+        x, a, b = self._sums(6000.0)
+        neg = dr._dash_cmd_data("stackarea", self._frame(6000.0),
+                                dict(spec, flat=1))
+        up = np.zeros(5)
+        down = np.zeros(5)
+        for k, v in enumerate((a, b)):
+            top = np.where(v >= 0, up + v, down)
+            up, down = up + np.maximum(v, 0), down + np.minimum(v, 0)
+            assert neg[_P + "t%d" % k] == pytest.approx(top)
+        # The build's x are kept: a filter's rows leave an x with no row
+        # at zero.  Several variables are a series each.
+        kept = dr._dash_cmd_data("stackarea", self._frame(), dict(
+            spec, flat=1, grid=list(x), rows=[
+                100 + i for i in np.flatnonzero(
+                    self._SUB["rep78"].to_numpy() >= 3)]))
+        assert kept[_P + "x"] == list(x)
+        assert kept[_P + "v0"][:2] == [0.0, 0.0] and kept[_P + "v0"][2] > 0
+        two = dr._dash_cmd_data("stackarea", self._frame(), {
+            "vars": ["price", "mpg"], "x": "rep78",
+            "labels": ["Price", "Mileage"]})
+        assert two[_P + "label"] == ["Price", "Mileage"]
+        assert two[_P + "total"] == [float(self._SUB["price"].sum()),
+                                     float(self._SUB["mpg"].sum())]
+
+    def test_the_two_baselines(self):
+        x, a, b = self._sums()
+        c = self._SUB.groupby("rep78")["mpg"].sum().to_numpy(float)
+        spec = {"vars": ["price", "mpg"], "x": "rep78", "over": None,
+                "labels": ["p", "m"], "flat": 1}
+        spec.pop("over")
+        p = a + b
+        sil = dr._dash_cmd_data("streamgraph", self._frame(),
+                                dict(spec, baseline="silhouette"))
+        # Centred: the foot at minus half the total.
+        assert sil[_P + "t0"] == pytest.approx(-(p + c) / 2 + p)
+        assert sil[_P + "t1"] == pytest.approx((p + c) / 2)
+        wig = dr._dash_cmd_data("streamgraph", self._frame(),
+                                dict(spec, baseline="wiggle"))
+        # Byron and Wattenberg's: -(1 / (k + 1)) sum (k - i + 1) f_i.
+        foot = -(2 * p + 1 * c) / 3
+        assert wig[_P + "t0"] == pytest.approx(foot + p)
+        assert wig[_P + "t1"] == pytest.approx(foot + p + c)
+        # A value below zero counts as zero.
+        low = dr._dash_cmd_data("streamgraph", self._frame(1e6),
+                                dict(spec, baseline="silhouette"))
+        assert low[_P + "v0"] == [0.0] * 5
+        assert low[_P + "t1"] == pytest.approx(c / 2)
+
+    def test_a_smooth_series_passes_through_its_values(self):
+        x, a, b = self._sums()
+        spec = _group_spec(vars=["price"], x="rep78", baseline="silhouette",
+                           smooth=1, flat=1)
+        got = dr._dash_cmd_data("streamgraph", self._frame(), spec)
+        xs = np.asarray(got[_P + "x"])
+        v = np.asarray(got[_P + "v0"])
+        # Eight places an interval, the values at the x themselves, and
+        # between two neighbours never outside them.
+        assert len(xs) == 8 * 4 + 1 and list(xs[::8]) == list(x)
+        assert v[::8] == pytest.approx(a)
+        for j in range(4):
+            part = v[8 * j:8 * j + 9]
+            assert part.min() >= min(a[j], a[j + 1]) - 1e-6
+            assert part.max() <= max(a[j], a[j + 1]) + 1e-6
+        # The series' total is its rows', not the curve's.
+        tot = dr._dash_cmd_data("streamgraph", self._frame(),
+                                dict(spec, flat=0))
+        assert tot[_P + "total"] == [a.sum(), b.sum()]
+        assert len(tot[_P + "xs"][0]) == 2 * 33
+
+
 class TestTheLayers:
 
     def test_hexagons_a_key_and_the_axes(self, tmp_path):
@@ -709,6 +827,53 @@ class TestTheLayers:
         assert not hasattr(hold, "_dash_agg_config")
         assert hold._dash_rows_hull["y"] == [_P + "y0", _P + "y1"]
         assert not p._dash_shape_keys
+
+    def test_stacked_areas_and_their_edges(self, tmp_path):
+        from bokeh.models import HoverTool
+        opts = {"vlist": "mpg price", "vlabels": "Mileage\tPrice",
+                "percent": "0", "reverse": "0"}
+        plot = {"type": "stackarea", "yvar": "mpg", "xvar": "weight",
+                "vars": "mpg price weight", "options": opts}
+        r, fig, said = _render(plot, tmp_path)
+        (p,) = _of(fig, "Patches")
+        data = p.data_source.data
+        assert list(data[_P + "label"]) == ["Mileage", "Price"]
+        assert list(data[_P + "fill"]) == ["#0072B2", "#E69F00"]
+        assert [t for t, _sw in p._dash_shape_keys] == ["Mileage", "Price"]
+        cfg = p._dash_agg_config
+        assert cfg["key"] == "stackarea" and cfg["spec"]["baseline"] == ""
+        # The build's x are the grid every later count is made on.
+        assert cfg["spec"]["grid"] == sorted(set(_DF["weight"]))
+        # Over each area's upper edge a line that is not seen answers
+        # the pointer at its x: the series, the x, its value and share.
+        edges = _of(fig, "Line")
+        assert [e.glyph.y for e in edges] == [_P + "t0", _P + "t1"]
+        assert {e.glyph.line_alpha for e in edges} == {0.0}
+        assert edges[0].data_source is edges[1].data_source
+        assert edges[0]._dash_agg_config["spec"]["flat"] == 1
+        assert not hasattr(edges[1], "_dash_agg_config")
+        tools = [t for t in fig.tools if isinstance(t, HoverTool)]
+        assert [(t.mode, t.renderers, [row[0] for row in t.tooltips],
+                 t.tooltips[0][1]) for t in tools] == [
+            ("vline", [edges[0]], ["series", "weight", "value", "share"],
+             "Mileage"),
+            ("vline", [edges[1]], ["series", "weight", "value", "share"],
+             "Price")]
+        assert tools[0].tooltips[2][1] == "@{%sv0}" % _P
+
+        # dash streamgraph: centred unless a baseline is typed; percent
+        # is stackarea's alone.
+        r, fig, said = _render(dict(plot, type="streamgraph", options=dict(
+            opts, smooth="1", percent="1")), tmp_path)
+        (p,) = _of(fig, "Patches")
+        spec = p._dash_agg_config["spec"]
+        assert p._dash_agg_config["key"] == "streamgraph"
+        assert (spec["baseline"], spec["smooth"], spec["percent"]) == (
+            "silhouette", 1, 0)
+        r, fig, said = _render(dict(plot, type="streamgraph", options=dict(
+            opts, baseline="wiggle")), tmp_path)
+        assert _of(fig, "Patches")[0]._dash_agg_config["spec"][
+            "baseline"] == "wiggle"
 
     def test_a_cap_is_said_once(self, tmp_path):
         spec = make_spec(

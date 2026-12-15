@@ -2395,10 +2395,16 @@ def _dash_build_hover(fig, xvar, y1var, y2var, hover_extra,
     # WP-52 SE-3: a graph family's shape layer answers with its own rows
     # (its groups, its statistic by name, its row count), never with the
     # data variables', which its source does not hold.
+    # WP-59: a layer may ask for the pointer's x alone to choose its row
+    # (``_dash_shape_hover_mode`` "vline": a stacked series' edge) and
+    # bring the formatters of its rows (``_dash_shape_hover_formats``).
     for _r in _rends:
         if getattr(_r, "_dash_shape_hover", None):
-            fig.add_tools(HoverTool(tooltips=list(_r._dash_shape_hover),
-                                    renderers=[_r]))
+            fig.add_tools(HoverTool(
+                tooltips=list(_r._dash_shape_hover), renderers=[_r],
+                mode=getattr(_r, "_dash_shape_hover_mode", "mouse"),
+                formatters=dict(getattr(
+                    _r, "_dash_shape_hover_formats", None) or {})))
     _rends = [r for r in _rends
               if not getattr(r, "_dash_shape_hover", None)]
     if not _rends:

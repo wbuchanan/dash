@@ -2448,8 +2448,8 @@ string matrix _dash_first_words()
              "violin", "", "violin", "", "violin", "_dash_extra", "", "1", "" \
              "ellipse", "", "ellipse", "", "ellipse", "_dash_extra", "", "1", "" \
              "strip", "", "strip", "", "strip", "_dash_extra", "", "1", "" \
-             "stackarea", "", "stackarea", "", "stackarea", "_dash_extra", "", "0", "" \
-             "streamgraph", "", "streamgraph", "", "streamgraph", "_dash_extra", "", "0", "" \
+             "stackarea", "", "stackarea", "", "stackarea", "_dash_extra", "", "1", "" \
+             "streamgraph", "", "streamgraph", "", "streamgraph", "_dash_extra", "", "1", "" \
              "donut", "", "donut", "", "donut", "_dash_extra", "", "0", "" \
              "radialbar", "", "radialbar", "", "radialbar", "_dash_extra", "", "0", "" \
              "treemap", "", "treemap", "", "treemap", "_dash_extra", "", "0", "" \

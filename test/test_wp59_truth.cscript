@@ -837,6 +837,139 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w59_run' {
 }
 * ==== end S05 ====
 
+* ==== S06 stackarea and streamgraph: the series, the rows and what is handed on (section 59-06) ====
+local only : env WP59_ONLY
+if inlist("`only'", "", "S06") & `: list posof "S06" in w59_run' {
+    display as text "S06 start " c(current_date) " " c(current_time)
+    capture dash clear
+    sysuse uslifeexp, clear
+
+    // ------------------------------------------------------------
+    // Q5906-1: stackarea.  yvars xvar: a series a y variable; r(N) the
+    // rows with an x and a value, r(k) the series; the options are in
+    // the plot; the y axis is titled "Percent" under percent, with the
+    // one variable's label for one, with nothing for several.
+    // ------------------------------------------------------------
+    capture noisily _dash_extra stackarea le_wmale le_wfemale le_bmale year, percent reverse sort color(navy orange gs8)
+    _w59_expect Q5906-1 "(_rc == 0 & r(N) == 100 & r(k) == 3)" "three variables: rc `=_rc' N `r(N)' k `r(k)'"
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    local s06_a 1
+    foreach s06_p in "vlist|le_wmale le_wfemale le_bmale" percent|1 reverse|1 smooth|0 "colors|navy orange gs8" {
+        tokenize "`s06_p'", parse("|")
+        mata: st_local("s06_b", strofreal(strpos(st_local("_gf_plot"), char(34) + "`1'" + char(34) + ":" + char(34) + "`3'" + char(34)) > 0))
+        local s06_a = `s06_a' & `s06_b'
+    }
+    mata: st_local("s06_b", strofreal(strpos(st_local("_gf_opts"), "ytitle(" + char(34) + "Percent" + char(34) + ")") > 0 & strpos(st_local("_gf_plot"), "baseline") == 0))
+    _w59_expect Q5906-1 `"(`s06_a' == 1 & `s06_b' == 1 & "`_gf_key'" == "stackarea" & "`_gf_vars'" == "le_wmale year le_wfemale le_bmale")"' `"three variables handed on: vars `_gf_vars', `_gf_opts', `_gf_plot'"'
+    capture noisily _dash_extra stackarea le_wmale le_wfemale year
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s06_a", strofreal(strpos(st_local("_gf_opts"), "ytitle(" + char(34) + char(34) + ")") > 0))
+    _w59_expect Q5906-1 "(`s06_a' == 1)" `"two variables: no y title, handed on `_gf_opts'"'
+    capture noisily _dash_extra stackarea le_wmale year, ytitle("Years")
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s06_a", strofreal(strpos(st_local("_gf_opts"), "Years") > 0 & strpos(st_local("_gf_opts"), "white male") == 0))
+    _w59_expect Q5906-1 "(_rc == 0 & r(k) == 1 & `s06_a' == 1)" `"a typed ytitle() is left alone: `_gf_opts'"'
+    // yvar xvar, over(): a series a level; rows of one series with one
+    // x are summed, which a note says.
+    sysuse auto, clear
+    generate str8 s06_grp = cond(foreign, "Import", "Home")
+    local s06_log "`w59_work'/w59s06.log"
+    capture log close w59s06
+    quietly log using `"`s06_log'"', text replace name(w59s06)
+    capture noisily _dash_extra stackarea price rep78, over(foreign)
+    local s06_rc = _rc
+    local s06_N = r(N)
+    local s06_k = r(k)
+    capture noisily _dash_extra streamgraph mpg weight if mpg > 20
+    local s06_rc2 = _rc
+    quietly log close w59s06
+    _w59_expect Q5906-1 "(`s06_rc' == 0 & `s06_N' == 69 & `s06_k' == 2 & `s06_rc2' == 0)" "over(foreign): rc `s06_rc' N `s06_N' k `s06_k'; rc `s06_rc2'"
+    cert_file_has "`s06_log'", needle("dash: rows of one series with the same rep78 are summed")
+    _w59_expect Q5906-1 "(r(found) == 1)" "the log lacks the note of summed rows"
+    capture noisily _dash_extra stackarea price rep78, over(foreign)
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s06_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "olabels" + char(34) + ":" + char(34) + "Domestic" + char(92) + "tForeign" + char(34)) > 0 & strpos(st_local("_gf_opts"), "ytitle(" + char(34) + "Price" + char(34) + ")") > 0))
+    _w59_expect Q5906-1 `"(`s06_a' == 1 & "`_gf_vars'" == "price rep78 foreign")"' `"over(foreign) handed on: vars `_gf_vars', `_gf_plot'"'
+    capture noisily _dash_extra stackarea price rep78, over(rep78) missing
+    _w59_expect Q5906-1 "(_rc == 0 & r(N) == 69 & r(k) == 5)" "over(rep78) missing, x rep78: rc `=_rc' N `r(N)' k `r(k)'"
+    capture noisily _dash_extra stackarea price weight, over(rep78) missing
+    _w59_expect Q5906-1 "(_rc == 0 & r(N) == 74 & r(k) == 6)" "over(rep78) missing: rc `=_rc' N `r(N)' k `r(k)'"
+    capture noisily _dash_extra stackarea price weight, over(s06_grp)
+    _w59_expect Q5906-1 "(_rc == 0 & r(k) == 2)" "a string over(): rc `=_rc' k `r(k)'"
+    foreach s06_c in "price|102" "price mpg rep78, over(foreign)|198" "price rep78, over(nosuch)|111" "price rep78, over(foreign rep78)|103" "price make|109" "price rep78 [fweight=turn]|101" "price rep78 if price > 1e9|2000" "price rep78 rep78|0" {
+        tokenize "`s06_c'", parse("|")
+        capture noisily _dash_extra stackarea `1'
+        _w59_expect Q5906-1 "(_rc == `3')" "stackarea `1': rc `=_rc', expected `3'"
+    }
+    // streamgraph's options are not stackarea's.
+    capture noisily dash stackarea price rep78, baseline(wiggle)
+    _w59_expect Q5906-1 "(_rc == 198)" "stackarea, baseline(): rc `=_rc', expected 198"
+    _w59_done Q5906-1 "stackarea's series, rows, note and options are as typed"
+
+    // ------------------------------------------------------------
+    // Q5906-2: streamgraph.  The baseline is silhouette unless typed;
+    // smooth is in the plot; a value below zero is drawn as zero, which
+    // a note says; percent is stackarea's alone.
+    // ------------------------------------------------------------
+    generate s06_net = price - 6000
+    capture log close w59s06
+    quietly log using `"`s06_log'"', text replace name(w59s06)
+    capture noisily _dash_extra streamgraph s06_net rep78, over(foreign) smooth
+    local s06_rc = _rc
+    local s06_N = r(N)
+    local s06_k = r(k)
+    quietly log close w59s06
+    _w59_expect Q5906-2 "(`s06_rc' == 0 & `s06_N' == 69 & `s06_k' == 2)" "over(foreign): rc `s06_rc' N `s06_N' k `s06_k'"
+    quietly count if s06_net < 0 & !missing(rep78)
+    cert_file_has "`s06_log'", needle("dash: `r(N)' values below zero are drawn as zero by dash streamgraph")
+    _w59_expect Q5906-2 "(r(found) == 1)" "the log lacks the note of values below zero"
+    capture noisily _dash_extra streamgraph s06_net rep78, over(foreign) smooth
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s06_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "baseline" + char(34) + ":" + char(34) + "silhouette" + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "smooth" + char(34) + ":" + char(34) + "1" + char(34)) > 0 & strpos(st_local("_gf_plot"), char(34) + "percent" + char(34) + ":" + char(34) + "0" + char(34)) > 0))
+    _w59_expect Q5906-2 `"(`s06_a' == 1 & "`_gf_key'" == "streamgraph")"' `"handed on: `_gf_plot'"'
+    capture noisily _dash_extra streamgraph price weight rep78, baseline(wiggle)
+    mata: _dash_stg_get("_gf_key _gf_plot _gf_vars _gf_opts _gf_if _gf_in _gf_seg _gf_rest")
+    mata: st_local("s06_a", strofreal(strpos(st_local("_gf_plot"), char(34) + "baseline" + char(34) + ":" + char(34) + "wiggle" + char(34)) > 0))
+    _w59_expect Q5906-2 "(_rc == 0 & r(k) == 2 & `s06_a' == 1)" `"baseline(wiggle): rc `=_rc', `_gf_plot'"'
+    capture noisily _dash_extra streamgraph price rep78, baseline(zero)
+    _w59_expect Q5906-2 "(_rc == 198)" "streamgraph, baseline(zero): rc `=_rc', expected 198"
+    capture noisily dash streamgraph price rep78, percent
+    _w59_expect Q5906-2 "(_rc == 198)" "streamgraph, percent: rc `=_rc', expected 198"
+    _w59_done Q5906-2 "streamgraph's baseline, smoothing and note are as typed"
+
+    // ------------------------------------------------------------
+    // Q5906-3: each type saves a page, under by() too, and both join a
+    // dashboard with a filter and a link.
+    // ------------------------------------------------------------
+    capture noisily dash stackarea price weight, over(rep78) by(foreign) percent saving("`w59_work'/q59063a.html", replace)
+    _w59_expect Q5906-3 "(_rc == 0 & r(N) == 69 & r(k) == 5)" "dash stackarea, by(): rc `=_rc' N `r(N)' k `r(k)'"
+    capture confirm file "`w59_work'/q59063a.html"
+    _w59_expect Q5906-3 "(_rc == 0)" "dash stackarea saved no page"
+    capture noisily dash streamgraph price weight length rep78, smooth baseline(wiggle) saving("`w59_work'/q59063b.html", replace)
+    _w59_expect Q5906-3 "(_rc == 0 & r(N) == 69 & r(k) == 3)" "dash streamgraph: rc `=_rc' N `r(N)' k `r(k)'"
+    capture confirm file "`w59_work'/q59063b.html"
+    _w59_expect Q5906-3 "(_rc == 0)" "dash streamgraph saved no page"
+    capture dash clear
+    capture noisily dash stackarea price rep78, over(foreign) name(q59063a)
+    _w59_expect Q5906-3 "(_rc == 0)" "dash stackarea, name() rc `=_rc'"
+    capture noisily dash streamgraph price weight rep78, name(q59063s)
+    _w59_expect Q5906-3 "(_rc == 0)" "dash streamgraph, name() rc `=_rc'"
+    capture noisily dash build, saving("`w59_work'/q59063c.html") replace filter(foreign, type(dropdown)) link(_all)
+    _w59_expect Q5906-3 "(_rc == 0)" "dash build of both rc `=_rc'"
+    cert_file_has "`w59_work'/q59063c.html", needle("dash_x_stack")
+    _w59_expect Q5906-3 "(r(found) == 1)" "the built page lacks the page function dash_x_stack"
+    _w59_done Q5906-3 "both types save a page and join a filtered, linked dashboard"
+
+    foreach s06_f in q59063a q59063b q59063c {
+        capture erase "`w59_work'/`s06_f'.html"
+    }
+    capture erase "`s06_log'"
+    capture drop s06_grp s06_net
+    capture dash clear
+    display as text "S06 end " c(current_date) " " c(current_time)
+}
+* ==== end S06 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

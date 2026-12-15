@@ -63,7 +63,7 @@ program _dash_extra, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another type's grammar is
     // a program in memory.
-    local _ex_own hexbin heatmap ridgeline violin ellipse strip
+    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph
     if !`: list _ex_type in _ex_own' capture program list _dash_extra_k_`_ex_type'
     else capture
     if _rc {
@@ -941,6 +941,140 @@ program _dash_extra_k_strip, rclass
     capture scalar drop `rest_sc' `lab_sc'
     return scalar N = `_ex_N'
     return scalar n_groups = `_ex_ngroups'
+end
+
+// ================================================================
+// _dash_extra_stacked <stream> <text_sc> <opts_sc> <plot_sc> <vars_sc>
+//                     <touse>  -- dash stackarea and dash streamgraph
+// ================================================================
+// yvars xvar: a series a y variable; or yvar xvar, over(groupvar): a
+// series a level (numeric or string; missing keeps the rows with no
+// level as a last series; over() with more than one y variable is
+// refused, r(198)).  A series' value at an x is the sum of its rows
+// there, which a note says when two rows of a series share an x.  Own
+// options: reverse (the series in the other order), sort (the x are
+// always in order; taken for a do-file that types it), the look color()
+// fcolor() lcolor() lwidth() fintensity() (a list a series); <stream> 0
+// (stackarea): percent (each x's shares); 1 (streamgraph): baseline(
+// silhouette|wiggle) (silhouette) and smooth, and a value below zero is
+// drawn as zero, which a note says.  The y axis is titled with the one
+// variable's label, "Percent" under percent, nothing for several,
+// unless typed.  r(N) the rows drawn, r(k) the series.
+// ================================================================
+program _dash_extra_stacked, rclass
+    version 19
+    args stream text_sc opts_sc plot_sc vars_sc touse
+    local type = cond(`stream', "streamgraph", "stackarea")
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    syntax varlist(min=2 numeric)
+    local nv : word count `varlist'
+    local xv : word `nv' of `varlist'
+    local ny = `nv' - 1
+    local yvars ""
+    forvalues i = 1/`ny' {
+        local yvars `yvars' `: word `i' of `varlist''
+    }
+    local decl over:over missing:missing! reverse:reverse! sort:sort! color:color fcolor:fcolor lcolor:lcolor lwidth:lwidth fintensity:fintensity
+    if `stream' local decl `decl' baseline:baseline smooth:smooth!
+    else local decl `decl' percent:percent!
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), st_local("decl"))
+    local baseline ""
+    local smooth 0
+    local percent 0
+    if `stream' {
+        local baseline silhouette
+        if `_ct_n_baseline' {
+            local baseline = strtrim(`"`_ct_baseline'"')
+            if !inlist(`"`baseline'"', "silhouette", "wiggle") {
+                display as error "option baseline() incorrectly specified"
+                exit 198
+            }
+        }
+        local smooth `_ct_n_smooth'
+    }
+    else local percent `_ct_n_percent'
+    local over ""
+    if `_ct_n_over' {
+        capture unab over : `_ct_over', max(1)
+        if _rc == 103 {
+            display as error "too many variables specified"
+            exit 103
+        }
+        else if _rc unab over : `_ct_over', max(1)
+        if `ny' > 1 {
+            display as error "over() may not be combined with more than one variable"
+            exit 198
+        }
+        if !`_ct_n_missing' markout `touse' `over', strok
+    }
+    tempvar any
+    quietly generate byte `any' = 0
+    foreach v of local yvars {
+        quietly replace `any' = 1 if !missing(`v')
+    }
+    quietly replace `touse' = 0 if !`any'
+    _dash_extra_rows `touse' `xv'
+    local N = r(N)
+    local k `ny'
+    local _ex_olevels ""
+    local _ex_olabels ""
+    local _ex_otype ""
+    local _ex_omiss 0
+    if "`over'" != "" {
+        mata: _dash_extra_levels("`over'", "`touse'", `_ct_n_missing', "", "", 0)
+        local k `_ex_nlev'
+    }
+    // Two rows of one series at one x are summed.
+    tempvar tag
+    quietly egen byte `tag' = tag(`over' `xv') if `touse', missing
+    quietly count if `touse' & !`tag'
+    if r(N) display as text "dash: rows of one series with the same `xv' are summed"
+    if `stream' {
+        local below 0
+        foreach v of local yvars {
+            quietly count if `touse' & `v' < 0
+            local below = `below' + r(N)
+        }
+        if `below' display as text "dash: `below' values below zero are drawn as zero by dash streamgraph"
+    }
+    mata: _xl = J(1, 0, "")
+    foreach v of local yvars {
+        mata: _xl = _xl, (st_varlabel("`v'") != "" ? st_varlabel("`v'") : "`v'")
+    }
+    mata: st_local("vlabels", invtokens(subinstr(_xl, char(9), " "), char(9)))
+    mata: mata drop _xl
+    tempname rest_sc
+    mata: st_strscalar(st_local("rest_sc"), st_local("_ct_rest"))
+    mata: st_local("typed", strofreal(ustrregexm(st_local("_ct_rest"), "(^|[ ,])yti(t|tl|tle)?\(")))
+    if `percent' & !`typed' mata: st_strscalar(st_local("rest_sc"), st_strscalar(st_local("rest_sc")) + " ytitle(" + char(34) + "Percent" + char(34) + ")")
+    else mata: st_strscalar(st_local("rest_sc"), _dash_extra_axis_text(st_strscalar(st_local("rest_sc")), "y", "", 0, `ny' == 1 ? "`yvars'" : ""))
+    _dash_extra_by `touse' 0 `rest_sc'
+    local y1 : word 1 of `yvars'
+    mata: _xp = ("vlist", "`yvars'", "vlabels", st_local("vlabels"), "over", "`over'", "olevels", st_local("_ex_olevels"), "olabels", st_local("_ex_olabels"), "otype", "`_ex_otype'", "omiss", "`_ex_omiss'", "percent", "`percent'", "reverse", "`_ct_n_reverse'", "baseline", "`baseline'", "smooth", "`smooth'", "colors", st_local("_ct_color"), "fcolors", st_local("_ct_fcolor"), "lcolors", st_local("_ct_lcolor"), "lwidth", st_local("_ct_lwidth"), "fintensity", st_local("_ct_fintensity"), "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'")
+    mata: _dash_extra_plot("`type'", "`y1'", "`xv'", _xp, "`yvars' `over' `_ex_byvars'")
+    mata: mata drop _xp
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    capture scalar drop `rest_sc'
+    return scalar N = `N'
+    return scalar k = `k'
+end
+
+// _dash_extra_k_stackarea, _dash_extra_k_streamgraph  -- the two types'
+// grammars: _dash_extra_stacked's.
+program _dash_extra_k_stackarea, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    _dash_extra_stacked 0 `text_sc' `opts_sc' `plot_sc' `vars_sc' `touse'
+    return add
+end
+
+program _dash_extra_k_streamgraph, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word
+    _dash_extra_stacked 1 `text_sc' `opts_sc' `plot_sc' `vars_sc' `touse'
+    return add
 end
 
 // ================================================================
