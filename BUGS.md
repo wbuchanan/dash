@@ -7342,6 +7342,12 @@
   - Suggested fix: The layer's stored labels are what is drawn: leave out an mlabel() whose variable is not in memory.
   - Resolution: Fixed 15dec2026. The ride drops mlabel() of a name that is not a variable in memory; the layer's stored labels are drawn. Pair gl-label 1 px, "cannot be seen (D89)". Test: test_wp58_truth.cscript Q5806-1 (the label() case, r(111) before the fix).
 
+- [x] Title: twoway: a bar's or an area's legend key is a fifth smaller than twoway's
+  - File Names and Line Numbers: dash_render_legend.py _dash_legend_key_boxes
+  - Description: Found 15dec2026 on a map's legend (pairs go-box, go-eirange). `sysuse auto`, `twoway (bar mpg weight) (bar price weight), legend(col(1)) scheme(s1mono)`: Stata's key is 50 by 14 px, the key box whole; dash's was 42 by 12 (area, bar and histogram keys, in s1mono, s2color and stcolor, under by() too). The canvas draws such a key a tenth of the key box in from each side.
+  - Suggested fix: Draw the key a quarter larger about its centre.
+  - Resolution: Fixed 15dec2026. The key-box sheet scales a bar's or an area's key by 1.25 (_dash_key_is_area names the glyphs), and what a tall key is cut to is cut in the canvas's own measure. Pairs after: lb-area-s2, lb-bar-s2, lb-bar-mono, lb-area-st, lc-hist, lc-by, go-box, go-eirange all "cannot be seen (D89)" (52 by 15 px against 50 by 14); docs/bugs/pairs/bar-area-key-size.png. Test: test_legend_box.py TestKeyRowSymysize::test_line_or_area_beside_a_large_marker (rewritten; failing before the fix).
+
 - [ ] Title: Under by(), xmlabel(##N) and ymlabel(##N) do not widen the axes as twoway's do
   - File Names and Line Numbers: dash_render_by.py (a by() panel's scale); dash_render_axes.py _dash_finish_minor_ticks
   - Description: Found 14dec2026 while fixing the unpainted minor labels (pairs ml-by4, ml-byr). `sysuse auto`, `twoway scatter price mpg, xmlabel(##2) ymlabel(##2) by(foreign)`: Stata's y axis runs 0 to 20,000 with labels every 5,000 and minor labels at 2,500 ... 17,500, and its x axis 0 to 40; dash's axes are the plain by() graph's (5,000 to 15,000 and 10 to 40) with the minor labels between those. A list (`ymlabel(7500)`) under by() matches Stata (pair ml-by: cannot be seen, D89), and the rule without by() matches too (pair ml-between). The rule Stata follows under by() is not measured yet.

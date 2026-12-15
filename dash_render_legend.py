@@ -822,6 +822,21 @@ def _dash_legend_grid_columns(legend, n):
     return cols
 
 
+#: The glyphs whose key the canvas draws as a rectangle a tenth of the
+#: key box in from each side.
+_DASH_KEY_AREA_GLYPHS = frozenset((
+    "Quad", "VBar", "HBar", "Block", "Rect", "Patch", "Patches",
+    "MultiPolygons"))
+
+
+def _dash_key_is_area(item):
+    """True when a legend item's key is drawn from a bar or an area
+    glyph (its first renderer's), which the canvas insets."""
+    rends = list(getattr(item, "renderers", None) or ())
+    glyph = getattr(rends[0], "glyph", None) if rends else None
+    return type(glyph).__name__ in _DASH_KEY_AREA_GLYPHS
+
+
 def _dash_legend_key_boxes(legend, words, infos=None, symx=None,
                            place=None, symy=None):
     """Each key in twoway's key column (WP-43 LT-21, ruling D69): twoway's
@@ -869,6 +884,7 @@ def _dash_legend_key_boxes(legend, words, infos=None, symx=None,
     # Each item's key column width in px (None: the whole canvas), for
     # the legend's fit inside the graph (_dash_legend_fit).
     legend._dash_key_cols = [None] * len(items)
+    scaled = set()
     if any(infos) and fs > 0 and isinstance(gw, int) and gw > 0 and symx:
         symx = float(symx)
         if all(f is None or f[0] == "marker" for f in infos):
@@ -928,11 +944,14 @@ def _dash_legend_key_boxes(legend, words, infos=None, symx=None,
             # as a marker's is, below) and is clipped to the row, so an
             # area is drawn no taller than symysize(), as twoway's.
             tall = (f[0] == "other" and not stacked and gh - row > 0.25)
-            cx = (min(50.0, 100.0 * (G - b) / 2 / G)
+            # (A bar's or an area's key is drawn a quarter larger,
+            # below: what is cut is cut in the canvas's own measure.)
+            ak = 1.25 if _dash_key_is_area(items[i]) else 1.0
+            cx = (min(50.0, 100.0 * (G - b / ak) / 2 / G)
                   if f[0] == "other" and G - b > 0.5 else 0.0)
             if tall:
                 glyph.append("clip-path:inset(%.4g%% %.4g%%)" % (
-                    min(50.0, 100.0 * (gh - row) / 2 / gh), cx))
+                    min(50.0, 100.0 * (gh - row / ak) / 2 / gh), cx))
             elif cx:
                 glyph.append("clip-path:inset(0 %.4g%%)" % cx)
             # S3 batch 7 (D80): a marker's row is its text's height, or
@@ -954,6 +973,9 @@ def _dash_legend_key_boxes(legend, words, infos=None, symx=None,
                 glyph.append("margin-block:-5000px")
                 if row - fs > 0.25:
                     lab.append("min-height:%.4gem" % min(500.0, row / fs))
+            if ak > 1.0:
+                glyph.append("scale:1.25")
+                scaled.add(i)
             sel = ".bk-grid .bk-item:nth-child(%d) " % (i + 1)
             if glyph:
                 rules.append(sel + ".bk-glyph{%s;}" % ";".join(glyph))
@@ -969,6 +991,14 @@ def _dash_legend_key_boxes(legend, words, infos=None, symx=None,
                 for cb in f[2]:
                     cb.args = dict(cb.args or {}, kw=float(
                         min(1.0, symx / G if G > 0 else 1.0)))
+    # A bar's or an area's key fills its key box, as twoway's (pairs
+    # lb-area-s2, lb-bar-mono: 50 by 14 px where the canvas's own was 42
+    # by 12): the canvas draws such a key a tenth of the box in from
+    # each side, so it is drawn a quarter larger about its centre.
+    for i, it in enumerate(items):
+        if i not in scaled and _dash_key_is_area(it):
+            rules.append(".bk-grid .bk-item:nth-child(%d) .bk-glyph"
+                         "{scale:1.25;}" % (i + 1))
     css = "".join(rules)
     legend.stylesheets = [ss for ss in legend.stylesheets
                           if "dash_legend_keybox" not in (

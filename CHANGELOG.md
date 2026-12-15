@@ -11,6 +11,7 @@
 - An axis switched off (`xscale(off)`, `yscale(off)`) no longer takes room when `aspectratio()` fits the plot region.
 - `graphregion(margin())` narrower than the scheme's margin (`margin(zero)`) is honoured.
 - A `nodropbase` area of several runs of points fills each run, as Stata does, when one run lies inside another and turns the other way.
+- A bar's, a histogram's and an area's legend key fills its key box, as twoway's does; it was a fifth smaller.
 - A graph of Stata's own command whose plot is labelled from a variable only the graph holds is drawn with those labels; it was refused, r(111).
 
 ## 0.7.1, 14dec2026

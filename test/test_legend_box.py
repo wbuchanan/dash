@@ -531,6 +531,10 @@ class TestKeyRowSymysize:
         m_cols1_msz5_def, a_cols1_msz5_def)."""
         area = plot_for("area", {}, yvar="price", xvar="weight")
         for mid in (G_h._ln("price"), area):
+            # An area's key is drawn a quarter larger, to fill its key
+            # box as twoway's does (pairs lb-area-s2, lb-bar-mono): its
+            # cut is in the canvas's own measure.
+            ak = 1.25 if mid is area else 1.0
             plots = [G_h._sc(msize="*5"), mid, G_h._sc("rep")]
             _f, lg, _ = G_h._fig_legend(mode, plots, "cols(1) symysize(6)")
             gh, sy = lg.glyph_height, G_h._px(6)
@@ -540,7 +544,9 @@ class TestKeyRowSymysize:
             assert float(_key_rule(lg, 2, "label", "min-height")[:-2]) == \
                 pytest.approx(sy / fs, abs=0.001)
             assert _key_rule(lg, 2, "glyph", "clip-path") == \
-                "inset(%.4g%% 0%%)" % (100.0 * (gh - sy) / 2 / gh)
+                "inset(%.4g%% 0%%)" % (100.0 * (gh - sy / ak) / 2 / gh)
+            assert (_key_rule(lg, 2, "glyph", "scale") == "1.25") == \
+                (mid is area)
             # The default symysize(), 13 px, is under the text: the row
             # is the text's, the clip to it.
             _f, lg, _ = G_h._fig_legend(mode, plots, "cols(1)")
@@ -550,7 +556,7 @@ class TestKeyRowSymysize:
             fs = _font_pt(lg) * dr.OptionTranslator.PX_PER_PT
             assert G_h._px(3.4722) < fs
             assert _key_rule(lg, 2, "glyph", "clip-path") == \
-                "inset(%.4g%% 0%%)" % (100.0 * (gh - fs) / 2 / gh)
+                "inset(%.4g%% 0%%)" % (100.0 * (gh - fs / ak) / 2 / gh)
 
     def test_by_cell(self, mode):
         """by()'s legend cell carries the trims."""
