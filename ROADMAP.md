@@ -5899,6 +5899,34 @@ Together 32.8 MB.
 
 - **Gate (14dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the output record and the stored model and page records were not re-taken.  Each item was held by its own tests as it landed: the rewriter's, help's, gallery's and packaging Python tests, the whole of `test_wp57b_truth.cscript` in Stata, and the guide page under a filter in headless Chrome.  The notebook end-to-end file was not run and has no cell of these commands.
 
+## WP-58 · Forest plots and maps — DONE
+
+As a Stata user with existing code, I want `meta forestplot` after `meta set` or `meta esize`, and `grmap` on my shapes, drawn by dash with dash in front, so that a forest plot and a map join my other graphs on a page and in a notebook.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/section-58-00-outline.md.  Version 0.8.0.
+
+- **Forest plot (58-01 to 58-04).**  `dash meta forestplot` (`meta forest`) runs Stata's command with graphics off and draws the picture Stata exports: each line, rectangle, path and circle a shape, each text at Stata's place and size, a raised or lowered part a text of its own.  Every option Stata takes is taken; Stata's refusals (`by()`, `addplot()`, a plot after `||`, data not meta set) are dash's, with Stata's return codes.  A study's row answers under the pointer with the study and the values on the row.
+- **Maps (58-05 to 58-08).**  `dash grmap` runs `grmap` without its graph and draws the twoway graph it builds: the classes of every `clmethod()`, `fcolor()` palettes, the missing-value class, areas of several parts and with holes, every `legstyle()`, and the layers `polygon()`, `line()`, `point()`, `diagram()`, `arrow()`, `label()` and `scalebar()`.  `grmap` must be turned on in Stata by its user; `dash grmap, activate` is refused.
+- **Faults found on the way.**  A hidden axis kept its room in a graph with an aspect ratio; `graphregion(margin(zero))` kept a margin; an area whose rows turn back was closed across the turn; a marker label naming a variable not in memory stopped the route; a bar's or an area's legend key was drawn a fifth smaller than Stata's.  Each is closed in BUGS.md with its test.
+- **Help, notebooks, gallery and guide (58-09).**  The help has a section on the two commands and their differences; in a dash cell `meta forestplot` and `grmap` lines are rewritten to dash and `grmap, activate` is left to Stata; the gallery has a page for each command and the guide an example.
+
+### Image pairs
+
+Each form was laid beside Stata's own picture with `scripts/corpus/pairs.py` (D90).  Forest plot: 16 pairs in `scripts/corpus/fm_pairs.jsonl`, 11 drawn forms within D89 and 5 refusals alike on both sides.  Maps: 44 pairs judged from specifications in a trial folder outside the repository (their shapes are files there), so they are not kept here: all within D89 or refused alike, but `clmethod(kmeans)`, whose classes follow the random seed in Stata too.
+
+### Gallery pages
+
+Sizes and the time to open in headless Chrome as the build measured them on 15dec2026.  A forest plot and a map are as wide as Stata sizes them, wider than half a page, so on these two pages dash's panel stands under Stata's.  No test holds these numbers.
+
+| Command | Page | Examples | File | Opens in |
+| --- | --- | --- | --- | --- |
+| meta forestplot | `metaforestplot.html` | 7 | 4.40 MB | 0.78 s |
+| grmap | `grmap.html` | 6 | 2.06 MB | 0.28 s |
+
+- **Gate (15dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the stored records were not re-taken.  Each item was held by its own tests as it landed: `test_wp58_truth.cscript` (blocks S02 and S06), `test_cmd_forms.py`, `test_dash_magic_rewrite.py`, `test_corpus_gallery.py` and the legend, sizing and area tests of the faults fixed.
+
 ## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
 
 Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.

@@ -225,7 +225,9 @@
       "categraph",
       "irtgraph",
       "bayesgraph",
-      "bmagraph"
+      "bmagraph",
+      "metaforestplot",
+      "grmap"
     ],
     "stata_version": "19.5"
   },

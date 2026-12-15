@@ -195,6 +195,11 @@ def pages(rows):
 FAMILY_PAGES = {"gbar": "graphbar", "ghbar": "hbar", "gdot": "graphdot",
                 "gbox": "box", "ghbox": "hbox", "gpie": "pie",
                 "gmatrix": "matrix"}
+#: The pages whose graphs are wider than half a page (WP-58: a forest
+#: plot is as wide as Stata sizes it, a map as wide as its shapes): each
+#: example's two panels are laid one above the other, not side by side
+#: (panel_page).
+STACKED_PAGES = ("metaforestplot", "grmap")
 #: The pages of the four commands that are twoway plot types too (WP-54):
 #: twoway's pages keep the bare names.
 COMMAND_PAGES = {"histogram": "histogramcmd", "hist": "histogramcmd",
@@ -561,6 +566,8 @@ def panel_page(path, rows, shown):
         if _aria_label(at[(k, 0)]) != _dash_name(captions(r, "twoway")[1]):
             raise ValueError("gallery: %s's row %d is not %s" % (name, k + 1, r["id"]))
     out = []
+    # A page of wide graphs (STACKED_PAGES): dash's panel under Stata's.
+    stacked = name[:-5] in STACKED_PAGES
     for k, r in enumerate(rows):
         kind = shown.get(r["id"])
         for col, side in enumerate(("twoway", "dash")):
@@ -569,7 +576,8 @@ def panel_page(path, rows, shown):
             inner = at.get((k, col)) or _div(ident + "-note", _NOTE_HTML % html.escape(note))
             out.append([_panel(ident, side, [
                 _div(ident + "-label", _LABEL_HTML % html.escape(label)), inner,
-                _div(ident + "-command", _CMD_HTML % html.escape(cmd))]), k, col])
+                _div(ident + "-command", _CMD_HTML % html.escape(cmd))]),
+                *((2 * k + col, 0) if stacked else (k, col))])
     grid["attributes"]["children"] = out
     body = html.escape(json.dumps(docs, separators=(",", ":")), quote=False)
     with open(path, "w", encoding="utf-8") as fh:

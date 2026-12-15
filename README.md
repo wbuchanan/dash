@@ -18,6 +18,7 @@ meta funnelplot, the graphs of power and gsdesign, coefpath and more),
 its treatment-effect, item-response, Bayesian and model-averaging graphs
 (tebalance, teffects overlap, estat trendplots, estat atetplot, categraph,
 irtgraph, bayesgraph, bmagraph and more),
+the forest plot of a meta-analysis (meta forestplot) and the maps of grmap,
 multi-graph layouts, linked brushing, filter widgets
 (dropdown/multi/slider/range) and KPI cards. Options are written as for
 twoway: what twoway refuses is refused, the options dash draws are drawn,

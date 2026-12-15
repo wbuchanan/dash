@@ -283,6 +283,8 @@ class TestFamilies:
                           ("latebalance density age", "latebaldensity"),
                           ("estat atetp", "estatatetplot"),
                           ("bayesgraph trace _all", "bayesgraph"),
+                          ("meta forest, subgroup(g)", "metaforestplot"),
+                          ("grmap v using shp, id(id)", "grmap"),
                           ("tebalance summarize", None),
                           ("cluster list", None), ("meta summarize", None),
                           ("estat summarize", None), ("fp generate x", None),

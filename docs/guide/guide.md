@@ -269,6 +269,14 @@ Choose a race in the filter: the scatter keeps the women chosen. The overlap plo
 
 @example effects 1100
 
+## Forest plots and maps
+
+The forest plot of a meta-analysis is typed as for Stata with `dash` in front, after the data are declared with `meta set` or `meta esize`: `dash meta forestplot`, with `subgroup()`, `cumulative()`, `leaveoneout`, a list of columns or any other option Stata's command takes. Stata draws the plot and dash reads its picture, so every column, confidence line, marker and diamond stands where Stata put it. Point at a study's row to read the study and its values. The plot comes from all the studies as they were, so a filter does not change it.
+
+`dash grmap` draws the maps of `grmap` the same way, from the classes and shapes `grmap` computes: type the `grmap` command you use in Stata with `dash` in front. `grmap` has to be turned on once in Stata (`grmap, activate`) before either command draws.
+
+@example forest 620
+
 ## Jupyter notebooks
 
 In a Jupyter notebook that runs Stata through Stata's own Python link, `dash` draws each cell's `twoway` graphs in the notebook, each in a frame below the cell's text. In such a cell `graph bar`, `graph hbar`, `graph dot`, `graph box`, `graph hbox`, `graph pie` and `graph matrix` lines are drawn by `dash` too, and so are the distribution commands (`qnorm`, `gladder` and the others) and the graphs from a fitted model (`marginsplot` right after `margins`, `rvfplot` after `regress` and the others); a cell's `histogram`, `kdensity`, `lowess` or `lpoly` line gives the Stata command's picture. The example notebook shows one graph and one `dash build` page, each in its frame; it was run under pystata and saved as a page. The Jupyter notebooks section of `help dash` says how to load `dash`'s notebook magics and what changes in a cell `dash` draws.

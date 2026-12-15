@@ -12,6 +12,7 @@ from its row: run make guide to rebuild its page.
 | effects | 78ba5e3a411867d952de34621186bd199101df88b2b161b21ccc18849e3eed8e | 94d72a4c |
 | filters | f409058c23faee75202e81f3d44437a60c740164aa9f69a572d98413db1e214d | ddd97071 |
 | first-dashboard | fd237d08ac941b4f84ec2a8d13506fbd63120f2c753fa79eaad7e12b4814db8b | ddd97071 |
+| forest | eab6b7b54e4fe076fb6fa6f886ab06c8adedfc1044b859e55265a34e4f74b5e0 | bb2e22d0 |
 | frames | 8eaf839948c91d1576e36c2af95b68a5e04d4d327ffda56dfdcad8f25d530dda | ddd97071 |
 | graph-bar | cd863d8ccd7418dd0663230aaa979b69a96d1163c59d41871e45f30d10bb13cb | b81b00ab |
 | graph-box | d1f109d68ca8cb715559588469280685d4fc073b77a9c0c12a1883d10212d9f2 | 7a0209ac |

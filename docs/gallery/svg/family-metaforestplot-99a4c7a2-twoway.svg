@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- This is a Stata 19.5 generated SVG file (http://www.stata.com) -->
+
+<svg version="1.1" width="6.908in" height="3.307in" viewBox="0 0 4974 2381" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>Stata Graph - Graph</desc>
+	<rect x="0" y="0" width="4974" height="2381" style="fill:#FFFFFF;stroke:none"/>
+	<rect x="0.00" y="0.00" width="4974.00" height="2381.00" style="fill:#FFFFFF"/>
+	<rect x="2.88" y="2.88" width="4968.24" height="2375.24" style="fill:none;stroke:#FFFFFF;stroke-width:5.76"/>
+	<rect x="39.95" y="39.94" width="4893.95" height="2301.12" style="fill:#FFFFFF"/>
+	<rect x="42.83" y="42.82" width="4888.19" height="2295.36" style="fill:none;stroke:#FFFFFF;stroke-width:5.76"/>
+	<rect x="39.95" y="39.94" width="4893.95" height="2191.09" style="fill:#FFFFFF"/>
+	<rect x="42.83" y="42.82" width="4888.19" height="2185.33" style="fill:none;stroke:#FFFFFF;stroke-width:5.76"/>
+	<rect x="80.05" y="80.03" width="4813.90" height="2111.06" style="fill:#FFFFFF"/>
+	<rect x="82.93" y="82.92" width="4808.14" height="2105.30" style="fill:none;stroke:#FFFFFF;stroke-width:5.76"/>
+	<text x="99.95" y="577.66" style="font-family:'Helvetica';font-size:110.05px;fill:#000000">A</text>
+	<text x="99.95" y="761.35" style="font-family:'Helvetica';font-size:110.05px;fill:#000000">B</text>
+	<text x="99.95" y="945.04" style="font-family:'Helvetica';font-size:110.05px;fill:#000000">C</text>
+	<text x="99.95" y="1128.73" style="font-family:'Helvetica';font-size:110.05px;fill:#000000">D</text>
+	<text x="99.95" y="1312.43" style="font-family:'Helvetica';font-size:110.05px;fill:#000000">E</text>
+	<text x="99.95" y="1496.12" style="font-family:'Helvetica';font-size:110.05px;fill:#000000">F</text>
+	<text x="99.95" y="1718.51" style="font-family:'Helvetica';font-weight:bold;font-size:110.05px;fill:#000000">Overall</text>
+	<text x="99.95" y="1902.20" style="font-family:'Helvetica';font-size:110.05px;fill:#000000">Test of θ = 0: z = 3.46, p = 0.00</text>
+	<text x="99.95" y="326.84" style="font-family:'Helvetica';font-size:110.05px;fill:#000000">Study</text>
+	<line x1="2599.85" y1="1961.09" x2="2599.85" y2="388.52" style="stroke:#C10534;stroke-width:5.76"/>
+	<line x1="2365.14" y1="1961.09" x2="2365.14" y2="388.52" style="stroke:#808080;stroke-width:5.76"/>
+	<line x1="2586.48" y1="539.11" x2="2369.49" y2="539.11" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2918.49" y1="722.80" x2="2484.67" y2="722.80" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2254.47" y1="906.49" x2="1929.13" y2="906.49" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2697.15" y1="1090.18" x2="2436.79" y2="1090.18" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2807.82" y1="1273.88" x2="2265.50" y2="1273.88" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2475.81" y1="1457.57" x2="1824.99" y2="1457.57" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2369.49" y1="539.11" x2="2369.49" y2="539.11" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2369.49" y1="539.11" x2="2369.49" y2="539.11" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2484.67" y1="722.80" x2="2484.67" y2="722.80" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2484.67" y1="722.80" x2="2484.67" y2="722.80" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="1929.13" y1="906.49" x2="1929.13" y2="906.49" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="1929.13" y1="906.49" x2="1929.13" y2="906.49" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2436.79" y1="1090.18" x2="2436.79" y2="1090.18" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2436.79" y1="1090.18" x2="2436.79" y2="1090.18" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2265.50" y1="1273.88" x2="2265.50" y2="1273.88" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2265.50" y1="1273.88" x2="2265.50" y2="1273.88" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="1824.99" y1="1457.57" x2="1824.99" y2="1457.57" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="1824.99" y1="1457.57" x2="1824.99" y2="1457.57" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2586.48" y1="539.11" x2="2803.32" y2="539.11" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2918.49" y1="722.80" x2="3352.32" y2="722.80" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2254.47" y1="906.49" x2="2579.80" y2="906.49" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2697.15" y1="1090.18" x2="2957.51" y2="1090.18" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2807.82" y1="1273.88" x2="3350.14" y2="1273.88" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2475.81" y1="1457.57" x2="3126.63" y2="1457.57" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2803.32" y1="539.11" x2="2803.32" y2="539.11" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2803.32" y1="539.11" x2="2803.32" y2="539.11" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="3352.32" y1="722.80" x2="3352.32" y2="722.80" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="3352.32" y1="722.80" x2="3352.32" y2="722.80" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2579.80" y1="906.49" x2="2579.80" y2="906.49" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2579.80" y1="906.49" x2="2579.80" y2="906.49" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2957.51" y1="1090.18" x2="2957.51" y2="1090.18" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="2957.51" y1="1090.18" x2="2957.51" y2="1090.18" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="3350.14" y1="1273.88" x2="3350.14" y2="1273.88" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="3350.14" y1="1273.88" x2="3350.14" y2="1273.88" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="3126.63" y1="1457.57" x2="3126.63" y2="1457.57" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<line x1="3126.63" y1="1457.57" x2="3126.63" y2="1457.57" stroke-linecap="round" style="stroke:#1A85FF;stroke-width:8.64"/>
+	<rect x="2526.98" y="479.93" width="118.69" height="118.67" style="fill:#1A85FF"/>
+	<rect x="2531.30" y="484.25" width="110.05" height="110.03" style="fill:none;stroke:#1A85FF;stroke-width:8.64"/>
+	<rect x="2886.66" y="691.13" width="63.67" height="63.65" style="fill:#1A85FF"/>
+	<rect x="2890.98" y="695.45" width="55.02" height="55.01" style="fill:none;stroke:#1A85FF;stroke-width:8.64"/>
+	<rect x="2213.31" y="865.65" width="82.01" height="81.99" style="fill:#1A85FF"/>
+	<rect x="2217.63" y="869.97" width="73.37" height="73.35" style="fill:none;stroke:#1A85FF;stroke-width:8.64"/>
+	<rect x="2646.82" y="1040.17" width="100.35" height="100.33" style="fill:#1A85FF"/>
+	<rect x="2651.14" y="1044.49" width="91.71" height="91.69" style="fill:none;stroke:#1A85FF;stroke-width:8.64"/>
+	<rect x="2781.28" y="1247.64" width="52.78" height="52.78" style="fill:#1A85FF"/>
+	<rect x="2785.60" y="1251.96" width="44.14" height="44.14" style="fill:none;stroke:#1A85FF;stroke-width:8.64"/>
+	<rect x="2452.99" y="1435.07" width="45.32" height="45.32" style="fill:#1A85FF"/>
+	<rect x="2457.31" y="1439.39" width="36.68" height="36.68" style="fill:none;stroke:#1A85FF;stroke-width:8.64"/>
+	<defs>
+		<path id="d1" d="M2475.65 1457.72 M2466.79 1679.96 L2599.85 1733.26 L2732.75 1679.96 L2599.85 1626.81 Z" stroke-linejoin="round"/>
+	</defs>
+	<defs>
+		<clipPath id="d2">
+			<use xlink:href="#d1"/>
+		</clipPath>
+	</defs>
+	<use xlink:href="#d1" style="stroke:none;fill:#00BF7F"/>
+	<use xlink:href="#d1" style="fill:none;stroke:#00BF7F;stroke-width:17.28" clip-path="url(#d2)"/>
+	<line x1="1811.78" y1="1961.09" x2="3471.85" y2="1961.09" style="stroke:#000000;stroke-width:5.76"/>
+	<line x1="1811.78" y1="1961.09" x2="1811.78" y2="2001.03" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="1811.78" y="2098.02" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="middle">-.5</text>
+	<line x1="2365.14" y1="1961.09" x2="2365.14" y2="2001.03" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="2365.14" y="2098.02" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="middle">0</text>
+	<line x1="2918.49" y1="1961.09" x2="2918.49" y2="2001.03" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="2918.49" y="2098.02" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="middle">.5</text>
+	<line x1="3471.85" y1="1961.09" x2="3471.85" y2="2001.03" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="3471.85" y="2098.02" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="middle">1</text>
+	<text x="3966.77" y="326.84" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="middle">with 95% CI</text>
+	<text x="3966.77" y="176.87" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="middle">Effect size</text>
+	<text x="3816.46" y="577.66" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.20 [</text>
+	<text x="3816.46" y="761.35" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.50 [</text>
+	<text x="3816.46" y="945.04" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">-0.10 [</text>
+	<text x="3816.46" y="1128.73" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.30 [</text>
+	<text x="3816.46" y="1312.43" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.40 [</text>
+	<text x="3816.46" y="1496.12" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.10 [</text>
+	<text x="3816.46" y="1718.51" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.21 [</text>
+	<text x="4128.73" y="577.66" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.00,</text>
+	<text x="4128.73" y="761.35" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.11,</text>
+	<text x="4128.73" y="945.04" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">-0.39,</text>
+	<text x="4128.73" y="1128.73" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.06,</text>
+	<text x="4128.73" y="1312.43" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">-0.09,</text>
+	<text x="4128.73" y="1496.12" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">-0.49,</text>
+	<text x="4128.73" y="1718.51" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.09,</text>
+	<text x="4421.58" y="577.66" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.40]</text>
+	<text x="4421.58" y="761.35" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.89]</text>
+	<text x="4421.58" y="945.04" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.19]</text>
+	<text x="4421.58" y="1128.73" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.54]</text>
+	<text x="4421.58" y="1312.43" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.89]</text>
+	<text x="4421.58" y="1496.12" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.69]</text>
+	<text x="4421.58" y="1718.51" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">0.33]</text>
+	<text x="4799.29" y="577.66" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">37.59</text>
+	<text x="4799.29" y="761.35" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">9.40</text>
+	<text x="4799.29" y="945.04" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">16.71</text>
+	<text x="4799.29" y="1128.73" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">26.11</text>
+	<text x="4799.29" y="1312.43" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">6.02</text>
+	<text x="4799.29" y="1496.12" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="end">4.18</text>
+	<text x="4677.74" y="326.84" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="middle">(%)</text>
+	<text x="4677.74" y="176.87" style="font-family:'Helvetica';font-size:110.05px;fill:#000000" text-anchor="middle">Weight</text>
+	<line x1="80.05" y1="384.32" x2="4893.95" y2="384.32" style="stroke:#000000;stroke-width:8.64"/>
+	<text x="39.95" y="2324.59" style="font-family:'Helvetica';font-size:110.05px;fill:#000000">Common-effect inverse-variance model</text>
+</svg>

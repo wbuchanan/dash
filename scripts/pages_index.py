@@ -131,7 +131,9 @@ FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "gra
                  "estataggregation": "estat aggregation",
                  "estateffectsplot": "estat effectsplot",
                  "categraph": "categraph", "irtgraph": "irtgraph",
-                 "bayesgraph": "bayesgraph", "bmagraph": "bmagraph"}
+                 "bayesgraph": "bayesgraph", "bmagraph": "bmagraph",
+                 # WP-58: the forest plot and the maps.
+                 "metaforestplot": "meta forestplot", "grmap": "grmap"}
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"
