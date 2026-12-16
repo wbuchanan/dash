@@ -106,7 +106,8 @@ _MODEL_JS = r"""
     const d = m.outputs.get(k).toJSON().data || {};
     let h = d['text/html'] || '';
     if (Array.isArray(h)) h = h.join('');
-    const x = h.match(/<iframe title="([^"]*)"/);
+    const x = h.match(/<iframe title="([^"]*)"/) || h.match(
+      /class="dash-nb-host" role="group" aria-label="([^"]*)"/);
     if (x) t.push(x[1]); }
   return [m.getMetadata('dash_e2e'), t]; })))()
 """
@@ -117,8 +118,9 @@ _CELL_JS = r"""
   await nb.scrollToItem(i, 'start');
   await new Promise(r => setTimeout(r, 150));
   const n = nb.widgets[i].node;
+  await __settled(n);
   return JSON.stringify([
-    [...n.querySelectorAll('iframe[srcdoc]')].map(f => f.title),
+    __graphs(n).map(__title),
     [...n.querySelectorAll('.dash-nb span')].map(s => s.textContent)]); })(%d)
 """
 #: Every cell, where it is: its tag, its frames' titles and its covered
@@ -127,7 +129,7 @@ _CELL_JS = r"""
 _ALL_CELLS_JS = r"""
 (() => JSON.stringify(__panel().content.widgets.map(c => [
   c.model.getMetadata('dash_e2e'), [
-    [...c.node.querySelectorAll('iframe[srcdoc]')].map(f => f.title),
+    __graphs(c.node).map(__title),
     [...c.node.querySelectorAll('.dash-nb span')].map(s => s.textContent)]
   ])))()
 """
@@ -156,19 +158,38 @@ _COVERED_ON_SCREEN_JS = r"""
     {block: 'center'});
   return 1; })(%d)
 """
-#: The *j*-th frame of cell *i*, scrolled to the window's middle.
-_FRAME_EL = ("__panel().content.widgets[%d].node"
-             ".querySelectorAll('iframe[srcdoc]')[%d]")
+#: The *j*-th graph of cell *i*, scrolled to the window's middle.
+_FRAME_EL = "__graphs(__panel().content.widgets[%d].node)[%d]"
+#: A cell's graphs as shown: each sealed frame, and each graph drawn in the
+#: notebook's page (a host with its shadow root; WP-61); and a graph's
+#: title.  Defined in the page once, by _open.
+_GRAPHS_JS = r"""
+window.__graphs = (n) => [...n.querySelectorAll(
+    'iframe[srcdoc], .dash-nb-host')].filter(
+  f => f.tagName === 'IFRAME' || !!f.shadowRoot);
+window.__title = (f) => f.tagName === 'IFRAME' ? f.title
+  : f.getAttribute('aria-label');
+// A cell the front-end has just brought on screen draws its shared
+// graphs then: wait for each (up to 10 s).
+window.__settled = async (n) => { for (let k = 0; k < 100; k++) {
+  if ([...n.querySelectorAll('.dash-nb-shared')].every(
+      b => b.hasAttribute('data-dash-drawn') || b.hasAttribute('data-dash-err')))
+    return; await new Promise(r => setTimeout(r, 100)); } };
+1
+"""
 _ON_SCREEN_JS = r"""
 (async (i, j) => { const nb = __panel().content;
   await nb.scrollToItem(i, 'start');
   await new Promise(r => setTimeout(r, 150));
-  const f = nb.widgets[i].node.querySelectorAll('iframe[srcdoc]')[j];
+  await __settled(nb.widgets[i].node);
+  const f = __graphs(nb.widgets[i].node)[j];
   f.scrollIntoView({block: 'center'});
   await new Promise(r => setTimeout(r, 100));
   const r = f.getBoundingClientRect();
-  return JSON.stringify([f.title, r.left, r.top, r.width, r.height,
-                         getComputedStyle(f).backgroundColor]); })(%d, %d)
+  return JSON.stringify([__title(f), r.left, r.top, r.width, r.height,
+                         getComputedStyle(f).backgroundColor,
+                         f.tagName === 'IFRAME' ? 'frame' : 'shared']);
+})(%d, %d)
 """
 #: In a frame: each Toolbar view's location, its items, how many of them
 #: its row shows (the rest are in its overflow menu) and its computed
@@ -181,9 +202,56 @@ _TOOLBARS_JS = r"""
     if (v.toolbar_view) walk(v.toolbar_view);
     const kids = v.child_views; if (kids) for (const k of kids) walk(k); };
   if (window.Bokeh && Bokeh.index) for (const v of Bokeh.index) walk(v);
-  return JSON.stringify(out.map(t => [t.model.location, t._items.length,
+  // (A toolbar given no room is one dash does not show: a panel grid's
+  // inner one, under dash's own over the whole grid.)
+  return JSON.stringify(out.filter(t => { const r = t.el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0; })
+    .map(t => [t.model.location, t._items.length,
     t._items.filter(e => t.shadow_el.contains(e)).length,
     getComputedStyle(t.el).visibility])); })()
+"""
+#: The same of the *j*-th graph of cell *i* when it is drawn in the
+#: notebook's page: the toolbars of dash's own library whose views are
+#: inside its shadow root.
+_TOOLBARS_SHARED_JS = r"""
+((i, j) => { const sh = __graphs(__panel().content.widgets[i].node)[j].shadowRoot;
+  const B = window.__dash_bk[Object.keys(window.__dash_bk)[0]];
+  const inside = (el) => { let n = el; while (n) { if (n === sh) return true;
+    n = n.parentNode || n.host; } return false; };
+  const out = [], seen = new Set();
+  const walk = (v) => { if (!v || seen.has(v)) return; seen.add(v);
+    if (v.model && v.model.type === 'Toolbar' && inside(v.el)) out.push(v);
+    if (typeof v.children === 'function') for (const c of v.children()) walk(c);
+    if (v.toolbar_view) walk(v.toolbar_view);
+    const kids = v.child_views; if (kids) for (const k of kids) walk(k); };
+  for (const v of B.index) walk(v);
+  // (A toolbar given no room is one dash does not show: a panel grid's
+  // inner one, under dash's own over the whole grid.)
+  return JSON.stringify(out.filter(t => { const r = t.el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0; })
+    .map(t => [t.model.location, t._items.length,
+    t._items.filter(e => t.shadow_el.contains(e)).length,
+    getComputedStyle(t.el).visibility])); })(%d, %d)
+"""
+#: Run cell *i* again and wait for its new graph: the documents dash's
+#: library holds before and after (the replaced output's is cleared up).
+#: Cell *on* is run first: the notebook's last cells turned the switch off.
+_RERUN_JS = r"""
+(async (on, i) => { const nb = __panel().content;
+  nb.activeCellIndex = on;
+  await jupyterapp.commands.execute('notebook:run-cell');
+  const B = window.__dash_bk[Object.keys(window.__dash_bk)[0]];
+  await nb.scrollToItem(i, 'start');
+  await new Promise(r => setTimeout(r, 300));
+  const old = nb.widgets[i].node.querySelector('.dash-nb-shared');
+  const before = B.documents.length;
+  nb.activeCellIndex = i;
+  await jupyterapp.commands.execute('notebook:run-cell');
+  for (let k = 0; k < 240; k++) { await new Promise(r => setTimeout(r, 250));
+    const now = nb.widgets[i].node.querySelector('.dash-nb-shared');
+    if (now && now !== old && now.hasAttribute('data-dash-drawn')) break; }
+  return JSON.stringify([before, B.documents.length, old.isConnected]);
+})(%d, %d)
 """
 _THEME_JS = r"""
 ((t) => { jupyterapp.commands.execute('apputils:change-theme', {theme: t});
@@ -296,11 +364,27 @@ def _saved_titles(base, token, name):
         for o in c.get("outputs", []):
             h = (o.get("data") or {}).get("text/html", "")
             h = "".join(h) if isinstance(h, list) else h
-            m = re.search(r'<iframe title="([^"]*)"', h)
+            m = re.search(r'<iframe title="([^"]*)"', h) or re.search(
+                r'class="dash-nb-host" role="group" aria-label="([^"]*)"', h)
             if m:
                 t.append(m.group(1))
         out[c["metadata"].get("dash_e2e")] = t
     return out
+
+
+def _saved_libraries(base, token, name):
+    """The keys of the library parts the file the front-end saved holds,
+    one per script that writes a part."""
+    got = NK.server_call(base, token, "api/contents/%s?content=1"
+                         "&type=notebook" % name, timeout=120)["content"]
+    keys = []
+    for c in got["cells"]:
+        for o in c.get("outputs", []):
+            h = (o.get("data") or {}).get("text/html", "")
+            h = "".join(h) if isinstance(h, list) else h
+            keys += re.findall(r'k=w\.__dash_bk=w\.__dash_bk\|\|\{\}[^;]*;'
+                               r'if\(k\["(\w+)"\]', h)
+    return keys
 
 
 def _frames_on_screen(p, model, front, view):
@@ -310,17 +394,20 @@ def _frames_on_screen(p, model, front, view):
     for i, (tag, titles) in enumerate(model):
         for j in range(len(titles)):
             where = json.loads(p.js(_ON_SCREEN_JS % (i, j), wait=True))
-            s = p.session_of(_FRAME_EL % (i, j))
+            shared = where[6] == "shared"
+            s = None if shared else p.session_of(_FRAME_EL % (i, j))
             bars = []
             end = time.time() + 3.0
-            while s and time.time() < end:
-                bars = json.loads(p.js(_TOOLBARS_JS, session=s))
+            while (s or shared) and time.time() < end:
+                bars = json.loads(p.js(_TOOLBARS_SHARED_JS % (i, j))
+                                  if shared else
+                                  p.js(_TOOLBARS_JS, session=s))
                 if bars and all(b[2] > 0 for b in bars):
                     break
                 time.sleep(0.1)
             out.append({"tag": tag, "title": where[0], "rect": where[1:5],
                         "background": where[5], "session": s,
-                        "toolbars": bars})
+                        "kind": where[6], "toolbars": bars})
             if j == 0:
                 p.shot("%s-%s-%02d-%s" % (front, view, i, tag))
     return out
@@ -332,6 +419,7 @@ def _open(base, token, front, name):
     p.__enter__()
     try:
         p.until(_READY_JS % json.dumps(name), 120)
+        p.js(_GRAPHS_JS)
     except BaseException:
         p.__exit__(None, None, None)
         raise
@@ -365,8 +453,7 @@ def _the_executed_copy(base, token, front, name, model):
         time.sleep(0.5)
         p.js(_TRUST_JS)
         p.until(_ACCEPT_JS, 30)
-        p.until("document.querySelectorAll('iframe[srcdoc]').length > 0",
-                60)
+        p.until("__graphs(document).length > 0", 60)
         time.sleep(3.0)
         got["trusted_frames"] = _frames_on_screen(p, model, front,
                                                   "trusted")
@@ -399,8 +486,18 @@ def _the_live_run(base, token, front, name):
                       for i, (tag, t) in enumerate(model) if t}
         got["frames"] = _frames_on_screen(p, model, front, "live")
         sessions = {f["session"] for f in got["frames"] if f["session"]}
+        # A shared graph runs in the front-end's own page: its uncaught
+        # exceptions and console errors count there.
         got["errors"] = [(kind, text) for sid, kind, text in p.events
-                         if sid in sessions]
+                         if sid in sessions or (
+                             sid is None and kind in ("exception", "console")
+                             and ("dash" in text or "Bokeh" in text
+                                  or "bokeh" in text))]
+        # The cell that holds the library, run again (WP-61).
+        first = next(i for i, (_tag, t) in enumerate(model) if t)
+        on = [tag for tag, _t in model].index("on")
+        got["rerun"] = json.loads(p.js(_RERUN_JS % (on, first), wait=True))
+        got["rerun_dom"] = json.loads(p.js(_CELL_JS % first, wait=True))[0]
         p.js(_THEME_JS % json.dumps("JupyterLab Dark"))
         p.until("document.body.dataset.jpThemeLight === 'false'", 30)
         time.sleep(1.0)
@@ -416,6 +513,7 @@ def _the_live_run(base, token, front, name):
         p.until("document.body.dataset.jpThemeLight === 'true'", 30)
         p.js("__panel().context.save()", wait=True)
         got["saved"] = _saved_titles(base, token, name)
+        got["libraries"] = _saved_libraries(base, token, name)
     finally:
         p.__exit__(None, None, None)
     return got
@@ -525,8 +623,10 @@ class TestTheFrontEnds:
         frames = got["trusted_frames"] if view == "executed" \
             else got["frames"]
         assert [f["title"] for f in frames] == _FRAME_TITLES
+        assert [f["title"] for f in frames if f["kind"] == "frame"] == \
+            ["Framed one"]
         for f in frames:
-            assert f["session"], f["title"]
+            assert f["session"] or f["kind"] == "shared", f["title"]
             assert f["toolbars"], f["title"]
             for loc, items, shown, vis in f["toolbars"]:
                 # Not the overflow button alone (A-3, G3).
@@ -541,6 +641,18 @@ class TestTheFrontEnds:
 
     def test_no_frame_logs_an_error(self, checked, front):
         assert checked["fronts"][front]["live"]["errors"] == []
+
+    def test_the_library_cell_run_again_keeps_one_library(self, checked,
+                                                          front):
+        """The first graph's cell holds the library.  Run again, its old
+        graph's document is cleared up, its new graph draws, and the
+        saved file still holds each library part once (WP-61)."""
+        live = checked["fronts"][front]["live"]
+        before, after, old_connected = live["rerun"]
+        assert before == after and old_connected is False, live["rerun"]
+        assert live["rerun_dom"] == ["Switch one"]
+        assert live["libraries"] and \
+            len(live["libraries"]) == len(set(live["libraries"]))
 
     def test_a_frame_stays_white_in_the_dark_theme(self, checked, front):
         dark = checked["fronts"][front]["live"]["dark"]

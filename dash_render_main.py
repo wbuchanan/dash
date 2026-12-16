@@ -47,7 +47,7 @@ _DASH_ADO_ENTRY_POINTS = (_dash_write_stata_data, _dash_run_open,
 #: end-of-cell flush the post_execute callback (_dash_nb_hook) and the
 #: notebook magics (dash_magic.py) call.  Named here so the dead-code
 #: audit's call graph counts them as run.
-_DASH_NB_ENTRY_POINTS = (_dash_nb_queue, _dash_nb_flush)
+_DASH_NB_ENTRY_POINTS = (_dash_nb_queue, _dash_nb_flush, _dash_nb_library)
 
 
 #: dash image's two checks, which dash.ado calls by name at registration

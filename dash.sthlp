@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.10.0  15dec2026}{...}
+{* *! version 0.11.0  16dec2026}{...}
 {viewerjumpto "Syntax"            "dash##syntax"}{...}
 {viewerjumpto "Description"       "dash##description"}{...}
 {viewerjumpto "Installation"      "dash##install"}{...}
@@ -5571,6 +5571,8 @@ kernel restarts{p_end}
 {p2col:{cmd:%dash off}}{cmd:%%stata} cells are drawn by Stata again{p_end}
 {p2col:{cmd:%dash status}}what the switch does and how graphs are shown;
 {cmd:%dash} alone is the same{p_end}
+{p2col:{cmd:%dash library}}writes the plotting library the notebook's graphs
+share into this cell's output again (see {it:Display modes} below){p_end}
 {p2col:{cmd:%%dash} [{it:options}]}this one cell, with {cmd:%%stata}'s own
 options, drawn by {cmd:dash} whatever the switch says{p_end}
 {p2col:{cmd:%dash} {it:command}}this one line, drawn by {cmd:dash}{p_end}
@@ -5597,7 +5599,10 @@ and it always ends with one line saying how graphs are shown, naming the
 global {cmd:dash_nbdisplay} (see {it:Display modes} below):
 
 {p 8 8 2}
-dash: graphs are shown in the notebook (global dash_nbdisplay: embed).
+dash: graphs are shown in the notebook, sharing one copy of the plotting library (global dash_nbdisplay: shared).
+
+{p 8 8 2}
+dash: graphs are shown in the notebook, each sealed in its own frame (global dash_nbdisplay: notshared).
 
 {p 8 8 2}
 dash: graphs are shown as a line of text (global dash_nbdisplay: text).
@@ -5606,8 +5611,8 @@ dash: graphs are shown as a line of text (global dash_nbdisplay: text).
 dash: graphs are shown in a browser window (global dash_nbdisplay: browser).
 
 {pstd}
-After {cmd:%dash}, the words {cmd:on}, {cmd:off} and {cmd:status} are the
-switch, so a Stata command spelled so is run with {cmd:%stata}.  After
+After {cmd:%dash}, the words {cmd:on}, {cmd:off}, {cmd:status} and
+{cmd:library} are the magic's own, so a Stata command spelled so is run with {cmd:%stata}.  After
 {cmd:%dash}, and on a {cmd:%%dash} line, {cmd:$}{it:name} and
 {c -(}{it:expression}{c )-} reach Stata as typed, with no Python
 substitution; while the switch is on, a {cmd:%stata} line and the options
@@ -5821,10 +5826,14 @@ the switch is on, and at the first {cmd:%%stata} cell or {cmd:%stata} line of a 
 whose switch the startup file turned on:
 
 {p 8 8 2}
-dash: from here on, twoway graphs in %%stata cells are drawn by dash.
+dash: from here on, graphs in %%stata cells are drawn by dash.
 graph export, combine, save and display cannot use a graph dash
 draws, so in these cells they are skipped, with a note below the
 graphs.  Each graph carries the data it plots into the notebook.
+The notebook holds one copy of the plotting library, which the
+graphs share; they are drawn in the notebook's own page.  To seal
+each graph in its own frame under its own security policy, at
+about 1.2 MB more a graph, type: global dash_nbdisplay notshared
 Run a cell as %%stata -nodash to have Stata draw it; %dash off
 turns dash off.  A notebook you did not run yourself shows its
 graphs once you trust it.
@@ -5834,11 +5843,15 @@ N2 prints the first time {cmd:%%dash} or {cmd:%dash} {it:command} runs in a
 kernel, unless N1 has been shown:
 
 {p 8 8 2}
-dash: twoway graphs in %%dash cells and %dash lines are drawn by dash.
+dash: graphs in %%dash cells and %dash lines are drawn by dash.
 graph export, combine, save and display cannot use a graph dash
 draws, so there they are skipped, with a note below the graphs.
-Each graph carries the data it plots into the notebook.  Use
-%%stata or %stata to have Stata draw them.  A notebook you did
+Each graph carries the data it plots into the notebook.
+The notebook holds one copy of the plotting library, which the
+graphs share; they are drawn in the notebook's own page.  To seal
+each graph in its own frame under its own security policy, at
+about 1.2 MB more a graph, type: global dash_nbdisplay notshared
+Use %%stata or %stata to have Stata draw them.  A notebook you did
 not run yourself shows its graphs once you trust it.
 
 {pstd}
@@ -5859,7 +5872,8 @@ without the magics too: a {cmd:dash} command typed in any {cmd:%%stata} cell
 of a notebook kernel shows its graph in the cell.
 
 {pstd}
-{ul:The frame, its line and trust.}  Each graph is the page {cmd:dash}
+{ul:The frame, its line and trust.}  Under
+{cmd:global dash_nbdisplay notshared} each graph is the page {cmd:dash}
 saved, shown whole in a sealed frame (an {cmd:<iframe>} that may run
 scripts, download files and open pop-ups, and nothing else), titled from the
 graph's title.  The frame is the graph's own size, or the column's width
@@ -5868,8 +5882,11 @@ for a page that stretches; one wider than the column scrolls sideways.  A
 columns are laid out for, so a narrower column scrolls sideways.  The
 graph keeps its own scheme in a dark theme, and its toolbar shows when the
 pointer is over the frame, as in a browser; its save button downloads a
-PNG.  Beneath each frame is
-a line that shows alone when the notebook strips the frame, as Jupyter does
+PNG.  In the default mode the graph has the same box, size, title and
+toolbar, drawn in the notebook's own page (see {it:Display modes} below).
+Beneath each graph is
+a line that shows alone when the notebook strips the frame or runs no
+script, as Jupyter does
 for a notebook you did not run yourself:
 
 {p 8 8 2}
@@ -5895,7 +5912,43 @@ VS Code's Restricted Mode shows no HTML output until the folder is trusted.
 
 {pstd}
 {ul:Display modes.}  The global {cmd:dash_nbdisplay} says how a notebook
-shows {cmd:dash}'s graphs.  Empty, the default, it shows the frame.
+shows {cmd:dash}'s graphs.  Empty, the default, each graph is drawn in the notebook's
+own page, and the notebook holds one copy of the plotting library (about
+1.2 MB) and one copy of each piece of {cmd:dash}'s own program text, which
+every graph shares.  They are written in the output of the first cell that
+draws a graph, and written there again each time that cell is run, so a
+notebook of twelve graphs is about a tenth the size it is with a frame
+each, and opens faster.  When that output is cleared or its cell deleted,
+the graphs on the page keep working, but the saved notebook, opened again,
+shows in place of each graph
+
+{p 8 8 2}
+dash graph "Mileage and weight".  The plotting library is not in this notebook: run %dash library in a cell, or run the notebook again.
+
+{pstd}
+{cmd:%dash library} writes the library and the program text of the
+graphs drawn since the kernel started into its cell's output, and prints
+
+{p 8 8 2}
+dash: the plotting library is written in this cell's output; the notebook's graphs share it.
+
+{pstd}
+or, before any graph has been drawn,
+
+{p 8 8 2}
+dash: no graph has been drawn in this session yet; the plotting library is written with the first graph.
+
+{pstd}
+A shared graph is not sealed from the notebook: its scripts run in the
+notebook's page, as any Bokeh, Plotly or widget output does, with no
+content security policy of its own, and its style sheets are kept apart
+from the notebook's by a shadow root.  {cmd:dash} keeps its own copy of the
+library, so a notebook's own Bokeh output and {cmd:dash}'s graphs do not
+meet.  A map with a {cmd:tiles()} background is always shown in a sealed
+frame, whose policy names the tile service.
+{cmd:global dash_nbdisplay notshared} seals each graph in its own
+frame, with its own copy of the library and its own security policy, as
+{it:The frame, its line and trust} describes.
 {cmd:global dash_nbdisplay text} shows one line of text and no page:
 
 {p 8 8 2}
@@ -5910,14 +5963,14 @@ notebook, on the machine that runs the kernel.  Any other value is refused
 at the start of the command, before anything is drawn or saved, r(198):
 
 {p 8 8 2}
-dash: global dash_nbdisplay must be empty, text or browser, not "pages".
+dash: global dash_nbdisplay must be empty, notshared, text or browser, not "pages".
 
 {pstd}
 The global {cmd:dash_nobrowser} keeps the browser shut and has no effect on
-the frame or the text line.
+the graph in the notebook or the text line.
 
 {pstd}
-{ul:What dash prints in a notebook.}  In the frame and text modes,
+{ul:What dash prints in a notebook.}  In the shared, frame and text modes,
 {cmd:dash: dashboard saved to} {it:path} prints only for a page that
 {cmd:saving()} or {cmd:dash build} named, and no temporary-preview line
 prints; with {cmd:dash_nbdisplay} set to {cmd:browser}, those lines print

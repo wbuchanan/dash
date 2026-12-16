@@ -28,7 +28,9 @@ from notebook_e2e_helpers import (  # noqa: E402
     _FIXTURES, _frames, _joined, _outs, _substitute)
 
 _OPENING = ("start", "setup", "on")
+#: notshared: each cell's output holds its page whole, in a frame.
 _NET = ('%%stata\n'
+        'global dash_nbdisplay notshared\n'
         'generate str8 from = "r" + string(rep78)\n'
         'generate str8 to = cond(foreign, "Foreign", "Domestic")\n'
         'dash network from to if rep78 < ., title("Net inline")')

@@ -59,7 +59,7 @@ d dependencies and installs the missing Python packages; where the
 d Python refuses pip installs (PEP 668), -dash_setup, venv(path)-
 d sets up a private environment instead.
 d
-d Version: 0.10.0  15dec2026
+d Version: 0.11.0  16dec2026
 d Distribution-Date: 20261215
 d Author: Billy Buchanan
 d Support: william@williambuchanan.net

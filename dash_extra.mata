@@ -1,4 +1,4 @@
-*! dash_extra.mata  v0.10.0
+*! dash_extra.mata  v0.11.0
 *! Mata utilities for the graph types Stata does not have (hexbin and
 *! its other word sunflower, heatmap, ridgeline, violin, ellipse, strip,
 *! stackarea, streamgraph, donut, radialbar, treemap, waterfall,

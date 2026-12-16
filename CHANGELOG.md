@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0, 16dec2026
+
+### Notebooks share one copy of the plotting library
+
+- In a Jupyter notebook each graph is now drawn in the notebook's own page, and the notebook holds one copy of the plotting library and one copy of each piece of dash's own program text, which every graph shares. They are written in the output of the first cell that draws a graph, and again each time that cell is run. Before, every graph was a sealed frame holding its own copy of the library, about 1.2 MB a graph: the guide's example notebook of twelve graphs was 20.3 MB and is now about 2 MB, and its graphs show in about half the time.
+- `global dash_nbdisplay notshared` gives the earlier display: each graph sealed in its own frame, with its own copy of the library and its own security policy. A shared graph is not sealed from the notebook: its scripts run in the notebook's page, as any Bokeh or widget output does, and its style sheets are kept apart from the notebook's by a shadow root. `text` and `browser` are as before; any other value is refused with `dash: global dash_nbdisplay must be empty, notshared, text or browser, not "value".`
+- dash keeps its own copy of the library and leaves the page's `window.Bokeh` as it was, so a notebook's own Bokeh output and dash's graphs do not meet. When a cell is run again, the graph its old output held is cleared from memory.
+- A map with a `tiles()` background is always shown in a sealed frame, whose policy names the tile service.
+- `%dash library` writes the library and the program text of the graphs drawn since the kernel started into its cell's output, for a notebook whose first graph cell was cleared or deleted. A saved notebook that has lost them shows in place of each graph `dash graph "title".  The plotting library is not in this notebook: run %dash library in a cell, or run the notebook again.`
+- The notice printed when dash is first used in a notebook, and `%dash status`, say which display is in use and how to choose the sealed frames. The notices say "graphs", not "twoway graphs": a cell's every graph command is drawn by dash.
+- A saved page is unchanged: `saving()` and `dash build` write the same files as before.
+
 ## 0.10.0, 15dec2026
 
 ### New in WP-60

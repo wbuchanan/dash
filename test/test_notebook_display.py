@@ -408,7 +408,7 @@ class TestQueue:
     def test_bad_kind_or_mode(self, state, tmp_path):
         path, _ = _page_file(tmp_path)
         for kind, mode in (("graphs", "embed"), ("graph", "browser"),
-                           ("", "")):
+                           ("graph", "notshared"), ("", "")):
             with pytest.raises(ValueError):
                 dr._dash_nb_queue(path, kind, mode)
         assert state["queue"] == []
@@ -631,6 +631,9 @@ class TestRule:
             assert got["text"] == base + (
                 "." if named else
                 " (not kept: give saving() to keep the page)."), why
+            assert got["missing"] == base + (
+                ".  The plotting library is not in this notebook: run "
+                "%dash library in a cell, or run the notebook again."), why
 
     def test_embed_bundle_carries_the_lines(self, state, monkeypatch,
                                             tmp_path):
@@ -694,3 +697,191 @@ class TestRule:
             dr._dash_nb_flush()
         assert state["queue"] == []
         assert dr._dash_nb_flush() == 0
+
+
+# ---------------------------------------------------------------------------
+# WP-61: shared mode -- the graph drawn in the notebook's page, the library
+# and each of dash's code strings held once
+# ---------------------------------------------------------------------------
+_CODE = "/* dash */ " + "cb_obj.change.emit(); " * 12
+
+
+def _bokeh_page(tiles=False, code=_CODE):
+    """A saved page of one figure with two callbacks sharing *code*, as
+    Bokeh writes it (the one-root form); *tiles* adds a map-tile layer."""
+    from bokeh.embed import file_html
+    from bokeh.models import CustomJS, WMTSTileSource
+    from bokeh.plotting import figure
+    from bokeh.resources import INLINE
+    p = figure(width=300, height=200, title="T")
+    p.scatter([1, 2, 3], [3, 1, 2])
+    p.x_range.js_on_change("start", CustomJS(code=code))
+    p.y_range.js_on_change("start", CustomJS(code=code))
+    p.js_on_event("tap", CustomJS(code="console.log('</script>&<b>')"))
+    if tiles:
+        p.add_tile(WMTSTileSource(url="https://tiles.invalid/{Z}/{X}/{Y}"))
+    return file_html(p, INLINE)
+
+
+def _grid_page(page):
+    """*page* rewritten to the grid form: the document as a JavaScript
+    string, as dash's own template writes a dash build page."""
+    import json
+    doc = re.search(r'<script type="application/json"[^>]*>(.*?)</script>',
+                    page, re.S)
+    text = html.escape(json.dumps(json.loads(html.unescape(doc.group(1)))),
+                       quote=True).replace("\\", "\\\\")
+    out = page.replace(doc.group(0), "")
+    return re.sub(r"const docs_json = .*?;\n(\s*const render_items)",
+                  lambda m: "const docs_json = '%s';\n%s" % (text, m.group(1)),
+                  out, count=1, flags=re.S)
+
+
+@pytest.fixture(scope="module")
+def pages():
+    plain = _bokeh_page()
+    return {"plain": plain, "grid": _grid_page(plain),
+            "tiles": _bokeh_page(tiles=True)}
+
+
+def _cell_shell(cell, run):
+    sh = _shell(events=False)
+    sh.get_parent = lambda: {"metadata": {"cellId": cell},
+                             "header": {"msg_id": run}}
+    return sh
+
+
+class TestShared:
+    def test_parts_of_both_forms_hold_the_same_document(self, pages):
+        a, b = dr._dash_nb_parts(pages["plain"]), \
+            dr._dash_nb_parts(pages["grid"])
+        assert a["doc"] == b["doc"] and a["items"] == b["items"]
+        assert a["libs"] == b["libs"] and "BEGIN bokeh" in a["libs"][0][:60]
+        (docid,) = a["doc"]
+        assert a["items"][0]["docid"] == docid
+        # Every root's element is in the body the block will hold.
+        for el in a["items"][0]["roots"].values():
+            assert 'id="%s"' % el in a["body"]
+        assert "<script" not in a["body"]
+        assert dr._dash_nb_parts("<html>no page</html>") is None
+        assert dr._dash_nb_parts("<html><body>none</body></html>") is None
+
+    def test_a_tile_page_and_an_unknown_page_keep_their_frame(self, pages):
+        rows = [(dr._dash_nb_parts(pages["plain"]), False),
+                (dr._dash_nb_parts(pages["tiles"]), True), (None, True)]
+        for parts, want in rows:
+            assert dr._dash_nb_needs_frame(parts) is want
+
+    def test_a_long_code_string_is_held_once(self, pages):
+        parts = dr._dash_nb_parts(pages["plain"])
+        codes = dr._dash_nb_strip_codes(parts["doc"])
+        d = dr._dash_nb_digest(_CODE)
+        assert codes == {d: _CODE}
+        text = dr._dash_nb_js(parts["doc"])
+        assert text.count(dr._dash_nb_js(dr._DASH_NB_CODE_MARK + d)) == 2
+        assert _CODE not in text
+        # A short string stays where it is; nothing is taken twice.
+        assert "console.log" in text
+        assert dr._dash_nb_strip_codes(parts["doc"]) == {}
+
+    def test_a_library_part_is_guarded_by_its_key(self):
+        core = dr._dash_nb_library_html("k1", "CORE();")
+        assert "if(k[\"k1\"])return;" in core and "\nCORE();\n" in core
+        assert core.count("<script") == core.count("</script>") == 1
+        # window.Bokeh is put back as it was after the core has loaded.
+        assert core.index("CORE();") < core.index('k["k1"]=w.Bokeh') \
+            < core.index("w.Bokeh=prev")
+        more = dr._dash_nb_library_html("k2", "MORE();", "k1")
+        assert 'var c=k["k1"];if(!c){setTimeout(go,25);return;}' in more
+        assert more.index("w.Bokeh=c;") < more.index("run.call(w)") \
+            < more.index("w.Bokeh=prev")
+
+    def test_the_block_has_the_frame_s_box(self, pages):
+        parts = dr._dash_nb_parts(pages["plain"])
+        box = re.compile(r'^<div class="dash-nb[^"]*" style="[^"]*">(.*?)'
+                         r'<span style=', re.S)
+        for width, height, per, least in (
+                (400, 300, 0.0, 0), (None, 600, 0.0, 0), (None, 16, 0.5, 0),
+                (None, 11, 0.3, 992), (None, -40, 0.25, 992)):
+            frame = dr._dash_nb_frame_html("p", width, height, "T", "L",
+                                           per_width=per, min_width=least)
+            block = dr._dash_nb_shared_html(parts, width, height, "T", "L",
+                                            "M", per_width=per,
+                                            min_width=least)
+            assert box.match(block).group(1) == box.match(frame).group(1)
+            assert block.count("<div") == block.count("</div>")
+
+    def test_nothing_in_the_block_closes_a_script_early(self, pages):
+        parts = dr._dash_nb_parts(pages["plain"])
+        dr._dash_nb_strip_codes(parts["doc"])
+        block = dr._dash_nb_shared_html(parts, None, 600, 'a"<b>', "L<&",
+                                        "M</script>")
+        assert block.count("<script") == block.count("</script>") == 2
+        assert 'aria-label="a&quot;&lt;b&gt;"' in block
+        assert ">L&lt;&amp;</span>" in block
+        assert "M\\u003c/script\\u003e" in block
+        # The block names the library and the code string it waits for.
+        assert dr._dash_nb_js([dr._dash_nb_digest(t)
+                               for t in parts["libs"]]) in block
+        assert dr._dash_nb_js([dr._dash_nb_digest(_CODE)]) in block
+        assert "BEGIN bokeh" not in block and _CODE not in block
+
+    def test_the_style_sheet_is_fitted_to_a_shadow_root(self):
+        css = dr._dash_nb_shared_css([
+            "html, body{margin:0}\nbody{font-size:1.5rem}",
+            "@media (min-width:992px){.c{width:.5rem}}"])
+        assert ":host, .dash-body{margin:0}" in css
+        assert "\n.dash-body{font-size:24px}" in css
+        assert "@container dashnb (min-width:992px){.c{width:8px}}" in css
+
+    def test_what_each_cell_holds(self, state, monkeypatch, pages,
+                                  tmp_path):
+        """The library and the code go out with the first graph of a
+        session, never twice in one run, and again when the cell that
+        holds them runs again; ``%dash library`` writes them all."""
+        path, _ = _page_file(tmp_path, "g.html", pages["plain"])
+        got = []
+
+        def run(cell, msg, n=1):
+            shown = _ipython(monkeypatch, _cell_shell(cell, msg))
+            for _k in range(n):
+                dr._dash_nb_queue(path, "graph", "shared")
+                dr._dash_nb_flush()
+            got.append(["BEGIN bokeh" in b["text/html"]
+                        for b, _raw in shown])
+            for b, _raw in shown:
+                h = b["text/html"]
+                assert 'class="dash-nb dash-nb-shared"' in h
+                assert "<iframe" not in h
+                assert ("BEGIN bokeh" in h) == \
+                    (dr._dash_nb_js({dr._dash_nb_digest(_CODE): _CODE})
+                     in h)
+        run("c1", "m1", 2)      # the session's first graph, then another
+        run("c2", "m2")         # a later cell
+        run("c1", "m3")         # the holding cell again
+        run("c2", "m4")
+        run(None, "m5")         # a front-end that sends no cell id
+        assert got == [[True, False], [False], [True], [False], [False]]
+        shown = _ipython(monkeypatch, _cell_shell("c9", "m6"))
+        assert dr._dash_nb_library() == 2
+        ((bundle, raw),) = shown
+        assert raw is True and "BEGIN bokeh" in bundle["text/html"]
+        run("c9", "m7")
+        assert got[-1] == [True]
+
+    def test_no_library_before_a_graph(self, state, monkeypatch):
+        shown = _ipython(monkeypatch, _shell(events=False))
+        assert dr._dash_nb_library() == 0 and shown == []
+
+    def test_a_page_that_cannot_be_shared_is_framed(self, state, monkeypatch,
+                                                    pages, tmp_path):
+        shown = _ipython(monkeypatch, _shell(events=False))
+        for name in ("tiles", "plain"):
+            path, _ = _page_file(tmp_path, name + ".html", pages[name])
+            dr._dash_nb_queue(path, "build", "shared")
+        dr._dash_nb_flush()
+        framed, shared = (b["text/html"] for b, _raw in shown)
+        assert framed == dr._dash_nb_frame_html(
+            pages["tiles"], None, 600, "", dr._dash_nb_lines("", path.replace(
+                "plain", "tiles"))["covered"])
+        assert "dash-nb-shared" in shared and "<iframe" not in shared

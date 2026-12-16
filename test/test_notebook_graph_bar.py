@@ -40,7 +40,9 @@ def test_inline(tmp_path):
     for c in nb.cells:
         c.outputs, c.execution_count = [], None
     nb.cells.append(new_code_cell(
-        '%%stata\ndash graph bar price, over(rep78) title("Bars inline")',
+        # notshared: the cell's output holds the page whole, in a frame.
+        '%%stata\nglobal dash_nbdisplay notshared\n'
+        'dash graph bar price, over(rep78) title("Bars inline")',
         metadata={"dash_e2e": "bars"}))
     with NK.stata_slot():
         out = NK.run_notebook(_substitute(nb, work), work, timeout=600)

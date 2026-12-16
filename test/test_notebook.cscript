@@ -120,8 +120,10 @@ global dash__display on
 
 // Q5104-2: a kernel, the default value -- the page is embedded.
 _dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("")
+assert r(show) == 1 & r(quiet) == 0 & r(browser) == 0 & "`r(mode)'" == "shared"
+_dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("notshared")
 assert r(show) == 1 & r(quiet) == 0 & r(browser) == 0 & "`r(mode)'" == "embed"
-display "Q5104-2 PASS: in a kernel a graph is shown inline, embedded"
+display "Q5104-2 PASS: in a kernel a graph is shown inline: shared by default, a sealed frame under notshared"
 
 // Q5104-3: text.
 _dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("text")
@@ -142,7 +144,7 @@ display "Q5104-5 PASS: -nogr shows nothing and opens nothing"
 _dash_notebook_wanted, kernel(1) grshow(1) spec(`"{"nodraw":"nodraw"}"') nbdisplay("")
 assert r(quiet) == 1 & r(show) == 0 & r(browser) == 0
 _dash_notebook_wanted, kernel(1) grshow(1) spec(`"{"nodraw":""}"') nbdisplay("")
-assert r(show) == 1 & r(quiet) == 0 & "`r(mode)'" == "embed"
+assert r(show) == 1 & r(quiet) == 0 & "`r(mode)'" == "shared"
 display "Q5104-6 PASS: nodraw shows nothing; an unset nodraw does not suppress"
 
 // Q5104-7: set graphics off, and the seam over it.
@@ -167,7 +169,7 @@ capture noisily _dash_notebook_wanted, kernel(1) grshow(1) spec("") nbdisplay("T
 local q8rc = _rc
 log close q8
 assert `q8rc' == 198
-cert_log_has "`q8log'", needle(`"dash: global dash_nbdisplay must be empty, text or browser, not "Text"."')
+cert_log_has "`q8log'", needle(`"dash: global dash_nbdisplay must be empty, notshared, text or browser, not "Text"."')
 assert r(count) == 1
 _dash_notebook_wanted, kernel(0) grshow(1) spec("") nbdisplay("Text")
 assert r(browser) == 1
@@ -215,7 +217,7 @@ local q11b = _rc
 log close q11
 nb_fake_kernel off
 assert `q11a' == 198 & `q11b' == 198
-cert_log_has "`q11log'", needle(`"dash: global dash_nbdisplay must be empty, text or browser, not "Text"."')
+cert_log_has "`q11log'", needle(`"dash: global dash_nbdisplay must be empty, notshared, text or browser, not "Text"."')
 assert r(count) == 2
 cert_log_has "`q11log'", needle("dashboard saved to")
 assert r(found) == 0

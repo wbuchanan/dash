@@ -25,7 +25,9 @@ Only the standard library, pytest and notebook_kernel are imported at
 module level; nbformat is imported where it is used.
 """
 import html
+import json
 import os
+import re
 import subprocess
 import sys
 
@@ -41,7 +43,7 @@ import notebook_kernel as NK  # noqa: E402
 _GENERATOR = os.path.join(NK.REPO, "scripts", "make_notebook_e2e.py")
 from notebook_e2e_helpers import (  # noqa: E402,F401
     FIXTURE_FILES, STEMS, _FIXTURES, _FRAME_TITLES, _INNER_DO, _SANDBOX,
-    _SAVED_FRAMES, _STARTUP, _STATA_RC, _base, _cell, _covered, _frames,
+    _SAVED_FRAMES, _SHARED, _STARTUP, _STATA_RC, _base, _cell, _covered, _frames,
     _joined, _outs, _pyexec_lines, _read_text, _substitute, _titles,
     executed_runs, runs)
 _STARTUP_MARKER = ("# written by dash_setup; dash_setup, nonotebook "
@@ -77,24 +79,32 @@ _SKIP = {
                 "cell's graphs, so that graph display shows them, {way}."),
 }
 
-N1 = ("dash: from here on, twoway graphs in %%stata cells are drawn by dash.\n"
+N1 = ("dash: from here on, graphs in %%stata cells are drawn by dash.\n"
       "      graph export, combine, save and display cannot use a graph dash\n"
       "      draws, so in these cells they are skipped, with a note below the\n"
       "      graphs.  Each graph carries the data it plots into the notebook.\n"
+      "      The notebook holds one copy of the plotting library, which the\n"
+      "      graphs share; they are drawn in the notebook's own page.  To seal\n"
+      "      each graph in its own frame under its own security policy, at\n"
+      "      about 1.2 MB more a graph, type: global dash_nbdisplay notshared\n"
       "      Run a cell as %%stata -nodash to have Stata draw it; %dash off\n"
       "      turns dash off.  A notebook you did not run yourself shows its\n"
       "      graphs once you trust it.")
-N2 = ("dash: twoway graphs in %%dash cells and %dash lines are drawn by dash.\n"
+N2 = ("dash: graphs in %%dash cells and %dash lines are drawn by dash.\n"
       "      graph export, combine, save and display cannot use a graph dash\n"
       "      draws, so there they are skipped, with a note below the graphs.\n"
-      "      Each graph carries the data it plots into the notebook.  Use\n"
-      "      %%stata or %stata to have Stata draw them.  A notebook you did\n"
+      "      Each graph carries the data it plots into the notebook.\n"
+      "      The notebook holds one copy of the plotting library, which the\n"
+      "      graphs share; they are drawn in the notebook's own page.  To seal\n"
+      "      each graph in its own frame under its own security policy, at\n"
+      "      about 1.2 MB more a graph, type: global dash_nbdisplay notshared\n"
+      "      Use %%stata or %stata to have Stata draw them.  A notebook you did\n"
       "      not run yourself shows its graphs once you trust it.")
 _OFF = "dash: off; %%stata cells are drawn by Stata again."
 _STATUS_OFF = ("dash: the switch is off; %%dash cells and %dash lines are "
                "drawn by dash.")
-_EMBED_LINE = ("dash: graphs are shown in the notebook (global "
-               "dash_nbdisplay: embed).")
+_EMBED_LINE = ("dash: graphs are shown in the notebook, sharing one copy of "
+               "the plotting library (global dash_nbdisplay: shared).")
 _READY = ("dash: %dash and %%dash are ready; %dash on draws every %%stata "
           "cell's twoway graphs with dash.")
 # 25nov2026: the served application is suspended, so dash serve is refused
@@ -107,8 +117,8 @@ _GRAPH_WINDOW = "graph export writes the graph in Stata's Graph window"
 
 
 def _BAD_DISPLAY(value):
-    return ('dash: global dash_nbdisplay must be empty, text or browser, '
-            'not "%s".' % value)
+    return ('dash: global dash_nbdisplay must be empty, notshared, text or '
+            'browser, not "%s".' % value)
 
 
 def _lines(ns):
@@ -446,6 +456,38 @@ class TestTheDisplayModes:
         h = _joined(shown[0]["data"]["text/html"])
         assert h.startswith("<div") and h.endswith("</div>")
         assert html.escape(want, quote=True) in h
+
+    def test_the_default_shares_one_library(self, runs):
+        """Each graph is a block in the notebook's page; the library and
+        each of dash's code strings are written once, with the first graph
+        that needs them (WP-61)."""
+        nb = _nb(runs)
+        shared = [h for c in nb.cells for o in c.outputs
+                  for h in [_joined(o.get("data", {}).get("text/html", ""))]
+                  if _SHARED in h]
+        assert len(shared) == len(_FRAME_TITLES) - 1
+        assert "BEGIN bokeh" in shared[0]
+        keys = [k for h in shared for k in re.findall(
+            r'k=w\.__dash_bk=w\.__dash_bk\|\|\{\}[^;]*;if\(k\["(\w+)"\]', h)]
+        assert keys and len(keys) == len(set(keys))
+        codes = [d for h in shared for m in re.finditer(
+            r"__dash_js\|\|\{\},n=(\{.*?\});for\(var k in n\)", h)
+            for d in json.loads(m.group(1))]
+        assert codes and len(codes) == len(set(codes))
+        # Every block names only what the notebook holds by then.
+        held = set()
+        for h in shared:
+            held.update(re.findall(r'if\(k\["(\w+)"\]', h))
+            need = json.loads(re.search(r"var need=(\[.*?\]),codes=", h)
+                              .group(1))
+            assert set(need) <= held, need
+
+    def test_notshared_seals_the_graph_in_a_frame(self, runs):
+        nb = _nb(runs)
+        assert _titles(nb, "notshared") == ["Framed one"]
+        (i,) = [i for i, _t in _frames(nb, "notshared")]
+        h = _joined(_outs(nb, "notshared")[i]["data"]["text/html"])
+        assert _SANDBOX in h and 'srcdoc="' in h and _SHARED not in h
 
     def test_browser_shows_nothing_and_opens_nothing(self, runs):
         nb = _nb(runs)

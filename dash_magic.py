@@ -1032,10 +1032,14 @@ class DashSession:
 SESSION = DashSession()
 
 # The index's exact text (TR-51-05.2); tests pin it literally.
-N1 = ("dash: from here on, twoway graphs in %%stata cells are drawn by dash.\n"
+N1 = ("dash: from here on, graphs in %%stata cells are drawn by dash.\n"
       "      graph export, combine, save and display cannot use a graph dash\n"
       "      draws, so in these cells they are skipped, with a note below the\n"
       "      graphs.  Each graph carries the data it plots into the notebook.\n"
+      "      The notebook holds one copy of the plotting library, which the\n"
+      "      graphs share; they are drawn in the notebook's own page.  To seal\n"
+      "      each graph in its own frame under its own security policy, at\n"
+      "      about 1.2 MB more a graph, type: global dash_nbdisplay notshared\n"
       "      Run a cell as %%stata -nodash to have Stata draw it; %dash off\n"
       "      turns dash off.  A notebook you did not run yourself shows its\n"
       "      graphs once you trust it.")
@@ -1043,17 +1047,23 @@ OFF = "dash: off; %%stata cells are drawn by Stata again."
 STATUS_OFF = ("dash: the switch is off; %%dash cells and %dash lines are "
               "drawn by dash.")
 DISPLAY = {
-    "": "dash: graphs are shown in the notebook (global dash_nbdisplay: "
-        "embed).",
+    "": "dash: graphs are shown in the notebook, sharing one copy of the "
+        "plotting library (global dash_nbdisplay: shared).",
+    "notshared": "dash: graphs are shown in the notebook, each sealed in its "
+                 "own frame (global dash_nbdisplay: notshared).",
     "text": "dash: graphs are shown as a line of text (global "
             "dash_nbdisplay: text).",
     "browser": "dash: graphs are shown in a browser window (global "
                "dash_nbdisplay: browser).",
 }
-BAD_DISPLAY = ('dash: global dash_nbdisplay must be empty, text or browser, '
-               'not "{value}".')
+BAD_DISPLAY = ('dash: global dash_nbdisplay must be empty, notshared, text or '
+               'browser, not "{value}".')
 NO_PYSTATA = ("dash: run stata_setup.config() first; %%dash runs its cell "
               "through pystata's %%stata.")
+LIBRARY = ("dash: the plotting library is written in this cell's output; "
+           "the notebook's graphs share it.")
+NO_LIBRARY = ("dash: no graph has been drawn in this session yet; the "
+              "plotting library is written with the first graph.")
 IPY_OLD = "dash notebook needs IPython 8 or later; this kernel has {version}."
 WAY = {"switch-cell": "run the cell as %%stata -nodash, or turn dash off "
                       "with %dash off",
@@ -1062,11 +1072,15 @@ WAY = {"switch-cell": "run the cell as %%stata -nodash, or turn dash off "
        "cell": "run the cell as %%stata",
        "line": "run the line with %stata"}
 # NB-6: the first use of %%dash or %dash, and the notes below the graphs.
-N2 = ("dash: twoway graphs in %%dash cells and %dash lines are drawn by dash.\n"
+N2 = ("dash: graphs in %%dash cells and %dash lines are drawn by dash.\n"
       "      graph export, combine, save and display cannot use a graph dash\n"
       "      draws, so there they are skipped, with a note below the graphs.\n"
-      "      Each graph carries the data it plots into the notebook.  Use\n"
-      "      %%stata or %stata to have Stata draw them.  A notebook you did\n"
+      "      Each graph carries the data it plots into the notebook.\n"
+      "      The notebook holds one copy of the plotting library, which the\n"
+      "      graphs share; they are drawn in the notebook's own page.  To seal\n"
+      "      each graph in its own frame under its own security policy, at\n"
+      "      about 1.2 MB more a graph, type: global dash_nbdisplay notshared\n"
+      "      Use %%stata or %stata to have Stata draw them.  A notebook you did\n"
       "      not run yourself shows its graphs once you trust it.")
 SKIP = {
     "skipped-export": (
@@ -1172,6 +1186,15 @@ def _status():
     print(_display_line())
 
 
+def _library():
+    """``%dash library``: the library parts and code strings this session's
+    shared graphs use, written again in this cell's output (WP-61): 61-03's
+    _dash_nb_library, found in sys.modules when called, never bound."""
+    fn = getattr(sys.modules.get("_dash_render_export"), "_dash_nb_library",
+                 None)
+    print(LIBRARY if callable(fn) and fn() else NO_LIBRARY)
+
+
 def _expand(shell, text, local_ns):
     """*text* with $name and {expr} expanded as IPython expands a magic's
     line: the user's namespace, then *local_ns*; *text* unchanged when the
@@ -1269,6 +1292,8 @@ def _magics_class():
                                        line drawn by dash, or by Stata
             %dash status               what the switch and
                                        $dash_nbdisplay do
+            %dash library              write the plotting library the
+                                       notebook's graphs share again
 
             %%stata -nodash runs one cell through Stata's twoway while the
             switch is on.  graph export, combine, save and display are
@@ -1279,7 +1304,8 @@ def _magics_class():
 
 
 def _dash(shell, line, cell, local_ns):
-    """The magic's grammar (D-51-05.b).  Line form: "" or status, on, off;
+    """The magic's grammar (D-51-05.b).  Line form: "" or status, on, off,
+    library;
     a first token --switch (the transformer's) makes mode switch-line;
     anything else is one command, mode line.  Cell form: a first token
     --switch makes mode switch-cell, the rest pystata's flags; else mode
@@ -1292,6 +1318,9 @@ def _dash(shell, line, cell, local_ns):
             return None
         if word in ("on", "off"):
             set_switch(word == "on")
+            return None
+        if word == "library":
+            _library()
             return None
         m = _SWITCH.match(line)
         if m:

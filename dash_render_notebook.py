@@ -54,6 +54,27 @@ def _dash_nb_frame_html(page, width, height, title, line, *, per_width=0.0,
     block's width (F-3, 20nov2026).  *page* is escaped whole and never
     parsed or re-spliced, so its CSP hashes still match; *title* (empty:
     ``dash graph``) and *line* are escaped.  Pure: nothing is printed."""
+    least, narrow, box = _dash_nb_box(width, height, per_width, min_width)
+    return ('<div class="dash-nb" style="overflow-x:auto;max-width:100%">'
+            + least + narrow + '<div style="position:relative;' + box
+            + '">'
+            '<span style="position:absolute;top:0;left:0;padding:4px 0;'
+            'color:#565656;font:13px/1.4 sans-serif">'
+            + html.escape(str(line), quote=True)
+            + '</span><iframe title="'
+            + html.escape(str(title or "dash graph"), quote=True)
+            + '" sandbox="allow-scripts allow-downloads allow-popups" '
+            'style="position:absolute;top:0;left:0;width:100%;height:100%;'
+            'border:0;background:#fff" srcdoc="'
+            + html.escape(str(page), quote=True) + '"></iframe></div></div>'
+            + "</div>" * (bool(least) + bool(narrow)))
+
+
+def _dash_nb_box(width, height, per_width=0.0, min_width=0):
+    """The box a notebook page is shown in, framed or shared, as
+    ``(least, narrow, box)``: two opening ``<div>`` wrappers (each "" when
+    not needed) and the box's own style rules; :func:`_dash_nb_frame_html`
+    says what each is for.  Pure."""
     least = narrow = ""
     if isinstance(width, int) and not isinstance(width, bool):
         box = "width:%dpx;height:%dpx" % (width, int(height))
@@ -76,19 +97,367 @@ def _dash_nb_frame_html(page, width, height, title, line, *, per_width=0.0,
                    "box-sizing:content-box" % (per_width * 100, c))
         if min_width > 0:
             least = '<div style="min-width:%dpx">' % int(min_width)
-    return ('<div class="dash-nb" style="overflow-x:auto;max-width:100%">'
-            + least + narrow + '<div style="position:relative;' + box
-            + '">'
+    return least, narrow, box
+
+
+#: Models of a page that fetches map tiles.  Such a page keeps its frame in
+#: shared mode: the frame's own policy is what names the tile host (D141).
+_DASH_NB_TILE_MODELS = frozenset((
+    "TileRenderer", "WMTSTileSource", "TMSTileSource", "QUADKEYTileSource",
+    "BBoxTileSource"))
+#: What stands in a shared graph's document for a ``code`` string the
+#: notebook holds once: this mark, then the string's digest (WP-61-07).
+_DASH_NB_CODE_MARK = "\u0001dashjs:"
+#: A ``code`` string shorter than this stays in its document.
+_DASH_NB_CODE_MIN = 200
+#: The script of a shared graph's block.  @NAME@ marks are filled by
+#: :func:`_dash_nb_shared_html`.  It finds its block from itself, never by
+#: an id (JupyterLab keeps several notebooks in one page); waits for the
+#: library parts and code strings it names; clears up the documents of
+#: blocks that have left the page; draws into a shadow root; and says so
+#: when the library is not in the notebook.
+_DASH_NB_BLOCK_JS = r"""(function(){
+var me=document.currentScript;if(!me)return;
+var w=window,box=me.parentNode,top=box.closest(".dash-nb-shared")||box;
+var need=@KEYS@,codes=@CODES@,items=@ITEMS@,n=0,M="\u0001dashjs:";
+var line=box.querySelector("span"),host=box.querySelector(".dash-nb-host");
+function ready(){var k=w.__dash_bk||{},j=w.__dash_js||{};
+return need.every(function(x){return k[x]})&&codes.every(function(x){return typeof j[x]==="string"});}
+function sweep(){w.__dash_nb=(w.__dash_nb||[]).filter(function(r){
+if(r.top.isConnected)return true;
+r.docs.forEach(function(d){
+try{d.roots().forEach(function(x){var v=r.B.index.find_one(x);if(v)v.remove();});}catch(e){}
+try{d.clear();}catch(e){}
+var i=r.B.documents.indexOf(d);if(i>=0)r.B.documents.splice(i,1);});
+return false;});}
+function draw(){
+if(host.shadowRoot)return;
+var B=w.__dash_bk[need[0]],j=w.__dash_js||{};
+sweep();
+host.style.height="100%";
+var sh=host.attachShadow({mode:"open"});
+var st=document.createElement("style");st.textContent=@CSS@;sh.appendChild(st);
+var body=document.createElement("div");body.className="dash-body";body.innerHTML=@BODY@;sh.appendChild(body);
+var doc=JSON.parse(box.querySelector('script[type="application/json"]').textContent);
+var bind="const Bokeh = window.__dash_bk["+JSON.stringify(need[0])+"];\n";
+(function f(o){if(o&&typeof o==="object"){for(var k in o){var v=o[k];
+if(k==="code"&&typeof v==="string"){o[k]=bind+(v.indexOf(M)===0?j[v.slice(M.length)]:v);}else f(v);}}})(doc);
+var its=items.map(function(it){var r={};for(var id in it.roots)r[id]=sh.getElementById(it.roots[id]);
+return {docid:it.docid,roots:r,root_ids:it.root_ids};});
+Promise.resolve(B.embed.embed_items(doc,its)).then(function(){
+line.style.display="none";top.setAttribute("data-dash-drawn","1");
+var ds=B.documents.filter(function(d){return d.roots().some(function(r){var v=null;
+try{v=B.index.find_one(r)}catch(e){}return !!v&&v.el.getRootNode()===sh;});});
+(w.__dash_nb=w.__dash_nb||[]).push({top:top,B:B,docs:ds});
+@OWN@
+},function(e){line.textContent=@FAILED@;top.setAttribute("data-dash-err",""+e);});
+}
+(function tick(){if(ready()){draw();return;}
+if(++n===400)line.textContent=@MISSING@;
+setTimeout(tick,n<400?25:500);})();
+})();"""
+
+
+def _dash_nb_digest(text, n=16):
+    """The first *n* hex characters of *text*'s SHA-256: the name a library
+    part or a code string is held under in the notebook's page.  Pure."""
+    import hashlib
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:n]
+
+
+def _dash_nb_js(value):
+    """*value* as a JavaScript (JSON) literal that cannot close the
+    ``<script>`` it is written in: ``<``, ``>`` and ``&`` go out as
+    ``\\u`` escapes.  Pure."""
+    import json
+    return (json.dumps(value, separators=(",", ":"))
+            .replace("<", "\\u003c").replace(">", "\\u003e")
+            .replace("&", "\\u0026"))
+
+
+def _dash_nb_parts(page):
+    """The saved page *page* taken apart for shared mode (WP-61-02), or
+    None when it is not a page this can share (no inline library, no
+    document, or a form it does not know): ``{"libs", "doc", "items",
+    "own", "styles", "body"}`` -- the inline library parts in order (the
+    core first); the Bokeh documents as parsed JSON; the render items;
+    the page's own scripts; the head's style sheets; the body's HTML less
+    its scripts.  It reads both forms dash writes: the one-root page
+    (document in a JSON script) and the grid page (document in a
+    JavaScript string).  The saved file is never changed.  Pure."""
+    import html as _html
+    import json
+    import re
+    script = re.compile(r"<script([^>]*)>(.*?)</script>", re.S)
+    libs, own, doc, items = [], [], None, None
+    try:
+        cut = page.rindex("<body")
+        for m in script.finditer(page):
+            attrs, text = m.group(1), m.group(2)
+            if "application/json" in attrs:
+                doc = json.loads(text.replace("&lt;", "<")
+                                 .replace("&gt;", ">").replace("&amp;", "&"))
+            elif "BEGIN bokeh" in text[:60]:
+                libs.append(text)
+            elif "embed_items" in text:
+                items = json.loads(re.search(
+                    r"const render_items = (\[.*?\]);\n", text).group(1))
+                m2 = re.search(
+                    r"const docs_json = '(.*)';\n\s*const render_items",
+                    text, re.S)
+                if m2:
+                    doc = json.loads(_html.unescape(
+                        m2.group(1).replace("\\\\", "\\")))
+            elif "set_log_level" not in text:
+                own.append(text)
+    except (ValueError, AttributeError):
+        return None
+    if not libs or not items or not isinstance(doc, dict):
+        return None
+    body = script.sub("", page[cut:]).strip()
+    body = re.sub(r"^<body[^>]*>|</body>\s*</html>\s*$", "", body)
+    return {"libs": libs, "doc": doc, "items": items, "own": own,
+            "styles": re.findall(r"<style[^>]*>(.*?)</style>", page[:cut],
+                                 re.S),
+            "body": body}
+
+
+def _dash_nb_needs_frame(parts):
+    """True when a page keeps its sealed frame in shared mode (WP-61
+    5.3): *parts* is None (:func:`_dash_nb_parts` could not take the page
+    apart), or its document holds a map-tile model.  Decided from the
+    document alone; the page is never opened (D141).  Pure."""
+    if parts is None:
+        return True
+    todo = [parts["doc"]]
+    while todo:
+        o = todo.pop()
+        if isinstance(o, dict):
+            if o.get("type") == "object" and \
+                    o.get("name") in _DASH_NB_TILE_MODELS:
+                return True
+            todo.extend(o.values())
+        elif isinstance(o, list):
+            todo.extend(o)
+    return False
+
+
+def _dash_nb_strip_codes(doc):
+    """Replace each long ``code`` string in the document *doc* (changed in
+    place) by the mark and its digest, and return ``{digest: string}``
+    (WP-61-07): dash's JavaScript is the same from graph to graph, so the
+    notebook holds each distinct string once.  Pure but for *doc*."""
+    found, todo = {}, [doc]
+    while todo:
+        o = todo.pop()
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == "code" and isinstance(v, str) and \
+                        len(v) >= _DASH_NB_CODE_MIN and \
+                        not v.startswith(_DASH_NB_CODE_MARK):
+                    d = _dash_nb_digest(v)
+                    found[d] = v
+                    o[k] = _DASH_NB_CODE_MARK + d
+                elif isinstance(v, (dict, list)):
+                    todo.append(v)
+        elif isinstance(o, list):
+            todo.extend(v for v in o if isinstance(v, (dict, list)))
+    return found
+
+
+def _dash_nb_library_html(key, text, core=""):
+    """The ``<script>`` that puts one library part in the notebook's page
+    once, under *key* in ``window.__dash_bk`` (WP-61-02): a second copy
+    with the same key does nothing.  The core (*core* empty) is dash's
+    own instance: ``window.Bokeh`` is put back as it was, so a notebook's
+    own Bokeh output and dash's graphs never share a library.  Another
+    part (*core* the core's key) waits for the core, then runs with
+    ``window.Bokeh`` set to it for that moment only.  Pure."""
+    k = _dash_nb_js(key)
+    back = ('if(had)w.Bokeh=prev;else{try{delete w.Bokeh}catch(e){}'
+            'if("Bokeh" in w)w.Bokeh=undefined;}')
+    if not core:
+        return ('<script type="text/javascript">(function(){var w=window,'
+                'k=w.__dash_bk=w.__dash_bk||{};if(k[' + k + '])return;'
+                'var had=("Bokeh" in w),prev=w.Bokeh;'
+                'try{delete w.Bokeh}catch(e){}'
+                'if("Bokeh" in w)w.Bokeh=undefined;try{\n' + text
+                + '\nk[' + k + ']=w.Bokeh;}finally{' + back + '}})();'
+                '</script>')
+    return ('<script type="text/javascript">(function(){var w=window,'
+            'k=w.__dash_bk=w.__dash_bk||{},p=w.__dash_bkp=w.__dash_bkp||{};'
+            'if(k[' + k + ']||p[' + k + '])return;p[' + k + ']=1;'
+            'var run=function(){\n' + text + '\n};'
+            '(function go(){var c=k[' + _dash_nb_js(core) + '];'
+            'if(!c){setTimeout(go,25);return;}'
+            'var had=("Bokeh" in w),prev=w.Bokeh;w.Bokeh=c;'
+            'try{run.call(w);k[' + k + ']=c;}finally{' + back + '}})();'
+            '})();</script>')
+
+
+def _dash_nb_codes_html(codes):
+    """The ``<script>`` that puts the code strings *codes* (``{digest:
+    string}``) in the notebook's page, in ``window.__dash_js``; "" for
+    none (WP-61-07).  Pure."""
+    if not codes:
+        return ""
+    return ('<script type="text/javascript">(function(){var j=window.'
+            '__dash_js=window.__dash_js||{},n=' + _dash_nb_js(codes)
+            + ';for(var k in n)j[k]=n[k];})();</script>')
+
+
+def _dash_nb_shared_css(styles):
+    """The page's style sheets *styles* rewritten for a shadow root: the
+    page's ``html, body`` and ``body`` rules name the root's host and its
+    one ``.dash-body`` child; ``rem`` sizes are px at 16 px (a notebook's
+    root font is not a page's); a width media query asks the graph's box,
+    not the window.  ``.dash-body`` starts from initial values: colour
+    and font inherit through a shadow root, and a notebook's rule on the
+    host beats ``:host``.  Pure."""
+    import re
+    css = "\n".join(styles)
+    css = re.sub(r"\bhtml\s*,\s*body\b", ":host, .dash-body", css)
+    css = re.sub(r"(^|[}\s])body\b", r"\1.dash-body", css)
+    css = re.sub(r"(\d*\.?\d+)rem\b",
+                 lambda m: "%gpx" % (float(m.group(1)) * 16), css)
+    css = re.sub(r"@media\s*\(", "@container dashnb (", css)
+    return (":host{display:block;height:100%;background:#fff;"
+            "container-type:inline-size;container-name:dashnb}\n"
+            ".dash-body{all:initial;display:flow-root;box-sizing:"
+            "border-box;height:100%;margin:0;padding:0}\n" + css)
+
+
+def _dash_nb_shared_html(parts, width, height, title, line, missing, *,
+                         per_width=0.0, min_width=0):
+    """The ``text/html`` value of one graph in shared mode (WP-61-02):
+    the frame's box (:func:`_dash_nb_box`) and covered *line*, then a
+    host the script gives a shadow root, the graph's document as JSON,
+    and the script (``_DASH_NB_BLOCK_JS``).  The shadow root stands where
+    the frame's page did: the page's style sheets and body go inside it,
+    so they and the notebook's never meet.  The library and the long code
+    strings are not here: the block names them by digest
+    (``parts["libs"]``; the marks :func:`_dash_nb_strip_codes` left in
+    ``parts["doc"]``) and waits for them, showing *missing* in place of
+    *line* after ten seconds without them.  An untrusted notebook runs no
+    script and shows *line* alone: the host has no height until the
+    script draws in it, so it covers nothing.  Nothing in the value can close a
+    script early: every string goes out through :func:`_dash_nb_js`.
+    Pure."""
+    keys = [_dash_nb_digest(t) for t in parts["libs"]]
+    codes, todo = set(), [parts["doc"]]
+    while todo:
+        o = todo.pop()
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == "code" and isinstance(v, str) and \
+                        v.startswith(_DASH_NB_CODE_MARK):
+                    codes.add(v[len(_DASH_NB_CODE_MARK):])
+                elif isinstance(v, (dict, list)):
+                    todo.append(v)
+        elif isinstance(o, list):
+            todo.extend(v for v in o if isinstance(v, (dict, list)))
+    own = "\n".join(
+        "try{(function(Bokeh){%s\n})(B);}catch(e){console.error(e);}"
+        % o.replace("window.Bokeh", "Bokeh") for o in parts["own"])
+    name = str(title or "dash graph")
+    js = _DASH_NB_BLOCK_JS
+    for mark, value in (
+            ("@KEYS@", _dash_nb_js(keys)),
+            ("@CODES@", _dash_nb_js(sorted(codes))),
+            ("@ITEMS@", _dash_nb_js(parts["items"])),
+            ("@CSS@", _dash_nb_js(_dash_nb_shared_css(parts["styles"]))),
+            ("@BODY@", _dash_nb_js(parts["body"])),
+            ("@FAILED@", _dash_nb_js(
+                "dash: this graph could not be drawn in the notebook's "
+                "page.  To draw each graph in its own frame, type: global "
+                "dash_nbdisplay notshared")),
+            ("@MISSING@", _dash_nb_js(str(missing))),
+            ("@OWN@", own)):
+        js = js.replace(mark, value, 1)
+    least, narrow, box = _dash_nb_box(width, height, per_width, min_width)
+    return ('<div class="dash-nb dash-nb-shared" style="overflow-x:auto;'
+            'max-width:100%">' + least + narrow
+            + '<div style="position:relative;' + box + '">'
             '<span style="position:absolute;top:0;left:0;padding:4px 0;'
             'color:#565656;font:13px/1.4 sans-serif">'
             + html.escape(str(line), quote=True)
-            + '</span><iframe title="'
-            + html.escape(str(title or "dash graph"), quote=True)
-            + '" sandbox="allow-scripts allow-downloads allow-popups" '
-            'style="position:absolute;top:0;left:0;width:100%;height:100%;'
-            'border:0;background:#fff" srcdoc="'
-            + html.escape(str(page), quote=True) + '"></iframe></div></div>'
+            + '</span><div class="dash-nb-host" role="group" aria-label="'
+            + html.escape(name, quote=True)
+            + '" style="position:absolute;top:0;left:0;width:100%;'
+            'height:0;overflow:auto"></div>'
+            '<script type="application/json">' + _dash_nb_js(parts["doc"])
+            + '</script><script type="text/javascript">' + js
+            + '</script></div></div>'
             + "</div>" * (bool(least) + bool(narrow)))
+
+
+def _dash_nb_cell():
+    """``(cell id, run id)`` of the cell the kernel is running: the id
+    the front-end gave the cell (JupyterLab and Notebook 7 send one; None
+    where none is sent) and the request's message id, which differs at
+    each run.  ``(None, None)`` outside a kernel."""
+    import sys
+    try:
+        parent = sys.modules["IPython"].get_ipython().get_parent()
+        return ((parent.get("metadata") or {}).get("cellId") or None,
+                (parent.get("header") or {}).get("msg_id") or None)
+    except Exception:
+        return None, None
+
+
+def _dash_nb_carry(libs, codes, cell=None, run=None, *, everything=False):
+    """The library parts and code strings a cell's output must hold now,
+    as HTML ("" for none), and the record of which cell holds what
+    (WP-61-03).  *libs* is ``[(key, text, core key or "")]``, the core
+    first; *codes* ``{digest: string}``.  The kernel session remembers
+    every part and string it has written (``_DASH_NB_STATE["shared"]``).
+    One is written when the session has not written it yet; and again,
+    with everything else that cell held, when the cell that holds it runs
+    again -- its old output, and the copy in it, is replaced by the new
+    one -- but not twice in one run.  Without a cell id (a front-end that
+    sends none) each is written once a session.  *everything* writes all
+    of them (``%dash library``)."""
+    st = _DASH_NB_STATE.setdefault("shared",
+                                   {"libs": {}, "codes": {}, "at": {}})
+    for key, text, core in libs:
+        st["libs"].setdefault(key, (text, core))
+    for d, text in codes.items():
+        st["codes"].setdefault(d, text)
+
+    def due(k):
+        at = st["at"].get(k)
+        if at is None:
+            return True
+        if at[1] is not None and at[1] == run:
+            return False
+        return everything or (cell is not None and at[0] == cell)
+    out = []
+    for key, (text, core) in st["libs"].items():
+        if due(("lib", key)):
+            out.append(_dash_nb_library_html(key, text, core))
+            st["at"][("lib", key)] = (cell, run)
+    new = {d: t for d, t in st["codes"].items() if due(("js", d))}
+    for d in new:
+        st["at"][("js", d)] = (cell, run)
+    return "".join(out) + _dash_nb_codes_html(new)
+
+
+def _dash_nb_library():
+    """``%dash library``: write every library part and code string this
+    kernel session has drawn with into the cell's output again, for a
+    notebook whose cell that held them was cleared or deleted; returns
+    how many there were (0: no graph drawn yet, nothing shown)."""
+    st = _DASH_NB_STATE.get("shared") or {}
+    n = len(st.get("libs") or {}) + len(st.get("codes") or {})
+    if not n:
+        return 0
+    from IPython.display import display
+    cell, run = _dash_nb_cell()
+    display({"text/html": _dash_nb_carry([], {}, cell, run,
+                                         everything=True),
+             "text/plain": "dash: the plotting library dash's graphs in "
+                           "this notebook share."}, raw=True)
+    return n
 
 
 def _dash_nb_title(spec):
@@ -233,7 +602,9 @@ def _dash_nb_lines(title, saved):
     """The three lines a notebook page carries (TR-51-04.8, D-51-04.d):
     ``covered``, under the frame, shown alone where the frame is stripped
     (an untrusted notebook); ``plain``, the ``text/plain`` value exports
-    and GitHub show; ``text``, the one line of ``$dash_nbdisplay`` text.
+    and GitHub show; ``text``, the one line of ``$dash_nbdisplay`` text;
+    ``missing``, what a shared graph shows in place of ``covered`` when
+    the notebook's scripts run but the library is not in it.
     *saved* is the path saving() or dash build named, as dash.ado holds
     it, or "".  Pure."""
     base = 'dash graph "%s"' % title if title else "dash graph"
@@ -248,13 +619,16 @@ def _dash_nb_lines(title, saved):
                          ".  Open the notebook in Jupyter to see it."),
         "text": base + ("." if saved else
                         " (not kept: give saving() to keep the page)."),
+        "missing": base + ".  The plotting library is not in this notebook: "
+                   "run %dash library in a cell, or run the notebook again.",
     }
 
 
 def _dash_nb_queue(path, kind, mode):
     """Queue the page at *path* for the end of the cell (TR-51-04.5):
     *kind* ``"graph"`` (the one-line form) or ``"build"``, *mode*
-    ``"embed"`` or ``"text"``.  The page is read now, because a later
+    ``"shared"`` (drawn in the notebook's page, the library held once),
+    ``"embed"`` (a sealed frame with its own library) or ``"text"``.  The page is read now, because a later
     preview may prune it; an unreadable page is queued as text.  Its size
     and title come from the last render when that drew *path*.  ``saved``
     is *path* exactly as dash.ado holds it for a build or a page saving()
@@ -262,9 +636,10 @@ def _dash_nb_queue(path, kind, mode):
     replaces any graph queued before it, and builds are kept in order.
     Returns the characters read (0 in text mode); prints nothing, and
     registers the end-of-cell callback (:func:`_dash_nb_hook`)."""
-    if kind not in ("graph", "build") or mode not in ("embed", "text"):
+    if kind not in ("graph", "build") or \
+            mode not in ("shared", "embed", "text"):
         raise ValueError("dash: a notebook page is a graph or a build, "
-                         "shown embedded or as text")
+                         "shown shared, embedded or as text")
     last = _DASH_NB_STATE.get("last") or {}
     if last.get("path") != os.path.realpath(path):
         last = {}
@@ -277,7 +652,7 @@ def _dash_nb_queue(path, kind, mode):
              "saved": path if (kind == "build"
                                or not _dash_chosen_path(path)) else "",
              "page": None}
-    if mode == "embed":
+    if mode in ("shared", "embed"):
         try:
             with open(path, encoding="utf-8") as fh:
                 entry["page"] = fh.read()
@@ -296,7 +671,11 @@ def _dash_nb_flush():
     (TR-51-04.6, NB-4); returns how many were shown: the cell's last
     graph, then every build page in order (M9).  The queue is taken before
     the first display, so a display that raises never shows a page twice;
-    an empty queue returns 0 without importing anything.  An embedded
+    an empty queue returns 0 without importing anything.  A shared page
+    is a block in the notebook's page (:func:`_dash_nb_shared_html`),
+    after the library parts and code strings its cell must hold
+    (:func:`_dash_nb_carry`); one that cannot be shared (a map-tile page)
+    is embedded.  An embedded
     page carries its covered line and its ``text/plain`` line; text mode
     shows the one line, as text and as an escaped ``<div>``.  Each goes
     out as a display bundle (counted by no output rate limit), never
@@ -307,9 +686,24 @@ def _dash_nb_flush():
     from IPython.display import display
     q = ([e for e in q if e["kind"] == "graph"]
          + [e for e in q if e["kind"] != "graph"])
+    cell, run = _dash_nb_cell()
     for e in q:
         lines = _dash_nb_lines(e["title"], e["saved"])
-        if e["mode"] == "embed":
+        parts = _dash_nb_parts(e["page"]) if e["mode"] == "shared" else None
+        if e["mode"] == "shared" and not _dash_nb_needs_frame(parts):
+            codes = _dash_nb_strip_codes(parts["doc"])
+            keys = [_dash_nb_digest(t) for t in parts["libs"]]
+            pre = _dash_nb_carry(
+                [(k, t, keys[0] if i else "")
+                 for i, (k, t) in enumerate(zip(keys, parts["libs"]))],
+                codes, cell, run)
+            bundle = {"text/html": pre + _dash_nb_shared_html(
+                          parts, e["width"], e["height"], e["title"],
+                          lines["covered"], lines["missing"],
+                          per_width=e["per_width"],
+                          min_width=e.get("min_width", 0)),
+                      "text/plain": lines["plain"]}
+        elif e["mode"] in ("shared", "embed"):
             bundle = {"text/html": _dash_nb_frame_html(
                           e["page"], e["width"], e["height"], e["title"],
                           lines["covered"], per_width=e["per_width"],

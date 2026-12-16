@@ -191,8 +191,9 @@ class TestGrammar:
             ("%dash alone is the same", 'word in ("", "status")' in body),
             ("%%dash [options] this one cell", "cell=None" in src),
             ("%%stata -nodash", dm._NODASH.pattern.find("-nodash") >= 0),
-            ("the words on, off and status are the switch",
+            ("the words on, off, status and library are the magic's own",
              'word in ("on", "off")' in body),
+            ("%dash library", 'word == "library"' in body),
         )
         bad = [frag for frag, ok in rows if frag not in sec or not ok]
         assert not bad, bad
@@ -300,7 +301,7 @@ class TestMessages:
             dm.N1, dm.N2, dm.OFF, dm.STATUS_OFF, dm.NO_PYSTATA,
             dm.IPY_OLD.format(version="7.34.0"),
             dm.BAD_DISPLAY.format(value="pages"),
-        ] + [dm.DISPLAY[k] for k in ("", "text", "browser")]
+        ] + [dm.DISPLAY[k] for k in ("", "notshared", "text", "browser")]
         for name in ("switch-line", "cell", "line"):
             rows.append(dm.WAY[name])
         for title, saved in (("Mileage and weight", ""), ("", "cars.html")):
@@ -370,9 +371,12 @@ class TestFrameClaims:
         assert "overflow-x:auto" in page and "scrolls sideways" in sec
         chk = _between(_read("dash.ado"),
                        "program define _dash_nbdisplay_check", "\nend\n")
-        assert 'anyof(("", "text", "browser")' in chk
-        assert set(dm.DISPLAY) == {"", "text", "browser"}
-        for frag in ("Empty, the default, it shows the frame",
+        assert 'anyof(("", "notshared", "text", "browser")' in chk
+        assert set(dm.DISPLAY) == {"", "notshared", "text", "browser"}
+        for frag in ("Empty, the default, each graph is drawn in the notebook's "
+                     "own page",
+                     "global dash_nbdisplay notshared seals each graph in its own "
+                     "frame",
                      "global dash_nbdisplay text shows one line of text",
                      "global dash_nbdisplay browser opens a browser window"):
             assert frag in sec, frag

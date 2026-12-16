@@ -140,6 +140,11 @@ E2E = [S1, S2,
            "global dash_nbdisplay browser",
            'scatter mpg weight, title("Browser mode")',
            "global dash_nbdisplay"]),
+       ("code", "notshared", [
+           "%%stata",
+           "global dash_nbdisplay notshared",
+           'scatter mpg weight, title("Framed one")',
+           "global dash_nbdisplay"]),
        ("code", "gbar", [
            "%%stata",
            'graph bar mpg, over(foreign) title("Mean mileage")']),

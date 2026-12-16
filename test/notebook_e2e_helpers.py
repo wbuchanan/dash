@@ -29,7 +29,7 @@ _INNER_DO = ('twoway scatter mpg weight, title("Inner")\n'
 _FRAME_TITLES = ["Switch one", "Loop 3", "Rule build", "Rule build two",
                  "BS build", "Quiet one", "Qui one", "Skip one",
                  "Program one", "Program one", "Before error",
-                 "Mean mileage", "Repair shares",
+                 "Framed one", "Mean mileage", "Repair shares",
                  "Normal quantiles", "Ladder of powers", "Margins plot"]
 #: The frames whose page dash build named, as {title: file in the run
 #: folder}: their lines name it.
@@ -138,16 +138,25 @@ def _joined(value):
     return "".join(value) if isinstance(value, list) else str(value)
 
 
+_SHARED = '<div class="dash-nb dash-nb-shared"'
+
+
 def _frames(nb, tag):
-    """``[(output index, title)]`` of the outputs showing a sealed frame."""
+    """``[(output index, title)]`` of the outputs showing a dash graph:
+    drawn in the notebook's page (the default, WP-61) or in a sealed
+    frame (``global dash_nbdisplay notshared``)."""
     out = []
     for i, o in enumerate(_outs(nb, tag)):
         h = _joined(o.get("data", {}).get("text/html", ""))
-        if "<iframe" not in h:
-            continue
-        assert _SANDBOX in h and 'srcdoc="' in h, (tag, i)
-        m = re.search(r'<iframe title="([^"]*)"', h)
-        out.append((i, html.unescape(m.group(1)) if m else None))
+        if _SHARED in h:
+            assert "<iframe" not in h, (tag, i)
+            m = re.search(r'class="dash-nb-host" role="group" '
+                          r'aria-label="([^"]*)"', h)
+            out.append((i, html.unescape(m.group(1))))
+        elif "<iframe" in h:
+            assert _SANDBOX in h and 'srcdoc="' in h, (tag, i)
+            m = re.search(r'<iframe title="([^"]*)"', h)
+            out.append((i, html.unescape(m.group(1)) if m else None))
     return out
 
 

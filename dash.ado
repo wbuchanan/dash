@@ -1,4 +1,4 @@
-*! dash.ado  v0.10.0
+*! dash.ado  v0.11.0
 *! Main entry point for the dash command — interactive HTML dashboards
 *! from Stata twoway syntax.
 *!
@@ -10,7 +10,7 @@
 *!   dash clear
 *!   dash serve [, <serve_opts>]
 *!
-*! Architecture (0.10.0):
+*! Architecture (0.11.0):
 *!   - Every option is parsed by Stata's -syntax-.  twoway's options are
 *!     declared with twoway's own minimum abbreviations, so -syntax-
 *!     resolves a prefix as twoway does; nothing rewrites an option word
@@ -26,7 +26,7 @@
 *!     immediate values' records are written by dash_parse.mata.
 *!
 *! Author:  (see dash.sthlp)
-*! Version: 0.10.0  15dec2026
+*! Version: 0.11.0  16dec2026
 
 // ================================================================
 // Load Mata library (dash_parse.mata)
@@ -13771,11 +13771,15 @@ end
 // registry's nodraw, for a build) and nbdisplay() the value of
 // $dash_nbdisplay, compared by value in Mata.
 //   kernel 0                      r(browser) 1: today's deciders decide
-//   a value not "", text, browser r(198), in a kernel only
+//   a value not "", notshared, text, browser
+//                                 r(198), in a kernel only
 //   browser                       r(browser) 1
 //   -nogr, nodraw, or no display  r(quiet) 1: nothing shown, no window
 //   (_dash_display_on: set graphics off; its seam $dash__display)
-//   otherwise                     r(show) 1, r(mode) embed or text
+//   otherwise                     r(show) 1, r(mode) shared (empty: the
+//                                 graph drawn in the notebook's page, one
+//                                 copy of the library, WP-61), embed
+//                                 (notshared: a sealed frame each) or text
 // Exactly one of r(show), r(quiet), r(browser) is 1; r(mode) is "" unless
 // r(show).  It never reads saving() or $dash_nobrowser, which concern the
 // browser only (PD-51.7).
@@ -13791,9 +13795,9 @@ program define _dash_notebook_wanted, rclass
         local _nw_browser 1
     }
     else {
-        mata: st_local("_nw_ok", strofreal(anyof(("", "text", "browser"), st_local("nbdisplay"))))
+        mata: st_local("_nw_ok", strofreal(anyof(("", "notshared", "text", "browser"), st_local("nbdisplay"))))
         if "`_nw_ok'" != "1" {
-            mata: _dash_say("err", "dash: global dash_nbdisplay must be empty, text or browser, not " + char(34), st_local("nbdisplay"), char(34) + ".")
+            mata: _dash_say("err", "dash: global dash_nbdisplay must be empty, notshared, text or browser, not " + char(34), st_local("nbdisplay"), char(34) + ".")
             exit 198
         }
         mata: st_local("_nw_br", strofreal(st_local("nbdisplay") == "browser"))
@@ -13809,7 +13813,7 @@ program define _dash_notebook_wanted, rclass
             }
             else {
                 local _nw_show 1
-                mata: st_local("_nw_mode", st_local("nbdisplay") == "text" ? "text" : "embed")
+                mata: st_local("_nw_mode", st_local("nbdisplay") == "text" ? "text" : (st_local("nbdisplay") == "notshared" ? "embed" : "shared"))
             }
         }
     }
@@ -13825,7 +13829,8 @@ end
 //
 // The dispatcher runs it before the plot route and before dash build, so
 // a bad value is refused before any run folder, render or printed line.
-// The value is read by value in Mata; a good one (empty, text or browser)
+// The value is read by value in Mata; a good one (empty, notshared, text
+// or browser)
 // exits at once and runs no Python.  A bad one is refused only when a
 // kernel runs Stata: nothing reads the global anywhere else.  Its python:
 // line binds no name.
@@ -13833,13 +13838,13 @@ end
 program define _dash_nbdisplay_check
     version 19
     mata: st_local("_nb_d", st_global("dash_nbdisplay"))
-    mata: st_local("_nb_ok", strofreal(anyof(("", "text", "browser"), st_local("_nb_d"))))
+    mata: st_local("_nb_ok", strofreal(anyof(("", "notshared", "text", "browser"), st_local("_nb_d"))))
     if `_nb_ok' exit
     _dash_require_python
     _dash_xm_load
     python: __import__("sfi").Macro.setLocal("_nb_k", "1" if __import__("sys").modules["_dash_render_export"]._dash_nb_kernel() else "0")
     if "`_nb_k'" != "1" exit
-    mata: _dash_say("err", "dash: global dash_nbdisplay must be empty, text or browser, not " + char(34), st_local("_nb_d"), char(34) + ".")
+    mata: _dash_say("err", "dash: global dash_nbdisplay must be empty, notshared, text or browser, not " + char(34), st_local("_nb_d"), char(34) + ".")
     exit 198
 end
 
