@@ -650,6 +650,8 @@ FUNCTIONS = {
  '_dash_map_colour': 'test/test_map.py::TestTheLayer::test_a_value_in_place_of_classes_and_points_alone',
  '_dash_map_class_colours': 'test/test_map.py::TestTheColours::test_a_named_palette_and_a_list_of_colours',
  '_map_map': 'test/test_map.py::TestTheLayer::test_areas_their_classes_and_points',
+ '_dash_map_tiles': 'test/test_map.py::TestTheLayer::test_a_background_of_tiles_and_a_scale_bar',
+ '_dash_map_scalebar': 'test/test_map.py::TestTheLayer::test_a_background_of_tiles_and_a_scale_bar',
  '_dash_extra_wire': 'test/test_extra_types.py::TestTheLayers::test_hexagons_a_key_and_the_axes',
  '_dash_extra_cap': 'test/test_extra_types.py::TestTheLayers::test_a_cap_is_said_once',
  '_dash_extra_weight': 'test/test_extra_types.py::TestTheHelpers::test_a_weight_is_written_in_full',

@@ -100,7 +100,8 @@ def _render(options, tmp_path, build_options=None):
 
 
 def _of(fig, kind):
-    return [x for x in fig.renderers if type(x.glyph).__name__ == kind
+    return [x for x in fig.renderers
+            if type(getattr(x, "glyph", None)).__name__ == kind
             and _P + "hx0" in x.data_source.data]
 
 
@@ -202,6 +203,46 @@ class TestTheLayer:
         assert len(set(d[_P + "fill"])) == 1 and list(d[_P + "px"]) == [8.0, 8.0]
         assert [t for t, _c in points._dash_shape_hover] == [
             "latitude", "longitude"]
+
+    def test_a_background_of_tiles_and_a_scale_bar(self, tmp_path):
+        # (The build contacts no service: the reader's browser asks for
+        # the tiles when the page opens.)
+        fig, said = _render({"wexp": "weight", "tiles": "esri  Gray",
+                             "scalebar": "1",
+                             "xtab": {"map": {"areas": _AREAS}}}, tmp_path)
+        (tiles,) = [x for x in fig.renderers
+                    if type(x).__name__ == "TileRenderer"]
+        url, credit, deepest = dr._DASH_MAP_TILES["esri gray"]
+        ts = tiles.tile_source
+        assert (ts.url, ts.attribution, ts.max_zoom) == (url, credit, deepest)
+        assert tiles.level == "underlay"
+        # Every listed service has an address of a tile and a credit.
+        for name, (u, c, z) in dr._DASH_MAP_TILES.items():
+            assert u.startswith("https://") and "{z}" in u and c and z, name
+        # The areas let the background through.
+        (areas,) = _of(fig, "MultiPolygons")
+        assert areas.glyph.fill_alpha == dr._DASH_MAP_OVER_TILES
+        # The bar measures metres on the ground: the projection's width
+        # less its stretch at the map's middle latitude.
+        bar = fig._dash_map_scalebar
+        box = fig._dash_fit_frame.args["box"]
+        _x, ym = dr._dash_map_mercator([0.0], [0.0])
+        lat = 2 * math.atan(math.exp((box[2] + box[3]) / 2 / (_HALF / math.pi))) \
+            - math.pi / 2
+        assert 50.9 < math.degrees(lat) < 51.1
+        assert bar.range.start == 0
+        assert bar.range.end == pytest.approx((box[1] - box[0]) * math.cos(lat))
+        assert bar.unit == "m" and bar in fig.center
+        # Neither without its option; a service not listed draws none.
+        dr._dash_reset_notes()
+        fig, said = _render({"wexp": "weight", "tiles": "nosuch",
+                             "xtab": {"map": {"areas": _AREAS}}}, tmp_path)
+        assert not [x for x in fig.renderers
+                    if type(x).__name__ == "TileRenderer"]
+        assert getattr(fig, "_dash_map_scalebar", None) is None
+        (areas,) = _of(fig, "MultiPolygons")
+        assert areas.glyph.fill_alpha == 1.0
+        assert [m for m in said if "tiles(nosuch)" in m], said
 
     def test_tables_not_found_and_many_corners(self, tmp_path):
         with pytest.raises(Exception, match="map's tables"):

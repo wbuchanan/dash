@@ -729,6 +729,65 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w60_run' {
 }
 * ==== end S05 ====
 
+* ==== S06 map tiles and scale bar: a listed service's address and credit in the page, the scale bar, the refusals (section 60-06) ====
+* (Nothing here contacts a tile service: a page is built and its text
+* read; only a reader's browser asks for tiles.)
+local only : env WP60_ONLY
+if inlist("`only'", "", "S06") & `: list posof "S06" in w60_run' {
+    display as text "S06 start " c(current_date) " " c(current_time)
+    capture dash clear
+    clear
+    quietly set obs 6
+    generate double lat = 46 + _n
+    generate double lon = 6 + 2 * _n
+    quietly datasignature
+    local s06_sig "`r(datasignature)'"
+
+    // ------------------------------------------------------------
+    // Q6006-1: tiles() puts the named service's tile address and its
+    // credit in the page, and scalebar a scale bar; without them the
+    // page has neither.
+    // ------------------------------------------------------------
+    capture noisily dash map, points(lat lon) tiles(osm) scalebar saving("`w60_work'/q60061a.html", replace)
+    _w60_expect Q6006-1 "(_rc == 0)" "tiles(osm) scalebar: rc `=_rc'"
+    // (The models' names as the page's document holds them: the words
+    // alone are in BokehJS on every page.)
+    foreach s06_n in `""name":"WMTSTileSource""' `""name":"ScaleBar""' "tile.openstreetmap.org/{z}/{x}/{y}.png" "OpenStreetMap contributors" {
+        cert_file_has "`w60_work'/q60061a.html", needle(`"`s06_n'"')
+        _w60_expect Q6006-1 "(r(found) == 1)" `"the page with tiles(osm) scalebar lacks `s06_n'"'
+    }
+    capture noisily dash map, points(lat lon) tiles(usgs   topo) saving("`w60_work'/q60061b.html", replace)
+    _w60_expect Q6006-1 "(_rc == 0)" "tiles(usgs topo): rc `=_rc'"
+    cert_file_has "`w60_work'/q60061b.html", needle("U.S. Geological Survey")
+    _w60_expect Q6006-1 "(r(found) == 1)" "the page with tiles(usgs topo) lacks the service's credit"
+    capture noisily dash map, points(lat lon) saving("`w60_work'/q60061c.html", replace)
+    foreach s06_n in `""name":"WMTSTileSource""' `""name":"ScaleBar""' {
+        cert_file_has "`w60_work'/q60061c.html", needle(`"`s06_n'"')
+        _w60_expect Q6006-1 "(r(found) == 0)" `"a map with neither option has `s06_n' in its page"'
+    }
+    _w60_done Q6006-1 "tiles() and scalebar reach the page, and only when typed"
+
+    // ------------------------------------------------------------
+    // Q6006-2: a service not listed, a name in capitals and an empty
+    // tiles() are refused, and no page is saved.
+    // ------------------------------------------------------------
+    foreach s06_t in "positron" "OSM" "" "osm esri" {
+        capture noisily dash map, points(lat lon) tiles(`s06_t') saving("`w60_work'/q60062.html", replace)
+        _w60_expect Q6006-2 "(_rc == 198)" "tiles(`s06_t'): rc `=_rc', not 198"
+    }
+    capture confirm file "`w60_work'/q60062.html"
+    _w60_expect Q6006-2 "(_rc != 0)" "a refused tiles() saved a page"
+    quietly datasignature
+    _w60_expect Q6006-2 `"("`r(datasignature)'" == "`s06_sig'")"' "tiles() changed the data in memory"
+    _w60_done Q6006-2 "tiles() takes the listed names alone"
+
+    foreach s06_f in q60061a q60061b q60061c {
+        capture erase "`w60_work'/`s06_f'.html"
+    }
+    display as text "S06 end " c(current_date) " " c(current_time)
+}
+* ==== end S06 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

@@ -2133,6 +2133,121 @@ def _dash_map_class_colours(text, k):
     return [cols[i % len(cols)] for i in range(k)]
 
 
+#: The services tiles() names (D141: the eight that drew from a page on
+#: disk in the trial run of 15dec2026): the address of a tile, the credit
+#: its terms ask for, and the deepest zoom it serves.  Held here, not
+#: looked up in the installed provider table, so a page is the same on
+#: every machine.
+_DASH_MAP_ESRI = ("https://server.arcgisonline.com/ArcGIS/rest/services/"
+                  "%s/MapServer/tile/{z}/{y}/{x}")
+_DASH_MAP_USGS = ("https://basemap.nationalmap.gov/arcgis/rest/services/"
+                  "%s/MapServer/tile/{z}/{y}/{x}")
+_DASH_MAP_TILES = {
+    "osm": ("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            "&copy; OpenStreetMap contributors", 19),
+    "esri imagery": (_DASH_MAP_ESRI % "World_Imagery",
+                     "Tiles &copy; Esri &mdash; Source: Esri, i-cubed, "
+                     "USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, "
+                     "IGP, UPR-EGP, and the GIS User Community", 19),
+    "esri street": (_DASH_MAP_ESRI % "World_Street_Map",
+                    "Tiles &copy; Esri &mdash; Source: Esri, DeLorme, "
+                    "NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, "
+                    "Esri China (Hong Kong), Esri (Thailand), TomTom, 2012",
+                    19),
+    "esri topo": (_DASH_MAP_ESRI % "World_Topo_Map",
+                  "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, "
+                  "Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster "
+                  "NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong "
+                  "Kong), and the GIS User Community", 19),
+    "esri gray": (_DASH_MAP_ESRI % "Canvas/World_Light_Gray_Base",
+                  "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ", 16),
+    "opentopomap": ("https://a.tile.opentopomap.org/{z}/{x}/{y}.png",
+                    "Map data: &copy; OpenStreetMap contributors, SRTM | "
+                    "Map style: &copy; OpenTopoMap (CC-BY-SA)", 17),
+    "usgs topo": (_DASH_MAP_USGS % "USGSTopo",
+                  "Tiles courtesy of the U.S. Geological Survey", 16),
+    "usgs imagery": (_DASH_MAP_USGS % "USGSImageryOnly",
+                     "Tiles courtesy of the U.S. Geological Survey", 16),
+}
+
+#: How opaque the areas are over a background of tiles.
+_DASH_MAP_OVER_TILES = 0.7
+
+
+def _dash_map_tiles(fig, name):
+    """Put the tiles of the service *name* (a key of ``_DASH_MAP_TILES``)
+    under what *fig* draws; the reader's browser asks the service for
+    them when the page opens, and BokehJS draws the service's credit
+    inside the plot.  The build contacts nothing.  Returns the tile
+    renderer, or None (with a note) for a name not listed."""
+    from bokeh.models import WMTSTileSource
+    row = _DASH_MAP_TILES.get(" ".join(str(name or "").lower().split()))
+    if row is None:
+        _dash_warn_once(("map", "tiles", str(name)),
+                        "dash: tiles(%s) is no listed service: no "
+                        "background is drawn" % name, stacklevel=3)
+        return None
+    url, credit, deepest = row
+    tr = fig.add_tile(WMTSTileSource(url=url, attribution=credit,
+                                     max_zoom=int(deepest)))
+    tr.level = "underlay"
+    tr.tags = list(tr.tags or []) + ["dash_map_tiles"]
+    return tr
+
+
+#: The page script of :func:`_dash_map_scalebar`: the hidden range the
+#: bar measures is the view's width in metres on the ground, the
+#: projection's metres less the stretch at the view's middle latitude.
+_DASH_MAP_SCALE_JS = """
+const st = fig._dash_scale || (fig._dash_scale = {});
+st.run = () => {
+    const R = 6378137.0;
+    const xr = fig.x_range, yr = fig.y_range;
+    const ym = (yr.start + yr.end) / 2;
+    const lat = 2 * Math.atan(Math.exp(ym / R)) - Math.PI / 2;
+    const w = (xr.end - xr.start) * Math.cos(lat);
+    if (isFinite(w) && w > 0 && (tr.start !== 0 || tr.end !== w))
+        tr.setv({start: 0, end: w});
+};
+if (!st.hooked) {
+    // The ranges the page holds now (the build's finish may have put
+    // others in place of the mapper's).
+    st.hooked = true;
+    for (const r of [fig.x_range, fig.y_range])
+        for (const p of ["start", "end"])
+            r.properties[p].change.connect(() => st.run());
+}
+st.run();
+"""
+
+
+def _dash_map_scalebar(fig, box):
+    """Draw a scale bar at the bottom left of the map *fig*, in metres and
+    kilometres on the ground.  The projection stretches distance away
+    from the equator (by 1/cos latitude), so the bar measures a hidden
+    range the page keeps at the view's true width at its middle latitude
+    (*box*, ``[x0, x1, y0, y1]`` in the projection's metres, sets it at
+    the build).  Returns the bar."""
+    from bokeh.models import CustomJS, Metric, Range1d, ScaleBar
+    lat = 2.0 * math.atan(math.exp((box[2] + box[3]) / 2.0
+                                   / (_DASH_MAP_HALF / math.pi))) \
+        - math.pi / 2.0
+    true = Range1d(0.0, float((box[1] - box[0]) * math.cos(lat)))
+    true.tags = ["dash_map_true"]
+    bar = ScaleBar(range=true, unit="m", dimensional=Metric(base_unit="m"),
+                   orientation="horizontal", location="bottom_left",
+                   bar_length=0.2, background_fill_alpha=0.7,
+                   border_line_color=None)
+    fig.add_layout(bar)
+    cb = CustomJS(args={"fig": fig, "tr": true},
+                  code=_dash_js_guarded(_DASH_MAP_SCALE_JS))
+    cb.tags = ["dash_map_scale"]
+    for prop in ("inner_width", "inner_height"):
+        fig.js_on_change(prop, cb)
+    fig._dash_map_scalebar = bar
+    return bar
+
+
 def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
     """dash map: the areas of a shape dataset, shaded by a variable's
     class or value, and points, on the web's map projection, from the
@@ -2285,10 +2400,15 @@ def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
                 [at.get(int(o), -1)] for o in points["obs"]])
             pdata = _dash_net_part(kept, parts["points"])
     r = pr = None
+    tiled = " ".join(str(options.get("tiles") or "").lower().split()) \
+        in _DASH_MAP_TILES
+    if options.get("tiles") and not tiled:
+        _dash_map_tiles(fig, options.get("tiles"))
     if adata is not None:
         r = fig.multi_polygons(
             xs="xs", ys="ys", source=ColumnDataSource(adata),
             fill_color=P + "fill", line_color=line, line_width=float(width),
+            fill_alpha=_DASH_MAP_OVER_TILES if tiled else 1.0,
             hatch_pattern=P + "hatch", hatch_color="#8c8c8c",
             hatch_alpha=0.8, hatch_scale=8.0,
             selection_line_color="#000000", selection_line_width=2.0,
@@ -2372,6 +2492,10 @@ def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
     _dash_extra_hull(first, [P + "hx0", P + "hx1"], [P + "hy0", P + "hy1"])
     _dash_extra_fit_frame(fig, fit)
     _dash_extra_no_axes(fig)
+    if tiled:
+        _dash_map_tiles(fig, options.get("tiles"))
+    if options.get("scalebar"):
+        _dash_map_scalebar(fig, fit)
     return first
 
 

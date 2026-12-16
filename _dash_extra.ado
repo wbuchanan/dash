@@ -1942,10 +1942,20 @@ program _dash_extra_k_map, rclass
     mata: st_local("0", st_strscalar(st_local("text_sc")))
     mata: st_local("usingf", st_strscalar(st_local("using_sc")))
     _dash_extra_colour
-    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "id:id points:points clmethod:clmethod clnumber:clnumber clbreaks:clbreaks continuous:continuous! fcolor:fcolor ocolor:ocolor osize:osize ndfcolor:ndfcolor label:label " + st_local("_ex_colour_decl"))
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "id:id points:points clmethod:clmethod clnumber:clnumber clbreaks:clbreaks continuous:continuous! fcolor:fcolor ocolor:ocolor osize:osize ndfcolor:ndfcolor label:label tiles:tiles scalebar:scalebar! " + st_local("_ex_colour_decl"))
     local rest : copy local _ct_rest
     syntax [varlist(max=1 numeric default=none)]
     local vv `varlist'
+    // tiles(): a background from one of the listed services, by name.
+    local tiles ""
+    if `_ct_n_tiles' {
+        local tiles = strtrim(stritrim(`"`macval(_ct_tiles)'"'))
+        if !inlist(`"`macval(tiles)'"', "osm", "esri imagery", "esri street", "esri topo", "esri gray", "opentopomap", "usgs topo", "usgs imagery") {
+            display as error "option tiles() incorrectly specified"
+            display as error "    tiles() takes one of: osm, esri imagery, esri street, esri topo, esri gray, opentopomap, usgs topo, usgs imagery"
+            exit 198
+        }
+    }
     local hasshp = `: length local usingf' > 0
     if !`hasshp' & !`_ct_n_points' {
         display as error "dash map: name the shape dataset after using, or give points()"
@@ -2125,7 +2135,7 @@ program _dash_extra_k_map, rclass
     tempname rest_sc
     mata: st_strscalar(st_local("rest_sc"), st_local("rest"))
     _dash_extra_by `touse' `=("`method'" == "continuous")' `rest_sc'
-    mata: _xp = ("method", "`method'", "wexp", "_n", "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'", "shape", _dash_extra_num(`_ex_shape'), "map_fcolor", st_local("_ct_fcolor"), "map_ocolor", st_local("_ct_ocolor"), "map_osize", st_local("_ct_osize"), "map_ndfcolor", st_local("_ct_ndfcolor"), "map_mcolor", st_local("pmcolor"), "map_msize", st_local("pmsize"), "map_msymbol", st_local("pmsymbol"), "n_areas", "`_mp_na'", "n_points", "`_mp_np'", "n_vertices", "`_mp_nv'")
+    mata: _xp = ("method", "`method'", "wexp", "_n", "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'", "shape", _dash_extra_num(`_ex_shape'), "map_fcolor", st_local("_ct_fcolor"), "map_ocolor", st_local("_ct_ocolor"), "map_osize", st_local("_ct_osize"), "map_ndfcolor", st_local("_ct_ndfcolor"), "map_mcolor", st_local("pmcolor"), "map_msize", st_local("pmsize"), "map_msymbol", st_local("pmsymbol"), "tiles", st_local("tiles"), "scalebar", (`_ct_n_scalebar' ? "1" : ""), "n_areas", "`_mp_na'", "n_points", "`_mp_np'", "n_vertices", "`_mp_nv'")
     foreach c of local _ex_colour_names {
         mata: _xp = _xp, "`c'", st_local("_ct_`c'")
     }
