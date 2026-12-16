@@ -7504,6 +7504,9 @@ class DashRenderer:
                 _shared_cb = cb
 
             filter_row_widgets.append(widget)
+            if ftype == "slider" and isinstance(fc.get("play"), dict):
+                # WP-60 60-08: the slider's play button, beside it.
+                filter_row_widgets.append(_dash_tool_play(widget, fc["play"]))
             self.filter_widgets.append(widget)
             self.filter_callbacks.append(cb)
             built_filter_specs.append(fc)  # record only successfully-built specs

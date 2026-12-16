@@ -2777,6 +2777,67 @@ def _dash_tool_overview_strip(fig):
     return strip, along
 
 
+#: The steps' interval a play button takes without interval(), and the
+#: range interval() is kept in, in milliseconds.
+_DASH_PLAY_MS = (500, 50, 10000)
+
+
+def _dash_tool_play_spec(text):
+    """``{"interval": milliseconds, "loop": bool}`` of a slider filter's
+    ``play[(interval(#) loop)]`` text (empty for a bare ``play``)."""
+    text = str(text or "").lower()
+    m = re.search(r"interval\(\s*(\d+)\s*\)", text)
+    ms = int(m.group(1)) if m else _DASH_PLAY_MS[0]
+    return {"interval": min(_DASH_PLAY_MS[2], max(_DASH_PLAY_MS[1], ms)),
+            "loop": bool(re.search(r"\bloop\b", text))}
+
+
+#: The page script of a play button: while it is on, the slider steps
+#: once an interval; at the end it stops, or starts again under loop.
+#: The slider's released value is set with its value: the filter listens
+#: to the release.
+_DASH_PLAY_JS = """
+const st = btn._dash_play || (btn._dash_play = {timer: null});
+const halt = () => {
+    if (st.timer !== null) { clearInterval(st.timer); st.timer = null; }
+    btn.label = "Play";
+};
+const put = (v) => { slider.value = v; slider.value_throttled = v; };
+if (!btn.active) { halt(); return; }
+if (st.timer !== null) return;
+btn.label = "Pause";
+const s = slider.step > 0 ? slider.step : 1;
+if (slider.value >= slider.end) put(slider.start);
+st.timer = setInterval(() => {
+    let v = slider.value + s;
+    if (v > slider.end + 1e-9 * s) {
+        if (!loop) { halt(); btn.active = false; return; }
+        v = slider.start;
+    }
+    put(v);
+}, interval);
+"""
+
+
+def _dash_tool_play(slider, play):
+    """The play button of a slider filter (``filter(var, type(slider)
+    play)``): a toggle that steps *slider* through its values, one each
+    ``play["interval"]`` milliseconds, to the end, or round again under
+    ``play["loop"]``.  Every step's rows are in the page already.
+    Returns the button."""
+    from bokeh.models import CustomJS, Toggle
+    btn = Toggle(label="Play", active=False, width=70, button_type="default",
+                 name="dash_play")
+    btn.tags = [_DASH_TOOL_TAG, "dash_play"]
+    btn.js_on_change("active", CustomJS(
+        args={"btn": btn, "slider": slider,
+              "interval": int(play.get("interval") or _DASH_PLAY_MS[0]),
+              "loop": bool(play.get("loop"))},
+        code=_dash_js_guarded(_DASH_PLAY_JS)))
+    slider._dash_play = btn
+    return btn
+
+
 def _dash_tools_apply(fig, graph_opts, source):
     """Give *fig* the tools its graph asked for (``crosshair``,
     ``polyselect``, ``click()``, ``overview``), after its layers are

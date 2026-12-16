@@ -659,6 +659,8 @@ FUNCTIONS = {
  '_dash_tool_overview': 'test/test_tools.py::TestOverview::test_what_it_takes_and_where_it_is_not_drawn',
  '_dash_tool_overview_strip': 'test/test_tools.py::TestOverview::test_a_strip_of_the_graphs_layers_moves_its_view',
  '_dash_tools_apply': 'test/test_tools.py::TestOverview::test_a_strip_of_the_graphs_layers_moves_its_view',
+ '_dash_tool_play_spec': 'test/test_tools.py::TestPlay::test_what_play_takes',
+ '_dash_tool_play': 'test/test_tools.py::TestPlay::test_a_button_beside_its_slider_steps_it',
  '_dash_tool_overview_strip.<locals>.ends': 'test/test_tools.py::TestOverview::test_a_strip_of_the_graphs_layers_moves_its_view',
  '_dash_map_tiles': 'test/test_map.py::TestTheLayer::test_a_background_of_tiles_and_a_scale_bar',
  '_dash_map_scalebar': 'test/test_map.py::TestTheLayer::test_a_background_of_tiles_and_a_scale_bar',

@@ -10991,7 +10991,8 @@ def _dash_filter_base_title(label, var_labels, name):
 
 #: filter() widget types dash builds.
 _DASH_FILTER_TYPES = ("dropdown", "range", "slider", "multi")
-_DASH_FILTER_SUBOPTS = frozenset({"type", "exclude", "label", "direction"})
+_DASH_FILTER_SUBOPTS = frozenset({"type", "exclude", "label", "direction",
+                                  "play"})
 
 
 def _dash_warn_filter_missing(fvar):
@@ -11130,6 +11131,7 @@ def _dash_parse_filter_raw(raw, warn=True):
             rest = rest[1:]
         ftype, excl, flabel, bad, ok = "dropdown", [], "", [], True
         fdir = ""
+        fplay = None
         # Sub-options may be comma-separated as well as space-separated
         # (filter(foreign, type(dropdown), exclude(g1)) is the documented
         # form); a comma between them is not part of a token, with or
@@ -11159,6 +11161,10 @@ def _dash_parse_filter_raw(raw, warn=True):
                 # ltr or rtl, on a slider or range (WP-31 H2f); dash.ado
                 # refuses any other word and any other type.
                 fdir = arg.strip().lower()
+            elif name == "play":
+                # play[(interval(#) loop)], on a slider (WP-60 60-08);
+                # dash.ado refuses any other text and any other type.
+                fplay = _dash_tool_play_spec(arg)
             else:
                 bad.append(tok)
         if not ok:
@@ -11173,6 +11179,8 @@ def _dash_parse_filter_raw(raw, warn=True):
                 "label": flabel}
         if fdir:
             _row["direction"] = fdir
+        if fplay is not None and ftype == "slider":
+            _row["play"] = fplay
         result.append(_row)
     return result
 

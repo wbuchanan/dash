@@ -883,6 +883,59 @@ if inlist("`only'", "", "S07") & `: list posof "S07" in w60_run' {
 }
 * ==== end S07 ====
 
+* ==== S08 the play button: play inside a slider filter reaches the page; the refusals (section 60-08) ====
+local only : env WP60_ONLY
+if inlist("`only'", "", "S08") & `: list posof "S08" in w60_run' {
+    display as text "S08 start " c(current_date) " " c(current_time)
+    capture dash clear
+    sysuse auto, clear
+    quietly datasignature
+    local s08_sig "`r(datasignature)'"
+    capture noisily dash scatter price mpg, name(q6008a)
+
+    // ------------------------------------------------------------
+    // Q6008-1: play, bare and with interval() and loop, puts the button
+    // and its two settings in the page; a slider without it has none.
+    // ------------------------------------------------------------
+    capture noisily dash build, saving("`w60_work'/q60081a.html", replace) filter(rep78, type(slider) play)
+    _w60_expect Q6008-1 "(_rc == 0)" "a slider filter with play: rc `=_rc'"
+    foreach s08_n in `""name":"dash_play""' `"["interval",500]"' `"["loop",false]"' {
+        cert_file_has "`w60_work'/q60081a.html", needle(`"`s08_n'"')
+        _w60_expect Q6008-1 "(r(found) == 1)" `"the page of a bare play lacks `s08_n'"'
+    }
+    capture noisily dash build, saving("`w60_work'/q60081b.html", replace) filter(rep78, type(slider), play(loop interval(120)) || foreign, type(dropdown))
+    _w60_expect Q6008-1 "(_rc == 0)" "play(loop interval(120)): rc `=_rc'"
+    foreach s08_n in `""name":"dash_play""' `"["interval",120]"' `"["loop",true]"' {
+        cert_file_has "`w60_work'/q60081b.html", needle(`"`s08_n'"')
+        _w60_expect Q6008-1 "(r(found) == 1)" `"the page of play(loop interval(120)) lacks `s08_n'"'
+    }
+    capture noisily dash build, saving("`w60_work'/q60081c.html", replace) filter(rep78, type(slider))
+    cert_file_has "`w60_work'/q60081c.html", needle(`""name":"dash_play""')
+    _w60_expect Q6008-1 "(r(found) == 0)" "a slider without play has a play button"
+    quietly datasignature
+    _w60_expect Q6008-1 `"("`r(datasignature)'" == "`s08_sig'")"' "play changed the data in memory"
+    _w60_done Q6008-1 "play reaches the page of a slider filter, and only when typed"
+
+    // ------------------------------------------------------------
+    // Q6008-2: the refusals, each r(198), no page saved.
+    // ------------------------------------------------------------
+    local s08_bad `" "foreign, type(dropdown) play" "rep78, type(range) play" "rep78, play" "rep78, type(slider) play(fast)" "rep78, type(slider) play(interval(10))" "rep78, type(slider) play(interval(20000))" "rep78, type(slider) play(interval(abc))" "rep78, type(slider) play(loop loop)" "'
+    foreach s08_c of local s08_bad {
+        capture noisily dash build, saving("`w60_work'/q60082.html", replace) filter(`s08_c')
+        _w60_expect Q6008-2 "(_rc == 198)" "filter(`s08_c'): rc `=_rc', not 198"
+    }
+    capture confirm file "`w60_work'/q60082.html"
+    _w60_expect Q6008-2 "(_rc != 0)" "a refused play saved a page"
+    capture dash clear
+    _w60_done Q6008-2 "a bad play is refused"
+
+    foreach s08_f in q60081a q60081b q60081c {
+        capture erase "`w60_work'/`s08_f'.html"
+    }
+    display as text "S08 end " c(current_date) " " c(current_time)
+}
+* ==== end S08 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

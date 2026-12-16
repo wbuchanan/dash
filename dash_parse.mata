@@ -8204,8 +8204,8 @@ string scalar _dash_filter_refusal(string scalar filter,
                                    string scalar registry,
                                    string scalar vars_out) {
     string rowvector groups, items, reg, names, vars
-    string scalar    v, nm, arg, ftype, fdir
-    real scalar      g, k, p, hasdir
+    string scalar    v, nm, arg, ftype, fdir, fplay
+    real scalar      g, k, p, hasdir, hasplay
 
     st_local(vars_out, "")
     groups = _dash_filter_split(filter, 1)
@@ -8243,9 +8243,15 @@ string scalar _dash_filter_refusal(string scalar filter,
         ftype  = "dropdown"
         fdir   = ""
         hasdir = 0
+        // play[(interval(#) loop)], on a slider only (WP-60 60-08).
+        fplay   = ""
+        hasplay = 0
         for (k = 2; k <= cols(items); k++) {
             p = strpos(items[k], "(")
-            if (!p) continue
+            if (!p) {
+                if (strlower(_dash_blank_trim(items[k])) == "play") hasplay = 1
+                continue
+            }
             nm  = strlower(_dash_blank_trim(substr(items[k], 1, p - 1)))
             arg = substr(items[k], p + 1, .)
             if (substr(arg, strlen(arg), 1) == ")") {
@@ -8256,6 +8262,27 @@ string scalar _dash_filter_refusal(string scalar filter,
             else if (nm == "direction") {
                 fdir   = arg
                 hasdir = 1
+            }
+            else if (nm == "play") {
+                fplay   = stritrim(arg)
+                hasplay = 1
+            }
+        }
+        if (hasplay) {
+            if (!ustrregexm(fplay, "^(interval\( ?([0-9]+) ?\))? ?(loop)?$") &
+                !ustrregexm(fplay, "^(loop) (interval\( ?([0-9]+) ?\))$")) {
+                return("filter(): play() takes interval(#) and loop; got '" +
+                       ustrregexra(usubstr(fplay, 1, 40), "[^\p{L}\p{N}_.\-() ]",
+                                   "?") + "'")
+            }
+            if (ustrregexm(fplay, "interval\( ?([0-9]+) ?\)")) {
+                if (strtoreal(ustrregexs(1)) < 50 |
+                    strtoreal(ustrregexs(1)) > 10000) {
+                    return("filter(): play(interval(#)) takes 50 to 10000 milliseconds")
+                }
+            }
+            if (ftype != "slider") {
+                return("filter(): play applies to type(slider)")
             }
         }
         if (hasdir) {

@@ -167,3 +167,45 @@ class TestOverview:
         assert [m for m in said if "overview is not drawn with by()" in m]
         assert not any(getattr(f, "_dash_overview", None)
                        for f in r.figures.values())
+
+
+class TestPlay:
+    def test_what_play_takes(self):
+        assert dr._dash_tool_play_spec("") == {"interval": 500, "loop": False}
+        assert dr._dash_tool_play_spec("interval(100) loop") == {
+            "interval": 100, "loop": True}
+        assert dr._dash_tool_play_spec("LOOP") == {"interval": 500,
+                                                   "loop": True}
+        # interval() is kept within 50 to 10000 milliseconds.
+        assert dr._dash_tool_play_spec("interval(5)")["interval"] == 50
+        assert dr._dash_tool_play_spec("interval(99999)")["interval"] == 10000
+        rows = dr._dash_parse_filter_raw(
+            "rep78, type(slider) play(interval(100) loop) || "
+            "mpg, type(slider) play || weight, type(slider) || "
+            "foreign, type(dropdown) play", warn=False)
+        assert [r.get("play") for r in rows] == [
+            {"interval": 100, "loop": True},
+            {"interval": 500, "loop": False}, None, None]
+
+    def test_a_button_beside_its_slider_steps_it(self, tmp_path):
+        r, _said = _render(tmp_path, {}, build_options={
+            "filter": "mpg, type(slider) play(interval(250) loop) || "
+                      "weight, type(slider)"})
+        sliders = [w for w in r.filter_widgets
+                   if type(w).__name__ == "Slider"]
+        assert len(sliders) == 2
+        btn = sliders[0]._dash_play
+        assert getattr(sliders[1], "_dash_play", None) is None
+        assert (type(btn).__name__, btn.label, btn.active, btn.name) == (
+            "Toggle", "Play", False, "dash_play")
+        (cb,) = btn.js_property_callbacks["change:active"]
+        assert cb.args["slider"] is sliders[0]
+        assert (cb.args["interval"], cb.args["loop"]) == (250, True)
+        # A step sets the value the filter listens to as well: the
+        # slider filters on release.
+        assert "slider.value_throttled = v" in cb.code
+        assert "change:value_throttled" in sliders[0].js_property_callbacks
+        # A direct call takes the default interval.
+        b2 = dr._dash_tool_play(sliders[1], {})
+        (cb2,) = b2.js_property_callbacks["change:active"]
+        assert (cb2.args["interval"], cb2.args["loop"]) == (500, False)
