@@ -85,7 +85,7 @@ _UNDER_JS = r"""
 """
 #: A library part's script in a cell's output.
 _LIBRARY = re.compile(r'<script type="text/javascript">\(function\(\)\{'
-                      r'var w=window,k=w\.__dash_bk=.*?</script>', re.S)
+                      r'var w=window,k=w\._dashnb_bk=.*?</script>', re.S)
 
 
 from notebook_browser_helpers import _collapse  # noqa: E402,F401
@@ -195,7 +195,7 @@ class TestTheExport:
 
     def test_the_library_does_not_take_the_page_s_bokeh(self, probe):
         assert probe._eval("typeof window.Bokeh") == "undefined"
-        assert probe._eval("Object.keys(window.__dash_bk).length") >= 1
+        assert probe._eval("Object.keys(window._dashnb_bk).length") >= 1
 
     def test_the_line_of_each_graph(self, probe, exported):
         work = exported[1]

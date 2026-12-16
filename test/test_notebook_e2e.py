@@ -468,10 +468,10 @@ class TestTheDisplayModes:
         assert len(shared) == len(_FRAME_TITLES) - 1
         assert "BEGIN bokeh" in shared[0]
         keys = [k for h in shared for k in re.findall(
-            r'k=w\.__dash_bk=w\.__dash_bk\|\|\{\}[^;]*;if\(k\["(\w+)"\]', h)]
+            r'k=w\._dashnb_bk=w\._dashnb_bk\|\|\{\}[^;]*;if\(k\["(\w+)"\]', h)]
         assert keys and len(keys) == len(set(keys))
         codes = [d for h in shared for m in re.finditer(
-            r"__dash_js\|\|\{\},n=(\{.*?\});for\(var k in n\)", h)
+            r"_dashnb_js\|\|\{\},n=(\{.*?\});for\(var k in n\)", h)
             for d in json.loads(m.group(1))]
         assert codes and len(codes) == len(set(codes))
         # Every block names only what the notebook holds by then.

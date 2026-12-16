@@ -121,9 +121,9 @@ var me=document.currentScript;if(!me)return;
 var w=window,box=me.parentNode,top=box.closest(".dash-nb-shared")||box;
 var need=@KEYS@,codes=@CODES@,items=@ITEMS@,n=0,M="\u0001dashjs:";
 var line=box.querySelector("span"),host=box.querySelector(".dash-nb-host");
-function ready(){var k=w.__dash_bk||{},j=w.__dash_js||{};
+function ready(){var k=w._dashnb_bk||{},j=w._dashnb_js||{};
 return need.every(function(x){return k[x]})&&codes.every(function(x){return typeof j[x]==="string"});}
-function sweep(){w.__dash_nb=(w.__dash_nb||[]).filter(function(r){
+function sweep(){w._dashnb_docs=(w._dashnb_docs||[]).filter(function(r){
 if(r.top.isConnected)return true;
 r.docs.forEach(function(d){
 try{d.roots().forEach(function(x){var v=r.B.index.find_one(x);if(v)v.remove();});}catch(e){}
@@ -132,14 +132,14 @@ var i=r.B.documents.indexOf(d);if(i>=0)r.B.documents.splice(i,1);});
 return false;});}
 function draw(){
 if(host.shadowRoot)return;
-var B=w.__dash_bk[need[0]],j=w.__dash_js||{};
+var B=w._dashnb_bk[need[0]],j=w._dashnb_js||{};
 sweep();
 host.style.height="100%";
 var sh=host.attachShadow({mode:"open"});
 var st=document.createElement("style");st.textContent=@CSS@;sh.appendChild(st);
 var body=document.createElement("div");body.className="dash-body";body.innerHTML=@BODY@;sh.appendChild(body);
 var doc=JSON.parse(box.querySelector('script[type="application/json"]').textContent);
-var bind="const Bokeh = window.__dash_bk["+JSON.stringify(need[0])+"];\n";
+var bind="const Bokeh = window._dashnb_bk["+JSON.stringify(need[0])+"];\n";
 (function f(o){if(o&&typeof o==="object"){for(var k in o){var v=o[k];
 if(k==="code"&&typeof v==="string"){o[k]=bind+(v.indexOf(M)===0?j[v.slice(M.length)]:v);}else f(v);}}})(doc);
 var its=items.map(function(it){var r={};for(var id in it.roots)r[id]=sh.getElementById(it.roots[id]);
@@ -148,7 +148,7 @@ Promise.resolve(B.embed.embed_items(doc,its)).then(function(){
 line.style.display="none";top.setAttribute("data-dash-drawn","1");
 var ds=B.documents.filter(function(d){return d.roots().some(function(r){var v=null;
 try{v=B.index.find_one(r)}catch(e){}return !!v&&v.el.getRootNode()===sh;});});
-(w.__dash_nb=w.__dash_nb||[]).push({top:top,B:B,docs:ds});
+(w._dashnb_docs=w._dashnb_docs||[]).push({top:top,B:B,docs:ds});
 @OWN@
 },function(e){line.textContent=@FAILED@;top.setAttribute("data-dash-err",""+e);});
 }
@@ -267,7 +267,7 @@ def _dash_nb_strip_codes(doc):
 
 def _dash_nb_library_html(key, text, core=""):
     """The ``<script>`` that puts one library part in the notebook's page
-    once, under *key* in ``window.__dash_bk`` (WP-61-02): a second copy
+    once, under *key* in ``window._dashnb_bk`` (WP-61-02): a second copy
     with the same key does nothing.  The core (*core* empty) is dash's
     own instance: ``window.Bokeh`` is put back as it was, so a notebook's
     own Bokeh output and dash's graphs never share a library.  Another
@@ -278,14 +278,14 @@ def _dash_nb_library_html(key, text, core=""):
             'if("Bokeh" in w)w.Bokeh=undefined;}')
     if not core:
         return ('<script type="text/javascript">(function(){var w=window,'
-                'k=w.__dash_bk=w.__dash_bk||{};if(k[' + k + '])return;'
+                'k=w._dashnb_bk=w._dashnb_bk||{};if(k[' + k + '])return;'
                 'var had=("Bokeh" in w),prev=w.Bokeh;'
                 'try{delete w.Bokeh}catch(e){}'
                 'if("Bokeh" in w)w.Bokeh=undefined;try{\n' + text
                 + '\nk[' + k + ']=w.Bokeh;}finally{' + back + '}})();'
                 '</script>')
     return ('<script type="text/javascript">(function(){var w=window,'
-            'k=w.__dash_bk=w.__dash_bk||{},p=w.__dash_bkp=w.__dash_bkp||{};'
+            'k=w._dashnb_bk=w._dashnb_bk||{},p=w._dashnb_wait=w._dashnb_wait||{};'
             'if(k[' + k + ']||p[' + k + '])return;p[' + k + ']=1;'
             'var run=function(){\n' + text + '\n};'
             '(function go(){var c=k[' + _dash_nb_js(core) + '];'
@@ -297,12 +297,12 @@ def _dash_nb_library_html(key, text, core=""):
 
 def _dash_nb_codes_html(codes):
     """The ``<script>`` that puts the code strings *codes* (``{digest:
-    string}``) in the notebook's page, in ``window.__dash_js``; "" for
+    string}``) in the notebook's page, in ``window._dashnb_js``; "" for
     none (WP-61-07).  Pure."""
     if not codes:
         return ""
     return ('<script type="text/javascript">(function(){var j=window.'
-            '__dash_js=window.__dash_js||{},n=' + _dash_nb_js(codes)
+            '_dashnb_js=window._dashnb_js||{},n=' + _dash_nb_js(codes)
             + ';for(var k in n)j[k]=n[k];})();</script>')
 
 

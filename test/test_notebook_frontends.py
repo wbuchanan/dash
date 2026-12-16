@@ -215,7 +215,7 @@ _TOOLBARS_JS = r"""
 #: inside its shadow root.
 _TOOLBARS_SHARED_JS = r"""
 ((i, j) => { const sh = __graphs(__panel().content.widgets[i].node)[j].shadowRoot;
-  const B = window.__dash_bk[Object.keys(window.__dash_bk)[0]];
+  const B = window._dashnb_bk[Object.keys(window._dashnb_bk)[0]];
   const inside = (el) => { let n = el; while (n) { if (n === sh) return true;
     n = n.parentNode || n.host; } return false; };
   const out = [], seen = new Set();
@@ -240,7 +240,7 @@ _RERUN_JS = r"""
 (async (on, i) => { const nb = __panel().content;
   nb.activeCellIndex = on;
   await jupyterapp.commands.execute('notebook:run-cell');
-  const B = window.__dash_bk[Object.keys(window.__dash_bk)[0]];
+  const B = window._dashnb_bk[Object.keys(window._dashnb_bk)[0]];
   await nb.scrollToItem(i, 'start');
   await new Promise(r => setTimeout(r, 300));
   const old = nb.widgets[i].node.querySelector('.dash-nb-shared');
@@ -382,7 +382,7 @@ def _saved_libraries(base, token, name):
         for o in c.get("outputs", []):
             h = (o.get("data") or {}).get("text/html", "")
             h = "".join(h) if isinstance(h, list) else h
-            keys += re.findall(r'k=w\.__dash_bk=w\.__dash_bk\|\|\{\}[^;]*;'
+            keys += re.findall(r'k=w\._dashnb_bk=w\._dashnb_bk\|\|\{\}[^;]*;'
                                r'if\(k\["(\w+)"\]', h)
     return keys
 
