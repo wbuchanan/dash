@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'sha256-K/iiX6mmfrZkJN/hOo4qAj4zFKfnZoegXDGncQgKifI='; style-src 'sha256-J97Kk7YD4FJQ0StTlZ+k41ncjEOG9FRa88JPGzGa4CU='; base-uri 'none'; form-action 'none'">
+<title>twoway graphs: the dash gallery</title>
+<meta name="description" content="Stata&#x27;s twoway plot types: scatters, lines, areas, bars, ranges, fits and densities. 322 examples of 43 graph commands.">
+<style>
+:root{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--panel:#f6f8fa;
+--accent:#0b5cad;--accent-fg:#ffffff;--code:#eff2f5}
+@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--fg:#e6edf3;
+--muted:#9198a1;--line:#30363d;--panel:#151b23;--accent:#4493f8;
+--accent-fg:#0d1117;--code:#1f2630}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);
+font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+.bar{position:relative;z-index:1000;background:var(--panel);
+border-bottom:1px solid var(--line)}
+.bar nav{position:relative;margin:0 auto;padding:12px 24px;display:flex;
+flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.brand{font-weight:700;font-size:18px;color:var(--fg);text-decoration:none}
+.links{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+.links a,.menu summary{font-weight:500;text-decoration:none;color:var(--accent)}
+.links a:hover,.links a:focus-visible,.links a[aria-current],
+.menu summary:hover,.menu summary:focus-visible,.menu summary.current{
+text-decoration:underline}
+.menu summary{cursor:pointer;list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:" \25BE"}
+.menu[open] summary::after{content:" \25B4"}
+.menu-panel{position:absolute;left:16px;right:16px;top:100%;margin-top:2px;
+padding:16px 20px;background:var(--bg);color:var(--fg);border:1px solid var(--line);
+border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:75vh;overflow:auto}
+.menu-panel .overview{margin:0 0 10px;font-weight:700}
+.menu-panel ul{list-style:none;margin:0;padding:0;columns:3 240px;column-gap:24px}
+.menu-panel li{max-width:none;break-inside:avoid;padding:2px 0}
+.menu-panel a{font-weight:400}
+.menu-panel .overview a{font-weight:700}
+main{max-width:960px;margin:0 auto;padding:0 16px 48px}
+.wide main{max-width:1100px}
+.gallery main{max-width:1440px}
+.hero{padding:40px 0 32px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:0 0 16px}
+.lead{font-size:18px}
+.ctas{display:flex;flex-wrap:wrap;gap:16px;margin:28px 0 0}
+.cta{display:block;flex:1 1 300px;max-width:560px;padding:20px 24px;
+border-radius:12px;background:var(--accent);color:var(--accent-fg);text-decoration:none}
+.cta.secondary{flex:0 1 380px;background:transparent;color:var(--accent);
+border:2px solid var(--accent);padding:18px 22px}
+.cta:hover{filter:brightness(1.08)}
+.cta:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.cta-title{display:block;font-size:22px;font-weight:700}
+.cta.secondary .cta-title{font-size:19px}
+.cta-title::after{content:" \2192"}
+.cta-text{display:block;margin-top:4px;font-size:15px}
+h2{font-size:24px;line-height:1.3;margin:40px 0 12px;padding-bottom:6px;
+border-bottom:1px solid var(--line)}
+h3{font-size:19px;line-height:1.3;margin:28px 0 8px}
+p,li{max-width:72ch}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto}
+pre code{padding:0;background:none;overflow-wrap:normal}
+.pairs p{max-width:none;margin:0 0 32px}
+.pairs img{width:49%;height:auto;vertical-align:top;background:#fff;
+border:1px solid var(--line);border-radius:6px}
+.pairs code{display:inline-block;margin:8px 0 2px;white-space:pre-wrap}
+@media (max-width:640px){.pairs img{width:100%;margin-bottom:8px}}
+.contents{margin:28px 0 0;padding:16px 20px;border:1px solid var(--line);
+border-radius:10px;background:var(--panel)}
+.contents p{margin:0 0 8px;font-weight:700}
+.contents ol{margin:0;padding-left:22px;columns:2 280px;column-gap:40px}
+.contents li{max-width:none;break-inside:avoid}
+.example{margin:24px 0 36px}
+.example figcaption{font-weight:700;margin:0 0 8px}
+.example pre{margin:0 0 12px}
+.example iframe{display:block;width:100%;border:1px solid var(--line);
+border-radius:8px;background:#fff}
+.example-links{margin:8px 0 0;font-size:14px}
+@media (max-width:760px){.example iframe{height:85vh}}
+.key{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 0;padding:0;
+list-style:none}
+.key li{max-width:none}
+.swatch{display:inline-block;width:14px;height:14px;margin-right:8px;border:1px solid;
+border-radius:3px;vertical-align:-2px}
+.swatch.twoway{background:#fdeedf;border-color:#eda25c}
+.swatch.dash{background:#e8f1fb;border-color:#7fb0e0}
+.parts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 0}
+.parts a{display:inline-block;min-width:36px;padding:2px 12px;text-align:center;
+border:1px solid var(--line);border-radius:999px;text-decoration:none}
+.parts a[aria-current]{background:var(--accent);color:var(--accent-fg);
+border-color:var(--accent)}
+.canvas{margin:24px 0 0;padding:12px;background:#fff;color:#1f2328;
+border:1px solid var(--line);border-radius:10px}
+[hidden]{display:none!important}
+.crumb{margin:16px 0 -24px;font-size:14px;color:var(--muted)}
+.hero .crumb{margin:0 0 8px}
+.search{margin:24px 0 0}
+.search label{display:block;font-weight:700;margin:0 0 6px}
+.search input{width:100%;max-width:480px;padding:10px 14px;font:inherit;
+color:var(--fg);background:var(--bg);border:2px solid var(--accent);border-radius:8px}
+.search input:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.search p{margin:8px 0 0;min-height:1.6em;color:var(--muted)}
+.group p{max-width:none}
+.cards{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px;
+grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cards li{max-width:none}
+.card{display:block;height:100%;border:1px solid var(--line);border-radius:10px;
+overflow:hidden;background:var(--panel);color:var(--fg);text-decoration:none}
+.card:hover,.card:focus-visible{border-color:var(--accent);
+box-shadow:0 0 0 2px var(--accent)}
+.card img,.card .nopic{display:block;width:100%;aspect-ratio:11/8;background:#fff;
+border-bottom:1px solid var(--line)}
+.card img{object-fit:contain}
+.card .nopic{display:flex;align-items:center;justify-content:center;
+color:#59636e;font-size:14px}
+.card .cmd{display:block;padding:10px 12px 0;font-weight:700;color:var(--accent);
+font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px}
+.card .count{display:block;padding:2px 12px 12px;font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer div{margin:0 auto;padding:16px 24px}
+</style>
+</head>
+<body class="wide">
+<header class="bar">
+<nav aria-label="Site">
+<a class="brand" href="../">dash</a>
+<div class="links">
+<details class="menu">
+<summary class="current">Gallery</summary>
+<div class="menu-panel">
+<p class="overview"><a href="../gallery/">Gallery overview: every graph command, with search</a></p>
+<ul aria-label="Graph families">
+<li><a href="../gallery/overview-twoway.html" aria-current="page">twoway graphs</a></li>
+<li><a href="../gallery/overview-graph.html">graph commands</a></li>
+<li><a href="../gallery/overview-distribution.html">Distribution and diagnostic plots</a></li>
+<li><a href="../gallery/overview-postestimation.html">Postestimation graphs</a></li>
+<li><a href="../gallery/overview-timeseries.html">Time-series and panel graphs</a></li>
+<li><a href="../gallery/overview-survival.html">Survival and epidemiology graphs</a></li>
+<li><a href="../gallery/overview-quality.html">Quality-control charts</a></li>
+<li><a href="../gallery/overview-multivariate.html">Multivariate graphs</a></li>
+<li><a href="../gallery/overview-meta.html">Meta-analysis graphs</a></li>
+<li><a href="../gallery/overview-power.html">Power, precision and lasso graphs</a></li>
+<li><a href="../gallery/overview-causal.html">Treatment-effect graphs</a></li>
+<li><a href="../gallery/overview-bayes.html">Item-response and Bayesian graphs</a></li>
+<li><a href="../gallery/overview-maps.html">Maps</a></li>
+<li><a href="../gallery/overview-own.html">Graph types Stata does not have</a></li>
+</ul>
+</div>
+</details>
+<a href="../guide/">Guide</a>
+<a href="../#installation">Install</a>
+<a href="../#documentation">Documentation</a>
+<a href="https://github.com/wbuchanan/dash">GitHub</a>
+</div>
+</nav>
+</header>
+<main>
+<section class="hero">
+<p class="crumb"><a href="./">Gallery</a></p>
+<h1>twoway graphs</h1>
+<p class="lead">Stata's twoway plot types: scatters, lines, areas, bars, ranges, fits and densities. 322 examples of 43 graph commands.</p>
+<div class="search" hidden><label for="q">Find a graph command</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="scatter, bar, network ..."><p id="found" role="status" aria-live="polite"></p></div>
+</section>
+<section class="group">
+<h2 id="twoway">The commands</h2>
+<p>Each opens the command's page of examples.</p>
+<ul class="cards">
+<li data-stata="twoway area" data-dash="dash area"><a class="card" href="area.html"><img loading="lazy" src="svg/ex-comprehensive_demo-4de4e190-twoway.svg" alt=""><span class="cmd">twoway area</span><span class="count">4 paired examples &middot; dash area</span></a></li>
+<li data-stata="twoway bar" data-dash="dash bar"><a class="card" href="bar.html"><img loading="lazy" src="svg/ex-plot_types_tour-577871f1-twoway.svg" alt=""><span class="cmd">twoway bar</span><span class="count">7 paired examples &middot; dash bar</span></a></li>
+<li data-stata="twoway connected" data-dash="dash connected"><a class="card" href="connected.html"><img loading="lazy" src="svg/ex-comprehensive_demo-d055b69c-twoway.svg" alt=""><span class="cmd">twoway connected</span><span class="count">3 paired examples &middot; dash connected</span></a></li>
+<li data-stata="twoway contourline" data-dash="dash contourline"><a class="card" href="contourline.html"><img loading="lazy" src="svg/ex-plot_types_tour-efa27326-twoway.svg" alt=""><span class="cmd">twoway contourline</span><span class="count">6 paired examples &middot; dash contourline</span></a></li>
+<li data-stata="twoway dot" data-dash="dash dot"><a class="card" href="dot.html"><img loading="lazy" src="svg/audit-DT-08-20d4a2ea-twoway.svg" alt=""><span class="cmd">twoway dot</span><span class="count">6 paired examples &middot; dash dot</span></a></li>
+<li data-stata="twoway dropline" data-dash="dash dropline"><a class="card" href="dropline.html"><img loading="lazy" src="svg/ex-comprehensive_demo-d4c4faa4-twoway.svg" alt=""><span class="cmd">twoway dropline</span><span class="count">4 paired examples &middot; dash dropline</span></a></li>
+<li data-stata="twoway fpfit" data-dash="dash fpfit"><a class="card" href="fpfit.html"><img loading="lazy" src="svg/ex-plot_types_tour-457a1287-twoway.svg" alt=""><span class="cmd">twoway fpfit</span><span class="count">1 paired example &middot; dash fpfit</span></a></li>
+<li data-stata="twoway fpfitci" data-dash="dash fpfitci"><a class="card" href="fpfitci.html"><img loading="lazy" src="svg/ex-plot_types_tour-1a52d230-twoway.svg" alt=""><span class="cmd">twoway fpfitci</span><span class="count">6 paired examples &middot; dash fpfitci</span></a></li>
+<li data-stata="twoway function" data-dash="dash function"><a class="card" href="function.html"><img loading="lazy" src="svg/ex-feature_tour-44bf32f2-twoway.svg" alt=""><span class="cmd">twoway function</span><span class="count">10 paired examples &middot; dash function</span></a></li>
+<li data-stata="twoway histogram" data-dash="dash histogram"><a class="card" href="histogram.html"><img loading="lazy" src="svg/audit-RH-11-bbb48f84-twoway.svg" alt=""><span class="cmd">twoway histogram</span><span class="count">17 paired examples &middot; dash histogram</span></a></li>
+<li data-stata="twoway kdensity" data-dash="dash kdensity"><a class="card" href="kdensity.html"><img loading="lazy" src="svg/audit-AX-3-d1a6355f-twoway.svg" alt=""><span class="cmd">twoway kdensity</span><span class="count">7 paired examples &middot; dash kdensity</span></a></li>
+<li data-stata="twoway lfit" data-dash="dash lfit"><a class="card" href="lfit.html"><img loading="lazy" src="svg/audit-stat_PT-12-489a0d2b-twoway.svg" alt=""><span class="cmd">twoway lfit</span><span class="count">4 paired examples &middot; dash lfit</span></a></li>
+<li data-stata="twoway lfitci" data-dash="dash lfitci"><a class="card" href="lfitci.html"><img loading="lazy" src="svg/audit-PIC-3-207fb341-twoway.svg" alt=""><span class="cmd">twoway lfitci</span><span class="count">8 paired examples &middot; dash lfitci</span></a></li>
+<li data-stata="twoway line" data-dash="dash line"><a class="card" href="line.html"><img loading="lazy" src="svg/audit-BY-30-62911328-twoway.svg" alt=""><span class="cmd">twoway line</span><span class="count">28 paired examples &middot; dash line</span></a></li>
+<li data-stata="twoway lowess" data-dash="dash lowess"><a class="card" href="lowess.html"><img loading="lazy" src="svg/audit-stat_PT-21-04f4e369-twoway.svg" alt=""><span class="cmd">twoway lowess</span><span class="count">3 paired examples &middot; dash lowess</span></a></li>
+<li data-stata="twoway lpoly" data-dash="dash lpoly"><a class="card" href="lpoly.html"><img loading="lazy" src="svg/ex-plot_types_tour-eab664e9-twoway.svg" alt=""><span class="cmd">twoway lpoly</span><span class="count">1 paired example &middot; dash lpoly</span></a></li>
+<li data-stata="twoway lpolyci" data-dash="dash lpolyci"><a class="card" href="lpolyci.html"><img loading="lazy" src="svg/audit-stat_PT-16-fbeac474-twoway.svg" alt=""><span class="cmd">twoway lpolyci</span><span class="count">4 paired examples &middot; dash lpolyci</span></a></li>
+<li data-stata="twoway mband" data-dash="dash mband"><a class="card" href="mband.html"><img loading="lazy" src="svg/ex-plot_types_tour-ffdc82d7-twoway.svg" alt=""><span class="cmd">twoway mband</span><span class="count">1 paired example &middot; dash mband</span></a></li>
+<li data-stata="twoway mspline" data-dash="dash mspline"><a class="card" href="mspline.html"><img loading="lazy" src="svg/ex-plot_types_tour-f545a810-twoway.svg" alt=""><span class="cmd">twoway mspline</span><span class="count">1 paired example &middot; dash mspline</span></a></li>
+<li data-stata="twoway pcarrow" data-dash="dash pcarrow"><a class="card" href="pcarrow.html"><img loading="lazy" src="svg/ex-comprehensive_demo-f32f61c4-twoway.svg" alt=""><span class="cmd">twoway pcarrow</span><span class="count">4 paired examples &middot; dash pcarrow</span></a></li>
+<li data-stata="twoway pcarrowi" data-dash="dash pcarrowi"><a class="card" href="pcarrowi.html"><img loading="lazy" src="svg/ex-plot_types_tour-ccf1cbb8-twoway.svg" alt=""><span class="cmd">twoway pcarrowi</span><span class="count">3 paired examples &middot; dash pcarrowi</span></a></li>
+<li data-stata="twoway pcbarrow" data-dash="dash pcbarrow"><a class="card" href="pcbarrow.html"><img loading="lazy" src="svg/ex-plot_types_tour-4ace13c7-twoway.svg" alt=""><span class="cmd">twoway pcbarrow</span><span class="count">2 paired examples &middot; dash pcbarrow</span></a></li>
+<li data-stata="twoway pccapsym" data-dash="dash pccapsym"><a class="card" href="pccapsym.html"><img loading="lazy" src="svg/ex-plot_types_tour-9bc2a7d2-twoway.svg" alt=""><span class="cmd">twoway pccapsym</span><span class="count">2 paired examples &middot; dash pccapsym</span></a></li>
+<li data-stata="twoway pci" data-dash="dash pci"><a class="card" href="pci.html"><img loading="lazy" src="svg/audit-MS-12-6395bee9-twoway.svg" alt=""><span class="cmd">twoway pci</span><span class="count">3 paired examples &middot; dash pci</span></a></li>
+<li data-stata="twoway pcscatter" data-dash="dash pcscatter"><a class="card" href="pcscatter.html"><img loading="lazy" src="svg/ex-plot_types_tour-aa64e6bd-twoway.svg" alt=""><span class="cmd">twoway pcscatter</span><span class="count">1 paired example &middot; dash pcscatter</span></a></li>
+<li data-stata="twoway pcspike" data-dash="dash pcspike"><a class="card" href="pcspike.html"><img loading="lazy" src="svg/ex-plot_types_tour-050d4203-twoway.svg" alt=""><span class="cmd">twoway pcspike</span><span class="count">4 paired examples &middot; dash pcspike</span></a></li>
+<li data-stata="twoway qfit" data-dash="dash qfit"><a class="card" href="qfit.html"><img loading="lazy" src="svg/ex-plot_types_tour-abb0783d-twoway.svg" alt=""><span class="cmd">twoway qfit</span><span class="count">1 paired example &middot; dash qfit</span></a></li>
+<li data-stata="twoway qfitci" data-dash="dash qfitci"><a class="card" href="qfitci.html"><img loading="lazy" src="svg/ex-plot_types_tour-95229b3f-twoway.svg" alt=""><span class="cmd">twoway qfitci</span><span class="count">10 paired examples &middot; dash qfitci</span></a></li>
+<li data-stata="twoway rarea" data-dash="dash rarea"><a class="card" href="rarea.html"><img loading="lazy" src="svg/ex-comprehensive_demo-8cea19de-twoway.svg" alt=""><span class="cmd">twoway rarea</span><span class="count">4 paired examples &middot; dash rarea</span></a></li>
+<li data-stata="twoway rbar" data-dash="dash rbar"><a class="card" href="rbar.html"><img loading="lazy" src="svg/ex-comprehensive_demo-63eade0d-twoway.svg" alt=""><span class="cmd">twoway rbar</span><span class="count">4 paired examples &middot; dash rbar</span></a></li>
+<li data-stata="twoway rcap" data-dash="dash rcap"><a class="card" href="rcap.html"><img loading="lazy" src="svg/ex-comprehensive_demo-9353b5d7-twoway.svg" alt=""><span class="cmd">twoway rcap</span><span class="count">6 paired examples &middot; dash rcap</span></a></li>
+<li data-stata="twoway rcapsym" data-dash="dash rcapsym"><a class="card" href="rcapsym.html"><img loading="lazy" src="svg/ex-comprehensive_demo-496af74d-twoway.svg" alt=""><span class="cmd">twoway rcapsym</span><span class="count">3 paired examples &middot; dash rcapsym</span></a></li>
+<li data-stata="twoway rconnected" data-dash="dash rconnected"><a class="card" href="rconnected.html"><img loading="lazy" src="svg/ex-comprehensive_demo-a58a4150-twoway.svg" alt=""><span class="cmd">twoway rconnected</span><span class="count">2 paired examples &middot; dash rconnected</span></a></li>
+<li data-stata="twoway rline" data-dash="dash rline"><a class="card" href="rline.html"><img loading="lazy" src="svg/ex-comprehensive_demo-a339e0e2-twoway.svg" alt=""><span class="cmd">twoway rline</span><span class="count">2 paired examples &middot; dash rline</span></a></li>
+<li data-stata="twoway rpcap" data-dash="dash rpcap"><a class="card" href="rpcap.html"><img loading="lazy" src="svg/ex-plot_types_tour-2f953b2f-twoway.svg" alt=""><span class="cmd">twoway rpcap</span><span class="count">3 paired examples &middot; dash rpcap</span></a></li>
+<li data-stata="twoway rpspike" data-dash="dash rpspike"><a class="card" href="rpspike.html"><img loading="lazy" src="svg/ex-plot_types_tour-b5ab2673-twoway.svg" alt=""><span class="cmd">twoway rpspike</span><span class="count">3 paired examples &middot; dash rpspike</span></a></li>
+<li data-stata="twoway rscatter" data-dash="dash rscatter"><a class="card" href="rscatter.html"><img loading="lazy" src="svg/ex-comprehensive_demo-39b3b53f-twoway.svg" alt=""><span class="cmd">twoway rscatter</span><span class="count">2 paired examples &middot; dash rscatter</span></a></li>
+<li data-stata="twoway rspike" data-dash="dash rspike"><a class="card" href="rspike.html"><img loading="lazy" src="svg/ex-comprehensive_demo-32d5b01f-twoway.svg" alt=""><span class="cmd">twoway rspike</span><span class="count">6 paired examples &middot; dash rspike</span></a></li>
+<li data-stata="twoway scatter" data-dash="dash scatter"><a class="card" href="scatter.html"><img loading="lazy" src="svg/audit-BY-14-a3fd1f4e-twoway.svg" alt=""><span class="cmd">twoway scatter</span><span class="count">124 paired examples in 4 parts &middot; dash scatter</span></a></li>
+<li data-stata="twoway scatteri" data-dash="dash scatteri"><a class="card" href="scatteri.html"><img loading="lazy" src="svg/ex-plot_types_tour-3480fa68-twoway.svg" alt=""><span class="cmd">twoway scatteri</span><span class="count">1 paired example &middot; dash scatteri</span></a></li>
+<li data-stata="twoway spike" data-dash="dash spike"><a class="card" href="spike.html"><img loading="lazy" src="svg/ex-comprehensive_demo-5d69b85e-twoway.svg" alt=""><span class="cmd">twoway spike</span><span class="count">4 paired examples &middot; dash spike</span></a></li>
+<li data-stata="twoway tsline" data-dash="dash tsline"><a class="card" href="tsline.html"><img loading="lazy" src="svg/ex-plot_types_tour-c65fca81-twoway.svg" alt=""><span class="cmd">twoway tsline</span><span class="count">5 paired examples &middot; dash tsline</span></a></li>
+<li data-stata="twoway tsrline" data-dash="dash tsrline"><a class="card" href="tsrline.html"><img loading="lazy" src="svg/ex-plot_types_tour-006dc30f-twoway.svg" alt=""><span class="cmd">twoway tsrline</span><span class="count">2 paired examples &middot; dash tsrline</span></a></li>
+</ul>
+</section>
+</main>
+<footer><div>Each page is a dash build of examples of Stata's graph commands: Stata's own graph of each command beside the live graph dash draws from it. The pages of the graph types Stata does not have hold dash's graph alone. <a href="../">Home</a> &middot; <a href="../gallery/">Gallery</a> &middot; <a href="../guide/">Guide</a> &middot; <a href="https://github.com/wbuchanan/dash">Source and issues on GitHub</a></div></footer>
+<script>(function(){
+var box=document.querySelector(".search");if(!box)return;box.hidden=false;
+var q=document.getElementById("q"),out=document.getElementById("found");
+var cards=[].slice.call(document.querySelectorAll(".cards li"));
+var groups=[].slice.call(document.querySelectorAll(".group"));
+function has(c,name,t){var w=c.getAttribute(name);return !!w&&(" "+w).indexOf(" "+t)>=0;}
+function run(){
+var t=q.value.toLowerCase().replace(/\s+/g," ").replace(/^ /,"");var n=0;
+cards.forEach(function(c){var ok=!t||has(c,"data-stata",t)||has(c,"data-dash",t);
+c.hidden=!ok;if(ok)n++;});
+groups.forEach(function(g){g.hidden=!g.querySelector(".cards li:not([hidden])");});
+out.textContent=t?(n+" graph command"+(n===1?"":"s")+" found"):"";}
+q.addEventListener("input",run);run();})();</script>
+</body>
+</html>

@@ -39,7 +39,7 @@ help:
 	@echo "make lint      ruff over dash_render.py, dash_setup_lib.py, test/ and scripts/ with ruff.toml (RUFF=<command> names ruff; it is not a runtime dependency)"
 	@echo "make truth     regenerate every truth fixture: each scripts/extract_*.do through one Stata slot, one at a time, then the Python generators (hours; never part of make test)"
 	@echo "make corpus    compare every twoway example (help files, g.pdf, examples/, the audit's probes; one per combination of plot types and options) with dash into CORPUS_DIR (default $$TMPDIR/dash_corpus; hours, Stata and Chrome; never part of make test)"
-	@echo "make gallery   write docs/gallery/ (SVG pairs, corpus.json, one dash page per plot type and an index page) and README.md's gallery block from CORPUS_DIR (run at WP-50's closeout)"
+	@echo "make gallery   write docs/gallery/ (SVG pairs, corpus.json, one dash page per plot type, the front page and the families' overview pages) and README.md's gallery block from CORPUS_DIR (run at WP-50's closeout)"
 	@echo "make guide     build the user's guide examples: each docs/guide/examples/*.do in batch Stata, its page beside it, and BUILD.md (Stata; never part of make test)"
 	@echo "make guide-notebook  run the guide's example notebook under pystata and export it to docs/guide/examples (Stata and .venv-notebook; make guide runs it too; never part of make test)"
 	@echo "make arch-check-fast  the output record's every-commit check: the drawn models of a fixed subset of the frozen inputs against the baseline (scripts/arch/record.py; .archplan/PLAN.md 3.1), then the page script's functions on their recorded inputs (scripts/arch/jsvec.py)"

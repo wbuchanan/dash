@@ -1,4 +1,4 @@
-* A network and a map.  The links are the rows of a frame and the areas
+* A network and a map: the links are the rows of a frame and the areas
 * are the rows of the data in memory, each matched to its shape by id().
 * Click a person in the network: the links to and from them are picked
 * out.  Point at an area of the map to read its name and value; the bar

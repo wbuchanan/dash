@@ -7904,3 +7904,9 @@
   - Suggested fix: Import the strip's row under a name of its own.
   - Resolution: Fixed 15dec2026: the strip imports it as _ov_row. Pinned by test_colorvar_key.py TestIlegendsKeys::test_each_panel_draws_its_key (seen failing before the fix, passing after).
 
+- [x] Title: The site's guide page could not be built: two WP-60 example files open without the "title: what it shows" first line
+  - File Names and Line Numbers: docs/guide/examples/explore.do line 1, docs/guide/examples/networks-maps.do line 1; scripts/pages_index.py example_title
+  - Description: Found 16dec2026 while rebuilding the site's pages for the gallery's new menu. `scripts/pages_index.py --guide docs/guide <out>` stopped with "explore.do: an example's first line is "* <title>: <what it shows>"": both files' first comment line ended its title with a full stop. The Pages workflow runs that command, so the next deploy would have failed.
+  - Suggested fix: Write each first line as a title, a colon, then what the example shows.
+  - Resolution: Fixed 16dec2026: both first lines carry the colon; the guide page builds.
+

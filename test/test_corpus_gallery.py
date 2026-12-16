@@ -12,6 +12,7 @@ TestTheCommittedGallery tests bind then and assert today that nothing is
 committed.
 """
 import base64
+import hashlib
 import json
 import os
 import re
@@ -776,43 +777,113 @@ class TestBuildPages:
         assert calls.read_text().split() == ["scatter"]
 
 
-class TestWriteIndex:
+def _overview_gallery(tmp_path):
+    """A gallery folder of four pages: twoway scatter in two parts and line,
+    graph hbar and dash's own treemap, with the family list they come from."""
+    g = tmp_path / "g"
+    (g / "svg").mkdir(parents=True)
+    fam = tmp_path / "family.txt"
+    fam.write_text("data: auto\ngraph hbar mpg, over(rep78)\ngraph hbar price\n"
+                   "treemap price, over(rep78)\n", encoding="utf-8")
+    rows = gallery.family_rows(str(fam))
+    for name in ("scatter", "scatter-2", "line", "hbar", "treemap"):
+        (g / (name + ".html")).write_text("page", encoding="utf-8")
+    # Stata's picture of the second hbar example alone is there.
+    (g / "svg" / ("%s-twoway.svg" % rows[1]["id"])).write_text("<svg/>")
+    ex = [{"id": "a-1", "page": "scatter", "shown": "refused", "twoway_svg": "svg/a.svg"},
+          {"id": "b-2", "page": "scatter", "shown": "live", "twoway_svg": "svg/b.svg"},
+          {"id": "c-3", "page": "scatter-2", "shown": "live", "twoway_svg": "svg/c.svg"},
+          {"id": "d-4", "page": "line", "shown": "static", "twoway_svg": "svg/d.svg"},
+          {"id": "e-5", "page": None, "shown": None, "twoway_svg": "svg/e.svg"}]
+    gallery.write_corpus_json({"_meta": {"pages": ["scatter", "scatter-2", "line", "hbar",
+                                                   "treemap"]}, "examples": ex}, str(g))
+    return g, fam, rows
 
-    def test_one_linked_panel_per_page(self, tmp_path, cache):
-        page_rows = {"scatter": [_row("a-1"), _row("b-2")], "scatter-2": [_row("c-3")],
-                     "line": [_row("d-4", plottype="line")]}
-        shown = {"a-1": "refused", "b-2": "live", "c-3": "live", "d-4": "live"}
-        idir = tmp_path / "run" / "gallery" / "_index"
-        path = gallery.write_index(page_rows, shown, str(tmp_path / "out"), str(idir),
-                                   "/repo")
-        do = open(path, encoding="utf-8").read()
-        lines = [ln for ln in do.splitlines() if "dash image using" in ln]
-        assert len(lines) == 3
-        # Flipped (23nov2026): old -> new: the panels in page_rows' order
-        # (scatter, scatter-2, line) under layout(auto), a title() and the
-        # count, date and commit as subtitle(); now in the Gallery menu's
-        # order on a grid of INDEX_COLUMNS, the heading and lead the site's.
-        assert 'name(i1)' in lines[0] and 'link("line.html")' in lines[0]
-        assert 'link("scatter.html")' in lines[1] and "b-2-twoway.svg" in lines[1]
-        assert 'link("scatter-2.html")' in lines[2]
-        assert gallery.INDEX_COLUMNS == 4
-        build = [ln for ln in do.splitlines() if "dash build," in ln]
-        assert len(build) == 1 and "layout(1 4)" in build[0], build
-        assert "title(" not in build[0] and "subtitle(" not in build[0], build
-        assert 'saving("%s/index.html")' % (tmp_path / "out") in do
-        caps = (idir / "captions.txt").read_text(encoding="utf-8").splitlines()
-        # One example is "1 example" (it was "1 examples").
-        assert caps == ["line: 1 example", "twoway line: opens line.html",
-                        "scatter (part 1 of 2): 2 examples", "twoway scatter: opens scatter.html",
-                        "scatter (part 2 of 2): 1 example",
-                        "twoway scatter: opens scatter-2.html"]
-        assert do.count("file read _cap") == 6
 
-    def test_the_grid_has_a_row_for_every_four_pages(self, tmp_path, cache):
-        page_rows = {"t%d" % k: [_row("x-%d" % k, plottype="t%d" % k)] for k in range(1, 10)}
-        path = gallery.write_index(page_rows, {}, str(tmp_path / "out"),
-                                   str(tmp_path / "idx"), "/repo")
-        assert "layout(3 4)" in open(path, encoding="utf-8").read()
+class TestOverviews:
+    """16dec2026: the front page and a page for each family of graph
+    commands, written from corpus.json; the front page was a dash build of
+    twoway's plot types alone."""
+
+    def test_the_families_cards(self, tmp_path):
+        g, fam, rows = _overview_gallery(tmp_path)
+        # A page's count and the first picture the gallery holds; a graph
+        # type Stata does not have has none.
+        assert gallery.family_cards(str(g), str(fam)) == {
+            "hbar": {"n": 2, "svg": "svg/%s-twoway.svg" % rows[1]["id"]},
+            "treemap": {"n": 1, "svg": None}}
+        (g / "treemap.html").unlink()
+        assert list(gallery.family_cards(str(g), str(fam))) == ["hbar"]
+
+    def test_the_front_page_and_each_familys_page(self, tmp_path, monkeypatch):
+        from scripts import pages_index as pi
+        g, fam, rows = _overview_gallery(tmp_path)
+        monkeypatch.setattr(gallery, "FAMILY_PATH", str(fam))
+        (g / "overview-gone.html").write_text("stale", encoding="utf-8")
+        wrote = gallery.write_overviews(str(g))
+        assert wrote == ["index.html", "overview-graph.html", "overview-own.html",
+                         "overview-twoway.html"]
+        assert not (g / "overview-gone.html").exists()
+        meta = json.loads((g / "corpus.json").read_text(encoding="utf-8"))["_meta"]
+        assert meta["families"] == gallery.family_cards(str(g), str(fam))
+        cards = pi.read_cards(str(g))
+        # twoway's: the examples shown on a page, the first live one of the
+        # first part its picture; the families' from _meta.families.
+        assert cards == {
+            "scatter": {"n": 3, "parts": 2, "svg": "svg/b.svg"},
+            "line": {"n": 1, "parts": 1, "svg": None},
+            "hbar": {"n": 2, "parts": 1, "svg": "svg/%s-twoway.svg" % rows[1]["id"]},
+            "treemap": {"n": 1, "parts": 1, "svg": None}}
+        assert [(n, t) for n, _title, _lead, t in pi.group_cards(cards)] == [
+            ("twoway", ["line", "scatter"]), ("graph", ["hbar"]), ("own", ["treemap"])]
+        front = (g / "index.html").read_text(encoding="utf-8")
+        card = re.compile(r'<li data-stata="([^"]*)" data-dash="([^"]*)">'
+                          r'<a class="card" href="([^"]+)">(<img[^>]*>|<span class="nopic">'
+                          r'[^<]*</span>)<span class="cmd">([^<]*)</span>'
+                          r'<span class="count">([^<]*)')
+        got = card.findall(front)
+        assert [(a, b, c, e, f) for a, b, c, _d, e, f in got] == [
+            ("twoway line", "dash line", "line.html", "twoway line",
+             "1 paired example &middot; dash line"),
+            ("twoway scatter", "dash scatter", "scatter.html", "twoway scatter",
+             "3 paired examples in 2 parts &middot; dash scatter"),
+            ("graph hbar", "dash graph hbar", "hbar.html", "graph hbar",
+             "2 paired examples &middot; dash graph hbar"),
+            ("", "dash treemap", "treemap.html", "dash treemap", "1 example")]
+        assert got[1][3] == '<img loading="lazy" src="svg/b.svg" alt="">'
+        assert got[3][3] == '<span class="nopic">dash only</span>'
+        # Each family's heading opens its page; the menu lists the three.
+        for name in ("twoway", "graph", "own"):
+            assert '<h2 id="%s"><a href="overview-%s.html">' % (name, name) in front
+        menu = re.findall(r'<li><a href="\.\./gallery/(overview-[a-z]+)\.html"'
+                          r'( aria-current="page")?>', front)
+        assert menu == [("overview-twoway", ""), ("overview-graph", ""),
+                        ("overview-own", "")]
+        # The one script is the search, named by hash in the page's policy.
+        digest = base64.b64encode(hashlib.sha256(pi.SEARCH_JS.encode()).digest()).decode()
+        assert "script-src 'sha256-%s'; " % digest in front
+        assert front.count("<script>") == 1 and "<script>%s</script>" % pi.SEARCH_JS in front
+        assert '<div class="search" hidden>' in front
+        own = (g / "overview-own.html").read_text(encoding="utf-8")
+        assert [m[2] for m in card.findall(own)] == ["treemap.html"]
+        assert re.findall(r'<li><a href="\.\./gallery/overview-own\.html"'
+                          r'( aria-current="page")?>', own) == [' aria-current="page"']
+        assert "<h1>Graph types Stata does not have</h1>" in own
+        with pytest.raises(ValueError, match="no page of the family"):
+            pi.overview_page("maps", cards, pi.read_gallery_pages(str(g)))
+
+    def test_a_command_and_its_family(self):
+        from scripts import pages_index as pi
+        assert pi.command_of("scatter") == ("twoway scatter", "dash scatter")
+        assert pi.command_of("histogramcmd") == ("histogram", "dash histogram")
+        assert pi.command_of("stsgraph") == ("sts graph", "dash sts graph")
+        assert pi.command_of("network") == (None, "dash network")
+        assert [pi.group_of(p) for p in ("scatter-3", "pie", "rvfplot", "map", "donut")] == [
+            "twoway", "graph", "postestimation", "maps", "own"]
+        # Every page of Stata's other commands and of dash's own types is
+        # in exactly one family.
+        held = [pt for _n, _t, _l, types in pi.GROUPS[1:] for pt in types]
+        assert sorted(held) == sorted(pi.FAMILY_LABELS)
 
 
 _META = {"generated": "23nov2026", "dash_commit": "0123456789abcdef" * 2 + "01234567"}
@@ -849,15 +920,6 @@ class TestHeroes:
             ("scatter.html", "", "1"), ("scatter-2.html", ' aria-current="page"', "2"),
             ("scatter-3.html", "", "3")]
 
-    def test_the_front_page(self):
-        page_rows = {"scatter": [1, 2], "scatter-2": [3], "line": [4]}
-        title, lead, hero = gallery.index_hero(page_rows, _META)
-        assert title == "dash beside twoway: the gallery"
-        assert lead.startswith("4 examples Stata's twoway draws, one page for each of 2 plot "
-                               "types:")
-        assert lead.endswith("Drawn on 23nov2026 at dash commit 0123456.")
-        assert gallery._KEY_HTML in hero
-
     def test_the_key_names_each_panel_by_its_label(self):
         for side, label in gallery.PANEL_LABELS.items():
             assert '<span class="swatch %s"></span>%s:' % (side, label) in gallery._KEY_HTML
@@ -865,30 +927,32 @@ class TestHeroes:
 
 class TestDressPages:
 
-    def test_every_page_and_the_front_page_in_the_sites_chrome(self, tmp_path, built_page):
+    def test_every_page_in_the_sites_chrome(self, tmp_path, built_page):
         from scripts import pages_index as pi
         page_rows = {"scatter": [1, 2], "scatter-2": [3], "line": [4]}
-        for p in list(page_rows) + ["index"]:
+        for p in page_rows:
             (tmp_path / (p + ".html")).write_text(built_page, encoding="utf-8")
         gallery.dress_pages(page_rows, str(tmp_path), _META)
         menu = pi.gallery_pages(list(page_rows))
-        for p, current in (("scatter", "scatter"), ("scatter-2", "scatter-2"),
-                           ("line", "line"), ("index", "gallery")):
+        for p in page_rows:
             text = (tmp_path / (p + ".html")).read_text(encoding="utf-8")
-            title, lead, hero = (gallery.index_hero(page_rows, _META) if p == "index" else
-                                 gallery.page_hero(p, ["scatter", "scatter-2"]
-                                                   if p.startswith("scatter") else [p],
-                                                   len(page_rows[p]), _META))
-            assert text == pi.dress(built_page, title, lead, hero, current, menu), p
+            title, lead, hero = gallery.page_hero(
+                p, ["scatter", "scatter-2"] if p.startswith("scatter") else [p],
+                len(page_rows[p]), _META)
+            assert text == pi.dress(built_page, title, lead, hero, p, menu), p
             # dash's own title is gone from the page's heading.
             assert "<title>%s</title>" % title in text
-        # The families' pages are dressed with no front page of their own.
+            # 16dec2026: the way back, to the gallery and the page's family.
+            assert ('<p class="crumb"><a href="./">Gallery</a> &rsaquo; '
+                    '<a href="overview-twoway.html">twoway graphs</a></p>') in text
+        # A family's page, dressed: no front page is written here.
         (tmp_path / "f").mkdir()
         (tmp_path / "f" / "hbar.html").write_text(built_page, encoding="utf-8")
-        gallery.dress_pages({"hbar": [1]}, str(tmp_path / "f"), _META, index=False)
+        gallery.dress_pages({"hbar": [1]}, str(tmp_path / "f"), _META)
         assert os.listdir(tmp_path / "f") == ["hbar.html"]
-        assert "<title>graph hbar beside dash</title>" in (
-            tmp_path / "f" / "hbar.html").read_text(encoding="utf-8")
+        hbar = (tmp_path / "f" / "hbar.html").read_text(encoding="utf-8")
+        assert "<title>graph hbar beside dash</title>" in hbar
+        assert '<a href="overview-graph.html">graph commands</a>' in hbar
 
 
 class TestSwapIn:
@@ -1173,32 +1237,6 @@ class TestMain:
         assert not os.path.exists(run / "gallery")
         assert _tree(str(tmp_path)) == before
 
-    def test_a_failed_index_build_changes_nothing(self, tmp_path, cache, monkeypatch):
-        run = _fake_run(tmp_path)
-        g = tmp_path / "g"
-        (g / "svg").mkdir(parents=True)
-        (g / "svg" / "old-twoway.svg").write_text("old")
-        (g / "scatter.html").write_text("old page")
-        readme = _readme(tmp_path)
-        ids = tmp_path / "ids.txt"
-        ids.write_text("%s\n" % _IDS[0], encoding="utf-8")
-        before = _tree(str(g)), readme.read_bytes()
-
-        def fake_run_page(page_dir):
-            rc = 198 if os.path.basename(page_dir) == "_index" else 0
-            if not rc:  # a built page is written as dash build writes it
-                with open(os.path.join(os.path.dirname(page_dir), "out", "%s.html"
-                                       % os.path.basename(page_dir)), "w") as fh:
-                    fh.write("<html></html>")
-            return {"frames": {}, "images": {}, "graphs": {}, "static": {}, "build": rc,
-                    "error": "r(198);" if rc else None}
-        monkeypatch.setattr(gallery, "run_page", fake_run_page)
-        monkeypatch.setattr(gallery, "panel_page", lambda *a: 0)
-        with pytest.raises(RuntimeError, match="index"):
-            gallery.main(["--run", str(run), "--gallery", str(g), "--readme", str(readme),
-                          "--ids", str(ids)])
-        assert (_tree(str(g)), readme.read_bytes()) == before
-
     def test_families_adds_its_pages_and_leaves_twoways(self, tmp_path, cache, monkeypatch,
                                                          capsys, built_page):
         g, run = tmp_path / "g", tmp_path / "scratch"
@@ -1230,12 +1268,24 @@ class TestMain:
             mine = {"%s.html" % p for p in pages} | {
                 "svg/%s-twoway.svg" % r["id"] for p in pages for r in want[p]
                 if not r["example"].get("own")}
-            assert set(got) == set(before) | mine
-            # Nothing of twoway's changed but corpus.json's list of pages.
-            assert {k: v for k, v in got.items() if k not in mine | {"corpus.json"}} == {
-                k: v for k, v in before.items() if k != "corpus.json"}
+            # 16dec2026: the front page and the overview pages of the
+            # families the gallery now holds are written again.
+            from scripts import pages_index as pi
+            over = {"index.html", "overview-twoway.html"} | {
+                "overview-%s.html" % pi.group_of(p) for p in pages}
+            assert set(got) == set(before) | mine | over
+            # Nothing of twoway's changed but corpus.json's lists.
+            assert {k: v for k, v in got.items()
+                    if k not in mine | over | {"corpus.json"}} == {
+                k: v for k, v in before.items() if k not in ("corpus.json", "index.html")}
             now = json.loads((g / "corpus.json").read_text(encoding="utf-8"))
             assert now["_meta"].pop("pages") == ["scatter"] + pages
+            fams = now["_meta"].pop("families")
+            assert {p: c["n"] for p, c in fams.items()} == {p: len(want[p]) for p in pages}
+            for p in pages:  # Stata's picture of one of the page's examples
+                assert (fams[p]["svg"] is None) == (p in gallery.OWN_PAGES), p
+                assert fams[p]["svg"] in [None] + [
+                    "svg/%s-twoway.svg" % r["id"] for r in want[p]], p
             corpus["_meta"].pop("pages", None)
             assert now == corpus
             out = capsys.readouterr().out

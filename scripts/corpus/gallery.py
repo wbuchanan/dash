@@ -6,6 +6,7 @@
     python3 scripts/corpus/gallery.py --run <run> --suggest-ids
     python3 scripts/corpus/gallery.py --families --run <scratch> [--gallery <dir>]
                                       [--only PAGE ...] [--jobs N]
+    python3 scripts/corpus/gallery.py --overviews [--gallery <dir>]
 
 Reads the run's examples.jsonl, twoway.jsonl, dash.jsonl and verdicts.jsonl
 and writes, into a staging folder <run>/gallery/out/ first: svg/<id>-twoway.svg
@@ -16,17 +17,20 @@ or when a built page is over PAGE_BYTES_MAX), each row twoway's SVG in an image
 panel beside the live dash graph drawn in the frame of its own setup, each
 side then put in a frame of its own by panel_page ("Stata on twoway" above
 and the twoway command below, orange; "Stata on dash" and the dash command,
-blue; no verdict, which corpus.json and the README block keep); and
-index.html, whose panels link to the pages.  Each page is one `dash build'
+blue; no verdict, which corpus.json and the README block keep).  Each page is one `dash build'
 in its own Stata session through scripts/stata_slot.sh, with no title():
 dress_pages then puts every page in the site's chrome (scripts/pages_index
-dress): the site's bar, whose Gallery menu lists every page, a heading and
+dress): the site's bar, whose Gallery menu lists the families, a heading and
 lead naming the plot type, count, date and commit, the key to the panels'
 colours, dash's graphs on a white canvas and the site's footer.  Every page
 is timed in headless Chrome.  Only when every page has built are the SVGs and pages
 moved into --gallery, corpus.json written there (every example compared; one
 twoway refuses is dropped from the comparison, DECISIONS D52) and, with
---readme, the README block written between its markers.
+--readme, the README block written between its markers.  The front page
+(index.html) and the families' overview pages (overview-<family>.html) are
+written last, by scripts/pages_index.write_overviews, from corpus.json: a
+card for every graph command and a search box.  --overviews writes them
+alone, for a gallery already built.
 The gallery is built only at WP-50's closeout (DECISIONS P4-8).
 
 --families (WP-52 DC-3) builds the pages of Stata's other graph commands
@@ -39,10 +43,10 @@ rewrite of it (dash_magic.rewrite_line).  Stata draws every example in one
 session (twoway_run.do_text's wrapper through scripts/stata_slot.sh), each
 page is one `dash build' as above, dressed and timed, and only when all have
 built are the pages and their svg/<id>-twoway.svg files added to --gallery and
-their names to corpus.json's _meta.pages.  Nothing else there changes: no
-page or SVG of twoway's, no other key of corpus.json, not index.html.  Run
-`scripts/pages_index.py --gallery <dir>' after it to put the new Gallery menu
-on every page.  A later whole build (--run <run> without --families) writes
+their names to corpus.json's _meta.pages and their cards to its
+_meta.families; the front page and overview pages are written again.
+Nothing else there changes: no page or SVG of twoway's, no other key of
+corpus.json.  A later whole build (--run <run> without --families) writes
 twoway's pages alone: run --families again after it.
 
 FRAME_LIMIT: measured 22oct2026, one Stata session created 99 frames besides
@@ -96,8 +100,6 @@ ROWS_PER_PART = 500
 #: Bytes a gallery file may hold (D78): GitHub refuses a file over 100 MB and
 #: warns over 50 MB; a 10 MB page loads in about 10 s.
 PAGE_BYTES_MAX = 10 * 1000 * 1000
-#: Columns of the front page's grid of plot types (write_index).
-INDEX_COLUMNS = 4
 #: Room each built page keeps under PAGE_BYTES_MAX for the site's chrome
 #: (dress_pages: the bar, its Gallery menu, the stylesheet, the heading and
 #: the footer, about 20 kB).
@@ -797,56 +799,6 @@ def _sha7(meta):
     return (meta.get("dash_commit") or "")[:7]
 
 
-def write_index(page_rows, shown, out_dir, index_dir, repo):
-    """Write the index page's do-file (one linked panel per page, in the
-    Gallery menu's order: by plot type, each one's parts in order) and
-    captions; its path."""
-    os.makedirs(index_dir, exist_ok=True)
-    cap_path = os.path.join(index_dir, "captions.txt")
-    lines = _header(repo) + ['file open _cap using "%s", read text' % cap_path]
-    caps = []
-    by_type = {}
-    for page in page_rows:
-        by_type.setdefault(page.split("-")[0], []).append(page)
-    order = [p for p, _label in pages_index.gallery_pages(list(page_rows))]
-    for k, page in enumerate(order, 1):
-        rows = page_rows[page]
-        pt = page.split("-")[0]
-        live = [r for r in rows if shown.get(r["id"]) == "live"]
-        first = (live or rows)[0]
-        n = len(rows)
-        parts = by_type[pt]
-        count = "%d example%s" % (n, "" if n == 1 else "s")
-        cap = ("%s: %s" % (pt, count) if len(parts) == 1 else
-               "%s (part %d of %d): %s" % (pt, parts.index(page) + 1, len(parts), count))
-        alt = "twoway %s: opens %s.html" % (pt, page)
-        for t in (cap, alt):
-            if not stata_terms_only(t):
-                raise ValueError("gallery: the index caption %r names an internal id" % t)
-        caps += [cap, alt]
-        lines += ["file read _cap cap", "file read _cap alt",
-                  "capture noisily dash image using \"%s/svg/%s-twoway.svg\", name(i%d) "
-                  "caption(`\"`macval(cap)'\"') alt(`\"`macval(alt)'\"') link(\"%s.html\")"
-                  % (out_dir, first["id"], k, page),
-                  "local rc = _rc", 'display "##IMAGE %s `rc\'"' % page]
-    # No title() or subtitle(): the page's heading and lead are the site's
-    # (dress_pages), which name the count, date and commit.  A grid of
-    # INDEX_COLUMNS: layout(auto) gave every picture a row of its own, as
-    # one is over three times as wide as it is tall; the grid stacks into
-    # one column on a narrow window (help dash, At phone width).
-    rows_n = -(-len(order) // INDEX_COLUMNS)
-    lines += ["file close _cap",
-              'capture noisily dash build, saving("%s/index.html") replace layout(%d %d) '
-              "nobrowser" % (out_dir, rows_n, INDEX_COLUMNS),
-              'display "##BUILD " _rc']
-    with open(cap_path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(caps) + "\n")
-    path = os.path.join(index_dir, "page.do")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
-    return path
-
-
 # ---- the site's chrome ----------------------------------------------------------
 
 #: The key under each page's heading: the colours of PANEL_COLOURS, drawn by
@@ -901,43 +853,57 @@ def page_hero(page, parts, n, meta):
     return title, lead, "\n".join(hero)
 
 
-def index_hero(page_rows, meta):
-    """(title, lead, hero HTML) of the gallery's front page."""
-    total = sum(len(r) for r in page_rows.values())
-    types = len({p.split("-")[0] for p in page_rows})
-    title = "dash beside twoway: the gallery"
-    lead = ("%d examples Stata's twoway draws, one page for each of %d plot types: each "
-            "puts twoway's graph beside the live graph dash draws from the same command. "
-            "Choose a plot type below or from the Gallery menu. %s"
-            % (total, types, _drawn(meta)))
-    hero = ['<section class="hero">', "<h1>%s</h1>" % html.escape(title, quote=False),
-            '<p class="lead">%s</p>' % html.escape(lead, quote=False), _KEY_HTML,
-            "</section>"]
-    return title, lead, "\n".join(hero)
-
-
-def dress_pages(page_rows, out_dir, meta, index=True):
-    """Put each built page in <out_dir> and the front page in the site's
-    chrome (scripts/pages_index.dress): the bar with the Gallery menu
-    listing every page, the page's heading (page_hero, index_hero) above
-    dash's graphs on a white canvas, and the footer.  With index False
-    there is no front page to dress (--families)."""
+def dress_pages(page_rows, out_dir, meta):
+    """Put each built page in <out_dir> in the site's chrome
+    (scripts/pages_index.dress): the bar with the Gallery menu of the
+    families, the page's heading (page_hero) above dash's graphs on a white
+    canvas, and the footer.  The front page and the families' overview
+    pages are not built here: pages_index.write_overviews writes them from
+    corpus.json once the pages are in the gallery."""
     menu = pages_index.gallery_pages(list(page_rows))
     by_type = {}
     for p in page_rows:
         by_type.setdefault(p.split("-")[0], []).append(p)
-    todo = [(p, page_hero(p, by_type[p.split("-")[0]], len(r), meta))
-            for p, r in page_rows.items()]
-    if index:
-        todo.append(("index", index_hero(page_rows, meta)))
-    for p, (title, lead, hero) in todo:
+    for p, r in page_rows.items():
+        title, lead, hero = page_hero(p, by_type[p.split("-")[0]], len(r), meta)
         path = os.path.join(out_dir, p + ".html")
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
-        text = pages_index.dress(text, title, lead, hero,
-                                 "gallery" if p == "index" else p, menu)
+        text = pages_index.dress(text, title, lead, hero, p, menu)
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
+
+
+def family_cards(gallery_dir, path=None):
+    """{page: {"n": its examples, "svg": Stata's picture of the first one
+    *gallery_dir* holds, or None}} of the family example list *path*
+    (FAMILY_PATH), for the pages *gallery_dir* holds: corpus.json's
+    _meta.families, from which pages_index draws the families' cards.  A
+    page of a graph type Stata does not have has no picture."""
+    cards = {}
+    for r in family_rows(path or FAMILY_PATH):
+        p = r["example"]["plottype"]
+        if not os.path.exists(os.path.join(gallery_dir, p + ".html")):
+            continue
+        card = cards.setdefault(p, {"n": 0, "svg": None})
+        card["n"] += 1
+        svg = "svg/%s-twoway.svg" % r["id"]
+        if card["svg"] is None and os.path.exists(os.path.join(gallery_dir, svg)):
+            card["svg"] = svg
+    return cards
+
+
+def write_overviews(gallery_dir):
+    """Record the families' cards in <gallery_dir>/corpus.json
+    (_meta.families, family_cards) and write the gallery's front page and
+    overview pages from it (pages_index.write_overviews); the files
+    written."""
+    cpath = os.path.join(gallery_dir, "corpus.json")
+    with open(cpath, encoding="utf-8") as fh:
+        corpus = json.load(fh)
+    corpus["_meta"]["families"] = family_cards(gallery_dir)
+    write_corpus_json(corpus, gallery_dir)
+    return pages_index.write_overviews(gallery_dir)
 
 
 # ---- files --------------------------------------------------------------------
@@ -1264,7 +1230,7 @@ def _families(a, only):
                for p, b in built.items() for i, k in b["shown"].items() if k != "live"]
     if refused:
         raise RuntimeError("gallery: dash did not draw: " + "; ".join(refused))
-    dress_pages(page_rows, out_dir, meta, index=False)
+    dress_pages(page_rows, out_dir, meta)
     for p in page_rows:
         if os.path.getsize(os.path.join(out_dir, p + ".html")) > PAGE_BYTES_MAX:
             raise RuntimeError("gallery: %s.html is over %d bytes in the site's chrome"
@@ -1290,6 +1256,7 @@ def _families(a, only):
     listed = corpus["_meta"].get("pages") or []
     corpus["_meta"]["pages"] = listed + [p for p in page_rows if p not in listed]
     write_corpus_json(corpus, a.gallery)
+    write_overviews(a.gallery)
     for name, s in load_s.items():
         size = os.path.getsize(os.path.join(a.gallery, name)) / 1e6
         print("gallery: %s is %.2f MB, loads in %.2f s in headless Chrome (%d examples)"
@@ -1299,7 +1266,7 @@ def _families(a, only):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--run", required=True, metavar="RUN_DIR")
+    ap.add_argument("--run", default=None, metavar="RUN_DIR")
     ap.add_argument("--gallery", default=os.path.join(REPO, "docs", "gallery"))
     ap.add_argument("--readme", default=None)
     ap.add_argument("--ids", default=IDS_PATH)
@@ -1309,7 +1276,13 @@ def main(argv=None):
     ap.add_argument("--suggest-ids", action="store_true")
     ap.add_argument("--families", action="store_true")
     ap.add_argument("--only", nargs="+", default=None, metavar="PAGE")
+    ap.add_argument("--overviews", action="store_true")
     a = ap.parse_args(argv)
+    if a.overviews:
+        if a.families or a.readme or a.skip_build or a.suggest_ids:
+            ap.error("--overviews takes --gallery alone")
+        print("gallery: wrote %s" % ", ".join(write_overviews(a.gallery)))
+        return 0
     if a.only is not None and not a.families:
         ap.error("--only goes with --families")
     if a.families:
@@ -1318,7 +1291,11 @@ def main(argv=None):
         for p in a.only or ():
             if p not in FAMILY_LABELS:
                 ap.error("--only %s: the pages are %s" % (p, ", ".join(FAMILY_LABELS)))
+        if a.run is None:
+            ap.error("--run is required")
         return _families(a, a.only or list(FAMILY_LABELS))
+    if a.run is None:
+        ap.error("--run is required")
     run_dir = os.path.abspath(a.run)
     rows, dropped = load_run(run_dir)
     if dropped:
@@ -1350,25 +1327,15 @@ def main(argv=None):
     else:
         page_rows, built = build_capped(page_rows, run_dir, out_dir, REPO, a.jobs, cache,
                                         cap=PAGE_BYTES_MAX - CHROME_BYTES)
-        flat = {}
         for page, b in built.items():
-            flat.update(b["shown"])
             shown.update({i: (k, page) for i, k in b["shown"].items()})
-        idx = os.path.join(run_dir, "gallery", "_index")
-        write_index(page_rows, flat, out_dir, idx, REPO)
-        parsed = run_page(idx)
-        if parsed["build"] != 0:
-            raise _failed("index", parsed)
-        if os.path.getsize(os.path.join(out_dir, "index.html")) > PAGE_BYTES_MAX:
-            raise RuntimeError("gallery: index.html is over %d bytes" % PAGE_BYTES_MAX)
-        print("gallery: index.html built (%d pages)" % len(page_rows))
         dress_pages(page_rows, out_dir, meta)
-        for p in list(page_rows) + ["index"]:
+        for p in page_rows:
             if os.path.getsize(os.path.join(out_dir, p + ".html")) > PAGE_BYTES_MAX:
                 raise RuntimeError("gallery: %s.html is over %d bytes in the site's chrome"
                                    % (p, PAGE_BYTES_MAX))
         files = [os.path.join(out_dir, p + ".html") for p in page_rows]
-        load_s = measure_load(files + [os.path.join(out_dir, "index.html")])
+        load_s = measure_load(files)
     meta.update(pages=list(page_rows), load_s=load_s)
     corpus = corpus_json(rows, shown, svgs, meta, out_dir)
     new = None
@@ -1377,11 +1344,12 @@ def main(argv=None):
             new = replace_block(fh.read(), readme_block(corpus, read_ids(a.ids), a.pages_url))
     swap_in(out_dir, a.gallery, html=not a.skip_build)
     write_corpus_json(corpus, a.gallery)
+    if not a.skip_build:
+        write_overviews(a.gallery)
     if new is not None:
         with open(a.readme, "w", encoding="utf-8") as fh:
             fh.write(new)
     counts = {p: len(r) for p, r in page_rows.items()}
-    counts["index"] = sum(counts.values())
     for name, s in load_s.items():
         size = os.path.getsize(os.path.join(a.gallery, name)) / 1e6
         print("gallery: %s is %.2f MB, loads in %.2f s in headless Chrome (%d examples)"

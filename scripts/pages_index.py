@@ -14,14 +14,18 @@ landing page leads with a link to the gallery, then one to the guide.
 
 Every page of the site but the guide's live examples has one bar
 (nav_html): dash (the landing page), a Gallery menu holding the gallery's
-front page and each of its comparison pages (read from docs/gallery's
-corpus.json), Guide, Install, Documentation and GitHub, the same links on
-every page.  scripts/corpus/gallery.py builds each gallery page with dash
+front page and the overview page of each family of graph commands (GROUPS:
+twoway, graph, postestimation ...), Guide, Install, Documentation and
+GitHub, the same links on every page.  The gallery's front page (index.html)
+and overview pages (overview-<family>.html) are written here from
+docs/gallery's corpus.json (write_overviews): a card for each graph command
+that opens its comparison page, and a search box that keeps the cards whose
+command has a word starting with the text typed.  scripts/corpus/gallery.py builds each gallery page with dash
 build and puts it in the site's chrome (dress): the bar, the stylesheet, a
 heading and lead, dash's graphs on a white canvas and the footer.  --gallery
 puts the current bar, stylesheet and footer on every gallery page again in
-place (redress), keeping each page's heading, after the bar changes; the
-gallery need not be rebuilt.
+place (redress), keeping each page's heading, after the bar changes, and
+writes the front page and overview pages; the gallery need not be rebuilt.
 
 Each page is read as the Markdown it uses: # headings, paragraphs, "- "
 lists, fenced code, `code`, **bold**, [text](url), <url> and <address>
@@ -42,7 +46,8 @@ The landing page and the guide run no script, so the Gallery menu is a
 <details> disclosure, which opens without one.  Each one's
 Content-Security-Policy allows only images from the site itself and the one
 stylesheet, named by hash; the guide may also frame pages of the site (its
-examples).  A gallery page keeps dash's own policy.  Standard library only,
+examples).  The gallery's front page and overview pages run one script, the
+search (SEARCH_JS), named by hash too; without it every card is shown.  A gallery page keeps dash's own policy.  Standard library only,
 Python 3.11 or later.
 """
 import base64
@@ -152,6 +157,80 @@ FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "gra
 OWN_PAGES = ("hexbin", "heatmap", "ridgeline", "violin", "ellipse", "strip",
              "stackarea", "streamgraph", "donut", "radialbar", "treemap",
              "waterfall", "candlestick", "parallel", "network", "map")
+#: The gallery's families, in the menu's order: (name, title, lead, the plot
+#: types on it).  A family's overview page is overview-<name>.html.  The
+#: first holds every twoway plot type (each page that is no key of
+#: FAMILY_LABELS); every key of FAMILY_LABELS is in exactly one of the rest.
+GROUPS = (
+    ("twoway", "twoway graphs",
+     "Stata's twoway plot types: scatters, lines, areas, bars, ranges, fits "
+     "and densities.", None),
+    ("graph", "graph commands",
+     "Stata's other graph commands: bar, dot, box and pie charts and the "
+     "scatterplot matrix.",
+     ("graphbar", "hbar", "graphdot", "box", "hbox", "pie", "matrix")),
+    ("distribution", "Distribution and diagnostic plots",
+     "The commands that draw one variable's distribution, compare it with "
+     "another or with a theoretical one, or smooth one variable on another.",
+     ("histogramcmd", "kdensitycmd", "lowesscmd", "lpolycmd", "quantile", "qnorm",
+      "pnorm", "qchi", "pchi", "qqplot", "symplot", "spikeplot", "dotplot",
+      "grmeanby", "gladder", "qladder", "serrbar")),
+    ("postestimation", "Postestimation graphs",
+     "Graphs drawn from a fitted model or from margins: residual and leverage "
+     "plots, ROC curves, margins and coefficient plots.",
+     ("rvfplot", "rvpplot", "avplot", "avplots", "cprplot", "acprplot", "lvr2plot",
+      "lroc", "lsens", "roctab", "roccomp", "rocplot", "rocregplot", "npgraph",
+      "fracplot", "fpplot", "marginsplot", "estatcoefplot", "estatwaldplot")),
+    ("timeseries", "Time-series and panel graphs",
+     "Correlograms, periodograms, forecasts, impulse responses and the "
+     "stability checks of fitted time-series models.",
+     ("ac", "pac", "xcorr", "pergram", "cumsp", "wntestb", "xtline", "fcastgraph",
+      "irfgraph", "irfcgraph", "irfograph", "estatsbcusum", "estataroots",
+      "estatacplot", "varstable", "vecstable")),
+    ("survival", "Survival and epidemiology graphs",
+     "Survivor and hazard curves, the checks of proportional hazards, and "
+     "the epidemiology tables' graphs.",
+     ("stsgraph", "ltable", "stphplot", "stcoxkm", "strate", "stci", "stcurve",
+      "estatphtest", "estatgofplot", "stintphplot", "stintcoxnp", "tabodds",
+      "pkexamine")),
+    ("quality", "Quality-control charts",
+     "Control charts for counts, fractions, ranges and means, and the cusum "
+     "plot.", ("cchart", "pchart", "rchart", "xchart", "shewhart", "cusum")),
+    ("multivariate", "Multivariate graphs",
+     "Scree, loading and score plots, biplots, dendrograms, and the plots of "
+     "correspondence analysis, scaling and Procrustes.",
+     ("screeplot", "loadingplot", "scoreplot", "biplot", "clusterdendrogram",
+      "cabiplot", "caprojection", "mcaplot", "mcaprojection", "mdsconfig",
+      "mdsshepard", "procoverlay")),
+    ("meta", "Meta-analysis graphs",
+     "Forest, funnel, L'Abbe, Galbraith and bubble plots.",
+     ("metaforestplot", "metafunnelplot", "metalabbeplot", "metagalbraithplot",
+      "estatbubbleplot")),
+    ("power", "Power, precision and lasso graphs",
+     "Power and sample-size curves, confidence-interval widths, group "
+     "sequential designs, and the lasso's coefficient paths and selection "
+     "plots.",
+     ("power", "ciwidth", "gsdesign", "gsbounds", "coefpath", "cvplot", "bicplot")),
+    ("causal", "Treatment-effect graphs",
+     "Balance and overlap plots, and the graphs of difference in differences "
+     "and of heterogeneous treatment effects.",
+     ("tebalancedensity", "tebalancebox", "teffectsoverlap", "lateoverlap",
+      "latebaldensity", "estattrendplots", "estatgrangerplot", "estatatetplot",
+      "estataggregation", "estateffectsplot", "categraph")),
+    ("bayes", "Item-response and Bayesian graphs",
+     "Item characteristic and information curves, the diagnostics of Bayesian "
+     "simulation, and Bayesian model averaging's plots.",
+     ("irtgraph", "bayesgraph", "bmagraph")),
+    ("maps", "Maps", "Stata's grmap, and dash's own map with a background map "
+     "to pan and zoom.", ("grmap", "map")),
+    ("own", "Graph types Stata does not have",
+     "dash's own graph types: each page holds dash's graphs alone.",
+     ("hexbin", "heatmap", "ridgeline", "violin", "ellipse", "strip", "stackarea",
+      "streamgraph", "donut", "radialbar", "treemap", "waterfall", "candlestick",
+      "parallel", "network")),
+)
+#: A family overview page's file name, less .html, is this then its name.
+OVERVIEW = "overview-"
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"
@@ -449,7 +528,7 @@ text-decoration:underline}
 padding:16px 20px;background:var(--bg);color:var(--fg);border:1px solid var(--line);
 border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:75vh;overflow:auto}
 .menu-panel .overview{margin:0 0 10px;font-weight:700}
-.menu-panel ul{list-style:none;margin:0;padding:0;columns:5 150px;column-gap:24px}
+.menu-panel ul{list-style:none;margin:0;padding:0;columns:3 240px;column-gap:24px}
 .menu-panel li{max-width:none;break-inside:avoid;padding:2px 0}
 .menu-panel a{font-weight:400}
 .menu-panel .overview a{font-weight:700}
@@ -509,6 +588,31 @@ border:1px solid var(--line);border-radius:999px;text-decoration:none}
 border-color:var(--accent)}
 .canvas{margin:24px 0 0;padding:12px;background:#fff;color:#1f2328;
 border:1px solid var(--line);border-radius:10px}
+[hidden]{display:none!important}
+.crumb{margin:16px 0 -24px;font-size:14px;color:var(--muted)}
+.hero .crumb{margin:0 0 8px}
+.search{margin:24px 0 0}
+.search label{display:block;font-weight:700;margin:0 0 6px}
+.search input{width:100%;max-width:480px;padding:10px 14px;font:inherit;
+color:var(--fg);background:var(--bg);border:2px solid var(--accent);border-radius:8px}
+.search input:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.search p{margin:8px 0 0;min-height:1.6em;color:var(--muted)}
+.group p{max-width:none}
+.cards{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px;
+grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cards li{max-width:none}
+.card{display:block;height:100%;border:1px solid var(--line);border-radius:10px;
+overflow:hidden;background:var(--panel);color:var(--fg);text-decoration:none}
+.card:hover,.card:focus-visible{border-color:var(--accent);
+box-shadow:0 0 0 2px var(--accent)}
+.card img,.card .nopic{display:block;width:100%;aspect-ratio:11/8;background:#fff;
+border-bottom:1px solid var(--line)}
+.card img{object-fit:contain}
+.card .nopic{display:flex;align-items:center;justify-content:center;
+color:#59636e;font-size:14px}
+.card .cmd{display:block;padding:10px 12px 0;font-weight:700;color:var(--accent);
+font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px}
+.card .count{display:block;padding:2px 12px 12px;font-size:13px;color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer div{margin:0 auto;padding:16px 24px}
 """
@@ -566,6 +670,192 @@ def read_gallery_pages(folder=GALLERY_DIR):
     return gallery_pages(meta.get("pages") or [])
 
 
+def group_of(page):
+    """The name of the family (GROUPS) the gallery page or plot type *page*
+    is in: "twoway" for any that is no key of FAMILY_LABELS."""
+    pt = page.split("-")[0]
+    for name, _title, _lead, types in GROUPS[1:]:
+        if pt in types:
+            return name
+    return GROUPS[0][0]
+
+
+def command_of(pt):
+    """(Stata's command, dash's command) of the plot type *pt* as a viewer
+    types their first words: ("twoway scatter", "dash scatter"), ("graph
+    bar", "dash graph bar"), ("histogram", "dash histogram"); a graph type
+    Stata does not have has dash's alone: (None, "dash network")."""
+    label = FAMILY_LABELS.get(pt)
+    if label is None:
+        return "twoway " + pt, "dash " + pt
+    if pt in OWN_PAGES:
+        return None, label
+    m = re.match(r"^the (\S+) command$", label)
+    stata = m.group(1) if m else label
+    return stata, "dash " + stata
+
+
+def read_cards(folder=GALLERY_DIR):
+    """{plot type: {"n": its examples, "parts": its pages, "svg": the
+    picture of one, a path under *folder*, or None}} of the gallery
+    *folder*, from its corpus.json: twoway's from the examples shown on a
+    page (the first drawn live on the first part gives the picture), the
+    other commands' from _meta.families, which scripts/corpus/gallery.py
+    writes.  {} with no corpus.json."""
+    path = os.path.join(folder, "corpus.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as fh:
+        corpus = json.load(fh)
+    meta = corpus.get("_meta") or {}
+    cards = {}
+    for n in meta.get("pages") or []:
+        cards.setdefault(n.split("-")[0], {"n": 0, "parts": 0, "svg": None})["parts"] += 1
+    for e in corpus.get("examples") or []:
+        card = cards.get((e.get("page") or "").split("-")[0])
+        if card is None or e.get("shown") is None:
+            continue
+        card["n"] += 1
+        if card["svg"] is None and e.get("shown") == "live" and e.get("twoway_svg") \
+                and "-" not in e["page"]:
+            card["svg"] = e["twoway_svg"]
+    for pt, fam in (meta.get("families") or {}).items():
+        if pt in cards:
+            cards[pt].update(n=fam.get("n", 0), svg=fam.get("svg"))
+    return cards
+
+
+#: The search box of the gallery's front page and overview pages: hidden
+#: until the script (SEARCH_JS) shows it.
+_SEARCH_HTML = (
+    '<div class="search" hidden><label for="q">Find a graph command</label>'
+    '<input id="q" type="search" autocomplete="off" spellcheck="false" '
+    'placeholder="scatter, bar, network ...">'
+    '<p id="found" role="status" aria-live="polite"></p></div>')
+#: The one script of the gallery's front page and overview pages, named by
+#: hash in their policy.  As the viewer types, it keeps the cards whose
+#: Stata or dash command has a word that starts with the text typed (the
+#: text may hold more words: "graph b" keeps graph bar and graph box), so
+#: the word after twoway or dash finds its graph type; a family with no
+#: card left is hidden.
+SEARCH_JS = """(function(){
+var box=document.querySelector(".search");if(!box)return;box.hidden=false;
+var q=document.getElementById("q"),out=document.getElementById("found");
+var cards=[].slice.call(document.querySelectorAll(".cards li"));
+var groups=[].slice.call(document.querySelectorAll(".group"));
+function has(c,name,t){var w=c.getAttribute(name);return !!w&&(" "+w).indexOf(" "+t)>=0;}
+function run(){
+var t=q.value.toLowerCase().replace(/\\s+/g," ").replace(/^ /,"");var n=0;
+cards.forEach(function(c){var ok=!t||has(c,"data-stata",t)||has(c,"data-dash",t);
+c.hidden=!ok;if(ok)n++;});
+groups.forEach(function(g){g.hidden=!g.querySelector(".cards li:not([hidden])");});
+out.textContent=t?(n+" graph command"+(n===1?"":"s")+" found"):"";}
+q.addEventListener("input",run);run();})();"""
+
+
+def card_html(pt, card):
+    """The card of the plot type *pt* (read_cards' entry *card*), a list
+    item: Stata's picture of one example, the command, and how many
+    examples its page holds; the whole card opens the page, <pt>.html."""
+    stata, dash = command_of(pt)
+    n, parts = card["n"], card["parts"]
+    count = "%d %sexample%s" % (n, "paired " if stata else "", "" if n == 1 else "s")
+    if parts > 1:
+        count += " in %d parts" % parts
+    pic = ('<img loading="lazy" src="%s" alt="">' % html.escape(card["svg"], quote=True)
+           if card.get("svg") else '<span class="nopic">dash only</span>')
+    return ('<li data-stata="%s" data-dash="%s"><a class="card" href="%s.html">%s'
+            '<span class="cmd">%s</span><span class="count">%s%s</span></a></li>' % (
+                html.escape(stata or "", quote=True), html.escape(dash, quote=True),
+                pt, pic, html.escape(stata or dash, quote=False), count,
+                " &middot; %s" % html.escape(dash, quote=False) if stata else ""))
+
+
+def group_cards(cards):
+    """[(name, title, lead, [plot type, ...])] of GROUPS with the plot types
+    *cards* holds: twoway's in alphabetical order, the others in GROUPS'
+    order; a family with none is left out.  ValueError for a plot type of
+    FAMILY_LABELS no family holds."""
+    lost = [pt for pt in FAMILY_LABELS if group_of(pt) == GROUPS[0][0]]
+    if lost:
+        raise ValueError("no family of GROUPS holds %s" % ", ".join(lost))
+    out = []
+    for name, title, lead, types in GROUPS:
+        if types is None:
+            types = sorted(pt for pt in cards if pt not in FAMILY_LABELS)
+        mine = [pt for pt in types if pt in cards]
+        if mine:
+            out.append((name, title, lead, mine))
+    return out
+
+
+def _cards_section(name, title, lead, types, cards, link):
+    head = (_link(OVERVIEW + name + ".html", title) if link
+            else html.escape(title, quote=False))
+    return ['<section class="group">', '<h2 id="%s">%s</h2>' % (name, head),
+            "<p>%s</p>" % html.escape(lead, quote=False), '<ul class="cards">',
+            *[card_html(pt, cards[pt]) for pt in types], "</ul>", "</section>"]
+
+
+def front_page(cards, pages):
+    """The gallery's front page: the search box, then each family's
+    heading (a link to its overview page), lead and cards."""
+    groups = group_cards(cards)
+    total = sum(c["n"] for c in cards.values())
+    title = "The dash gallery"
+    lead = ("%d examples of %d graph commands in %d families. Each command's page "
+            "puts Stata's own graph beside the live graph dash draws from the same "
+            "command. Choose a family from the Gallery menu, or type a command's "
+            "name: the word after twoway or dash, as in scatter or network."
+            % (total, len(cards), len(groups)))
+    body = ['<section class="hero">', "<h1>%s</h1>" % title,
+            '<p class="lead">%s</p>' % html.escape(lead, quote=False), _SEARCH_HTML,
+            "</section>"]
+    for name, gtitle, glead, types in groups:
+        body += _cards_section(name, gtitle, glead, types, cards, True)
+    return _shell("<h1>%s</h1>" % title, html.escape(lead, quote=False), 1, "gallery",
+                  pages, body, GALLERY_NOTE, cls="wide", script=SEARCH_JS)
+
+
+def overview_page(name, cards, pages):
+    """The overview page of the family *name*: its heading and lead, the
+    search box and its cards.  ValueError for a family with no card."""
+    for gname, title, lead, types in group_cards(cards):
+        if gname != name:
+            continue
+        n = sum(cards[pt]["n"] for pt in types)
+        text = "%s %d examples of %d graph command%s." % (
+            lead, n, len(types), "" if len(types) == 1 else "s")
+        body = ['<section class="hero">',
+                '<p class="crumb">%s</p>' % _link("./", "Gallery"),
+                "<h1>%s</h1>" % html.escape(title, quote=False),
+                '<p class="lead">%s</p>' % html.escape(text, quote=False),
+                _SEARCH_HTML, "</section>"]
+        body += _cards_section(name, "The commands", "Each opens the command's page "
+                               "of examples.", types, cards, False)
+        return _shell("<h1>%s: the dash gallery</h1>" % html.escape(title, quote=False),
+                      html.escape(text, quote=False), 1, OVERVIEW + name, pages, body,
+                      GALLERY_NOTE, cls="wide", script=SEARCH_JS)
+    raise ValueError("the gallery holds no page of the family %r" % name)
+
+
+def write_overviews(folder):
+    """Write the gallery *folder*'s front page (index.html) and each
+    family's overview page (overview-<name>.html) from its corpus.json,
+    removing an overview page no family has now; the files written."""
+    cards, pages = read_cards(folder), read_gallery_pages(folder)
+    out = {"index.html": front_page(cards, pages)}
+    for name, _title, _lead, _types in group_cards(cards):
+        out[OVERVIEW + name + ".html"] = overview_page(name, cards, pages)
+    for f in os.listdir(folder):
+        if f.startswith(OVERVIEW) and f.endswith(".html") and f not in out:
+            os.remove(os.path.join(folder, f))
+    for f, text in out.items():
+        with open(os.path.join(folder, f), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+    return sorted(out)
+
+
 def _link(href, text, current=False, cls=None):
     return '<a%s href="%s"%s>%s</a>' % (
         ' class="%s"' % cls if cls else "", html.escape(href, quote=True),
@@ -574,24 +864,31 @@ def _link(href, text, current=False, cls=None):
 
 def nav_html(up, current, pages):
     """The site's bar, the same links on every page: dash (the landing
-    page), the Gallery menu (the gallery's front page, then each comparison
-    page of *pages*, gallery_pages' list), Guide, Install, Documentation and
-    GitHub.  *up* is how many folders below the site's root the page is;
-    *current* names the page: "home", "guide", "gallery" (the gallery's
-    front page) or a comparison page, which is marked aria-current in the
-    menu, its Gallery entry underlined."""
+    page), the Gallery menu (the gallery's front page, then the overview
+    page of each family of GROUPS that holds a page of *pages*,
+    gallery_pages' list), Guide, Install, Documentation and GitHub.  *up*
+    is how many folders below the site's root the page is; *current* names
+    the page: "home", "guide", "gallery" (the gallery's front page), a
+    family's overview page or a comparison page, whose family is marked
+    aria-current in the menu, its Gallery entry underlined."""
     climb = "../" * up
     gal = climb + "gallery/"
-    names = {n for n, _ in pages}
+    held = {group_of(n) for n, _ in pages}
+    at = None
+    if current.startswith(OVERVIEW):
+        at = current[len(OVERVIEW):]
+    elif current in {n for n, _ in pages}:
+        at = group_of(current)
     menu = ['<details class="menu">',
             "<summary%s>Gallery</summary>" % (
-                ' class="current"' if current == "gallery" or current in names else ""),
+                ' class="current"' if current == "gallery" or at else ""),
             '<div class="menu-panel">',
-            '<p class="overview">%s</p>' % _link(gal, "Gallery overview: every plot type",
-                                                 current == "gallery"),
-            '<ul aria-label="Gallery pages">']
-    menu += ["<li>%s</li>" % _link(gal + n + ".html", label, current == n)
-             for n, label in pages]
+            '<p class="overview">%s</p>' % _link(
+                gal, "Gallery overview: every graph command, with search",
+                current == "gallery"),
+            '<ul aria-label="Graph families">']
+    menu += ["<li>%s</li>" % _link(gal + OVERVIEW + name + ".html", title, at == name)
+             for name, title, _lead, _types in GROUPS if name in held]
     menu += ["</ul>", "</div>", "</details>"]
     links = [_link(climb + "guide/", "Guide", current == "guide"),
              _link(climb + "#installation", "Install"),
@@ -611,14 +908,21 @@ def footer_html(up, note):
         '<a href="%s">Source and issues on GitHub</a>' % REPO_URL]))
 
 
-def _shell(title, lead, up, current, pages, body, note, cls=None, frames=False):
+def _sha(text):
+    return base64.b64encode(hashlib.sha256(text.encode()).digest()).decode()
+
+
+def _shell(title, lead, up, current, pages, body, note, cls=None, frames=False,
+           script=None):
     """A whole page: its head and policy, the site's bar (nav_html of *up*,
     *current* and *pages*), *body* in <main>, and the footer with *note*;
-    *cls* is the body's class (wide: the guide's wider main)."""
-    digest = base64.b64encode(hashlib.sha256(_CSS.encode()).digest()).decode()
-    csp = ("default-src 'none'; img-src 'self'; %sstyle-src 'sha256-%s'; "
+    *cls* is the body's class (wide: the guide's wider main).  *script* is
+    the page's one script, at the end of its body and named by hash in its
+    policy; without it the page runs none."""
+    csp = ("default-src 'none'; img-src 'self'; %s%sstyle-src 'sha256-%s'; "
            "base-uri 'none'; form-action 'none'"
-           % ("frame-src 'self'; " if frames else "", digest))
+           % ("frame-src 'self'; " if frames else "",
+              "script-src 'sha256-%s'; " % _sha(script) if script else "", _sha(_CSS)))
     head = [
         "<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -628,7 +932,9 @@ def _shell(title, lead, up, current, pages, body, note, cls=None, frames=False):
         '<meta name="description" content="%s">' % html.escape(_text_of(lead), quote=True),
         "<style>%s</style>" % _CSS, "</head>",
         '<body class="%s">' % cls if cls else "<body>"]
-    foot = ["</main>", footer_html(up, note), "</body>", "</html>", ""]
+    foot = ["</main>", footer_html(up, note),
+            *(["<script>%s</script>" % script] if script else []),
+            "</body>", "</html>", ""]
     return "\n".join(head + [nav_html(up, current, pages), "<main>"] + body + foot)
 
 
@@ -731,7 +1037,13 @@ def dress(text, title, lead, hero, current, pages, note=GALLERY_NOTE):
         '<meta name="color-scheme" content="light dark">',
         '<meta name="description" content="%s">' % html.escape(lead, quote=True),
         "<style>%s</style>" % _CSS]))
-    top = _chunk("top", "\n".join([nav_html(1, current, pages), "<main>",
+    crumb = []
+    if current != "gallery":
+        g = group_of(current)
+        crumb = ['<p class="crumb">%s &rsaquo; %s</p>' % (
+            _link("./", "Gallery"),
+            _link(OVERVIEW + g + ".html", next(t for n, t, _l, _t in GROUPS if n == g)))]
+    top = _chunk("top", "\n".join([nav_html(1, current, pages), "<main>", *crumb,
                                    _chunk("hero", hero), '<div class="canvas">']))
     bottom = _chunk("bottom", "\n".join(["</div>", "</main>", footer_html(1, note)]))
     body = "%s\n</head>%s<body class=\"gallery\">%s%s\n%s\n%s" % (
@@ -756,25 +1068,26 @@ def redress(text, current, pages):
 
 
 def redress_gallery(folder):
-    """Dress every page of the gallery *folder* again (redress) in place;
-    the number of pages rewritten.  The front page is index.html, each
-    comparison page <page>.html."""
+    """Dress every comparison page (<page>.html) of the gallery *folder*
+    again (redress) in place and write its front page and overview pages
+    (write_overviews); the number of comparison pages rewritten."""
     pages = read_gallery_pages(folder)
     done = 0
     for f in sorted(os.listdir(folder)):
-        if not f.endswith(".html"):
+        if not f.endswith(".html") or f == "index.html" or f.startswith(OVERVIEW):
             continue
         path = os.path.join(folder, f)
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
         try:
-            new = redress(text, "gallery" if f == "index.html" else f[:-5], pages)
+            new = redress(text, f[:-5], pages)
         except ValueError as e:
             raise ValueError("%s: %s" % (f, e)) from None
         if new != text:
             with open(path, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(new)
             done += 1
+    write_overviews(folder)
     return done
 
 

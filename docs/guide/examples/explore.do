@@ -1,4 +1,4 @@
-* Tools for exploring a graph.  Under the line graph is an overview:
+* Tools for exploring a graph: under the line graph is an overview;
 * drag its box, or the ends of the box, to choose the years the graph
 * shows.  A line follows the pointer on both graphs and marks the same
 * place on each.  In the scatter's toolbar, choose the polygon select,

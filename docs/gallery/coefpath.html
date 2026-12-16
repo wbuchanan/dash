@@ -956,7 +956,7 @@ text-decoration:underline}
 padding:16px 20px;background:var(--bg);color:var(--fg);border:1px solid var(--line);
 border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:75vh;overflow:auto}
 .menu-panel .overview{margin:0 0 10px;font-weight:700}
-.menu-panel ul{list-style:none;margin:0;padding:0;columns:5 150px;column-gap:24px}
+.menu-panel ul{list-style:none;margin:0;padding:0;columns:3 240px;column-gap:24px}
 .menu-panel li{max-width:none;break-inside:avoid;padding:2px 0}
 .menu-panel a{font-weight:400}
 .menu-panel .overview a{font-weight:700}
@@ -1016,6 +1016,31 @@ border:1px solid var(--line);border-radius:999px;text-decoration:none}
 border-color:var(--accent)}
 .canvas{margin:24px 0 0;padding:12px;background:#fff;color:#1f2328;
 border:1px solid var(--line);border-radius:10px}
+[hidden]{display:none!important}
+.crumb{margin:16px 0 -24px;font-size:14px;color:var(--muted)}
+.hero .crumb{margin:0 0 8px}
+.search{margin:24px 0 0}
+.search label{display:block;font-weight:700;margin:0 0 6px}
+.search input{width:100%;max-width:480px;padding:10px 14px;font:inherit;
+color:var(--fg);background:var(--bg);border:2px solid var(--accent);border-radius:8px}
+.search input:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.search p{margin:8px 0 0;min-height:1.6em;color:var(--muted)}
+.group p{max-width:none}
+.cards{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px;
+grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cards li{max-width:none}
+.card{display:block;height:100%;border:1px solid var(--line);border-radius:10px;
+overflow:hidden;background:var(--panel);color:var(--fg);text-decoration:none}
+.card:hover,.card:focus-visible{border-color:var(--accent);
+box-shadow:0 0 0 2px var(--accent)}
+.card img,.card .nopic{display:block;width:100%;aspect-ratio:11/8;background:#fff;
+border-bottom:1px solid var(--line)}
+.card img{object-fit:contain}
+.card .nopic{display:flex;align-items:center;justify-content:center;
+color:#59636e;font-size:14px}
+.card .cmd{display:block;padding:10px 12px 0;font-weight:700;color:var(--accent);
+font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px}
+.card .count{display:block;padding:2px 12px 12px;font-size:13px;color:var(--muted)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer div{margin:0 auto;padding:16px 24px}
 </style>
@@ -1030,187 +1055,22 @@ footer div{margin:0 auto;padding:16px 24px}
 <details class="menu">
 <summary class="current">Gallery</summary>
 <div class="menu-panel">
-<p class="overview"><a href="../gallery/">Gallery overview: every plot type</a></p>
-<ul aria-label="Gallery pages">
-<li><a href="../gallery/area.html">area</a></li>
-<li><a href="../gallery/bar.html">bar</a></li>
-<li><a href="../gallery/connected.html">connected</a></li>
-<li><a href="../gallery/contourline.html">contourline</a></li>
-<li><a href="../gallery/dot.html">dot</a></li>
-<li><a href="../gallery/dropline.html">dropline</a></li>
-<li><a href="../gallery/fpfit.html">fpfit</a></li>
-<li><a href="../gallery/fpfitci.html">fpfitci</a></li>
-<li><a href="../gallery/function.html">function</a></li>
-<li><a href="../gallery/histogram.html">histogram</a></li>
-<li><a href="../gallery/kdensity.html">kdensity</a></li>
-<li><a href="../gallery/lfit.html">lfit</a></li>
-<li><a href="../gallery/lfitci.html">lfitci</a></li>
-<li><a href="../gallery/line.html">line</a></li>
-<li><a href="../gallery/lowess.html">lowess</a></li>
-<li><a href="../gallery/lpoly.html">lpoly</a></li>
-<li><a href="../gallery/lpolyci.html">lpolyci</a></li>
-<li><a href="../gallery/mband.html">mband</a></li>
-<li><a href="../gallery/mspline.html">mspline</a></li>
-<li><a href="../gallery/pcarrow.html">pcarrow</a></li>
-<li><a href="../gallery/pcarrowi.html">pcarrowi</a></li>
-<li><a href="../gallery/pcbarrow.html">pcbarrow</a></li>
-<li><a href="../gallery/pccapsym.html">pccapsym</a></li>
-<li><a href="../gallery/pci.html">pci</a></li>
-<li><a href="../gallery/pcscatter.html">pcscatter</a></li>
-<li><a href="../gallery/pcspike.html">pcspike</a></li>
-<li><a href="../gallery/qfit.html">qfit</a></li>
-<li><a href="../gallery/qfitci.html">qfitci</a></li>
-<li><a href="../gallery/rarea.html">rarea</a></li>
-<li><a href="../gallery/rbar.html">rbar</a></li>
-<li><a href="../gallery/rcap.html">rcap</a></li>
-<li><a href="../gallery/rcapsym.html">rcapsym</a></li>
-<li><a href="../gallery/rconnected.html">rconnected</a></li>
-<li><a href="../gallery/rline.html">rline</a></li>
-<li><a href="../gallery/rpcap.html">rpcap</a></li>
-<li><a href="../gallery/rpspike.html">rpspike</a></li>
-<li><a href="../gallery/rscatter.html">rscatter</a></li>
-<li><a href="../gallery/rspike.html">rspike</a></li>
-<li><a href="../gallery/scatter.html">scatter (part 1 of 4)</a></li>
-<li><a href="../gallery/scatter-2.html">scatter (part 2 of 4)</a></li>
-<li><a href="../gallery/scatter-3.html">scatter (part 3 of 4)</a></li>
-<li><a href="../gallery/scatter-4.html">scatter (part 4 of 4)</a></li>
-<li><a href="../gallery/scatteri.html">scatteri</a></li>
-<li><a href="../gallery/spike.html">spike</a></li>
-<li><a href="../gallery/tsline.html">tsline</a></li>
-<li><a href="../gallery/tsrline.html">tsrline</a></li>
-<li><a href="../gallery/graphbar.html">graph bar</a></li>
-<li><a href="../gallery/hbar.html">graph hbar</a></li>
-<li><a href="../gallery/graphdot.html">graph dot</a></li>
-<li><a href="../gallery/box.html">graph box</a></li>
-<li><a href="../gallery/hbox.html">graph hbox</a></li>
-<li><a href="../gallery/pie.html">graph pie</a></li>
-<li><a href="../gallery/matrix.html">graph matrix</a></li>
-<li><a href="../gallery/histogramcmd.html">the histogram command</a></li>
-<li><a href="../gallery/kdensitycmd.html">the kdensity command</a></li>
-<li><a href="../gallery/lowesscmd.html">the lowess command</a></li>
-<li><a href="../gallery/lpolycmd.html">the lpoly command</a></li>
-<li><a href="../gallery/quantile.html">quantile</a></li>
-<li><a href="../gallery/qnorm.html">qnorm</a></li>
-<li><a href="../gallery/pnorm.html">pnorm</a></li>
-<li><a href="../gallery/qchi.html">qchi</a></li>
-<li><a href="../gallery/pchi.html">pchi</a></li>
-<li><a href="../gallery/qqplot.html">qqplot</a></li>
-<li><a href="../gallery/symplot.html">symplot</a></li>
-<li><a href="../gallery/spikeplot.html">spikeplot</a></li>
-<li><a href="../gallery/dotplot.html">dotplot</a></li>
-<li><a href="../gallery/grmeanby.html">grmeanby</a></li>
-<li><a href="../gallery/gladder.html">gladder</a></li>
-<li><a href="../gallery/qladder.html">qladder</a></li>
-<li><a href="../gallery/rvfplot.html">rvfplot</a></li>
-<li><a href="../gallery/rvpplot.html">rvpplot</a></li>
-<li><a href="../gallery/avplot.html">avplot</a></li>
-<li><a href="../gallery/avplots.html">avplots</a></li>
-<li><a href="../gallery/cprplot.html">cprplot</a></li>
-<li><a href="../gallery/acprplot.html">acprplot</a></li>
-<li><a href="../gallery/lvr2plot.html">lvr2plot</a></li>
-<li><a href="../gallery/lroc.html">lroc</a></li>
-<li><a href="../gallery/lsens.html">lsens</a></li>
-<li><a href="../gallery/roctab.html">roctab</a></li>
-<li><a href="../gallery/roccomp.html">roccomp</a></li>
-<li><a href="../gallery/rocplot.html">rocplot</a></li>
-<li><a href="../gallery/rocregplot.html">rocregplot</a></li>
-<li><a href="../gallery/npgraph.html">npgraph</a></li>
-<li><a href="../gallery/fracplot.html">fracplot</a></li>
-<li><a href="../gallery/fpplot.html">fp plot</a></li>
-<li><a href="../gallery/marginsplot.html">marginsplot</a></li>
-<li><a href="../gallery/estatcoefplot.html">estat coefplot</a></li>
-<li><a href="../gallery/estatwaldplot.html">estat waldplot</a></li>
-<li><a href="../gallery/ac.html">ac</a></li>
-<li><a href="../gallery/pac.html">pac</a></li>
-<li><a href="../gallery/xcorr.html">xcorr</a></li>
-<li><a href="../gallery/pergram.html">pergram</a></li>
-<li><a href="../gallery/cumsp.html">cumsp</a></li>
-<li><a href="../gallery/wntestb.html">wntestb</a></li>
-<li><a href="../gallery/xtline.html">xtline</a></li>
-<li><a href="../gallery/fcastgraph.html">fcast graph</a></li>
-<li><a href="../gallery/irfgraph.html">irf graph</a></li>
-<li><a href="../gallery/irfcgraph.html">irf cgraph</a></li>
-<li><a href="../gallery/irfograph.html">irf ograph</a></li>
-<li><a href="../gallery/estatsbcusum.html">estat sbcusum</a></li>
-<li><a href="../gallery/estataroots.html">estat aroots</a></li>
-<li><a href="../gallery/estatacplot.html">estat acplot</a></li>
-<li><a href="../gallery/varstable.html">varstable</a></li>
-<li><a href="../gallery/vecstable.html">vecstable</a></li>
-<li><a href="../gallery/stsgraph.html">sts graph</a></li>
-<li><a href="../gallery/ltable.html">ltable</a></li>
-<li><a href="../gallery/stphplot.html">stphplot</a></li>
-<li><a href="../gallery/stcoxkm.html">stcoxkm</a></li>
-<li><a href="../gallery/strate.html">strate</a></li>
-<li><a href="../gallery/stci.html">stci</a></li>
-<li><a href="../gallery/stcurve.html">stcurve</a></li>
-<li><a href="../gallery/estatphtest.html">estat phtest</a></li>
-<li><a href="../gallery/estatgofplot.html">estat gofplot</a></li>
-<li><a href="../gallery/stintphplot.html">stintphplot</a></li>
-<li><a href="../gallery/stintcoxnp.html">stintcoxnp</a></li>
-<li><a href="../gallery/tabodds.html">tabodds</a></li>
-<li><a href="../gallery/pkexamine.html">pkexamine</a></li>
-<li><a href="../gallery/cchart.html">cchart</a></li>
-<li><a href="../gallery/pchart.html">pchart</a></li>
-<li><a href="../gallery/rchart.html">rchart</a></li>
-<li><a href="../gallery/xchart.html">xchart</a></li>
-<li><a href="../gallery/shewhart.html">shewhart</a></li>
-<li><a href="../gallery/serrbar.html">serrbar</a></li>
-<li><a href="../gallery/cusum.html">cusum</a></li>
-<li><a href="../gallery/screeplot.html">screeplot</a></li>
-<li><a href="../gallery/loadingplot.html">loadingplot</a></li>
-<li><a href="../gallery/scoreplot.html">scoreplot</a></li>
-<li><a href="../gallery/biplot.html">biplot</a></li>
-<li><a href="../gallery/clusterdendrogram.html">cluster dendrogram</a></li>
-<li><a href="../gallery/cabiplot.html">cabiplot</a></li>
-<li><a href="../gallery/caprojection.html">caprojection</a></li>
-<li><a href="../gallery/mcaplot.html">mcaplot</a></li>
-<li><a href="../gallery/mcaprojection.html">mcaprojection</a></li>
-<li><a href="../gallery/mdsconfig.html">mdsconfig</a></li>
-<li><a href="../gallery/mdsshepard.html">mdsshepard</a></li>
-<li><a href="../gallery/procoverlay.html">procoverlay</a></li>
-<li><a href="../gallery/metafunnelplot.html">meta funnelplot</a></li>
-<li><a href="../gallery/metalabbeplot.html">meta labbeplot</a></li>
-<li><a href="../gallery/metagalbraithplot.html">meta galbraithplot</a></li>
-<li><a href="../gallery/estatbubbleplot.html">estat bubbleplot</a></li>
-<li><a href="../gallery/power.html">power</a></li>
-<li><a href="../gallery/ciwidth.html">ciwidth</a></li>
-<li><a href="../gallery/gsdesign.html">gsdesign</a></li>
-<li><a href="../gallery/gsbounds.html">gsbounds</a></li>
-<li><a href="../gallery/coefpath.html" aria-current="page">coefpath</a></li>
-<li><a href="../gallery/cvplot.html">cvplot</a></li>
-<li><a href="../gallery/bicplot.html">bicplot</a></li>
-<li><a href="../gallery/tebalancedensity.html">tebalance density</a></li>
-<li><a href="../gallery/tebalancebox.html">tebalance box</a></li>
-<li><a href="../gallery/teffectsoverlap.html">teffects overlap</a></li>
-<li><a href="../gallery/lateoverlap.html">lateoverlap</a></li>
-<li><a href="../gallery/latebaldensity.html">latebalance density</a></li>
-<li><a href="../gallery/estattrendplots.html">estat trendplots</a></li>
-<li><a href="../gallery/estatgrangerplot.html">estat grangerplot</a></li>
-<li><a href="../gallery/estatatetplot.html">estat atetplot</a></li>
-<li><a href="../gallery/estataggregation.html">estat aggregation</a></li>
-<li><a href="../gallery/estateffectsplot.html">estat effectsplot</a></li>
-<li><a href="../gallery/categraph.html">categraph</a></li>
-<li><a href="../gallery/irtgraph.html">irtgraph</a></li>
-<li><a href="../gallery/bayesgraph.html">bayesgraph</a></li>
-<li><a href="../gallery/bmagraph.html">bmagraph</a></li>
-<li><a href="../gallery/metaforestplot.html">meta forestplot</a></li>
-<li><a href="../gallery/grmap.html">grmap</a></li>
-<li><a href="../gallery/hexbin.html">dash hexbin</a></li>
-<li><a href="../gallery/heatmap.html">dash heatmap</a></li>
-<li><a href="../gallery/ridgeline.html">dash ridgeline</a></li>
-<li><a href="../gallery/violin.html">dash violin</a></li>
-<li><a href="../gallery/ellipse.html">dash ellipse</a></li>
-<li><a href="../gallery/strip.html">dash strip</a></li>
-<li><a href="../gallery/stackarea.html">dash stackarea</a></li>
-<li><a href="../gallery/streamgraph.html">dash streamgraph</a></li>
-<li><a href="../gallery/donut.html">dash donut</a></li>
-<li><a href="../gallery/radialbar.html">dash radialbar</a></li>
-<li><a href="../gallery/treemap.html">dash treemap</a></li>
-<li><a href="../gallery/waterfall.html">dash waterfall</a></li>
-<li><a href="../gallery/candlestick.html">dash candlestick</a></li>
-<li><a href="../gallery/parallel.html">dash parallel</a></li>
-<li><a href="../gallery/network.html">dash network</a></li>
-<li><a href="../gallery/map.html">dash map</a></li>
+<p class="overview"><a href="../gallery/">Gallery overview: every graph command, with search</a></p>
+<ul aria-label="Graph families">
+<li><a href="../gallery/overview-twoway.html">twoway graphs</a></li>
+<li><a href="../gallery/overview-graph.html">graph commands</a></li>
+<li><a href="../gallery/overview-distribution.html">Distribution and diagnostic plots</a></li>
+<li><a href="../gallery/overview-postestimation.html">Postestimation graphs</a></li>
+<li><a href="../gallery/overview-timeseries.html">Time-series and panel graphs</a></li>
+<li><a href="../gallery/overview-survival.html">Survival and epidemiology graphs</a></li>
+<li><a href="../gallery/overview-quality.html">Quality-control charts</a></li>
+<li><a href="../gallery/overview-multivariate.html">Multivariate graphs</a></li>
+<li><a href="../gallery/overview-meta.html">Meta-analysis graphs</a></li>
+<li><a href="../gallery/overview-power.html" aria-current="page">Power, precision and lasso graphs</a></li>
+<li><a href="../gallery/overview-causal.html">Treatment-effect graphs</a></li>
+<li><a href="../gallery/overview-bayes.html">Item-response and Bayesian graphs</a></li>
+<li><a href="../gallery/overview-maps.html">Maps</a></li>
+<li><a href="../gallery/overview-own.html">Graph types Stata does not have</a></li>
 </ul>
 </div>
 </details>
@@ -1222,6 +1082,7 @@ footer div{margin:0 auto;padding:16px 24px}
 </nav>
 </header>
 <main>
+<p class="crumb"><a href="./">Gallery</a> &rsaquo; <a href="overview-power.html">Power, precision and lasso graphs</a></p>
 <!-- dash-site:hero -->
 <section class="hero">
 <h1>coefpath beside dash</h1>

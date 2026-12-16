@@ -209,7 +209,8 @@ class TestInTheSitesChrome:
         bar, canvas = closed["bar"], closed["canvas"]
         assert bar[1] + bar[3] <= canvas[1], (bar, canvas)
         assert opened["open"] is True and opened["onTop"] is True, opened
-        assert opened["links"] == 1 + len(menu)
+        # 16dec2026: the front page and the one family these pages are in.
+        assert opened["links"] == 2
         assert opened["panel"][1] >= bar[1] + bar[3] - 1, (opened["panel"], bar)
         assert [g["side"] for g in got] == ["twoway", "dash"] * 3, got
         for k in range(3):
