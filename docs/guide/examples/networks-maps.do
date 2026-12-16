@@ -3,36 +3,15 @@
 * Click a person in the network: the links to and from them are picked
 * out.  Point at an area of the map to read its name and value; the bar
 * under the map is a distance on the ground and follows the zoom.
-* The shapes are typed here so the example reads no file from outside
-* Stata; yours come from a shape dataset written by spshape2dta, with
-* its coordinates in degrees of longitude and latitude.
-clear
-input _ID _X _Y
-1 . .
-1 2 0
-1 5 0
-1 5 3
-1 2 3
-1 2 0
-2 . .
-2 5 3
-2 6 3
-2 6 4
-2 5 4
-2 5 3
-3 . .
-3 8 0
-3 10 0
-3 9 3
-3 8 0
-4 . .
-4 8 3.5
-4 10 3.5
-4 10 4
-4 8 4
-4 8 3.5
-end
-save guide_shapes, replace
+* The map is of the data of Stata's own examples of grmap: the homicide
+* rates of the counties of the southern United States in 1990 and their
+* shapes, a shape dataset as spshape2dta writes one, with its
+* coordinates in degrees of longitude and latitude.  The two files are
+* fetched from Stata Press the first time the example is run.
+foreach f in homicide1990 homicide1990_shp {
+    capture confirm file `f'.dta
+    if _rc copy "https://www.stata-press.com/data/r19/`f'.dta" `f'.dta
+}
 
 frame create links str8 from str8 to visits
 foreach l in "ann bob 3" "ann cat 1" "bob cat 2" "cat dan 4" "cat eve 2" ///
@@ -41,21 +20,17 @@ foreach l in "ann bob 3" "ann cat 1" "bob cat 2" "cat dan 4" "cat eve 2" ///
     frame post links ("`1'") ("`2'") (`3')
 }
 
-clear
-input id sales lat lon staff str8 name
-1 10 1.5 3.5 10 "West"
-2 20 3.5 5.5 30 "Centre"
-3 30 1   9   20 "East"
-4 .  3.75 9  5  "North"
-end
-label variable sales "Sales"
+use homicide1990, clear
+* A place for each county of over 250,000 people, at its centre.
+generate double city_lat = _CY if population > 250000
+generate double city_lon = _CX if population > 250000
 
 dash clear
 dash network, edges(links, from(from) to(to)) ewidth(visits) directed curved ///
     name(net) title("Who visits whom")
-dash map sales using guide_shapes, id(id) label(name) ///
-    points(lat lon, size(staff) label(name)) scalebar ///
-    name(areas) title("Sales by area, and each office")
+dash map hrate using homicide1990_shp, id(_ID) label(cname) ///
+    points(city_lat city_lon, size(population) label(cname)) scalebar ///
+    name(areas) title("Homicide rate by county, 1990")
 dash build, saving(networks-maps.html, replace) ///
     layout(bs: net=6 areas=6) ///
     title("A network and a map") ///

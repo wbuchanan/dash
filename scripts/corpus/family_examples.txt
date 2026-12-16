@@ -1379,72 +1379,18 @@ meta forestplot, transform(exp) sort(es)
 meta forestplot, common nullrefline esrefline
 meta forestplot, crop(-.2 .6) nowmarkers
 
-# grmap (WP-58): four areas typed in -- one with a hole, one of two parts,
-# one with no value -- saved as the shapes, and their values in memory.
+# grmap (WP-58): the data of Stata's own examples of grmap ([SP] Intro 7,
+# [SP] grmap), the homicide rates of the 1,412 counties of the southern
+# United States in 1990: homicide1990.dta, which is spset, and its shapes,
+# homicide1990_shp.dta, which the copy line puts beside the graphs (the
+# gallery's build reads both from its dataset cache: datasets.rewrite_setup).
 data: auto
-fit: clear
-fit: input _ID _X _Y
-fit: 1 . .
-fit: 1 0 0
-fit: 1 4 0
-fit: 1 4 4
-fit: 1 0 4
-fit: 1 0 0
-fit: 1 . .
-fit: 1 1 1
-fit: 1 1 3
-fit: 1 3 3
-fit: 1 3 1
-fit: 1 1 1
-fit: 2 . .
-fit: 2 5 0
-fit: 2 7 0
-fit: 2 7 2
-fit: 2 5 2
-fit: 2 5 0
-fit: 2 . .
-fit: 2 5 3
-fit: 2 6 3
-fit: 2 6 4
-fit: 2 5 4
-fit: 2 5 3
-fit: 3 . .
-fit: 3 8 0
-fit: 3 10 0
-fit: 3 9 3
-fit: 3 8 0
-fit: 4 . .
-fit: 4 8 3.5
-fit: 4 10 3.5
-fit: 4 10 4
-fit: 4 8 4
-fit: 4 8 3.5
-fit: end
-fit: generate long o = _n
-fit: sort _ID o
-fit: drop o
-fit: quietly save "dash_gallery_shp", replace
-fit: clear
-fit: input x y sz str3 nm
-fit: 2 2 10 "aa"
-fit: 6 1 30 "bb"
-fit: 9 1 20 "cc"
-fit: 9 3.7 5 "dd"
-fit: end
-fit: quietly save "dash_gallery_pts", replace
-fit: clear
-fit: input id v
-fit: 1 10
-fit: 2 20
-fit: 3 30
-fit: 4 .
-fit: end
-grmap v using "dash_gallery_shp", id(id)
-grmap v using "dash_gallery_shp", id(id) clmethod(custom) clbreaks(0 15 25 40) fcolor(Blues) ndfcolor(red)
-grmap v using "dash_gallery_shp", id(id) clmethod(eqint) clnumber(3) fcolor(Reds) legstyle(2)
-grmap v using "dash_gallery_shp", id(id) point(data("dash_gallery_pts") xcoord(x) ycoord(y) proportional(sz) fcolor(green))
-grmap v using "dash_gallery_shp", id(id) label(data("dash_gallery_pts") xcoord(x) ycoord(y) label(nm) size(large))
-grmap v using "dash_gallery_shp", id(id) title(Areas) legend(position(5))
+fit: webuse homicide1990, clear
+fit: copy "https://www.stata-press.com/data/r19/homicide1990_shp.dta" "homicide1990_shp.dta", replace
+grmap hrate
+grmap hrate, clmethod(custom) clbreaks(0 5 10 20 65) fcolor(Blues)
+grmap hrate, clmethod(eqint) clnumber(5) fcolor(Reds) legstyle(2)
+grmap poverty, clnumber(5) fcolor(Greens) osize(vvthin ..) title("Poverty, 1990") legend(position(5))
 
 # ---- WP-59: the graph types Stata does not have.  Each line is the
 # ---- command as a notebook's dash cell takes it; its page shows dash's
@@ -1510,8 +1456,8 @@ candlestick open high low close date
 candlestick open high low close date, nogaps
 candlestick open high low close date, ohlc upcolor(navy) downcolor(orange)
 
-# ---- WP-60: networks and maps.  The links, the nodes and the shapes are
-# ---- typed here: no example reads a file from outside Stata.  No map
+# ---- WP-60: networks and maps.  The links and the nodes are typed here;
+# ---- the maps are of the data of Stata's own examples of grmap.  No map
 # ---- example names tiles(): a page with a background asks a tile service
 # ---- for its pictures when it is opened, and the gallery's build opens
 # ---- every page.
@@ -1547,42 +1493,10 @@ network from to, directed curved ewidth(w)
 network from to, nodes("dash_gallery_nodes", id(name)) nsize(size) ncolor(team) nlabel(name) layout(circular)
 network from to, layout(grid) elabel(w)
 data: auto
-fit: clear
-fit: input _ID _X _Y
-fit: 1 . .
-fit: 1 2 0
-fit: 1 5 0
-fit: 1 5 3
-fit: 1 2 3
-fit: 1 2 0
-fit: 2 . .
-fit: 2 5 3
-fit: 2 6 3
-fit: 2 6 4
-fit: 2 5 4
-fit: 2 5 3
-fit: 3 . .
-fit: 3 8 0
-fit: 3 10 0
-fit: 3 9 3
-fit: 3 8 0
-fit: 4 . .
-fit: 4 8 3.5
-fit: 4 10 3.5
-fit: 4 10 4
-fit: 4 8 4
-fit: 4 8 3.5
-fit: end
-fit: quietly save "dash_gallery_shp", replace
-fit: clear
-fit: input id v lat lon sz str3 nm
-fit: 1 10 1.5 3.5 10 "aa"
-fit: 2 20 3.5 5.5 30 "bb"
-fit: 3 30 1 9 20 "cc"
-fit: 4 . 3.75 9 5 "dd"
-fit: end
-map v using "dash_gallery_shp", id(id)
-map v using "dash_gallery_shp", id(id) clmethod(eqint) clnumber(3) scalebar
-map v using "dash_gallery_shp", id(id) continuous label(nm)
-map v using "dash_gallery_shp", id(id) points(lat lon, size(sz) label(nm))
-map, points(lat lon, size(sz) label(nm)) scalebar
+fit: webuse homicide1990, clear
+fit: copy "https://www.stata-press.com/data/r19/homicide1990_shp.dta" "homicide1990_shp.dta", replace
+fit: generate double city_lat = _CY if population > 250000
+fit: generate double city_lon = _CX if population > 250000
+map hrate using "homicide1990_shp", id(_ID)
+map hrate using "homicide1990_shp", id(_ID) continuous label(sname)
+map poverty using "homicide1990_shp", id(_ID) clmethod(eqint) clnumber(5) fcolor(Greens) points(city_lat city_lon, size(population) label(cname)) scalebar

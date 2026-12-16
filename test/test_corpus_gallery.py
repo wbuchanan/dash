@@ -1265,6 +1265,9 @@ class TestMain:
         gallery.write_corpus_json(corpus, str(g))
         before = _tree(str(g))
         monkeypatch.setattr(twoway_run, "SLOT_CMD", stata_stand_in(tmp_path))
+        # The maps' examples read Stata's example data from the cache.
+        for name in ("homicide1990", "homicide1990_shp"):
+            open(os.path.join(cache, name + ".dta"), "wb").close()
 
         def fake_run_page(page_dir):  # a built page is written as dash build writes it
             with open(os.path.join(os.path.dirname(page_dir), "out", "%s.html"

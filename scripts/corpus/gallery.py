@@ -1219,6 +1219,11 @@ def _families(a, only):
     page_rows = {p: r for p, r in page_rows.items() if r}
     todo = [r for prow in page_rows.values() for r in prow]
     os.makedirs(run_dir, exist_ok=True)
+    # The files of Stata's example data the examples name and the cache
+    # lacks are fetched once (the maps' data and shapes).
+    lacking = sorted({n for r in todo for n in _setup(r, datasets.cache_dir())[1]})
+    if lacking:
+        datasets.fetch(lacking, os.path.join(run_dir, "fetch"))
     _family_stata(todo, run_dir)
     meta = _meta(run_dir, REPO)
     out_dir = os.path.join(run_dir, "gallery", "out")

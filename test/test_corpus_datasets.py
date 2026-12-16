@@ -31,6 +31,15 @@ class TestDatasets:
                        'use "%s/lbw.dta", clear' % cache, 'use "%s/lbw.dta", clear' % cache]
         (cache / "lbw.dta").write_bytes(b"x")
         assert datasets.rewrite_setup(setup, str(cache))[1] == ["nlswork"]
+        # A file of Stata's example data copied beside the graphs (a shape
+        # dataset) is copied from the cache.
+        url = "https://www.stata-press.com/data/r19/"
+        out, missing = datasets.rewrite_setup(
+            ['copy "%shomicide1990_shp.dta" "homicide1990_shp.dta", replace' % url,
+             'copy "elsewhere.dta" "x.dta"'], str(cache))
+        assert out == ['copy "%s/homicide1990_shp.dta" "homicide1990_shp.dta", replace' % cache,
+                       'copy "elsewhere.dta" "x.dta"']
+        assert missing == ["homicide1990_shp"]
         assert datasets.datasets_of(["sysuse auto, clear", "webuse lbw",
                                      "qui reg mpg weight", "sysuse auto"]) == ["auto", "lbw"]
         monkeypatch.setenv("DASH_CORPUS_CACHE", str(cache))

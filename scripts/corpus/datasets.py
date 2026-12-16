@@ -23,6 +23,13 @@ _LOAD_RE = re.compile(r"^\s*(?:(?:quietly|qui|noisily|noi)\s+)*(sysuse|webuse|us
                       r"\"?([^\s,\"]+)\"?\s*(?:,\s*(\w+))?\s*$")
 
 
+#: `copy "https://www.stata-press.com/data/r19/<name>.dta" <to>[, replace]':
+#: a file of Stata's example data copied beside the graphs, as the manuals'
+#: examples of grmap copy a shape dataset (webuse cannot: it loads a file).
+_COPY_RE = re.compile(r"^(\s*copy\s+)\"?https://www\.stata-press\.com/data/r\d+/"
+                      r"([A-Za-z0-9_]+)\.dta\"?(\s.*)$")
+
+
 def shipped(stata_dir):
     """Stems of the datasets Stata ships (<stata_dir>/ado/base/*/*.dta)."""
     return {os.path.splitext(os.path.basename(p))[0]
@@ -78,13 +85,21 @@ def fetch(names, run_dir):
 
 
 def rewrite_setup(setup, cache):
-    """(setup with webuse lines read from the cache, the webuse names it lacks)."""
+    """(setup with webuse lines, and copy lines of Stata's example data,
+    read from the cache; the names the cache lacks)."""
     out, missing = [], []
     for c in setup:
         m = _LOAD_RE.match(c)
         if m and m.group(1) == "webuse":
             name = m.group(2)
             out.append('use "%s/%s.dta", clear' % (cache, name))
+            if not os.path.exists(os.path.join(cache, name + ".dta")) and name not in missing:
+                missing.append(name)
+            continue
+        m = _COPY_RE.match(c)
+        if m:
+            name = m.group(2)
+            out.append('%s"%s/%s.dta"%s' % (m.group(1), cache, name, m.group(3)))
             if not os.path.exists(os.path.join(cache, name + ".dta")) and name not in missing:
                 missing.append(name)
             continue

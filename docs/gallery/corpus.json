@@ -188,8 +188,8 @@
         "svg": "svg/family-graphdot-92c2c78c-twoway.svg"
       },
       "grmap": {
-        "n": 6,
-        "svg": "svg/family-grmap-04e7efb1-twoway.svg"
+        "n": 4,
+        "svg": "svg/family-grmap-5204ef70-twoway.svg"
       },
       "grmeanby": {
         "n": 4,
@@ -280,7 +280,7 @@
         "svg": "svg/family-lvr2plot-fc95fa66-twoway.svg"
       },
       "map": {
-        "n": 5,
+        "n": 3,
         "svg": null
       },
       "marginsplot": {
