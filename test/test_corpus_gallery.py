@@ -1413,7 +1413,12 @@ class TestTheCommittedGallery:
         # among its pages and holds nothing else of theirs.
         family = [p for p in meta["pages"] if p in gallery.FAMILY_LABELS]
         twoway = [p for p in meta["pages"] if p not in family]
-        want = {"corpus.json", "index.html"} | {"%s.html" % p for p in twoway}
+        # 16dec2026: the front page and an overview page for each family
+        # the gallery holds (scripts/pages_index.write_overviews).
+        from scripts import pages_index as pi
+        cards = pi.read_cards(os.path.join(_ROOT, "docs", "gallery"))
+        want = {"corpus.json", "index.html"} | {"%s.html" % p for p in twoway} | {
+            "overview-%s.html" % g[0] for g in pi.group_cards(cards)}
         for e in corpus["examples"]:
             want |= {e[k] for k in ("twoway_svg", "dash_svg") if e[k]}
         theirs = {"%s.html" % p for p in family} | {
@@ -1424,7 +1429,7 @@ class TestTheCommittedGallery:
         got = {os.path.relpath(p, "docs/gallery") for p in _git_ls("docs/gallery")}
         assert got - theirs == want
         assert got & theirs in (set(), theirs)
-        assert set(meta["load_s"]) == {"%s.html" % p for p in twoway} | {"index.html"}
+        assert set(meta["load_s"]) == {"%s.html" % p for p in twoway}
         assert all(isinstance(v, (int, float)) and v > 0 for v in meta["load_s"].values())
         n = meta["counts"]
         assert n["Same"] + n["Close"] + n["Differs"] + n["skipped"] == n["examples"]

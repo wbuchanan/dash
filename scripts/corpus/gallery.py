@@ -902,6 +902,8 @@ def write_overviews(gallery_dir):
     with open(cpath, encoding="utf-8") as fh:
         corpus = json.load(fh)
     corpus["_meta"]["families"] = family_cards(gallery_dir)
+    # The front page is no dash build now: its load time goes.
+    (corpus["_meta"].get("load_s") or {}).pop("index.html", None)
     write_corpus_json(corpus, gallery_dir)
     return pages_index.write_overviews(gallery_dir)
 
