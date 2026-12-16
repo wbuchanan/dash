@@ -1509,3 +1509,80 @@ fit: keep in 1/60
 candlestick open high low close date
 candlestick open high low close date, nogaps
 candlestick open high low close date, ohlc upcolor(navy) downcolor(orange)
+
+# ---- WP-60: networks and maps.  The links, the nodes and the shapes are
+# ---- typed here: no example reads a file from outside Stata.  No map
+# ---- example names tiles(): a page with a background asks a tile service
+# ---- for its pictures when it is opened, and the gallery's build opens
+# ---- every page.
+data: auto
+fit: clear
+fit: input str8 name size str6 team
+fit: "ann" 5 "north"
+fit: "bob" 3 "north"
+fit: "cat" 4 "south"
+fit: "dan" 2 "south"
+fit: "eve" 6 "south"
+fit: "fay" 1 "west"
+fit: "gus" 3 "west"
+fit: "hal" 2 "west"
+fit: end
+fit: quietly save "dash_gallery_nodes", replace
+fit: clear
+fit: input str8 from str8 to w
+fit: "ann" "bob" 3
+fit: "ann" "cat" 1
+fit: "bob" "cat" 2
+fit: "cat" "dan" 4
+fit: "cat" "eve" 2
+fit: "dan" "eve" 1
+fit: "eve" "fay" 3
+fit: "fay" "gus" 2
+fit: "gus" "hal" 1
+fit: "hal" "fay" 2
+fit: "ann" "eve" 1
+fit: end
+network from to
+network from to, directed curved ewidth(w)
+network from to, nodes("dash_gallery_nodes", id(name)) nsize(size) ncolor(team) nlabel(name) layout(circular)
+network from to, layout(grid) elabel(w)
+data: auto
+fit: clear
+fit: input _ID _X _Y
+fit: 1 . .
+fit: 1 2 0
+fit: 1 5 0
+fit: 1 5 3
+fit: 1 2 3
+fit: 1 2 0
+fit: 2 . .
+fit: 2 5 3
+fit: 2 6 3
+fit: 2 6 4
+fit: 2 5 4
+fit: 2 5 3
+fit: 3 . .
+fit: 3 8 0
+fit: 3 10 0
+fit: 3 9 3
+fit: 3 8 0
+fit: 4 . .
+fit: 4 8 3.5
+fit: 4 10 3.5
+fit: 4 10 4
+fit: 4 8 4
+fit: 4 8 3.5
+fit: end
+fit: quietly save "dash_gallery_shp", replace
+fit: clear
+fit: input id v lat lon sz str3 nm
+fit: 1 10 1.5 3.5 10 "aa"
+fit: 2 20 3.5 5.5 30 "bb"
+fit: 3 30 1 9 20 "cc"
+fit: 4 . 3.75 9 5 "dd"
+fit: end
+map v using "dash_gallery_shp", id(id)
+map v using "dash_gallery_shp", id(id) clmethod(eqint) clnumber(3) scalebar
+map v using "dash_gallery_shp", id(id) continuous label(nm)
+map v using "dash_gallery_shp", id(id) points(lat lon, size(sz) label(nm))
+map, points(lat lon, size(sz) label(nm)) scalebar

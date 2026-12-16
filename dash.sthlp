@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.9.0  15dec2026}{...}
+{* *! version 0.10.0  15dec2026}{...}
 {viewerjumpto "Syntax"            "dash##syntax"}{...}
 {viewerjumpto "Description"       "dash##description"}{...}
 {viewerjumpto "Installation"      "dash##install"}{...}
@@ -124,6 +124,7 @@
 {cmdab:lay:out}{cmd:(}{it:layout_spec}{cmd:)}
 {cmd:link(}{it:namelist} | {cmd:_all}{cmd:)}
 {cmdab:br:ush}{cmd:(highlight}|{cmd:filter)}
+{cmd:crosshair(linked)}
 {cmd:filter(}{it:varname} [{cmd:, type(}{it:filter_type}{cmd:)} {cmd:exclude(}{it:namelist}{cmd:)} {cmd:label(}{it:string}{cmd:)}]{cmd:)}
 {cmd:tabs(}{it:tab_spec}{cmd:)}
 {cmdab:filterpos:ition}{cmd:(top}|{cmd:left)}
@@ -277,13 +278,17 @@ more; see
 {help dash##fmforms:Forest plots and maps}.
 
 {pstd}
-{cmd:dash} also draws fourteen kinds of graph Stata has no command
+{cmd:dash} also draws sixteen kinds of graph Stata has no command
 for -- {cmd:dash hexbin}, {cmd:dash heatmap}, {cmd:dash ridgeline},
 {cmd:dash violin}, {cmd:dash ellipse}, {cmd:dash strip},
 {cmd:dash stackarea}, {cmd:dash streamgraph}, {cmd:dash donut},
 {cmd:dash radialbar}, {cmd:dash treemap}, {cmd:dash waterfall},
-{cmd:dash candlestick} and {cmd:dash parallel}; see
-{help dash##extraforms:Graph types Stata does not have}.
+{cmd:dash candlestick}, {cmd:dash parallel}, {cmd:dash network} and
+{cmd:dash map}; see
+{help dash##extraforms:Graph types Stata does not have}.  Any graph
+takes tools for exploring it -- an overview strip, a crosshair, a
+polygon select and an action for a click -- and a slider filter a play
+button; see {help dash##tools:Tools for exploring a graph}.
 
 {pstd}
 In a Jupyter notebook, {cmd:dash} draws {cmd:twoway}'s graphs in the cell; see
@@ -3316,7 +3321,7 @@ Where {cmd:grmap} stops, the message and the return code are its own.
 {title:Graph types Stata does not have}
 
 {pstd}
-Fourteen kinds of graph that Stata has no command for are typed in the
+Sixteen kinds of graph that Stata has no command for are typed in the
 style of Stata's own graph commands, in saved pages, dashboards and
 notebooks:
 
@@ -3334,6 +3339,11 @@ notebooks:
 {p 8 16 2}{cmd:dash waterfall} [{cmd:(}{it:stat}{cmd:)}] {it:yvar} {ifin} {weight}{cmd:,} {cmd:over(}{varname}{cmd:)} [{it:options}]{p_end}
 {p 8 16 2}{cmd:dash candlestick} {it:open} {it:high} {it:low} {it:close} [{it:timevar}] {ifin} [{cmd:,} {it:options}]{p_end}
 {p 8 16 2}{cmd:dash parallel} {varlist} {ifin} [{cmd:,} {cmd:over(}{varname}{cmd:)} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash network} {it:fromvar} {it:tovar} {ifin} [{cmd:using} {it:filename}] [{cmd:,} {it:options}]{p_end}
+{p 8 16 2}{cmd:dash network} {ifin}{cmd:,} {cmd:edges(}{it:source}{cmd:,} {cmd:from(}{varname}{cmd:)} {cmd:to(}{varname}{cmd:))} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash network} {varlist} {ifin}{cmd:,} {cmd:adjacency} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash map} [{varname}] {ifin} {cmd:using} {it:shapes.dta}{cmd:,} {cmd:id(}{varname}{cmd:)} [{it:options}]{p_end}
+{p 8 16 2}{cmd:dash map} {ifin}{cmd:,} {cmd:points(}{it:latvar} {it:lonvar}[{cmd:,} {it:point_options}]{cmd:)} [{it:options}]{p_end}
 
 {pstd}
 Each type's own options are listed below and are typed in full, in
@@ -3492,6 +3502,90 @@ closes down, are blue and orange; a graph coloured by value runs from
 light to dark blue.
 
 {pstd}
+{ul:network.}  A diagram of nodes, drawn as markers, and the links
+between them, drawn as lines.  The links are rows: of the data in
+memory ({it:fromvar} and {it:tovar} name each link's two ends, numbers
+or strings), of a dataset on disk ({cmd:using}), or of a frame or a
+dataset's file named in {cmd:edges(}{it:source}{cmd:,}
+{cmd:from(}{varname}{cmd:)} {cmd:to(}{varname}{cmd:))}.  Under
+{cmd:adjacency} the variables are a square table: row {it:i} and
+variable {it:i} are node {it:i}, and a cell that is not zero is a link
+weighted by its value.  {cmd:if} and {cmd:in} choose link rows; a link
+with a missing end is left out.
+{cmd:nodes(}{it:source}{cmd:,} {cmd:id(}{varname}{cmd:))} names a table
+of the nodes, a frame or a dataset's file: a row with no link is drawn,
+and an end that is no row of it is a node with no attributes.
+{cmd:nsize(}{varname}{cmd:)}, {cmd:ncolor(}{varname}{cmd:)} and
+{cmd:nlabel(}{varname}{cmd:)} size, colour and label the nodes from the
+node table; {cmd:ewidth(}{varname}{cmd:)},
+{cmd:ecolor(}{varname}{cmd:)}, {cmd:elabel(}{varname}{cmd:)} and
+{cmd:eweight(}{varname}{cmd:)} do the same for the links from the link
+rows.  {cmd:directed} draws an arrowhead at each link's {it:to} end;
+{cmd:curved}[{cmd:(}{it:#}{cmd:)}] draws arcs, {it:#} from -1 to 1
+(0.2).  {cmd:layout()} places the nodes: {cmd:force} (the default; kept
+by {cmd:seed(}{it:#}{cmd:)}, {cmd:iterations(}{it:#}{cmd:)}),
+{cmd:circular}, {cmd:grid}, {cmd:random}, or
+{cmd:xy(}{it:xvar} {it:yvar}{cmd:)}, which reads the places from the
+node table.  {cmd:spectral}, {cmd:shell}, {cmd:spiral}, {cmd:planar}
+and {cmd:kamadakawai} are computed by the Python package networkx, an
+optional package: without it they are refused with r(198) and the
+command that installs it ({cmd:dash_setup, optional(networkx)}; see
+{helpb dash_setup}).  The graph keeps one scale across and up, so a
+circular layout is a circle at every size of the page.  A click on a
+node selects its links; a click on a link, its two ends.  A
+network read from the rows in memory takes {cmd:by()}, follows a
+dashboard's filters -- the links and nodes filtered out are hidden and
+nothing else moves -- and joins {cmd:link()}.  Above 2,000 nodes the
+force layout says it may take a while and above 20,000 links the page
+says it may be slow ({cmd:$dash_max_network_nodes},
+{cmd:$dash_max_network_edges}).  Saved: {cmd:r(N_nodes)},
+{cmd:r(N_edges)}, {cmd:r(layout)}.
+
+{pstd}
+{ul:map.}  The areas of a shape dataset of {cmd:grmap}'s layout (as
+{helpb spshape2dta} writes it: {cmd:_ID}, and {cmd:_X} and {cmd:_Y} in
+degrees of longitude and latitude), one for each row of the data in
+memory, {cmd:id()} naming the variable that holds the row's
+{cmd:_ID}; each area is filled by the class of the row's value of
+{varname}.  The classes are {cmd:grmap}'s, by its rules:
+{cmd:clmethod(}{cmd:quantile}|{cmd:eqint}|{cmd:stdev}|{cmd:boxplot}|{cmd:kmeans}|{cmd:custom}|{cmd:unique)}
+({cmd:quantile}), {cmd:clnumber(}{it:#}{cmd:)} (4),
+{cmd:clbreaks(}{it:numlist}{cmd:)} with {cmd:custom}; {cmd:fcolor()},
+{cmd:ocolor()}, {cmd:osize()}, {cmd:ndfcolor()}.  {cmd:continuous}
+shades by the value itself, with a colour key in place of the
+classes.  An area whose value is missing is hatched grey and listed as
+"No data".  {cmd:label(}{varname}{cmd:)} names the areas in the
+tooltip.
+{cmd:points(}{it:latvar} {it:lonvar}[{cmd:,} {cmd:size(}{varname}{cmd:)}
+{cmd:color(}{varname}{cmd:)} {cmd:label(}{varname}{cmd:)} {cmd:mcolor()}
+{cmd:msize()} {cmd:msymbol()}]{cmd:)} draws a place for each row over
+the areas, or alone with no shape dataset.  The map is drawn in the
+projection of web maps (Web Mercator) and keeps one scale across and up
+at every size of the page.  Coordinates that are not degrees are
+refused, r(198); project a shape dataset back to longitude and latitude
+before drawing it.  The default colours run from light to dark in one
+hue.  Areas and points are rows of the data, so a dashboard's filters
+and linked selections reach them, and {cmd:by()} draws a panel for each
+level.  Saved: {cmd:r(N_areas)}, {cmd:r(N_points)},
+{cmd:r(N_classes)}.
+
+{pstd}
+{cmd:tiles(}{it:name}{cmd:)} draws a background map from a free
+service under the areas and points: {cmd:osm}, {cmd:esri imagery},
+{cmd:esri street}, {cmd:esri topo}, {cmd:esri gray},
+{cmd:opentopomap}, {cmd:usgs topo} or {cmd:usgs imagery}.  The page
+holds the service's address and its credit line, which is always
+drawn.  Making the page contacts no one; the reader's browser asks the
+service for the pictures when the page opens, so the background needs
+an internet connection, and without one the page opens and draws the
+areas, points and credit on a blank background.  Over a background the
+areas are drawn part see-through.  Each service has terms of use of
+its own, which are the page's author's to follow.  {cmd:scalebar}
+draws a bar of a round length in metres or kilometres on the ground: it
+allows for the projection's stretch at the latitude in the middle of
+the view, and follows the zoom.
+
+{pstd}
 {ul:Filters.}  Under a dashboard's filter, the types that count or
 summarize rows -- hexbin, heatmap, ridgeline, violin, ellipse,
 stackarea, streamgraph, donut, radialbar, treemap, waterfall -- are
@@ -3519,6 +3613,67 @@ click only.
 {ul:Hover.}  A shape shows what it stands for: its group, its value
 and its rows; a candle its date and four prices; a parallel line the
 row's value of every variable.
+
+
+{marker tools}{...}
+{title:Tools for exploring a graph}
+
+{pstd}
+Four options of {cmd:dash}'s own, typed in full and in lower case on
+any graph command -- a {cmd:twoway} graph, {cmd:dash graph bar},
+{cmd:dash box}, {cmd:dash matrix}, {cmd:dash map} and the rest -- add a
+tool to the graph in a saved page, a dashboard and a notebook:
+
+{synoptset 30 tabbed}{...}
+{synopthdr:option}
+{synoptline}
+{synopt:{opt overview}}a small strip of the whole graph under it, with
+    a box over the part the graph shows.  Drag the box, or its ends, to
+    move and size the graph's view along the x axis; the box follows a
+    zoom or pan made on the graph.{p_end}
+{synopt:{cmd:overview(}[{cmd:x}|{cmd:y}][{cmd:,} {cmd:height(}{it:#}{cmd:)}]{cmd:)}}the
+    same; {cmd:y} puts the strip beside the graph, for the y axis, and
+    {cmd:height(}{it:#}{cmd:)} is the strip's size in percent of the
+    graph's height, 5 to 50 (20).{p_end}
+{synopt:{opt crosshair}}a line across and a line up the graph through
+    the pointer.{p_end}
+{synopt:{cmd:crosshair(x}|{cmd:y}|{cmd:both)}}{cmd:x}, the line up the
+    graph alone, which marks a value of x; {cmd:y}, the line across
+    alone; {cmd:both}, the two.{p_end}
+{synopt:{opt polyselect}}a polygon select in the toolbar: click each
+    corner and double-click the last.  It selects markers and filled
+    areas, as a box does; on a graph of lines alone it is left out,
+    which a note says.{p_end}
+{synopt:{cmd:click(highlight)}}a click selects the marker or shape
+    clicked, here and in linked graphs.{p_end}
+{synopt:{cmd:click(filter)}}the same, and the page keeps the selected
+    rows alone, as {cmd:dash build, brush(filter)} has it.{p_end}
+{synopt:{cmd:click(open(}{varname}{cmd:))}}a click opens the web
+    address the clicked row holds in the string variable {varname}, in
+    a new tab.  Only an address that begins with {cmd:http://} or
+    {cmd:https://} is opened; a variable that does not exist is
+    refused, {cmd:r(111)}.{p_end}
+{synopt:{cmd:click(none)}}a click does nothing, on a graph whose
+    shapes answer one otherwise.{p_end}
+{synoptline}
+
+{pstd}
+Write {cmd:overview} or {cmd:overview()}, and {cmd:crosshair} or
+{cmd:crosshair()}, not both.  A word the option does not list is
+refused with {cmd:r(198)}.  An overview is not drawn with {cmd:by()},
+where each panel has a view of its own, nor on a map, a network or a
+pie; a note says so.
+
+{pstd}
+{cmd:dash build, crosshair(linked)} draws one pair of lines across
+every graph of the page: the pointer over one graph marks the same
+place on the others' axes.  A graph that asked for one direction keeps
+it.
+
+{pstd}
+A slider filter of a saved page takes a play button, which steps the
+slider through its values; see {cmd:play} under
+{help dash##filters:Filters}.
 
 
 {marker subcommands}
@@ -3728,6 +3883,9 @@ The following options are available on {cmd:dash build}.
 {synopt:{cmdab:br:ush}{cmd:(}{it:mode}{cmd:)}}what a selection does to the
     rows it leaves out: {cmd:highlight} (the default) draws them faint,
     {cmd:filter} hides them; see {help dash##linking:Linking and Brushing}{p_end}
+{synopt:{cmd:crosshair(linked)}}one pair of lines through the pointer
+    across every graph of the page; see
+    {help dash##tools:Tools for exploring a graph}{p_end}
 {synopt:{cmd:filter(}{it:varname,...}{cmd:)}}add a filter widget;
     see {help dash##filters:Filters}{p_end}
 {synopt:{cmd:tabs(}{it:tab_spec}{cmd:)}}group graphs and KPI cards into
@@ -4447,7 +4605,8 @@ Syntax:
 {cmd:type(}{it:filter_type}{cmd:)}
 {cmd:exclude(}{it:namelist}{cmd:)}
 {cmd:label(}{it:string}{cmd:)}
-{cmd:direction(}{cmd:ltr}|{cmd:rtl}{cmd:)}]{cmd:)}
+{cmd:direction(}{cmd:ltr}|{cmd:rtl}{cmd:)}
+{cmd:play}[{cmd:(}{cmd:interval(}{it:#}{cmd:)} {cmd:loop}{cmd:)}]]{cmd:)}
 
 {pstd}
 {it:varname} may be abbreviated, as anywhere in Stata, and may hold
@@ -4520,6 +4679,16 @@ hidden, its cell left blank, and shown again when rows return.
     bounds and the observations kept are the same either way.  Any other
     word, and {cmd:direction()} on a dropdown or multi, stop {cmd:dash build}
     and {cmd:dash serve} with {cmd:r(198)}.
+
+{phang2}{cmd:play}[{cmd:(}{cmd:interval(}{it:#}{cmd:)} {cmd:loop}{cmd:)}] -- on
+    a {cmd:type(slider)} widget of a saved page, a {bf:Play} button beside
+    the slider.  Pressed, it steps the slider through its values, one
+    every {it:#} milliseconds (50 to 10000; 500 without
+    {cmd:interval()}), every graph and card following each step as it
+    follows the slider moved by hand, and stops at the last value;
+    {cmd:loop} starts again from the first.  Pressed again, it
+    pauses.  {cmd:play} on another filter type, and any other word in
+    its parentheses, stop {cmd:dash build} with {cmd:r(198)}.
 
 {phang2}{cmd:label(}{it:string}{cmd:)} -- the text shown beside the widget.
     Without it the variable's own label is used, and failing that its name.
@@ -8412,10 +8581,13 @@ asked for ({cmd:ylabel(, grid axis(2))}).
 
 {marker dashonly}{...}
 {pstd}
-{it:dash's own options.}  {cmd:dash} takes two options {cmd:twoway} does
+{it:dash's own options.}  {cmd:dash} takes six options {cmd:twoway} does
 not have, because they control what only a dashboard does: {opt hover()},
-the variables a tooltip shows, and {opt table}, the data table folded
-under a graph; {cmd:twoway} refuses both ({cmd:option hover() not allowed}).
+the variables a tooltip shows; {opt table}, the data table folded
+under a graph; and the four tools for exploring a graph, {opt overview},
+{opt crosshair}, {opt polyselect} and {opt click()} (see
+{help dash##tools:Tools for exploring a graph}).  {cmd:twoway} refuses
+all six ({cmd:option hover() not allowed}).
 The options of {cmd:dash}'s own subcommands ({cmd:dash build},
 {cmd:dash serve}, {cmd:dash kpi}) have no {cmd:twoway} counterpart.  Every
 other option is spelled as in {cmd:twoway}: a spelling {cmd:dash} once took
@@ -10126,7 +10298,7 @@ supplied and not drawn is named in that command's note; an option
 {cmd:twoway} refuses is refused as {cmd:twoway} refuses it
 ({cmd:r(198)}, {cmd:option X() not allowed}; given twice, one {cmd:twoway}
 takes once is refused the same way, as {it:Differences from twoway} says),
-except {cmd:dash}'s own {opt hover()} and {opt table}
+except {cmd:dash}'s own {opt hover()}, {opt table} and tools
 (see {help dash##dashonly:dash's own options}); a value {cmd:twoway} refuses is
 refused with {cmd:twoway}'s return code; and the limits under
 {help dash##limits:Resource limits} apply:

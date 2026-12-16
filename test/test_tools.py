@@ -55,15 +55,25 @@ class TestCrosshair:
         assert not _tools(r.figures["g1"], "CrosshairTool")
 
     def test_one_pair_of_lines_for_the_page(self, tmp_path):
-        r, _said = _render(tmp_path, {"crosshair2": "x"}, second={},
-                           build_options={"crosshair": "linked"})
-        a, = _tools(r.figures["g1"], "CrosshairTool")
-        b, = _tools(r.figures["g2"], "CrosshairTool")
-        # The graph that asked for one direction keeps it; the other gets
-        # both; the two lines are the same two models on every graph.
-        assert (a.dimensions, b.dimensions) == ("height", "both")
-        assert [id(s) for s in a.overlay] == [id(s) for s in b.overlay]
-        assert [s.dimension for s in a.overlay] == ["width", "height"]
+        # Under every layout: a layout(bs: ...) page once had none.
+        for layout in ("auto", "bs: g1=6 g2=6"):
+            spec = make_spec([_SCATTER], graph_options={"crosshair2": "x"},
+                             build_options={"crosshair": "linked",
+                                            "layout": layout})
+            spec["graphs"].append({"name": "g2", "plots": [_LINE],
+                                   "graph_options": {"name": "g2"},
+                                   "options": {}})
+            spec["build_options"]["registry"] = "g1 g2"
+            _, sp, dp = _write(tmp_path, spec)
+            r = dr.DashRenderer(sp, dp)
+            assert "dash_crosshair_line" in r.render(), layout
+            a, = _tools(r.figures["g1"], "CrosshairTool")
+            b, = _tools(r.figures["g2"], "CrosshairTool")
+            # The graph that asked for one direction keeps it; the other
+            # gets both; the two lines are the same two models on each.
+            assert (a.dimensions, b.dimensions) == ("height", "both")
+            assert [id(s) for s in a.overlay] == [id(s) for s in b.overlay]
+            assert [s.dimension for s in a.overlay] == ["width", "height"]
 
 
 class TestPolygonSelect:

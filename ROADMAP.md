@@ -5967,6 +5967,38 @@ Together 33.5 MB.
 - **Gate (15dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the stored records were not re-taken.  Each item was held by its own tests as it landed: `test_wp59_truth.cscript` (blocks S00 to S09, release tier), `test_extra_types.py`, `test_dash_magic_rewrite.py` and `test_corpus_gallery.py`.
 - **Left open:** five release-tier browser checks of `by()`'s legend and outer y axis that failed before this package's changes (BUGS.md, open); `dash hexbin`'s `binar()`.
 
+## WP-60 · Networks, maps and tools for exploring a graph — DONE
+
+As a dashboard builder, I want network diagrams, maps with an optional street-map background, and tools for exploring a graph (an overview strip, a crosshair, click actions, a polygon select, a scale bar and a play button), so that readers can explore relations, places and long series in the page I send them.
+
+### Business requirements
+
+Summarised from .ultraplan/sections/section-60-00-outline.md.  Version 0.10.0.
+
+- **Trial run and rulings (60-01; D140 to D147, 15dec2026).**  Every piece was tried in headless Chrome first.  The words are typed in full; the map tile services were tried once and no test or check contacts one again; networkx is optional; a network under a filter hides what is filtered and moves nothing; coordinates that are not degrees are refused; a big network warns and is computed.
+- **Optional packages (60-02).**  `dash_setup, optional(networkx)` installs a package only some features need, from a hash-pinned lock of its own; a feature that needs a missing one stops with r(198) and the command that installs it.
+- **`dash network` (60-03, 60-04).**  Four input forms (rows in memory, `using`, `edges()`, `adjacency`), a node table (`nodes()`), sizes, colours and labels for nodes and links, arrowheads and arcs, ten layouts (four of dash's own, `xy()`, and five of networkx's), selection of a node's links, `by()`, filters and `link()`.
+- **`dash map` (60-05, 60-06).**  The areas of a shape dataset of `grmap`'s layout filled by `grmap`'s classes (seven methods) or by the value itself, points over them or alone, in Web Mercator at one scale across and up; `tiles()` names one of eight free background services, whose address and credit line the page holds and which only the reader's browser contacts; `scalebar` draws a distance on the ground.
+- **Tools (60-07, 60-08).**  `overview`, `crosshair`, `polyselect` and `click()` on every graph command; `dash build, crosshair(linked)`; `play` inside a slider filter.
+- **Faults found on the way.**  `crosshair(linked)` drew nothing on a `layout(bs: ...)` page (BUGS.md, fixed).
+- **Help, notebooks, gallery and guide (60-09).**  The help documents both types, the tools and the play button; in a dash cell a line that starts with `network` or `map` is rewritten to dash (the community-contributed `network` suite's own subcommands are left to Stata); the gallery has a page for each type, with no background map, so that building and opening it contacts no service; the guide has two sections and two examples (networks-maps.do, explore.do).
+
+### Gallery pages
+
+Sizes and the time to open in headless Chrome as the build measured them on 15dec2026.  No test holds these numbers.
+
+| Command | Page | Examples | File | Opens in |
+| --- | --- | --- | --- | --- |
+| dash network | `network.html` | 4 | 1.92 MB | 0.16 s |
+| dash map | `map.html` | 5 | 2.04 MB | 0.29 s |
+
+- **Gate (15dec2026):** the closing suites (the whole-suite run and the certification release tier) were not requested and were not run at the close; the stored records were not re-taken.  Each item was held by its own tests as it landed: `test_wp60_truth.cscript` (blocks S00 to S08, release tier from this close), `test_network.py`, `test_map.py`, `test_tools.py`, `test_notebook_network_map.py` (notebook tier), and the option, filter and table tests around them.
+- **Left open:** the five release-tier browser checks of `by()`'s legend and outer y axis (BUGS.md, open); the page-script record of `test_arch_jsvec.py`, which does not yet hold the functions WP-59 and WP-60 added and is re-taken only on the maintainer's word; the served application stays suspended, so none of this package is offered on `dash serve`.
+
+## The WP-52 to WP-60 plan — CLOSED
+
+The plan that began with `dash graph bar` (WP-52) closed on 15dec2026 at version 0.10.0.  dash now draws forty-four `twoway` plot types, Stata's seven `graph bar`, `dot`, `box`, `pie` and `matrix` commands, 114 more of Stata's graph commands (the distribution commands, the graphs from a fitted model, time-series, survival and epidemiology graphs, control charts, multivariate, meta-analysis, power and lasso plots, treatment-effect, item-response, Bayesian and model-averaging graphs, the forest plot and `grmap`'s maps), and sixteen graph types Stata does not have, with tools for exploring any of them.  What is open is listed in BUGS.md and under each package's "Left open" above.
+
 ## Architecture consolidation (ARCH-0 to ARCH-8) — DONE
 
 Not a numbered work package: a consolidation of the code between WP-51 and WP-52, with no change to what a user types or sees but for the fixes it logged.  Plan: `.archplan/PLAN.md`.  Closed 03dec2026 on branch `architecture-consolidation`; reports `.archplan/arch0-report.md` to `arch8-report.md`.

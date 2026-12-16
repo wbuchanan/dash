@@ -19,16 +19,21 @@ its treatment-effect, item-response, Bayesian and model-averaging graphs
 (tebalance, teffects overlap, estat trendplots, estat atetplot, categraph,
 irtgraph, bayesgraph, bmagraph and more),
 the forest plot of a meta-analysis (meta forestplot) and the maps of grmap,
-fourteen graph types Stata does not have (dash hexbin, heatmap, ridgeline,
+sixteen graph types Stata does not have (dash hexbin, heatmap, ridgeline,
 violin, ellipse, strip, stackarea, streamgraph, donut, radialbar, treemap,
-waterfall, candlestick and parallel),
+waterfall, candlestick, parallel, network and map, the last with an
+optional street-map or satellite background),
+tools for exploring a graph (an overview strip, a crosshair, a polygon
+select, an action for a click, and a play button on a slider),
 multi-graph layouts, linked brushing, filter widgets
-(dropdown/multi/slider/range) and KPI cards. Options are written as for
+(dropdown/multi/slider/range) and KPI cards. In all: forty-four twoway
+plot types, Stata's seven graph bar, dot, box, pie and matrix commands,
+114 more of Stata's graph commands, and the sixteen types of dash's own. Options are written as for
 twoway: what twoway refuses is refused, the options dash draws are drawn,
 and the few it does not draw are named in a note -- see `help dash`,
 Differences from twoway and Unsupported Stata twoway options; dash adds
-two options of its own, hover() and table (see `help dash`, dash's own
-options).
+six options of its own, hover(), table and the four tools overview,
+crosshair, polyselect and click() (see `help dash`, dash's own options).
 
 A saved dashboard is one self-contained HTML file, with BokehJS embedded,
 that opens offline, without a server or an internet connection; it is

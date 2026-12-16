@@ -241,7 +241,9 @@
       "radialbar",
       "treemap",
       "waterfall",
-      "parallel"
+      "parallel",
+      "network",
+      "map"
     ],
     "stata_version": "19.5"
   },

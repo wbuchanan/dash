@@ -8035,6 +8035,11 @@ class DashRenderer:
             Complete standalone HTML string for the dashboard.
         """
         layout_opt      = build.get("layout", "auto")
+        # WP-60 60-07: crosshair(linked), one pair of lines for the page,
+        # whatever its layout: before the tabs and the grid are made.
+        if str((self.master_spec.get("build_options") or {}).get(
+                "crosshair") or "").strip() == "linked":
+            _dash_tool_crosshair_link(list(self.figures.values()))
         tabs_str        = build.get("tabs", "").strip()
         filter_position = build.get("filter_position", "top").strip().lower()
         if filter_position not in ("top", "left"):
@@ -8098,10 +8103,6 @@ class DashRenderer:
             # (_dash_graph_options_of).
             return _dash_graph_options_of(graphs, name)
 
-        # WP-60 60-07: crosshair(linked), one pair of lines for the page.
-        if str((self.master_spec.get("build_options") or {}).get(
-                "crosshair") or "").strip() == "linked":
-            _dash_tool_crosshair_link(list(self.figures.values()))
         # One cell per registered name, through the resolver the tab
         # panels and the generated app use as well.
         cells: list[Any] = [

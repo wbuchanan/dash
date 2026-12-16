@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0, in progress
+## 0.10.0, 15dec2026
 
 ### New in WP-60
 
@@ -10,6 +10,9 @@
 - `dash map` takes `tiles(name)`, a background map from a free service: `osm`, `esri imagery`, `esri street`, `esri topo`, `esri gray`, `opentopomap`, `usgs topo` or `usgs imagery`. The page holds the service's address and its credit line, which is always drawn; the reader's browser asks the service for the pictures when the page opens, so the background needs internet (without it the page opens and the areas, points and credit draw on a blank background). Building the page contacts nothing. Over a background the areas are drawn part see-through. `scalebar` draws a scale bar in metres or kilometres on the ground: it allows for the projection's stretch at the latitude in the middle of the view, and follows the zoom.
 - Four tools for exploring a graph, options of any graph command: `overview` draws a small strip of the whole graph under it, with a box to drag that moves and sizes the graph's view (`overview(y)` puts the strip beside the graph for the y axis; `height(#)` is its size in percent of the graph's, 5 to 50); `crosshair` draws lines through the pointer (`crosshair(x)`, `crosshair(y)`, `crosshair(both)`), and `dash build, crosshair(linked)` draws one pair across every graph of the page; `polyselect` adds a polygon select, which reaches markers and areas; `click()` says what a click does: `click(highlight)` selects the thing clicked, `click(filter)` has the page keep the selected rows alone (as `dash build, brush(filter)`), `click(open(varname))` opens the web address the row holds in a string variable in a new tab (an address that does not start with http:// or https:// is not opened), and `click(none)` takes the click away. An overview is not drawn with `by()`, nor on a map, a network or a pie.
 - A slider filter takes `play`: `dash build, filter(year, type(slider) play)` puts a Play button beside the slider that steps it through its values, the page's graphs following each step, and stops at the end; `play(interval(#))` is the time between steps in milliseconds (50 to 10000, 500 without it) and `play(loop)` starts again from the first value. `play` on any other filter type is refused.
+- The help documents `dash network`, `dash map`, the tools for exploring a graph and the play button; the gallery has a page for `dash network` and one for `dash map` (neither with a background map, so opening one contacts no service), and the guide two sections with an example each.
+- Fixed: `dash build, crosshair(linked)` drew no crosshair on a page laid out with `layout(bs: ...)` (BUGS.md, test_tools.py).
+- Fixed: the generated application stopped with a NameError for every graph, because code it copies from the renderer had come to call functions it did not copy (since WP-59; BUGS.md, test_help_claims_8.py).
 
 ## 0.9.0, 15dec2026
 

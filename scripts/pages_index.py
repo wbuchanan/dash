@@ -144,12 +144,14 @@ FAMILY_LABELS = {"graphbar": "graph bar", "hbar": "graph hbar", "graphdot": "gra
                  "radialbar": "dash radialbar", "treemap": "dash treemap",
                  "waterfall": "dash waterfall",
                  "candlestick": "dash candlestick",
-                 "parallel": "dash parallel"}
+                 "parallel": "dash parallel",
+                 # WP-60: networks and maps.
+                 "network": "dash network", "map": "dash map"}
 #: The pages of the graph types Stata does not have: there is no Stata
 #: graph to put beside dash's, so a page holds dash's graphs alone.
 OWN_PAGES = ("hexbin", "heatmap", "ridgeline", "violin", "ellipse", "strip",
              "stackarea", "streamgraph", "donut", "radialbar", "treemap",
-             "waterfall", "candlestick", "parallel")
+             "waterfall", "candlestick", "parallel", "network", "map")
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
 #: they are the same).
 START = "<!-- dash-gallery:start -->"

@@ -1616,13 +1616,14 @@ class TestDashSetupHelpMatchesTheAdo:
 
         WP-29 P0.19: pip runs only through dash_setup_lib.py, whose
         pip_install_argv is its one pip vector; dash_setup.ado calls it as
-        _dash_setup_pip, twice (packaging, then each missing package)."""
+        _dash_setup_pip, three times (packaging, each missing package,
+        and each missing optional package asked for, WP-60)."""
         lines = _read(_SETUP_ADO).splitlines()
         assert not [ln for ln in lines if '"pip", "install"' in ln
                     or "ssc install" in ln.split("//", 1)[0]]
         installs = [i for i, ln in enumerate(lines)
                     if re.match(r"\s*_dash_setup_pip\b", ln)]
-        assert len(installs) == 2, installs
+        assert len(installs) == 3, installs
         for i in installs:
             j = i - 1
             while not lines[j].lstrip().startswith("capture "):
@@ -1632,10 +1633,17 @@ class TestDashSetupHelpMatchesTheAdo:
             # Flipped (WP-31 I3): the import runs off the working directory,
             # so its rc is kept before sys.path is put back; the branch is
             # the same failed import's.
-            assert [ln.strip() for ln in lines[j + 1:j + 4]] == [
+            after = [ln.strip() for ln in lines[j + 1:j + 5]]
+            assert after[:2] == [
                 "local _imp_rc = _rc",
-                "python: import sys; sys.path[:] = _dash_sp",
-                "if `_imp_rc' != 0 {"], (i + 1, cap)
+                "python: import sys; sys.path[:] = _dash_sp"], (i + 1, cap)
+            # An optional package's branch opens on the failed import and
+            # on the package having been asked for (WP-60).
+            if after[2] == "local _asked : list pkg in opt_ask":
+                assert after[3].startswith("if `_imp_rc' != 0 & "), (
+                    i + 1, after[3])
+            else:
+                assert after[2] == "if `_imp_rc' != 0 {", (i + 1, cap)
         lib = _read(os.path.join(_ROOT, "dash_setup_lib.py"))
         tree = ast.parse(lib)
         holders = sorted(n.name for n in ast.walk(tree)

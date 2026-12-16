@@ -279,11 +279,29 @@ The forest plot of a meta-analysis is typed as for Stata with `dash` in front, a
 
 ## Graph types Stata does not have
 
-Fourteen graph types have no Stata command of their own and are typed with `dash` in front like any other graph: `dash hexbin` and `dash heatmap` count or summarize the observations in hexagons or in a grid; `dash ridgeline`, `dash violin` and `dash strip` show a variable's distribution in each group; `dash ellipse` draws a confidence ellipse; `dash stackarea` and `dash streamgraph` stack series over time; `dash donut`, `dash radialbar`, `dash treemap` and `dash waterfall` show the parts of a total; `dash candlestick` draws opening, high, low and closing prices; and `dash parallel` draws each observation as a line across several variables. Each takes `if`, `in`, weights, `by()`, `name()` and the title, axis and legend options of the other graphs, and joins a dashboard with them. `help dash` lists the options of each.
+Sixteen graph types have no Stata command of their own and are typed with `dash` in front like any other graph. Networks and maps have the next section to themselves; the other fourteen are these: `dash hexbin` and `dash heatmap` count or summarize the observations in hexagons or in a grid; `dash ridgeline`, `dash violin` and `dash strip` show a variable's distribution in each group; `dash ellipse` draws a confidence ellipse; `dash stackarea` and `dash streamgraph` stack series over time; `dash donut`, `dash radialbar`, `dash treemap` and `dash waterfall` show the parts of a total; `dash candlestick` draws opening, high, low and closing prices; and `dash parallel` draws each observation as a line across several variables. Each takes `if`, `in`, weights, `by()`, `name()` and the title, axis and legend options of the other graphs, and joins a dashboard with them. `help dash` lists the options of each.
 
 In the dashboard below, choose an origin in the filter: the treemap and the hexagons are counted again from the cars that are kept. The scatter, the parallel coordinates and the treemap are linked: drag a box in the scatter and the same cars' lines are picked out in the parallel coordinates; click a rectangle of the treemap and its cars are picked out in both. Where a type has a rise and a fall, they are blue and orange, never red and green.
 
 @example own-types 1100
+
+## Networks and maps
+
+`dash network` draws a diagram of nodes and the links between them. Each link is a row with two variables that name its two ends: rows of the data in memory (`dash network from to`), of a dataset on disk (`using`), or of a frame (`edges(frame, from() to())`); `adjacency` reads a square table instead. `nodes(source, id())` names a table of the nodes, whose variables can size, colour and label them (`nsize()`, `ncolor()`, `nlabel()`); `ewidth()`, `ecolor()` and `elabel()` do the same for the links, `directed` draws arrowheads and `curved` arcs. `layout()` chooses how the nodes are placed. Click a node to pick out its links.
+
+`dash map` draws the areas of a shape dataset, as `spshape2dta` writes one, each filled by the class of its value in the data in memory: `dash map sales using shapes.dta, id(id)`. The classes follow `grmap`'s rules and names (`clmethod()`, `clnumber()`, `clbreaks()`), and `continuous` shades by the value itself. `points(latitude longitude)` draws places over the areas, or alone. The coordinates must be degrees of longitude and latitude. `scalebar` draws a distance on the ground that follows the zoom. Areas and points are rows of your data, so filters and linked selections reach them.
+
+`tiles(osm)`, or another of the eight names in `help dash`, puts a street map, a satellite picture or a terrain map behind the areas. The page you save holds only the map service's address and its credit line: a reader's browser fetches the background when the page is opened, so it needs an internet connection, and without one the page still opens and draws your areas and points. The example below has no background, so it reads nothing from the internet.
+
+@example networks-maps 420
+
+## Tools for exploring a graph
+
+Four options add a tool to any graph. `overview` draws a small strip of the whole graph under it with a box over the part on show: drag the box or its ends to move through a long series. `crosshair` draws lines through the pointer, and `dash build, crosshair(linked)` draws one pair across every graph of the page, so the pointer over one graph marks the same place on the others. `polyselect` adds a polygon select to the toolbar for picking out a group no box fits. `click()` says what a click does: `click(highlight)` selects what was clicked, `click(filter)` keeps the selected rows alone, `click(open(urlvar))` opens the web address the row holds in a new tab, and `click(none)` turns the click off.
+
+A slider filter takes a play button: `filter(year, type(slider) play)`. Pressed, it steps the slider through its values and every graph follows; `play(interval(150))` sets the milliseconds between steps and `play(loop)` starts again at the end.
+
+@example explore 720
 
 ## Jupyter notebooks
 

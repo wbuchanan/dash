@@ -2278,7 +2278,9 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         # A graph's data table under its figure (WP-31 H2t).
         tbl = getattr(figures[name], "_dash_table", None)
         # WP-60 60-07: its overview strip, under it (x) or beside it (y).
-        _ov = _dash_tool_overview_strip(figures[name])
+        # (A generated app holds this function's copy and no tools.)
+        _ov = (_dash_tool_overview_strip(figures[name])
+               if "_dash_tool_overview_strip" in globals() else None)
         if _ov and _ov[1] == "x":
             tbl = (_ov[0],) + tuple(tbl or ())
         _nom = getattr(figures[name], "_dash_nominal_px", None)

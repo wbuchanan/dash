@@ -7,7 +7,7 @@ it runs.
 
 | File | One row is | Rows |
 |---|---|---|
-| `options.tsv` | an option of a plot or of the graph | 298 |
+| `options.tsv` | an option of a plot or of the graph | 304 |
 | `suboptions.tsv` | a sub-option, once in each family that takes it | 312 |
 | `plot_types.tsv` | a plot type | 44 |
 

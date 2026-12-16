@@ -91,7 +91,7 @@ _AUTO = pd.DataFrame({
 # Both render modes
 # ---------------------------------------------------------------------------
 
-from conftest import render_models  # noqa: E402
+from conftest import is_key_proxy, render_models  # noqa: E402
 from common_helpers import json_reader  # noqa: E402,F401
 
 
@@ -566,7 +566,10 @@ class TestLpolyGrid:
         got = _saved(tmp_path, [{"type": "lpoly", "yvar": "death",
                                  "xvar": "pop", "options": {"bwidth": "5"}}],
                      df=df)[0]
-        drawn = [d for d in _data_with(got, "x_lp", "y_lp")]
+        # (The legend key's stand-in for a layer with no row is not the
+        # layer: is_key_proxy.)
+        drawn = [d for d in _data_with(
+            [r for r in got if not is_key_proxy(r)], "x_lp", "y_lp")]
         assert drawn and all(len(d["x_lp"]) == 0 for d in drawn)
 
     def test_n_above_the_rows_is_capped_at_them(self, tmp_path):

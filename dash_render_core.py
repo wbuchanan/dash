@@ -5656,7 +5656,10 @@ def _dash_layer_rows_vars(plot):
     t = str(plot.get("type", "") or "").strip().lower()
     if t in _DASH_ROWS_NONE or t in _DASH_ROWS_CC_TYPES:
         return out
-    if t.startswith("c_") or t == "gmatrix" or t in _DASH_EXTRA_TYPES:
+    # (The table of the types Stata does not have is the saved page's:
+    # a generated app, which holds this function's copy, has none.)
+    if (t.startswith("c_") or t == "gmatrix"
+            or t in globals().get("_DASH_EXTRA_TYPES", ())):
         # (A type Stata does not have, WP-59, names its own columns for
         # the axes: _dash_extra_hull.)
         # A command form's layer (WP-54) draws the page function's

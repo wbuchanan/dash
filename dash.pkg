@@ -24,16 +24,23 @@ d categraph, irtgraph, bayesgraph, bmagraph and the others, from Stata's
 d own numbers),
 d the forest plot of a meta-analysis (meta forestplot) and the maps of
 d grmap,
-d fourteen graph types Stata does not have (hexbin, heatmap, ridgeline,
+d sixteen graph types Stata does not have (hexbin, heatmap, ridgeline,
 d violin, ellipse, strip, stackarea, streamgraph, donut, radialbar,
-d treemap, waterfall, candlestick, parallel),
+d treemap, waterfall, candlestick, parallel, network, and map with an
+d optional street-map or satellite background),
+d tools for exploring a graph (an overview strip, a crosshair, a
+d polygon select, an action for a click, a play button on a slider),
 d multi-graph layouts, linked brushing, filter widgets
-d (dropdown/multi/slider/range) and KPI cards.  Options are written as
+d (dropdown/multi/slider/range) and KPI cards.  In all: forty-four
+d twoway plot types, Stata's seven graph bar, dot, box, pie and matrix
+d commands, 114 more of Stata's graph commands, and the sixteen types
+d of dash's own.  Options are written as
 d for twoway: what twoway refuses is refused, the options dash draws are
 d drawn, and the few it does not draw are named in a note -- see
 d -help dash-, Differences from twoway and Unsupported Stata twoway
-d options, and Stata's other graph commands; dash adds two options of
-d its own, hover() and table (see -help dash-, dash's own options).
+d options, and Stata's other graph commands; dash adds six options of
+d its own, hover(), table and the four tools overview, crosshair,
+d polyselect and click() (see -help dash-, dash's own options).
 d
 d A saved dashboard is one self-contained HTML file, with BokehJS
 d embedded, that opens offline, without a server or an internet
@@ -52,7 +59,7 @@ d dependencies and installs the missing Python packages; where the
 d Python refuses pip installs (PEP 668), -dash_setup, venv(path)-
 d sets up a private environment instead.
 d
-d Version: 0.9.0  15dec2026
+d Version: 0.10.0  15dec2026
 d Distribution-Date: 20261215
 d Author: Billy Buchanan
 d Support: william@williambuchanan.net
@@ -94,6 +101,8 @@ d KW: treemap
 d KW: waterfall chart
 d KW: candlestick
 d KW: parallel coordinates
+d KW: network diagram
+d KW: map
 d KW: dashboard
 d KW: bokeh
 d KW: interactive graphics

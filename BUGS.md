@@ -7880,6 +7880,18 @@
   - Suggested fix: Let the value axis hold where each label ends: the bar's end and the label's height (its width when the bars lie).
   - Resolution: Fixed 15dec2026. Pinned by test_extra_types.py::TestTreemapAndWaterfall::test_a_waterfalls_running_total and TestTheLayers::test_a_waterfalls_bars_and_connectors (seen failing before the fix). The gallery page rebuilt and looked at: every label whole, standing and lying.
 
+- [x] Title: dash build, crosshair(linked) drew no crosshair on a page laid out with layout(bs: ...)
+  - File Names and Line Numbers: dash_render_renderer.py _assemble_layout
+  - Description: Found 15dec2026 (WP-60 60-09) on the guide's example of the tools, a `layout(bs: series=7 pairs=5)` page built with `crosshair(linked)`: the page held no crosshair at all. The lines were attached after the point where a Bootstrap layout's page is written, so only the other layouts had them. Never in a released version (the option came in WP-60 60-07).
+  - Suggested fix: Attach the page's pair of lines before any layout branch.
+  - Resolution: Fixed 15dec2026. Pinned by test_tools.py::TestCrosshair::test_one_pair_of_lines_for_the_page, which now builds the page under layout(auto) and layout(bs: ...) (seen failing on the bs page before the fix). The guide page rebuilt and checked in headless Chrome.
+
+- [x] Title: The generated application stopped with NameError for every graph: code it copies from the renderer called functions it did not copy
+  - File Names and Line Numbers: dash_render_serve.py (the list of copied functions); dash_render_core.py _dash_layer_rows_vars; dash_render_layout.py _dash_layout_cell
+  - Description: Found 15dec2026 (WP-60 60-09) by test_help_claims_8.py::TestNoLayerNeedsScipyOrStatsmodels, which builds the application for every plot type and had not been run since WP-59. Four calls reached names the application's copy did not hold: `_dash_shape_row` (called from the legend's `_dash_layer_series` since WP-59 59-07, e64c99bb), the table `_DASH_EXTRA_TYPES` (read by `_dash_layer_rows_vars` since WP-59), `_dash_key_label_em` (the colour key, WP-59), and WP-60's `_dash_tool_click_var` and `_dash_tool_overview_strip`. Saved pages and notebooks were not affected.
+  - Suggested fix: Copy the three self-contained functions with the code that calls them; read the table and the overview strip only where they exist, since the application draws neither the graph types Stata does not have nor the tools.
+  - Resolution: Fixed 15dec2026. Pinned by test_help_claims_8.py::TestNoLayerNeedsScipyOrStatsmodels (seen failing on all 77 layers before the fix, passing after).
+
 - [ ] Title: Five release-tier browser checks of by()'s legend and outer y axis fail on the saved page (found failing on c0cb372a, before WP-59 59-03's changes)
   - File Names and Line Numbers: test/test_legend_span_browser.py TestByLegendWithoutSpan::test_3_oclock_is_centred_on_the_panels_height, TestByLegendInAHole::test_the_legend_sits_at_its_compass_in_the_hole (three positions); test/test_by_axes_keys_browser.py::test_the_png_holds_the_pages_ink[stcolor]
   - Description: Found 15dec2026 while checking a by() colour key fix; the same five fail on the commit before it, so they are not that fix's. Measured: the 3 o'clock legend's canvas ends 1 px short of the panels' right (1060.6 against 1061.6); a legend in an at() hole ends 13.5 px left of its hole's right edge (1369.1 against 1382.6); the saved PNG of `dash_by_yaxis_0` holds 480 dark px where the page holds 135. These tests run only in the release tier, so the commit that broke them is not known.

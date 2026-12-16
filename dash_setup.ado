@@ -16,7 +16,7 @@
 *!                      | optional(names)]
 *!
 *! Author:  (see dash.sthlp)
-*! Version: 0.9.0  15dec2026
+*! Version: 0.10.0  15dec2026
 
 program define dash_setup, rclass
     // WP-30 P1.35: the Stata floor first, before `version', so an older
