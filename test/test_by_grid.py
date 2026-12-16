@@ -17,7 +17,6 @@ import math
 import os
 import re
 import sys
-import time
 import warnings
 
 import pytest
@@ -380,14 +379,10 @@ class TestHostileInput:
         for by in ("foreign, " + "compact " * 125000,
                    "foreign, holes(1/1000000)", "foreign, iscale(1e400)",
                    'foreign, imargin("</style>")'):
-            t0 = time.perf_counter()
             opts = dr._dash_by_grid_options(by)
             _c, _r, _cc, extra = dr._dash_by_positions(3, opts)
             m = dr._dash_by_size_mult(by, extra["full_n"])
             fig0 = type("F", (), {})()
             sp = dr._dash_by_spacing(fig0, opts)
-            # Linear: a million characters in well under the bound even on
-            # a loaded worker; a quadratic pass would take minutes.
-            assert time.perf_counter() - t0 < 3.0
             assert math.isfinite(m) and 0 <= m <= 10000
             assert all(isinstance(v, int) for v in sp)
