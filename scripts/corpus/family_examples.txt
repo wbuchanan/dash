@@ -1384,13 +1384,16 @@ meta forestplot, crop(-.2 .6) nowmarkers
 # United States in 1990: homicide1990.dta, which is spset, and its shapes,
 # homicide1990_shp.dta, which the copy line puts beside the graphs (the
 # gallery's build reads both from its dataset cache: datasets.rewrite_setup).
+# grmap sizes this map's graph 8.06 by 4 inches, wider than half a page:
+# xsize() and ysize() give each example the same shape at 5.5 inches, so
+# Stata's graph and dash's stand side by side.
 data: auto
 fit: webuse homicide1990, clear
 fit: copy "https://www.stata-press.com/data/r19/homicide1990_shp.dta" "homicide1990_shp.dta", replace
-grmap hrate
-grmap hrate, clmethod(custom) clbreaks(0 5 10 20 65) fcolor(Blues)
-grmap hrate, clmethod(eqint) clnumber(5) fcolor(Reds) legstyle(2)
-grmap poverty, clnumber(5) fcolor(Greens) osize(vvthin ..) title("Poverty, 1990") legend(position(5))
+grmap hrate, xsize(5.5) ysize(2.73)
+grmap hrate, clmethod(custom) clbreaks(0 5 10 20 65) fcolor(Blues) xsize(5.5) ysize(2.73)
+grmap hrate, clmethod(eqint) clnumber(5) fcolor(Reds) legstyle(2) xsize(5.5) ysize(2.73)
+grmap poverty, clnumber(5) fcolor(Greens) osize(vvthin ..) title("Poverty, 1990") legend(position(5)) xsize(5.5) ysize(2.73)
 
 # ---- WP-59: the graph types Stata does not have.  Each line is the
 # ---- command as a notebook's dash cell takes it; its page shows dash's

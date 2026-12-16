@@ -201,10 +201,10 @@ FAMILY_PAGES = {"gbar": "graphbar", "ghbar": "hbar", "gdot": "graphdot",
                 "gbox": "box", "ghbox": "hbox", "gpie": "pie",
                 "gmatrix": "matrix"}
 #: The pages whose graphs are wider than half a page (WP-58: a forest
-#: plot is as wide as Stata sizes it, a map as wide as its shapes): each
-#: example's two panels are laid one above the other, not side by side
-#: (panel_page).
-STACKED_PAGES = ("metaforestplot", "grmap")
+#: plot is as wide as Stata sizes it): each example's two panels are laid
+#: one above the other, not side by side (panel_page).  A map's are side
+#: by side, as every other page's.
+STACKED_PAGES = ("metaforestplot",)
 #: The pages of the four commands that are twoway plot types too (WP-54):
 #: twoway's pages keep the bare names.
 COMMAND_PAGES = {"histogram": "histogramcmd", "hist": "histogramcmd",
