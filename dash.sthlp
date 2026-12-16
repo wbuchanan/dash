@@ -5639,7 +5639,7 @@ after {cmd:else} and a one-line {cmd:if}'s condition:
 {p2col:{cmd:cchart}, {cmd:pchart}, {cmd:rchart}, {cmd:xchart}, {cmd:shewhart}, {cmd:serrbar}, {cmd:cusum}, {cmd:screeplot}, {cmd:scree}, {cmd:loadingplot}, {cmd:scoreplot}, {cmd:biplot}, {cmd:cluster dendrogram}, {cmd:cluster tree}, {cmd:cabiplot}, {cmd:caprojection}, {cmd:mcaplot}, {cmd:mcaprojection}, {cmd:mdsconfig}, {cmd:mdsshepard}, {cmd:procoverlay}, {cmd:meta funnelplot}, {cmd:meta labbeplot}, {cmd:meta galbraithplot}, {cmd:estat bubbleplot}, {cmd:coefpath}, {cmd:cvplot}, {cmd:bicplot}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:tebalance box}, {cmd:tebalance density}, {cmd:teffects overlap}, {cmd:teoverlap}, {cmd:lateoverlap}, {cmd:latebalance density}, {cmd:estat trendplots}, {cmd:estat grangerplot}, {cmd:estat atetplot}, {cmd:estat effectsplot}, {cmd:categraph histogram}, {cmd:categraph gateplot}, {cmd:categraph iateplot}, {cmd:irtgraph icc}, {cmd:irtgraph tcc}, {cmd:irtgraph iif}, {cmd:irtgraph tif}, {cmd:bayesgraph trace}, {cmd:bayesgraph ac}, {cmd:bayesgraph cusum}, {cmd:bayesgraph histogram}, {cmd:bayesgraph kdensity}, {cmd:bayesgraph matrix}, {cmd:bayesgraph diagnostics}, {cmd:bmagraph pmp}, {cmd:bmagraph msize}, {cmd:bmagraph varmap}, {cmd:bmagraph coefdensity}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:meta forestplot}, {cmd:meta forest}, {cmd:grmap}}the same, with {cmd:dash} in front{p_end}
-{p2col:{cmd:hexbin}, {cmd:sunflower}, {cmd:heatmap}, {cmd:ridgeline}, {cmd:violin}, {cmd:ellipse}, {cmd:strip}, {cmd:stackarea}, {cmd:streamgraph}, {cmd:donut}, {cmd:radialbar}, {cmd:treemap}, {cmd:waterfall}, {cmd:candlestick}, {cmd:parallel}}the same, with {cmd:dash} in front{p_end}
+{p2col:{cmd:hexbin}, {cmd:sunflower}, {cmd:heatmap}, {cmd:ridgeline}, {cmd:violin}, {cmd:ellipse}, {cmd:strip}, {cmd:stackarea}, {cmd:streamgraph}, {cmd:donut}, {cmd:radialbar}, {cmd:treemap}, {cmd:waterfall}, {cmd:candlestick}, {cmd:parallel}, {cmd:network}, {cmd:map}}the same, with {cmd:dash} in front{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:export}, {cmd:expor}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:combine}}skipped{p_end}
 {p2col:{cmd:graph} or {cmd:gr}, then {cmd:save}}skipped{p_end}
@@ -5723,7 +5723,10 @@ A line that begins with one of the graph types Stata does not have
 ({cmd:hexbin}, {cmd:treemap} and the others) and goes on is sent to
 {cmd:dash}.  The lines of the community-contributed {cmd:parallel}
 command -- {cmd:parallel setclusters}, {cmd:parallel do} and its other
-subcommands, and its prefix form before a colon -- are left to Stata.
+subcommands, and its prefix form before a colon -- are left to Stata.  So
+are the lines of the community-contributed {cmd:network} suite for network
+meta-analysis ({cmd:network setup}, {cmd:network meta}, {cmd:network forest}
+and its other subcommands).
 
 {pstd}
 Stata's echo of each command in the cell's output shows it as rewritten:

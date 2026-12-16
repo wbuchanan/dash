@@ -90,9 +90,11 @@ dash (scatter mpg weight) (lfit mpg weight), title("MPG vs Weight") saving(fit.h
 
 In a Jupyter notebook that runs Stata through Stata's own Python link
 (`stata_setup.config()` and the `%%stata` magic), dash can draw each cell's
-twoway graphs in the notebook, each in a frame below the cell's text.
+graphs in the notebook, each in a frame below the cell's text: twoway's,
+Stata's other graph commands', and the graph types Stata does not have.
+The commands are typed as Stata takes them, or by a dash graph type's name.
 `%stata dash notebook, on` loads dash's notebook magics and turns the switch
-on, so that every later `%%stata` cell's twoway graphs are drawn by dash;
+on, so that every later `%%stata` cell's graphs are drawn by dash;
 `%%stata -nodash` runs one cell through Stata's twoway, and `%dash off` turns
 the switch off. In those cells `graph export`, `graph combine`, `graph save`
 and `graph display` are skipped, with a note below the graphs.

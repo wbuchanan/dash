@@ -50,27 +50,32 @@ PAGE = os.path.join(EXAMPLES, "jupyter-notebook.html")
 RECORD = os.path.join(EXAMPLES, "NOTEBOOK-BUILD.md")
 SETUP_TAG = "dash-setup"
 
-#: The published notebook (section 51-08 D-51-08.g): two dash frames, one
-#: unnamed graph and one dash build page (P4-8).
+#: The published notebook (section 51-08 D-51-08.g; widened 16dec2026 from
+#: twoway alone to Stata's other graph commands and the graph types Stata
+#: does not have): one graph a cell, each in its frame, and one dash build
+#: page (P4-8).
 CELLS = [
     ("markdown", [
-        "# twoway graphs in a Jupyter notebook, drawn by dash",
+        "# Stata graphs in a Jupyter notebook, drawn by dash",
         "",
         "This notebook runs Stata through Stata's own Python link and has "
-        "`dash` draw each cell's `twoway` graphs in the notebook: one graph "
-        "and one `dash build` page, each in its frame below the cell's "
-        "text.  Each graph's toolbar can zoom and save a PNG.",
+        "`dash` draw each cell's graphs in the notebook, each in its frame "
+        "below the cell's text: `twoway` graphs, Stata's other graph "
+        "commands, graphs from a fitted model, and graph types Stata does "
+        "not have.  Each graph's toolbar can zoom and save a PNG.",
         "",
         "Start Stata in this notebook first, with stata_setup.config() as "
         "Stata's PyStata documentation describes.",
     ]),
     ("markdown", [
         "`dash notebook, on` loads `%dash` and `%%dash` and turns the "
-        "switch on: from here on, every `%%stata` cell's twoway graphs are "
+        "switch on: from here on, every `%%stata` cell's graphs are "
         "drawn by `dash`.",
     ]),
     ("code", ["%%stata", "dash notebook, on"]),
     ("markdown", [
+        "## twoway graphs",
+        "",
         "The cell's graph shows below its text.  `graph export` cannot use "
         "a graph `dash` draws, so it is skipped, with a note naming its "
         "line.",
@@ -83,17 +88,79 @@ CELLS = [
         "graph export mileage.png, replace",
     ]),
     ("markdown", [
+        "## Stata's other graph commands",
+        "",
+        "The commands are typed as Stata takes them.  A bar chart of means:",
+    ]),
+    ("code", [
+        "%%stata",
+        'graph bar (mean) mpg, over(rep78) title("Mean mileage by repair '
+        'record")',
+    ]),
+    ("markdown", ["A box plot:"]),
+    ("code", ["%%stata", "graph box mpg, over(foreign)"]),
+    ("markdown", ["A distribution command, the normal quantile plot:"]),
+    ("code", ["%%stata", "qnorm mpg"]),
+    ("markdown", [
+        "## Graphs from a fitted model",
+        "",
+        "A postestimation graph is drawn from the model fitted before it, "
+        "here the residuals against the fitted values:",
+    ]),
+    ("code", [
+        "%%stata",
+        "quietly regress price mpg weight i.foreign",
+        "rvfplot, yline(0)",
+    ]),
+    ("markdown", ["The margins Stata last computed:"]),
+    ("code", [
+        "%%stata",
+        "quietly margins foreign, at(mpg = (15(5)35))",
+        "marginsplot",
+    ]),
+    ("markdown", ["Survivor curves, after `stset`:"]),
+    ("code", [
+        "%%stata",
+        "sysuse cancer, clear",
+        "quietly stset studytime, failure(died)",
+        "sts graph, by(drug)",
+    ]),
+    ("markdown", [
+        "## Graph types Stata does not have",
+        "",
+        "`dash` draws sixteen graph types of its own.  Each is typed by its "
+        "name, as a Stata graph command would be.  A violin plot:",
+    ]),
+    ("code", ["%%stata", "sysuse auto, clear", "violin mpg, over(foreign)"]),
+    ("markdown", ["A ridgeline plot, one density for each repair record:"]),
+    ("code", ["%%stata", "ridgeline mpg, over(rep78)"]),
+    ("markdown", [
+        "A treemap, each tile's area the total price of its group:",
+    ]),
+    ("code", [
+        "%%stata",
+        "treemap price, over(rep78) over(foreign) labels(value)",
+    ]),
+    ("markdown", ["Hexagonal bins, coloured by how many cars each holds:"]),
+    ("code", ["%%stata", "hexbin mpg weight"]),
+    ("markdown", [
+        "## A dashboard in a cell",
+        "",
         "A graph with `name()` is registered, not drawn; `dash build` "
         "draws every registered graph on one page, which shows in the "
-        "cell.",
+        "cell.  The page can mix Stata's graph types with `dash`'s own.",
     ]),
     ("code", [
         "%%stata",
         "scatter price weight, name(g1)",
-        "scatter mpg weight, name(g2)",
+        "donut, over(rep78) name(g2)",
+        "graph bar (mean) price, over(foreign) name(g3)",
+        "radialbar price, over(rep78) name(g4)",
         "dash build, saving(cars.html) replace",
     ]),
     ("markdown", [
+        "## Stata's own picture",
+        "",
         "`%%stata -nodash` runs one cell through Stata's own twoway.",
     ]),
     ("code", ["%%stata -nodash", "twoway scatter mpg weight"]),
