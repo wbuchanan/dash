@@ -1523,7 +1523,7 @@ def load_app(path, name, draw=True):
 # ============================================================
 # The suite runs under two interpreters, with different libraries (WP-25):
 #
-#   stata   /opt/anaconda3/bin/python3, Stata's c(python_exec): the Python
+#   stata   /Users/billy/anaconda3/bin/python, Stata's c(python_exec): the Python
 #           every Stata-built dashboard is rendered with, so the one that
 #           ships
 #   dev     Python 3.14 with the newer pins (test/requirements-dev.txt)

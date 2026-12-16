@@ -3,9 +3,9 @@ shipped scheme (WP-53 T-53.10, SC-1): the fills, outlines, line widths
 and marker sizes read from Stata's own SVG, beside the p# colours of
 test/fixtures/scheme_truth.json and the intensity that explains each fill.
 
-    /opt/anaconda3/bin/python3 scripts/extract_family_scheme_chain.py do <folder>
+    /Users/billy/anaconda3/bin/python scripts/extract_family_scheme_chain.py do <folder>
         writes <folder>/chain.do; run it there with scripts/stata_slot.sh
-    /opt/anaconda3/bin/python3 scripts/extract_family_scheme_chain.py read <folder>
+    /Users/billy/anaconda3/bin/python scripts/extract_family_scheme_chain.py read <folder>
         reads <folder>/<scheme>-<family>.svg and writes
         test/fixtures/family_scheme_chain_truth.json
 

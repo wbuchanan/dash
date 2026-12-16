@@ -399,7 +399,7 @@ _dash_python_ok "   "
 assert r(ok) == 0
 display "ENV-02 PASS: a blank python_exec is not available"
 
-_dash_python_ok "/opt/anaconda3/bin/python3"
+_dash_python_ok "/Users/billy/anaconda3/bin/python"
 assert r(ok) == 1
 display "ENV-03 PASS: a path is available"
 

@@ -1,7 +1,7 @@
 """test_date_range.py -- a date past 2262 no longer empties its variable (WP-25).
 
 Measured 24sep2026 under the interpreter Stata renders every dashboard with
--- ``c(python_exec)``, /opt/anaconda3/bin/python3: pandas 2.3.3, numpy
+-- ``c(python_exec)``, /Users/billy/anaconda3/bin/python: pandas 2.3.3, numpy
 2.3.5, bokeh 3.8.0 -- and under the development one (a newer stack:
 pandas 3.0.1, numpy 2.4.3, bokeh 3.9.0):
 

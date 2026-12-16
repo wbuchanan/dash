@@ -1030,7 +1030,7 @@ class TestBokehVersion:
         ``createTextNode`` for string children are the same code as 3.9.0's.
         Steps 2 and 3 were run on 3.8.0 on 24sep2026 (WP-25, when the suite
         first ran under Stata's interpreter): pages built by
-        ``/opt/anaconda3/bin/python3`` with bokeh 3.8.0 and the label above
+        ``/Users/billy/anaconda3/bin/python`` with bokeh 3.8.0 and the label above
         on ``y``, a saved page and the served app run as ``dash serve``
         runs it (MathJax loaded), were opened in Chromium and a point
         hovered.  In both the axis title showed the literal text, the

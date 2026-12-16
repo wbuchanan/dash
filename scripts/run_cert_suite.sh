@@ -27,7 +27,7 @@
 # release gate and a work package's closeout).
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-PYTHON="${PYTHON:-/opt/anaconda3/bin/python3}"
+PYTHON="${PYTHON:-/Users/billy/anaconda3/bin/python}"
 cr="$(printf '\r')"
 nl='
 '

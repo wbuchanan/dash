@@ -127,9 +127,9 @@ class TestCommandIdentity:
         ex = [_ex("e1")]
         monkeypatch.delenv("DASH_CORPUS_PYTHON_EXEC", raising=False)
         assert "python_exec" not in dash_run.do_text(ex, str(tmp_path), str(tmp_path), _ROOT)
-        monkeypatch.setenv("DASH_CORPUS_PYTHON_EXEC", "/opt/anaconda3/bin/python3")
+        monkeypatch.setenv("DASH_CORPUS_PYTHON_EXEC", "/Users/billy/anaconda3/bin/python")
         text = dash_run.do_text(ex, str(tmp_path), str(tmp_path), _ROOT)
-        assert 'set python_exec "/opt/anaconda3/bin/python3"' in text.split("\n")
+        assert 'set python_exec "/Users/billy/anaconda3/bin/python"' in text.split("\n")
         assert "permanently" not in text
 
     def test_a_mismatched_pair_is_refused(self, tmp_path):

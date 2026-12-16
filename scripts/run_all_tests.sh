@@ -33,7 +33,7 @@
 # (make test-release) is not part of it.
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-PYTHON="${PYTHON:-/opt/anaconda3/bin/python3}"
+PYTHON="${PYTHON:-/Users/billy/anaconda3/bin/python}"
 base="${DASH_BASELINE:-stata}"
 max="${DASH_MAX_WORKERS:-12}"
 pw="${PYTEST_WORKERS:-12}"

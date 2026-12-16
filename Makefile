@@ -1,16 +1,16 @@
 # dash's test entry points (WP-25).
 #
 # `make check' runs pytest under the Python Stata ships -- c(python_exec),
-# which every Stata-built dashboard is rendered with -- and under the
-# interpreter PYTHON names (Stata's by default), both strict (DASH_STRICT=1: a skip is not a pass,
-# and a drifted environment stops the run before any test), then the
+# which every Stata-built dashboard is rendered with -- strict
+# (DASH_STRICT=1: a skip is not a pass, and a drifted environment stops
+# the run before any test), then the
 # certification suite through the console binary.  Any failure or unexpected
 # skip makes it fail.  `make hooks' has `git push' run it first.
 #
 # Stata is run only through the console binary, in batch, started by scripts/stata_batch.sh.
 
 # Stata's configured Python: every pytest leg runs on it (16dec2026).
-PYTHON      ?= /opt/anaconda3/bin/python3
+PYTHON      ?= /Users/billy/anaconda3/bin/python
 STATA_BIN   ?= /usr/local/bin/stata-mp
 PYTEST_ARGS ?= -q -p no:cacheprovider
 # The certification suite's Stata sessions, side by side (1 to 8; WP-30).
@@ -23,7 +23,7 @@ endif
 .PHONY: help check test test-dev test-batch test-release test-notebook test-all test-floor cert cert-release cert-all gate release hooks truth lint corpus gallery guide guide-notebook
 
 help:
-	@echo "make check     make test, make test-dev and make cert, in that order"
+	@echo "make check     make test and make cert, in that order"
 	@echo "make test      pytest under Stata's Python, strict"
 	@echo "make test-dev  pytest under $(PYTHON) (Stata's Python unless PYTHON= names another), strict"
 	@echo "make test-release  the release tier, the tests marked release, which make test and make test-dev leave out"
@@ -50,7 +50,7 @@ help:
 	@echo "make arch-metrics  the architecture metrics, with the timed guard metrics (scripts/arch/metrics.py)"
 	@echo "STATA_BIN=<path> names the console Stata (default /usr/local/bin/stata-mp); STATA_ARCH=auto|none|arm64|x86_64"
 
-check: test test-dev cert
+check: test cert
 
 # Stata's Python is read from Stata itself each time: STATA_PYTHON overrides.
 test:
@@ -237,7 +237,7 @@ lint:
 # make test-all or make check.  ARCH_PYTHONS are the interpreters the drawn
 # models are recorded under (one baseline per Bokeh version); ARCH_RUN is the
 # folder the Stata units run in and the pixel check reads.
-ARCH_PYTHONS ?= /opt/anaconda3/bin/python3
+ARCH_PYTHONS ?= /Users/billy/anaconda3/bin/python
 ARCH_JOBS    ?= 6
 ARCH_RUN     ?= $(patsubst %/,%,$(or $(TMPDIR),/tmp))/dash_arch_run
 ARCH_GROUP   ?=

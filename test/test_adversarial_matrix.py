@@ -2139,7 +2139,7 @@ def lenient_live_app(tmp_path_factory):
 class TestSessionOriginUnderALenientBokeh:
     """Bokeh before 3.9 admitted a websocket origin whose host merely
     begins with an allowed one.  Measured 24sep2026 with pytest under
-    Stata's own interpreter, /opt/anaconda3/bin/python3 with bokeh 3.8.0:
+    Stata's own interpreter, /Users/billy/anaconda3/bin/python with bokeh 3.8.0:
     TestSessionOrigin's handshakes from http://localhost.evil.example:<port>
     and http://127.0.0.1.nip.io:<port> were answered 101 and ACK -- a page
     from a DNS name that starts with localhost, or from a rebinding
