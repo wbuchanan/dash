@@ -727,7 +727,9 @@ _PLAIN_DIGESTS = {
         # 2b71fb14: c6a8faff... -> 4f579d6f....
         # dash_axis_every keeps the xmtick(#N) positions placed once (mheld),
         # against 0e6c71fb: 4f579d6f... -> 5fc1a7ab....
-        "5fc1a7ab950de1c744d5c807092f183ac08beb738adfd41a45c42def6f026802",
+        # the fixes of eight differences from Stata's graphs, at 11a45af7
+        # (found by bisection, 16dec2026): 5fc1a7ab... -> 65d0db6c....
+        "65d0db6c63aa1202e042df270007ae674c2b82cab8f53eea381d9fc5fa5d2315",
     ("saved", "yaxis2"):
         # ARCH-4 option B batch 1, the same proof against fbae9031:
         # 0d7e582f... -> 33ca4736....  Batch 3c, the same proof against
@@ -752,7 +754,8 @@ _PLAIN_DIGESTS = {
         # 2b71fb14: 117380dd... -> 3d9c9fa8....
         # dash_axis_every keeps the xmtick(#N) positions placed once (mheld),
         # against 0e6c71fb: 3d9c9fa8... -> 768e9b74....
-        "768e9b7449c01358457f308140550678441c6270670ca580dd4783651a0cbe37",
+        # as the plain case above, at 11a45af7: 768e9b74... -> 21e9d996....
+        "21e9d9962eaf2aee0456ba6df75eb1498bca1cc88a5a562d477121d72fdff06f",
     ("served", "plain"):
         # Stale from cd5b4535 (28nov2026, the writer's calendar generated
         # from one definition: page text, re-pinned for the saved page then;

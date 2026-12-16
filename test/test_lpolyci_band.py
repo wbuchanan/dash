@@ -486,8 +486,11 @@ class TestSources:
             assert not (np.abs(bx - gx[i]) <= 1e-9 * gx[i]).any()
 
     def _three(self, renderers):
+        # (A layer with nothing drawn also holds its legend key's
+        # stand-ins, which are not the layer's own sources.)
         rs = [r for r in renderers
-              if type(r.glyph).__name__ in ("VArea", "Patch", "Line")]
+              if type(r.glyph).__name__ in ("VArea", "Patch", "Line")
+              and r.name != "__dash_keyproxy"]
         kinds = [type(r.glyph).__name__ for r in rs]
         srcs = [r.data_source for r in rs]
         return kinds, srcs

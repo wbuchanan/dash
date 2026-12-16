@@ -3327,6 +3327,8 @@ class ServerAppBuilder:
                          "_dash_kpi_unit_kind",
                          # by(): one parser, one panel-label rule.
                          "_dash_by_tokens", "_dash_parse_by",
+                         "_dash_by_band_sheet", "_dash_by_grid_band",
+                         "_dash_by_axis_room",
                          "_dash_by_rescale",
                          # by() grid and size (WP-30 P1.15b).
                          "_dash_by_word", "_dash_by_grid_options",

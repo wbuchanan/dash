@@ -7896,6 +7896,18 @@
   - File Names and Line Numbers: test/test_legend_span_browser.py TestByLegendWithoutSpan::test_3_oclock_is_centred_on_the_panels_height, TestByLegendInAHole::test_the_legend_sits_at_its_compass_in_the_hole (three positions); test/test_by_axes_keys_browser.py::test_the_png_holds_the_pages_ink[stcolor]
   - Description: Found 15dec2026 while checking a by() colour key fix; the same five fail on the commit before it, so they are not that fix's. Measured: the 3 o'clock legend's canvas ends 1 px short of the panels' right (1060.6 against 1061.6); a legend in an at() hole ends 13.5 px left of its hole's right edge (1369.1 against 1382.6); the saved PNG of `dash_by_yaxis_0` holds 480 dark px where the page holds 135. These tests run only in the release tier, so the commit that broke them is not known.
   - Suggested fix: Find the commit by running the three tests back along wp57; correct the legend cell's width and the PNG painter's copy of the outer y axis.
+  - Resolution: Open.  Bisected 16dec2026 between 806ef3d0 (all five pass) and wp57: the PNG's ink first fails at 910ff262 (the outer y axis cell reaches over its panel's left margin and paints no fill), the four legend checks at 242b59ce (each by() panel's canvas reaches a fixed number of px over the room beside it).
+
+- [ ] Title: Five more release-tier browser checks fail since 242b59ce: four facet pages hold overlapping canvases, and a marker label past the frame is no longer measured as the check expects
+  - File Names and Line Numbers: test/test_responsive_layout.py TestPagesFitInChrome::test_saved_page_fits (facet, facet_cols4, facet_linked, bs_facet); test/test_csp_browser.py TestSavedPageInChrome::test_marker_labels_run_past_the_frame; dash_render_by.py, dash_render_layout.py (242b59ce)
+  - Description: Found 16dec2026 by the release tier, run for the first time since the commit; bisected between 806ef3d0 (pass) and wp57 to 242b59ce, which lets each by() panel's canvas reach over the room beside it and draws a marker label past the plot region into the margin.  Measured: facet 3 overlapping pairs at 768 and 1440 px, facet_cols4 3 at 1440, facet_linked 1 at 1440, bs_facet 1 at 768 and 1440; the label check reads a first plot's frame of 2276 where it expects the 801 it reads at the other width.  Whether each is the check or the drawing that is wrong is not yet measured against Stata's picture.
+  - Suggested fix: Take the image pairs; where the overlap is the intended reach, have the check allow that reach and no more; where the drawing moved, correct it.
+  - Resolution: Open.
+
+- [ ] Title: The scale-frame check of command B's bottom inset differs from twoway by 4.9 px and is not listed
+  - File Names and Line Numbers: test/test_scale_frame.py TestDashAgainstTwoway::test_the_insets[B]; test/scale_frame_known.py
+  - Description: Found 16dec2026 by the release tier under bokeh 3.8.2: B:bottom:intercept is twoway 13.44 px, dash 18.31 px.  It fails at 806ef3d0 too, where the other release-tier browser checks pass, so it is older than the by() changes.
+  - Suggested fix: Take the image pair and measure; correct the inset or, if it cannot be seen, close under D89.
   - Resolution: Open.
 
 - [x] Title: A by() graph with a colour key (plegend or clegend drawn beside each panel) could not be drawn after the overview tool was added

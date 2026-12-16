@@ -123,7 +123,9 @@ class TestAnEmptyDatasetKeepsItsVariables:
         assert not [n for n in notes if "not found in data source" in n], notes
         # twoway scatter on no observations: rc 0, nothing printed.
         assert notes == [], notes
-        rends = r.figures["g1"].renderers
+        # (The legend key's stand-in is not the layer's renderer.)
+        rends = [x for x in r.figures["g1"].renderers
+                 if x.name != "__dash_keyproxy"]
         # A figure with no renderer is Bokeh's MISSING_RENDERERS.
         assert rends, "the empty scatter left the figure with no renderer"
         assert all(max((len(v) for v in x.data_source.data.values()),

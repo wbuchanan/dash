@@ -5710,8 +5710,10 @@ class TestTheServerDispatchesThroughTheSharedTable:
         # The graph families' table, read after twoway's (WP-52 GB-3).
         fam = dr_module._dash_family_dispatch(probe)
         assert not set(fam) & (set(std) | set(rng) | set(pc))
+        # The table of the types Stata does not have (WP-57 to WP-60).
+        extra = dr_module._dash_extra_dispatch(probe)
         named = (set(std.values()) | set(rng.values()) | set(pc.values())
-                 | set(fam.values()))
+                 | set(fam.values()) | set(extra.values()))
 
         import inspect
         defined = {

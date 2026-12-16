@@ -701,6 +701,14 @@ LIVE_VALUES = {
     # WP-31 H2t: dash's own data table, drawn under the figure
     # (test_data_table.py); "" is no table.
     "table": ({}, {}, "scatter", ("table", "rows(5) open", "")),
+    # WP-60 60-07: the toolbar's own tools; "" is the tool not asked
+    # for.
+    "overview": ({}, {}, "scatter", ("overview", "1", "")),
+    "overview2": ({}, {}, "scatter", ("overview2", "x", "y")),
+    "crosshair": ({}, {}, "scatter", ("crosshair", "1", "")),
+    "crosshair2": ({}, {}, "scatter", ("crosshair2", "x", "y")),
+    "click": ({}, {}, "scatter", ("click", "highlight", "")),
+    "polyselect": ({}, {}, "scatter", ("polyselect", "1", "")),
 }
 
 
@@ -766,8 +774,11 @@ class TestEveryDeclaredOptionIsClassified:
         # plot block reads them through _dash_label_split)
         # 240 -> 243 and 94 -> 97: AX-12 ztick zmlabel zmtick declared in
         # both blocks (the z tick family drawn)
-        assert len(_declared_plot()) == 243, len(_declared_plot())
-        assert len(_declared_graph()) == 97, len(_declared_graph())
+        # 243 -> 249: WP-60 60-07 overview overview2 crosshair
+        # crosshair2 click polyselect declared in both blocks
+        assert len(_declared_plot()) == 249, len(_declared_plot())
+        # 97 -> 103: the same six tools
+        assert len(_declared_graph()) == 103, len(_declared_graph())
 
     def test_every_declared_option_is_classified(self):
         """Pending, alias, route, or live -- a declared option with no

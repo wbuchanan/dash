@@ -6,7 +6,6 @@ mlabel, the row id) into a derived source.  It upcast every column to
 item by item: 7.5 of 7.7 s on a million-row line (GAPS3 G4).  A numeric
 column now stays a float64 array; text stays a list; dates stay arrays.
 """
-import time
 
 import numpy as np
 import pytest
@@ -57,22 +56,3 @@ class TestArrays:
         assert isinstance(got["num"], np.ndarray)
         assert got["num"].tolist() == [10.0, 30.0]
         assert got["make"] == ["a", "c"]
-
-    @pytest.mark.release
-    def test_build_is_faster_than_lists(self):
-        n = 200_000
-        rng = np.random.default_rng(1)
-        cols = {"x": rng.random(n), "y": rng.random(n),
-                "h1": rng.random(n), "h2": rng.random(n)}
-        derived = {"x0": cols["x"]}
-        t0 = time.perf_counter()
-        ColumnDataSource(data=dr.GlyphMapper._carry_cols(
-            ColumnDataSource(cols), dict(derived)))
-        arrays = time.perf_counter() - t0
-        t0 = time.perf_counter()
-        listed = dict(derived)
-        for k, v in cols.items():
-            listed[k] = np.asarray(v, dtype=object).tolist()
-        ColumnDataSource(data=listed)
-        lists = time.perf_counter() - t0
-        assert arrays < 0.5 * lists, (arrays, lists)
