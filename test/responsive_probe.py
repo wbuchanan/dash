@@ -74,7 +74,15 @@ window.addEventListener('load', () => setTimeout(() => {
   const walk = (root) => { for (const el of root.querySelectorAll('*')) {
     if (el.shadowRoot) walk(el.shadowRoot);
     if (el.tagName === 'CANVAS') { const r = el.getBoundingClientRect();
-      if (r.width >= 120 && r.height >= 90) c.push([r.left, r.top, r.width, r.height]); }
+      // A by() or combined panel's canvas reaches over the room beside it
+      // by its figure's negative side margins, and paints no fill there:
+      // the reach is not part of the box that must not overlap.
+      let l = 0, rt = 0, h = el.getRootNode().host;
+      for (let n = 0; h && n < 4; n++) { const cs = getComputedStyle(h);
+        const ml = parseFloat(cs.marginLeft) || 0, mr = parseFloat(cs.marginRight) || 0;
+        if (ml < 0 || mr < 0) { l = -Math.min(ml, 0); rt = -Math.min(mr, 0); break; }
+        h = h.getRootNode().host; }
+      if (r.width >= 120 && r.height >= 90) c.push([r.left + l, r.top, r.width - l - rt, r.height]); }
     if (el.classList && el.classList.contains('db-kpi-card')) { const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) { k.push([r.left, r.top, r.width, r.height]);
         kc.push(cellOf(el)); } } } };

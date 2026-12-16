@@ -208,7 +208,10 @@ _PNG_INK_JS = r"""
 function canv(root, out) { for (const el of root.querySelectorAll('*')) {
     if (el.shadowRoot) canv(el.shadowRoot, out);
     if (el.tagName === 'CANVAS') out.push(el); } return out; }
-function dark(d, i) { return d[i + 3] > 200 && d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60; }
+// A pixel as it shows over the white under it: a cell that paints no
+// fill holds its axis line part see-through (0/0/0/197 shows as 58).
+function dark(d, i) { const a = d[i + 3] / 255, c = (v) => 255 - a * (255 - v);
+  return c(d[i]) < 60 && c(d[i + 1]) < 60 && c(d[i + 2]) < 60; }
 function ink(hit) { let n = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const k of hit) { const [x, y] = k.split(',').map(Number); n++;
     x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }

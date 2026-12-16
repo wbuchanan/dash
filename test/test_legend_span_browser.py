@@ -442,7 +442,9 @@ class TestByLegendWithoutSpan:
         for st in _by(mode, {"by": "foreign, legend(pos(3))"}):
             p, lg = _panels(st), _by_legend(st)
             assert abs(_centre(lg)[1] - (p[1] + p[3]) / 2.0) <= 1.5, st
-            assert lg[0] >= p[2], st
+            # (The last panel's canvas reaches over the room on its
+            # right and paints nothing there: preach.)
+            assert lg[0] >= p[2] - st["preach"], st
 
     def test_a_corner_is_at_the_panels_end(self, mode):
         for st in _by(mode, {"by": "foreign, legend(pos(7))"}):
@@ -574,7 +576,8 @@ class TestByLegendInAHole:
             # their own now.
             # Flipped (WP-45 GW-6): against the panel columns' right, as
             # the panels' box now reaches the stacking ruler past them.
-            assert abs(c[2] - st["pright"]) <= 1.5, st
+            # (Less the panels' reach over the room on their right.)
+            assert abs(c[2] - (st["pright"] - st["preach"])) <= 1.5, st
             assert c[2] - c[0] > 300, st
             f = st["pframes"]
             assert max(f) - min(f) <= 2, st

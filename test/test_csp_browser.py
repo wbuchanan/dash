@@ -864,8 +864,11 @@ _LABEL_INK_JS = r"""(() => {
         const y0 = Math.round(fb.top * pr), h = Math.round(fb.height * pr);
         const d = comp.ctx.getImageData(0, y0, w, h).data;
         let n = 0;
+        // (A by() panel paints no fill beside its frame: a pixel
+        // nothing was painted on is not ink.)
         for (let j = 0; j < d.length; j += 4)
-          if (d[j] < 200 || d[j + 1] < 200 || d[j + 2] < 200) n++;
+          if (d[j + 3] > 40
+              && (d[j] < 200 || d[j + 1] < 200 || d[j + 2] < 200)) n++;
         out.push([ids, n]);
       }
     }

@@ -55,7 +55,16 @@ the comparison against SCALE_FRAME_KNOWN.
 # 1 -> 0 rows: B:bottom:linear (twoway residual 0.04 / dash 1.86 px) gone.
 SCALE_FRAME_KNOWN = {}
 
-SCALE_FRAME_DELIBERATE = {}
+# 16dec2026: under bokeh 3.8.2 command B's bottom inset is 3.5 to 4.6 px
+# more than twoway's at every scale (62.00 / 57.44 at 0.5 to 193.00 /
+# 189.46 at 2), so its intercept is 18.31 px against 13.44.  The tree
+# that recorded it as agreeing (046e1807, 21nov2026) gives the same
+# 18.31 on this installation, so the installed packages moved it, not
+# dash; about 1% of the graph's height.
+SCALE_FRAME_DELIBERATE = {
+    "B:bottom:intercept": "D88: a package version's difference is "
+                          "not fixed (twoway 13.44 / dash 18.31 px)",
+}
 
 # S3 batch 5: twoway's B:left is not linear (its legend widens the plot
 # column at scale(2)), and dash draws it so (test/test_legend_column.py

@@ -131,7 +131,7 @@ function state() {
   if (!grid) grid = pgrid;
   // The panels plus their axes: the union of the grid's panel figures
   // (every child not named dash_by_*).
-  let panels = null, pright = null;
+  let panels = null, pright = null, preach = 0;
   const gv = (() => { let f = null; const look = (v) => { if (!v || f) return;
     if (v.model && v.model.type === 'GridBox' && (v.child_views || []).some(
       (k) => k.model && (k.model.name === 'dash_by_legend'
@@ -151,6 +151,10 @@ function state() {
           && nm !== 'dash_by_ruler') continue;
       const r = rect(k.el);
       if (!(r[2] > r[0])) continue;
+      // A panel's element reaches over the room on its right by its
+      // negative margin and paints nothing there (preach, page px).
+      if (!nm) preach = Math.max(preach, -Math.min(
+        parseFloat(getComputedStyle(k.el).marginRight) || 0, 0));
       if (nm !== 'dash_by_ruler') pright = pright == null ? r[2] : Math.max(pright, r[2]);
       panels = panels == null ? r : [Math.min(panels[0], r[0]),
         Math.min(panels[1], r[1]), Math.max(panels[2], r[2]),
@@ -165,7 +169,7 @@ function state() {
       panels[0] = Math.min(panels[0], rect(yt.el)[0] + (/pt$/.test(fs) ? fn * 4 / 3 : fn));
     }
   }
-  return {grid, boxes, panels, pright, pframes, prows, pcells};
+  return {grid, boxes, panels, pright, preach, pframes, prows, pcells};
 }
 addEventListener('load', () => setTimeout(() => {
   const wide = state();
