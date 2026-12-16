@@ -2272,7 +2272,7 @@ def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
                          "graph")
     limits = getattr(self, "build_options", None)
     box = []                              # every x and y drawn
-    adata = pdata = None
+    adata = pdata = hdata = None
     labels, fills = [], []
     method = str(options.get("method") or "")
     line = _dash_map_colour(options.get("map_ocolor"), "#4d4d4d")
@@ -2303,7 +2303,7 @@ def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
                                            len(clabels))
             for c in cls:
                 fill.append(nodata if c is None else cols[int(c)])
-                hatch.append("/" if c is None else " ")
+                hatch.append("/" if c is None else None)
                 ctext.append("No data" if c is None else clabels[int(c)])
             # The key reads from the highest class down, as grmap's.
             labels, fills = clabels[::-1], cols[::-1]
@@ -2316,8 +2316,16 @@ def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
             for i in range(na):
                 lost = method == "continuous" and vals[i] is None
                 fill.append(nodata if lost else one)
-                hatch.append("/" if lost else " ")
-        adata = {"xs": xs, "ys": ys, P + "fill": fill, P + "hatch": hatch,
+                hatch.append("/" if lost else None)
+        # (The hatching is a layer of its own over the areas with no
+        # value: the page makes a pattern for every area of a glyph that
+        # names one, a blank one too, which took seconds over a thousand
+        # areas.)
+        lost_at = [i for i, h in enumerate(hatch) if h]
+        if lost_at:
+            hdata = {"xs": [xs[i] for i in lost_at],
+                     "ys": [ys[i] for i in lost_at]}
+        adata = {"xs": xs, "ys": ys, P + "fill": fill,
                  P + "label": [str(v) for v in areas["label"]],
                  P + "id": list(areas["id"])}
         if ctext:
@@ -2377,7 +2385,7 @@ def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     hull = {P + "hx0": cx - w / 2.0, P + "hx1": cx + w / 2.0,
             P + "hy0": cy - h / 2.0, P + "hy1": cy + h / 2.0}
-    for data in (adata, pdata):
+    for data in (adata, pdata, hdata):
         if data is not None:
             n = len(next(iter(data.values())))
             data.update({c: [v] * n for c, v in hull.items()})
@@ -2395,11 +2403,15 @@ def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
             parts["areas"] = dict(base, table=adata, keys=[
                 [at.get(int(o), -1)] for o in areas["obs"]])
             adata = _dash_net_part(kept, parts["areas"])
+        if hdata is not None:
+            parts["nodata"] = dict(base, table=hdata, keys=[
+                [at.get(int(areas["obs"][i]), -1)] for i in lost_at])
+            hdata = _dash_net_part(kept, parts["nodata"])
         if pdata is not None:
             parts["points"] = dict(base, table=pdata, keys=[
                 [at.get(int(o), -1)] for o in points["obs"]])
             pdata = _dash_net_part(kept, parts["points"])
-    r = pr = None
+    r = pr = hr = None
     tiled = " ".join(str(options.get("tiles") or "").lower().split()) \
         in _DASH_MAP_TILES
     if options.get("tiles") and not tiled:
@@ -2409,12 +2421,17 @@ def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
             xs="xs", ys="ys", source=ColumnDataSource(adata),
             fill_color=P + "fill", line_color=line, line_width=float(width),
             fill_alpha=_DASH_MAP_OVER_TILES if tiled else 1.0,
-            hatch_pattern=P + "hatch", hatch_color="#8c8c8c",
-            hatch_alpha=0.8, hatch_scale=8.0,
             selection_line_color="#000000", selection_line_width=2.0,
             nonselection_fill_alpha=_NONSELECTION_ALPHA,
             nonselection_line_alpha=0.6,
             hover_line_color="#000000", hover_line_width=2.0)
+        if hdata is not None:
+            hr = fig.multi_polygons(
+                xs="xs", ys="ys", source=ColumnDataSource(hdata),
+                fill_alpha=0.0, line_alpha=0.0, hatch_pattern="/",
+                hatch_color="#8c8c8c", hatch_alpha=0.8, hatch_scale=8.0)
+            hr._dash_no_hover = True
+            hr.tags = list(hr.tags or []) + ["dash_map_nodata"]
         hover = [(str(areas.get("label_title") or "area"),
                   "@{%slabel}" % P)]
         table = [(P + "label", hover[0][0])]
@@ -2476,7 +2493,7 @@ def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
             fills = fills + plevfill
     first = r if r is not None else pr
     fig.add_tools(TapTool(renderers=[x for x in (r, pr) if x is not None]))
-    for name, part in (("areas", r), ("points", pr)):
+    for name, part in (("areas", r), ("points", pr), ("nodata", hr)):
         if name in parts and part is not None:
             part._dash_agg_source = part.data_source
             part._dash_agg_config = {"type": "cmd", "key": "map",

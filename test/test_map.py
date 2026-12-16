@@ -102,7 +102,8 @@ def _render(options, tmp_path, build_options=None):
 def _of(fig, kind):
     return [x for x in fig.renderers
             if type(getattr(x, "glyph", None)).__name__ == kind
-            and _P + "hx0" in x.data_source.data]
+            and _P + "hx0" in x.data_source.data
+            and "dash_map_nodata" not in (x.tags or [])]
 
 
 _OBS = [int(v) for v in _DF["weight"]]
@@ -141,7 +142,23 @@ class TestTheLayer:
         # A colour a class from light to dark; no class, grey and hatched.
         ramp = dr._dash_map_ramp(2)
         assert list(ad[_P + "fill"]) == ramp + [dr._DASH_MAP_NODATA]
-        assert list(ad[_P + "hatch"]) == [" ", " ", "/"]
+        # The hatching is a layer of its own, of the area with no value
+        # alone: the page makes a pattern for every area of a glyph that
+        # names one (BUGS.md "A map of many areas takes seconds to
+        # open").  A map whose areas all hold a value has none.
+        assert _P + "hatch" not in ad and areas.glyph.hatch_pattern is None
+        (hatch,) = [x for x in fig.renderers
+                    if "dash_map_nodata" in (x.tags or [])]
+        assert hatch.glyph.hatch_pattern == "/"
+        assert list(hatch.data_source.data["xs"]) == [ad["xs"][2]]
+        whole = dict(_MAP, areas=dict(_AREAS, value=[3.0, 8.0, 8.0],
+                                      text=["3", "8", "8"],
+                                      **{"class": [0, 1, 1]}))
+        wfig, _ = _render({"method": "quantile", "wexp": "weight",
+                           "shape": "1.5", "xtab": {"map": whole}},
+                          tmp_path)
+        assert not [x for x in wfig.renderers
+                    if "dash_map_nodata" in (x.tags or [])]
         assert list(ad[_P + "class"]) == ["[3,5]", "(5,8]", "No data"]
         # The key reads from the highest class down, then no data, then
         # the points' levels under their variable's name.
