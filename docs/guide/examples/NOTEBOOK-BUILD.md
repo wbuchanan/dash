@@ -7,4 +7,4 @@ first, starting Stata, and are not published.
 
 | Notebook | SHA-256 | dash commit |
 |---|---|---|
-| jupyter-notebook | 674f8fadb87906b7ac48bf0782d7b8d0b85f629dd323ccc2a5712466cc447a39 | 7ca097c6 |
+| jupyter-notebook | 8a5d757ff0b53141aea85804827d864541bfa39c784b12384f170c4407eb7930 | 300afadb |

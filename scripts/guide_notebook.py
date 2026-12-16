@@ -52,17 +52,21 @@ SETUP_TAG = "dash-setup"
 
 #: The published notebook (section 51-08 D-51-08.g; widened 16dec2026 from
 #: twoway alone to Stata's other graph commands and the graph types Stata
-#: does not have): one graph a cell, each in its frame, and one dash build
-#: page (P4-8).
+#: does not have): one graph a cell, and one dash build page (P4-8).  The
+#: graphs share the one copy of the plotting library the notebook holds
+#: (WP-61).
 CELLS = [
     ("markdown", [
         "# Stata graphs in a Jupyter notebook, drawn by dash",
         "",
         "This notebook runs Stata through Stata's own Python link and has "
-        "`dash` draw each cell's graphs in the notebook, each in its frame "
-        "below the cell's text: `twoway` graphs, Stata's other graph "
+        "`dash` draw each cell's graphs in the notebook, below the cell's "
+        "text: `twoway` graphs, Stata's other graph "
         "commands, graphs from a fitted model, and graph types Stata does "
-        "not have.  Each graph's toolbar can zoom and save a PNG.",
+        "not have.  Each graph's toolbar can zoom and save a PNG.  The "
+        "notebook holds one copy of the plotting library, written with its "
+        "first graph, which every graph shares; `global dash_nbdisplay "
+        "notshared` seals each graph in a frame of its own instead.",
         "",
         "Start Stata in this notebook first, with stata_setup.config() as "
         "Stata's PyStata documentation describes.",
