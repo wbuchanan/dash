@@ -6602,7 +6602,7 @@ program define _dash_limit_table
     // reader of the rows above takes them for refusing limits.  bar_shapes
     // is 10,000: graph bar's pages measured in a browser (WP-52 GB-5), the
     // largest count that draws in under 2 seconds.
-    local warn bar_shapes:10000:1000000 matrix_panels:132:100000 network_nodes:2000:1000000 network_edges:20000:10000000
+    local warn bar_shapes:10000:1000000 matrix_panels:132:100000 network_nodes:2000:1000000 network_edges:20000:10000000 map_vertices:200000:20000000
     c_local _dash_warn_rows "`warn'"
 end
 
@@ -15428,10 +15428,11 @@ program define _dash_imm_vars
     // draws it (measured 24sep2026; P1A-72).
     _dash_plottype_families
     local _varfree = 0
-    // (WP-60: a network read from the rows in memory names no variable
-    // and yet needs its rows: their observation numbers, a column made
-    // at export, "wexp".  It is drawn from exported data as any graph.)
-    mata: st_local("_netrows", strofreal(_dash_spec_types_in(st_local("json_spec"), "network") & ///
+    // (WP-60: a network read from the rows in memory, and a map, name
+    // no variable and yet need their rows: their observation numbers, a
+    // column made at export, "wexp".  They are drawn from exported data
+    // as any graph.)
+    mata: st_local("_netrows", strofreal(_dash_spec_types_in(st_local("json_spec"), "network map") & ///
         strpos(st_local("json_spec"), char(34) + "wexp" + char(34) + ":" + char(34)) > 0))
     if "`needed_vars'" == "" & `_dts_n' == 0 & !`_netrows' {
         // A graph with no plot (bare dash, as bare twoway) needs no

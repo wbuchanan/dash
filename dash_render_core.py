@@ -747,6 +747,10 @@ _DASH_WARN_LIMITS = {
     # (measured in the trial run of 15dec2026).
     "network_nodes": (2_000, 1_000_000, "dash_max_network_nodes", "nodes"),
     "network_edges": (20_000, 10_000_000, "dash_max_network_edges", "links"),
+    # WP-60: the corners of a map's areas, which the page holds and a
+    # browser draws.
+    "map_vertices": (200_000, 20_000_000, "dash_max_map_vertices",
+                     "vertices"),
 }
 #: WP-29 P0.17 (M3): what a marked layer's legend key gains, by kind.
 _DASH_STALE_SUFFIX = {"fit": " (unfiltered)", "bins": " (bins unfiltered)",

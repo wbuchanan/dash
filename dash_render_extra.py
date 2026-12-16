@@ -830,6 +830,85 @@ def _map_donut(self, fig, source, yvar, xvar, options, view=None,
     return r
 
 
+#: The page script of :func:`_dash_extra_fit_frame`.  What it knows of
+#: the view is kept on the figure (``fig._dash_fit``): whether the view is
+#: the fit, and the frame's size when it last set the ranges.  It runs a
+#: moment after the change that called it, when both ranges of a zoom or
+#: of a filter's new axes are set, and listens to the ranges itself.
+_DASH_FIT_FRAME_JS = """
+const st = fig._dash_fit || (fig._dash_fit = {at: true, wait: false});
+st.run = () => {
+    const iw = fig.inner_width, ih = fig.inner_height;
+    if (!(iw > 0 && ih > 0)) return;
+    const xr = fig.x_range, yr = fig.y_range;
+    const fw = Math.max(box[1] - box[0], (box[3] - box[2]) * iw / ih);
+    const fh = fw * ih / iw;
+    const bx = (box[0] + box[1]) / 2, by = (box[2] + box[3]) / 2;
+    const w0 = xr.end - xr.start, h0 = yr.end - yr.start;
+    const near = (a, b) => Math.abs(a - b) <= 1e-7 * fw;
+    const square = Math.abs(w0 / iw - h0 / ih) <= 1e-7 * Math.abs(fw / iw);
+    const sized = st.iw !== iw || st.ih !== ih;
+    if (square && !sized) {
+        // A move that keeps the scale is the reader's: is it the fit?
+        st.at = near(w0, fw) && near(xr.start, bx - fw / 2)
+            && near(yr.start, by - fh / 2);
+        st.view = [xr.start, xr.end, yr.start, yr.end];
+        return;
+    }
+    // Ranges of two scales.  At the fit: the fit again.  In a view of
+    // the reader's: a box drawn inside it is squared about its middle;
+    // anything else (a filter's new axes) is put back as it was.
+    const v = st.view;
+    const within = !!v && xr.start >= v[0] - 1e-7 * fw && xr.end <= v[1] + 1e-7 * fw
+        && yr.start >= v[2] - 1e-7 * fw && yr.end <= v[3] + 1e-7 * fw;
+    const back = !st.at && !!v && !within;
+    const cx = st.at ? bx : back ? (v[0] + v[1]) / 2 : (xr.start + xr.end) / 2;
+    const cy = st.at ? by : back ? (v[2] + v[3]) / 2 : (yr.start + yr.end) / 2;
+    const w = st.at ? fw : back ? v[1] - v[0] : w0;
+    const h = w * ih / iw;
+    st.iw = iw; st.ih = ih;
+    st.view = [cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2];
+    xr.setv({start: cx - w / 2, end: cx + w / 2,
+             reset_start: bx - fw / 2, reset_end: bx + fw / 2});
+    yr.setv({start: cy - h / 2, end: cy + h / 2,
+             reset_start: by - fh / 2, reset_end: by + fh / 2});
+};
+st.kick = st.kick || (() => {
+    if (st.wait) return;
+    st.wait = true;
+    setTimeout(() => { st.wait = false; st.run(); }, 0);
+});
+if (!st.hooked) {
+    // The ranges the page holds now (the build's finish may have put
+    // others in place of the mapper's): a change of either is looked at.
+    st.hooked = true;
+    for (const r of [fig.x_range, fig.y_range])
+        for (const p of ["start", "end"])
+            r.properties[p].change.connect(() => st.kick());
+}
+st.kick();
+"""
+
+
+def _dash_extra_fit_frame(fig, box):
+    """Keep one scale across and up in *fig* at every drawn size (a map's
+    metres, a network's circle): the page sets the two ranges from the
+    plot region's drawn size so that *box* (``[x0, x1, y0, y1]``) just
+    fits in the middle.  A view the reader has moved keeps its middle and
+    its width when the page is resized; ranges set unequal while the view
+    is the fit (a filter's new axes) are set back to it, so a filter
+    moves nothing.  The reset tool returns to the fit.  Returns the
+    callback."""
+    from bokeh.models import CustomJS
+    cb = CustomJS(args={"fig": fig, "box": [float(v) for v in box]},
+                  code=_dash_js_guarded(_DASH_FIT_FRAME_JS))
+    cb.tags = ["dash_fit_frame"]
+    for prop in ("inner_width", "inner_height"):
+        fig.js_on_change(prop, cb)
+    fig._dash_fit_frame = cb
+    return cb
+
+
 def _dash_extra_no_axes(fig):
     """Hide *fig*'s axes and grid lines: a type that fills its plot
     region with shapes of its own has no scale to show."""
@@ -1937,12 +2016,367 @@ def _map_network(self, fig, source, yvar, xvar, options, view=None,
     if len(keys) > 1:
         _dash_extra_keys(fig, r, keys, fills, fills, 1.0)
     _dash_extra_hull(r, [P + "hx"], [P + "hy"])
+    _dash_extra_fit_frame(fig, [-1.14, 1.14, -1.14, 1.14])
     _dash_extra_no_axes(fig)
     return r
 
 
+#: Half the width of the world on the web's map projection, in metres.
+_DASH_MAP_HALF = 20037508.342789244
+#: The latitude past which that projection is not drawn.
+_DASH_MAP_MAXLAT = 85.0511
+#: The fill of an area with no class, and the hatching that tells it
+#: from a class's colour without colour.
+_DASH_MAP_NODATA = "#e3e3e3"
+
+
+def _dash_map_mercator(lon, lat):
+    """Longitudes and latitudes in degrees as the web map projection's
+    metres (Web Mercator): ``(x, y)``, arrays.  A latitude past 85.0511
+    degrees is drawn at it; a missing value stays missing."""
+    lon = np.asarray(lon, dtype=float)
+    lat = np.clip(np.asarray(lat, dtype=float), -_DASH_MAP_MAXLAT,
+                  _DASH_MAP_MAXLAT)
+    x = lon * (_DASH_MAP_HALF / 180.0)
+    y = np.log(np.tan((90.0 + lat) * np.pi / 360.0)) * (_DASH_MAP_HALF / np.pi)
+    return x, y
+
+
+def _dash_map_signed_area(x, y):
+    """The area a ring encloses, positive when it turns anticlockwise."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    return float(np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y) / 2.0)
+
+
+def _dash_map_inside(px, py, x, y):
+    """Whether the point (*px*, *py*) lies inside the ring *x*, *y*."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    x2, y2 = np.roll(x, -1), np.roll(y, -1)
+    cross = (y > py) != (y2 > py)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        at = x + (py - y) * (x2 - x) / (y2 - y)
+    return bool(np.count_nonzero(cross & (px < at)) % 2)
+
+
+def _dash_map_polygons(rings):
+    """An area's *rings* (``[(x, y), ...]``, arrays) as the polygons it
+    is drawn as: ``[[outline, hole, ...], ...]``.  A ring that turns
+    against the area's largest is a hole of the smallest outline that
+    holds its first point; one no outline holds is an outline."""
+    areas = [_dash_map_signed_area(x, y) for x, y in rings]
+    if not rings:
+        return []
+    sign = np.sign(areas[int(np.argmax(np.abs(areas)))]) or 1.0
+    outer = [i for i, a in enumerate(areas) if np.sign(a) == sign or a == 0]
+    polys = {i: [rings[i]] for i in outer}
+    for i, a in enumerate(areas):
+        if i in polys:
+            continue
+        x, y = rings[i]
+        home = [j for j in outer
+                if _dash_map_inside(x[0], y[0], *rings[j])]
+        if home:
+            polys[min(home, key=lambda j: abs(areas[j]))].append(rings[i])
+        else:
+            polys[i] = [rings[i]]
+    return [polys[i] for i in sorted(polys)]
+
+
+def _dash_map_ramp(k):
+    """*k* colours of one hue from light to dark (the ends of
+    :data:`_DASH_EXTRA_RAMP`): told apart by their lightness alone."""
+    a, b = (np.array([float(v) for v in c.split()])
+            for c in _DASH_EXTRA_RAMP)
+    out = []
+    for i in range(k):
+        f = i / (k - 1) if k > 1 else 1.0
+        out.append("#%02x%02x%02x" % tuple(
+            int(round(v)) for v in a + (b - a) * f))
+    return out
+
+
+def _dash_map_colour(text, default):
+    """``#rrggbb`` of the Stata colour *text*; *default* for nothing typed
+    and, with a note, for what is no colour."""
+    text = str(text or "").strip()
+    if not text:
+        return default
+    try:
+        return OptionTranslator.translate_mcolor(text)
+    except ValueError:
+        _dash_warn_once(("map", "colour", text),
+                        "dash: %s is not a colour: the default is drawn"
+                        % text, stacklevel=3)
+        return default
+
+
+def _dash_map_class_colours(text, k):
+    """The *k* classes' colours from ``fcolor()``'s *text*: nothing
+    typed, the light-to-dark ramp; the name of one of ColorBrewer's
+    palettes that Bokeh holds (``Blues``, ``YlOrRd``, ...) with *k*
+    colours, that palette from light to dark; else Stata colours, one a
+    class, the list gone round again when it is shorter."""
+    words = str(text or "").split()
+    if not words:
+        return _dash_map_ramp(k)
+    if len(words) == 1:
+        from bokeh.palettes import brewer
+        got = brewer.get(words[0], {}).get(max(k, 3))
+        if got:
+            got = list(got)
+            # (Bokeh lists a sequential palette from dark to light.)
+            lum = [sum(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in got]
+            if lum[0] < lum[-1]:
+                got.reverse()
+            return got[:k]
+    cols = [_dash_map_colour(w, _dash_map_ramp(2)[1]) for w in words]
+    return [cols[i % len(cols)] for i in range(k)]
+
+
+def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
+    """dash map: the areas of a shape dataset, shaded by a variable's
+    class or value, and points, on the web's map projection, from the
+    tables ``_dash_extra.ado`` filed beside the graph
+    (``options["xtab"]["map"]``).
+
+    An area is one row of the data: its parts are polygons, a part that
+    turns against the largest a hole.  The classes are Stata's, cut by
+    the ado (``areas.class``, ``classes.labels``); ``continuous`` shades
+    by the value with the colour key.  An area with no class is grey and
+    hatched.  A panel of ``by()`` and a filter of the dashboard draw the
+    areas and points whose rows they keep; the map does not move.  Rows
+    selected in a linked graph select their areas, and back.  Returns the
+    areas' renderer, or the points' on a map of points alone."""
+    from bokeh.models import ColumnDataSource, TapTool
+    P = _DASH_RP + "_"
+    tab = (options.get("xtab") or {}).get("map") or {}
+    areas, points = tab.get("areas") or {}, tab.get("points") or {}
+    na, npts = len(areas.get("obs") or []), len(points.get("obs") or [])
+    if not na and not npts:
+        raise ValueError("dash: the map's tables were not found with the "
+                         "graph")
+    limits = getattr(self, "build_options", None)
+    box = []                              # every x and y drawn
+    adata = pdata = None
+    labels, fills = [], []
+    method = str(options.get("method") or "")
+    line = _dash_map_colour(options.get("map_ocolor"), "#4d4d4d")
+    width = OptionTranslator.translate_lwidth(
+        str(options["map_osize"]), default_px=0.5) \
+        if options.get("map_osize") else 0.5
+    if na:
+        xs, ys, nvert = [], [], 0
+        for rx, ry in zip(areas["rx"], areas["ry"]):
+            rings = []
+            for a, b in zip(rx, ry):
+                x, y = _dash_map_mercator(a, b)
+                rings.append((x, y))
+                box.append((x.min(), x.max(), y.min(), y.max()))
+                nvert += len(x)
+            polys = _dash_map_polygons(rings)
+            xs.append([[[float(v) for v in x] for x, _y in p] for p in polys])
+            ys.append([[[float(v) for v in y] for _x, y in p] for p in polys])
+        _dash_soft_cap("map_vertices", nvert, limits, noun="vertices")
+        nodata = _dash_map_colour(options.get("map_ndfcolor"),
+                                  _DASH_MAP_NODATA)
+        clabels = [str(v) for v in (tab.get("classes") or {}).get("labels")
+                   or []]
+        cls = areas.get("class")
+        fill, hatch, ctext = [], [], []
+        if cls is not None and clabels:
+            cols = _dash_map_class_colours(options.get("map_fcolor"),
+                                           len(clabels))
+            for c in cls:
+                fill.append(nodata if c is None else cols[int(c)])
+                hatch.append("/" if c is None else " ")
+                ctext.append("No data" if c is None else clabels[int(c)])
+            # The key reads from the highest class down, as grmap's.
+            labels, fills = clabels[::-1], cols[::-1]
+            if any(c is None for c in cls):
+                labels, fills = labels + ["No data"], fills + [nodata]
+        else:
+            one = _dash_map_class_colours(options.get("map_fcolor"), 1)[0] \
+                if options.get("map_fcolor") else _dash_map_ramp(2)[0]
+            vals = areas.get("value")
+            for i in range(na):
+                lost = method == "continuous" and vals[i] is None
+                fill.append(nodata if lost else one)
+                hatch.append("/" if lost else " ")
+        adata = {"xs": xs, "ys": ys, P + "fill": fill, P + "hatch": hatch,
+                 P + "label": [str(v) for v in areas["label"]],
+                 P + "id": list(areas["id"])}
+        if ctext:
+            adata[P + "class"] = ctext
+        if "value" in areas:
+            adata[P + "value"] = [None if v is None else float(v)
+                                  for v in areas["value"]]
+            adata[P + "text"] = [str(v) for v in areas["text"]]
+    if npts:
+        px, py = _dash_map_mercator(points["lon"], points["lat"])
+        box.append((px.min(), px.max(), py.min(), py.max()))
+        try:
+            base = OptionTranslator.translate_msize(
+                str(options["map_msize"]), default_px=8.0) \
+                if options.get("map_msize") else 8.0
+        except (TypeError, ValueError):
+            base = 8.0
+        size = _dash_net_scale(points["size"], 5.0, 24.0, 5.0, root=True) \
+            if "size" in points else np.full(npts, float(abs(base) or 8.0))
+        dot = _dash_map_colour(options.get("map_mcolor"),
+                               _DASH_EXTRA_SAFE[1])
+        pfill, plev, plevfill = [dot] * npts, [], []
+        pkind = str(points.get("color_kind") or "num") \
+            if "color" in points else ""
+        if pkind:
+            pfill, plev, plevfill = _dash_net_colours(
+                points["color"], pkind, "#bdbdbd", points.get("color_levels"),
+                _DASH_EXTRA_SAFE[1:] + _DASH_EXTRA_SAFE[:1])
+        pdata = {"x": [float(v) for v in px], "y": [float(v) for v in py],
+                 P + "px": [float(v) for v in size], P + "fill": pfill,
+                 P + "lon": [float(v) for v in points["lon"]],
+                 P + "lat": [float(v) for v in points["lat"]]}
+        for name in ("label", "size", "color"):
+            if name in points:
+                pdata[P + "p" + name] = ["" if v is None else str(v)
+                                         for v in points[name]]
+    # The whole map's extent, a margin round it, widened or heightened to
+    # the plot region's shape so that a metre is as long across as up:
+    # held by every row, so that a filter that hides rows moves nothing.
+    box = np.array(box, dtype=float)
+    x0, x1 = float(box[:, 0].min()), float(box[:, 1].max())
+    y0, y1 = float(box[:, 2].min()), float(box[:, 3].max())
+    w = (x1 - x0) or (y1 - y0) or 1000.0
+    h = (y1 - y0) or w
+    try:
+        shape = float(options.get("shape") or 0.0)
+    except (TypeError, ValueError):
+        shape = 0.0
+    shape = shape if shape > 0 else 1.5
+    w, h = w * 1.06, h * 1.06
+    fit = [(x0 + x1 - w) / 2.0, (x0 + x1 + w) / 2.0,
+           (y0 + y1 - h) / 2.0, (y0 + y1 + h) / 2.0]
+    if w / h < shape:
+        w = h * shape
+    else:
+        h = w / shape
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    hull = {P + "hx0": cx - w / 2.0, P + "hx1": cx + w / 2.0,
+            P + "hy0": cy - h / 2.0, P + "hy1": cy + h / 2.0}
+    for data in (adata, pdata):
+        if data is not None:
+            n = len(next(iter(data.values())))
+            data.update({c: [v] * n for c, v in hull.items()})
+    # The data rows the tables stand on.
+    parts = {}
+    rid = source.data.get(_ROW_ID_COLUMN)
+    obs = source.data.get(str(options.get("wexp") or ""))
+    if rid is not None and obs is not None:
+        at = {int(round(float(o))): r for o, r in zip(obs, rid) if o == o}
+        kept = GlyphMapper._agg_member_ids(source, view) \
+            if view is not None else None
+        kept = list(rid) if kept is None else list(kept)
+        base = {"prefix": _DASH_RP, "row_id": _ROW_ID_COLUMN, "need": "any"}
+        if adata is not None:
+            parts["areas"] = dict(base, table=adata, keys=[
+                [at.get(int(o), -1)] for o in areas["obs"]])
+            adata = _dash_net_part(kept, parts["areas"])
+        if pdata is not None:
+            parts["points"] = dict(base, table=pdata, keys=[
+                [at.get(int(o), -1)] for o in points["obs"]])
+            pdata = _dash_net_part(kept, parts["points"])
+    r = pr = None
+    if adata is not None:
+        r = fig.multi_polygons(
+            xs="xs", ys="ys", source=ColumnDataSource(adata),
+            fill_color=P + "fill", line_color=line, line_width=float(width),
+            hatch_pattern=P + "hatch", hatch_color="#8c8c8c",
+            hatch_alpha=0.8, hatch_scale=8.0,
+            selection_line_color="#000000", selection_line_width=2.0,
+            nonselection_fill_alpha=_NONSELECTION_ALPHA,
+            nonselection_line_alpha=0.6,
+            hover_line_color="#000000", hover_line_width=2.0)
+        hover = [(str(areas.get("label_title") or "area"),
+                  "@{%slabel}" % P)]
+        table = [(P + "label", hover[0][0])]
+        if "value" in areas:
+            title = str(areas.get("value_title") or "value")
+            hover.append((title, "@{%stext}" % P))
+            table.append((P + "text", title))
+            if labels:
+                hover.append(("class", "@{%sclass}" % P))
+                table.append((P + "class", "class"))
+        r._dash_shape_hover = hover
+        r._dash_shape_table = {"columns": [c for c, _t in table],
+                               "titles": [t for _c, t in table],
+                               "rows": list(range(len(adata["xs"])))}
+        if method == "continuous" and "value" in areas:
+            _dash_extra_value_colours(
+                self, fig, r, options, P + "value",
+                str(areas.get("value_title") or "value"),
+                np.asarray([v for v in areas["value"] if v is not None],
+                           dtype=float))
+    if pdata is not None:
+        try:
+            marker = OptionTranslator.translate_msymbol(
+                str(options["map_msymbol"])) if options.get("map_msymbol") \
+                else "circle"
+        except (TypeError, ValueError, KeyError):
+            marker = "circle"
+        pr = fig.scatter(
+            x="x", y="y", size=P + "px", source=ColumnDataSource(pdata),
+            marker=marker, fill_color=P + "fill", line_color="#262626",
+            fill_alpha=0.9, selection_line_color="#000000",
+            selection_line_width=2.5,
+            nonselection_fill_alpha=_NONSELECTION_ALPHA,
+            nonselection_line_alpha=_NONSELECTION_ALPHA,
+            hover_line_color="#000000", hover_line_width=2.5)
+        hover = []
+        for name in ("label", "size", "color"):
+            if name in points:
+                title = str(points.get(name + "_title") or name)
+                if title not in [t for t, _c in hover]:
+                    hover.append((title, "@{%sp%s}" % (P, name)))
+        hover += [("latitude", "@{%slat}" % P), ("longitude", "@{%slon}" % P)]
+        pr._dash_shape_hover = hover
+        if "label" in points and npts <= 60:
+            size_, _colour = _dash_gbar_textstyle(self.scheme, "small_label")
+            pt = fig.text(x="x", y="y", text=P + "plabel",
+                          source=pr.data_source, x_offset=7, y_offset=-7,
+                          text_font_size=size_ or self.scheme.bar_label_size)
+            pt._dash_no_hover = True
+        if r is None:
+            pr._dash_shape_table = {
+                "columns": [P + "lat", P + "lon"],
+                "titles": ["latitude", "longitude"],
+                "rows": list(range(len(pdata["x"])))}
+        if pkind == "cat" and len(plev) > 1:
+            both = bool(labels)
+            title = str(points.get("color_title") or "") + ": " if both else ""
+            labels = labels + [title + t for t in plev]
+            fills = fills + plevfill
+    first = r if r is not None else pr
+    fig.add_tools(TapTool(renderers=[x for x in (r, pr) if x is not None]))
+    for name, part in (("areas", r), ("points", pr)):
+        if name in parts and part is not None:
+            part._dash_agg_source = part.data_source
+            part._dash_agg_config = {"type": "cmd", "key": "map",
+                                     "spec": parts[name],
+                                     "cols": [_ROW_ID_COLUMN]}
+            part._dash_agg_rows = GlyphMapper._agg_member_ids(source, view)
+    if parts:
+        first._dash_bin_raw = source
+        source.selected.js_on_change(
+            "indices", _dash_shape_select_callback(first.data_source, source))
+    if len(labels) > 1:
+        _dash_extra_keys(fig, first, labels, fills, [line], 1.0)
+    _dash_extra_hull(first, [P + "hx0", P + "hx1"], [P + "hy0", P + "hy1"])
+    _dash_extra_fit_frame(fig, fit)
+    _dash_extra_no_axes(fig)
+    return first
+
+
 _DASH_EXTRA_TYPES = {"candlestick": _map_candlestick,
-                     "network": _map_network,
+                     "network": _map_network, "map": _map_map,
                      "parallel": _map_parallel,
                      "donut": _map_donut, "radialbar": _map_radialbar,
                      "treemap": _map_treemap, "waterfall": _map_waterfall,

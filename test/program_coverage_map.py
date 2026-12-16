@@ -684,6 +684,7 @@ COVERAGE = {
         # 60-03: dash network's input forms, direct.
         "_dash_extra_source": ("test_wp60_truth.cscript:Q6003-2",),
         "_dash_extra_k_network": ("test_wp60_truth.cscript:Q6003-1",),
+        "_dash_extra_k_map": ("test_wp60_truth.cscript:Q6005-1",),
         "_dash_extra_tally": ("test_wp59_truth.cscript:Q5908-2",),
         "_dash_extra_tally_in": ("test_wp59_truth.cscript:Q5908-2",),
         "_dash_extra_k_treemap": ("test_wp59_truth.cscript:Q5908-1",),
@@ -946,6 +947,9 @@ COVERAGE = {
         "_dash_extra_far": ("test_wp60_truth.cscript:Q6003-2",),
         "_dash_extra_table": ("test_wp60_truth.cscript:Q6003-1",),
         "_dash_net_in": ("test_wp60_truth.cscript:Q6003-1",),
+        "_dash_map_build": ("test_wp60_truth.cscript:Q6005-1",),
+        "_dash_map_kmeans": ("test_wp60_truth.cscript:Q6005-1",),
+        "_dash_map_fmt": ("test_wp60_truth.cscript:Q6005-1",),
     },
     "dash_cmd.mata": {
         # e2e: through _dash_cmd_split.

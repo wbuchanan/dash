@@ -251,6 +251,7 @@ _FIRST_WORDS = (
     (("candlestick",), (), "candlestick", True),
     (("parallel",), (), "parallel", True),
     (("network",), (), "network", True),
+    (("map",), (), "map", True),
     # END table first_words
 )
 

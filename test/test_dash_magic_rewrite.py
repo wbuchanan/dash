@@ -711,7 +711,7 @@ class TestHelpers:
                                                     "rewritten"), word
             assert m(word, 0) is None, word
             assert m("graph " + word + " a b", 0) is None, word
-        assert len(dm._EXTRA_WORDS) == 16
+        assert len(dm._EXTRA_WORDS) == 17
         # (WP-60: dash network; the network meta-analysis suite's own
         # lines are left to Stata.)
         assert m("network, edges(e, from(a) to(b))", 0) == (

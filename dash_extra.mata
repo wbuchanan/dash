@@ -598,5 +598,241 @@ void _dash_extra_table(string scalar base)
     st_local("_ex_plot", substr(p, 1, at - 1) + q + "xtab" + q + ":{" + q + "layer" + q + ":1," + q + "base" + q + ":" + q + base + q + "," + q + "off" + q + ":1}" + (substr(p, at, 1) == "}" ? "" : ",") + substr(p, at, .))
 }
 
+// ----------------------------------------------------------------
+// dash map (WP-60 60-05)
+// ----------------------------------------------------------------
+
+// _dash_map_kmeans(x, k) -- the upper bounds of the k classes of x (in
+// order, none missing) whose squares about the classes' means sum to
+// the least: the one-dimensional k-means classes, found exactly (by
+// the classes of the first j values, for each j) and so the same on
+// every run.  k not under the number of values: each value a class.
+real colvector _dash_map_kmeans(real colvector x, real scalar k)
+{
+    real scalar    n, c, j
+    real colvector s1, s2, p1, p2, idx, cand, out, at, w
+    real matrix    D, B
+
+    n = rows(x)
+    if (k >= n) return(x)
+    s1 = runningsum(x)
+    s2 = runningsum(x:^2)
+    p1 = 0 \ s1[1::(n - 1)]
+    p2 = 0 \ s2[1::(n - 1)]
+    D  = J(n, k, .)
+    B  = J(n, k, 1)
+    for (j = 1; j <= n; j++) D[j, 1] = s2[j] - s1[j]^2 / j
+    for (c = 2; c <= k; c++) {
+        for (j = c; j <= n; j++) {
+            idx  = (c::j)
+            cand = D[idx :- 1, c - 1] + (s2[j] :- p2[idx]) - (s1[j] :- p1[idx]):^2 :/ (j :- idx :+ 1)
+            at = J(0, 1, .)
+            w  = J(0, 2, .)
+            minindex(cand, 1, at, w)
+            D[j, c] = cand[at[1]]
+            B[j, c] = idx[at[1]]
+        }
+    }
+    out = J(k, 1, .)
+    j   = n
+    for (c = k; c >= 1; c--) {
+        out[c] = x[j]
+        j = B[j, c] - 1
+    }
+    return(out)
+}
+
+// _dash_map_fmt(x) -- numbers as a class's bounds are written (grmap's
+// legend: %9.0g, measured 15dec2026).
+string colvector _dash_map_fmt(real colvector x)
+{
+    return(strtrim(strofreal(x, "%9.0g")))
+}
+
+// _dash_map_build(sf, idv, vv, labv, touse, method, bname, k, pts) --
+// the tables of one map, filed beside the graph (_dash_spts_add, layer
+// 1, member "map").
+//   sf      the frame holding the shape dataset (_ID _X _Y; a part of
+//           an area ends at a row with a missing coordinate), "" for a
+//           map of points alone
+//   idv     the variable of the data in memory that names a row's area
+//   vv      the variable the areas are shaded by, "" for none
+//   labv    the variable of the areas' names, "" for the ids
+//   touse   the rows drawn
+//   method  "" (no shading), continuous, kmeans, unique, or a method
+//           whose bounds the caller reckoned: the Stata matrix bname, a
+//           row of the lowest bound, the breaks between and the highest
+//   k       the classes asked for (kmeans)
+//   pts     "" or the points' five variables: latitude, longitude, and
+//           size, colour and label, "." for one not given
+// An area is a row whose id has shapes; a value under the lowest bound,
+// over the highest, or missing has no class.  Sets the caller's locals
+// _mp_rc and _mp_msg (a refusal), _mp_na (areas), _mp_nv (their
+// vertices), _mp_np (points), _mp_lost (rows whose id has no shape) and
+// _mp_nc (classes).
+void _dash_map_build(string scalar sf, string scalar idv, string scalar vv, string scalar labv, string scalar touse, string scalar method, string scalar bname, real scalar k, string scalar pts)
+{
+    string scalar    q, cur, body, areas, classes, points, rx, ry
+    string rowvector pv
+    string colvector ar, ay, lab, clab
+    real colvector   keep, id, has, pk, v, cls, o, brk, u, lat, lon, ok, idx, x
+    real rowvector   b
+    real matrix      S
+    real scalar      i, j, n, na, nv, np, r0, gap, c, m
+    transmorphic     tab
+
+    q = char(34)
+    st_local("_mp_rc", "")
+    st_local("_mp_msg", "")
+    areas   = ""
+    classes = ""
+    points  = ""
+    na = 0
+    nv = 0
+    np = 0
+    m  = 0
+    keep = selectindex(st_data(., touse))
+    st_local("_mp_lost", "0")
+    if (sf != "") {
+        id = st_data(keep, idv)
+        if (rows(uniqrows(id)) < rows(id)) {
+            st_local("_mp_rc", "459")
+            st_local("_mp_msg", "variable " + idv + " does not uniquely identify the observations drawn")
+            return
+        }
+        cur = st_framecurrent()
+        st_framecurrent(sf)
+        S = st_data(., ("_ID", "_X", "_Y"))
+        st_framecurrent(cur)
+        n = rows(S)
+        if (n) {
+            o = order((S[, 1], (1::n)), (1, 2))
+            S = S[o, ]
+        }
+        // Where the rows of each area start and end.
+        tab = asarray_create("real", 1)
+        asarray_notfound(tab, J(1, 2, 0))
+        i = 1
+        while (i <= n) {
+            j = i
+            while (j < n) {
+                if (S[j + 1, 1] != S[i, 1]) break
+                j++
+            }
+            asarray(tab, S[i, 1], (i, j))
+            i = j + 1
+        }
+        // An area's parts: runs of rows between missing coordinates, a
+        // run of under three points left out.
+        ar  = J(rows(id), 1, "")
+        ay  = J(rows(id), 1, "")
+        has = J(rows(id), 1, 0)
+        for (i = 1; i <= rows(id); i++) {
+            b = asarray(tab, id[i])
+            if (!b[1]) continue
+            rx = ""
+            ry = ""
+            r0 = 0
+            for (j = b[1]; j <= b[2] + 1; j++) {
+                gap = 1
+                if (j <= b[2]) gap = (S[j, 2] >= . | S[j, 3] >= .)
+                if (gap) {
+                    if (r0) {
+                        if (j - r0 >= 3) {
+                            rx = rx + (rx == "" ? "" : ",") + "[" + invtokens(strtrim(strofreal(S[|r0, 2 \ j - 1, 2|]', "%10.0g")), ",") + "]"
+                            ry = ry + (ry == "" ? "" : ",") + "[" + invtokens(strtrim(strofreal(S[|r0, 3 \ j - 1, 3|]', "%10.0g")), ",") + "]"
+                            nv = nv + j - r0
+                        }
+                    }
+                    r0 = 0
+                }
+                else if (!r0) r0 = j
+            }
+            if (rx != "") {
+                has[i] = 1
+                ar[i]  = "[" + rx + "]"
+                ay[i]  = "[" + ry + "]"
+            }
+        }
+        pk = selectindex(has)
+        na = rows(pk)
+        st_local("_mp_lost", strofreal(rows(id) - na))
+        if (na) {
+            lab = labv != "" ? _dash_net_text(labv)[keep[pk]] : strtrim(strofreal(id[pk], "%21.0g"))
+            areas = q + "areas" + q + ":{" + q + "obs" + q + ":" + _dash_net_jnum(keep[pk]) + "," + q + "id" + q + ":" + _dash_net_jnum(id[pk]) + "," + q + "label" + q + ":" + _dash_net_jstr(lab) +
+                    (labv != "" ? "," + q + "label_title" + q + ":" + q + _dash_json_escape(st_varlabel(labv) != "" ? st_varlabel(labv) : labv) + q : "")
+            if (vv != "") {
+                v = st_data(keep[pk], vv)
+                areas = areas + "," + q + "value_title" + q + ":" + q + _dash_json_escape(st_varlabel(vv) != "" ? st_varlabel(vv) : vv) + q + "," +
+                        q + "value" + q + ":" + _dash_net_jnum(v) + "," + q + "text" + q + ":" + _dash_net_jstr(_dash_net_text(vv)[keep[pk]])
+                x = select(v, v :< .)
+                if (!rows(x) & method != "") {
+                    st_local("_mp_rc", "2000")
+                    st_local("_mp_msg", "no observations")
+                    return
+                }
+                cls = J(na, 1, .)
+                if (method == "unique") {
+                    u    = uniqrows(x)
+                    m    = rows(u)
+                    clab = J(m, 1, "")
+                    for (c = 1; c <= m; c++) {
+                        idx = selectindex(v :== u[c])
+                        cls[idx] = J(rows(idx), 1, c)
+                        clab[c]  = _dash_net_text(vv)[keep[pk[idx[1]]]]
+                    }
+                }
+                else if (method != "" & method != "continuous") {
+                    if (method == "kmeans") {
+                        x   = sort(x, 1)
+                        brk = x[1] \ _dash_map_kmeans(x, k)
+                    }
+                    else brk = st_matrix(bname)'
+                    m    = rows(brk) - 1
+                    clab = J(m, 1, "")
+                    for (c = m; c >= 1; c--) {
+                        idx = selectindex((v :<= brk[c + 1]) :& (v :>= brk[1]))
+                        if (rows(idx)) cls[idx] = J(rows(idx), 1, c)
+                        clab[c] = (c == 1 ? "[" : "(") + _dash_map_fmt(brk[c]) + "," + _dash_map_fmt(brk[c + 1]) + "]"
+                    }
+                }
+                if (m) {
+                    areas   = areas + "," + q + "class" + q + ":" + _dash_net_jnum(cls :- 1)
+                    classes = "," + q + "classes" + q + ":{" + q + "labels" + q + ":" + _dash_net_jstr(clab) + "}"
+                }
+            }
+            areas = areas + "," + q + "rx" + q + ":[" + invtokens(ar[pk]', ",") + "]," + q + "ry" + q + ":[" + invtokens(ay[pk]', ",") + "]}"
+        }
+    }
+    if (pts != "") {
+        pv  = tokens(pts)
+        lat = st_data(keep, pv[1])
+        lon = st_data(keep, pv[2])
+        ok  = selectindex((lat :< .) :& (lon :< .))
+        np  = rows(ok)
+        if (np) {
+            if (max(abs(lat[ok])) > 90 | max(abs(lon[ok])) > 180) {
+                st_local("_mp_rc", "198")
+                st_local("_mp_msg", "dash map: points() takes a latitude from -90 to 90 and a longitude from -180 to 180, in degrees")
+                return
+            }
+            points = q + "points" + q + ":{" + q + "obs" + q + ":" + _dash_net_jnum(keep[ok]) + "," + q + "lon" + q + ":" + _dash_net_jnum(lon[ok]) + "," + q + "lat" + q + ":" + _dash_net_jnum(lat[ok]) +
+                     _dash_net_attr(pv[3], "size", keep[ok]) + _dash_net_attr(pv[4], "color", keep[ok]) + _dash_net_attr(pv[5], "label", keep[ok]) + "}"
+        }
+    }
+    st_local("_mp_na", strofreal(na))
+    st_local("_mp_nv", strofreal(nv))
+    st_local("_mp_np", strofreal(np))
+    st_local("_mp_nc", strofreal(m))
+    if (!na & !np) {
+        st_local("_mp_rc", "2000")
+        st_local("_mp_msg", sf != "" & !np ? "no observations: no row's " + idv + " is an area of the shape dataset" : "no observations")
+        return
+    }
+    body = q + "map" + q + ":{" + areas + classes + (areas != "" & points != "" ? "," : "") + points + "}"
+    _dash_spts_reset()
+    _dash_spts_add(1, body)
+}
+
 end
 mata: mata set matastrict `_dash_extra_strict'

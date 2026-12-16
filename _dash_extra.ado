@@ -67,7 +67,7 @@ program _dash_extra, rclass
     // This file's own grammars are private to it, where -program list-
     // does not see them: they are named here.  Another type's grammar is
     // a program in memory.
-    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar treemap waterfall candlestick parallel network
+    local _ex_own hexbin heatmap ridgeline violin ellipse strip stackarea streamgraph donut radialbar treemap waterfall candlestick parallel network map
     if !`: list _ex_type in _ex_own' capture program list _dash_extra_k_`_ex_type'
     else capture
     if _rc {
@@ -1915,6 +1915,232 @@ program _dash_extra_source
 end
 
 // ================================================================
+// _dash_extra_k_map  -- dash map, shaded areas and points on a map
+// ================================================================
+//   dash map [variable] [if] [in] using shapes.dta, id(var)
+//       an area a row of the data in memory: id() names the area of the
+//       shape dataset (its _ID; _X is the longitude and _Y the latitude,
+//       in degrees, a part of an area ending at a row with a missing
+//       coordinate), shaded by the variable
+//   dash map [if] [in], points(latitude longitude)
+//       points alone; points() joins the areas too
+// Own options: id(var); label(var) the areas' names; the classes, under
+// grmap's names and rules (measured 15dec2026): clmethod(quantile|eqint|
+// stdev|boxplot|kmeans|custom|unique), clnumber(#) (4), clbreaks(numlist)
+// with custom; continuous, a colour key in place of classes (with the
+// colour-key options); fcolor() the classes' colours, ocolor() and
+// osize() the outlines', ndfcolor() the colour of an area with no class;
+// points(latitude longitude [, size(var) color(var) label(var) mcolor()
+// msize() msymbol()]).
+// The tables are filed beside the graph (_dash_map_build); the page
+// tells a row by its observation number.  Coordinates that are not
+// degrees are refused (D146).  r(N_areas), r(N_points), r(N_classes).
+// ================================================================
+program _dash_extra_k_map, rclass
+    version 19
+    args text_sc opts_sc plot_sc vars_sc touse word using_sc if_sc in_sc
+    mata: st_local("0", st_strscalar(st_local("text_sc")))
+    mata: st_local("usingf", st_strscalar(st_local("using_sc")))
+    _dash_extra_colour
+    mata: _dash_cmd_take(st_strscalar(st_local("opts_sc")), "id:id points:points clmethod:clmethod clnumber:clnumber clbreaks:clbreaks continuous:continuous! fcolor:fcolor ocolor:ocolor osize:osize ndfcolor:ndfcolor label:label " + st_local("_ex_colour_decl"))
+    local rest : copy local _ct_rest
+    syntax [varlist(max=1 numeric default=none)]
+    local vv `varlist'
+    local hasshp = `: length local usingf' > 0
+    if !`hasshp' & !`_ct_n_points' {
+        display as error "dash map: name the shape dataset after using, or give points()"
+        exit 198
+    }
+    local idv ""
+    local labv ""
+    if !`hasshp' {
+        if "`vv'" != "" {
+            display as error "dash map: a variable shades the areas of a shape dataset, named after using"
+            exit 198
+        }
+        foreach o in id label clmethod clnumber clbreaks continuous fcolor ocolor osize ndfcolor {
+            if `_ct_n_`o'' {
+                display as error "option `o' needs a shape dataset, named after using"
+                exit 198
+            }
+        }
+    }
+    else {
+        if !`_ct_n_id' {
+            display as error "option id() required"
+            exit 198
+        }
+        unab idv : `_ct_id', max(1)
+        confirm numeric variable `idv'
+        if `_ct_n_label' unab labv : `_ct_label', max(1)
+    }
+    // The classes.
+    local method ""
+    local k 4
+    if "`vv'" == "" {
+        foreach o in clmethod clnumber clbreaks continuous {
+            if `_ct_n_`o'' {
+                display as error "option `o' needs the variable the areas are shaded by"
+                exit 198
+            }
+        }
+    }
+    else {
+        local method quantile
+        if `_ct_n_clmethod' {
+            local method = strtrim(`"`_ct_clmethod'"')
+            if !inlist(`"`method'"', "quantile", "eqint", "stdev", "boxplot", "kmeans", "custom", "unique") {
+                display as error "option clmethod() incorrectly specified"
+                exit 198
+            }
+            if `_ct_n_continuous' {
+                display as error "continuous may not be combined with clmethod()"
+                exit 198
+            }
+        }
+        if `_ct_n_continuous' local method continuous
+        if `_ct_n_clnumber' {
+            local k = strtrim(`"`_ct_clnumber'"')
+            capture confirm integer number `k'
+            if _rc {
+                display as error "option clnumber() incorrectly specified"
+                exit 198
+            }
+            if `k' < 2 | `k' > 20 | ("`method'" == "stdev" & `k' > 9) {
+                display as error "clnumber() must be from 2 to " cond("`method'" == "stdev", "9 with clmethod(stdev)", "20")
+                exit 198
+            }
+        }
+        if "`method'" == "custom" & !`_ct_n_clbreaks' {
+            display as error "clmethod(custom) needs clbreaks()"
+            exit 198
+        }
+        if "`method'" != "custom" & `_ct_n_clbreaks' {
+            display as error "clbreaks() needs clmethod(custom)"
+            exit 198
+        }
+    }
+    // The points.
+    local pts ""
+    local pmcolor ""
+    local pmsize ""
+    local pmsymbol ""
+    if `_ct_n_points' {
+        local 0 : copy local _ct_points
+        syntax varlist(min=2 max=2 numeric) [, size(varname numeric) color(varname) label(varname) mcolor(string) msize(string) msymbol(string)]
+        foreach o in size color label {
+            if "``o''" == "" local `o' .
+        }
+        local pts `varlist' `size' `color' `label'
+        local pmcolor : copy local mcolor
+        local pmsize : copy local msize
+        local pmsymbol : copy local msymbol
+    }
+    _dash_extra_rows `touse' `idv'
+    // The classes' bounds, as grmap cuts them: the lowest value, the
+    // breaks and the highest.
+    tempname B
+    local bname ""
+    if inlist("`method'", "quantile", "eqint", "stdev", "boxplot", "custom") {
+        quietly summarize `vv' if `touse', detail
+        if r(N) == 0 {
+            display as error "no observations"
+            exit 2000
+        }
+        tempname mn mx mean sd p25 p50 p75
+        foreach s in mean sd p25 p50 p75 {
+            scalar ``s'' = r(`s')
+        }
+        scalar `mn' = r(min)
+        scalar `mx' = r(max)
+        matrix `B' = (`mn')
+        if "`method'" == "quantile" {
+            _pctile `vv' if `touse', nquantiles(`k')
+            forvalues j = 1/`=`k' - 1' {
+                matrix `B' = `B', r(r`j')
+            }
+        }
+        else if "`method'" == "eqint" {
+            forvalues j = 1/`=`k' - 1' {
+                matrix `B' = `B', `mn' + `j' * (`mx' - `mn') / `k'
+            }
+        }
+        else if "`method'" == "stdev" {
+            // The breaks stand a share of the standard deviation apart,
+            // about the mean: 1.2 for three classes, 1 for four, 0.8 for
+            // five to seven, 0.6 for eight and nine.
+            local w : word `k' of 1 1 1.2 1 .8 .8 .8 .6 .6
+            forvalues j = 1/`=`k' - 1' {
+                tempname bj
+                scalar `bj' = `mean' + (`j' - `k' / 2) * `w' * `sd'
+                if `bj' < `mn' | `bj' > `mx' {
+                    display as error "clmethod(stdev): a break of `k' classes falls outside the values; ask for fewer with clnumber()"
+                    exit 198
+                }
+                matrix `B' = `B', `bj'
+            }
+        }
+        else if "`method'" == "boxplot" {
+            matrix `B' = `B', max(`mn', `p25' - 1.5 * (`p75' - `p25')), `p25', `p50', `p75', min(`mx', `p75' + 1.5 * (`p75' - `p25'))
+        }
+        if "`method'" == "custom" {
+            numlist `"`_ct_clbreaks'"', ascending min(2)
+            matrix drop `B'
+            foreach b in `r(numlist)' {
+                matrix `B' = nullmat(`B'), `b'
+            }
+        }
+        else matrix `B' = `B', `mx'
+        local bname `B'
+    }
+    // The shape dataset, read in a frame of its own.
+    tempname sf
+    local msf ""
+    capture noisily {
+        if `hasshp' {
+            frame create `sf'
+            frame `sf': use _ID _X _Y using `"`usingf'"'
+            frame `sf': confirm numeric variable _ID _X _Y
+            frame `sf': quietly summarize _X
+            local bad = r(N) > 0 & (r(min) < -180 | r(max) > 180)
+            frame `sf': quietly summarize _Y
+            if `bad' | (r(N) > 0 & (r(min) < -90 | r(max) > 90)) {
+                display as error "dash map: the shape dataset's coordinates are not a longitude and a latitude in degrees; dash grmap draws such a dataset"
+                exit 198
+            }
+            local msf `sf'
+        }
+        mata: _dash_map_build("`msf'", "`idv'", "`vv'", "`labv'", "`touse'", "`method'", "`bname'", `k', "`pts'")
+    }
+    local rc = _rc
+    capture frame drop `sf'
+    if `rc' exit `rc'
+    if "`_mp_rc'" != "" {
+        mata: _dash_say("err", "", st_local("_mp_msg"), "")
+        exit `_mp_rc'
+    }
+    if `_mp_lost' > 0 & `hasshp' {
+        display as text "(note: `_mp_lost' " cond(`_mp_lost' == 1, "row's", "rows'") " `idv' is no area of the shape dataset: not drawn)"
+    }
+    tempname rest_sc
+    mata: st_strscalar(st_local("rest_sc"), st_local("rest"))
+    _dash_extra_by `touse' `=("`method'" == "continuous")' `rest_sc'
+    mata: _xp = ("method", "`method'", "wexp", "_n", "byvars", "`_ex_byvars'", "bytotal", "`_ex_bytotal'", "shape", _dash_extra_num(`_ex_shape'), "map_fcolor", st_local("_ct_fcolor"), "map_ocolor", st_local("_ct_ocolor"), "map_osize", st_local("_ct_osize"), "map_ndfcolor", st_local("_ct_ndfcolor"), "map_mcolor", st_local("pmcolor"), "map_msize", st_local("pmsize"), "map_msymbol", st_local("pmsymbol"), "n_areas", "`_mp_na'", "n_points", "`_mp_np'", "n_vertices", "`_mp_nv'")
+    foreach c of local _ex_colour_names {
+        mata: _xp = _xp, "`c'", st_local("_ct_`c'")
+    }
+    mata: _dash_extra_plot("map", "", "", _xp, "`_ex_byvars'")
+    mata: mata drop _xp
+    mata: _dash_extra_table("map")
+    mata: st_strscalar(st_local("plot_sc"), st_local("_ex_plot"))
+    mata: st_strscalar(st_local("vars_sc"), st_local("_ex_vars"))
+    mata: st_strscalar(st_local("opts_sc"), st_strscalar(st_local("rest_sc")))
+    return scalar N_areas = `_mp_na'
+    return scalar N_points = `_mp_np'
+    return scalar N_classes = `_mp_nc'
+end
+
+// ================================================================
 // _dash_extra_k_network  -- dash network, a diagram of nodes and links
 // ================================================================
 // Four input forms (D140):
@@ -2237,7 +2463,7 @@ program _dash_require_extra_mata
     version 19
 
     // Every Mata function this file calls, named once.
-    local _needed _dash_net_build _dash_extra_table _dash_extra_far _dash_extra_known _dash_extra_type _dash_extra_num _dash_extra_plot _dash_extra_hexcount _dash_extra_levels _dash_extra_axis_text _dash_kernel_full _dash_graph_overlay _dash_graph_parens _dash_cmd_take
+    local _needed _dash_map_build _dash_map_kmeans _dash_map_fmt _dash_net_build _dash_extra_table _dash_extra_far _dash_extra_known _dash_extra_type _dash_extra_num _dash_extra_plot _dash_extra_hexcount _dash_extra_levels _dash_extra_axis_text _dash_kernel_full _dash_graph_overlay _dash_graph_parens _dash_cmd_take
 
     mata: st_local("_all", invtokens(tokens(st_local("_needed")) :+ "()"))
     quietly capture mata: mata describe `_all'

@@ -558,6 +558,177 @@ if inlist("`only'", "", "S04") & `: list posof "S04" in w60_run' {
 }
 * ==== end S04 ====
 
+* ==== S05 map shapes and points: grmap's classes by its rules, points, a filtered dashboard, by(), the refusals (section 60-05) ====
+capture program drop _w60_map
+program define _w60_map
+    version 19
+    // Runs dash map's grammar on `0' and leaves in the caller's locals
+    // rc, na, np, nc (its r()) and tab (the table it filed).
+    capture noisily _dash_extra map `macval(0)'
+    c_local rc = _rc
+    c_local na = r(N_areas)
+    c_local np = r(N_points)
+    c_local nc = r(N_classes)
+    mata: st_local("tab", _dash_spts_take())
+    c_local tab : copy local tab
+end
+
+local only : env WP60_ONLY
+if inlist("`only'", "", "S05") & `: list posof "S05" in w60_run' {
+    display as text "S05 start " c(current_date) " " c(current_time)
+    capture dash clear
+    // Twelve areas two degrees square in three rows of four from 5E
+    // 45N, as a shape file of grmap's layout: a row of missing
+    // coordinates opens each ring.
+    clear
+    quietly set obs 72
+    generate int _ID = ceil(_n / 6)
+    generate byte k = 1 + mod(_n - 1, 6)
+    generate double _X = 5 + 2.2 * mod(_ID - 1, 4) + 2 * inlist(k, 3, 4) if k > 1
+    generate double _Y = 45 + 2.2 * floor((_ID - 1) / 4) + 2 * inlist(k, 4, 5) if k > 1
+    drop k
+    quietly save "`w60_work'/shp12.dta", replace
+    quietly replace _X = _X * 100000
+    quietly save "`w60_work'/shp12m.dta", replace
+    clear
+    quietly set obs 12
+    generate int _ID = _n
+    generate v = real(word("3 7 8 12 15 21 22 30 41 55 70 100", _n))
+    quietly replace v = . in 6
+    generate str8 name = "area " + string(_n)
+    generate double lat = 46 + 2.2 * floor((_ID - 1) / 4)
+    generate double lon = 6 + 2.2 * mod(_ID - 1, 4)
+    generate pop = 10 * _n
+    generate byte coast = mod(_n, 3) == 0
+    quietly datasignature
+    local s05_sig "`r(datasignature)'"
+    local s05_u `"using "`w60_work'/shp12.dta", id(_ID)"'
+
+    // ------------------------------------------------------------
+    // Q6005-1: the classes are grmap's, by its rules as measured
+    // 15dec2026: four quantile classes by default with the breaks of
+    // _pctile, equal widths, breaks about the mean in standard
+    // deviations, the box plot's six, clusters, the user's breaks and
+    // a class a value; a missing value is in no class.
+    // ------------------------------------------------------------
+    _w60_map v `s05_u'
+    _w60_expect Q6005-1 "(`rc' == 0 & `na' == 12 & `nc' == 4 & `np' == 0)" "the default classes: rc `rc', areas `na', classes `nc', points `np'"
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""class":[0,0,0,1,1,null,1,2,2,2,3,3]"') > 0 & strpos(st_local("tab"), `""labels":["[3,8]","(8,22]","(22,55]","(55,100]"]"') > 0))
+    _w60_expect Q6005-1 "(`ok' == 1)" "the default classes are not _pctile's four"
+    _w60_map v `s05_u' clmethod(eqint) clnumber(5)
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""class":[0,0,0,0,0,null,0,1,1,2,3,4]"') > 0 & strpos(st_local("tab"), `""labels":["[3,22.4]","(22.4,41.8]","(41.8,61.2]","(61.2,80.6]","(80.6,100]"]"') > 0))
+    _w60_expect Q6005-1 "(`ok' == 1)" "clmethod(eqint) clnumber(5) is not five equal widths"
+    // (Three classes: breaks 0.6 of a standard deviation either side of
+    // the mean.  Four would break below the lowest value, which grmap
+    // refuses: Q6005-4.)
+    quietly summarize v
+    local s05_b1 : display %9.0g r(mean) - 0.6 * r(sd)
+    local s05_b2 : display %9.0g r(mean) + 0.6 * r(sd)
+    local s05_b1 = strtrim("`s05_b1'")
+    local s05_b2 = strtrim("`s05_b2'")
+    _w60_map v `s05_u' clmethod(stdev) clnumber(3)
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""class":[0,0,0,0,1,null,1,1,1,2,2,2]"') > 0 & strpos(st_local("tab"), `""labels":["[3,"' + st_local("s05_b1") + `"]","("' + st_local("s05_b1") + `","' + st_local("s05_b2") + `"]","("' + st_local("s05_b2") + `",100]"]"') > 0))
+    _w60_expect Q6005-1 "(`ok' == 1)" "clmethod(stdev) clnumber(3) does not break 0.6 of a deviation either side of the mean"
+    // (The lower fence is below the lowest value, so the first class is
+    // that value alone; the upper above the highest, so the sixth is
+    // empty.)
+    _w60_map v `s05_u' clmethod(boxplot)
+    _w60_expect Q6005-1 "(`rc' == 0 & `nc' == 6)" "clmethod(boxplot): rc `rc', classes `nc', not six"
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""class":[0,1,1,2,2,null,2,3,3,3,4,4]"') > 0))
+    _w60_expect Q6005-1 "(`ok' == 1)" "clmethod(boxplot) does not class by the quartiles and the fences"
+    _w60_map v `s05_u' clmethod(kmeans) clnumber(3)
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""class":[0,0,0,0,0,null,0,0,1,1,1,2]"') > 0 & strpos(st_local("tab"), `""labels":["[3,30]","(30,70]","(70,100]"]"') > 0))
+    _w60_expect Q6005-1 "(`ok' == 1)" "clmethod(kmeans) clnumber(3) is not the three clusters"
+    _w60_map v `s05_u' clmethod(custom) clbreaks(5 20 60)
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""class":[null,0,0,0,0,null,1,1,1,1,null,null]"') > 0 & strpos(st_local("tab"), `""labels":["[5,20]","(20,60]"]"') > 0))
+    _w60_expect Q6005-1 "(`ok' == 1)" "clbreaks(5 20 60) does not leave the values outside in no class"
+    _w60_map coast `s05_u' clmethod(unique)
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""class":[0,0,1,0,0,1,0,0,1,0,0,1]"') > 0 & strpos(st_local("tab"), `""labels":["0","1"]"') > 0))
+    _w60_expect Q6005-1 "(`ok' == 1 & `nc' == 2)" "clmethod(unique) is not a class a value"
+    quietly datasignature
+    _w60_expect Q6005-1 `"("`r(datasignature)'" == "`s05_sig'")"' "dash map changed the data in memory"
+    quietly frame dir
+    _w60_expect Q6005-1 `"("`r(frames)'" == "default")"' "dash map left a frame: `r(frames)'"
+    _w60_done Q6005-1 "the classes are grmap's by each of its rules"
+
+    // ------------------------------------------------------------
+    // Q6005-2: the rings and the points are filed as typed (degrees),
+    // an area's label and a point's size, colour and label with them;
+    // points draw alone.
+    // ------------------------------------------------------------
+    _w60_map v `s05_u' label(name) points(lat lon, size(pop) color(coast) label(name))
+    _w60_expect Q6005-2 "(`rc' == 0 & `na' == 12 & `np' == 12)" "areas and points: rc `rc', areas `na', points `np'"
+    mata: st_local("ok", strofreal(strpos(st_local("tab"), `""rx":[[[5,7,7,5,5]],[[7.2,9.2,9.2,7.2,7.2]]"') > 0 & strpos(st_local("tab"), `""ry":[[[45,45,47,47,45]]"') > 0 & strpos(st_local("tab"), `""lon":[6,8.19999999"') > 0 & strpos(st_local("tab"), `""size_title":"pop","size":[10,20,30"') > 0 & strpos(st_local("tab"), `""label":["area 1","area 2""') > 0))
+    _w60_expect Q6005-2 "(`ok' == 1)" "the table lacks the rings, the points or their attributes as typed"
+    _w60_map if _ID != 3, points(lat lon)
+    _w60_expect Q6005-2 "(`rc' == 0 & `na' == 0 & `np' == 11)" "points alone: rc `rc', areas `na', points `np'"
+    _w60_done Q6005-2 "the rings and the points are filed as typed"
+
+    // ------------------------------------------------------------
+    // Q6005-3: a page; a named map in a dashboard with a filter and a
+    // linked graph; by() a panel a level.
+    // ------------------------------------------------------------
+    capture noisily dash map v `s05_u' label(name) points(lat lon, size(pop)) saving("`w60_work'/q60053a.html", replace)
+    _w60_expect Q6005-3 "(_rc == 0)" "dash map, saving(): rc `=_rc'"
+    cert_file_has "`w60_work'/q60053a.html", needle("MultiPolygons")
+    _w60_expect Q6005-3 "(r(found) == 1)" "the page of the map draws no areas"
+    cert_file_has "`w60_work'/q60053a.html", needle("(55,100]")
+    _w60_expect Q6005-3 "(r(found) == 1)" "the page of the map lacks the highest class"
+    capture dash clear
+    capture noisily dash map v `s05_u' name(q60053m)
+    capture noisily dash scatter v pop, name(q60053s)
+    capture noisily dash build, saving("`w60_work'/q60053b.html", replace) filter(coast, type(dropdown)) link(_all)
+    _w60_expect Q6005-3 "(_rc == 0)" "dash build of a map and a scatter rc `=_rc'"
+    cert_file_has "`w60_work'/q60053b.html", needle("MultiPolygons")
+    _w60_expect Q6005-3 "(r(found) == 1)" "the built page draws no areas"
+    capture dash clear
+    capture noisily dash map v `s05_u' by(coast) saving("`w60_work'/q60053c.html", replace)
+    _w60_expect Q6005-3 "(_rc == 0)" "by(): rc `=_rc'"
+    quietly datasignature
+    _w60_expect Q6005-3 `"("`r(datasignature)'" == "`s05_sig'")"' "a map's page changed the data in memory"
+    _w60_done Q6005-3 "a map saves a page, joins a filtered dashboard and takes by()"
+
+    // ------------------------------------------------------------
+    // Q6005-4: the refusals.  Coordinates that are no degrees are
+    // refused always (D146).
+    // ------------------------------------------------------------
+    _w60_map v, id(_ID)
+    _w60_expect Q6005-4 "(`rc' == 198)" "areas with no shape file: rc `rc', not 198"
+    _w60_map v using "`w60_work'/shp12.dta"
+    _w60_expect Q6005-4 "(`rc' == 198)" "no id(): rc `rc', not 198"
+    _w60_map v `s05_u' clmethod(stdev) clnumber(4)
+    _w60_expect Q6005-4 "(`rc' == 198)" "a break below the lowest value: rc `rc', not 198"
+    _w60_map v `s05_u' clmethod(stdev) clnumber(10)
+    _w60_expect Q6005-4 "(`rc' == 198)" "ten classes of standard deviations: rc `rc', not 198"
+    _w60_map v `s05_u' clnumber(1)
+    _w60_expect Q6005-4 "(`rc' == 198)" "one class: rc `rc', not 198"
+    _w60_map v `s05_u' clmethod(nosuch)
+    _w60_expect Q6005-4 "(`rc' == 198)" "an unknown clmethod(): rc `rc', not 198"
+    _w60_map v using "`w60_work'/shp12m.dta", id(_ID)
+    _w60_expect Q6005-4 "(`rc' == 198)" "coordinates that are no degrees: rc `rc', not 198"
+    _w60_map v using "`w60_work'/nosuchfile.dta", id(_ID)
+    _w60_expect Q6005-4 "(`rc' == 601)" "a shape file not found: rc `rc', not 601"
+    _w60_map nosuchvar `s05_u'
+    _w60_expect Q6005-4 "(`rc' == 111)" "a variable not found: rc `rc', not 111"
+    _w60_map , points(lat)
+    _w60_expect Q6005-4 "(`rc' == 102)" "points() with one variable: rc `rc', not 102"
+    _w60_map
+    _w60_expect Q6005-4 "(`rc' == 198)" "nothing to draw: rc `rc', not 198"
+    quietly frame dir
+    _w60_expect Q6005-4 `"("`r(frames)'" == "default")"' "a refusal left a frame: `r(frames)'"
+    quietly datasignature
+    _w60_expect Q6005-4 `"("`r(datasignature)'" == "`s05_sig'")"' "a refusal changed the data in memory"
+    _w60_done Q6005-4 "dash map refuses in Stata's codes and leaves no frame"
+
+    foreach s05_f in q60053a q60053b q60053c {
+        capture erase "`w60_work'/`s05_f'.html"
+    }
+    capture erase "`w60_work'/shp12.dta"
+    capture erase "`w60_work'/shp12m.dta"
+    display as text "S05 end " c(current_date) " " c(current_time)
+}
+* ==== end S05 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------
