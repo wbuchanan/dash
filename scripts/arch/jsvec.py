@@ -469,6 +469,21 @@ def vectors_of(doc):
             for k, f in doc["functions"].items() if f.get("vectors")}
 
 
+def same(a, b):
+    """Whether two decoded results agree: exactly, but for numbers, which
+    may differ in their last digits (one engine's Math.exp is not
+    another's: the record is taken on one machine and replayed on others)."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b or abs(a - b) <= 1e-12 * max(abs(a), abs(b))
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    return type(a) is type(b) and a == b
+
+
 def compare(doc, dr):
     """The differences between the baseline *doc* and the tree's functions:
     a list of lines, empty when every vector gives the recorded result."""
@@ -483,7 +498,8 @@ def compare(doc, dr):
             want = [json.dumps(v["ret"])] + \
                 ([json.dumps(v["after"])] if "after" in v else [])
             have = [json.dumps(json.loads(x)) for x in r]
-            if want != have:
+            if not all(same(json.loads(w), json.loads(h))
+                       for w, h in zip(want, have)) or len(want) != len(have):
                 out.append("%s(%s): recorded %s, now %s"
                            % (key, json.dumps(v["args"])[:120], want[0][:160],
                               have[0][:160]))

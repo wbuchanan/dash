@@ -487,8 +487,8 @@ class TestOptions:
                              ext))
             theirs = st.cat_lines()
             assert len(mine) == len(theirs), cid
-            for m, t in zip(mine, theirs if not layer._dash_shape_axes[0]
-                            in (fig.above + fig.right) else theirs[::-1]):
+            for m, t in zip(mine, theirs if layer._dash_shape_axes[0]
+                            not in (fig.above + fig.right) else theirs[::-1]):
                 assert m[0] == t[3], cid
                 assert m[1] / scheme.axis_line_width * THIN == pytest.approx(
                     t[4], rel=0.15), cid

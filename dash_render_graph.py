@@ -1585,9 +1585,8 @@ def _dash_gbar_labels(mapper, fig, r, options, look):
     Stata's picture.  Returns the first
     renderer, or None when the plot asks for no label; all of them are
     ``r._dash_shape_label_sets``."""
-    from bokeh.models import CustomJSTransform, GlyphRenderer, Text
+    from bokeh.models import CustomJSTransform
     from bokeh.transform import transform
-    T = OptionTranslator
     scheme = mapper.scheme
     bl = (options.get("gb_opts") or {}).get("blabel")
     if not bl:
@@ -1609,7 +1608,7 @@ def _dash_gbar_labels(mapper, fig, r, options, look):
     tb = _dash_shape_textbox(
         mapper, fig, r, subs, scheme.bar_label_size,
         getattr(scheme, "bar_label_color", None) or "#000000")
-    size_px, typed = tb.size_px, tb.typed
+    typed = tb.typed
     gap = scheme.bar_label_gap_px
     if sub.get("gap"):
         gap = _dash_gbar_px(sub["gap"], "text", gap)
@@ -2660,7 +2659,6 @@ def _gpie_texts(mapper, fig, r, options, look):
     typed).  Returns the renderers (``r._dash_pie_texts``)."""
     import types
     from bokeh.models import ColumnDataSource
-    T = OptionTranslator
     opts = options.get("gb_opts") or {}
     scheme = mapper.scheme
     P = r._dash_shape_spec["prefix"] + "_"

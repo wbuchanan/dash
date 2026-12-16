@@ -283,6 +283,13 @@ class TestBuildAndCompare:
         assert jsvec.vectors_of(doc) == {"dash_twice": ["[[1, 2]]"],
                                          "dash_push": ["[[1], 2]"]}
         assert jsvec.compare(doc, dr) == []
+        # Another engine's last digits are the recorded result; a
+        # different number, kind or length is not.
+        assert jsvec.same({"a": [0.1 + 0.2, None, True]},
+                          {"a": [0.3, None, True]})
+        for other in ([0.3001], [0.3, 1], ["0.3"], [True]):
+            assert not jsvec.same([0.3], other)
+        assert not jsvec.same([1], [True])
 
     def test_a_changed_function_is_named(self):
         dr, doc, _ = self._doc()

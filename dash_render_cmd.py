@@ -1110,7 +1110,7 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
     those columns (``_dash_shape_table``) and the row source for a click (``_dash_bin_raw``): a click or a box on
     points selects their rows, and rows selected elsewhere select their
     points.  Returns what the type's mapper returned."""
-    from bokeh.models import ColumnDataSource, TapTool
+    from bokeh.models import TapTool
     cm = options.get("cm") if isinstance(options.get("cm"), dict) else {}
     var, base = str(cm.get("var", "")), str(cm.get("base", ""))
     if "points" in cm:
@@ -1126,7 +1126,6 @@ def _dash_cmd_layer(mapper, key, fig, source, yvar, xvar, options,
     if var not in source.data:
         raise ValueError("dash: the layer's rows hold no variable " + var)
     P = _DASH_RP + "_"
-    rid = _ROW_ID_COLUMN
     # The page function's spec: the member's own keys (a part, a range,
     # a weight ...), each a text; its columns: the variable, those the
     # member lists under ``also``, and the row ids.

@@ -51,7 +51,7 @@ jobs:
       - name: Install the development dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "bokeh==3.8.*" "pandas==2.3.*" "numpy==2.3.*" "scipy==1.16.*" "mini-racer==0.14.*" pytest pytest-xdist
+          python -m pip install "bokeh==3.8.*" "pandas==2.3.*" "numpy==2.3.*" "scipy==1.16.*" "mini-racer==0.14.*" pytest "pytest-xdist==3.8.*"
       - name: make test-dev
         run: make test-dev PYTHON=python DEV_STRICT=0 DEV_BASELINE=py311 PYTEST_ARGS="-n 2"
       # WP-51: the notebook tier's IPython tests (marker notebook), once,

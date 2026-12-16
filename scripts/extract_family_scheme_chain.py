@@ -89,7 +89,8 @@ def read(T):
                     if (a["fill"] not in (None, "none") and b["fill"] in (None, "none")
                             and b["stroke"] not in (None, "none")
                             and abs(a["x"] - b["x"]) < 12 and 1 < a["w"] < 1000 and a["fill"] != "#ffffff"):
-                        fills.append(a["fill"]); outl.append((b["stroke"], b["stroke_width"]))
+                        fills.append(a["fill"])
+                        outl.append((b["stroke"], b["stroke_width"]))
                 row[fam] = {"fills": first_seen(fills)[:4], "outline": first_seen(outl)[:4]}
                 if fam == "box":
                     ser = lines["h"] + lines["v"]
