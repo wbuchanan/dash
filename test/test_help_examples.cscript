@@ -598,6 +598,14 @@ _hx_pin shown fragment `"dash build, server"'
 // because contour and contourline are drawn and the help no longer shows
 // it.
 _hx_pin shown fragment `"dash kpi p25(price)"'
+// (WP-60) dash build with one option, in the sentences on the tools:
+// a subcommand with an option, no page to save.
+_hx_pin shown fragment `"dash build, brush(filter)"'
+_hx_pin shown fragment `"dash build, crosshair(linked)"'
+// (WP-58) named as refused, r(198), in the maps' paragraph; not run
+// here, since the word it refuses is one that changes a Stata setting
+// for good.  test_wp58_truth.cscript holds the refusal.
+_hx_pin shown fragment `"dash grmap, activate"'
 _hx_pin shown fragment `"dash kpi p97.5(price)"'
 //   (WP-52..57) the other graph commands' section: a command's name with
 //   a comma or dots where its own text goes on, a twoway type named as the

@@ -5126,12 +5126,14 @@ if inlist("`only'", "", "S21") & `: list posof "S21" in w31_run' {
     capture dash nosuchtype mpg weight
     local grc = _rc
     quietly log using "`lf'", text replace name(u219)
-    capture noisily dash sunflower mpg weight
+    // Flipped (WP-59, D135): sunflower is drawn, as dash hexbin; sunburst
+    // stands in its place.  sunflow, below, is still no plot type.
+    capture noisily dash sunburst mpg weight
     local drc = _rc
     quietly log close u219
     set linesize `ls'
     _w31_expect U21-9 "(`drc' == 198 & `drc' == `grc')" "dash rc `drc', generic rc `grc'"
-    cert_log_has "`lf'", needle("sunflower is not a recognized plot type")
+    cert_log_has "`lf'", needle("sunburst is not a recognized plot type")
     _w31_expect U21-9 "(r(count) == 1)" "the generic line found `r(count)' times"
     cert_log_has "`lf'", needle("plot type dash does not draw")
     _w31_expect U21-9 "(r(count) == 0)" "a by-name sentence found `r(count)' times"
@@ -10245,8 +10247,11 @@ def _u37_regions(sp, dp, app, svg, svg0):
             # but the plot region outline's room (1 px for a thin line),
             # which a side set by graphregion(margin()) keeps on top of its
             # margin, a margin drawn as zero (l=1e400) included.
-            want.append("." if abs(d) < 0.05 else
-                        str(int(f.min_border) + int(round(max(0.0, d / 100.0 * short)))))
+            # Flipped (15dec2026, the fix for a margin narrower than the
+            # scheme's): a narrower side comes off the graph region's own
+            # box, and its border is left as it stood (unset).
+            want.append("." if abs(d) < 0.05 or d < 0 else
+                        str(int(f.min_border) + int(round(d / 100.0 * short))))
         Macro.setGlobal("u37_" + sfx, "%s %s %s" % (
             str(f.border_fill_color).lower(),
             str(f.background_fill_color).lower(), " ".join(bord)))

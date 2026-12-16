@@ -1483,13 +1483,14 @@ local pc33_want ///
     scale text ttext hover xtick ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel ///
     tmtick tscale ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title t2title b1title ///
     b2title l1title l2title r1title r2title zlabel ztitle zscale ztick zmlabel zmtick ///
-    aspectplacement xoverhangs yoverhangs nodraw play replace table
+    aspectplacement xoverhangs yoverhangs nodraw play replace table ///
+    overview overview2 crosshair crosshair2 click polyselect
 local _gk_all "not set"
 _dash_gk_list
 // Word for word and in order (the two texts differ in their spacing).
 local pc33_same : list _gk_all === pc33_want
 assert `pc33_same' == 1
-assert `: word count `_gk_all'' == 88
+assert `: word count `_gk_all'' == 94
 local pc33_dup : list dups _gk_all
 assert "`pc33_dup'" == ""
 // It sets _gk_all in its caller and nothing else there.

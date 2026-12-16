@@ -427,7 +427,8 @@ program define _hon_reload
             _dash_pkg_version _dash_setup_summary _dash_setup_gate ///
             _dash_setup_check_files _dash_setup_lib _dash_setup_detect ///
             _dash_setup_pip _dash_setup_guide _dash_setup_venv ///
-            _dash_statamin _dash_setup_stata _dash_setup_pystart {
+            _dash_statamin _dash_setup_stata _dash_setup_pystart ///
+            _dash_setup_optional {
         capture program drop `p'
     }
     quietly do "../dash_setup.ado"

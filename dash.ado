@@ -732,7 +732,7 @@ program define _dash_require_mata
         _dash_extract_filters _dash_extract_links _dash_extract_qual_vars _dash_extract_vars ///
         _dash_dashonly_typed _dash_dashonly_say ///
         _dash_rightmost_keep ///
-        _dash_extract_hover_vars ///
+        _dash_extract_hover_vars _dash_tools_check ///
         _dash_filter_refusal _dash_filter_setvars _dash_has_name_opt ///
         _dash_seg_by _dash_is_digits _dash_item_globals _dash_json_get_str _dash_json_str_args _dash_scheme_dirs_json _dash_scheme_say ///
         _dash_kpi_pctile _dash_json_escape _dash_dp_format _dash_path_badchar _dash_cmd_metachar ///

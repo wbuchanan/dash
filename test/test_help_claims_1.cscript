@@ -1077,7 +1077,9 @@ local bad19 ""
 // refused.
 // Flipped (WP-35 PD-10): no word is refused by name; the word below gets
 // the generic refusal, "<word> is not a twoway plot type", r(198).
-foreach t in sunflower {
+// Flipped (WP-59, D135): sunflower is drawn, as dash hexbin; a word that
+// is no graph of Stata's or dash's stands here in its place.
+foreach t in sunburst {
     dash clear
     _hc_logged 19b dash `t' mpg weight, name(hc19)
     local drc = r(rc)
@@ -1429,12 +1431,14 @@ else display as text "HC1-24 PASS: the Title to Differences sections render with
 // typed word in its place.
 mata: _u56_M = (1, 2 \ 3, 4)
 local bad561 ""
-_hc_logged 561a dash sunflower mpg weight
+// Flipped (WP-59, D135): sunflower is drawn, as dash hexbin; sunburst
+// stands in its place.
+_hc_logged 561a dash sunburst mpg weight
 local d1 = r(rc)
 mata: st_local("l1", _hc1_errline(st_global("r(logfile)")))
 _hc_logged 561c dash nosuchtype mpg weight
 local g1 = r(rc)
-mata: st_local("m1", subinstr(_hc1_errline(st_global("r(logfile)")), "nosuchtype", "sunflower"))
+mata: st_local("m1", subinstr(_hc1_errline(st_global("r(logfile)")), "nosuchtype", "sunburst"))
 if `d1' != 198 | `d1' != `g1' | `"`l1'"' != `"`m1'"' | `"`l1'"' == "" local bad561 `"`bad561' [word: dash `d1' `l1', generic `g1' `m1']"'
 _hc_logged 561b dash scatter matamatrix(_u56_M)
 local d2 = r(rc)

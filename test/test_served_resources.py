@@ -247,6 +247,10 @@ class TestTheSavedPageIsUnchanged:
         # Re-derived at WP-53 PO-2 (09dec2026): a pie's pulled-out
         # slices and its labels' places and texts, the same way (191
         # entries, identical).
+        # Re-derived at the WP-60 close (15dec2026, on the maintainer's
+        # word): the page functions of WP-57 to WP-60 grew the filter
+        # callback's code string after 242b59ce (the page rendered at
+        # that commit and now, every script text masked: identical).
         assert _digest(r._last_layout_root) == _SAVED_DIGEST
 
 
@@ -688,7 +692,7 @@ _SAVED_DIGEST = (
     # those packages' counted graphs, the upright tick labels' script
     # (BUGS.md 12dec2026) and the span script's renamed view properties
     # (14dec2026).  Not traced change by change.
-    "fcf209ea5b1314cdaac23eb0dd67b7e9ed034b35bed218f0ddb4ade5c5363553")
+    "598a7d5defb7b6c47c64e1ce8a1e9be17c87f4410530a9c2aab2052ccb35d149")
 
 
 # ===========================================================================

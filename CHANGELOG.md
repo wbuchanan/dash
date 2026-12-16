@@ -13,6 +13,7 @@
 - The help documents `dash network`, `dash map`, the tools for exploring a graph and the play button; the gallery has a page for `dash network` and one for `dash map` (neither with a background map, so opening one contacts no service), and the guide two sections with an example each.
 - Fixed: `dash build, crosshair(linked)` drew no crosshair on a page laid out with `layout(bs: ...)` (BUGS.md, test_tools.py).
 - Fixed: the generated application stopped with a NameError for every graph, because code it copies from the renderer had come to call functions it did not copy (since WP-59; BUGS.md, test_help_claims_8.py).
+- Fixed: a `by()` graph with a colour key beside each panel was not drawn (an error in the layout, from the overview tool's code) (BUGS.md, test_colorvar_key.py).
 
 ## 0.9.0, 15dec2026
 

@@ -1413,3 +1413,10 @@ class TestTheCommittedGallery:
         assert 10 <= len(ids) <= 14
         block = gallery.readme_block(corpus, ids, pages_url=_GALLERY_URL)
         assert gallery.replace_block(readme, block) == readme
+
+
+def test_an_own_types_graphs_stand_two_a_row():
+    """A page of a graph type Stata does not have holds dash's graphs
+    alone: graph k is in row k // 2, column k % 2."""
+    assert [gallery.own_cell(k) for k in range(5)] == [
+        (0, 0), (0, 1), (1, 0), (1, 1), (2, 0)]

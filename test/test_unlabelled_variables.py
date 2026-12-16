@@ -475,6 +475,11 @@ class TestAfterAFilterMove:
                    for c in codes + module_js if roc in c)
         codes = [c.replace(roc, "") for c in codes]
         module_js = [c.replace(roc, "") for c in module_js]
+        # WP-60 60-08: a slider's play button writes its own face, Play
+        # or Pause, and nothing else: no title, axis label or tooltip.
+        for face in ('btn.label = "Play";', 'btn.label = "Pause";'):
+            assert dr._DASH_PLAY_JS.count(face) == 1
+            module_js = [c.replace(face, "") for c in module_js]
         for code in codes + module_js:
             if code.strip() == dr._DASH_BY_STACK_JS.strip():
                 assert [m.group(0) for m in _JS_TITLE_WRITE.finditer(code)] \

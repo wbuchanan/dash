@@ -2435,10 +2435,10 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
             _out = column(_cell, *tbl, sizing_mode="stretch_width") \
                 if tbl else _cell
         if _ov and _ov[1] == "y":
-            from bokeh.layouts import row
+            from bokeh.layouts import row as _ov_row
             _out.styles = {**dict(_out.styles or {}), "flex": "1 1 0",
                            "min-width": "0"}
-            _out = row(_out, _ov[0], sizing_mode="stretch_width")
+            _out = _ov_row(_out, _ov[0], sizing_mode="stretch_width")
         return _out
     if name in kpi_divs:
         return kpi_divs[name]

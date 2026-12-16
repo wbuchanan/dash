@@ -7897,3 +7897,10 @@
   - Description: Found 15dec2026 while checking a by() colour key fix; the same five fail on the commit before it, so they are not that fix's. Measured: the 3 o'clock legend's canvas ends 1 px short of the panels' right (1060.6 against 1061.6); a legend in an at() hole ends 13.5 px left of its hole's right edge (1369.1 against 1382.6); the saved PNG of `dash_by_yaxis_0` holds 480 dark px where the page holds 135. These tests run only in the release tier, so the commit that broke them is not known.
   - Suggested fix: Find the commit by running the three tests back along wp57; correct the legend cell's width and the PNG painter's copy of the outer y axis.
   - Resolution: Open.
+
+- [x] Title: A by() graph with a colour key (plegend or clegend drawn beside each panel) could not be drawn after the overview tool was added
+  - File Names and Line Numbers: dash_render_layout.py, _dash_layout_cell (the overview strip's row, about line 2438, and each panel's key row, about line 2138)
+  - Description: Found 15dec2026 by the closing run of the whole suite (test/test_colorvar_key.py TestIlegendsKeys::test_each_panel_draws_its_key). The overview tool (WP-60 60-07) imported Bokeh's row inside the function for the strip under the graph; that made the name local to the whole function, so the earlier line that sets each panel beside its own key raised UnboundLocalError, and the graph was not drawn. Every by() graph with ilegends was affected, with or without overview.
+  - Suggested fix: Import the strip's row under a name of its own.
+  - Resolution: Fixed 15dec2026: the strip imports it as _ov_row. Pinned by test_colorvar_key.py TestIlegendsKeys::test_each_panel_draws_its_key (seen failing before the fix, passing after).
+
