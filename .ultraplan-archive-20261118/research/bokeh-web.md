@@ -2,7 +2,7 @@
 
 Inputs: `.ultraplan/DISCOVERY.md` (binding), `review/DROPIN-AUDIT-19oct2026.md` lines 1-915.
 Versions measured: Bokeh **3.8.0** (`/opt/anaconda3/bin/python3`, Python 3.13) and **3.9.0** (`python3`, Python 3.14); Chrome 155.0.8059.85, Firefox 157.0, Safari 26.5, macOS 26.5 (M2 Max).
-Citations: `B8` = `/opt/anaconda3/lib/python3.13/site-packages/bokeh`, `B9` = `/opt/homebrew/lib/python3.14/site-packages/bokeh`; `js8`/`js9` = `<B>/server/static/js/bokeh.js`.
+Citations: `B8` = `/opt/anaconda3/lib/python3.13/site-packages/bokeh`, `B9` = `the development interpreter's folder`; `js8`/`js9` = `<B>/server/static/js/bokeh.js`.
 Experiments (scratch, not in the repo): `$SCRATCH/r3/` = `/private/tmp/claude-501/-Users-billy-Desktop-Programs-StataPrograms-d-dash/38f9d591-4f54-40a5-b82e-132f3af8ec53/scratchpad/r3/`. Every one reuses `test/range_probe.RangeProbe` (Chrome over DevTools, tornado websocket) and was run under both Pythons. Nothing was installed; no Stata was run.
 
 ## 0. Verdicts in one place
@@ -138,7 +138,7 @@ The numpy implementation (about 15 lines with `scipy.ndimage.gaussian_filter`, i
 |---|---|---|---|
 | **Chrome (existing harness)** | n/a | none | Same engine for both SVGs, which removes engine noise. Fonts are the system's. |
 | resvg-py 0.5.0 (Aug 2026) | page states none (resvg itself is Apache-2.0/MIT) | wheels about 1.2-1.7 MB, abi3 cp310+, mac arm64 | Fast; its own text engine, so fonts differ from Chrome. |
-| cairosvg | LGPL-3.0 | needs the native cairo library (Homebrew/conda), not bundled | Avoid. |
+| cairosvg | LGPL-3.0 | needs the native cairo library (the package manager/conda), not bundled | Avoid. |
 | rsvg-convert (librsvg, LGPL-2.1) | system/conda binary | present only in conda here | Useful as a cross-check only. |
 | scikit-image 0.25 | BSD-3 | only in anaconda; about 13 MB plus networkx, tifffile, imageio, lazy_loader | Not needed. |
 | **numpy+scipy SSIM** | BSD | already installed | **Recommended.** |

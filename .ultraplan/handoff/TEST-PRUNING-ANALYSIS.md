@@ -125,7 +125,7 @@ The P1–P5 total is about 610 u before the structural changes, **about 230 u af
 | Cert twoway oracle re-measurement (pairs with C2) | about 150 cert-s | |
 | **pytest total** | **about 340 u** | The release tier then runs these, plus `make test-floor` (multi-Python) and C2's re-measurement. |
 
-`make check` currently runs pytest twice (test under Stata's Python, test-dev under Homebrew 3.14) and then the cert. Running the test-dev leg only in the release tier halves make check's pytest cost. Doing so gives up the dev-stack drift detection that `_BASELINES` exists for, so keep it at release.
+`make check` currently runs pytest twice (test under Stata's Python, test-dev under the package manager 3.14) and then the cert. Running the test-dev leg only in the release tier halves make check's pytest cost. Doing so gives up the dev-stack drift detection that `_BASELINES` exists for, so keep it at release.
 
 ---
 

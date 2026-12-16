@@ -44,7 +44,7 @@ ARCH-0 builds a tool that records what dash produces for a fixed set of inputs, 
 
 Rules for the record:
 
-- Records are taken under both interpreters dash is tested on (Bokeh 3.8 under `/opt/anaconda3/bin/python3`, Bokeh 3.9 under `/opt/homebrew/bin/python3.14`) and stored per Bokeh version.  A record is compared only with the baseline of the same version.
+- Records are taken under both interpreters dash is tested on (Bokeh 3.8 under `/opt/anaconda3/bin/python3`, Bokeh 3.9 under `the development interpreter`) and stored per Bokeh version.  A record is compared only with the baseline of the same version.
 - Only digests and small text are committed (`test/fixtures/arch_baseline/`).  Full documents stay in an uncommitted run folder and are rebuilt from the baseline commit when a diff is needed.
 - "Allowed to differ" is stated per package before work starts, never added after a mismatch.  The standing entries are: the generated `app.py` text (ARCH-1; its drawn document and its behaviour may not differ) and callback code strings (ARCH-4; L2 is then compared with code masked, and L3 carries the proof).
 - A mismatch stops the task.  A mismatch caused by a consolidation commit is resolved by changing the code back, never by re-taking the baseline.
@@ -88,7 +88,7 @@ Guard metrics (may not get worse by more than 5%, measured at ARCH-0 and at each
 2. `impact` on every symbol before it is edited; `detect-changes` before every commit; a HIGH or CRITICAL result is reported before the edit.
 3. `make arch-check-fast` green before every commit; the commit message names the layers that ran.
 4. Tests are retired only by the protocol in section 5.
-5. Stata runs only as `arch -arm64 /usr/local/bin/stata-mp -b do <file>.do`, through `scripts/stata_slot.sh`, with `$dash_nobrowser` set.  Python is `/opt/homebrew/bin/python3.14` or `/opt/anaconda3/bin/python3`.
+5. Stata runs only as `arch -arm64 /usr/local/bin/stata-mp -b do <file>.do`, through `scripts/stata_slot.sh`, with `$dash_nobrowser` set.  Python is `the development interpreter` or `/opt/anaconda3/bin/python3`.
 6. Work is committed to `architecture-consolidation` (or a branch cut from it per package) and merged to local main with `git checkout main && git merge --ff-only <branch>` when the maintainer says so.
 7. Every new function gets a unit test (project rule 3).  The function map is updated in the commit that adds, merges or removes a function.
 8. No user-visible text changes: help, messages and CHANGELOG entries for users stay as they are.  Each package writes its report as `.archplan/archN-report.md`; ROADMAP.md, whose structure is pinned per numbered work package, gets its entry at ARCH-8.

@@ -70,7 +70,7 @@ and `pinned_environment` (`test/conftest.py:73`) tells the developer to "See
 `test/conftest.py:42-52` also records the fact that makes a single number insufficient:
 
 ```
-#   pytest        /opt/homebrew/bin/python3.14
+#   pytest        the development interpreter
 #   Stata's       /opt/anaconda3/bin/python3   (set python_exec)
 #
 # A green pytest run therefore does NOT prove the Stata path works
@@ -284,13 +284,13 @@ this fixture carries `row_ids` per entry: so a later test can build the subsampl
          `git -C <repo> cat-file -e <sha>^{commit}` returns 0. Do not assert it equals current
          HEAD; later commits in this phase would break that.
 
-    2. Run `/opt/homebrew/bin/python3.14 -m pytest test/test_baseline_is_current.py -q` and
+    2. Run `the development interpreter -m pytest test/test_baseline_is_current.py -q` and
        confirm **3 failed** — the document is deleted from the working tree, so the first test
        fails on `os.path.exists` and the other two on the missing file. Read the output and
        confirm that is the reason.
 
     3. Measure the pytest suite, verbatim:
-       `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/ -q --no-header 2>&1 | tail -60`
+       `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/ -q --no-header 2>&1 | tail -60`
        Keep the full `short test summary info` block and the headline line. Record the wall
        time. If the run is dominated by the `serve` marker, also record
        `-m 'not serve'` as a second, clearly-labelled measurement — never as a substitute.
@@ -317,7 +317,7 @@ this fixture carries `row_ids` per entry: so a later test can build the subsampl
        - `## 3. Environment` — a markdown table whose first two columns are the package name
          and the version, with rows for `python`, `bokeh`, `pandas`, `numpy`, `scipy`, taken
          from the interpreter that ran step 3. Below it, record both interpreters by path:
-         pytest `/opt/homebrew/bin/python3.14` and Stata's `/opt/anaconda3/bin/python3`, and
+         pytest `the development interpreter` and Stata's `/opt/anaconda3/bin/python3`, and
          restate `test/conftest.py:42-52`'s point that a green pytest run does not prove the
          Stata path works.
        - `## 4. Divergence from the audit figure` — the audit recorded 3,498 passed /
@@ -331,7 +331,7 @@ this fixture carries `row_ids` per entry: so a later test can build the subsampl
     Do not touch any other file. No product code changes in this task.
   </action>
   <verify>
-    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/test_baseline_is_current.py -q` prints `3 passed`.
+    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/test_baseline_is_current.py -q` prints `3 passed`.
     `git -C /Users/billy/Desktop/Programs/StataPrograms/d/dash ls-files --error-unmatch .ultraplan/BASELINE.md` exits 0 and echoes the path.
     Mutation check: change `3.9` to `3.8` in the document's `## 3. Environment` table, re-run the
     same pytest command, and confirm it prints `1 failed` naming `bokeh`; then restore the value
@@ -366,7 +366,7 @@ this fixture carries `row_ids` per entry: so a later test can build the subsampl
        `test_the_qualifier_fixture_exists()` asserting both paths exist, with an assertion
        message naming `scripts/extract_qualifier_truth.do` as the way to produce them.
 
-    2. Run `/opt/homebrew/bin/python3.14 -m pytest test/test_qualifier_truth_fixture.py -q`
+    2. Run `the development interpreter -m pytest test/test_qualifier_truth_fixture.py -q`
        and confirm it prints `1 failed`, not `1 skipped`, and that the failure names the
        missing fixture.
 
@@ -465,7 +465,7 @@ this fixture carries `row_ids` per entry: so a later test can build the subsampl
        commit it with the still-red guard test, and stop.
   </action>
   <verify>
-    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/test_qualifier_truth_fixture.py -q` prints `1 failed` (not `1 skipped`), and the failure message names `scripts/extract_qualifier_truth.do`.
+    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/test_qualifier_truth_fixture.py -q` prints `1 failed` (not `1 skipped`), and the failure message names `scripts/extract_qualifier_truth.do`.
     `grep -c 'skipif' test/test_qualifier_truth_fixture.py` prints `0`.
     `grep -c 'SFIToolkit.stata' scripts/extract_qualifier_truth.do` prints `0`.
     `git status --porcelain` lists exactly the two files this task creates.
@@ -548,9 +548,9 @@ this fixture carries `row_ids` per entry: so a later test can build the subsampl
        it.
   </action>
   <verify>
-    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/test_qualifier_truth_fixture.py test/test_fixtures_are_committed.py -q` prints `... passed` with 0 failed — the two new paths now satisfy `test_every_fixture_is_tracked_by_git`, which failed for them before the `git add -f`.
-    `/opt/homebrew/bin/python3.14 -c "import json;d=json.load(open('test/fixtures/stat_truth_qualifier.json'));r=d['regress']['foreign1'];print(repr(r['b_weight']),repr(r['b_cons']),r['N'])"` prints `-0.010425957587798849 48.918297231743246 22`.
-    `/opt/homebrew/bin/python3.14 -c "import json;d=json.load(open('test/fixtures/stat_truth_qualifier.json'));print(d['regress']['foreign1_in_1_20']['rc'], 'b_weight' in d['regress']['foreign1_in_1_20'])"` prints `2000 False`.
+    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/test_qualifier_truth_fixture.py test/test_fixtures_are_committed.py -q` prints `... passed` with 0 failed — the two new paths now satisfy `test_every_fixture_is_tracked_by_git`, which failed for them before the `git add -f`.
+    `the development interpreter -c "import json;d=json.load(open('test/fixtures/stat_truth_qualifier.json'));r=d['regress']['foreign1'];print(repr(r['b_weight']),repr(r['b_cons']),r['N'])"` prints `-0.010425957587798849 48.918297231743246 22`.
+    `the development interpreter -c "import json;d=json.load(open('test/fixtures/stat_truth_qualifier.json'));print(d['regress']['foreign1_in_1_20']['rc'], 'b_weight' in d['regress']['foreign1_in_1_20'])"` prints `2000 False`.
     `awk -F, 'NR>1 && NR<=53 && $6!=0' test/fixtures/data/auto_qualifier.csv | wc -l` prints `0` (adjust the field index to the exported column order).
   </verify>
   <done>
@@ -621,9 +621,9 @@ this fixture carries `row_ids` per entry: so a later test can build the subsampl
     `git diff --stat` is empty before committing.
   </action>
   <verify>
-    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/test_qualifier_truth_fixture.py -q` prints `N passed` with 0 failed and 0 skipped, where N is at least 15 (the existence test, the non-empty guard, five behaviour tests, and one parametrised case per `regress` key carrying coefficients).
-    Mutation proof: `/opt/homebrew/bin/python3.14 -c "import json,io;p='test/fixtures/stat_truth_qualifier.json';d=json.load(open(p));d['regress']['foreign1']['b_weight']=-0.0104259;json.dump(d,open(p,'w'),indent=2,sort_keys=True)"` then the same pytest command prints `1 failed` naming `foreign1`; `git checkout -- test/fixtures/stat_truth_qualifier.json` then `git diff --stat` prints nothing and the suite is green again.
-    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/ -q --no-header 2>&1 | tail -3` shows the count from `.ultraplan/BASELINE.md` plus this section's new tests, with no new failures.
+    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/test_qualifier_truth_fixture.py -q` prints `N passed` with 0 failed and 0 skipped, where N is at least 15 (the existence test, the non-empty guard, five behaviour tests, and one parametrised case per `regress` key carrying coefficients).
+    Mutation proof: `the development interpreter -c "import json,io;p='test/fixtures/stat_truth_qualifier.json';d=json.load(open(p));d['regress']['foreign1']['b_weight']=-0.0104259;json.dump(d,open(p,'w'),indent=2,sort_keys=True)"` then the same pytest command prints `1 failed` naming `foreign1`; `git checkout -- test/fixtures/stat_truth_qualifier.json` then `git diff --stat` prints nothing and the suite is green again.
+    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/ -q --no-header 2>&1 | tail -3` shows the count from `.ultraplan/BASELINE.md` plus this section's new tests, with no new failures.
   </verify>
   <done>
     The fixture is self-validating: every coefficient in it is reproduced from the committed

@@ -8,8 +8,8 @@
 - **Items:** 10 user items (NB-1..NB-10) and 2 tool items (TL-1, TL-2).  One commit per item, with the subject ending `(WP-51 <id>)`.  W0 (section 51-01) commits once per task group it names.
 - **Risk:** 2 red (51-01, 51-04), 4 yellow (51-03, 51-05, 51-07, 51-08), 2 green (51-02, 51-06).  **Tasks:** 67; **commits:** 15 (after Phase 4).
 - **The trial run (51-01) comes before any code.**  It is a short, throwaway notebook run under pystata that answers M1-M17 ([D] §7 lists M1-M12; `../RESEARCH.md` §9 adds M13-M17 and marks M7 and M11 as read from source) on this machine.  Its results may amend this index (as amendments `A-n`) before batch 51.1 starts.
-- **Environment:** every notebook or pystata command runs through `<repo>/.venv-notebook/bin/python`.  It is built with `/opt/anaconda3/bin/python3 -m venv --system-site-packages --without-pip` and ignored by `.gitignore`'s `.venv*/`.  Never Homebrew's Python for WP-51; never Jupyter's default `python3` kernelspec, which here points at `/Users/billy/anaconda3` [I §4].
-- **Gates** run only on the maintainer's request (memory: full suite only on request), always with `PYTHON=/opt/homebrew/bin/python3.14` on `make` (the old-Python hook blocks `make` without it).
+- **Environment:** every notebook or pystata command runs through `<repo>/.venv-notebook/bin/python`.  It is built with `/opt/anaconda3/bin/python3 -m venv --system-site-packages --without-pip` and ignored by `.gitignore`'s `.venv*/`.  Never the externally managed Python for WP-51; never Jupyter's default `python3` kernelspec, which here points at `/Users/billy/anaconda3` [I §4].
+- **Gates** run only on the maintainer's request (memory: full suite only on request), always with `PYTHON=the development interpreter` on `make` (the old-Python hook blocks `make` without it).
 
 ## Decision record (binding)
 
@@ -41,7 +41,7 @@
 | PD-51.1 | **Items.** NB-1 rewrite twoway words (51-03); NB-2 skip graph export/combine/save/display with `_dash_skip` (51-03); NB-3 inline frame and the kernel decider (51-04); NB-4 end-of-cell display rule, text mode and covered line (51-04); NB-5 magics and switch (51-05); NB-6 messages and notices (51-05); NB-7 `dash notebook` (51-06); NB-8 `dash_setup` notebook preference (51-06); NB-9 `dash_setup` into the kernel's Python (51-06); NB-10 help, README, guide page (51-08).  Tool items: TL-1 `make test-notebook` and CI (51-02); TL-2 the end-to-end notebook tests (51-07).  No BUGS.md or GAPS4.md entries: WP-51 is a feature. |
 | PD-51.2 | **Truth script heads.** W0 extends `_wp_blocks` (test/test_cscript_hygiene.py ~1256) so a `test_wp51_truth.cscript` block head may be an `NB-<n>` or `TL-<n>` id.  The id is checked against a new dict `WP51_ITEMS = {"NB-1": "03", ...}` (id to section) in the same file, instead of GAPS4.  `scaffold`/`tool` heads keep working. |
 | PD-51.3 | **Command-word truth.** 51-03's first task writes `scripts/extract_wp51_truth.do`, run by console Stata through `scripts/stata_slot.sh`, which writes `test/fixtures/wp51_command_words_truth.json` (R7 `_meta`).  For each candidate spelling it records the rc of `capture <spelling> <args>` on `sysuse auto` (and a `tsset` dataset for `tsline`/`tsrline`).  The spellings: every prefix of `twoway`, of `graph`, and of `graph`'s `export`/`combine`/`save`/`display`; `gr`; `scatter`, `sc`, `line`, `tsline`, `tsrline`; every prefix of `capture`, `quietly`, `noisily`; `frame <name>:`, `version 19:`; `which on`/`off`/`status`; capitalised forms.  The rewrite table in dash_magic.py is written by hand from it (shipped code never reads a fixture), and T-1 checks the table against the fixture row by row. |
-| PD-51.4 | **dash_magic.py imports only the standard library at module level.**  The IPython parts (`Magics` class, `load_ipython_extension`) import IPython inside functions, so the rewriter tests (T-1) run in every tier, including Homebrew 3.14 and CI's 3.11, without IPython. |
+| PD-51.4 | **dash_magic.py imports only the standard library at module level.**  The IPython parts (`Magics` class, `load_ipython_extension`) import IPython inside functions, so the rewriter tests (T-1) run in every tier, including the package manager 3.14 and CI's 3.11, without IPython. |
 | PD-51.5 | **Hook for the switch: the cleanup transformer** (`ip.input_transformers_cleanup`), pure, added once by identity.  It works whatever the load order, including a startup file run before `stata_setup.config()`.  The fallback, used only if trial question M11 fails: wrap `ip.magics_manager.magics['cell']['stata']` [I §2]. |
 | PD-51.6 | **Queue, then flush.**  dash never calls `display()` during a Stata run.  `_dash_nb_queue` stores the page *bytes* (previews are pruned [C §9]) with its size and title.  `_dash_nb_flush` displays the last queued unnamed graph, then every queued build page, in order, and empties the queue.  It is called by `%%dash`/`%dash` after the run, before their messages, and by an IPython `post_execute` callback for plain cells.  The callback is registered once per shell (marker attribute `_dash_nb_hooked` on the shell).  It resolves `sys.modules["_dash_render_export"]._dash_nb_flush` **at call time**, never a bound function, because the loader may replace the module (lesson of f8f6c54: process-wide hooks must not read module globals). |
 | PD-51.7 | **The browser.**  In a kernel the inline branch runs **before** today's deciders.  When `_dash_notebook_wanted` returns `r(show)=1` or `r(quiet)=1` (see 51-04), no browser opens.  The branch adds no `_dash_open_page` call and keeps each existing call within 12 lines after its decider (test_packaging's opener guard [C §5]).  `$dash_nobrowser` affects the browser only, never inline display.  `$dash_nbdisplay=browser` falls through to today's code unchanged. |
@@ -172,7 +172,7 @@ Each batch:
 - **(k.1)** Cut one worktree per section: `git worktree add ../dash-wt/wp51-sMM -b wp51-sMM s3-bugs`.
 - **(k.2)** Run the sections in parallel, at most three, each holding one Stata slot (`scripts/stata_slot.sh`).
 - **(k.3)** Land them in the listed order by cherry-pick with `../dash-wt/_tools/picks.sh`.  CHANGELOG, `program_coverage_map.py` and `function_test_map.py` hunks are union-merged; run the line-loss check after every conflicted pick.
-- **(k.4)** On the maintainer's request only: `make test-all PYTHON=/opt/homebrew/bin/python3.14`.  From 51.2 on, it includes `make test-notebook`.
+- **(k.4)** On the maintainer's request only: `make test-all PYTHON=the development interpreter`.  From 51.2 on, it includes `make test-notebook`.
 - **(k.5)** If red, fix on `s3-bugs` (fixture or pin drift: update the fixture; regression: fix the code) and rerun only the failed tests.
 - **(k.6)** Re-index GitNexus (`gitnexus analyze --index-only --max-file-size 8192`).
 - **(k.7)** Remove the worktrees.
@@ -199,7 +199,7 @@ Each batch:
 - (WE.1) Confirm every NB/TL item landed, with its CHANGELOG line.
 - (WE.2) Rewrite `local w51_secs` from the cert log.
 - (WE.3) Add `## WP-51 · twoway in Jupyter notebooks — DONE` to ROADMAP.md: user story, requirements citing M-ids, the gate line.
-- (WE.4) On the maintainer's request: `make test-all PYTHON=/opt/homebrew/bin/python3.14` (includes `make test-notebook`), then `make cert-release`.  Never `cert-all`.
+- (WE.4) On the maintainer's request: `make test-all PYTHON=the development interpreter` (includes `make test-notebook`), then `make cert-release`.  Never `cert-all`.
 - (WE.5) Commit `Close WP-51 (WP-51 WE)`, and give `git checkout main && git merge s3-bugs`.
 - (WE.6) Re-index GitNexus.
 

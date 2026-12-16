@@ -61,11 +61,11 @@ Risk factors and mitigation: (1) a command may draw from temporary variables wit
 - **BR-55-01.4** For each command of the outline's table: its sersets, its traced twoway call, its text runs, its side effects, its errors and whether it takes by() are in committed fixtures read from Stata's own output, or the row says why it was not run.
 - **BR-55-01.5** marginsplot's rule grid is a committed fixture, one row per `margins` call and dimension option.
 - **BR-55-01.6** No trial opens a browser window, starts a web server, downloads a file, changes a persistent Stata setting, or leaves a file in the repository other than those of D-55-01.a.
-- **BR-55-01.7** Today's commands draw as before: `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` passes after the commits.
+- **BR-55-01.7** Today's commands draw as before: `make arch-check-fast PYTHON=the development interpreter` passes after the commits.
 
 ## Technical requirements
 
-- **TR-55-01.1 (W0)** `sed 's/@@WP@@/55/g' test/templates/wp_truth_template.cscript > test/test_wp55_truth.cscript`; a runner block copied from wp54's with `wp54` -> `wp55`, placed before `// Summary`; `/opt/homebrew/bin/python3.14 scripts/cert_shards.py add test_wp55_truth.cscript`; a `// secs test_wp55_truth.cscript S00 1` line; `_cert_release` not edited.
+- **TR-55-01.1 (W0)** `sed 's/@@WP@@/55/g' test/templates/wp_truth_template.cscript > test/test_wp55_truth.cscript`; a runner block copied from wp54's with `wp54` -> `wp55`, placed before `// Summary`; `the development interpreter scripts/cert_shards.py add test_wp55_truth.cscript`; a `// secs test_wp55_truth.cscript S00 1` line; `_cert_release` not edited.
 - **TR-55-01.2 (W0)** Above `## 0.4.0, 10dec2026`: `## 0.5.0, unreleased`, `### New in WP-55`, and the sentence `The graphs Stata draws from a fitted model or from margins (rvfplot, rvpplot, avplot, avplots, cprplot, acprplot, lvr2plot, lroc, lsens, roctab, roccomp, rocplot, rocregplot, npgraph, fracplot, fp plot, marginsplot, estat coefplot, estat waldplot), drawn by dash in saved pages and notebooks from Stata's own numbers.`
 - **TR-55-01.3 (T-55.1, part S)** D-55-01.d, .e, .f for every command of the outline's table, plain and with each option that adds a layer (cprplot and acprplot: `lowess`, `mspline`; lroc: with and without a depvar; rocplot: `confband`; roccomp: `by()`, `separate`, `binormal`; roctab: `graph`, `graph lorenz`, `graph summary`; marginsplot: default, `noci`, `recast(line) recastci(rarea)`, `horizontal`, `bydimension()`, `graphdimension()`).  Output `test/fixtures/model_sersets_truth.json`: per case, `command`, `model`, `sersets` (id, variables with type, format, label; rows; values in `%21x`, capped at 2,000 rows a serset with the count recorded), `layers` (serset and variables per twoway plot, where readable), `side_effects`, `graphs_made` (names, for `graphdimension()` and `separate`).
 - **TR-55-01.4 (T-55.2)** A scratch copy of the tree (D-52-01.k) whose `dash` prints `r(cmd)`, `e(cmd)` and `e(N)` at its first line and again where the route would run; called after `margins` and after `regress`.  Answer: which of r() and e() survive, and the first program that clears each.
@@ -78,7 +78,7 @@ Risk factors and mitigation: (1) a command may draw from temporary variables wit
 - **TR-55-01.11 (T-55.9, part B)** Each command with `by(foreign)` (and marginsplot's `by()` option form): return code, first line, and for an accepted one the number of panels and sersets.  Output: key `by` of `model_errors_truth.json`.
 - **TR-55-01.12 (T-55.10, part R and D-55-01.g)** `roctab` on `hanley` with each of its method options (`bamber`, `hanley`, `binomial`, `level()`), `lorenz`, `summary`, `detail`, a frequency weight; `roccomp` with two and three classifiers and with `by()`: `return list` at `%21x`, the plotted values (part S), the displayed lines.  Output `test/fixtures/cmd_roc_truth.json`.  Then the candidate's curve, area, standard error and bounds against them.
 - **TR-55-01.13 (T-55.11)** Counts from part S (rows per serset for rocregplot and a marginsplot of 3 x 5 x 5 levels); seconds for Stata's command with `nodraw` against the same with the serset read, median of five; page bytes of a throwaway Bokeh page holding those points against a twoway scatter page of the same count.
-- **TR-55-01.14** After the last commit: `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14`, `scripts/cert_shards.py check`, S00 through the slot.
+- **TR-55-01.14** After the last commit: `make arch-check-fast PYTHON=the development interpreter`, `scripts/cert_shards.py check`, S00 through the slot.
 
 ## Boundaries
 
@@ -99,8 +99,8 @@ Risk factors and mitigation: (1) a command may draw from temporary variables wit
 
 | What | How | Tier |
 |---|---|---|
-| today's commands unchanged | `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` after the commits | none (the output record) |
-| registration and shards | `/opt/homebrew/bin/python3.14 scripts/cert_shards.py check` | none |
+| today's commands unchanged | `make arch-check-fast PYTHON=the development interpreter` after the commits | none (the output record) |
+| registration and shards | `the development interpreter scripts/cert_shards.py check` | none |
 | S00 | cscript Q5500-1 via `stata_slot.sh` | cert (default) |
 | the trials | Stata batch through the slot; throwaway Python and headless Chrome | none |
 

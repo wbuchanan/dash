@@ -97,7 +97,7 @@ class TestThePython:
 
     @pytest.mark.parametrize("exe,venv", [
         ("/a/.venv-notebook/bin/python", True),
-        ("/opt/homebrew/bin/python3.14", False),
+        ("/usr/local/bin/python3.14", False),
         ("/a/.venv-notebooks/bin/python", False),
     ])
     def test_a_notebook_venv_runs_its_own_kernel(self, monkeypatch, exe,

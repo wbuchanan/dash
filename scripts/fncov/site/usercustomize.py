@@ -6,7 +6,7 @@ the first directory on ``sys.path`` that has one.  This directory is put on
 ``dash_fncov_plugin.py``, and this file does nothing unless
 ``DASH_FNCOV_DIR`` is set, so it never affects an ordinary run.  It is a
 ``usercustomize`` and not a ``sitecustomize`` so that it cannot shadow the
-interpreter's own ``sitecustomize`` (Homebrew's adds its site-packages).
+interpreter's own ``sitecustomize`` (some installations' adds its site-packages).
 """
 import os
 

@@ -109,7 +109,7 @@ Earlier measurements from the discussion (histogram and kdensity command against
 
 ### 2.10 Networks, maps, packages
 - GraphRenderer: one hit policy per renderer (hover reads node fields or link fields, not both), no labels or arrowheads (add Text and extra glyphs), `figure.graph` refuses a plain dict layout, id types must match.
-- Circular and force-directed layouts run in numpy alone (dense; fine to about 2,000 nodes). Only `from_networkx` and other layouts (Kamada-Kawai, spectral, hierarchical) need networkx. networkx 3.5 is present under Stata's Python here, absent under the Homebrew test Python. `dash_setup` no longer has optional-package state; it must be added.
+- Circular and force-directed layouts run in numpy alone (dense; fine to about 2,000 nodes). Only `from_networkx` and other layouts (Kamada-Kawai, spectral, hierarchical) need networkx. networkx 3.5 is present under Stata's Python here, absent under the the package manager test Python. `dash_setup` no longer has optional-package state; it must be added.
 - Maps: `_shp.dta` does not mark holes (classify rings by signed area); `patches` has no holes, `multi_polygons` does. ScaleBar on Web Mercator overstates distance by 1/cos(latitude).
 - Tiles: 17 no-account providers resolve identically in both installed xyzservices versions. OpenStreetMap's own servers may refuse pages opened from a file on disk (unverified); CartoDB is the safer first entry in the free list. Non-Mercator projections would need another package: out of scope.
 

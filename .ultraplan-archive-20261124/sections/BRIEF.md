@@ -35,7 +35,7 @@ are no GAPS4 rows, no BUGS.md entries and no corpus ledger.
 - Never a bare `python`, `python3` or `pip`, and nothing below 3.11 (`.claude/hooks/block-old-python.sh`).  The hook also matches a backtick or `(` before `pip`/`python` inside heredocs, so put scripts in files.
 - Pure-Python tests and `make test`: Stata's Python, through the Makefile.  To run one file directly, use `/opt/anaconda3/bin/python3 -m pytest test/<file>.py -q -n0`.
 - IPython, nbclient and pystata work: `<repo>/.venv-notebook/bin/python` only.  In a worktree it is `/Users/billy/Desktop/Programs/StataPrograms/d/dash/.venv-notebook/bin/python`; the venv is ignored by git, so worktrees do not have one.
-- `make ...` always with `PYTHON=/opt/homebrew/bin/python3.14`.
+- `make ...` always with `PYTHON=the development interpreter`.
 - Kernels in tests come only from `test/notebook_kernel.py` (PD-51.10), never Jupyter's default `python3` spec.
 
 ## Banned (index R14 and memory)

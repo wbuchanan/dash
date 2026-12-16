@@ -17,7 +17,7 @@ repository was modified to produce it. All command output below is verbatim.
 Command:
 
 ```
-cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/ -q --no-header 2>&1 | tail -40
+cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/ -q --no-header 2>&1 | tail -40
 ```
 
 ### Headline result
@@ -73,7 +73,7 @@ The 14 failing ids as clean identifiers:
 14. `test/test_pipeline_integration.py::TestEdgeCaseData::test_ec04_constant_x_lowess_no_crash`
 
 **All 14 failures are lowess-related and all share one root cause:** `statsmodels` cannot be
-imported under `/opt/homebrew/bin/python3.14` because its `packaging` dependency is missing.
+imported under `the development interpreter` because its `packaging` dependency is missing.
 This is a pre-existing environment fact, NOT a defect in `dash`. Representative traceback tail:
 
 ```
@@ -272,7 +272,7 @@ original was restored byte-for-byte afterwards. `git status --porcelain` after r
 
 There are **two different Python interpreters** in play and they do not share libraries.
 
-| | `/opt/homebrew/bin/python3.14` (pytest runs here) | `/opt/anaconda3/bin/python3` (Stata's `python_exec`) |
+| | `the development interpreter` (pytest runs here) | `/opt/anaconda3/bin/python3` (Stata's `python_exec`) |
 |---|---|---|
 | Python | **3.14.5** | **3.13.9** |
 | bokeh | 3.9.0 | 3.8.0 |
@@ -285,24 +285,24 @@ There are **two different Python interpreters** in play and they do not share li
 pandas 3.0.1, while anything `dash.ado` actually runs inside Stata exercises bokeh 3.8.0 /
 pandas 2.3.3. A pytest pass does not prove the same code path works under Stata, and vice versa.
 
-#### statsmodels under the homebrew interpreter — BROKEN (verbatim)
+#### statsmodels under the the externally managed Python — BROKEN (verbatim)
 
 ```
-$ /opt/homebrew/bin/python3.14 -c "import statsmodels.api"
+$ the development interpreter -c "import statsmodels.api"
 Traceback (most recent call last):
   File "<string>", line 1, in <module>
     import statsmodels.api
-  File "/opt/homebrew/lib/python3.14/site-packages/statsmodels/__init__.py", line 1, in <module>
+  File "the development interpreter's folder", line 1, in <module>
     from statsmodels.compat.patsy import monkey_patch_cat_dtype
-  File "/opt/homebrew/lib/python3.14/site-packages/statsmodels/compat/__init__.py", line 1, in <module>
+  File "the development interpreter's folder", line 1, in <module>
     from statsmodels.tools._test_runner import PytestTester
-  File "/opt/homebrew/lib/python3.14/site-packages/statsmodels/tools/__init__.py", line 1, in <module>
+  File "the development interpreter's folder", line 1, in <module>
     from .tools import add_constant, categorical
-  File "/opt/homebrew/lib/python3.14/site-packages/statsmodels/tools/tools.py", line 8, in <module>
+  File "the development interpreter's folder", line 8, in <module>
     from statsmodels.tools.data import _is_using_pandas
-  File "/opt/homebrew/lib/python3.14/site-packages/statsmodels/tools/data.py", line 4, in <module>
+  File "the development interpreter's folder", line 4, in <module>
     from statsmodels.compat.numpy import NP_LT_2
-  File "/opt/homebrew/lib/python3.14/site-packages/statsmodels/compat/numpy.py", line 42, in <module>
+  File "the development interpreter's folder", line 42, in <module>
     from packaging.version import Version, parse
 ModuleNotFoundError: No module named 'packaging'
 ```

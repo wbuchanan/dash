@@ -58,11 +58,11 @@ Risk factors and mitigation: as 52-01's (probe volume; return-code-only spelling
 - **BR-53-01.4** For each of the four commands: every option Stata takes is in a committed fixture with its minimum spelling, whether it takes a value, and Stata's refusal line and return code for a wrong form.
 - **BR-53-01.5** Box statistics per weight type and group size, default geometry of the four types, results left behind, and the rows chosen under missing values are in committed fixtures read from Stata's own output.
 - **BR-53-01.6** No trial opens a browser window, starts a web server, changes a persistent Stata setting, or leaves a file in the repository other than those of D-53-01.a.
-- **BR-53-01.7** Today's commands draw as before: `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` passes after the commits.
+- **BR-53-01.7** Today's commands draw as before: `make arch-check-fast PYTHON=the development interpreter` passes after the commits.
 
 ## Technical requirements
 
-- **TR-53-01.1 (W0)** `sed 's/@@WP@@/53/g' test/templates/wp_truth_template.cscript > test/test_wp53_truth.cscript`; a runner block `// 93.` copied from block 91 with `wp52` -> `wp53`, placed before `// Summary`; `/opt/homebrew/bin/python3.14 scripts/cert_shards.py add test_wp53_truth.cscript`; a `// secs test_wp53_truth.cscript S00 1` line; `_cert_release` not edited.
+- **TR-53-01.1 (W0)** `sed 's/@@WP@@/53/g' test/templates/wp_truth_template.cscript > test/test_wp53_truth.cscript`; a runner block `// 93.` copied from block 91 with `wp52` -> `wp53`, placed before `// Summary`; `the development interpreter scripts/cert_shards.py add test_wp53_truth.cscript`; a `// secs test_wp53_truth.cscript S00 1` line; `_cert_release` not edited.
 - **TR-53-01.2 (W0)** Above `## 0.2.0, 08dec2026`: `## 0.3.0, unreleased`, `### New in WP-53`, and the sentence `Stata's graph box, graph hbox, graph pie and graph matrix, drawn by dash in saved pages and notebooks: dash box, dash hbox, dash pie, dash matrix.`
 - **TR-53-01.3 (T-53.11, part W)** On `sysuse auto`: `<g> <w> ...` for `<g>` in `gr graph` and every prefix `<w>` of `box`, `hbox`, `pie`, `matrix`; the four overlay forms of 52-01 TR-52-01.6 (3) for each type; every row of [S] A.9 for these types, re-measured.  Output `test/fixtures/wp53_command_words_truth.json` (keys as `wp52_command_words_truth.json`).
 - **TR-53-01.4 (part O)** D-53-01.d's candidates under D-52-01.c and .d; sub-options inside their parents (`over()`, `box()`, `marker()`, `medline()`, `medmarker()`, `cwhiskers`/`lines()`, `pie()`, `plabel()`, `ptext()`, `line()`, `diagopts()`, `maxes()`).  Output `test/fixtures/box_options_truth.json` (families `box`, `hbox`), `pie_options_truth.json`, `matrix_options_truth.json`, in `gbar_options_truth.json`'s row form.
@@ -76,7 +76,7 @@ Risk factors and mitigation: as 52-01's (probe volume; return-code-only spelling
 - **TR-53-01.12 (T-53.8)** `<scratch>/trial53/t8_matrix.py` under both interpreters: a Bokeh grid of k x k scatter panels on one `ColumnDataSource`, shared ranges per variable, k in 4, 8, 12, 16, 20, rows 500 and 20,000; seconds to build, seconds to serialise (`file_html`, inline), page bytes; in headless Chrome from disk (test/range_probe.py's launcher), median of three opens to the second drawn frame, and the redraw time after a box selection in one panel.  Proposed `matrix_panels` threshold by D-52-01.j's rule.
 - **TR-53-01.13 (T-53.9)** The T-8 harness with `wedge` pages of 10, 100, 500, 2,000 slices and box pages (quad, two segments, median segment each) of 100, 500, 2,000, 10,000 boxes: median open time, both Bokeh versions.
 - **TR-53-01.14 (T-53.12)** `<scratch>/trial53/t12_tap.py` under both interpreters: a page with a scatter of auto on a source S and (1) five wedges, (2) five box quads, each on its own source with the `<prefix>_bin_rows` column and the `_dash_bin_raw` attribute as T-6 used them, plus (3) outside-value markers drawn from a view of S; a `TapTool`.  Real clicks through CDP: at a wedge's mid-radius, a box's centre, an outside marker; then a box-select drag over two wedges and two boxes.  Read back each source's `selected.indices` and the scatter's non-selected alpha; console errors.
-- **TR-53-01.15** After the last commit: `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14`, `scripts/cert_shards.py check`, S00 through the slot.
+- **TR-53-01.15** After the last commit: `make arch-check-fast PYTHON=the development interpreter`, `scripts/cert_shards.py check`, S00 through the slot.
 
 ## Boundaries
 
@@ -96,8 +96,8 @@ Risk factors and mitigation: as 52-01's (probe volume; return-code-only spelling
 
 | What | How | Tier |
 |---|---|---|
-| today's commands unchanged | `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` after the commits | none (the output record) |
-| registration and shards | `/opt/homebrew/bin/python3.14 scripts/cert_shards.py check` | none |
+| today's commands unchanged | `make arch-check-fast PYTHON=the development interpreter` after the commits | none (the output record) |
+| registration and shards | `the development interpreter scripts/cert_shards.py check` | none |
 | S00 | cscript Q5300-1 via `stata_slot.sh` | cert (default) |
 | the trials | Stata batch through the slot; throwaway Python and headless Chrome | none |
 

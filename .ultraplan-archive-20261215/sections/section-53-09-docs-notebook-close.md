@@ -51,7 +51,7 @@
 - WE.1 every item has its CHANGELOG line; every BUGS.md entry opened in WP-53 is Fixed, ruled or named in the help.
 - WE.2 page-open time of one page per type recorded in ROADMAP (the matrix record of 53-08; a box and a pie page measured the same way).
 - WE.3 ROADMAP.md gains `## WP-53 · graph box, hbox, pie and matrix — DONE` in WP-52's form.
-- WE.4 on the maintainer's word only: `make test-all PYTHON=/opt/homebrew/bin/python3.14`, then `make cert-release PYTHON=/opt/homebrew/bin/python3.14`.
+- WE.4 on the maintainer's word only: `make test-all PYTHON=the development interpreter`, then `make cert-release PYTHON=the development interpreter`.
 - WE.5 `test_wp53_truth.cscript` moves to `_cert_release` (as `50cfa577` moved WP-52's).
 - WE.6 commit `Close WP-53 (WP-53 WE)`; the maintainer's command is `git fetch . wp53:main`.
 - WE.7 re-index; the maintainer is told to expand `section-54-00-outline.md`.

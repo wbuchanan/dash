@@ -1526,7 +1526,7 @@ def load_app(path, name, draw=True):
 #   stata   /opt/anaconda3/bin/python3, Stata's c(python_exec): the Python
 #           every Stata-built dashboard is rendered with, so the one that
 #           ships
-#   dev     /opt/homebrew/bin/python3, the development interpreter
+#   dev     Python 3.14 with the newer pins (test/requirements-dev.txt)
 #
 # A green run under one proves nothing about the other.  Measured 24sep2026,
 # the first time the suite ran under Stata's Python: its bokeh 3.8 let the

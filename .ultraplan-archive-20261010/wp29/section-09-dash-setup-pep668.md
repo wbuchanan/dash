@@ -26,7 +26,7 @@ The reviewed design for unit u15 was "sound with amendments". Every amendment is
 
 Corrections made while writing this section, each measured (M-numbers in Evidence):
 
-- **C1.** Under an **anaconda** venv link, `sys.executable` is the venv's own interpreter (M3). N2 ("pip runs the BASE interpreter") is therefore specific to Homebrew's framework build. The fix, `c(python_exec)` and never `sys.executable`, is right either way.
+- **C1.** Under an **anaconda** venv link, `sys.executable` is the venv's own interpreter (M3). N2 ("pip runs the BASE interpreter") is therefore specific to the package manager's framework build. The fix, `c(python_exec)` and never `sys.executable`, is right either way.
 - **C2.** On this console, `c(os)` is `"Unix"`, not `"MacOSX"` (M10). Windows quoting keys on `os.name == "nt"` inside the helper, never on `c(os)`.
 - **C3.** `test/test_fixtures_are_committed.py` is **not** edited. It excludes itself from the files that can name a fixture (its docstring and the `readers` fixture), and its parametrized test checks every file under `test/fixtures` automatically. The fixture is named by `test/setup_sandbox.py` and `test/test_setup_pep668.py`.
 - **C4.** New cscript cases use the manifest's prefix `PEP-` (index.md "Section numbers in case ids"; `grep -rn "PEP-[0-9]" test/ scripts/` is empty at `7421d3d`), not the research's PC-32..39 and HON-31..33.
@@ -44,11 +44,11 @@ Applies to this section as to every WP-29 section (index.md, PLAN.md, BRIEF.md w
 
 ## Overview
 
-`dash_setup` installs dash's Python packages with pip. GAPS2 H7 measured that it cannot do this on an externally managed Python (PEP 668: Homebrew's, the system Python of Debian 12, Ubuntu 23.04, Arch Linux and later). Every pip call is refused with `error: externally-managed-environment`, with or without `--user`. The only guidance printed is pip's own stderr tail, which recommends `--break-system-packages`. After that, `dash_setup` prints a manual command, `python -m pip install bokeh>=3.8`, which a shell runs as an unpinned install that writes a file named `=3.8`. The upgrade hint uses single quotes, which `cmd.exe` does not honour.
+`dash_setup` installs dash's Python packages with pip. GAPS2 H7 measured that it cannot do this on an externally managed Python (PEP 668: the package manager's, the system Python of Debian 12, Ubuntu 23.04, Arch Linux and later). Every pip call is refused with `error: externally-managed-environment`, with or without `--user`. The only guidance printed is pip's own stderr tail, which recommends `--break-system-packages`. After that, `dash_setup` prints a manual command, `python -m pip install bokeh>=3.8`, which a shell runs as an unpinned install that writes a file named `=3.8`. The upgrade hint uses single quotes, which `cmd.exe` does not honour.
 
 The research measured four more defects on the same path (N1-N4):
 - **N1.** Under the batch default locale, the `×` in pip's PEP 668 message kills `dash_setup` with r(7102).
-- **N2.** pip runs `sys.executable`, which in a Homebrew-venv-linked Stata is the base interpreter, so the remedy PEP 668 recommends (a venv) is refused too.
+- **N2.** pip runs `sys.executable`, which in a venv-linked Stata is the base interpreter, so the remedy PEP 668 recommends (a venv) is refused too.
 - **N3.** pip runs from Stata's working directory, so a `pip/` package there runs instead of pip. This is a security defect.
 - **N4.** The "To upgrade" line printed on a managed Python is itself refused.
 
@@ -111,7 +111,7 @@ All measurements were taken on StataNow 19.5 MP console, macOS arm64, through `s
 ### M1: the PEP 668 refusal and its bytes
 
 ```
-$ env -u PYTHONPATH PIP_NO_INDEX=1 /opt/homebrew/bin/python3.13 -P -m pip install --dry-run \
+$ env -u PYTHONPATH PIP_NO_INDEX=1 the development interpreter -P -m pip install --dry-run \
     --disable-pip-version-check --no-input --only-binary=:all: 'bokeh>=3.8' 2> hb.err; echo rc=$?
 rc=1
 $ head -c 120 hb.err | od -c | head -3
@@ -124,11 +124,11 @@ $ tail -c 220 hb.err
 hint: See PEP 668 for the detailed specification.
 ```
 
-The marker exists at `/opt/homebrew/opt/python@3.13/Frameworks/Python.framework/Versions/3.13/lib/python3.13/EXTERNALLY-MANAGED`. The pytest interpreter is also managed:
+The marker exists at `the development interpreter's folder@3.13/Frameworks/Python.framework/Versions/3.13/lib/python3.13/EXTERNALLY-MANAGED`. The pytest interpreter is also managed:
 
 ```
 $ python3 -c "import sys,sysconfig,os;print(sys.executable);print(os.path.isfile(os.path.join(sysconfig.get_path('stdlib'),'EXTERNALLY-MANAGED')))"
-/opt/homebrew/opt/python@3.14/bin/python3.14
+the development interpreter's folder@3.14/bin/python3.14
 True
 ```
 
@@ -177,7 +177,7 @@ PYVENV_LAUNCHER None
 DWB 1
 ```
 
-`g1.do` in the same state: `dash scatter mpg weight, saving("g1.html") replace nobrowser` gave `SAVED rc=0` and wrote a 1,301,182-byte page. The research measured `dash serve` and `GET /health → {"status": "ok"}` under a Homebrew venv link (m11). There, `_dash_launch_app` (dash_render.py:31992, `_cmd = [sys.executable, app_path, "--port", str(port)]`) started the base `Python.app`, which imports bokeh through Stata's exported `PYTHONPATH`.
+`g1.do` in the same state: `dash scatter mpg weight, saving("g1.html") replace nobrowser` gave `SAVED rc=0` and wrote a 1,301,182-byte page. The research measured `dash serve` and `GET /health → {"status": "ok"}` under a venv link (m11). There, `_dash_launch_app` (dash_render.py:31992, `_cmd = [sys.executable, app_path, "--port", str(port)]`) started the base `Python.app`, which imports bokeh through Stata's exported `PYTHONPATH`.
 
 ### M4: the child's own state, which the in-process view cannot see (A2)
 
@@ -186,18 +186,18 @@ One-line JSON from the DETECT-style probe, run as a child of each interpreter wi
 ```
 va/bin/python                {"prefix": "<S>/va", "base_prefix": "/opt/anaconda3", ..., "pip": true, "ensurepip": true,
                               "user_site_enabled": false, "version": [3, 13, 9]}
-/opt/homebrew/bin/python3.13 {"prefix": ".../python@3.13/.../3.13", "base_prefix": <same>, "pip": true,
+the development interpreter {"prefix": ".../python@3.13/.../3.13", "base_prefix": <same>, "pip": true,
                               "user_site_enabled": true, "version": [3, 13, 11]}
 /opt/anaconda3/bin/python3   {"prefix": "/opt/anaconda3", "base_prefix": "/opt/anaconda3", "user_site_enabled": true,
                               "version": [3, 13, 9]}
 ```
 
-The review (r1) measured that under a link to a `--without-pip` venv, the in-process `find_spec('pip')` finds Homebrew's base pip, while `<venv>/bin/python -m pip --version` gives `No module named pip`. Re-measured: `vnp/bin/python -m pip --version` gives `<S>/vnp/bin/python: No module named pip` (rc=1), and `vnp/bin/python -m ensurepip --upgrade` installs pip-25.2 offline in 1.3 s.
+The review (r1) measured that under a link to a `--without-pip` venv, the in-process `find_spec('pip')` finds the package manager's base pip, while `<venv>/bin/python -m pip --version` gives `No module named pip`. Re-measured: `vnp/bin/python -m pip --version` gives `<S>/vnp/bin/python: No module named pip` (rc=1), and `vnp/bin/python -m ensurepip --upgrade` installs pip-25.2 offline in 1.3 s.
 
 ### M5: pip's own overrides of PEP 668 and `--user` (A9)
 
 ```
-PIP_CONFIG_FILE=bsp.conf (break-system-packages = true), Homebrew 3.13      -> ERROR: Could not find a version ... (check bypassed)
+PIP_CONFIG_FILE=bsp.conf (break-system-packages = true), the package manager 3.13      -> ERROR: Could not find a version ... (check bypassed)
 PIP_CONFIG_FILE=bsp.conf PIP_BREAK_SYSTEM_PACKAGES=0                        -> error: externally-managed-environment (restored)
 PIP_BREAK_SYSTEM_PACKAGES=1                                                 -> ERROR: Could not find a version ... (bypassed)
 PIP_USER=1, in a venv                                                       -> ERROR: Can not perform a '--user' install. User site-packages are not visible in this virtualenv.
@@ -361,7 +361,7 @@ Risk: **MEDIUM**. A HIGH/CRITICAL symbol per R8's list is not touched. Task 09-0
 
 ## User stories
 
-- **US-09.1** As an installer on Homebrew, Arch or Ubuntu 25.04+ Python, I want `dash_setup` to tell me that my Python refuses pip and give me one command that works, so that I can install dash without breaking my system Python.
+- **US-09.1** As an installer on the package manager, Arch or Ubuntu 25.04+ Python, I want `dash_setup` to tell me that my Python refuses pip and give me one command that works, so that I can install dash without breaking my system Python.
 - **US-09.2** As that installer, I want `dash_setup, venv(path)` to build a private environment with dash's packages, verify it, and tell me exactly how to link Stata to it.
 - **US-09.3** As a Windows user, I want every printed fix to run as printed in Command Prompt, and to be told what to add in PowerShell.
 - **US-09.4** As an installer whose packages went to the user site, I want them found in the same run.
@@ -828,7 +828,7 @@ Stdlib only; parses as Python 3.8; nothing runs at import."""
 
     ```
     {pstd}
-    Some Pythons are marked as managed by the operating system -- Homebrew's,
+    Some Pythons are marked as managed by the operating system -- the package manager's,
     and the system Python of Debian 12, Ubuntu 23.04, Arch Linux and later
     releases -- under PEP 668: a file named {cmd:EXTERNALLY-MANAGED} beside the
     standard library.  They refuse {cmd:pip} installs, with or without
@@ -873,7 +873,7 @@ Stdlib only; parses as Python 3.8; nothing runs at import."""
 
     ```
     {pstd}
-    On a Python that the operating system manages (PEP 668: Homebrew's, and
+    On a Python that the operating system manages (PEP 668: the package manager's, and
     recent Debian, Ubuntu and Arch Linux system Pythons), {cmd:dash_setup}
     installs nothing and says so; {cmd:dash_setup, venv(}{it:path}{cmd:)} sets
     up a private environment instead and prints the {cmd:python set exec} line
@@ -1063,7 +1063,7 @@ All are new unless marked flipped. Each regression test names the failure it sho
   - `break-system-packages` appears only as the `PIP_BREAK_SYSTEM_PACKAGES` key with value `"0"`;
   - `umask` appears only under the runtime check;
   - importing the module with `subprocess.run` patched to raise records nothing.
-- `TestLiveRefusal::test_a_real_externally_managed_python_is_detected_and_refused`. Supplementary. The first of `(sys.executable, "/opt/homebrew/bin/python3.13", "/usr/bin/python3")` whose detection says managed: `run_child([...,"-m","pip","install","--dry-run","--no-index","bokeh>=3.8"])` classifies as `externally-managed`. `pytest.skip("no externally managed Python on this host")` otherwise. It is never the only proof (the fixture tests are).
+- `TestLiveRefusal::test_a_real_externally_managed_python_is_detected_and_refused`. Supplementary. The first of `(sys.executable, "the development interpreter", "/usr/bin/python3")` whose detection says managed: `run_child([...,"-m","pip","install","--dry-run","--no-index","bokeh>=3.8"])` classifies as `externally-managed`. `pytest.skip("no externally managed Python on this host")` otherwise. It is never the only proof (the fixture tests are).
 - `TestTheFixture::test_pip_refusals_has_its_meta_and_records`: the five records and the six `_meta` keys.
 
 **`test/test_setup_sandbox.py`** (task 09-03; guards for the new test infrastructure). The `_always_restored` fixture also asserts `os.environ.get("PYTHONPATH")` and `site.addsitedir`/`site.getusersitepackages`/`site.ENABLE_USER_SITE` are back.
@@ -1210,7 +1210,7 @@ Path notes:
     It checks that `--managed` has `EXTERNALLY-MANAGED` in its `sysconfig.get_path("stdlib")` (asked of that interpreter with `-c`) and that `--plain` does not, exiting 2 otherwise. Run it:
 
     ```
-    python3 scripts/extract_pip_refusals.py --managed /opt/homebrew/bin/python3.13 --plain /opt/anaconda3/bin/python3 --out test/fixtures/pip_refusals.json
+    python3 scripts/extract_pip_refusals.py --managed the development interpreter --plain /opt/anaconda3/bin/python3 --out test/fixtures/pip_refusals.json
     ```
 
     Then `git add -f test/fixtures/pip_refusals.json` (`.git/info/exclude` drops `*.json`). Never patch the fixture by hand: re-run the script (R5).
@@ -1594,10 +1594,10 @@ Path notes:
     **test_tracking_documents.py.** Delete the `"P0.19": ...` line from `WP29_OPEN`.
 
     **CHANGELOG.md.** Replace `<!-- WP-29 P0.19 -->` (end of `### Requirements`) with these five lines, each ending `(WP-29, P0.19)`:
-    1. `dash_setup` works on externally managed (PEP 668) Pythons -- Homebrew's, and the system Python of Debian 12, Ubuntu 23.04, Arch Linux and later. It inspects the linked Python first and, where pip installs are refused, runs no pip command, says why, and suggests `dash_setup, venv("~/.dash/venv")`. It was refused three times and printed pip's advice to pass `--break-system-packages`.
+    1. `dash_setup` works on externally managed (PEP 668) Pythons -- the package manager's, and the system Python of Debian 12, Ubuntu 23.04, Arch Linux and later. It inspects the linked Python first and, where pip installs are refused, runs no pip command, says why, and suggests `dash_setup, venv("~/.dash/venv")`. It was refused three times and printed pip's advice to pass `--break-system-packages`.
     2. New option `dash_setup, venv(path)`. It creates or reuses a virtual environment, installs packaging, bokeh, numpy and pandas into it, verifies them and dash's schemes inside it, and prints the `python set exec "<path>/bin/python", permanently` line to type after restarting Stata.
     3. Printed pip commands name `c(python_exec)` and are quoted for the shell, `<python> -m pip install 'bokeh>=3.8'` on macOS and Linux and double quotes on Windows. The failure line was `python -m pip install bokeh>=3.8`, which a shell runs as an unpinned install writing a file named `=3.8`. A Python without pip gets the `-m ensurepip --upgrade` line, and a managed Python gets no upgrade line pip would refuse.
-    4. pip runs with the interpreter Stata is linked to. It ran `sys.executable`, Homebrew's base interpreter under a venv-linked Stata. It now runs from a private temporary directory with Python's safe-path flag (a `pip/` package in Stata's working directory used to run in its place), without an inherited `PYTHONPATH`, from wheels only, never prompting, and with PEP 668's protection forced on. Its output is decoded as UTF-8: a non-ASCII byte in pip's message ended `dash_setup` with r(7102). A package that `--user` installs is found in the same run.
+    4. pip runs with the interpreter Stata is linked to. It ran `sys.executable`, the externally managed base Python under a venv-linked Stata. It now runs from a private temporary directory with Python's safe-path flag (a `pip/` package in Stata's working directory used to run in its place), without an inherited `PYTHONPATH`, from wheels only, never prompting, and with PEP 668's protection forced on. Its output is decoded as UTF-8: a non-ASCII byte in pip's message ended `dash_setup` with r(7102). A package that `--user` installs is found in the same run.
     5. `dash_setup, garbage(1)` is r(198), was r(101), because the command now takes an option.
 
     **Full run and commit.**
@@ -1668,7 +1668,7 @@ Path notes:
     - Windows `cmd.exe`/PowerShell quoting and `Scripts\python.exe` have not been measured on Windows.
     - Debian's ensurepip-less `venv` message has not been measured.
     - The GUI's locale has not been measured; the fix is locale-independent.
-    - OQ4: the served child is `sys.executable`, Homebrew's base under a Homebrew venv link. It works through Stata's exported `PYTHONPATH`; S08/u12 owns `_dash_launch_app`.
+    - OQ4: the served child is `sys.executable`, the package manager's base under a venv link. It works through Stata's exported `PYTHONPATH`; S08/u12 owns `_dash_launch_app`.
     - R4/OQ5: `findfile` and in-process imports search the working directory first, so a `dash_setup_lib.py` or `bokeh.py` there is used. This is Stata's and Python's own rule, not new surface.
     - OQ6: `Unmet:` lists warnings when a failure also occurred.
     - OQ7: no hash-pinned installs.

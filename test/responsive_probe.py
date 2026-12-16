@@ -172,7 +172,7 @@ def chrome_argv(chrome):
 
     On an Apple-silicon Mac a universal binary inherits its parent's
     architecture preference: started below any x86_64 process (the Intel
-    Homebrew bash or timeout in /usr/local/bin, say), it runs its x86_64
+    the package manager bash or timeout in /usr/local/bin, say), it runs its x86_64
     slice under Rosetta ("The use of Rosetta to run the x64 version of
     Chromium on Arm" on its stderr).  Measured 18oct2026, M2 Max, Chrome
     155, the bs_cards host page of test_responsive_layout: 1-2 s native,

@@ -902,7 +902,7 @@ In `<scratch>/s99/run_test_wp29_truth.log`:
 
 - [ ] Title: dash_setup fails on PEP 668 externally managed Pythons, and the commands it prints fail too
   - File Names and Line Numbers: dash_setup.ado at 7421d3d: the pip install and --user retry (172-190), the printed fallback (197), _dash_pip_command (404; the single-quoted command at 407)
-  - Description: DROPIN-REMAINING.md P0.19, verified at 357c368: `dash_setup` fails on externally-managed Pythons (PEP 668, e.g. Homebrew). There is no detection and no `venv()` option. The manual fallback names a bare, unquoted `python`, and the single-quoted hint breaks in cmd.exe. The `--user` site is not added to the path, there is no ensurepip hint, and the help gives no guidance. Sources: GAPS2-H7a, GAPS2-H7b, GAPS2-H7c, GAPS2-H7d, GAPS2-H7e, GAPS2-H7f, GAPS2-H7g.
+  - Description: DROPIN-REMAINING.md P0.19, verified at 357c368: `dash_setup` fails on externally-managed Pythons (PEP 668, e.g. the package manager). There is no detection and no `venv()` option. The manual fallback names a bare, unquoted `python`, and the single-quoted hint breaks in cmd.exe. The `--user` site is not added to the path, there is no ensurepip hint, and the help gives no guidance. Sources: GAPS2-H7a, GAPS2-H7b, GAPS2-H7c, GAPS2-H7d, GAPS2-H7e, GAPS2-H7f, GAPS2-H7g.
   - Suggested fix: WP-29 section 09 (dash_setup on PEP 668 Pythons): detect an externally managed Python before any pip process starts, offer venv(path), and print commands that run as printed in cmd.exe and POSIX shells.
   - Resolution: Not fixed because WP-29 section 09 has not landed. Graded S2 (WP-29): installation fails visibly on common Pythons, and the fixes it prints fail too.
 

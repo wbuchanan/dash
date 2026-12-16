@@ -156,8 +156,8 @@ hooks:
 # (concurrent Stata sessions can unlink Python from Stata's settings),
 # from TRUTH_DIR with DASH_REPO naming this checkout; then the Python
 # generators that need no arguments.  pip_refusals.json takes arguments
-# (scripts/extract_pip_refusals.py --managed/--plain; WP-32 used
-# /opt/homebrew/bin/python3.13 and /opt/anaconda3/bin/python3) and is named,
+# (scripts/extract_pip_refusals.py --managed/--plain; WP-32 used an
+# externally managed Python and Stata's) and is named,
 # not run.
 TRUTH_DIR ?= $(or $(TMPDIR),/tmp)/dash_truth
 truth:
@@ -237,7 +237,7 @@ lint:
 # make test-all or make check.  ARCH_PYTHONS are the interpreters the drawn
 # models are recorded under (one baseline per Bokeh version); ARCH_RUN is the
 # folder the Stata units run in and the pixel check reads.
-ARCH_PYTHONS ?= /opt/homebrew/bin/python3.14 /opt/anaconda3/bin/python3
+ARCH_PYTHONS ?= /opt/anaconda3/bin/python3
 ARCH_JOBS    ?= 6
 ARCH_RUN     ?= $(patsubst %/,%,$(or $(TMPDIR),/tmp))/dash_arch_run
 ARCH_GROUP   ?=

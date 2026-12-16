@@ -5,7 +5,7 @@ Researched 24nov2026. Installs examined:
 | Interpreter | Bokeh | xyzservices | numpy | pandas | networkx |
 | --- | --- | --- | --- | --- | --- |
 | `/opt/anaconda3/bin/python3` (3.13.9, Stata's Python) | 3.8.0 | 2025.4.0 | 2.3.5 | 2.3.3 | **3.5 installed** |
-| `/opt/homebrew/bin/python3.14` (3.14.5) | 3.9.0 | 2025.11.0 | 2.4.3 | 3.0.1 | **not installed** |
+| `the development interpreter` (3.14.5) | 3.9.0 | 2025.11.0 | 2.4.3 | 3.0.1 | **not installed** |
 
 How each statement below was established is marked:
 
@@ -40,7 +40,7 @@ How each statement below was established is marked:
 5. **Draw aggregated types in long form: one source row per drawn object** (bar segment, slice, box, hexagon) with pre-computed coordinates, in **one** renderer. This makes selection indices, hover fields, the folded table and in-place updates line up, and lets the number of series change without rebuilding. The `*_stack` helpers do the opposite (one renderer per series over a wide source, so a tap selects the whole category row in every series) and should not be used for dash.
 6. **A FactorRange accepts numbers as well as factors** [src: `FactorMapper.map`: a number is returned unchanged]. Factor `i` of a flat range sits at `0.5 + i*(1 + factor_padding)`. So lines, whiskers, violins and labels can be placed with plain numeric coordinates on a categorical axis, computed in Python.
 7. `Block` drew wrongly on reversed axes before 3.9 [doc: 3.9 release notes, two entries]. Use `Quad` (explicit left/right/bottom/top) for treemaps and waterfalls.
-8. networkx is present under Stata's Python but not under Homebrew's; the layouts needed are short in numpy (section 7), so networkx can stay optional or be dropped.
+8. networkx is present under Stata's Python but not under the package manager's; the layouts needed are short in numpy (section 7), so networkx can stay optional or be dropped.
 9. Building figures is the slow part of a scatterplot matrix in Python: 144 panels took 4.8 s (3.8) and 6.1 s (3.9) to build and serialise, 64 panels about 2 to 2.5 s [run].
 10. `json_item`/`file_html` put models into a Document; a model (tool, glyph, Span) used in two separate serialisations raises "Models must be owned by only a single document" [run]. Shared objects (linked crosshair Spans, shared ranges, shared sources) must live in one layout root.
 

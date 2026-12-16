@@ -76,7 +76,7 @@ Personas: the **twoway user** (pastes a twoway command and expects twoway's pict
 - **US-29.11** As a dashboard publisher, I want the served app to stop when Stata stops or when I press Break, and the messages to tell me to press Break. (P0.13)
 - **US-29.12** As a dashboard reader, I want a linked or `by()` layer with its own `if` to stay inside its panel after a filter move, and the colour key to span only the rows the layer draws. (P0.15, P0.16)
 - **US-29.13** As a dashboard reader of a saved page, I want to see that a fit no longer matches the filtered points. As a reader of a served app, I want bar widths recomputed after a move. (P0.17, P0.18)
-- **US-29.14** As an installer on Homebrew, Arch or Ubuntu 25.04+ Python, I want `dash_setup` to detect PEP 668, offer `venv(path)`, and print commands that work as printed in my shell. (P0.19)
+- **US-29.14** As an installer on the package manager, Arch or Ubuntu 25.04+ Python, I want `dash_setup` to detect PEP 668, offer `venv(path)`, and print commands that work as printed in my shell. (P0.19)
 - **US-29.15** As the maintainer, I want each P0 fix pinned by a test that failed before it and by Stata truth where Stata computes the value, so no P0 defect can return unnoticed.
 
 ## 6. Business requirements (package level)

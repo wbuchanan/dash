@@ -85,7 +85,7 @@ arch -arm64 /usr/local/bin/stata-mp -b do <file>.do
 ```
 
 Stata's `python_exec` is `/opt/anaconda3/bin/python3` (3.13.9), which is a **different**
-interpreter from the `/opt/homebrew/bin/python3.14` used by the pytest suite. Any test plan
+interpreter from the `the development interpreter` used by the pytest suite. Any test plan
 must pin and verify both, or the Python unit tests and the Stata certification scripts are
 exercising different library versions.
 

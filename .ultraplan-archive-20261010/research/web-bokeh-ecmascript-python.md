@@ -1,7 +1,7 @@
 # Web research: Bokeh 3.8/3.9, ECMAScript/Python number text, PEPs, formats, server ports, headless Chrome
 
 > Written 2026-09-25 for the WP-28 plan (`.ultraplan/DISCOVERY.md`). Every claim carries its source
-> URL. "Measured" means run on this machine today: macOS (Darwin 25.5), Homebrew Python 3.14.5 with
+> URL. "Measured" means run on this machine today: macOS (Darwin 25.5), the externally managed Python 3.14.5 with
 > Bokeh 3.9.0 / numpy 2.4.3 / pandas 3.0.1 / tornado 6.5.5, Stata-linked `/opt/anaconda3/bin/python3`
 > 3.13.9 with Bokeh 3.8.0 / numpy 2.3.5 / pandas 2.3.3, node v24.13.1 (ICU 78.2, full-icu),
 > Google Chrome 153.0.8010.54, StataMP (batch). Bokeh sources were read at the `3.9.0` git tag
@@ -257,7 +257,7 @@ https://raw.githubusercontent.com/bokeh/bokeh/3.9.0/pyproject.toml
   so the plan must declare pandas independently of Bokeh.
 - K2 floor as measured today (DISCOVERY Q8 wants the tested versions): the two suite interpreters
   are Stata's linked `/opt/anaconda3/bin/python3` = **Python 3.13.9, Bokeh 3.8.0, numpy 2.3.5,
-  pandas 2.3.3** and Homebrew `python3` = **Python 3.14.5, Bokeh 3.9.0, numpy 2.4.3, pandas 3.0.1**
+  pandas 2.3.3** and the package manager `python3` = **Python 3.14.5, Bokeh 3.9.0, numpy 2.4.3, pandas 3.0.1**
   (`ROADMAP.md` WP-25 records the same pair). `dash_setup.ado` still says 3.8 (`_dash_pymin` returns
   "3.8", `min_bokeh "3.0"`), and Python 3.8/3.9 binaries exist on this machine only as bare
   interpreters. Both Bokeh floors above 3.4 mean numeric `Select` values (1f) are safe.

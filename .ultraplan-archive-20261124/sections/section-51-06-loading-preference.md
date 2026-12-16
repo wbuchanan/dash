@@ -326,7 +326,7 @@ NB-9 (51-06-06):
 
 Acceptance criteria:
 - **AC-51-06.1** Q5106-1..9 pass under the console binary; nothing under the real `~/.ipython` changed (the case lists that folder's startup files before and after when it exists, and compares).
-- **AC-51-06.2** test/test_notebook_setup.py passes on Stata's Python and on Homebrew 3.14 (no IPython), no skip under `DASH_STRICT=1`.
+- **AC-51-06.2** test/test_notebook_setup.py passes on Stata's Python and on the package manager 3.14 (no IPython), no skip under `DASH_STRICT=1`.
 - **AC-51-06.3** test_function_test_map.py, test_program_coverage_map.py and test_env_guards.cscript (ENV-12 flipped) pass.
 - **AC-51-06.4** Every Q5106 case id appears once in test/*.cscript (R1-14): `grep -c "Q5106-<k> PASS" test/*.cscript` gives one file per id.
 - **AC-51-06.5** Q5106-9 and TestSetupNamespace pass, and every dash_setup cscript passes unchanged after the wrapper (P4-26).
@@ -374,7 +374,7 @@ Every cscript run below uses BRIEF's two-line driver in a slot: `printf 'cd "%s/
   <name>Write the preference; commit NB-8</name>
   <files>dash_setup.ado, dash_setup_lib.py, test/function_test_map.py</files>
   <action><![CDATA[Implement D-51-06.b's pre-reader in dash_setup before `syntax`, keeping `syntax [, VENV(string)]` unchanged for the kept tokens, and TR-51-06.3's notebook branch (nb_magic, nb_pwd, nb_mode).  Add to dash_setup_lib.py STARTUP_NAME, STARTUP_MARKER, startup_dir, startup_text (D-51-06.d exactly: guards, IPython line, gone line, register-then-exec, one except), owned, write_startup, remove_startup, stata_notebook (TR-51-06.4: the absolute path of R2-13; temp file + os.replace; never through a link).  Add their SETUP_FUNCTIONS entries and NB-8's CHANGELOG line.  Pull, detect_changes, run TestStartupFile, Q5106-4..7, test/test_setup_pep668.py and test_function_test_map.py.  Commit `Add dash_setup's notebook preference (WP-51 NB-8)` with the failure text and `Regression: test/test_notebook_setup.py::TestStartupFile::test_write_then_remove -- failed at <NB-7 sha> with ...` and `Regression: test/test_notebook.cscript Q5106-4 -- failed at <NB-7 sha> with r(198)`; grep the message.]]></action>
-  <verify><![CDATA[logs: "Q5106-4 PASS" .. "Q5106-7 PASS"; /opt/anaconda3/bin/python3 -m pytest test/test_notebook_setup.py test/test_setup_pep668.py test/test_function_test_map.py -q -n0 -> pass; /opt/homebrew/bin/python3.14 -m pytest test/test_notebook_setup.py -q -n0 -> pass; subject ends "(WP-51 NB-8)"; grep -ci 'claude\|anthropic' -> 0]]></verify>
+  <verify><![CDATA[logs: "Q5106-4 PASS" .. "Q5106-7 PASS"; /opt/anaconda3/bin/python3 -m pytest test/test_notebook_setup.py test/test_setup_pep668.py test/test_function_test_map.py -q -n0 -> pass; the development interpreter -m pytest test/test_notebook_setup.py -q -n0 -> pass; subject ends "(WP-51 NB-8)"; grep -ci 'claude\|anthropic' -> 0]]></verify>
   <done>dash_setup writes, rewrites and removes its own guarded startup file, refuses a foreign one, and NB-8 is committed.</done>
 </task>
 

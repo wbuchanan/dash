@@ -230,7 +230,7 @@ No Stata picture exists; Stata runs (through `scripts/stata_slot.sh`) are needed
 | Each type's arithmetic (bins, densities, ellipse points, stacks, baselines, angles, layout, running totals, rescaling) | pytest against hand-computed or numpy reference values (a recounted type's page function is called through the engine) | `extra_<type>_cases.json` | everyday |
 | Saved page per type: glyphs, one row per shape, hover fields, member rows, table rows, scheme colours | pytest on the built model, looped over a table of types | corpus lines | everyday |
 | Missing values, `missing`, empty groups | pytest looped over types | -- | everyday |
-| Both Bokeh versions | the same files under `/opt/anaconda3/bin/python3` and `/opt/homebrew/bin/python3.14` | -- | everyday (`make test`) and `test-dev` |
+| Both Bokeh versions | the same files under `/opt/anaconda3/bin/python3` and `the development interpreter` | -- | everyday (`make test`) and `test-dev` |
 | Page scripts: `hexbin` recount and click, `violin` under a filter, `parallel` vertex selection | headless Chrome on the saved page, files from disk | -- | release |
 | Notebook: treemap, heatmap inline | notebook tier | -- | `make test-notebook` |
 | Soft-cap notes; scheme loop over 26 schemes | pytest | -- | everyday; batch |
@@ -239,7 +239,7 @@ No Stata picture exists; Stata runs (through `scripts/stata_slot.sh`) are needed
 - **Tiers (M16, U-4):** fourteen types fit the everyday run only as looped tests over small data; per-type option sweeps go to the batch tier.  No allowance (A-27).
 - **Subset (M15, A-26):** notebook `treemap`, `heatmap`; headless Chrome on the saved page `hexbin`, `violin`, `parallel`.
 - **Not written (A-26):** tests of help, CHANGELOG, gallery or guide wording, of file lists, of source text.  A changed behaviour rewrites its existing test.
-- **Verify:** each section's verify step runs `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` (A-33).
+- **Verify:** each section's verify step runs `make arch-check-fast PYTHON=the development interpreter` (A-33).
 
 ## Risks and rulings needed
 

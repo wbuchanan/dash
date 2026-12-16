@@ -115,7 +115,7 @@ Keys follow PD-52.1 (`c_sts_graph`, `c_irf_graph`, ...).  "T" = dash computes; "
 
 `sts graph` is three sections (56-07 to 56-09); T-56.4 decides whether 56-08 must itself be split.
 
-Every section's verify runs `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` (A-33); each command form joins the output record's inputs in the section that lands it.
+Every section's verify runs `make arch-check-fast PYTHON=the development interpreter` (A-33); each command form joins the output record's inputs in the section that lands it.
 
 ## Measurements W0 must make
 

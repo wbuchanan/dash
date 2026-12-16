@@ -370,8 +370,8 @@ verified range, a warning, and left as it is.
 {title:Externally managed Pythons}
 
 {pstd}
-Some Pythons are marked as managed by the operating system -- Homebrew's,
-and the system Python of Debian 12, Ubuntu 23.04, Arch Linux and later
+Some Pythons are marked as managed by the operating system --
+the system Python of Debian 12, Ubuntu 23.04, Arch Linux and later
 releases -- under PEP 668: a file named {cmd:EXTERNALLY-MANAGED} beside the
 standard library.  They refuse {cmd:pip} installs, with or without
 {cmd:--user}.  On such a Python {cmd:dash_setup} runs no {cmd:pip} command:

@@ -21,7 +21,7 @@
 | Interpreter | Python | bokeh | pandas | numpy |
 |---|---|---|---|---|
 | Stata's `c(python_exec)`: `/opt/anaconda3/bin/python3` (from `~/.stata19/console/stata19.rc`) | 3.13.9 | 3.8.0 | 2.3.3 | 2.3.5 |
-| System `python3`: homebrew | 3.14.5 | 3.9.0 | 3.0.1 | 2.4.3 |
+| System `python3`: the package manager | 3.14.5 | 3.9.0 | 3.0.1 | 2.4.3 |
 
 So the floor to declare is **Python 3.13, bokeh 3.8, pandas 2.3, numpy 2.3**, which is exactly the "stata" baseline in conftest.py. Tests that assert the old minimums: `test_setup_honesty.cscript`, `test_program_coverage.cscript` (PC-19..21), `test_help_claims_8`, and `test_setup_python_gate.cscript`.
 
@@ -244,7 +244,7 @@ The limits table is `_dash_limit_table` (2513), which must stay equal to the ren
 | Interpreter | How identified | Python | bokeh | pandas | numpy |
 |---|---|---|---|---|---|
 | Stata's: `/opt/anaconda3/bin/python3` | `~/.stata19/console/stata19.rc` (`python pyexec_64 /opt/anaconda3/bin/python3`, `pyver_64 3.13.9`); the console binary `/usr/local/bin/stata-mp` links to StataNow; matches the com.stata.stata19 plist and conftest | 3.13.9 | 3.8.0 | 2.3.3 | 2.3.5 |
-| Development: `python3` = `/opt/homebrew/bin/python3` (the Makefile's `PYTHON ?= python3`) | measured | 3.14.5 | 3.9.0 | 3.0.1 | 2.4.3 |
+| Development: `python3` = `the development interpreter` (the Makefile's `PYTHON ?= python3`) | measured | 3.14.5 | 3.9.0 | 3.0.1 | 2.4.3 |
 
 "Both interpreters" (WP-25 at ROADMAP.md:3835-3960; the Makefile):
 - `make test` runs pytest under Stata's Python with `DASH_STRICT=1 DASH_BASELINE=stata`;

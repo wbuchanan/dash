@@ -117,7 +117,7 @@ Anchors are at `c96facd` (dash_render.py 37,689 lines, dash_setup.ado 1,026, das
 
 `TestBokehVersion` (1173) documents a manual Chromium check (steps 1-4: re-read the BokehJS text sinks, build a saved page and a `dash serve` app with `y` labelled `<img src=x onerror="document.title='PWNED'">Y label`, hover, check no IMG and an unchanged title), run on 3.8.0 on 24sep2026 (WP-25). 3.8.1, 3.8.2, 3.9.1 and 3.9.2 are on PyPI and fail the exact set; conftest compares major.minor (`_mm`, test/conftest.py:213).
 
-### E5. The internals, measured (this pass, scratch `s41/probe1.py`-`probe3.py`, `/opt/anaconda3/bin/python3` and `/opt/homebrew/bin/python3`)
+### E5. The internals, measured (this pass, scratch `s41/probe1.py`-`probe3.py`, `/opt/anaconda3/bin/python3` and `the development interpreter`)
 
 ```
 bokeh 3.8.0 py 3.13.9 | bokeh 3.9.0 py 3.14.5   (identical lines unless shown)
@@ -199,7 +199,7 @@ Constants tuple: `"_DASH_LINK_SAID", "_DASH_BS_ORIGIN_HINT",` / `"_DASH_LINK_UNW
 
 ### Commit 1: the window
 
-- **TR-41.1 The 3.10 verification (before any code; M10, E12).** 41-01 builds `$S/venv-s41-bk310` with S05's `sh scripts/floor_matrix.sh make /opt/homebrew/bin/python3 $S/venv-s41-bk310 dev` (dev pins, bokeh 3.9), then `$S/venv-s41-bk310/gatevenv/bin/python -m pip install --require-virtualenv --only-binary=:all: "bokeh==3.10.*"` with `PIP_CONFIG_FILE=/dev/null`, `PIP_DISABLE_PIP_VERSION_CHECK=1`, `PIP_CACHE_DIR=$S/venv-s41-bk310/pip-cache`. Verified means all of:
+- **TR-41.1 The 3.10 verification (before any code; M10, E12).** 41-01 builds `$S/venv-s41-bk310` with S05's `sh scripts/floor_matrix.sh make the development interpreter $S/venv-s41-bk310 dev` (dev pins, bokeh 3.9), then `$S/venv-s41-bk310/gatevenv/bin/python -m pip install --require-virtualenv --only-binary=:all: "bokeh==3.10.*"` with `PIP_CONFIG_FILE=/dev/null`, `PIP_DISABLE_PIP_VERSION_CHECK=1`, `PIP_CACHE_DIR=$S/venv-s41-bk310/pip-cache`. Verified means all of:
   1. one full run through the queue on the unmodified base: `PATH="$S/venv-s41-bk310/gatevenv/bin:$PATH" DASH_BASELINE=dev "$S/full_suite_queue.sh" "$WT" "$S/41-bk310-full.log"`: the drift warning names bokeh only (3.9 → 3.10); no `skipped`; the only failure allowed is `test/test_label_sinks.py::TestBokehVersion::test_bokeh_is_a_version_this_was_verified_on` (the exact-patch pin 41-08 replaces), E6 for the known flaky tests. Non-strict, because `floor_matrix.sh run` is strict and stops on a bokeh drift; the skip and drift checks replace strictness;
   2. the internals probe `$S/41-bk310-internals.py` (E5's probes) under the venv: the three blocks present, `match_host` and `check_allowlist` present, the origin probe False after `_dash_harden_origin_check()`, the five AuthProvider properties, the JWT round trip, and the served template's probe page with one CSP meta and S04's nonce on every script element;
   3. the text sinks: `TestBokehVersion`'s step 1 against the venv's `bokeh/server/static/js/bokeh.min.js` (each function its docstring names still makes a text node; the tooltip field is still the only HTML-parsed part), recorded in `$S/41-bk310-sinks.txt`; and steps 2-3 in headless Chrome through S04's `_CspProbe`, as `$S/41-bk310-sinks.py`: a saved page and a `python app.py` app built by the venv's Python with `y` labelled with the payload; the axis title, legend and hovered tooltip show the literal text, no IMG element (shadow roots included), `document.title` unchanged.

@@ -81,7 +81,7 @@ Cite as [C] §n.  Anchors are `file:line` as read; re-read before editing.
 - **Makefile:**
   - `PYTHON ?= python3`.
   - `test` runs on Stata's Python through `scripts/stata_python_exec.sh` (= `/opt/anaconda3/bin/python3`, which has IPython 9.7), with `DASH_STRICT=1 DASH_BASELINE=stata`.
-  - `test-dev` uses `$(PYTHON)` (Homebrew 3.14, no IPython), strict, baseline `dev`.
+  - `test-dev` uses `$(PYTHON)` (the package manager 3.14, no IPython), strict, baseline `dev`.
   - `test-all` = `scripts/run_all_tests.sh`.
   - `test-floor` needs `FLOOR_VENV`/`FLOOR_BASELINE`.
   - `cert`, `cert-release` and `cert-all` set `DASH_CERT_TIER` for `scripts/run_cert_suite.sh`.
@@ -93,7 +93,7 @@ Cite as [C] §n.  Anchors are `file:line` as read; re-read before editing.
   - `pytest_ignore_collect` (430) drops batch-tier files and other shards;
   - `_BASELINES` (1194) pins Python, bokeh, pandas, numpy and scipy;
   - `test/ci_shards.py` weighs files from `ci_shard_seconds.json`; an unlisted file weighs the median.
-- **Strict mode.** Under `DASH_STRICT=1` a skip is a failure.  So IPython-dependent tests need their own tier or target; they must not run in `test-dev`/`test-all`'s Homebrew leg.
+- **Strict mode.** Under `DASH_STRICT=1` a skip is a failure.  So IPython-dependent tests need their own tier or target; they must not run in `test-dev`/`test-all`'s the package manager leg.
 
 ## §6 Guide build
 

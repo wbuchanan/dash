@@ -125,7 +125,7 @@ All Stata runs through `scripts/stata_slot.sh`, console binary, `global dash_nob
 - **Tiers (M16, U-4):** shape fixtures are kept to a few dozen vertices; scheme loops and option sweeps go to the batch tier.  No allowance (A-27).
 - **Subset (M15, A-26):** notebook `meta forestplot`; headless Chrome on the saved page `grmap`.
 - **Not written (A-26):** tests of help, CHANGELOG, gallery or guide wording, of file lists, of source text.  A changed behaviour rewrites its existing test.  No test contacts a map tile service (A-20); grmap draws no tiles.
-- **Verify:** each section's verify step runs `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` (A-33).
+- **Verify:** each section's verify step runs `make arch-check-fast PYTHON=the development interpreter` (A-33).
 
 ## Risks and rulings needed
 

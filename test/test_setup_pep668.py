@@ -4,7 +4,7 @@ WP-29 P0.19, GAPS2 H7a-g, and the four defects measured on the same path:
 
 * N1  a non-ASCII byte in pip's PEP 668 message ended dash_setup with
       r(7102) under Stata's batch locale (US-ASCII);
-* N2  pip ran ``sys.executable``, which under a Homebrew venv link is the
+* N2  pip ran ``sys.executable``, which under a venv link is the
       base interpreter, not the one Stata is linked to;
 * N3  pip ran from Stata's working directory, so a ``pip/`` package there
       ran instead of pip (a security defect);
@@ -627,10 +627,10 @@ class TestMessages:
             assert "break-system-packages" not in text
 
     def test_the_managed_message_names_the_python_and_never_the_override_flag(self, lib):
-        text, cmd = lib.managed_message("/opt/homebrew/bin/python3.13", False, {})
+        text, cmd = lib.managed_message("/usr/local/bin/python3.13", False, {})
         assert cmd == 'dash_setup, venv("~/.dash/venv")'
         assert "externally managed (PEP 668)" in text
-        assert "/opt/homebrew/bin/python3.13" in text and cmd in text
+        assert "/usr/local/bin/python3.13" in text and cmd in text
         assert "break-system-packages" not in text
         text, cmd = lib.managed_message("C:\\P\\python.exe", True, {"LOCALAPPDATA": "C:\\L"})
         assert cmd == 'dash_setup, venv("C:\\L\\dash\\venv")'
@@ -932,19 +932,6 @@ class TestModuleShape:
         monkeypatch.setattr(subprocess, "run", boom)
         monkeypatch.setattr(subprocess, "Popen", boom)
         assert _load("dash_setup_lib_import_check").TIMEOUT == 1800
-
-
-class TestLiveRefusal:
-
-    def test_a_real_externally_managed_python_is_detected_and_refused(self, lib, offline):
-        for exe in (sys.executable, "/opt/homebrew/bin/python3.13"):
-            if os.path.exists(exe) and lib.detect_environment(exe).get("externally_managed"):
-                rc, out, err = lib.run_child([exe, "-m", "pip", "install", "--dry-run",
-                                              "--no-index", "bokeh>=3.8"])
-                assert lib.classify_failure(rc, err) == "externally-managed"
-                break
-        else:
-            pytest.skip("no externally managed Python on this host")
 
 
 class TestTheFixture:

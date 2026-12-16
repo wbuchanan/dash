@@ -35,7 +35,7 @@ The plan must ensure `dash` works as advertised: effectively a drop-in replaceme
 - `arch -arm64 /usr/local/bin/stata-mp` is **required** on this machine, or `dash build`
   aborts with r(7100).
 - Stata's `python_exec` (`/opt/anaconda3/bin/python3`, 3.13.9) is a **different interpreter**
-  from the pytest one (`/opt/homebrew/bin/python3.14`).
+  from the pytest one (`the development interpreter`).
 - `net install` from `dash.pkg` produces a package that **tracebacks on every command**.
 - `bokeh serve` on a generated app returns `docs_json == {}`.
 

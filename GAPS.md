@@ -2223,7 +2223,7 @@ and `test/test_strict_mode.py`.
 
 ### L2. The two suites run under different interpreters — S2, MEASURED, CLOSED by WP-25
 
-pytest runs on `/opt/homebrew/bin/python3` 3.14.5 (bokeh 3.9.0, pandas 3.0.1);
+pytest runs on `the development interpreter` 3.14.5 (bokeh 3.9.0, pandas 3.0.1);
 Stata's `c(python_exec)` is `/opt/anaconda3/bin/python3` (bokeh 3.8.0, pandas
 2.3.3). `conftest.py:41-52` documents this exactly and only `warnings.warn`s.
 **A green pytest run does not prove the Stata path works against the libraries
@@ -2724,9 +2724,9 @@ Held by `test/test_file_headers.py`.
 |---|---|
 | Stata | StataNow 19.5 (StataMP), plus Stata 14–18 present |
 | Stata's Python | `/opt/anaconda3/bin/python3` — bokeh 3.8.0, pandas 2.3.3 |
-| pytest's Python | `/opt/homebrew/bin/python3` 3.14.5 — bokeh 3.9.0, pandas 3.0.1, numpy 2.4.3, scipy 1.17.1, pytest 9.0.2 |
+| pytest's Python | `the development interpreter` 3.14.5 — bokeh 3.9.0, pandas 3.0.1, numpy 2.4.3, scipy 1.17.1, pytest 9.0.2 |
 | `jsonio` | installed, `which jsonio` rc=0 |
-| `statsmodels` | installed but **unimportable** in the homebrew interpreter (`ModuleNotFoundError: No module named 'packaging'`), so every `lowess` layer renders empty here |
+| `statsmodels` | installed but **unimportable** in the the externally managed Python (`ModuleNotFoundError: No module named 'packaging'`), so every `lowess` layer renders empty here |
 | node | v24.13.1 |
 
 All Stata probes were run with `global dash_nobrowser 1` set, under

@@ -30,9 +30,8 @@ stable   merges two records of the same tree into a baseline: a value the
 diff     renders one entry from two trees and prints where the canonical
          documents differ.
 
-<python> is /opt/homebrew/bin/python3.14 (Bokeh 3.9) or
-/opt/anaconda3/bin/python3 (Bokeh 3.8); a baseline is compared only with a
-record of the same Bokeh version.
+<python> is /opt/anaconda3/bin/python3 (Bokeh 3.8); a baseline is
+compared only with a record of the same Bokeh version.
 """
 import os
 import sys

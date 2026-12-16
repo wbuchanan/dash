@@ -125,7 +125,7 @@ arch -arm64 /usr/local/bin/stata-mp -b do <file>.do     # required on this machi
 
 Launched without `arch -arm64`, Stata runs its x86_64 slice and fails to load the arm64
 `libpython3.13.dylib` with r(7100). Stata's `python_exec` is `/opt/anaconda3/bin/python3`
-(3.13.9); the pytest suite runs `/opt/homebrew/bin/python3.14`. **These are different
+(3.13.9); the pytest suite runs `the development interpreter`. **These are different
 interpreters with different library versions.** S01 pins and verifies both.
 
 ## Measured baseline

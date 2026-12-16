@@ -75,7 +75,7 @@ Shared by all of them ([S] B head): the command's twoway call carries default ti
 - TR-54.8 **Results and variables (M7, PD-52.16).** The entry program posts r() and creates `generate()` variables by the route Q-54.1 rules; `nograph` skips registration and drawing and still leaves both.
 - TR-54.9 **Layout pieces ([S] B.15), each with its own tests.** (a) *Panel grid with shared outer titles*: a list of panel specs, `l1title`, `b1title`, `note`, `cols()`, `ycommon`/`xcommon`, `imargin()`, and text that shrinks with the panel count; used here by gladder and qladder, later by avplots, shewhart, irf cgraph, caprojection, mcaplot, the lasso plots and bayesgraph.  (b) *Label axis*: a second y or x axis that carries only labels and grid lines at computed values (`yaxis(1 2)`, `ylabels(values, axis(2))`, `yticks(v, grid gmin gmax axis(2))`); used here by `qnorm, grid`, later by the control charts, pergram, cumsp and xcorr.  (c) *Forced aspect*: a frame whose shape is fixed from the data ranges; no command of this WP needs it per [S]; its first users are WP-56's root plots (see Q-54.6).
 - TR-54.10 **Refusals.** `||` and parenthesised groups after a command of this WP are refused in Stata's words (PD-52.17); a command-only option on one plot of an overlay gives twoway's own refusal of that option, as measured.
-- TR-54.11 withdrawn (A-33): no replay test.  That the bare forms are unchanged is proved by the output record, whose inputs already hold `dash histogram`, `dash kdensity`, `dash lowess` and `dash lpoly` commands; every section's verify runs `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14`.  Each section states in advance what it allows to differ (a section that adds functions to the page script changes every page's script text and adds entries to the page-function record, while the models do not change); any other difference is a regression.  A baseline change is logged in `.archplan/BASELINE-CHANGES.md`.  The command forms and the twelve commands join the record's inputs in the section that lands each.
+- TR-54.11 withdrawn (A-33): no replay test.  That the bare forms are unchanged is proved by the output record, whose inputs already hold `dash histogram`, `dash kdensity`, `dash lowess` and `dash lpoly` commands; every section's verify runs `make arch-check-fast PYTHON=the development interpreter`.  Each section states in advance what it allows to differ (a section that adds functions to the page script changes every page's script text and adds entries to the page-function record, while the models do not change); any other difference is a regression.  A baseline change is logged in `.archplan/BASELINE-CHANGES.md`.  The command forms and the twelve commands join the record's inputs in the section that lands each.
 - TR-54.12 **Help.** The first false help sentence PD-52.18 names is corrected (found by its text; see Notes); "Differences from Stata's other graph commands" gains the bare-form entry for the four commands.
 
 ## Planned sections
@@ -95,7 +95,7 @@ Shared by all of them ([S] B head): the command's twoway call carries default ti
 | 54-11 | ladders | `gladder`, `qladder` on the panel grid | 54-04, 54-07, 54-08 | yellow | 54.6 |
 | 54-12 | docs-notebook-close | Help, Differences and Unsupported entries, notebook rewriter words, gallery, guide, version 0.4.0, ROADMAP, WE | all | yellow | 54.7 |
 
-Every section's verify runs `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` (A-33).
+Every section's verify runs `make arch-check-fast PYTHON=the development interpreter` (A-33).
 
 ## Measurements W0 must make
 
@@ -118,7 +118,7 @@ Stata batch runs go through `scripts/stata_slot.sh`.  "Traced call" means the co
 
 | What | How | Fixture | Tier |
 |---|---|---|---|
-| Bare histogram, kdensity, lowess, lpoly unchanged (A-33) | `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` | the output record | every section's verify |
+| Bare histogram, kdensity, lowess, lpoly unchanged (A-33) | `make arch-check-fast PYTHON=the development interpreter` | the output record | every section's verify |
 | Command-only split: which tokens switch the form | pytest over fixture rows; cscript | `cmd_only_options_truth.json` | everyday; cert |
 | Each command's computed data against Stata's | pytest over fixture rows (one loop per command) | `cmd_<command>_truth.json`, written by `scripts/extract_cmd_truth.do` | everyday (small rows), batch (weights, by) |
 | Layers, titles, notes, legend rule per command | pytest on built models, no page serialisation | the same fixtures | everyday |

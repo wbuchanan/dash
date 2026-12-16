@@ -33,6 +33,6 @@ def test_the_pattern_finds_an_old_interpreter_and_passes_a_new_one():
     assert _hits("/usr/local/bin/python3.6 -B") == [1]
     assert _hits("python3.10 -m pip") == [1]
     assert _hits("/Library/Frameworks/Python.framework/Versions/2.7/bin/python") == [1]
-    assert _hits("/opt/homebrew/bin/python3.13 and python3.11") == []
+    assert _hits("/usr/local/bin/python3.13 and python3.11") == []
 
 

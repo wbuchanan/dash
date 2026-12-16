@@ -9,7 +9,7 @@ available in Bokeh that Stata does not currently offer.
 ## Codebase Detection
 
 - Codebase found: Yes (dash, a Stata package).
-- Stack: Stata ado (`dash.ado`, 18,366 lines), Mata parser (`dash_parse.mata`, 17,318 lines), Python renderer (`dash_render.py`, a 406-line loader, plus 19 parts `dash_render_<name>.py` of 94,692 lines together; sizes corrected 03dec2026; Bokeh 3.8 under Stata's Python, 3.9 under Homebrew 3.14), SMCL help (`dash.sthlp`), notebook magics (`dash_magic.py`).
+- Stack: Stata ado (`dash.ado`, 18,366 lines), Mata parser (`dash_parse.mata`, 17,318 lines), Python renderer (`dash_render.py`, a 406-line loader, plus 19 parts `dash_render_<name>.py` of 94,692 lines together; sizes corrected 03dec2026; Bokeh 3.8 under Stata's Python, 3.9 under the package manager 3.14), SMCL help (`dash.sthlp`), notebook magics (`dash_magic.py`).
 - Today: 43 twoway mappers (`map_*`), subcommands `kpi`, `image`, `build`, `serve`, `clear`, tables, tabs, sliders, multi-choice filters, box and lasso select, colour bars, log and date axes, TeX labels, grid layouts.
 - Not in dash today: categorical axes (`FactorRange`), stacked bars/areas, wedges, hex tiles, network renderer, map tiles, ellipses, Bezier/arc glyphs, `RangeTool`, `CrosshairTool`, `TapTool`, `ScaleBar`.
 - Patterns: one work package (WP) per plan, sections `section-NN-MM-<slug>.md`, one truth cscript per WP, measured Stata truth, image pairs for drawn differences (D90), make test under 5 minutes, closed WPs' truth scripts move to cert-release.

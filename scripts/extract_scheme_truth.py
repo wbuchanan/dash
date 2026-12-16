@@ -93,7 +93,7 @@ is identical, so either tree yields the same answer.  Override the location with
 
 USAGE
 -----
-    /opt/homebrew/bin/python3.14 scripts/extract_scheme_truth.py \
+    /opt/anaconda3/bin/python3 scripts/extract_scheme_truth.py \
         --out test/fixtures/scheme_truth.json          # also updates dash-*.scheme
     ... --no-scheme-files                             # fixture only
     ... --schemes-dir /elsewhere                      # files live elsewhere

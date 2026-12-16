@@ -75,7 +75,7 @@ A: Nothing until dash build: keep dash's rule (one-line registration note; the g
 **Q: Should dash serve work inside a notebook in v1?**
 A: Not in v1. dash serve behaves as today; the help says a notebook shows saved pages only.
 
-**Q: make test-all uses Homebrew's Python 3.14, which has no IPython. How should the notebook tests run?**
+**Q: make test-all uses the externally managed Python 3.14, which has no IPython. How should the notebook tests run?**
 A: A new make target, "but use the correct path".
 Follow-up -- which Python should `make test-notebook` run?  A: The project's `.venv-notebook` (`<repo>/.venv-notebook/bin/python`, built on `/opt/anaconda3/bin/python3`); the target refuses to run if that environment is missing or built on another Python.  `make test-all` and the release tier run it too, so it is never silently skipped.
 

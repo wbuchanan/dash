@@ -88,7 +88,7 @@ Sources of the plan: `research/NOTEBOOK_MAGICS_PLAN.md` (the draft; facts F1-F13
 - **Truth script** [C §5]: `_wp_blocks` heads must be `scaffold|tool|<GAPS4 id>`.  WP-51 has no GAPS4 rows, so its blocks need a head kind of their own (an architect decision in Phase 3).
 - **Python tiers** [C §5]:
   - `make test` runs on Stata's Python (`/opt/anaconda3`, which has IPython).
-  - `make test-dev`/`test-all` run on Homebrew 3.14 (no IPython) under `DASH_STRICT=1`, where a skip fails.
+  - `make test-dev`/`test-all` run on the package manager 3.14 (no IPython) under `DASH_STRICT=1`, where a skip fails.
   - CI runs Python 3.11 without IPython.
 - **Guide** [C §6]: `scripts/guide_examples.py` builds `.do` examples only, so a notebook example needs a builder of its own.
 - **Prior art** [C §7]: `scripts/corpus/extract.py` `_scan` (paren and quote state, compound quotes) can be adapted; its `_PREFIX_RE` is too permissive and it ignores comments and `#delimit`.

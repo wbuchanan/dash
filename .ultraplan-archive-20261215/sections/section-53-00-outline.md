@@ -87,7 +87,7 @@ Batches: 53.0 runs in the main checkout and ends at a maintainer checkpoint (tri
 
 53-03 and 53-05 both add JavaScript to the saved page; they land one after the other, each followed by the Chrome tests of the saved page.  Each adds functions to the page script, so the page-function record gains entries and every page's script text changes while its models do not; the baseline change is logged in `.archplan/BASELINE-CHANGES.md` (A-33).
 
-Every section's verify runs `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` (A-33); the four types join the output record's inputs in the section that lands each.
+Every section's verify runs `make arch-check-fast PYTHON=the development interpreter` (A-33); the four types join the output record's inputs in the section that lands each.
 
 ## Measurements W0 must make
 
@@ -121,7 +121,7 @@ Each is a Stata batch run through `scripts/stata_slot.sh` unless it says otherwi
 | Image pairs per type and scheme | `scripts/corpus/pairs.py` | pair pages | by hand at each section's hand-back (D90) |
 | Saved page: filter recount of boxes and slices; tap; a brush in one matrix panel selects the rows in every panel | headless Chrome | saved pages built by the test | release |
 | Notebook: `dash pie, over()` inline | notebook tier | -- | `make test-notebook` |
-| WP-52's bar, hbar and dot graphs unchanged (A-33) | `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` | the output record | every section's verify |
+| WP-52's bar, hbar and dot graphs unchanged (A-33) | `make arch-check-fast PYTHON=the development interpreter` | the output record | every section's verify |
 | Matrix speed and the cap's note | pytest (above the threshold the graph is drawn and the note given); Chrome timing by hand | T-53.8 record | everyday (note); by hand |
 
 There is no time allowance (A-27).  Every type has at least one saved-page test in the everyday run; the 26-scheme loops and the Chrome tests sit in the batch or release tier.  All four types are tested as saved pages; only `pie` in a notebook; the served subset is in the list at the end (A-25).  No test checks help, CHANGELOG, README, gallery or guide wording, a file list or source text; a changed behaviour rewrites its existing test (A-26).

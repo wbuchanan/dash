@@ -15,7 +15,7 @@
 - **GW-2 (a served dashboard carries the new code) is deferred** while the served application is suspended (U-1, A-25); what its return needs is listed at the end of this file.
 - Nothing a user can type changes: no command is added, no page draws differently, and every existing test passes without a change of expectation.
 
-**Test order and commit rule.**  Per item: failing tests first (failure text saved to `<scratch>/52-03-NN-failure.txt`), then the code, then the item's own tests, the cscript block it changed and `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` (A-33), then one commit on `wp52-s03`.  Two commits: GW-1, then GW-3.  No whole suite inside the section.
+**Test order and commit rule.**  Per item: failing tests first (failure text saved to `<scratch>/52-03-NN-failure.txt`), then the code, then the item's own tests, the cscript block it changed and `make arch-check-fast PYTHON=the development interpreter` (A-33), then one commit on `wp52-s03`.  Two commits: GW-1, then GW-3.  No whole suite inside the section.
 
 ### Section decisions
 
@@ -261,7 +261,7 @@ No test is written of the tuple, of `dash.pkg`, of a file list or of a file's te
 |---|---|---|---|
 | A family key is drawn after twoway's tables miss; a twoway key never reaches the family table; an unknown type still warns | pytest `test/test_graph_part.py` | a figure built in the test | make test |
 | A saved page builds with the part loaded | pytest, same file | one `scatter` spec | make test |
-| Today's commands draw the same models | `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` after each commit (A-33) | the output record's baseline | every commit |
+| Today's commands draw the same models | `make arch-check-fast PYTHON=the development interpreter` after each commit (A-33) | the output record's baseline | every commit |
 | The loader runs the new part; a staged install draws | existing `test/test_render_parts.py`, `test/test_packaging.py`, `test/test_installed_layout.py`, unchanged | existing | make test |
 | A graph builds through Mata load, drop and repair | cscript block S03 | none | cert (release tier once WP-52 closes) |
 | The twoway guard is as before | existing `test/test_mata_library_guard.cscript`, unchanged | existing | cert |
@@ -269,10 +269,10 @@ No test is written of the tuple, of `dash.pkg`, of a file list or of a file's te
 
 **Acceptance criteria.**
 
-- **AC-52-03.1**  `test/test_graph_part.py` passes on `/opt/anaconda3/bin/python3` (Bokeh 3.8) and `/opt/homebrew/bin/python3.14` (Bokeh 3.9).
+- **AC-52-03.1**  `test/test_graph_part.py` passes on `/opt/anaconda3/bin/python3` (Bokeh 3.8) and `the development interpreter` (Bokeh 3.9).
 - **AC-52-03.2**  `dr._dash_plot_type_names()` returns the same 44 names as at the base; `test/test_every_plot_type_draws.py` passes with no edit.
-- **AC-52-03.3**  `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` reports no difference after each of the two commits.
-- **AC-52-03.4**  `test/test_render_parts.py`, `test/test_packaging.py` and `test/test_installed_layout.py` pass with no edit; `make lint PYTHON=/opt/homebrew/bin/python3.14` is clean.
+- **AC-52-03.3**  `make arch-check-fast PYTHON=the development interpreter` reports no difference after each of the two commits.
+- **AC-52-03.4**  `test/test_render_parts.py`, `test/test_packaging.py` and `test/test_installed_layout.py` pass with no edit; `make lint PYTHON=the development interpreter` is clean.
 - **AC-52-03.5**  Block S03 passes with no skip under the console binary; `test/test_mata_library_guard.cscript` passes as at the base.
 - **AC-52-03.6**  From a scratch PLUS holding exactly what `dash.pkg` ships: `net install` is rc 0, `dash_render_graph.py` is in `PLUS/py/`, `_dash_graph.ado` and `dash_graph.mata` are found inside the PLUS, and the examples that built at the base build (task 52-03-10).
 - **AC-52-03.7**  `git diff <base> -- dash.ado` shows insertions only, in one place: the added load block before `program define dash`.
@@ -307,7 +307,7 @@ Expected: test_a_page_builds_and_no_family_key_is_a_twoway_type passes; the othe
   <action><![CDATA[Run impact on _dash_add_glyph first and report callers and risk; a HIGH or CRITICAL result is expected (every layer passes through it) and is stated in the hand-back. In _dash_add_glyph (dash_render_renderer.py) add the lines of TR-52-03.25 directly after the line "fn = dispatch.get(pt)" and before the existing "if fn is None:" warning branch. Change no other line: the warning's text, category and stacklevel stay, and _dash_add_pc_glyph, _dash_glyph_dispatch, _dash_pc_dispatch and _dash_plot_type_names are not edited.]]></action>
   <verify><![CDATA[/opt/anaconda3/bin/python3 -m pytest test/test_graph_part.py test/test_every_plot_type_draws.py -q -n0
 Expected: all pass.
-/opt/homebrew/bin/python3.14 -m pytest test/test_graph_part.py test/test_every_plot_type_draws.py test/test_server.py -q -n0 -k "FamilyTable or every_plot or SharedTable"
+the development interpreter -m pytest test/test_graph_part.py test/test_every_plot_type_draws.py test/test_server.py -q -n0 -k "FamilyTable or every_plot or SharedTable"
 Expected: all pass, 0 skipped that did not skip at the base.]]></verify>
   <done>A plot type twoway's tables did not hold was looked up in the families' table before the warning, and the 44 twoway types were unchanged.</done>
 </task>
@@ -316,9 +316,9 @@ Expected: all pass, 0 skipped that did not skip at the base.]]></verify>
   <name>Commit the part item GW-1</name>
   <files>test/function_test_map.py, CHANGELOG.md</files>
   <action><![CDATA[Add to test/function_test_map.py the entry of TR-52-03.21 for _dash_family_dispatch. Add under "### New in WP-52" in CHANGELOG.md: "dash's renderer gains a part for the graph families, dash_render_graph.py, empty until graph bar arrives; no command changes (WP-52, GW-1)". Run the output record's every-commit check and the lint target. Run detect-changes (node .gitnexus/run.cjs detect-changes --scope all --repo .), then git pull --ff-only . wp52 in the worktree, then commit on wp52-s03 with subject "Add the graph families' renderer part and read its table when drawing (WP-52 GW-1)" and a body holding the saved failure text and one Regression: line per test. Grep the message for claude|anthropic before and after committing.]]></action>
-  <verify><![CDATA[make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+  <verify><![CDATA[make arch-check-fast PYTHON=the development interpreter
 Expected: no difference reported for any entry, under both Bokeh versions, and the page functions identical.
-make lint PYTHON=/opt/homebrew/bin/python3.14
+make lint PYTHON=the development interpreter
 Expected: no finding.
 /opt/anaconda3/bin/python3 -m pytest test/test_function_test_map.py test/test_graph_part.py -q -n0
 Expected: all pass.
@@ -364,7 +364,7 @@ Expected: the block's three cases pass and "S03 end" is printed; no "r(" error l
   <action><![CDATA[Add to dash.pkg the lines f _dash_graph.ado (directly after f _dash_skip.ado) and f dash_graph.mata (directly after f dash_parse.mata), by TR-52-03.18. Apply TR-52-03.19: add _dash_graph.ado and dash_graph.mata to the foreach list in scripts/release_gate.do (the line that begins "foreach f in dash.ado dash_setup.ado dash_parse.mata") and to INSTALLED in scripts/release_verdict.py, in the same edit; to ADO_FILES and MATA_FILES in scripts/measure_stata_coverage.py; to the file list of rev_of in scripts/arch/record.py and to DASH_FILES in scripts/guide_examples.py. Then search for any other hand-kept list: grep -rn "_dash_skip.ado" --include=*.py --include=*.sh --include=*.do --include=*.yml --include=Makefile scripts .github Makefile, and list in the commit body each place checked and whether it held a list. Run impact on any Python function edited.]]></action>
   <verify><![CDATA[/opt/anaconda3/bin/python3 -m pytest test/test_packaging.py test/test_installed_layout.py test/test_arch_record.py -q -n0
 Expected: all pass, with no edit to those files.
-make lint PYTHON=/opt/homebrew/bin/python3.14
+make lint PYTHON=the development interpreter
 Expected: no finding.]]></verify>
   <done>dash.pkg shipped the two Stata files and each hand-kept list of dash's own files named them.</done>
 </task>
@@ -375,7 +375,7 @@ Expected: no finding.]]></verify>
   <action><![CDATA[Run the existing guard script through a two-line driver in a slot (scripts/stata_slot.sh <scratch> <scratch>/run_mlg.do, which does test/test_mata_library_guard.cscript) and confirm it passes unchanged; edit it only if one of its cases is made false by the new load block, and then rewrite that case with a Rewritten: line. Run the output record's every-commit check. Add to CHANGELOG.md under "### New in WP-52": "The package gains two Stata files for the graph families, _dash_graph.ado and dash_graph.mata, empty until graph bar arrives (WP-52, GW-3)". Run detect-changes, pull (git pull --ff-only . wp52), commit on wp52-s03: "Add the graph families' Stata files and load their Mata library (WP-52 GW-3)", body with the saved failure text, the S03 log's pass lines, the list of places checked in task 08 and any difference from trial T-5. Grep the message for claude|anthropic before and after committing.]]></action>
   <verify><![CDATA[grep -c "PASS" <scratch>/run_mlg.log
 Expected: the same count as at the base (record both numbers in the commit body); no FAIL.
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: no difference reported.
 git log -2 --format=%s
 Expected: two subjects ending (WP-52 GW-3), (WP-52 GW-1).]]></verify>
@@ -406,7 +406,7 @@ Every example that built in ARCH-7's trial (13 of 14; serve_dashboard.do is refu
 
 - The two commits `(WP-52 GW-1)` and `(WP-52 GW-3)` are on `wp52-s03`; each body holds its failure text and `Regression:` lines; no tooling or vendor name in any message.
 - AC-52-03.1 to AC-52-03.7 hold.
-- `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` reported no difference after each commit.
+- `make arch-check-fast PYTHON=the development interpreter` reported no difference after each commit.
 - Block S03 passes with no skip; `test/test_mata_library_guard.cscript` passes as at the base.
 - `_dash_family_dispatch` has its entry in `test/function_test_map.py`; both new programs have `version 19`; `dash.pkg` names the three files; `_dash_family_opts` is named in `_dash_require_graph_mata` (A-34's R6).
 - Every "to confirm at execution" point and every "Needs a ruling" question is answered in the hand-back.

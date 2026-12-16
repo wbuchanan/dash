@@ -8,7 +8,7 @@ mini-racer 0.14.1 from PyPI: one wheel for macOS on Apple silicon, an 18.5 MB do
 
 The trial is `scripts/arch/trial_engine.py` (tests: `test/test_arch_trial_engine.py`, the functions that run without the engine).
 
-    /opt/homebrew/bin/python3.14 -I scripts/arch/trial_engine.py <trial folder> [--parts load move wls fit moves]
+    the development interpreter -I scripts/arch/trial_engine.py <trial folder> [--parts load move wls fit moves]
 
 Inside Stata, a do-file's `python:` block called `trial_engine.run(<trial folder>, <repository>, with_node=False)`, run by `scripts/stata_slot.sh` (`stata-mp -b`).
 

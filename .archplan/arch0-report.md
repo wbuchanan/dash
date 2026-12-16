@@ -130,7 +130,7 @@ The first full run of the Stata layer included the help file's example `dash ser
 ## 9. Not verified
 
 - The whole test suite and the certification suite were not run (on request only).  Run for this package: `test/test_arch_record.py` and the repository hygiene tests the new files could affect (`test_test_tiers`, `test_suite_cases_kept`, `test_packaging`, `test_no_secrets`, `test_no_old_interpreters`, `test_private_files`, `test_fixtures_are_committed`, `test_cert_verdict`, `test_floor_matrix`, `test_tracking_documents`, `test_tracker_accuracy_p16`): all green.
-- `ruff` is not installed for `/opt/homebrew/bin/python3.14`, so `make lint` was not run over the new files.
+- `ruff` is not installed for `the development interpreter`, so `make lint` was not run over the new files.
 - The pixel layer covers the 338 corpus pages only; a served app is never opened in a browser by the record.
 - The record was taken on one machine.  A baseline is compared only with a record of the same Bokeh version; nothing was tried on another operating system.
 

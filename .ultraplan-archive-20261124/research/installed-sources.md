@@ -78,7 +78,7 @@ Paths below are relative to those roots. "Inference" marks anything the sources 
 
   Graphs display only when the code is ≥3 (stata.py:366).
 - `pystata/ipython/__init__.py` also imports stpymagic, after `check_initialized()` (ipython/__init__.py:1-5).
-- **`stata_setup` is not installed** in /opt/anaconda3 or the Homebrew Pythons, so its source could not be read. Either way, registration happens only inside `config.init()` (via the stpymagic import), whatever calls it. Registration happens once per process (module import cache).
+- **`stata_setup` is not installed** in /opt/anaconda3 or the the package manager Pythons, so its source could not be read. Either way, registration happens only inside `config.init()` (via the stpymagic import), whatever calls it. Registration happens once per process (module import cache).
 
 ### 1.7 Stata's `python:` interpreter; `c(mode)`
 - `_init_stata` passes `-pyexec <sys.executable>` (config.py:180-201):
@@ -179,7 +179,7 @@ Paths below are relative to those roots. "Inference" marks anything the sources 
   - The native spec, built from `sys.executable` via `ipykernel.kernelspec.get_kernel_dict`/`make_ipkernel_cmd` (ipykernel/kernelspec.py:31-53), is used **only when no directory holds a `python3` spec** (kernelspec.py:212-221, 236-245, 263-269).
 - **Path order for a venv** built with `--system-site-packages` on /opt/anaconda3:
   - `sys.prefix != sys.base_prefix` and the user owns it, so `prefer_environment_over_user()` is True (jupyter_core/paths.py:110-129).
-  - The order is: `JUPYTER_PATH` entries, `<venv>/share/jupyter` (ENV, paths.py:249), the user dir `~/Library/Jupyter` (APPNAME capitalised on macOS outside Homebrew, paths.py:28-32), then system `/usr/local/share/jupyter`, `/usr/share/jupyter` (paths.py:244-246).
+  - The order is: `JUPYTER_PATH` entries, `<venv>/share/jupyter` (ENV, paths.py:249), the user dir `~/Library/Jupyter` (APPNAME capitalised on macOS outside the package manager, paths.py:28-32), then system `/usr/local/share/jupyter`, `/usr/share/jupyter` (paths.py:244-246).
   - `/opt/anaconda3/share/jupyter` is **not** on the venv's path.
 - **User kernelspecs present** (not changed). `~/Library/Jupyter/kernels/python3/kernel.json` is the important one:
 

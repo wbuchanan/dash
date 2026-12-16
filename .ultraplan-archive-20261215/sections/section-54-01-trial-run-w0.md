@@ -59,11 +59,11 @@ Risk factors and mitigation: (1) probe volume (four commands by two forms by eve
 - **BR-54-01.4** For each of the four commands, every option is in a committed fixture as command-only, shared or refused, with return codes and first lines.
 - **BR-54-01.5** For each of the sixteen commands: the final twoway call, the text runs, r() and generated variables, and the plotted values are in committed fixtures read from Stata's own output.
 - **BR-54-01.6** No trial opens a browser window, starts a web server, changes a persistent Stata setting, or leaves a file in the repository other than those of D-54-01.a.
-- **BR-54-01.7** Today's commands draw as before: `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` passes after the commits.
+- **BR-54-01.7** Today's commands draw as before: `make arch-check-fast PYTHON=the development interpreter` passes after the commits.
 
 ## Technical requirements
 
-- **TR-54-01.1 (W0)** `sed 's/@@WP@@/54/g' test/templates/wp_truth_template.cscript > test/test_wp54_truth.cscript`; a runner block copied from wp53's with `wp53` -> `wp54`, placed before `// Summary`; `/opt/homebrew/bin/python3.14 scripts/cert_shards.py add test_wp54_truth.cscript`; a `// secs test_wp54_truth.cscript S00 1` line; `_cert_release` not edited.
+- **TR-54-01.1 (W0)** `sed 's/@@WP@@/54/g' test/templates/wp_truth_template.cscript > test/test_wp54_truth.cscript`; a runner block copied from wp53's with `wp53` -> `wp54`, placed before `// Summary`; `the development interpreter scripts/cert_shards.py add test_wp54_truth.cscript`; a `// secs test_wp54_truth.cscript S00 1` line; `_cert_release` not edited.
 - **TR-54-01.2 (W0)** Above `## 0.3.0, 09dec2026`: `## 0.4.0, unreleased`, `### New in WP-54`, and the sentence `Stata's histogram, kdensity, lowess and lpoly commands with their own options, and its distribution commands (qnorm, pnorm, qchi, pchi, qqplot, quantile, symplot, spikeplot, dotplot, grmeanby, gladder, qladder), drawn by dash in saved pages and notebooks.`
 - **TR-54-01.3 (T-54.1)** D-54-01.d on `sysuse auto`: `histogram mpg`, `kdensity mpg`, `lowess mpg weight`, `lpoly mpg weight` against `twoway histogram mpg`, `twoway kdensity mpg`, `twoway lowess mpg weight`, `twoway lpoly mpg weight`.  Output `test/fixtures/cmd_only_options_truth.json`: per command, `options` (rows: name, minimum spelling on the command, takes a value, `class` in `command_only | shared | twoway_only | refused_by_both`, the two return codes and first lines, `picture_differs`).
 - **TR-54-01.4 (T-54.11, part W)** Every prefix of each of the sixteen command words, run as a command on auto; the minimum spelling by D-52-01.d; each word also as `twoway <word>`.  Refusals, each command: a string variable, `if 0` (no observations), `||` after the command, a parenthesised group, `addplot(scatter mpg weight)`, `plot(...)`, `by(foreign)`, a weight of each type.  Output `test/fixtures/wp54_command_words_truth.json` (keys `command_words`, `errors`, `by`, `weights`, `addplot`).
@@ -78,7 +78,7 @@ Risk factors and mitigation: (1) probe volume (four commands by two forms by eve
 - **TR-54-01.13 (T-54.3)** D-52-01.k with a part `trial54` after `graph`: a mapper for a plot type `c_qnorm` that computes Z in Python and calls the existing scatter and function/line mappers by name.  The graph JSON is written by hand from a `dash scatter` run's JSON.  Read back from the saved page in headless Chrome, both Bokeh versions: renderers drawn, legend entries, hover fields, `table` rows, and the points after a filter is applied.  Answer: the mapper-calls-mapper contract and how a command key finds its mapper.
 - **TR-54-01.14 (T-54.4)** `scripts/corpus/pairs.py` pairs of `histogram mpg`, `kdensity mpg`, `lowess mpg weight`, `lpoly mpg weight` against today's `dash` forms of the same words; the differences listed per command (titles, notes, layers, margins) with their sizes.
 - **TR-54-01.15 (T-54.12)** One Bokeh page per command shape (scatter + line of 10,000 points; 10,000 spikes; a dotplot of 10,000 markers; nine histogram panels) beside a plain scatter of 10,000 rows: build seconds, page bytes, median of three opens, both Bokeh versions.
-- **TR-54-01.16** After the last commit: `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14`, `scripts/cert_shards.py check`, S00 through the slot.
+- **TR-54-01.16** After the last commit: `make arch-check-fast PYTHON=the development interpreter`, `scripts/cert_shards.py check`, S00 through the slot.
 
 ## Boundaries
 
@@ -98,8 +98,8 @@ Risk factors and mitigation: (1) probe volume (four commands by two forms by eve
 
 | What | How | Tier |
 |---|---|---|
-| today's commands unchanged | `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` after the commits | none (the output record) |
-| registration and shards | `/opt/homebrew/bin/python3.14 scripts/cert_shards.py check` | none |
+| today's commands unchanged | `make arch-check-fast PYTHON=the development interpreter` after the commits | none (the output record) |
+| registration and shards | `the development interpreter scripts/cert_shards.py check` | none |
 | S00 | cscript Q5400-1 via `stata_slot.sh` | cert (default) |
 | the trials | Stata batch through the slot; throwaway Python and headless Chrome | none |
 

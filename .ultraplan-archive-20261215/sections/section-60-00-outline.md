@@ -50,7 +50,7 @@ Nothing in [B] was drawn in a browser ([B] 15): tool feel, tile behaviour and ev
 | Interaction | `select(nodes\|links)` which is clicked; hover shows node fields over nodes and link fields over links |
 | Standard | titles, `scheme()`, `name()`, `saving()`, `legend()`, `by()`, `table`; no axis options (no axes are drawn) |
 
-- **Layouts:** circular and force-directed (Fruchterman-Reingold) run in numpy on both interpreters; the dense form is fine to about 2,000 nodes ([B] 7).  Other layouts need networkx, present under Stata's Python here and absent under the Homebrew test Python ([B] table at top).
+- **Layouts:** circular and force-directed (Fruchterman-Reingold) run in numpy on both interpreters; the dense form is fine to about 2,000 nodes ([B] 7).  Other layouts need networkx, present under Stata's Python here and absent under the the package manager test Python ([B] table at top).
 - **Renderer limits ([B] 7):** one hit policy per `GraphRenderer`, so node hover and link hover need two renderers; no labels and no arrowheads (added as `text` and `scatter`); `figure.graph` refuses a plain dict layout; node ids, link ends and layout keys must be one type (strings proposed, which also carries value labels); self-loops are invisible unless a loop path is supplied; node size is in screen pixels.
 - **Selection (M10):** a click on a node selects it and its links (`NodesAndLinkedEdges`) and highlights the node's row in linked graphs; `select(links)` uses `EdgesAndLinkedNodes`.  Links take tap and hover only; nodes take box and lasso too ([B] 0).  Selection and hover glyphs are set on both sub-renderers or nothing shows.
 - **Missing values, return codes (M18):** a link with a missing end is left out; proposed refusals: an id in `nodes()` that repeats, r(459); an `adjacency` table that is not square, r(198); a frame or file not found, r(111) or r(601) as Stata gives for the same fault; no links, r(2000).
@@ -180,7 +180,7 @@ Pages are opened by headless Chrome from disk; no local web server.  The tile tr
 - **Tiers (M16, U-4):** force-layout tests use graphs of a few dozen nodes.  No allowance (A-27).
 - **Subset (M15, A-26):** notebook `network`, `map` without tiles; headless Chrome on the saved page `network`, `map` without tiles, the play button, the overview strip.  Tiles are never tested in a notebook or a browser, only as a built model; no test contacts a map tile service (A-20).
 - **Not written (A-26):** tests of help, CHANGELOG, gallery or guide wording, of file lists, of source text.  A changed behaviour rewrites its existing test.
-- **Verify:** each section's verify step runs `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` (A-33); a tool option must leave every existing command's record unchanged.
+- **Verify:** each section's verify step runs `make arch-check-fast PYTHON=the development interpreter` (A-33); a tool option must leave every existing command's record unchanged.
 
 ## Risks and rulings needed
 

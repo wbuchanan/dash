@@ -96,7 +96,7 @@ Keys follow PD-52.1.  "Named source" is what [S] names for getting the plotted n
 | 55-10 | quantile-regression-plots | `estat coefplot` and `estat waldplot` after ivqregress; `estat coefplot` after sqreg | 55-02 | yellow | 55.4 |
 | 55-11 | docs-notebook-close | Help, Differences and Unsupported entries, notebook rewriter words, gallery, guide, version 0.5.0, ROADMAP, WE | all | yellow | 55.6 |
 
-Every section's verify runs `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` (A-33); each command joins the output record's inputs in the section that lands it.
+Every section's verify runs `make arch-check-fast PYTHON=the development interpreter` (A-33); each command joins the output record's inputs in the section that lands it.
 
 ## Measurements W0 must make
 

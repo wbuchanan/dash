@@ -25,7 +25,7 @@ The review pass applied both lenses.
 
 - WP-28 K2 set the floor to 3.13 because 3.13 is the interpreter Stata is linked to on the maintainer's Mac, not because anything needs 3.13 (BUGS.md:2644, DISCOVERY Q8 "declare only what is tested today"). Its residual reads: "no interpreter or bokeh below the floor is run by any test".
 - Measured at `c96facd` (research p1-33 §2b): `dash_setup` with only `sys.version` faked to 3.12.12 and the real bokeh 3.8.0, numpy 2.3.5 and pandas 2.3.3 present prints "version 3.12.12 is below the minimum 3.13. / bokeh and pandas will not install or import reliably." and ends r(198) with `Unmet:  Python 3.12.12 (needs 3.13)`. Every package was OK.
-- **The advice loop** (research §2b, critic gap 4). A Homebrew `python@3.12` user (externally managed, PEP 668) is told to run `dash_setup, venv("~/.dash/venv")`, and that refuses too: `venv() ............ not started: Python 3.12.12 is below 3.13.`, r(198). dash_setup offers such a user no way forward. The loop is structural: lowering the number moves it below the new floor, it does not remove it.
+- **The advice loop** (research §2b, critic gap 4). A the package manager `python@3.12` user (externally managed, PEP 668) is told to run `dash_setup, venv("~/.dash/venv")`, and that refuses too: `venv() ............ not started: Python 3.12.12 is below 3.13.`, r(198). dash_setup offers such a user no way forward. The loop is structural: lowering the number moves it below the new floor, it does not remove it.
 - The help (dash.sthlp:3787, dash_setup.sthlp:44-45, 116, 127, 150-152), `dash.pkg:17`, dash.ado's `_dash_require_python` message and CHANGELOG's Requirements all say 3.13.
 
 **After this section.** The declared floor is the lowest Python at which, measured on this Mac in scratch environments, both pytest suites (the Stata pins and the development pins), a fresh resolve as `dash_setup` installs, the Stata venv-link leg (a saved page, a served app answering `/health`, `dash_setup, venv()`) and one full certification run all pass (M3; register P1.33.2). The expected result is 3.11: numpy 2.3 needs Python 3.11 (research §2d), and every file compiles and every stdlib name resolves on 3.11 and 3.12 (research §2c). The number is never assumed: commit A measures it, commit B declares it.
@@ -70,7 +70,7 @@ No test-only commit exists, and no commit is red.
     - The base conda is `/opt/anaconda3/bin/conda`, conda 26.1.1, whose only channel is `defaults`. `--override-channels -c conda-forge` avoids the defaults channel's terms prompt.
     - If any terms prompt or `CondaToSNonInteractiveError` appears, stop and ask the maintainer; terms are never accepted on their behalf.
     - The local `/usr/local/bin/python3.11` is x86_64 and cannot be linked to arm64 Stata (research §2e: `PYRUN rc=7100`).
-  - 3.12: Homebrew's arm64 `/opt/homebrew/bin/python3.12` (3.12.12) as the base; its own site-packages are never written (it is externally managed; venvs are not).
+  - 3.12: the package manager's arm64 `the development interpreter` (3.12.12) as the base; its own site-packages are never written (it is externally managed; venvs are not).
   - pip: wheels only (`--only-binary=:all:`), cache in scratch, `PIP_CONFIG_FILE=/dev/null`.
   - `~/.conda/environments.txt` is copied before `conda create` and restored from the copy afterwards. `~/.stata19/console/stata19.rc`'s `shasum` is the same before and after every Stata run.
 - **D-05h. The fresh-resolve leg (register P1.33.5, A126).**
@@ -213,7 +213,7 @@ It is called at seven sites: :228 and :239 (packaging missing), :301 and :304 (a
 
 `nopip_message`'s fallback (:461-462) also ends "or use dash_setup, venv(path)."
 
-Measured by the research at `c96facd` with a real Homebrew 3.12 linked for one session (`link312.do`, stata19.rc unchanged):
+Measured by the research at `c96facd` with a real the package manager 3.12 linked for one session (`link312.do`, stata19.rc unchanged):
 
 ```
   Python ............. version 3.12.12 is below the minimum 3.13.
@@ -318,7 +318,7 @@ The two baseline interpreters, measured 03oct2026 with `importlib.metadata`. The
 
 ```
 /opt/anaconda3/bin/python3  3.13.9 arm64 bokeh==3.8.0 numpy==2.3.5 pandas==2.3.3 scipy==1.16.3 pytest==8.4.2 pytest-xdist==3.8.0 packaging==25.0
-/opt/homebrew/bin/python3   3.14.5 arm64 bokeh==3.9.0 numpy==2.4.3 pandas==3.0.1 scipy==1.17.1 pytest==9.0.2 pytest-xdist==3.8.0 packaging==26.3
+the development interpreter   3.14.5 arm64 bokeh==3.9.0 numpy==2.4.3 pandas==3.0.1 scipy==1.17.1 pytest==9.0.2 pytest-xdist==3.8.0 packaging==26.3
 ```
 
 Third-party imports of `test/*.py`, `dash_render.py` and `dash_setup_lib.py` (AST scan, 03oct2026) are `bokeh`, `numpy`, `pandas`, `pytest`, `tornado` (with bokeh), `xdist`, and `sfi` (Stata only, guarded). No test imports scipy or statsmodels. The JS tests need `node` on PATH or `DASH_NODE` (test/js_runner.py:82-84); a skip is red under strict mode.
@@ -328,7 +328,7 @@ The local interpreters (research §2e, re-checked 03oct2026):
 ```
 /usr/local/bin/python3.10  3.10.10 x86_64   (-P: "Unknown option: -P", rc 2)
 /usr/local/bin/python3.11  3.11.2  x86_64   (safe_path True; cannot be linked to arm64 Stata)
-/opt/homebrew/bin/python3.12 3.12.12 arm64  EXTERNALLY-MANAGED True
+the development interpreter 3.12.12 arm64  EXTERNALLY-MANAGED True
 /opt/anaconda3/bin/conda   conda 26.1.1, channels: defaults
 ```
 
@@ -367,7 +367,7 @@ Unchanged, and must stay green: `test_setup_pep668.py::TestStataEntryPoints::tes
 ## User stories
 
 - **US-05.1** As an installer whose Stata is linked to Python 3.11 or 3.12, I want `dash_setup` to accept my Python when dash's test suites pass on it, so that I am not told to replace a working interpreter. (US-30.23)
-- **US-05.2** As an installer on a Homebrew or Debian Python that is below dash's floor, I want `dash_setup` to tell me to link a newer Python and not to suggest `venv()`, so that I do not follow advice that refuses too. (US-30.23)
+- **US-05.2** As an installer on a the package manager or Debian Python that is below dash's floor, I want `dash_setup` to tell me to link a newer Python and not to suggest `venv()`, so that I do not follow advice that refuses too. (US-30.23)
 - **US-05.3** As a maintainer, I want to re-run the floor matrix by hand with one command per leg, following a written procedure, so that I can re-check the declared floor when a pin or a minimum changes.
 - **US-05.4** As a reader of the help, `dash.pkg` or the CHANGELOG, I want the Python floor stated once, with what was measured, so that I know before installing whether my Python will work.
 
@@ -560,7 +560,7 @@ Unchanged, and must stay green: `test_setup_pep668.py::TestStataEntryPoints::tes
   - The non-managed below-floor path, which still pip-installs into the linked Python before reporting it unmet (P2.40's `dash_setup` residual).
   - Python 3.10 and older (manifest residual, item 33). numpy 2.3 needs 3.11, and relaxing the package floors is outside M3.
   - Windows patch levels (A124, P1.34.6). Linux and Intel Mac (M4).
-- **Never.** The section never installs into `/opt/homebrew`, `/opt/anaconda3`, `~/.local`, the user's pip cache or any site-packages outside `<scratch>/venv-*`. It never links Stata `permanently`, never accepts a channel's terms of service, and never runs the Stata 14-18.5 binaries (M2).
+- **Never.** The section never installs into `the development interpreter's folder`, `/opt/anaconda3`, `~/.local`, the user's pip cache or any site-packages outside `<scratch>/venv-*`. It never links Stata `permanently`, never accepts a channel's terms of service, and never runs the Stata 14-18.5 binaries (M2).
 
 ## Stata truth
 
@@ -648,7 +648,7 @@ Guard (passes before and after):
   Passes at A and B (it stops a future floor below 3.11).
 
 `test/test_setup_pep668.py` (edited)
-- Test: `TestMessages::test_below_the_floor_the_guidance_names_the_floor_and_never_venv` (new). For `kind` in ("managed", "nopip"), `below_floor_message("/opt/homebrew/bin/python3.10", "3.11", kind)`:
+- Test: `TestMessages::test_below_the_floor_the_guidance_names_the_floor_and_never_venv` (new). For `kind` in ("managed", "nopip"), `below_floor_message("the development interpreter", "3.11", kind)`:
   - returns `cmd == ""`;
   - the text holds the path, `3.11 or later`, `help python` and `restart Stata`;
   - it holds neither `venv(` nor `break-system-packages`;
@@ -791,7 +791,7 @@ No message names a tool or vendor (G7). `CLAUDE.md`, `.gitignore`, `AGENTS.md` a
   <name>Build the matrix interpreters in scratch</name>
   <files>none</files>
   <action><![CDATA[
-    Record `shasum ~/.stata19/console/stata19.rc > "$S/05-rc-before.txt"` and copy `~/.conda/environments.txt` (if present) to `$S/conda-environments.before`. Create the arm64 3.11 base with `CONDA_PKGS_DIRS=<scratch>/venv-s05-pkgs /opt/anaconda3/bin/conda create --yes --quiet --override-channels -c conda-forge -p <scratch>/venv-s05-base311 "python=3.11"`. If conda shows any terms-of-service prompt or error, stop and ask the maintainer. Check that `<scratch>/venv-s05-base311/bin/python3.11 -c "import platform,sys;print(platform.machine(),sys.version)"` prints `arm64 3.11.`. Restore `~/.conda/environments.txt` from the copy if it changed; if it did not exist before, report the new file instead of removing it. Then run `sh "$WT/scripts/floor_matrix.sh" make <base> <scratch>/venv-s05-<py>-<set> <set>` for the bases `<scratch>/venv-s05-base311/bin/python3.11` (py311) and `/opt/homebrew/bin/python3.12` (py312), and for each set `stata`, `dev` and `fresh`: six venvs. Each `FLOOR made` line goes to `$S/05-made.txt`. A pip failure (no wheel) is recorded there with pip's last 20 lines. Then record the targeted red evidence for D-05d on the unmodified test file: `cd "$WT" && DASH_STRICT=0 <scratch>/venv-s05-py312-stata/gatevenv/bin/python -m pytest "test/test_setup_pep668.py::TestVerifyIn::test_a_venv_seeing_the_packages_passes_versions_and_schemes" -q -n0 -p no:cacheprovider`. Append its failure line to `$S/05-P1.33-1-failure.txt`. Nothing is installed outside `<scratch>/venv-s05-*`.
+    Record `shasum ~/.stata19/console/stata19.rc > "$S/05-rc-before.txt"` and copy `~/.conda/environments.txt` (if present) to `$S/conda-environments.before`. Create the arm64 3.11 base with `CONDA_PKGS_DIRS=<scratch>/venv-s05-pkgs /opt/anaconda3/bin/conda create --yes --quiet --override-channels -c conda-forge -p <scratch>/venv-s05-base311 "python=3.11"`. If conda shows any terms-of-service prompt or error, stop and ask the maintainer. Check that `<scratch>/venv-s05-base311/bin/python3.11 -c "import platform,sys;print(platform.machine(),sys.version)"` prints `arm64 3.11.`. Restore `~/.conda/environments.txt` from the copy if it changed; if it did not exist before, report the new file instead of removing it. Then run `sh "$WT/scripts/floor_matrix.sh" make <base> <scratch>/venv-s05-<py>-<set> <set>` for the bases `<scratch>/venv-s05-base311/bin/python3.11` (py311) and `the development interpreter` (py312), and for each set `stata`, `dev` and `fresh`: six venvs. Each `FLOOR made` line goes to `$S/05-made.txt`. A pip failure (no wheel) is recorded there with pip's last 20 lines. Then record the targeted red evidence for D-05d on the unmodified test file: `cd "$WT" && DASH_STRICT=0 <scratch>/venv-s05-py312-stata/gatevenv/bin/python -m pytest "test/test_setup_pep668.py::TestVerifyIn::test_a_venv_seeing_the_packages_passes_versions_and_schemes" -q -n0 -p no:cacheprovider`. Append its failure line to `$S/05-P1.33-1-failure.txt`. Nothing is installed outside `<scratch>/venv-s05-*`.
   ]]></action>
   <verify><![CDATA[`grep -c '^FLOOR made' "$S/05-made.txt"` prints 6 (or names each stack that could not be built); `grep 'py311-stata\|py312-stata' "$S/05-made.txt"` shows `baseline=py311 drift=none` and `baseline=py312 drift=none`; `diff <(shasum ~/.stata19/console/stata19.rc) "$S/05-rc-before.txt"` prints nothing; the appended failure shows `'why': 'python'`.]]></verify>
   <done>Six scratch environments held the Stata pins, the development pins and a fresh resolve on arm64 Python 3.11 and 3.12, and nothing outside scratch was changed.</done>

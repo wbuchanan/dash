@@ -215,7 +215,7 @@ The maintainer chose option B on 01dec2026; the plan is `.archplan/PLAN.md`, "AR
 
 ### The engine (task 1)
 
-mini-racer 0.14.1 was installed from the wheel downloaded for trial 4-T3 (pip's `--no-index`, from that folder): into Anaconda's Python 3.13 (Stata's; `.venv-notebook` reads its packages) and Homebrew's 3.14 (with `--break-system-packages`, as bokeh and numpy are installed there).  Nothing new was downloaded.
+mini-racer 0.14.1 was installed from the wheel downloaded for trial 4-T3 (pip's `--no-index`, from that folder): into Anaconda's Python 3.13 (Stata's; `.venv-notebook` reads its packages) and the package manager's 3.14 (with `--break-system-packages`, as bokeh and numpy are installed there).  Nothing new was downloaded.
 
 `dash_render.py` gains the section "The page's library in the build": the reader of JavaScript text that cuts the library from the page's script blocks (moved from `scripts/arch/jsvec.py`, which now calls it), the engine's glue, the codec and the calls `_dash_js`, `_dash_js_map` (a column in one call) and `_dash_js_memo` (a call with numbers and texts only, remembered for the process).  Unit tests: `test/test_js_engine.py`.
 

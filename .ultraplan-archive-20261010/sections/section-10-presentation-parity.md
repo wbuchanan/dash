@@ -281,7 +281,7 @@ Nothing sets a child's md span or a card's cell height; served KPI Divs carry on
 `_dash_bs_grid_cells`, `_dash_reflow` are, at `:24651-24658`).
 
 **How BokehJS places a GridBox child, read from the installed 3.9.0 bundle**
-(`/opt/homebrew/lib/python3.14/site-packages/bokeh/server/static/js/bokeh.js`):
+(`the development interpreter's folder`):
 
 - `CSSGridBoxView._update_layout` (bokeh.js `:56318-56340`) writes each child's position
   as a `:host` rule into the child's own `parent_style` stylesheet -- not as an inline

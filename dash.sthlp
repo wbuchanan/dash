@@ -10743,7 +10743,7 @@ Stata's own message comes first, then {cmd:dash}'s advice, and the command
 stops with Stata's return code.
 
 {pstd}
-On a Python that the operating system manages (PEP 668: Homebrew's, and
+On a Python that the operating system manages (PEP 668:
 recent Debian, Ubuntu and Arch Linux system Pythons), {cmd:dash_setup}
 installs nothing and says so; {cmd:dash_setup, venv(}{it:path}{cmd:)} sets
 up a private environment instead and prints the {cmd:python set exec} line

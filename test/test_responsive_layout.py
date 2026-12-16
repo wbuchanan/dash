@@ -376,7 +376,7 @@ class TestTheProbe:
         assert rp.find_chrome() != str(f)
 
     def test_chrome_starts_native_under_an_x86_64_parent(self, tmp_path):
-        """WP-31 S60: below an x86_64 process (Intel Homebrew's bash or
+        """WP-31 S60: below an x86_64 process (Intel the package manager's bash or
         timeout in /usr/local/bin) a bare ``[chrome, ...]`` ran Chrome's
         x86_64 slice under Rosetta, 30-50 times slower, and the family
         probes passed their 90 s deadline with "the probe reported

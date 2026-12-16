@@ -1282,8 +1282,8 @@ and now matches Stata.
   Python Stata is linked to and installing nothing, and the generated
   server app opens with `from __future__ import annotations`. (WP-28, K2)
 
-- `dash_setup` works on externally managed (PEP 668) Pythons -- Homebrew's,
-  and the system Python of Debian 12, Ubuntu 23.04, Arch Linux and later. It
+- `dash_setup` works on externally managed (PEP 668) Pythons --
+  the system Python of Debian 12, Ubuntu 23.04, Arch Linux and later. It
   inspects the linked Python first and, where pip installs are refused, runs
   no pip command, says why, and suggests `dash_setup, venv("~/.dash/venv")`.
   It was refused three times and printed pip's advice to pass
@@ -1300,7 +1300,7 @@ and now matches Stata.
   without pip gets the `-m ensurepip --upgrade` line, and a managed Python
   gets no upgrade line pip would refuse. (WP-29, P0.19)
 - pip runs with the interpreter Stata is linked to. It ran `sys.executable`,
-  Homebrew's base interpreter under a venv-linked Stata. It now runs from a
+  the externally managed base Python under a venv-linked Stata. It now runs from a
   private temporary directory with Python's safe-path flag (a `pip/` package
   in Stata's working directory used to run in its place), without an
   inherited `PYTHONPATH`, from wheels only, never prompting, and with PEP

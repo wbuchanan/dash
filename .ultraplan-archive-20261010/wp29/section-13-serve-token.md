@@ -431,7 +431,7 @@ GitNexus has no index for this repository: S06 and S08 record that `list_repos` 
 
 ### 6. The self-made key (ratified 01oct2026; measured the same day)
 
-Probes in `/private/tmp/claude-501/-Users-billy-Desktop-Programs-StataPrograms-d-dash/55d6df3b-6200-4eb1-99b7-fa28b88519a2/scratchpad/wp29r/s13/`, each run under `/opt/anaconda3/bin/python3` (Python 3.13.9, Bokeh 3.8.0, Tornado 6.5.1: Stata's Python) and `/opt/homebrew/bin/python3` (Python 3.14.5, Bokeh 3.9.0, Tornado 6.5.5), with identical results on both.
+Probes in `/private/tmp/claude-501/-Users-billy-Desktop-Programs-StataPrograms-d-dash/55d6df3b-6200-4eb1-99b7-fa28b88519a2/scratchpad/wp29r/s13/`, each run under `/opt/anaconda3/bin/python3` (Python 3.13.9, Bokeh 3.8.0, Tornado 6.5.1: Stata's Python) and `the development interpreter` (Python 3.14.5, Bokeh 3.9.0, Tornado 6.5.5), with identical results on both.
 
 | What | Command | Result |
 |---|---|---|

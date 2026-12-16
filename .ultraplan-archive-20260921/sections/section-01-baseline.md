@@ -157,7 +157,7 @@ measured against.
   <name>Pin both interpreters and commit the baseline</name>
   <files>test/conftest.py, .ultraplan/BASELINE.md</files>
   <action>
-    The pytest suite runs `/opt/homebrew/bin/python3.14`; Stata's `python_exec` is
+    The pytest suite runs `the development interpreter`; Stata's `python_exec` is
     `/opt/anaconda3/bin/python3` (3.13.9). They are different interpreters with different
     library versions, so the Python unit tests and the Stata certification scripts are not
     exercising the same code.

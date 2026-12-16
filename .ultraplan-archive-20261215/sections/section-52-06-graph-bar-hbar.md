@@ -20,7 +20,7 @@
 - **GB-5.**  The command leaves Stata's r() results plus `r(filename)` (M7), refuses overlays in Stata's words (M9), and adds a note above the measured size cap but still draws (M12).
 - **GB-6.**  Image pairs for a stated matrix of cases; for `graph bar` with `over()` a notebook test and a headless-Chrome test of click and filter recount (A-26); the bar types join the output record's inputs (A-33).
 
-**Test order and commit rule.**  Six commits on `wp52-s06`, in this order: GB-1, GB-3, GB-4, (checkpoint, no commit), GB-2, GB-5, GB-6.  GB-2 comes after the checkpoint because the index (batch 52.4) puts "the remaining options" after the maintainer has seen the first pairs.  Each item starts with a task that writes its failing tests and saves the failure text; its last task commits.  No full suite inside the section.  Every task that changes code ends with `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` (A-33).
+**Test order and commit rule.**  Six commits on `wp52-s06`, in this order: GB-1, GB-3, GB-4, (checkpoint, no commit), GB-2, GB-5, GB-6.  GB-2 comes after the checkpoint because the index (batch 52.4) puts "the remaining options" after the maintainer has seen the first pairs.  Each item starts with a task that writes its failing tests and saves the failure text; its last task commits.  No full suite inside the section.  Every task that changes code ends with `make arch-check-fast PYTHON=the development interpreter` (A-33).
 
 ### Section decisions (binding on the executor)
 
@@ -258,7 +258,7 @@ Test helpers (A-34): `test/common_helpers.py` (reading the renderer's text, JSON
 - **Fixtures read** (written by 52-01 through `scripts/extract_graph_family_truth.do`): `test/fixtures/gbar_options_truth.json` (keys expected: `_meta`, `options` rows `(name, min, takes value)`, `over_suboptions`, `stats`, `errors`), `test/fixtures/graph_family_geometry_truth.json` (keys expected under `bar`: `gaps`, `widths`, `stack`, `stack_negative`, `base`, `exclude0`, `blabel`, `titles`, `legend`, `hbar_order`, `by`).  The exact key names are the trial's; 52-06-03 lists the ones found and the ones missing, and adds the missing probes to that script (re-extracted through `scripts/stata_slot.sh`, `git add -f`).
 - **This section's probes**, added to `scripts/extract_graph_family_truth.do` when absent: the default title and legend text for one and several y variables, `(percent)`, `(count)`, `nolabel`; `blabel(bar|total|name|group)` text and place at each `position()`; the maximum number of y variables; the same variable twice without `name=`; by() panels' category sets; `return list` after `graph bar`; `filter_recount`: Stata's values for the `over()` case under `if foreign == 1` (the answer the page's recount must reach).
 - **Spec samples** (new block `gbar_specs` of the same script, writing `test/fixtures/gbar_spec_samples.json`, `_meta` complete, `git add -f`, R7): for each case id of the geometry fixture, the `dash` command, and the graph JSON and data rows dash wrote for it with `nodraw`.  The saved-page tests build their pages from these, so no test types a spec by hand and each drawn value is held to the Stata answer of the same case id.
-- **Scheme**: `scripts/extract_scheme_truth.py --out test/fixtures/scheme_truth.json` (as the script's header documents; run with `/opt/homebrew/bin/python3.14`), reading Stata's scheme files from the installed tree, no Stata run.
+- **Scheme**: `scripts/extract_scheme_truth.py --out test/fixtures/scheme_truth.json` (as the script's header documents; run with `the development interpreter`), reading Stata's scheme files from the installed tree, no Stata run.
 - **Truth block** `S06` in `test/test_wp52_truth.cscript` (drawing and values against Stata) and blocks in `test/test_graph_family.cscript` (refusals, messages, return codes; R1).
 
 ## TDD test stubs
@@ -308,7 +308,7 @@ Tests rewritten (A-26): 52-04's "refused" or "draws nothing" cases (GB-3); any s
 | notebook inline | pytest `test_notebook_graph_bar.py` | `graph_family_geometry_truth.json` | test-notebook |
 | click and filter recount in a browser | pytest `test_graph_bar_chrome.py` | `graph_family_geometry_truth.json` | release |
 | image pairs | `scripts/corpus/pairs.py --spec scripts/corpus/family_pairs.jsonl --out <scratch>/pairs` (by hand, one Stata slot) | `family_pairs.jsonl` | by hand |
-| today's commands unchanged | `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` after every task that changes code | the output record's baseline | every task |
+| today's commands unchanged | `make arch-check-fast PYTHON=the development interpreter` after every task that changes code | the output record's baseline | every task |
 
 **Pair matrix (GB-6), 14 cases**, all on `sysuse auto` unless stated, Stata command and its dash twin:
 
@@ -343,7 +343,7 @@ Acceptance criteria:
 
 ## Tasks
 
-**Commit boundary.**  GB-1: 52-06-01..02 (commit in 02).  GB-3: 52-06-03..05 (commit in 05).  GB-4: 52-06-06..07 (commit in 07).  First pairs: 52-06-08 (pair fixes only), checkpoint 52-06-09 (no commit).  GB-2: 52-06-10..12 (commit in 12).  GB-5: 52-06-13..14 (commit in 14).  GB-6: 52-06-15..17 (commit in 17; 17 is the section's last working task and adds the types to the output record).  52-06-18 hands back.  `$WT` = `/Users/billy/Desktop/Programs/StataPrograms/d/dash-wt/wp52-s06`; `<scratch>` is the session's scratch folder.  The expected result of `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` is exit status 0 with no entry named as differing.
+**Commit boundary.**  GB-1: 52-06-01..02 (commit in 02).  GB-3: 52-06-03..05 (commit in 05).  GB-4: 52-06-06..07 (commit in 07).  First pairs: 52-06-08 (pair fixes only), checkpoint 52-06-09 (no commit).  GB-2: 52-06-10..12 (commit in 12).  GB-5: 52-06-13..14 (commit in 14).  GB-6: 52-06-15..17 (commit in 17; 17 is the section's last working task and adds the types to the output record).  52-06-18 hands back.  `$WT` = `/Users/billy/Desktop/Programs/StataPrograms/d/dash-wt/wp52-s06`; `<scratch>` is the session's scratch folder.  The expected result of `make arch-check-fast PYTHON=the development interpreter` is exit status 0 with no entry named as differing.
 
 ```xml
 <task type="auto" id="52-06-01">
@@ -365,7 +365,7 @@ Expected: listed]]></verify>
 Expected: 6
 grep -c "FAIL\|skip" <scratch>/run_graph_family.log
 Expected: 0
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: exit status 0, no entry named as differing.]]></verify>
   <done>Every form of graph bar's yvars grammar was parsed and every measured error gave Stata's code and message; GB-1 was committed.</done>
 </task>
@@ -387,9 +387,9 @@ Expected: 3]]></verify>
   <action><![CDATA[Run `node .gitnexus/run.cjs impact "_dash_family_dispatch" --direction upstream --repo .` (and the same for _map_shapes if it exists) and report the risk before editing. In dash_render_graph.py, per D-52-06.d and TR-52-06.4: if _map_shapes, _SHAPE_ROWS and _shape_mapper exist, add the rows "gbar": {"kind": "bar", "orient": "v"} and "ghbar": {"kind": "bar", "orient": "h"}; if they do not, write the three here in the form of GlyphMapper._map_fit, _FIT_ROWS and _fit_mapper (dash_render_glyphs.py), attached to GlyphMapper the way 52-03's part attaches names, with the docstring table of what each row does differently and the test that holds it. Add the compute function _shapes_gbar and the functions _dash_gbar_engine_spec(options, orient, scheme) and _dash_gbar_look(options, scheme, n_series), the value axis of step 3, and the lines map_gbar = _shape_mapper("gbar", _shapes_gbar, "...") and map_ghbar = _shape_mapper("ghbar", _shapes_gbar, "..."); add both keys to _dash_family_dispatch. No function takes a host; nothing is registered. Until GB-4 lands, the look reads the scheme through getattr with the s2color fallbacks (0, 67, 200, 20; default_color for the fill). Do not touch tables/plot_types.tsv or _dash_glyph_dispatch. Entries in test/function_test_map.py for every new function, naming the TestDraw test that exercises it.]]></action>
   <verify><![CDATA[/opt/anaconda3/bin/python3 -m pytest test/test_graph_bar.py test/test_function_test_map.py -q -n0 -k "test_bars_equal_stata or function_test_map" 2>&1 | tail -1
 Expected: 0 failed, 0 skipped.
-/opt/homebrew/bin/python3.14 -m pytest test/test_graph_bar.py -q -n0 -k test_bars_equal_stata 2>&1 | tail -1
+the development interpreter -m pytest test/test_graph_bar.py -q -n0 -k test_bars_equal_stata 2>&1 | tail -1
 Expected: 1 passed
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: exit status 0, no entry named as differing.]]></verify>
   <done>map_gbar and map_ghbar, two rows of the shape skeleton, drew the structural cases at Stata's measured places on Bokeh 3.8 and 3.9.</done>
 </task>
@@ -397,14 +397,14 @@ Expected: exit status 0, no entry named as differing.]]></verify>
 <task type="auto" id="52-06-05">
   <name>Add labels, legend, titles; commit GB-3</name>
   <files>dash_render_graph.py, tables/first_words.tsv, CHANGELOG.md</files>
-  <action><![CDATA[Add _dash_gbar_labels(fig, renderer, options, look) (D-52-06.f: one Text glyph tagged _DASH_MLABEL_TAG, blabel(bar) at its default place, text and place from the shape table's columns), _dash_gbar_legend(fig, renderer, axis, options) and the default titles (D-52-06.g) from the fixture's rows. If the shape table has no label columns, stop and put "Needs a ruling" 2 to the maintainer before writing any page JavaScript. Switch the keys on (D-52-06.n): set active to 1 on the rows for hbar and for graph/gr + bar in tables/first_words.tsv and run `/opt/homebrew/bin/python3.14 scripts/gen_tables.py`; never edit between generated markers. Run the truth block S06 GB-3 through its slot driver. CHANGELOG line "dash graph bar and dash hbar draw Stata's bars, gaps, stacks, bar labels, legend and titles in saved pages and notebooks (WP-52, GB-3)". detect-changes; commit `Draw graph bar and hbar with Stata's geometry, labels and legend (WP-52 GB-3)` with the failure text, the Regression line, `Fixture:` lines for the two fixtures and one line per 52-04 case rewritten.]]></action>
+  <action><![CDATA[Add _dash_gbar_labels(fig, renderer, options, look) (D-52-06.f: one Text glyph tagged _DASH_MLABEL_TAG, blabel(bar) at its default place, text and place from the shape table's columns), _dash_gbar_legend(fig, renderer, axis, options) and the default titles (D-52-06.g) from the fixture's rows. If the shape table has no label columns, stop and put "Needs a ruling" 2 to the maintainer before writing any page JavaScript. Switch the keys on (D-52-06.n): set active to 1 on the rows for hbar and for graph/gr + bar in tables/first_words.tsv and run `the development interpreter scripts/gen_tables.py`; never edit between generated markers. Run the truth block S06 GB-3 through its slot driver. CHANGELOG line "dash graph bar and dash hbar draw Stata's bars, gaps, stacks, bar labels, legend and titles in saved pages and notebooks (WP-52, GB-3)". detect-changes; commit `Draw graph bar and hbar with Stata's geometry, labels and legend (WP-52 GB-3)` with the failure text, the Regression line, `Fixture:` lines for the two fixtures and one line per 52-04 case rewritten.]]></action>
   <verify><![CDATA[/opt/anaconda3/bin/python3 -m pytest test/test_graph_bar.py test/test_function_test_map.py -q -n0 2>&1 | tail -1
 Expected: 0 failed, 0 skipped.
 grep -c "Q5206-1[0-2] ok" <scratch>/run_wp52.log
 Expected: 3
-/opt/homebrew/bin/python3.14 scripts/gen_tables.py --check; echo $?
+the development interpreter scripts/gen_tables.py --check; echo $?
 Expected: 0
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: exit status 0, no entry named as differing.]]></verify>
   <done>Bars, bar labels, legend and default titles were drawn as measured, the typed forms reached them, and GB-3 was committed.</done>
 </task>
@@ -421,12 +421,12 @@ Expected: 1 failed (KeyError 'bar' in the fixture, or the stcolor row differs).]
 <task type="auto" id="52-06-07">
   <name>Carry the default scheme's bar entries; commit GB-4</name>
   <files>scripts/extract_scheme_truth.py, dash_render_scheme.py, dash-stcolor.scheme</files>
-  <action><![CDATA[Run `node .gitnexus/run.cjs impact "_init_properties" --direction upstream --repo .` and the same for _cycle_for and default_color; report the risk to the maintainer in the hand-back notes before editing (HIGH is expected). In scripts/extract_scheme_truth.py add FAMILY_BAR_KEYS and FAMILY_SCHEMES_WRITTEN = {"stcolor"} per TR-52-06.5 and D-52-06.h; run `/opt/homebrew/bin/python3.14 scripts/extract_scheme_truth.py --out test/fixtures/scheme_truth.json`. In SchemeParser._init_properties (dash_render_scheme.py) add the attributes of TR-52-06.5 with their fallbacks in _FALLBACK_PROPS, and the bar cycle for gbar/ghbar in _cycle_for. Make _dash_gbar_look read the attributes directly. Run the scheme tests listed in 52-06-06: a test that holds a graph and changed is rewritten to the new truth; one that only counts the file's lines or lists its directives is deleted, with a line in the commit body. CHANGELOG line "The default scheme supplies bar colours, outlines, intensity, gaps and label sizes (WP-52, GB-4)". detect-changes; commit `Read the default scheme's bar entries (WP-52 GB-4)` with `Fixture: test/fixtures/scheme_truth.json (scripts/extract_scheme_truth.py)`.]]></action>
+  <action><![CDATA[Run `node .gitnexus/run.cjs impact "_init_properties" --direction upstream --repo .` and the same for _cycle_for and default_color; report the risk to the maintainer in the hand-back notes before editing (HIGH is expected). In scripts/extract_scheme_truth.py add FAMILY_BAR_KEYS and FAMILY_SCHEMES_WRITTEN = {"stcolor"} per TR-52-06.5 and D-52-06.h; run `the development interpreter scripts/extract_scheme_truth.py --out test/fixtures/scheme_truth.json`. In SchemeParser._init_properties (dash_render_scheme.py) add the attributes of TR-52-06.5 with their fallbacks in _FALLBACK_PROPS, and the bar cycle for gbar/ghbar in _cycle_for. Make _dash_gbar_look read the attributes directly. Run the scheme tests listed in 52-06-06: a test that holds a graph and changed is rewritten to the new truth; one that only counts the file's lines or lists its directives is deleted, with a line in the commit body. CHANGELOG line "The default scheme supplies bar colours, outlines, intensity, gaps and label sizes (WP-52, GB-4)". detect-changes; commit `Read the default scheme's bar entries (WP-52 GB-4)` with `Fixture: test/fixtures/scheme_truth.json (scripts/extract_scheme_truth.py)`.]]></action>
   <verify><![CDATA[/opt/anaconda3/bin/python3 -m pytest test/test_graph_bar.py test/test_scheme.py test/test_scheme_fidelity.py test/test_scheme_fallback_provenance.py test/test_scheme_consumption.py test/test_scheme_resolution.py test/test_function_test_map.py -q -n0 2>&1 | tail -1
 Expected: 0 failed, 0 skipped.
 git diff --numstat HEAD~1 -- 'dash-*.scheme'
 Expected: one line, dash-stcolor.scheme, with 0 in the deletions column.
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: exit status 0, no entry named as differing (no twoway graph changed).]]></verify>
   <done>The default scheme's bar entries were extracted, written to dash-stcolor.scheme alone and drawn; GB-4 was committed.</done>
 </task>
@@ -434,7 +434,7 @@ Expected: exit status 0, no entry named as differing (no twoway graph changed).]
 <task type="auto" id="52-06-08">
   <name>Make the first six image pairs</name>
   <files>scripts/corpus/family_pairs.jsonl</files>
-  <action><![CDATA[Create the six pre-checkpoint rows of the matrix (gbar-plain, gbar-over1, gbar-over2, gbar-yvars, gbar-stack, gbar-hbar) in scripts/corpus/family_pairs.jsonl in trial T-2's row form (the file is committed in GB-6) and run `/opt/homebrew/bin/python3.14 scripts/corpus/pairs.py --spec scripts/corpus/family_pairs.jsonl --out <scratch>/pairs-first` through one Stata slot. For each pair write the verdict and every measured difference (place as a share of the graph, size as a share of the object, pixels) to <scratch>/52-06-08-first-pairs.txt. Fix each difference outside D89 that needs only a fixture key and its use (D-52-06.e), in a commit `Fix <what> in graph bar's geometry (WP-52 GB-3)` with `Pair:` lines, and make that pair again. Leave costly differences for the checkpoint.]]></action>
+  <action><![CDATA[Create the six pre-checkpoint rows of the matrix (gbar-plain, gbar-over1, gbar-over2, gbar-yvars, gbar-stack, gbar-hbar) in scripts/corpus/family_pairs.jsonl in trial T-2's row form (the file is committed in GB-6) and run `the development interpreter scripts/corpus/pairs.py --spec scripts/corpus/family_pairs.jsonl --out <scratch>/pairs-first` through one Stata slot. For each pair write the verdict and every measured difference (place as a share of the graph, size as a share of the object, pixels) to <scratch>/52-06-08-first-pairs.txt. Fix each difference outside D89 that needs only a fixture key and its use (D-52-06.e), in a commit `Fix <what> in graph bar's geometry (WP-52 GB-3)` with `Pair:` lines, and make that pair again. Leave costly differences for the checkpoint.]]></action>
   <verify><![CDATA[ls <scratch>/pairs-first | grep -c "gbar-"
 Expected: 6 or more (at least one page or folder per case).
 grep -c "^gbar-" <scratch>/52-06-08-first-pairs.txt
@@ -465,12 +465,12 @@ Expected: 1 failed.]]></verify>
 <task type="auto" id="52-06-11">
   <name>Fill the option table and parse options</name>
   <files>tables/family_options.tsv, dash_graph.mata, _dash_graph.ado</files>
-  <action><![CDATA[In the family option table under tables/ (the file named in <scratch>/52-06-names.txt; tables/family_options.tsv is the name to create if none landed, with its block added to scripts/gen_tables.py) hold one row per option of test/fixtures/gbar_options_truth.json for the family gbar, and set the drawn column per D-52-06.j as amended by the checkpoint's ruling. Run `/opt/homebrew/bin/python3.14 scripts/gen_tables.py`; _dash_family_opts("gbar") in dash_graph.mata returns the rows. In _dash_graph.ado build the bar branch's option syntax from the table and add programs _dash_gbar_look, _dash_gbar_blabel, _dash_gbar_noted (each `version 19`); an option outside the table gives `option <name> not allowed`, r(198); each drawn-0 option prints its note once and is appended to <scratch>/52-06-unsupported.txt. Pass every drawn option into the plot's gb_look / gb_flags or the standard option keys.]]></action>
+  <action><![CDATA[In the family option table under tables/ (the file named in <scratch>/52-06-names.txt; tables/family_options.tsv is the name to create if none landed, with its block added to scripts/gen_tables.py) hold one row per option of test/fixtures/gbar_options_truth.json for the family gbar, and set the drawn column per D-52-06.j as amended by the checkpoint's ruling. Run `the development interpreter scripts/gen_tables.py`; _dash_family_opts("gbar") in dash_graph.mata returns the rows. In _dash_graph.ado build the bar branch's option syntax from the table and add programs _dash_gbar_look, _dash_gbar_blabel, _dash_gbar_noted (each `version 19`); an option outside the table gives `option <name> not allowed`, r(198); each drawn-0 option prints its note once and is appended to <scratch>/52-06-unsupported.txt. Pass every drawn option into the plot's gb_look / gb_flags or the standard option keys.]]></action>
   <verify><![CDATA[grep -c "Q5206-2[0-3] ok" <scratch>/run_graph_family.log
 Expected: 4
-/opt/homebrew/bin/python3.14 scripts/gen_tables.py --check; echo $?
+the development interpreter scripts/gen_tables.py --check; echo $?
 Expected: 0
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: exit status 0, no entry named as differing.]]></verify>
   <done>Every option Stata's graph bar takes was accepted at Stata's spellings, and each undrawn one printed its note.</done>
 </task>
@@ -483,9 +483,9 @@ Expected: exit status 0, no entry named as differing.]]></verify>
 Expected: 5
 /opt/anaconda3/bin/python3 -m pytest test/test_graph_bar.py test/test_function_test_map.py -q -n0 2>&1 | tail -1
 Expected: 0 failed, 0 skipped.
-/opt/homebrew/bin/python3.14 -m pytest test/test_graph_bar.py -q -n0 2>&1 | tail -1
+the development interpreter -m pytest test/test_graph_bar.py -q -n0 2>&1 | tail -1
 Expected: 0 failed, 0 skipped.
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: exit status 0, no entry named as differing.]]></verify>
   <done>Every drawn option changed the graph as measured, by() drew its panels, and GB-2 was committed.</done>
 </task>
@@ -507,7 +507,7 @@ Expected: 5 or more lines, one per page size.]]></verify>
   <action><![CDATA[In _dash_graph post the r() results of D-52-06.k then r(filename). Bind the measured overlay words for bar in the skeleton's refusal if 52-04 left them generic. Set the bar_shapes soft cap to the measured value in the two places 52-04 left at 5,000 (`grep -n "bar_shapes" dash.ado dash_render*.py`: the warn local in dash.ado, whose readers are confirmed by text search, and _DASH_WARN_LIMITS, expected in dash_render_core.py beside _DASH_LIMITS); run impact on _dash_limits first and report the risk. If the measured value is 5,000, change neither and say so in the commit body. CHANGELOG line "dash graph bar leaves Stata's results and r(filename), refuses overlays in Stata's words, and notes graphs over <cap> bars (WP-52, GB-5)". detect-changes; commit `Return graph bar's results, refuse overlays and note large bar counts (WP-52 GB-5)` with the cap table in the body.]]></action>
   <verify><![CDATA[grep -c "Q5206-3[0-2] ok" <scratch>/run_wp52.log
 Expected: 3
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: exit status 0, no entry named as differing.]]></verify>
   <done>Results, the overlay refusal and the measured size note behaved as specified; GB-5 was committed.</done>
 </task>
@@ -515,7 +515,7 @@ Expected: exit status 0, no entry named as differing.]]></verify>
 <task type="auto" id="52-06-15">
   <name>Run the full pair matrix</name>
   <files>scripts/corpus/family_pairs.jsonl, docs/bugs/pairs/gbar-summary.md</files>
-  <action><![CDATA[Complete scripts/corpus/family_pairs.jsonl with the 14 rows of the matrix (ids exactly as the table). Run `/opt/homebrew/bin/python3.14 scripts/corpus/pairs.py --spec scripts/corpus/family_pairs.jsonl --out <scratch>/pairs-all` through one Stata slot. Copy each pair page to docs/bugs/pairs/gbar-<case>/. For each difference: measure it; close under D88 or D89 with the numbers; fix it (fixture key and engine or drawing rule, with `Pair:` in the commit body, subject ending `(WP-52 GB-6)`); or, if costly, stop and ask the maintainer for a ruling (D93 onward). Write docs/bugs/pairs/gbar-summary.md: case, verdict, closure. A pair matches only if the whole image does.]]></action>
+  <action><![CDATA[Complete scripts/corpus/family_pairs.jsonl with the 14 rows of the matrix (ids exactly as the table). Run `the development interpreter scripts/corpus/pairs.py --spec scripts/corpus/family_pairs.jsonl --out <scratch>/pairs-all` through one Stata slot. Copy each pair page to docs/bugs/pairs/gbar-<case>/. For each difference: measure it; close under D88 or D89 with the numbers; fix it (fixture key and engine or drawing rule, with `Pair:` in the commit body, subject ending `(WP-52 GB-6)`); or, if costly, stop and ask the maintainer for a ruling (D93 onward). Write docs/bugs/pairs/gbar-summary.md: case, verdict, closure. A pair matches only if the whole image does.]]></action>
   <verify><![CDATA[ls docs/bugs/pairs | grep -c "^gbar-"
 Expected: 15 (14 case folders and gbar-summary.md).
 grep -c "^| gbar-" docs/bugs/pairs/gbar-summary.md
@@ -526,10 +526,10 @@ Expected: 14]]></verify>
 <task type="auto" id="52-06-16">
   <name>Add the notebook and browser tests</name>
   <files>test/test_notebook_graph_bar.py, test/test_graph_bar_chrome.py</files>
-  <action><![CDATA[Create test/test_notebook_graph_bar.py (notebook marker, run only on .venv-notebook, never on Homebrew's Python): test_inline, built with test/notebook_kernel.py's helpers as the WP-51 notebook tests are; no helper is copied from another test file. Create test/test_graph_bar_chrome.py (`pytestmark = pytest.mark.release`): TestPage::test_click_and_filter_recount on the saved page of `graph bar (mean) price, over(rep78)` beside `scatter price mpg` with a filter on foreign, built with family_page's helper module and opened from disk through RangeProbe (test/range_probe.py; no server): the click highlights the bar's member rows in the scatter and filters nothing; the filter move gives the fixture's filter_recount values with the groups and their order kept; RangeProbe.js_errors() is empty. Write no served test (A-25).]]></action>
+  <action><![CDATA[Create test/test_notebook_graph_bar.py (notebook marker, run only on .venv-notebook, never on the externally managed Python): test_inline, built with test/notebook_kernel.py's helpers as the WP-51 notebook tests are; no helper is copied from another test file. Create test/test_graph_bar_chrome.py (`pytestmark = pytest.mark.release`): TestPage::test_click_and_filter_recount on the saved page of `graph bar (mean) price, over(rep78)` beside `scatter price mpg` with a filter on foreign, built with family_page's helper module and opened from disk through RangeProbe (test/range_probe.py; no server): the click highlights the bar's member rows in the scatter and filters nothing; the filter move gives the fixture's filter_recount values with the groups and their order kept; RangeProbe.js_errors() is empty. Write no served test (A-25).]]></action>
   <verify><![CDATA[DASH_NOTEBOOK=1 DASH_STRICT=1 DASH_BASELINE=stata /Users/billy/Desktop/Programs/StataPrograms/d/dash/.venv-notebook/bin/python -m pytest test/test_notebook_graph_bar.py -q -n0 -m notebook 2>&1 | tail -1
 Expected: 1 passed
-/opt/homebrew/bin/python3.14 -m pytest test/test_graph_bar_chrome.py -q -n0 -m release 2>&1 | tail -1
+the development interpreter -m pytest test/test_graph_bar_chrome.py -q -n0 -m release 2>&1 | tail -1
 Expected: 1 passed, 0 skipped.]]></verify>
   <done>graph bar with over() was tested inline in a notebook and, in headless Chrome, for click and filter recount.</done>
 </task>
@@ -540,7 +540,7 @@ Expected: 1 passed, 0 skipped.]]></verify>
   <action><![CDATA[Run impact on append_moves and fast_subset (scripts/arch/inputs.py) and report the risk. Create scripts/arch/family_inputs.py in the form of scripts/arch/extra_moves.py: cases() returns, from test/fixtures/gbar_spec_samples.json, one drawn entry for gbar (the one-over case), one for ghbar (the hbar case) and one move entry (the over() case under a dropdown filter move, in the move form test_mode_parity uses). In scripts/arch/inputs.py add the group "family" to GROUPS and an append function for drawn entries beside append_moves (same id, data and placeholder rules; "move": null, "js": false). Run the script; it prints the ids added. An entry's served and served_after parts: follow the ruling on "Needs a ruling" 1 (Notes); until it is given, stop here and ask. Take the new entries' records under both interpreters (`scripts/arch/record.py model --only <id>`, twice each, merged with `record.py stable`; read `git log -- scripts/arch/extra_moves.py` first for how the move entries of that script were added to the baselines, and follow it) into scripts/arch/baseline/model-bokeh3.9.json and model-bokeh3.8.json; every older entry's record must be unchanged. Add the next numbered row to .archplan/BASELINE-CHANGES.md: the date, the ids added, "Records that changed: none; <n> entries added", and the check that showed it. CHANGELOG line "graph bar and hbar are compared with Stata in 14 image pairs and tested in a notebook and in a browser (WP-52, GB-6)". detect-changes; commit `Compare graph bar with Stata in image pairs, test it in a notebook and a browser, and add it to the output record (WP-52 GB-6)` with one `Pair: docs/bugs/pairs/gbar-<case>` line per case that had a difference.]]></action>
   <verify><![CDATA[grep -c '"family/' scripts/arch/baseline/inputs.json
 Expected: 2 or more (the drawn entries; the move entry is under "move/").
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: exit status 0, no entry named as differing, with the new entries that fast_subset keeps among those checked.
 tail -30 .archplan/BASELINE-CHANGES.md | grep -c "family/"
 Expected: 1 or more
@@ -566,7 +566,7 @@ Expected: 6 or more (one per item, plus any pair fixes).]]></verify>
 - Blocks S06 of `test/test_wp52_truth.cscript` and `test/test_graph_family.cscript` pass under the console binary with no skip.
 - `docs/bugs/pairs/gbar-summary.md` lists 14 cases, each "match" or closed.
 - Only `dash-stcolor.scheme` among the scheme files changed, by additions.
-- `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` names no entry that differs after the last commit; `dash bar` is twoway's.
+- `make arch-check-fast PYTHON=the development interpreter` names no entry that differs after the last commit; `dash bar` is twoway's.
 - `scripts/gen_tables.py --check` is silent; `tables/plot_types.tsv` is unchanged.
 - `impact` was run and reported for every edited function of the renderer's parts and of `scripts/arch/`; `detect-changes` before each commit; ado callers confirmed by text search.
 - No full suite was run; no page JavaScript was added without a ruling.

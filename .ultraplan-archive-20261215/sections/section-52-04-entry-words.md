@@ -19,7 +19,7 @@
 
 **How the section ends in a shippable state.**  The table holds the three WP-52 rows with `active` 0, the routing code is in `dash.ado`, and the skeleton is complete.  So `dash graph bar mpg` still says `graph is not a twoway plot type`, r(198), and `dash hbar mpg` still says `hbar is not a twoway plot type` with today's `Supported:` list.  Only the certification script switches rows on, for its own session, by standing a table of its own in place of `_dash_first_words()` (D-52-04.a); there, with a throwaway family program, a family graph is registered, drawn and returned.  52-06 sets `active` to 1 for `gbar` and `ghbar` in the commit that adds their grammar and mapper rows; 52-07 does so for `gdot`.
 
-**Proof that today's commands are unchanged (A-33).**  Each task that changes code ends with `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14`, which must report no difference.  There is no replay test.  At this section's close no row is active, so nothing a user types gives a different answer and no baseline changes; the difference A-33 allows in advance (the refusal text of `dash graph bar`, `dash graph dot` and `dash hbar`) arrives when 52-06 and 52-07 switch their rows on.
+**Proof that today's commands are unchanged (A-33).**  Each task that changes code ends with `make arch-check-fast PYTHON=the development interpreter`, which must report no difference.  There is no replay test.  At this section's close no row is active, so nothing a user types gives a different answer and no baseline changes; the difference A-33 allows in advance (the refusal text of `dash graph bar`, `dash graph dot` and `dash hbar`) arrives when 52-06 and 52-07 switch their rows on.
 
 **Test order and commit rule.**  Per item: failing certification cases first (failure text saved), code, the item's cases, one commit on `wp52-s04`.  EN-1 changes nothing a user or a test can observe (U-2: no test of the table's text), so its failing cases are EN-2's, written in task 01 before EN-1's code.  Four commits: EN-1, EN-2, EN-3 (the entry program), EN-3 (soft caps).
 
@@ -283,7 +283,7 @@ ten rows, ending `c_local _dash_limit_rows "`rows'"`.  `_dash_limit, name(<key>)
   `_dash_graph` uses none of the local names a stage gives (`k`, `gk`, `g_*`, `_gafter_*`, `_seg_*` and the others of E5) for a purpose of its own: `_dash_stg_get` clears and sets them.  It obeys E6's rules as `_dash_plot` does.  It writes no JSON for graph options and no check of a graph option itself.
 - **TR-52-04.11**  `dash_graph.mata` gains `void _dash_graph_overlay(string scalar text, string scalar key)` (scans `text` once, tracking quotes with the library's quote stepper and parenthesis depth, for `||` at depth 0) and `string rowvector _dash_family_overlay(string scalar key)` returning `(message, rc)` per key from 52-01's measurement (to confirm at execution: the fixture and key names 52-01 wrote for PD-52.17; if 52-01 did not measure them, measure in this section's extract script).  Both join `_dash_require_graph_mata`'s `_needed` (A-34).
 - **TR-52-04.12**  withdrawn (A-31): there is no route A, no global `dash__gf_key` and no bypass in `_dash_plot` or `_dash_process_segment`.
-- **TR-52-04.13**  `test/test_graph_family.cscript` is created with the header and helpers of `test/templates/wp_truth_template.cscript` adapted (tally helpers `_gf_expect`, `_gf_done`; its blocks selected with env `GF_ONLY`), registered with `/opt/homebrew/bin/python3.14 scripts/cert_shards.py add test_graph_family.cscript`, and given its `// secs` line and run block in `test/run_all_cscripts.do` in the form the `test_wp51_truth.cscript` rows use.  It stays in the default certification tier (it is not in `_cert_release`).
+- **TR-52-04.13**  `test/test_graph_family.cscript` is created with the header and helpers of `test/templates/wp_truth_template.cscript` adapted (tally helpers `_gf_expect`, `_gf_done`; its blocks selected with env `GF_ONLY`), registered with `the development interpreter scripts/cert_shards.py add test_graph_family.cscript`, and given its `// secs` line and run block in `test/run_all_cscripts.do` in the form the `test_wp51_truth.cscript` rows use.  It stays in the default certification tier (it is not in `_cert_release`).
 - **TR-52-04.14**  withdrawn (A-26): `test/test_no_orphans.py` was removed on 03dec2026.
 
 **EN-3, soft caps (`dash.ado`, `dash_render_core.py`; A-12).**
@@ -409,8 +409,8 @@ Block `S04 EN-3: soft caps` in `test/test_graph_family.cscript`:
 | Entry program: register, graph-wide parity, name, if/in/weights, by, overlays, saving, results, not-yet state, unknown option | cscript Q5204-7..16 | overlay lines (52-01) | cert |
 | Soft caps in Python | pytest `test/test_resource_limits.py::TestSoftCaps` | none | make test |
 | Soft caps in Stata | cscript Q5204-17..19 | none | cert |
-| Today's commands unchanged (A-33) | `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` | `scripts/arch/baseline/` | every code task |
-| Generated text is what the table gives | `/opt/homebrew/bin/python3.14 scripts/gen_tables.py --check`; the existing `test/test_tables_generated.py` | `tables/` | make test |
+| Today's commands unchanged (A-33) | `make arch-check-fast PYTHON=the development interpreter` | `scripts/arch/baseline/` | every code task |
+| Generated text is what the table gives | `the development interpreter scripts/gen_tables.py --check`; the existing `test/test_tables_generated.py` | `tables/` | make test |
 | Existing tests of E11 | their own files, unchanged | existing | make test; cert |
 
 Notebook: not tested here.  The notebook decision is made inside `_dash_render_immediate`, which `_dash_plot_route` calls for a family graph as for a twoway one; the notebook test for `graph bar` is 52-08's.  No Chrome test: no page JavaScript changes.
@@ -418,12 +418,12 @@ Notebook: not tested here.  The notebook decision is made inside `_dash_render_i
 **Acceptance criteria.**
 
 - **AC-52-04.1**  Q5204-5 passes: in the shipped state `dash graph bar`, `dash gr dot` and `dash hbar` are refused exactly as `twoway` refuses the same words.
-- **AC-52-04.2**  `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` reports no difference at each of the four commits, with no baseline change.
+- **AC-52-04.2**  `make arch-check-fast PYTHON=the development interpreter` reports no difference at each of the four commits, with no baseline change.
 - **AC-52-04.3**  Every test in E11's "must pass unchanged" table passes with no edit to its file.
 - **AC-52-04.4**  Q5204-6 to Q5204-16 pass: the entry program is reached only under the stand-in table and gives the stated lines and codes.
 - **AC-52-04.5**  Q5204-8, 10 and 11: a family graph stores the same `graph_options`, `if_expr`, `in_expr` and `by` entry as a twoway graph given the same text.
 - **AC-52-04.6**  `git diff <base> -- dash.ado` shows: the route block, four names in `_needed`, the `_dash_first_words_say` line, the warn rows, `_dash_limit`'s and `_dash_limits_json`'s edits, `_dash_soft_cap`, and, only as the rulings on N-2 and N-3 allow, the moved resets or a changed hint.  No other line of a stage, of `_dash_plot` or of `_dash_process_segment` differs.
-- **AC-52-04.7**  `/opt/homebrew/bin/python3.14 scripts/gen_tables.py --check` exits 0; `test/test_tables_generated.py`, `test/test_tables_agree.py` and `test/test_function_test_map.py` are green.
+- **AC-52-04.7**  `the development interpreter scripts/gen_tables.py --check` exits 0; `test/test_tables_generated.py`, `test/test_tables_agree.py` and `test/test_function_test_map.py` are green.
 - **AC-52-04.8**  Task 06's record holds one line per stage of E5 and the result of the run that loads dash from the ado-path (N-6).
 
 ## Tasks
@@ -443,7 +443,7 @@ Expected: the run stops in the first use of _gf_table_on or at Q5204-1 with r(34
   <name>Add the first-word table and generator</name>
   <files>tables/first_words.tsv, scripts/tables.py, scripts/gen_tables.py</files>
   <action><![CDATA[Create tables/first_words.tsv with the header and the three rows of TR-52-04.20, the T-3 cells filled from 52-01's fixture (open the fixture; do not type a spelling from memory). In scripts/tables.py add first_words(rows) by TR-52-04.21. In scripts/gen_tables.py add "dash_magic.py" to FILES and COMMENT, the two blocks named first_words (the Mata rows through mata_rows; the Python constant _FIRST_WORDS), and the checks of TR-52-04.21 item 4, each raising an error that names the row and the rule and writing nothing. Add the section of TR-52-04.22 to tables/README.md. Do not run the generator over the code yet: the markers are placed in task 03.]]></action>
-  <verify><![CDATA[/opt/homebrew/bin/python3.14 scripts/gen_tables.py --check
+  <verify><![CDATA[the development interpreter scripts/gen_tables.py --check
 Expected: "the generated text is what the tables give" (no first_words marker exists yet, so nothing differs).
 Copy tables/ to <scratch>/t1, change the hbar row's word to bar there, and call the generator's blocks on that root from a three-line script file in <scratch>.
 Expected: an error naming the row and "taken by a twoway plot type"; nothing written.]]></verify>
@@ -453,12 +453,12 @@ Expected: an error naming the row and "taken by a twoway plot type"; nothing wri
 <task type="auto" id="52-04-03">
   <name>Generate the table's text and commit EN-1</name>
   <files>dash_parse.mata, dash_magic.py, CHANGELOG.md</files>
-  <action><![CDATA[Run impact on _dash_prefix_word (node .gitnexus/run.cjs impact "_dash_prefix_word" --direction upstream --repo .) and report callers and risk; confirm by text search (grep -rn "_dash_prefix_word" --include=*.ado --include=*.mata --include=*.cscript --include=*.py .). Directly after _dash_prefix_word in dash_parse.mata add the function _dash_first_words() of TR-52-04.1: its comment, "string matrix _dash_first_words()", an opening brace, "return(", the BEGIN table first_words and END table first_words marker lines in the exact form the other blocks of that file use, ")" and the closing brace; add its name to the list of functions in the file's header comment. In dash_magic.py, after the hand-written word sets and before _SKIP_KINDS, add the two marker lines for block first_words with the comment "#: The first words that are graph types of their own (tables/first_words.tsv); 52-08's rewriter reads them." Run /opt/homebrew/bin/python3.14 scripts/gen_tables.py to fill both blocks. If a case of test/test_tables_generated.py or test/test_tables_agree.py fails because it names the generator's three files or the three tables, rewrite that case to hold the new file or table too; add no case. Add under "### New in WP-52" in CHANGELOG.md: "The first words that are graph types of their own are rows of one table, tables/first_words.tsv; none is switched on yet (WP-52, EN-1)". Run detect-changes, pull, commit on wp52-s04: "Add the table of first words and its generated text (WP-52 EN-1)" with the measured spellings from T-3 and the fixture's name.]]></action>
-  <verify><![CDATA[/opt/homebrew/bin/python3.14 scripts/gen_tables.py --check
+  <action><![CDATA[Run impact on _dash_prefix_word (node .gitnexus/run.cjs impact "_dash_prefix_word" --direction upstream --repo .) and report callers and risk; confirm by text search (grep -rn "_dash_prefix_word" --include=*.ado --include=*.mata --include=*.cscript --include=*.py .). Directly after _dash_prefix_word in dash_parse.mata add the function _dash_first_words() of TR-52-04.1: its comment, "string matrix _dash_first_words()", an opening brace, "return(", the BEGIN table first_words and END table first_words marker lines in the exact form the other blocks of that file use, ")" and the closing brace; add its name to the list of functions in the file's header comment. In dash_magic.py, after the hand-written word sets and before _SKIP_KINDS, add the two marker lines for block first_words with the comment "#: The first words that are graph types of their own (tables/first_words.tsv); 52-08's rewriter reads them." Run the development interpreter scripts/gen_tables.py to fill both blocks. If a case of test/test_tables_generated.py or test/test_tables_agree.py fails because it names the generator's three files or the three tables, rewrite that case to hold the new file or table too; add no case. Add under "### New in WP-52" in CHANGELOG.md: "The first words that are graph types of their own are rows of one table, tables/first_words.tsv; none is switched on yet (WP-52, EN-1)". Run detect-changes, pull, commit on wp52-s04: "Add the table of first words and its generated text (WP-52 EN-1)" with the measured spellings from T-3 and the fixture's name.]]></action>
+  <verify><![CDATA[the development interpreter scripts/gen_tables.py --check
 Expected: "the generated text is what the tables give".
 /opt/anaconda3/bin/python3 -m pytest test/test_tables_generated.py test/test_tables_agree.py test/test_dash_magic_rewrite.py -q -n0
 Expected: all pass.
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: no difference.
 git log -1 --format=%s
 Expected: Add the table of first words and its generated text (WP-52 EN-1)]]></verify>
@@ -471,7 +471,7 @@ Expected: Add the table of first words and its generated text (WP-52 EN-1)]]></v
   <action><![CDATA[Directly after _dash_first_words() add _dash_first_word_in, _dash_first_word and _dash_first_words_say with the exact rules of TR-52-04.4, TR-52-04.5 and TR-52-04.7, each with a comment naming WP-52 EN-2, M1, M2, A-4 and tables/first_words.tsv. Add the one statement of TR-52-04.6 to _dash_prefix_word and one sentence to its comment. Every text is read with st_local and cut with substr and strpos; the only regular expression is the anchored word pattern, applied to the text, never built from it. Add the three names to the header comment's list.]]></action>
   <verify><![CDATA[GF_ONLY=S04 scripts/stata_slot.sh <scratch> <scratch>/run_gf.do ; grep -E "Q5204-[1-4] (PASS|FAIL)" <scratch>/run_gf.log
 Expected: Q5204-1, Q5204-2, Q5204-3 and Q5204-4 PASS (Q5204-5 and 6 may still fail: dash.ado is not edited yet). If _gf_table_on's stand-in is not the function the matcher calls, stop: N-1.
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: no difference.]]></verify>
   <done>The matcher existed in dash_parse.mata, with graph and gr passing only before bar or dot of an active row.</done>
 </task>
@@ -479,7 +479,7 @@ Expected: no difference.]]></verify>
 <task type="auto" id="52-04-05">
   <name>Route first words and commit EN-2</name>
   <files>dash.ado, test/run_all_cscripts.do, CHANGELOG.md</files>
-  <action><![CDATA[dash.ado is not in the code index: confirm by text search that no other program reads the locals _fw_key, _fw_prog, _fw_rest or _fw_words or the global dash__fw_words. In program dash add the block of TR-52-04.8 after the notebook route's closing brace and before the comment block that opens the plot route. Add _dash_first_words, _dash_first_word_in, _dash_first_word and _dash_first_words_say to the _needed list of _dash_require_mata on the line that holds _dash_prefix_word. In _dash_seg_plottype, after the Supported: display statement and before its exit(198), add: mata: _dash_first_words_say(). Change no other line. Register the script: /opt/homebrew/bin/python3.14 scripts/cert_shards.py add test_graph_family.cscript, then add its // secs line and its numbered run block in test/run_all_cscripts.do in the form the test_wp51_truth.cscript rows use, leaving it out of _cert_release. Run, in one slot each, test_parser.cscript and test_wp30_truth.cscript with WP30_ONLY set to the block that holds CF-01 to CF-03 (to confirm the block's name). Add under "### New in WP-52" in CHANGELOG.md: "dash routes a first word of that table to its entry program; graph and gr are taken only before bar and dot, and no such word is switched on yet (WP-52, EN-2)". Run detect-changes, pull, commit on wp52-s04: "Route graph-type first words (WP-52 EN-2)" with the failure text of task 01 and its Regression: lines.]]></action>
+  <action><![CDATA[dash.ado is not in the code index: confirm by text search that no other program reads the locals _fw_key, _fw_prog, _fw_rest or _fw_words or the global dash__fw_words. In program dash add the block of TR-52-04.8 after the notebook route's closing brace and before the comment block that opens the plot route. Add _dash_first_words, _dash_first_word_in, _dash_first_word and _dash_first_words_say to the _needed list of _dash_require_mata on the line that holds _dash_prefix_word. In _dash_seg_plottype, after the Supported: display statement and before its exit(198), add: mata: _dash_first_words_say(). Change no other line. Register the script: the development interpreter scripts/cert_shards.py add test_graph_family.cscript, then add its // secs line and its numbered run block in test/run_all_cscripts.do in the form the test_wp51_truth.cscript rows use, leaving it out of _cert_release. Run, in one slot each, test_parser.cscript and test_wp30_truth.cscript with WP30_ONLY set to the block that holds CF-01 to CF-03 (to confirm the block's name). Add under "### New in WP-52" in CHANGELOG.md: "dash routes a first word of that table to its entry program; graph and gr are taken only before bar and dot, and no such word is switched on yet (WP-52, EN-2)". Run detect-changes, pull, commit on wp52-s04: "Route graph-type first words (WP-52 EN-2)" with the failure text of task 01 and its Regression: lines.]]></action>
   <verify><![CDATA[GF_ONLY=S04 scripts/stata_slot.sh <scratch> <scratch>/run_gf.do ; grep -E "Q5204-[1-6] (PASS|FAIL)|S04 end" <scratch>/run_gf.log
 Expected: Q5204-1 to Q5204-6 PASS and "S04 end".
 grep -c "TW-01 PASS\|TW-02 PASS" <scratch>/run_parser.log
@@ -488,7 +488,7 @@ grep "CF-0[123]" <scratch>/run_wp30.log
 Expected: the three cases reported with no FAIL line.
 /opt/anaconda3/bin/python3 -m pytest test/test_every_plot_type_draws.py test/test_mode_parity.py -q -n0
 Expected: all pass.
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: no difference.
 git log -1 --format=%s
 Expected: Route graph-type first words (WP-52 EN-2)]]></verify>
@@ -530,7 +530,7 @@ Expected: Q5204-12 PASS and Q5204-15 PASS.]]></verify>
 Expected: Q5204-1 to Q5204-16 PASS and "S04 end"; no FAIL.
 scripts/stata_slot.sh <scratch> <scratch>/run_parser.do ; grep -c "FAIL" <scratch>/run_parser.log
 Expected: 0
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: no difference.]]></verify>
   <done>A family graph took the standard options, by(), name(), saving(), nodraw and the notebook route through the stages a twoway graph uses, and returned its family program's results.</done>
 </task>
@@ -541,7 +541,7 @@ Expected: no difference.]]></verify>
   <action><![CDATA[Run, in one slot each, test_parser.cscript and test_json_escaping.cscript, and, if dash.ado changed in task 09, test_program_coverage.cscript. Add under "### New in WP-52" in CHANGELOG.md: "A graph family enters through one program that gives it dash's standard options, by(), name(), saving(), nodraw, the notebook and Stata's results, in saved pages and notebooks; joining it to another plot with || is refused (WP-52, EN-3)". Run detect-changes, pull, commit on wp52-s04: "Add the graph families' entry program (WP-52 EN-3)" with the failure text of task 07, its Regression: lines, the content of <scratch>/52-04-stages.md and the rulings given on N-2, N-3, N-5 and N-6.]]></action>
   <verify><![CDATA[grep -c "FAIL" <scratch>/run_jse.log
 Expected: 0
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: no difference.
 git log -1 --format=%s
 Expected: Add the graph families' entry program (WP-52 EN-3)]]></verify>
@@ -565,11 +565,11 @@ Expected: Q5204-17 fails ("_dash_limit was asked for a limit that does not exist
   <action><![CDATA[Run impact on _dash_limits (dash_render_core.py) and report callers and risk; confirm by text search every caller of _dash_limit, _dash_limit_table and _dash_limits_json in dash.ado and dash_setup.ado. In dash.ado apply TR-52-04.15 (the warn local with colons, after c_local _dash_limit_rows), TR-52-04.16 (_dash_limit searches the warn rows when the key is not a refusing row, parsing key:cap:ceiling with strpos and substr, and returns r(kind); _dash_limits_json loops over both lists) and TR-52-04.17 (program _dash_soft_cap, placed after _dash_limits_json, version 19). In dash_render_core.py add _DASH_WARN_LIMITS after _DASH_LIMITS, the keyword kind="refuse" to _dash_limits with the warn branch, and _dash_soft_cap after _dash_limit_hint, by TR-52-04.18. Do not touch _DASH_LIMITS, the refusing rows, any r(134) path or dash_render_serve.py.]]></action>
   <verify><![CDATA[/opt/anaconda3/bin/python3 -m pytest test/test_resource_limits.py test/test_embedded_cells.py -q -n0
 Expected: all pass, with no edit to test_embedded_cells.py and none to the existing tests of test_resource_limits.py.
-/opt/homebrew/bin/python3.14 -m pytest test/test_resource_limits.py -q -n0 -k TestSoftCaps
+the development interpreter -m pytest test/test_resource_limits.py -q -n0 -k TestSoftCaps
 Expected: all pass.
 GF_ONLY=S04 scripts/stata_slot.sh <scratch> <scratch>/run_gf.do ; grep -E "Q5204-1[7-9] (PASS|FAIL)|S04 end" <scratch>/run_gf.log
 Expected: Q5204-17 to Q5204-19 PASS and "S04 end".
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: no difference.]]></verify>
   <done>dash had limits of a second kind that note and draw, and the refusing limits were unchanged.</done>
 </task>
@@ -582,7 +582,7 @@ Expected: no difference.]]></verify>
 Expected: 0
 /opt/anaconda3/bin/python3 -m pytest test/test_function_test_map.py test/test_resource_limits.py -q -n0
 Expected: all pass.
-make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14
+make arch-check-fast PYTHON=the development interpreter
 Expected: no difference.
 git log -4 --format=%s
 Expected: four subjects ending (WP-52 EN-3), (WP-52 EN-3), (WP-52 EN-2), (WP-52 EN-1).]]></verify>
@@ -601,8 +601,8 @@ Expected: four subjects ending (WP-52 EN-3), (WP-52 EN-3), (WP-52 EN-2), (WP-52 
 
 - The four commits `(WP-52 EN-1)`, `(WP-52 EN-2)`, `(WP-52 EN-3)`, `(WP-52 EN-3)` are on `wp52-s04`; each body holds its failure text and `Regression:` lines; the entry program's holds task 06's record and the rulings; no tooling or vendor name in any message.
 - AC-52-04.1 to AC-52-04.8 hold.
-- `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` reports no difference and `.archplan/BASELINE-CHANGES.md` has no new row.
-- `/opt/homebrew/bin/python3.14 scripts/gen_tables.py --check` exits 0.
+- `make arch-check-fast PYTHON=the development interpreter` reports no difference and `.archplan/BASELINE-CHANGES.md` has no new row.
+- `the development interpreter scripts/gen_tables.py --check` exits 0.
 - `test/test_graph_family.cscript` is registered, runs whole with no FAIL and no skip, and has a measured `// secs` line.
 - `test/test_resource_limits.py` passes on both Pythons.
 - No file of Evidence E11's "must pass unchanged" table was edited.
@@ -619,7 +619,7 @@ Expected: four subjects ending (WP-52 EN-3), (WP-52 EN-3), (WP-52 EN-2), (WP-52 
 - **Do not set `active` to 1** to see a case pass.  Use `_gf_table_on` in the script.
 - **Never edit between `BEGIN table` and `END table`** (A-34): edit the row and run the generator.
 - **Colons, not `=` and commas,** in the warn rows (D-52-04.f); a row written `bar_shapes=5000,1000000` turns `test_the_limits_table_is_untouched` red.
-- **`cert_shards.py`** is run with `/opt/homebrew/bin/python3.14`; a bare interpreter name is blocked by the hook.
+- **`cert_shards.py`** is run with `the development interpreter`; a bare interpreter name is blocked by the hook.
 - **A cscript drops globals** at its start and `cert_file_has` clobbers r(): read r() into locals before calling it.
 - **Merge rules touched:** R1 (the new family script), R6 as A-34 restates it, R7 (any fixture this section adds for the overlay lines), R14 (lower case only; no heatmap, sunflower or matamatrix anywhere).  R9 is withdrawn (A-26: a changed behaviour rewrites its test) and R10's replay is replaced by the output record (A-33).
 - **Commit-body line forms:** `Regression: test/test_graph_family.cscript Q5204-1 -- failed at <base sha> with r(3499) _dash_first_word_in() not found`; `Fixture: test/fixtures/<name>_truth.json (scripts/extract_graph_family_truth.do)`.

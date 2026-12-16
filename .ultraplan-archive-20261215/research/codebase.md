@@ -218,7 +218,7 @@ Spec shape (written by Stata): single graph `{"graphs":[<graph json>], "_dash_pr
 | Target | What | Notes |
 |---|---|---|
 | `make test` | pytest default tier under Stata's Python (`DASH_STRICT=1 DASH_BASELINE=stata`) | pytest 8.4 / Bokeh 3.8; the 5-minute target; 284.6 s on 13nov2026 |
-| `make test-dev` | same under `$(PYTHON)` (use `PYTHON=/opt/homebrew/bin/python3.14`) | pytest 9 / Bokeh 3.9 |
+| `make test-dev` | same under `$(PYTHON)` (use `PYTHON=the development interpreter`) | pytest 9 / Bokeh 3.9 |
 | `make test-release` | `-m release` (Chrome, nested pytest, big data) | left out of whole-suite runs |
 | `make test-batch` | `-m batch`: `test_mode_parity.py` + the 52 files listed in `test/test_test_tiers.py` | since 22nov2026 not in `test-all` |
 | `make test-notebook` | `-m "notebook or notebook_e2e"` on `.venv-notebook`, `-n 0` | `NB_PY=` from a worktree |

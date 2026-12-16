@@ -41,7 +41,7 @@ Design points (each is a PD or an A in the index; where the two differ, the A of
 - **Category axes are numeric axes with labelled ticks** (PD-52.8) unless the first trial run shows otherwise.
 - **Who computes** (M8): dash for graphs drawn from data; Stata for graphs drawn from a model, stored as points with the existing "not updated" cue.
 - **Parity is measured** (M6): option tables, geometry and scheme entries come from Stata batch runs into committed fixtures; drawn differences are judged on image pairs.
-- **Existing behaviour is frozen, and the output record proves it** (R10 as replaced by A-33): every section's verify runs `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14`; the full check and the pictures run at a batch end on the maintainer's request.  The differences allowed in advance are listed in A-33; any other is a regression.
+- **Existing behaviour is frozen, and the output record proves it** (R10 as replaced by A-33): every section's verify runs `make arch-check-fast PYTHON=the development interpreter`; the full check and the pictures run at a batch end on the maintainer's request.  The differences allowed in advance are listed in A-33; any other is a regression.
 - **Tests build graphs and hold them to Stata's measured answers** (U-2, A-26): saved-page tests for every type, image pairs for every drawn difference, certification cases, and for a named subset a notebook test and a headless-Chrome test.  No test of wording, file lists, source text or the suite's own scripts.  A changed behaviour rewrites its test.
 - **Test time** (M16, U-4, A-27): there is no speed section and no allowance per package.  The everyday run stays under five minutes; its time is recorded at each package's start and close when the maintainer asks for the run, and a slow test goes to the batch or release tier.
 - **Guards the consolidation added** (A-34): the stage hand-over, the tables, helper modules (`test/<x>_helpers.py`, `test/common_helpers.py`), `_DASH_RENDER_PARTS`, and engine pairs (`test/js_twins.py`).
@@ -49,7 +49,7 @@ Design points (each is a PD or an A in the index; where the two differ, the A of
 ## Tech stack
 
 - Stata 19 ado and Mata (`version 19`), run only through the console binary in a slot.
-- Python under Stata (Bokeh 3.8, pytest 8.4) and under Homebrew 3.14 (Bokeh 3.9, pytest 9).  Both Bokeh versions are supported, and the output record is checked under both.
+- Python under Stata (Bokeh 3.8, pytest 8.4) and under the package manager 3.14 (Bokeh 3.9, pytest 9).  Both Bokeh versions are supported, and the output record is checked under both.
 - Required Python packages: bokeh, numpy, pandas and `py_mini_racer` (pip name `mini-racer`), all installed by `dash_setup`.  `py_mini_racer` is the embedded JavaScript engine: the build needs it to run the page's own rules while dash builds a page.  New code may use the standard library and these four (A-28).  Optional: networkx (WP-60), through `dash_setup`.
 - Bokeh models new to dash: `TapTool` (WP-52); wedges (WP-53); hex tiles, rect cells, patches, quads (WP-59); `GraphRenderer`, tile sources, `RangeTool`, `CrosshairTool`, `PolySelectTool`, `ScaleBar` (WP-60).  A type may require 3.9 (M17); the floor is a column of the first-word table (A-30).
 - Tests: pytest tiers, certification scripts per WP, image pairs, headless Chrome from files on disk, and the output record (`scripts/arch/record.py`, the `arch-check` targets of the Makefile).

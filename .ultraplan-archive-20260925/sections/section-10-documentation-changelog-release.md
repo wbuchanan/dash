@@ -363,7 +363,7 @@ All of these are written in task **10-01** and must fail before tasks 10-02 to 1
        mystery.
   </action>
   <verify>
-    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/test_closeout_docs.py test/test_help_conformance.py -q`
+    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/test_closeout_docs.py test/test_help_conformance.py -q`
     exits non-zero. Every assertion added in this task must appear in the failure list; the
     pre-existing `test_help_conformance.py` tests must all still pass. Confirm the *reason*:
     the CHANGELOG failure must be "file does not exist", not an import error, and the
@@ -459,7 +459,7 @@ All of these are written in task **10-01** and must fail before tasks 10-02 to 1
        Change nothing else in that file.
   </action>
   <verify>
-    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/test_help_conformance.py -q`
+    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/test_help_conformance.py -q`
     exits 0 — the `TestTheQualifierIsDocumented` class from 10-01 passes and no pre-existing
     test regressed, in particular `test_no_documented_option_is_rejected`,
     `test_every_marker_reference_has_a_marker` and `test_the_markers_are_unique`.
@@ -554,7 +554,7 @@ All of these are written in task **10-01** and must fail before tasks 10-02 to 1
     fills it with measured numbers.
   </action>
   <verify>
-    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/test_closeout_docs.py -q -k "s06 or changelog or link"`
+    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/test_closeout_docs.py -q -k "s06 or changelog or link"`
     — the S06 heading, the four-number and F-A assertions from 10-01 now pass. The
     `### Performance` and `REMAINING.md` assertions still fail, and must still fail: they
     belong to 10-05.
@@ -660,7 +660,7 @@ All of these are written in task **10-01** and must fail before tasks 10-02 to 1
   </action>
   <verify>
     Two commands.
-    (1) `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 -m pytest test/test_cscript_hygiene.py -q` exits 0 — the new script is
+    (1) `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter -m pytest test/test_cscript_hygiene.py -q` exits 0 — the new script is
     auto-enrolled by the module's `glob` and must satisfy every hygiene rule, including
     `test_the_runner_calls_it`.
     (2) `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash/test && arch -arm64 /usr/local/bin/stata-mp -b do test_per_plot_qualifier.cscript` then
@@ -753,12 +753,12 @@ All of these are written in task **10-01** and must fail before tasks 10-02 to 1
        ```
   </action>
   <verify>
-    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && /opt/homebrew/bin/python3.14 scripts/measure_qualifier_perf.py` prints one `name<TAB>value` line per metric and
+    `cd /Users/billy/Desktop/Programs/StataPrograms/d/dash && the development interpreter scripts/measure_qualifier_perf.py` prints one `name<TAB>value` line per metric and
     exits 0. Then
-    `/opt/homebrew/bin/python3.14 -m pytest test/test_closeout_docs.py test/test_help_conformance.py test/test_cscript_hygiene.py -q`
+    `the development interpreter -m pytest test/test_closeout_docs.py test/test_help_conformance.py test/test_cscript_hygiene.py -q`
     exits 0 — every guard written in 10-01 now passes, including the `### Performance` and
     `REMAINING.md` assertions. Finally
-    `/opt/homebrew/bin/python3.14 -m pytest test -q` is green against the baseline
+    `the development interpreter -m pytest test -q` is green against the baseline
     section 01 recorded, and the 25+1 cscripts run with
     `cd test && arch -arm64 /usr/local/bin/stata-mp -b do run_all_cscripts.do` reporting
     `ALL TESTS PASSED` with no script skipped for a missing dependency.

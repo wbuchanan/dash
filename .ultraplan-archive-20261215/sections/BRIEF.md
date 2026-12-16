@@ -29,8 +29,8 @@ There are two kinds of file:
 ## Interpreters (hooks enforce these)
 
 - Never a bare `python`, `python3` or `pip`, and nothing below 3.11 (`.claude/hooks/block-old-python.sh`).  The hook also reads heredocs, so put scripts in files.
-- One test file directly: `/opt/anaconda3/bin/python3 -m pytest test/<file>.py -q -n0` (Bokeh 3.8) and, for anything version-sensitive, `/opt/homebrew/bin/python3.14 -m pytest ...` (Bokeh 3.9).
-- `make ...` always with `PYTHON=/opt/homebrew/bin/python3.14`.
+- One test file directly: `/opt/anaconda3/bin/python3 -m pytest test/<file>.py -q -n0` (Bokeh 3.8) and, for anything version-sensitive, `the development interpreter -m pytest ...` (Bokeh 3.9).
+- `make ...` always with `PYTHON=the development interpreter`.
 - Whole suites (`make test`, `make test-all`, `make cert`, gates) only when the maintainer asks.  One heavy job at a time.
 
 ## Banned (index R14 and memory)
@@ -135,7 +135,7 @@ An outline states only what [S], [B], [C] or a ruling supports; anything else is
 - **Fixtures (R7).** Written by a committed `scripts/extract_*_truth.do` into `test/fixtures/<name>_truth.json`; `_meta` holds `stata_version`, `born_date`, `dash_commit`, `extracted`, `source`; `git add -f`.
 - **Where each type is tested (M15 as restated by A-25 and A-26).** Every type: saved-page tests that build the graph and hold it to Stata's measured answers (positions, sizes, labels, statistics, return codes and messages from a run), image pairs for every drawn difference (D90), and certification cases in the WP's truth script.  For the subset the index or the outline names: a notebook test, and a headless-Chrome test of what only a browser shows (click, filter recount).  Nothing is written for the served application: no served test and no `test_<x>_served.py` file.
 - **Test time (M16, U-4, A-27).** There is no allowance and no seconds budget per section.  A section names the tier of each slow test (everyday, batch or release); the everyday run stays under five minutes and is run whole only when the maintainer asks.
-- **The output record (A-33).** Every section's verify (and the verify of each task that changes code) runs `make arch-check-fast PYTHON=/opt/homebrew/bin/python3.14` and expects no difference beyond those A-33 allows in advance.  A baseline change is logged in `.archplan/BASELINE-CHANGES.md`.
+- **The output record (A-33).** Every section's verify (and the verify of each task that changes code) runs `make arch-check-fast PYTHON=the development interpreter` and expects no difference beyond those A-33 allows in advance.  A baseline change is logged in `.archplan/BASELINE-CHANGES.md`.
 - **The consolidation's guards (A-34).** Locals pass between stages only through `_dash_stg_put` and `_dash_stg_get`; a table changes as a row in `tables/*.tsv` followed by `scripts/gen_tables.py`, never as an edit between generated markers; new renderer code is in a part listed in `_DASH_RENDER_PARTS`; a Python function with a namesake in the page script is registered as an engine pair in `test/js_twins.py`.
 - **Nothing for the served application (A-25).** Words for users are "saved pages and notebooks".  What the served application would need is listed, one line each, under "Deferred until the served application returns".
 - **Pull form.** In the main checkout `git merge --ff-only main`; in a worktree `git pull --ff-only . wpNN`.  `$WT` = `/Users/billy/Desktop/Programs/StataPrograms/d/dash-wt/wpNN-sMM`.

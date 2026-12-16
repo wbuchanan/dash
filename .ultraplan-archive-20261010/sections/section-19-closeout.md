@@ -116,7 +116,7 @@ gate:
 
 Interpreters (report C §6): Stata's `c(python_exec)` is `/opt/anaconda3/bin/python3` (3.13.9,
 bokeh 3.8.0, pandas 2.3.3, numpy 2.3.5); the development `python3` is
-`/opt/homebrew/bin/python3` (3.14.5, bokeh 3.9.0, pandas 3.0.1, numpy 2.4.3). Under
+`the development interpreter` (3.14.5, bokeh 3.9.0, pandas 3.0.1, numpy 2.4.3). Under
 `DASH_STRICT=1`, `test/conftest.py` refuses a drifted environment before any test and turns
 any skip red at the end (`pytest_sessionfinish`, 128-138). WP-27 measured 16,693 passed under
 each interpreter, 0 skipped, and 64 of 64 cert scripts (ROADMAP.md 4196-4203), recording no

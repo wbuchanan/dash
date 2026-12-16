@@ -43,7 +43,7 @@
 | Interpreter | Python | bokeh | pandas | numpy |
 |---|---|---|---|---|
 | Stata's `c(python_exec)` = `/opt/anaconda3/bin/python3` | 3.13.9 | 3.8.0 | 2.3.3 | 2.3.5 |
-| Development `python3` (homebrew) | 3.14.5 | 3.9.0 | 3.0.1 | 2.4.3 |
+| Development `python3` (the package manager) | 3.14.5 | 3.9.0 | 3.0.1 | 2.4.3 |
 
 `make test` runs pytest under Stata's Python (`DASH_STRICT=1 DASH_BASELINE=stata`), `make test-dev` under the development one, `make cert` the cscripts under Stata's Python. conftest's `_BASELINES` pins both. node v24.13.1 is installed; headless Chrome is found by `test/responsive_probe.py` (`DASH_CHROME` override), skipped when absent.
 
