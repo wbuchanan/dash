@@ -161,74 +161,104 @@ OWN_PAGES = ("hexbin", "heatmap", "ridgeline", "violin", "ellipse", "strip",
 #: types on it).  A family's overview page is overview-<name>.html.  The
 #: first holds every twoway plot type (each page that is no key of
 #: FAMILY_LABELS); every key of FAMILY_LABELS is in exactly one of the rest.
+#: The groups are those of Stata's [G-2] graph other, with the maintainer's
+#: rulings of 16dec2026: a graph drawn from a fitted model is a
+#: postestimation graph unless Stata gives it a subject's group (survival,
+#: ROC, multivariate); an estat plot goes with the command it follows; time
+#: series, vector autoregressions and panel data are one family; Bayesian
+#: graphs and power and precision each have their own.  A family's types
+#: are plot types, or (subheading, plot types) pairs where it has parts.
 GROUPS = (
     ("twoway", "twoway graphs",
      "Stata's twoway plot types: scatters, lines, areas, bars, ranges, fits "
      "and densities.", None),
-    ("graph", "graph commands",
-     "Stata's other graph commands: bar, dot, box and pie charts and the "
+    ("graph", "Bar, dot, box, pie and matrix",
+     "Stata's graph commands: bar, dot, box and pie charts and the "
      "scatterplot matrix.",
      ("graphbar", "hbar", "graphdot", "box", "hbox", "pie", "matrix")),
-    ("distribution", "Distribution and diagnostic plots",
-     "The commands that draw one variable's distribution, compare it with "
-     "another or with a theoretical one, or smooth one variable on another.",
-     ("histogramcmd", "kdensitycmd", "lowesscmd", "lpolycmd", "quantile", "qnorm",
-      "pnorm", "qchi", "pchi", "qqplot", "symplot", "spikeplot", "dotplot",
-      "grmeanby", "gladder", "qladder", "serrbar")),
+    ("distribution", "Distributional diagnostic plots",
+     "One variable's distribution, alone, against another's or against a "
+     "theoretical one.",
+     ("histogramcmd", "symplot", "quantile", "qnorm", "pnorm", "qchi", "pchi",
+      "qqplot", "gladder", "qladder", "spikeplot", "dotplot", "grmeanby")),
+    ("smoothing", "Smoothing and densities",
+     "Kernel density estimates and smooths of one variable on another.",
+     ("kdensitycmd", "lowesscmd", "lpolycmd")),
     ("postestimation", "Postestimation graphs",
-     "Graphs drawn from a fitted model or from margins: residual and leverage "
-     "plots, ROC curves, margins and coefficient plots.",
-     ("rvfplot", "rvpplot", "avplot", "avplots", "cprplot", "acprplot", "lvr2plot",
-      "lroc", "lsens", "roctab", "roccomp", "rocplot", "rocregplot", "npgraph",
-      "fracplot", "fpplot", "marginsplot", "estatcoefplot", "estatwaldplot")),
-    ("timeseries", "Time-series and panel graphs",
-     "Correlograms, periodograms, forecasts, impulse responses and the "
-     "stability checks of fitted time-series models.",
-     ("ac", "pac", "xcorr", "pergram", "cumsp", "wntestb", "xtline", "fcastgraph",
-      "irfgraph", "irfcgraph", "irfograph", "estatsbcusum", "estataroots",
-      "estatacplot", "varstable", "vecstable")),
-    ("survival", "Survival and epidemiology graphs",
-     "Survivor and hazard curves, the checks of proportional hazards, and "
-     "the epidemiology tables' graphs.",
-     ("stsgraph", "ltable", "stphplot", "stcoxkm", "strate", "stci", "stcurve",
-      "estatphtest", "estatgofplot", "stintphplot", "stintcoxnp", "tabodds",
-      "pkexamine")),
-    ("quality", "Quality-control charts",
-     "Control charts for counts, fractions, ranges and means, and the cusum "
-     "plot.", ("cchart", "pchart", "rchart", "xchart", "shewhart", "cusum")),
-    ("multivariate", "Multivariate graphs",
+     "Graphs drawn from the results of a fitted model.",
+     (("Regression diagnostics",
+       ("rvfplot", "rvpplot", "avplot", "avplots", "cprplot", "acprplot", "lvr2plot")),
+      ("Margins and fitted curves", ("marginsplot", "npgraph", "fracplot", "fpplot")),
+      ("Quantile regression", ("estatcoefplot", "estatwaldplot")),
+      ("Lasso", ("coefpath", "cvplot", "bicplot")),
+      ("Treatment effects",
+       ("teffectsoverlap", "tebalancedensity", "tebalancebox", "lateoverlap",
+        "latebaldensity", "categraph")),
+      ("Mediation", ("estateffectsplot",)),
+      ("Item response", ("irtgraph",)))),
+    ("panel", "Panel/time series",
+     "Time series, vector autoregressions, panel data and difference in "
+     "differences.",
+     (("Time series",
+       ("ac", "pac", "xcorr", "pergram", "cumsp", "wntestb", "estatsbcusum",
+        "estataroots", "estatacplot")),
+      ("Vector autoregressive models",
+       ("fcastgraph", "irfgraph", "irfcgraph", "irfograph", "varstable", "vecstable")),
+      ("Panel data", ("xtline",)),
+      ("Difference in differences",
+       ("estattrendplots", "estatgrangerplot", "estatatetplot", "estataggregation")))),
+    ("survival", "Survival analysis",
+     "Survivor and hazard curves and the checks of proportional hazards.",
+     ("stsgraph", "ltable", "strate", "stci", "stphplot", "stcoxkm", "stcurve",
+      "stintphplot", "stintcoxnp", "estatphtest", "estatgofplot")),
+    ("roc", "ROC analysis",
+     "Receiver operating characteristic curves and sensitivity and "
+     "specificity plots.",
+     ("roctab", "roccomp", "rocplot", "rocregplot", "lroc", "lsens")),
+    ("multivariate", "Multivariate analysis",
      "Scree, loading and score plots, biplots, dendrograms, and the plots of "
      "correspondence analysis, scaling and Procrustes.",
      ("screeplot", "loadingplot", "scoreplot", "biplot", "clusterdendrogram",
       "cabiplot", "caprojection", "mcaplot", "mcaprojection", "mdsconfig",
       "mdsshepard", "procoverlay")),
-    ("meta", "Meta-analysis graphs",
+    ("meta", "Meta-analysis",
      "Forest, funnel, L'Abbe, Galbraith and bubble plots.",
      ("metaforestplot", "metafunnelplot", "metalabbeplot", "metagalbraithplot",
       "estatbubbleplot")),
-    ("power", "Power, precision and lasso graphs",
-     "Power and sample-size curves, confidence-interval widths, group "
-     "sequential designs, and the lasso's coefficient paths and selection "
-     "plots.",
-     ("power", "ciwidth", "gsdesign", "gsbounds", "coefpath", "cvplot", "bicplot")),
-    ("causal", "Treatment-effect graphs",
-     "Balance and overlap plots, and the graphs of difference in differences "
-     "and of heterogeneous treatment effects.",
-     ("tebalancedensity", "tebalancebox", "teffectsoverlap", "lateoverlap",
-      "latebaldensity", "estattrendplots", "estatgrangerplot", "estatatetplot",
-      "estataggregation", "estateffectsplot", "categraph")),
-    ("bayes", "Item-response and Bayesian graphs",
-     "Item characteristic and information curves, the diagnostics of Bayesian "
-     "simulation, and Bayesian model averaging's plots.",
-     ("irtgraph", "bayesgraph", "bmagraph")),
+    ("quality", "Quality control",
+     "Control charts for counts, fractions, ranges and means, the cusum plot "
+     "and the standard-error bar chart.",
+     ("cchart", "pchart", "rchart", "xchart", "shewhart", "cusum", "serrbar")),
+    ("bayes", "Bayesian model diagnostics",
+     "The diagnostics of Bayesian simulation and Bayesian model averaging's "
+     "plots.", ("bayesgraph", "bmagraph")),
+    ("power", "Power and precision",
+     "Power and sample-size curves, confidence-interval widths and group "
+     "sequential designs.", ("power", "ciwidth", "gsdesign", "gsbounds")),
+    ("epi", "Epidemiology and pharmacokinetics",
+     "The odds of failure across categories, and a concentration's curve "
+     "over time.", ("tabodds", "pkexamine")),
     ("maps", "Maps", "Stata's grmap, and dash's own map with a background map "
      "to pan and zoom.", ("grmap", "map")),
-    ("own", "Graph types Stata does not have",
-     "dash's own graph types: each page holds dash's graphs alone.",
+    ("own", "dash-exclusive graphs",
+     "Graph types Stata does not have: each page holds dash's graphs alone.",
      ("hexbin", "heatmap", "ridgeline", "violin", "ellipse", "strip", "stackarea",
       "streamgraph", "donut", "radialbar", "treemap", "waterfall", "candlestick",
       "parallel", "network")),
 )
+
+
+def _parts(types):
+    """[(subheading or None, plot types)] of a family's *types* (GROUPS)."""
+    if types and not isinstance(types[0], str):
+        return [(h, tuple(t)) for h, t in types]
+    return [(None, tuple(types or ()))]
+
+
+def _flat(types):
+    return [pt for _h, part in _parts(types) for pt in part]
+
+
 #: A family overview page's file name, less .html, is this then its name.
 OVERVIEW = "overview-"
 #: scripts/corpus/gallery.py's README block markers (test_pages_index checks
@@ -598,6 +628,7 @@ color:var(--fg);background:var(--bg);border:2px solid var(--accent);border-radiu
 .search input:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .search p{margin:8px 0 0;min-height:1.6em;color:var(--muted)}
 .group p{max-width:none}
+.sub h3{margin:24px 0 0;color:var(--muted)}
 .cards{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px;
 grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .cards li{max-width:none}
@@ -675,7 +706,7 @@ def group_of(page):
     is in: "twoway" for any that is no key of FAMILY_LABELS."""
     pt = page.split("-")[0]
     for name, _title, _lead, types in GROUPS[1:]:
-        if pt in types:
+        if pt in _flat(types):
             return name
     return GROUPS[0][0]
 
@@ -737,12 +768,12 @@ _SEARCH_HTML = (
 #: Stata or dash command has a word that starts with the text typed (the
 #: text may hold more words: "graph b" keeps graph bar and graph box), so
 #: the word after twoway or dash finds its graph type; a family with no
-#: card left is hidden.
+#: card left is hidden, and so is a subheading with none.
 SEARCH_JS = """(function(){
 var box=document.querySelector(".search");if(!box)return;box.hidden=false;
 var q=document.getElementById("q"),out=document.getElementById("found");
 var cards=[].slice.call(document.querySelectorAll(".cards li"));
-var groups=[].slice.call(document.querySelectorAll(".group"));
+var groups=[].slice.call(document.querySelectorAll(".group,.sub"));
 function has(c,name,t){var w=c.getAttribute(name);return !!w&&(" "+w).indexOf(" "+t)>=0;}
 function run(){
 var t=q.value.toLowerCase().replace(/\\s+/g," ").replace(/^ /,"");var n=0;
@@ -772,9 +803,10 @@ def card_html(pt, card):
 
 
 def group_cards(cards):
-    """[(name, title, lead, [plot type, ...])] of GROUPS with the plot types
-    *cards* holds: twoway's in alphabetical order, the others in GROUPS'
-    order; a family with none is left out.  ValueError for a plot type of
+    """[(name, title, lead, [(subheading or None, [plot type, ...]), ...])]
+    of GROUPS with the plot types *cards* holds: twoway's in alphabetical
+    order, the others in GROUPS' order under their family's subheadings; a
+    family or a part with none is left out.  ValueError for a plot type of
     FAMILY_LABELS no family holds."""
     lost = [pt for pt in FAMILY_LABELS if group_of(pt) == GROUPS[0][0]]
     if lost:
@@ -783,18 +815,26 @@ def group_cards(cards):
     for name, title, lead, types in GROUPS:
         if types is None:
             types = sorted(pt for pt in cards if pt not in FAMILY_LABELS)
-        mine = [pt for pt in types if pt in cards]
+        mine = [(h, [pt for pt in part if pt in cards]) for h, part in _parts(types)]
+        mine = [(h, part) for h, part in mine if part]
         if mine:
             out.append((name, title, lead, mine))
     return out
 
 
-def _cards_section(name, title, lead, types, cards, link):
+def _cards_section(name, title, lead, parts, cards, link):
+    """A family's section: its heading (a link to its overview page with
+    *link*), lead and, under each of *parts*' subheadings, its cards."""
     head = (_link(OVERVIEW + name + ".html", title) if link
             else html.escape(title, quote=False))
-    return ['<section class="group">', '<h2 id="%s">%s</h2>' % (name, head),
-            "<p>%s</p>" % html.escape(lead, quote=False), '<ul class="cards">',
-            *[card_html(pt, cards[pt]) for pt in types], "</ul>", "</section>"]
+    out = ['<section class="group">', '<h2 id="%s">%s</h2>' % (name, head),
+           "<p>%s</p>" % html.escape(lead, quote=False)]
+    for sub, types in parts:
+        out += ['<div class="sub">',
+                *(["<h3>%s</h3>" % html.escape(sub, quote=False)] if sub else []),
+                '<ul class="cards">', *[card_html(pt, cards[pt]) for pt in types],
+                "</ul>", "</div>"]
+    return out + ["</section>"]
 
 
 def front_page(cards, pages):
@@ -811,8 +851,8 @@ def front_page(cards, pages):
     body = ['<section class="hero">', "<h1>%s</h1>" % title,
             '<p class="lead">%s</p>' % html.escape(lead, quote=False), _SEARCH_HTML,
             "</section>"]
-    for name, gtitle, glead, types in groups:
-        body += _cards_section(name, gtitle, glead, types, cards, True)
+    for name, gtitle, glead, parts in groups:
+        body += _cards_section(name, gtitle, glead, parts, cards, True)
     return _shell("<h1>%s</h1>" % title, html.escape(lead, quote=False), 1, "gallery",
                   pages, body, GALLERY_NOTE, cls="wide", script=SEARCH_JS)
 
@@ -820,9 +860,10 @@ def front_page(cards, pages):
 def overview_page(name, cards, pages):
     """The overview page of the family *name*: its heading and lead, the
     search box and its cards.  ValueError for a family with no card."""
-    for gname, title, lead, types in group_cards(cards):
+    for gname, title, lead, parts in group_cards(cards):
         if gname != name:
             continue
+        types = [pt for _h, part in parts for pt in part]
         n = sum(cards[pt]["n"] for pt in types)
         text = "%s %d examples of %d graph command%s." % (
             lead, n, len(types), "" if len(types) == 1 else "s")
@@ -832,7 +873,7 @@ def overview_page(name, cards, pages):
                 '<p class="lead">%s</p>' % html.escape(text, quote=False),
                 _SEARCH_HTML, "</section>"]
         body += _cards_section(name, "The commands", "Each opens the command's page "
-                               "of examples.", types, cards, False)
+                               "of examples.", parts, cards, False)
         return _shell("<h1>%s: the dash gallery</h1>" % html.escape(title, quote=False),
                       html.escape(text, quote=False), 1, OVERVIEW + name, pages, body,
                       GALLERY_NOTE, cls="wide", script=SEARCH_JS)

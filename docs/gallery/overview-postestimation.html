@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'sha256-K/iiX6mmfrZkJN/hOo4qAj4zFKfnZoegXDGncQgKifI='; style-src 'sha256-J97Kk7YD4FJQ0StTlZ+k41ncjEOG9FRa88JPGzGa4CU='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'sha256-MIbg1IvxsHZxcMeGaAHVPQD8b9Aj2S9ofneQd3Bxg6Q='; style-src 'sha256-wCyPgikczTSS2cCUQUBki0ZpZM+USsNeg7+HNeNDXQc='; base-uri 'none'; form-action 'none'">
 <title>Postestimation graphs: the dash gallery</title>
-<meta name="description" content="Graphs drawn from a fitted model or from margins: residual and leverage plots, ROC curves, margins and coefficient plots. 30 examples of 19 graph commands.">
+<meta name="description" content="Graphs drawn from the results of a fitted model. 46 examples of 24 graph commands.">
 <style>
 :root{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--panel:#f6f8fa;
 --accent:#0b5cad;--accent-fg:#ffffff;--code:#eff2f5}
@@ -106,6 +106,7 @@ color:var(--fg);background:var(--bg);border:2px solid var(--accent);border-radiu
 .search input:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .search p{margin:8px 0 0;min-height:1.6em;color:var(--muted)}
 .group p{max-width:none}
+.sub h3{margin:24px 0 0;color:var(--muted)}
 .cards{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px;
 grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .cards li{max-width:none}
@@ -136,19 +137,21 @@ footer div{margin:0 auto;padding:16px 24px}
 <p class="overview"><a href="../gallery/">Gallery overview: every graph command, with search</a></p>
 <ul aria-label="Graph families">
 <li><a href="../gallery/overview-twoway.html">twoway graphs</a></li>
-<li><a href="../gallery/overview-graph.html">graph commands</a></li>
-<li><a href="../gallery/overview-distribution.html">Distribution and diagnostic plots</a></li>
+<li><a href="../gallery/overview-graph.html">Bar, dot, box, pie and matrix</a></li>
+<li><a href="../gallery/overview-distribution.html">Distributional diagnostic plots</a></li>
+<li><a href="../gallery/overview-smoothing.html">Smoothing and densities</a></li>
 <li><a href="../gallery/overview-postestimation.html" aria-current="page">Postestimation graphs</a></li>
-<li><a href="../gallery/overview-timeseries.html">Time-series and panel graphs</a></li>
-<li><a href="../gallery/overview-survival.html">Survival and epidemiology graphs</a></li>
-<li><a href="../gallery/overview-quality.html">Quality-control charts</a></li>
-<li><a href="../gallery/overview-multivariate.html">Multivariate graphs</a></li>
-<li><a href="../gallery/overview-meta.html">Meta-analysis graphs</a></li>
-<li><a href="../gallery/overview-power.html">Power, precision and lasso graphs</a></li>
-<li><a href="../gallery/overview-causal.html">Treatment-effect graphs</a></li>
-<li><a href="../gallery/overview-bayes.html">Item-response and Bayesian graphs</a></li>
+<li><a href="../gallery/overview-panel.html">Panel/time series</a></li>
+<li><a href="../gallery/overview-survival.html">Survival analysis</a></li>
+<li><a href="../gallery/overview-roc.html">ROC analysis</a></li>
+<li><a href="../gallery/overview-multivariate.html">Multivariate analysis</a></li>
+<li><a href="../gallery/overview-meta.html">Meta-analysis</a></li>
+<li><a href="../gallery/overview-quality.html">Quality control</a></li>
+<li><a href="../gallery/overview-bayes.html">Bayesian model diagnostics</a></li>
+<li><a href="../gallery/overview-power.html">Power and precision</a></li>
+<li><a href="../gallery/overview-epi.html">Epidemiology and pharmacokinetics</a></li>
 <li><a href="../gallery/overview-maps.html">Maps</a></li>
-<li><a href="../gallery/overview-own.html">Graph types Stata does not have</a></li>
+<li><a href="../gallery/overview-own.html">dash-exclusive graphs</a></li>
 </ul>
 </div>
 </details>
@@ -163,12 +166,14 @@ footer div{margin:0 auto;padding:16px 24px}
 <section class="hero">
 <p class="crumb"><a href="./">Gallery</a></p>
 <h1>Postestimation graphs</h1>
-<p class="lead">Graphs drawn from a fitted model or from margins: residual and leverage plots, ROC curves, margins and coefficient plots. 30 examples of 19 graph commands.</p>
+<p class="lead">Graphs drawn from the results of a fitted model. 46 examples of 24 graph commands.</p>
 <div class="search" hidden><label for="q">Find a graph command</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="scatter, bar, network ..."><p id="found" role="status" aria-live="polite"></p></div>
 </section>
 <section class="group">
 <h2 id="postestimation">The commands</h2>
 <p>Each opens the command's page of examples.</p>
+<div class="sub">
+<h3>Regression diagnostics</h3>
 <ul class="cards">
 <li data-stata="rvfplot" data-dash="dash rvfplot"><a class="card" href="rvfplot.html"><img loading="lazy" src="svg/family-rvfplot-4ab52d71-twoway.svg" alt=""><span class="cmd">rvfplot</span><span class="count">1 paired example &middot; dash rvfplot</span></a></li>
 <li data-stata="rvpplot" data-dash="dash rvpplot"><a class="card" href="rvpplot.html"><img loading="lazy" src="svg/family-rvpplot-3826a29e-twoway.svg" alt=""><span class="cmd">rvpplot</span><span class="count">1 paired example &middot; dash rvpplot</span></a></li>
@@ -177,19 +182,55 @@ footer div{margin:0 auto;padding:16px 24px}
 <li data-stata="cprplot" data-dash="dash cprplot"><a class="card" href="cprplot.html"><img loading="lazy" src="svg/family-cprplot-d790e2d3-twoway.svg" alt=""><span class="cmd">cprplot</span><span class="count">1 paired example &middot; dash cprplot</span></a></li>
 <li data-stata="acprplot" data-dash="dash acprplot"><a class="card" href="acprplot.html"><img loading="lazy" src="svg/family-acprplot-9fff6fe7-twoway.svg" alt=""><span class="cmd">acprplot</span><span class="count">1 paired example &middot; dash acprplot</span></a></li>
 <li data-stata="lvr2plot" data-dash="dash lvr2plot"><a class="card" href="lvr2plot.html"><img loading="lazy" src="svg/family-lvr2plot-fc95fa66-twoway.svg" alt=""><span class="cmd">lvr2plot</span><span class="count">1 paired example &middot; dash lvr2plot</span></a></li>
-<li data-stata="lroc" data-dash="dash lroc"><a class="card" href="lroc.html"><img loading="lazy" src="svg/family-lroc-7cb5f41f-twoway.svg" alt=""><span class="cmd">lroc</span><span class="count">1 paired example &middot; dash lroc</span></a></li>
-<li data-stata="lsens" data-dash="dash lsens"><a class="card" href="lsens.html"><img loading="lazy" src="svg/family-lsens-804b8e18-twoway.svg" alt=""><span class="cmd">lsens</span><span class="count">1 paired example &middot; dash lsens</span></a></li>
-<li data-stata="roctab" data-dash="dash roctab"><a class="card" href="roctab.html"><img loading="lazy" src="svg/family-roctab-1e107535-twoway.svg" alt=""><span class="cmd">roctab</span><span class="count">1 paired example &middot; dash roctab</span></a></li>
-<li data-stata="roccomp" data-dash="dash roccomp"><a class="card" href="roccomp.html"><img loading="lazy" src="svg/family-roccomp-ea4af39e-twoway.svg" alt=""><span class="cmd">roccomp</span><span class="count">2 paired examples &middot; dash roccomp</span></a></li>
-<li data-stata="rocplot" data-dash="dash rocplot"><a class="card" href="rocplot.html"><img loading="lazy" src="svg/family-rocplot-43d9876a-twoway.svg" alt=""><span class="cmd">rocplot</span><span class="count">1 paired example &middot; dash rocplot</span></a></li>
-<li data-stata="rocregplot" data-dash="dash rocregplot"><a class="card" href="rocregplot.html"><img loading="lazy" src="svg/family-rocregplot-c760f641-twoway.svg" alt=""><span class="cmd">rocregplot</span><span class="count">1 paired example &middot; dash rocregplot</span></a></li>
+</ul>
+</div>
+<div class="sub">
+<h3>Margins and fitted curves</h3>
+<ul class="cards">
+<li data-stata="marginsplot" data-dash="dash marginsplot"><a class="card" href="marginsplot.html"><img loading="lazy" src="svg/family-marginsplot-a81d78cd-twoway.svg" alt=""><span class="cmd">marginsplot</span><span class="count">11 paired examples &middot; dash marginsplot</span></a></li>
 <li data-stata="npgraph" data-dash="dash npgraph"><a class="card" href="npgraph.html"><img loading="lazy" src="svg/family-npgraph-5f6a5a3a-twoway.svg" alt=""><span class="cmd">npgraph</span><span class="count">1 paired example &middot; dash npgraph</span></a></li>
 <li data-stata="fracplot" data-dash="dash fracplot"><a class="card" href="fracplot.html"><img loading="lazy" src="svg/family-fracplot-2fe31013-twoway.svg" alt=""><span class="cmd">fracplot</span><span class="count">1 paired example &middot; dash fracplot</span></a></li>
 <li data-stata="fp plot" data-dash="dash fp plot"><a class="card" href="fpplot.html"><img loading="lazy" src="svg/family-fpplot-61611ed8-twoway.svg" alt=""><span class="cmd">fp plot</span><span class="count">1 paired example &middot; dash fp plot</span></a></li>
-<li data-stata="marginsplot" data-dash="dash marginsplot"><a class="card" href="marginsplot.html"><img loading="lazy" src="svg/family-marginsplot-a81d78cd-twoway.svg" alt=""><span class="cmd">marginsplot</span><span class="count">11 paired examples &middot; dash marginsplot</span></a></li>
+</ul>
+</div>
+<div class="sub">
+<h3>Quantile regression</h3>
+<ul class="cards">
 <li data-stata="estat coefplot" data-dash="dash estat coefplot"><a class="card" href="estatcoefplot.html"><img loading="lazy" src="svg/family-estatcoefplot-fa76c2bb-twoway.svg" alt=""><span class="cmd">estat coefplot</span><span class="count">1 paired example &middot; dash estat coefplot</span></a></li>
 <li data-stata="estat waldplot" data-dash="dash estat waldplot"><a class="card" href="estatwaldplot.html"><img loading="lazy" src="svg/family-estatwaldplot-ed36a785-twoway.svg" alt=""><span class="cmd">estat waldplot</span><span class="count">1 paired example &middot; dash estat waldplot</span></a></li>
 </ul>
+</div>
+<div class="sub">
+<h3>Lasso</h3>
+<ul class="cards">
+<li data-stata="coefpath" data-dash="dash coefpath"><a class="card" href="coefpath.html"><img loading="lazy" src="svg/family-coefpath-fdedbc0f-twoway.svg" alt=""><span class="cmd">coefpath</span><span class="count">2 paired examples &middot; dash coefpath</span></a></li>
+<li data-stata="cvplot" data-dash="dash cvplot"><a class="card" href="cvplot.html"><img loading="lazy" src="svg/family-cvplot-aa61aa4e-twoway.svg" alt=""><span class="cmd">cvplot</span><span class="count">2 paired examples &middot; dash cvplot</span></a></li>
+<li data-stata="bicplot" data-dash="dash bicplot"><a class="card" href="bicplot.html"><img loading="lazy" src="svg/family-bicplot-bac3752b-twoway.svg" alt=""><span class="cmd">bicplot</span><span class="count">1 paired example &middot; dash bicplot</span></a></li>
+</ul>
+</div>
+<div class="sub">
+<h3>Treatment effects</h3>
+<ul class="cards">
+<li data-stata="teffects overlap" data-dash="dash teffects overlap"><a class="card" href="teffectsoverlap.html"><img loading="lazy" src="svg/family-teffectsoverlap-bdc534f3-twoway.svg" alt=""><span class="cmd">teffects overlap</span><span class="count">2 paired examples &middot; dash teffects overlap</span></a></li>
+<li data-stata="tebalance density" data-dash="dash tebalance density"><a class="card" href="tebalancedensity.html"><img loading="lazy" src="svg/family-tebalancedensity-b7252d2d-twoway.svg" alt=""><span class="cmd">tebalance density</span><span class="count">2 paired examples &middot; dash tebalance density</span></a></li>
+<li data-stata="tebalance box" data-dash="dash tebalance box"><a class="card" href="tebalancebox.html"><img loading="lazy" src="svg/family-tebalancebox-860d640c-twoway.svg" alt=""><span class="cmd">tebalance box</span><span class="count">2 paired examples &middot; dash tebalance box</span></a></li>
+<li data-stata="lateoverlap" data-dash="dash lateoverlap"><a class="card" href="lateoverlap.html"><img loading="lazy" src="svg/family-lateoverlap-9729f0e7-twoway.svg" alt=""><span class="cmd">lateoverlap</span><span class="count">1 paired example &middot; dash lateoverlap</span></a></li>
+<li data-stata="latebalance density" data-dash="dash latebalance density"><a class="card" href="latebaldensity.html"><img loading="lazy" src="svg/family-latebaldensity-be5adcb1-twoway.svg" alt=""><span class="cmd">latebalance density</span><span class="count">1 paired example &middot; dash latebalance density</span></a></li>
+<li data-stata="categraph" data-dash="dash categraph"><a class="card" href="categraph.html"><img loading="lazy" src="svg/family-categraph-b89961ea-twoway.svg" alt=""><span class="cmd">categraph</span><span class="count">3 paired examples &middot; dash categraph</span></a></li>
+</ul>
+</div>
+<div class="sub">
+<h3>Mediation</h3>
+<ul class="cards">
+<li data-stata="estat effectsplot" data-dash="dash estat effectsplot"><a class="card" href="estateffectsplot.html"><img loading="lazy" src="svg/family-estateffectsplot-8ccf3403-twoway.svg" alt=""><span class="cmd">estat effectsplot</span><span class="count">1 paired example &middot; dash estat effectsplot</span></a></li>
+</ul>
+</div>
+<div class="sub">
+<h3>Item response</h3>
+<ul class="cards">
+<li data-stata="irtgraph" data-dash="dash irtgraph"><a class="card" href="irtgraph.html"><img loading="lazy" src="svg/family-irtgraph-f50dce20-twoway.svg" alt=""><span class="cmd">irtgraph</span><span class="count">6 paired examples &middot; dash irtgraph</span></a></li>
+</ul>
+</div>
 </section>
 </main>
 <footer><div>Each page is a dash build of examples of Stata's graph commands: Stata's own graph of each command beside the live graph dash draws from it. The pages of the graph types Stata does not have hold dash's graph alone. <a href="../">Home</a> &middot; <a href="../gallery/">Gallery</a> &middot; <a href="../guide/">Guide</a> &middot; <a href="https://github.com/wbuchanan/dash">Source and issues on GitHub</a></div></footer>
@@ -197,7 +238,7 @@ footer div{margin:0 auto;padding:16px 24px}
 var box=document.querySelector(".search");if(!box)return;box.hidden=false;
 var q=document.getElementById("q"),out=document.getElementById("found");
 var cards=[].slice.call(document.querySelectorAll(".cards li"));
-var groups=[].slice.call(document.querySelectorAll(".group"));
+var groups=[].slice.call(document.querySelectorAll(".group,.sub"));
 function has(c,name,t){var w=c.getAttribute(name);return !!w&&(" "+w).indexOf(" "+t)>=0;}
 function run(){
 var t=q.value.toLowerCase().replace(/\s+/g," ").replace(/^ /,"");var n=0;

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'sha256-K/iiX6mmfrZkJN/hOo4qAj4zFKfnZoegXDGncQgKifI='; style-src 'sha256-J97Kk7YD4FJQ0StTlZ+k41ncjEOG9FRa88JPGzGa4CU='; base-uri 'none'; form-action 'none'">
-<title>Meta-analysis graphs: the dash gallery</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'sha256-MIbg1IvxsHZxcMeGaAHVPQD8b9Aj2S9ofneQd3Bxg6Q='; style-src 'sha256-wCyPgikczTSS2cCUQUBki0ZpZM+USsNeg7+HNeNDXQc='; base-uri 'none'; form-action 'none'">
+<title>Meta-analysis: the dash gallery</title>
 <meta name="description" content="Forest, funnel, L&#x27;Abbe, Galbraith and bubble plots. 13 examples of 5 graph commands.">
 <style>
 :root{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--panel:#f6f8fa;
@@ -106,6 +106,7 @@ color:var(--fg);background:var(--bg);border:2px solid var(--accent);border-radiu
 .search input:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .search p{margin:8px 0 0;min-height:1.6em;color:var(--muted)}
 .group p{max-width:none}
+.sub h3{margin:24px 0 0;color:var(--muted)}
 .cards{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px;
 grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .cards li{max-width:none}
@@ -136,19 +137,21 @@ footer div{margin:0 auto;padding:16px 24px}
 <p class="overview"><a href="../gallery/">Gallery overview: every graph command, with search</a></p>
 <ul aria-label="Graph families">
 <li><a href="../gallery/overview-twoway.html">twoway graphs</a></li>
-<li><a href="../gallery/overview-graph.html">graph commands</a></li>
-<li><a href="../gallery/overview-distribution.html">Distribution and diagnostic plots</a></li>
+<li><a href="../gallery/overview-graph.html">Bar, dot, box, pie and matrix</a></li>
+<li><a href="../gallery/overview-distribution.html">Distributional diagnostic plots</a></li>
+<li><a href="../gallery/overview-smoothing.html">Smoothing and densities</a></li>
 <li><a href="../gallery/overview-postestimation.html">Postestimation graphs</a></li>
-<li><a href="../gallery/overview-timeseries.html">Time-series and panel graphs</a></li>
-<li><a href="../gallery/overview-survival.html">Survival and epidemiology graphs</a></li>
-<li><a href="../gallery/overview-quality.html">Quality-control charts</a></li>
-<li><a href="../gallery/overview-multivariate.html">Multivariate graphs</a></li>
-<li><a href="../gallery/overview-meta.html" aria-current="page">Meta-analysis graphs</a></li>
-<li><a href="../gallery/overview-power.html">Power, precision and lasso graphs</a></li>
-<li><a href="../gallery/overview-causal.html">Treatment-effect graphs</a></li>
-<li><a href="../gallery/overview-bayes.html">Item-response and Bayesian graphs</a></li>
+<li><a href="../gallery/overview-panel.html">Panel/time series</a></li>
+<li><a href="../gallery/overview-survival.html">Survival analysis</a></li>
+<li><a href="../gallery/overview-roc.html">ROC analysis</a></li>
+<li><a href="../gallery/overview-multivariate.html">Multivariate analysis</a></li>
+<li><a href="../gallery/overview-meta.html" aria-current="page">Meta-analysis</a></li>
+<li><a href="../gallery/overview-quality.html">Quality control</a></li>
+<li><a href="../gallery/overview-bayes.html">Bayesian model diagnostics</a></li>
+<li><a href="../gallery/overview-power.html">Power and precision</a></li>
+<li><a href="../gallery/overview-epi.html">Epidemiology and pharmacokinetics</a></li>
 <li><a href="../gallery/overview-maps.html">Maps</a></li>
-<li><a href="../gallery/overview-own.html">Graph types Stata does not have</a></li>
+<li><a href="../gallery/overview-own.html">dash-exclusive graphs</a></li>
 </ul>
 </div>
 </details>
@@ -162,13 +165,14 @@ footer div{margin:0 auto;padding:16px 24px}
 <main>
 <section class="hero">
 <p class="crumb"><a href="./">Gallery</a></p>
-<h1>Meta-analysis graphs</h1>
+<h1>Meta-analysis</h1>
 <p class="lead">Forest, funnel, L'Abbe, Galbraith and bubble plots. 13 examples of 5 graph commands.</p>
 <div class="search" hidden><label for="q">Find a graph command</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="scatter, bar, network ..."><p id="found" role="status" aria-live="polite"></p></div>
 </section>
 <section class="group">
 <h2 id="meta">The commands</h2>
 <p>Each opens the command's page of examples.</p>
+<div class="sub">
 <ul class="cards">
 <li data-stata="meta forestplot" data-dash="dash meta forestplot"><a class="card" href="metaforestplot.html"><img loading="lazy" src="svg/family-metaforestplot-101ff1de-twoway.svg" alt=""><span class="cmd">meta forestplot</span><span class="count">7 paired examples &middot; dash meta forestplot</span></a></li>
 <li data-stata="meta funnelplot" data-dash="dash meta funnelplot"><a class="card" href="metafunnelplot.html"><img loading="lazy" src="svg/family-metafunnelplot-c1c65f6e-twoway.svg" alt=""><span class="cmd">meta funnelplot</span><span class="count">3 paired examples &middot; dash meta funnelplot</span></a></li>
@@ -176,6 +180,7 @@ footer div{margin:0 auto;padding:16px 24px}
 <li data-stata="meta galbraithplot" data-dash="dash meta galbraithplot"><a class="card" href="metagalbraithplot.html"><img loading="lazy" src="svg/family-metagalbraithplot-012adf9a-twoway.svg" alt=""><span class="cmd">meta galbraithplot</span><span class="count">1 paired example &middot; dash meta galbraithplot</span></a></li>
 <li data-stata="estat bubbleplot" data-dash="dash estat bubbleplot"><a class="card" href="estatbubbleplot.html"><img loading="lazy" src="svg/family-estatbubbleplot-a8ad2aa0-twoway.svg" alt=""><span class="cmd">estat bubbleplot</span><span class="count">1 paired example &middot; dash estat bubbleplot</span></a></li>
 </ul>
+</div>
 </section>
 </main>
 <footer><div>Each page is a dash build of examples of Stata's graph commands: Stata's own graph of each command beside the live graph dash draws from it. The pages of the graph types Stata does not have hold dash's graph alone. <a href="../">Home</a> &middot; <a href="../gallery/">Gallery</a> &middot; <a href="../guide/">Guide</a> &middot; <a href="https://github.com/wbuchanan/dash">Source and issues on GitHub</a></div></footer>
@@ -183,7 +188,7 @@ footer div{margin:0 auto;padding:16px 24px}
 var box=document.querySelector(".search");if(!box)return;box.hidden=false;
 var q=document.getElementById("q"),out=document.getElementById("found");
 var cards=[].slice.call(document.querySelectorAll(".cards li"));
-var groups=[].slice.call(document.querySelectorAll(".group"));
+var groups=[].slice.call(document.querySelectorAll(".group,.sub"));
 function has(c,name,t){var w=c.getAttribute(name);return !!w&&(" "+w).indexOf(" "+t)>=0;}
 function run(){
 var t=q.value.toLowerCase().replace(/\s+/g," ").replace(/^ /,"");var n=0;

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'sha256-K/iiX6mmfrZkJN/hOo4qAj4zFKfnZoegXDGncQgKifI='; style-src 'sha256-J97Kk7YD4FJQ0StTlZ+k41ncjEOG9FRa88JPGzGa4CU='; base-uri 'none'; form-action 'none'">
-<title>Power, precision and lasso graphs: the dash gallery</title>
-<meta name="description" content="Power and sample-size curves, confidence-interval widths, group sequential designs, and the lasso&#x27;s coefficient paths and selection plots. 14 examples of 7 graph commands.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'sha256-MIbg1IvxsHZxcMeGaAHVPQD8b9Aj2S9ofneQd3Bxg6Q='; style-src 'sha256-wCyPgikczTSS2cCUQUBki0ZpZM+USsNeg7+HNeNDXQc='; base-uri 'none'; form-action 'none'">
+<title>Power and precision: the dash gallery</title>
+<meta name="description" content="Power and sample-size curves, confidence-interval widths and group sequential designs. 9 examples of 4 graph commands.">
 <style>
 :root{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--panel:#f6f8fa;
 --accent:#0b5cad;--accent-fg:#ffffff;--code:#eff2f5}
@@ -106,6 +106,7 @@ color:var(--fg);background:var(--bg);border:2px solid var(--accent);border-radiu
 .search input:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .search p{margin:8px 0 0;min-height:1.6em;color:var(--muted)}
 .group p{max-width:none}
+.sub h3{margin:24px 0 0;color:var(--muted)}
 .cards{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px;
 grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .cards li{max-width:none}
@@ -136,19 +137,21 @@ footer div{margin:0 auto;padding:16px 24px}
 <p class="overview"><a href="../gallery/">Gallery overview: every graph command, with search</a></p>
 <ul aria-label="Graph families">
 <li><a href="../gallery/overview-twoway.html">twoway graphs</a></li>
-<li><a href="../gallery/overview-graph.html">graph commands</a></li>
-<li><a href="../gallery/overview-distribution.html">Distribution and diagnostic plots</a></li>
+<li><a href="../gallery/overview-graph.html">Bar, dot, box, pie and matrix</a></li>
+<li><a href="../gallery/overview-distribution.html">Distributional diagnostic plots</a></li>
+<li><a href="../gallery/overview-smoothing.html">Smoothing and densities</a></li>
 <li><a href="../gallery/overview-postestimation.html">Postestimation graphs</a></li>
-<li><a href="../gallery/overview-timeseries.html">Time-series and panel graphs</a></li>
-<li><a href="../gallery/overview-survival.html">Survival and epidemiology graphs</a></li>
-<li><a href="../gallery/overview-quality.html">Quality-control charts</a></li>
-<li><a href="../gallery/overview-multivariate.html">Multivariate graphs</a></li>
-<li><a href="../gallery/overview-meta.html">Meta-analysis graphs</a></li>
-<li><a href="../gallery/overview-power.html" aria-current="page">Power, precision and lasso graphs</a></li>
-<li><a href="../gallery/overview-causal.html">Treatment-effect graphs</a></li>
-<li><a href="../gallery/overview-bayes.html">Item-response and Bayesian graphs</a></li>
+<li><a href="../gallery/overview-panel.html">Panel/time series</a></li>
+<li><a href="../gallery/overview-survival.html">Survival analysis</a></li>
+<li><a href="../gallery/overview-roc.html">ROC analysis</a></li>
+<li><a href="../gallery/overview-multivariate.html">Multivariate analysis</a></li>
+<li><a href="../gallery/overview-meta.html">Meta-analysis</a></li>
+<li><a href="../gallery/overview-quality.html">Quality control</a></li>
+<li><a href="../gallery/overview-bayes.html">Bayesian model diagnostics</a></li>
+<li><a href="../gallery/overview-power.html" aria-current="page">Power and precision</a></li>
+<li><a href="../gallery/overview-epi.html">Epidemiology and pharmacokinetics</a></li>
 <li><a href="../gallery/overview-maps.html">Maps</a></li>
-<li><a href="../gallery/overview-own.html">Graph types Stata does not have</a></li>
+<li><a href="../gallery/overview-own.html">dash-exclusive graphs</a></li>
 </ul>
 </div>
 </details>
@@ -162,22 +165,21 @@ footer div{margin:0 auto;padding:16px 24px}
 <main>
 <section class="hero">
 <p class="crumb"><a href="./">Gallery</a></p>
-<h1>Power, precision and lasso graphs</h1>
-<p class="lead">Power and sample-size curves, confidence-interval widths, group sequential designs, and the lasso's coefficient paths and selection plots. 14 examples of 7 graph commands.</p>
+<h1>Power and precision</h1>
+<p class="lead">Power and sample-size curves, confidence-interval widths and group sequential designs. 9 examples of 4 graph commands.</p>
 <div class="search" hidden><label for="q">Find a graph command</label><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="scatter, bar, network ..."><p id="found" role="status" aria-live="polite"></p></div>
 </section>
 <section class="group">
 <h2 id="power">The commands</h2>
 <p>Each opens the command's page of examples.</p>
+<div class="sub">
 <ul class="cards">
 <li data-stata="power" data-dash="dash power"><a class="card" href="power.html"><img loading="lazy" src="svg/family-power-bc1cc22f-twoway.svg" alt=""><span class="cmd">power</span><span class="count">4 paired examples &middot; dash power</span></a></li>
 <li data-stata="ciwidth" data-dash="dash ciwidth"><a class="card" href="ciwidth.html"><img loading="lazy" src="svg/family-ciwidth-1767eb69-twoway.svg" alt=""><span class="cmd">ciwidth</span><span class="count">1 paired example &middot; dash ciwidth</span></a></li>
 <li data-stata="gsdesign" data-dash="dash gsdesign"><a class="card" href="gsdesign.html"><img loading="lazy" src="svg/family-gsdesign-a312fe87-twoway.svg" alt=""><span class="cmd">gsdesign</span><span class="count">2 paired examples &middot; dash gsdesign</span></a></li>
 <li data-stata="gsbounds" data-dash="dash gsbounds"><a class="card" href="gsbounds.html"><img loading="lazy" src="svg/family-gsbounds-6cde286d-twoway.svg" alt=""><span class="cmd">gsbounds</span><span class="count">2 paired examples &middot; dash gsbounds</span></a></li>
-<li data-stata="coefpath" data-dash="dash coefpath"><a class="card" href="coefpath.html"><img loading="lazy" src="svg/family-coefpath-fdedbc0f-twoway.svg" alt=""><span class="cmd">coefpath</span><span class="count">2 paired examples &middot; dash coefpath</span></a></li>
-<li data-stata="cvplot" data-dash="dash cvplot"><a class="card" href="cvplot.html"><img loading="lazy" src="svg/family-cvplot-aa61aa4e-twoway.svg" alt=""><span class="cmd">cvplot</span><span class="count">2 paired examples &middot; dash cvplot</span></a></li>
-<li data-stata="bicplot" data-dash="dash bicplot"><a class="card" href="bicplot.html"><img loading="lazy" src="svg/family-bicplot-bac3752b-twoway.svg" alt=""><span class="cmd">bicplot</span><span class="count">1 paired example &middot; dash bicplot</span></a></li>
 </ul>
+</div>
 </section>
 </main>
 <footer><div>Each page is a dash build of examples of Stata's graph commands: Stata's own graph of each command beside the live graph dash draws from it. The pages of the graph types Stata does not have hold dash's graph alone. <a href="../">Home</a> &middot; <a href="../gallery/">Gallery</a> &middot; <a href="../guide/">Guide</a> &middot; <a href="https://github.com/wbuchanan/dash">Source and issues on GitHub</a></div></footer>
@@ -185,7 +187,7 @@ footer div{margin:0 auto;padding:16px 24px}
 var box=document.querySelector(".search");if(!box)return;box.hidden=false;
 var q=document.getElementById("q"),out=document.getElementById("found");
 var cards=[].slice.call(document.querySelectorAll(".cards li"));
-var groups=[].slice.call(document.querySelectorAll(".group"));
+var groups=[].slice.call(document.querySelectorAll(".group,.sub"));
 function has(c,name,t){var w=c.getAttribute(name);return !!w&&(" "+w).indexOf(" "+t)>=0;}
 function run(){
 var t=q.value.toLowerCase().replace(/\s+/g," ").replace(/^ /,"");var n=0;

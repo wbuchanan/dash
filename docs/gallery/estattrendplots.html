@@ -1026,6 +1026,7 @@ color:var(--fg);background:var(--bg);border:2px solid var(--accent);border-radiu
 .search input:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .search p{margin:8px 0 0;min-height:1.6em;color:var(--muted)}
 .group p{max-width:none}
+.sub h3{margin:24px 0 0;color:var(--muted)}
 .cards{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:16px;
 grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .cards li{max-width:none}
@@ -1058,19 +1059,21 @@ footer div{margin:0 auto;padding:16px 24px}
 <p class="overview"><a href="../gallery/">Gallery overview: every graph command, with search</a></p>
 <ul aria-label="Graph families">
 <li><a href="../gallery/overview-twoway.html">twoway graphs</a></li>
-<li><a href="../gallery/overview-graph.html">graph commands</a></li>
-<li><a href="../gallery/overview-distribution.html">Distribution and diagnostic plots</a></li>
+<li><a href="../gallery/overview-graph.html">Bar, dot, box, pie and matrix</a></li>
+<li><a href="../gallery/overview-distribution.html">Distributional diagnostic plots</a></li>
+<li><a href="../gallery/overview-smoothing.html">Smoothing and densities</a></li>
 <li><a href="../gallery/overview-postestimation.html">Postestimation graphs</a></li>
-<li><a href="../gallery/overview-timeseries.html">Time-series and panel graphs</a></li>
-<li><a href="../gallery/overview-survival.html">Survival and epidemiology graphs</a></li>
-<li><a href="../gallery/overview-quality.html">Quality-control charts</a></li>
-<li><a href="../gallery/overview-multivariate.html">Multivariate graphs</a></li>
-<li><a href="../gallery/overview-meta.html">Meta-analysis graphs</a></li>
-<li><a href="../gallery/overview-power.html">Power, precision and lasso graphs</a></li>
-<li><a href="../gallery/overview-causal.html" aria-current="page">Treatment-effect graphs</a></li>
-<li><a href="../gallery/overview-bayes.html">Item-response and Bayesian graphs</a></li>
+<li><a href="../gallery/overview-panel.html" aria-current="page">Panel/time series</a></li>
+<li><a href="../gallery/overview-survival.html">Survival analysis</a></li>
+<li><a href="../gallery/overview-roc.html">ROC analysis</a></li>
+<li><a href="../gallery/overview-multivariate.html">Multivariate analysis</a></li>
+<li><a href="../gallery/overview-meta.html">Meta-analysis</a></li>
+<li><a href="../gallery/overview-quality.html">Quality control</a></li>
+<li><a href="../gallery/overview-bayes.html">Bayesian model diagnostics</a></li>
+<li><a href="../gallery/overview-power.html">Power and precision</a></li>
+<li><a href="../gallery/overview-epi.html">Epidemiology and pharmacokinetics</a></li>
 <li><a href="../gallery/overview-maps.html">Maps</a></li>
-<li><a href="../gallery/overview-own.html">Graph types Stata does not have</a></li>
+<li><a href="../gallery/overview-own.html">dash-exclusive graphs</a></li>
 </ul>
 </div>
 </details>
@@ -1082,7 +1085,7 @@ footer div{margin:0 auto;padding:16px 24px}
 </nav>
 </header>
 <main>
-<p class="crumb"><a href="./">Gallery</a> &rsaquo; <a href="overview-causal.html">Treatment-effect graphs</a></p>
+<p class="crumb"><a href="./">Gallery</a> &rsaquo; <a href="overview-panel.html">Panel/time series</a></p>
 <!-- dash-site:hero -->
 <section class="hero">
 <h1>estat trendplots beside dash</h1>

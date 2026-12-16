@@ -835,7 +835,17 @@ class TestOverviews:
             "hbar": {"n": 2, "parts": 1, "svg": "svg/%s-twoway.svg" % rows[1]["id"]},
             "treemap": {"n": 1, "parts": 1, "svg": None}}
         assert [(n, t) for n, _title, _lead, t in pi.group_cards(cards)] == [
-            ("twoway", ["line", "scatter"]), ("graph", ["hbar"]), ("own", ["treemap"])]
+            ("twoway", [(None, ["line", "scatter"])]), ("graph", [(None, ["hbar"])]),
+            ("own", [(None, ["treemap"])])]
+        # A family in parts keeps the subheadings that hold a page.
+        some = dict.fromkeys(("rvfplot", "coefpath", "cvplot", "xtline"), cards["line"])
+        assert [(n, t) for n, _title, _lead, t in pi.group_cards(some)] == [
+            ("postestimation", [("Regression diagnostics", ["rvfplot"]),
+                                ("Lasso", ["coefpath", "cvplot"])]),
+            ("panel", [("Panel data", ["xtline"])])]
+        section = "\n".join(pi._cards_section("panel", "T", "L", [("Panel data", ["xtline"])],
+                                              some, False))
+        assert '<div class="sub">\n<h3>Panel data</h3>\n<ul class="cards">' in section
         front = (g / "index.html").read_text(encoding="utf-8")
         card = re.compile(r'<li data-stata="([^"]*)" data-dash="([^"]*)">'
                           r'<a class="card" href="([^"]+)">(<img[^>]*>|<span class="nopic">'
@@ -868,7 +878,7 @@ class TestOverviews:
         assert [m[2] for m in card.findall(own)] == ["treemap.html"]
         assert re.findall(r'<li><a href="\.\./gallery/overview-own\.html"'
                           r'( aria-current="page")?>', own) == [' aria-current="page"']
-        assert "<h1>Graph types Stata does not have</h1>" in own
+        assert "<h1>dash-exclusive graphs</h1>" in own
         with pytest.raises(ValueError, match="no page of the family"):
             pi.overview_page("maps", cards, pi.read_gallery_pages(str(g)))
 
@@ -878,11 +888,17 @@ class TestOverviews:
         assert pi.command_of("histogramcmd") == ("histogram", "dash histogram")
         assert pi.command_of("stsgraph") == ("sts graph", "dash sts graph")
         assert pi.command_of("network") == (None, "dash network")
-        assert [pi.group_of(p) for p in ("scatter-3", "pie", "rvfplot", "map", "donut")] == [
-            "twoway", "graph", "postestimation", "maps", "own"]
+        # 16dec2026 (the maintainer's groups): lasso is postestimation; an
+        # estat plot goes with the command it follows; Bayesian graphs and
+        # power and precision have families of their own.
+        assert [pi.group_of(p) for p in (
+            "scatter-3", "pie", "rvfplot", "map", "donut", "coefpath", "estatgrangerplot",
+            "estatphtest", "estatbubbleplot", "bmagraph", "gsdesign", "irfgraph")] == [
+            "twoway", "graph", "postestimation", "maps", "own", "postestimation", "panel",
+            "survival", "meta", "bayes", "power", "panel"]
         # Every page of Stata's other commands and of dash's own types is
         # in exactly one family.
-        held = [pt for _n, _t, _l, types in pi.GROUPS[1:] for pt in types]
+        held = [pt for _n, _t, _l, types in pi.GROUPS[1:] for pt in pi._flat(types)]
         assert sorted(held) == sorted(pi.FAMILY_LABELS)
 
 
@@ -952,7 +968,7 @@ class TestDressPages:
         assert os.listdir(tmp_path / "f") == ["hbar.html"]
         hbar = (tmp_path / "f" / "hbar.html").read_text(encoding="utf-8")
         assert "<title>graph hbar beside dash</title>" in hbar
-        assert '<a href="overview-graph.html">graph commands</a>' in hbar
+        assert '<a href="overview-graph.html">Bar, dot, box, pie and matrix</a>' in hbar
 
 
 class TestSwapIn:
