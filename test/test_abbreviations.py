@@ -24,7 +24,7 @@ silently routes a value to the wrong one (measured: Stata's `syntax` has NO
 ambiguity error — it takes the first matching declaration); and a spelling the
 help documents but no declaration permits is a lie in the manual.
 
-Run:  /opt/homebrew/bin/python3.14 -m pytest test/test_abbreviations.py -v
+Run:  /opt/anaconda3/bin/python3 -m pytest test/test_abbreviations.py -v
 """
 import json
 import os

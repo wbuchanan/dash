@@ -16,7 +16,7 @@
 # alone.  The gate passes only when both halves do.
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-PYTHON="${PYTHON:-python3}"
+PYTHON="${PYTHON:-/opt/anaconda3/bin/python3}"
 dir="$(mktemp -d "${TMPDIR:-/tmp}/dash_release.XXXXXX")" || exit 1
 mkdir -p "$dir/tmp" "$dir/src" "$dir/work"
 

@@ -2,14 +2,15 @@
 #
 # `make check' runs pytest under the Python Stata ships -- c(python_exec),
 # which every Stata-built dashboard is rendered with -- and under the
-# development interpreter, both strict (DASH_STRICT=1: a skip is not a pass,
+# interpreter PYTHON names (Stata's by default), both strict (DASH_STRICT=1: a skip is not a pass,
 # and a drifted environment stops the run before any test), then the
 # certification suite through the console binary.  Any failure or unexpected
 # skip makes it fail.  `make hooks' has `git push' run it first.
 #
 # Stata is run only through the console binary, in batch, started by scripts/stata_batch.sh.
 
-PYTHON      ?= python3
+# Stata's configured Python: every pytest leg runs on it (16dec2026).
+PYTHON      ?= /opt/anaconda3/bin/python3
 STATA_BIN   ?= /usr/local/bin/stata-mp
 PYTEST_ARGS ?= -q -p no:cacheprovider
 # The certification suite's Stata sessions, side by side (1 to 8; WP-30).
@@ -24,11 +25,11 @@ endif
 help:
 	@echo "make check     make test, make test-dev and make cert, in that order"
 	@echo "make test      pytest under Stata's Python, strict"
-	@echo "make test-dev  pytest under the development interpreter ($(PYTHON)), strict"
+	@echo "make test-dev  pytest under $(PYTHON) (Stata's Python unless PYTHON= names another), strict"
 	@echo "make test-release  the release tier, the tests marked release, which make test and make test-dev leave out"
 	@echo "make test-batch  the batch tier (test_mode_parity.py and the files marked batch), which make test, make test-dev and make test-all leave out"
 	@echo "make test-notebook  the notebook tier (tests marked notebook or notebook_e2e) under .venv-notebook's Python, one process; refuses a missing environment or one built on another Python (NB_PY=<path> names it from a worktree)"
-	@echo "make test-all  the batch-end suite: pytest's default tier under the development interpreter, the certification scripts' default tier with the notebook tier less test_notebook_frontends.py beside it, never more than 12 workers at once (PYTEST_WORKERS, default 12; DASH_CERT_SESSIONS, default 8); make release runs what it leaves out"
+	@echo "make test-all  the batch-end suite: pytest's default tier under Stata's Python, the certification scripts' default tier with the notebook tier less test_notebook_frontends.py beside it, never more than 12 workers at once (PYTEST_WORKERS, default 12; DASH_CERT_SESSIONS, default 8); make release runs what it leaves out"
 	@echo "make test-floor  one floor-matrix leg, run by hand (not part of make gate): FLOOR_VENV=<dir> FLOOR_BASELINE=<name>"
 	@echo "make cert      the certification suite, through the console binary, as DASH_CERT_SESSIONS (default 3, 1 to 8) sessions side by side; DASH_CERT_REMEASURE=1 asks twoway again (release)"
 	@echo "make cert-release  the certification suite's release tier alone: the closed work packages' truth scripts (test_wp29_truth to test_wp60_truth), which make cert and make test-all leave out"
@@ -65,9 +66,9 @@ test:
 # its Python 3.11 is the py311 baseline; it sets DEV_STRICT=0
 # DEV_BASELINE=py311.  On the certified machine both keep their defaults.
 DEV_STRICT   ?= 1
-DEV_BASELINE ?= dev
+DEV_BASELINE ?= stata
 test-dev:
-	@echo "pytest under the development interpreter: $(PYTHON)"
+	@echo "pytest under $(PYTHON)"
 	@DASH_STRICT=$(DEV_STRICT) DASH_BASELINE=$(DEV_BASELINE) $(PYTHON) -m pytest test/ $(PYTEST_ARGS)
 
 # The release tier (WP-30 test performance D): the tests marked release --
@@ -75,16 +76,16 @@ test-dev:
 # sweeps, datasets over the size threshold -- which a run of the whole suite
 # leaves out (test/conftest.py).  make release runs it after make check.
 test-release:
-	@echo "pytest's release tier under the development interpreter: $(PYTHON)"
-	@DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=release $(PYTHON) -m pytest test/ -m release $(PYTEST_ARGS)
+	@echo "pytest's release tier under $(PYTHON)"
+	@DASH_STRICT=1 DASH_BASELINE=$(DEV_BASELINE) DASH_TEST_TIER=release $(PYTHON) -m pytest test/ -m release $(PYTEST_ARGS)
 
 # The batch tier: test_mode_parity.py and the files marked batch
 # (moved by WP-50 50-03), which a run of the whole suite leaves out
 # (test/conftest.py).  make release runs it; make test-all did until
 # 22nov2026, when the batch-end suite took 1,255 s against five minutes.
 test-batch:
-	@echo "pytest's batch tier under the development interpreter: $(PYTHON)"
-	@DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=batch $(PYTHON) -m pytest test/ -m batch $(PYTEST_ARGS)
+	@echo "pytest's batch tier under $(PYTHON)"
+	@DASH_STRICT=1 DASH_BASELINE=$(DEV_BASELINE) DASH_TEST_TIER=batch $(PYTHON) -m pytest test/ -m batch $(PYTEST_ARGS)
 
 # WP-51 (PD-51.9): the notebook tier -- the tests marked notebook (IPython,
 # no Stata) and notebook_e2e (a kernel on .venv-notebook, most with
@@ -104,7 +105,7 @@ test-notebook:
 	DASH_NOTEBOOK=1 DASH_STRICT=1 DASH_BASELINE=stata "$$py" -m pytest test/ -m "notebook or notebook_e2e" -n 0 -o cache_dir=.pytest_cache_notebook $(subst -p no:cacheprovider,,$(PYTEST_ARGS))
 
 # The batch-end suite in one command: pytest's default tier under the
-# development interpreter, then the certification scripts' default tier
+# Stata's Python, then the certification scripts' default tier
 # with the notebook tier less its front-end check beside it, never
 # on more than twelve workers at once (scripts/run_all_tests.sh refuses
 # more; eight until 27nov2026).  Run at the end of every batch of work and

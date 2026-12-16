@@ -1,6 +1,6 @@
 #!/bin/sh
 # Run the batch-end test suite -- pytest's default tier under the
-# development interpreter, then the notebook tier (make test-notebook: one
+# Stata's Python, then the notebook tier (make test-notebook: one
 # process under .venv-notebook's Python, WP-51) less its front-end check,
 # beside the certification scripts' default tier -- never using more than
 # DASH_MAX_WORKERS (12, this machine's cores; 8 until 27nov2026) processes
@@ -33,7 +33,8 @@
 # (make test-release) is not part of it.
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-PYTHON="${PYTHON:-python3}"
+PYTHON="${PYTHON:-/opt/anaconda3/bin/python3}"
+base="${DASH_BASELINE:-stata}"
 max="${DASH_MAX_WORKERS:-12}"
 pw="${PYTEST_WORKERS:-12}"
 cs="${DASH_CERT_SESSIONS:-8}"
@@ -54,7 +55,7 @@ fi
 durs="--durations=0 --durations-min=1"
 # The notebook tier's files left to make test-notebook and make release.
 nb_release_only="--ignore=test/test_notebook_frontends.py"
-pytest_cmd="DASH_SUITE_TIMING=<log folder>/pytest_timing.json DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=default FULL_SUITE_RERUN=1 $PYTHON -m pytest test/ -q -p no:cacheprovider -n $pw $durs"
+pytest_cmd="DASH_SUITE_TIMING=<log folder>/pytest_timing.json DASH_STRICT=1 DASH_BASELINE=$base DASH_TEST_TIER=default FULL_SUITE_RERUN=1 $PYTHON -m pytest test/ -q -p no:cacheprovider -n $pw $durs"
 cert_cmd="DASH_CERT_SESSIONS=$cs sh scripts/run_cert_suite.sh"
 nb_cmd="make test-notebook PYTHON=$PYTHON PYTEST_ARGS=\"$durs $nb_release_only\""
 if [ "${DRY_RUN:-}" = 1 ]; then
@@ -71,7 +72,7 @@ out="$(mktemp -d "${TMPDIR:-/tmp}/dash_all_tests.XXXXXX")" || exit 1
 cd "$REPO" || exit 2
 start=$(date +%s)
 t0=$(date +%s)
-DASH_SUITE_TIMING="$out/pytest_timing.json" DASH_STRICT=1 DASH_BASELINE=dev DASH_TEST_TIER=default FULL_SUITE_RERUN=1 "$PYTHON" -m pytest test/ -q -p no:cacheprovider -n "$pw" $durs > "$out/pytest.log" 2>&1
+DASH_SUITE_TIMING="$out/pytest_timing.json" DASH_STRICT=1 DASH_BASELINE="$base" DASH_TEST_TIER=default FULL_SUITE_RERUN=1 "$PYTHON" -m pytest test/ -q -p no:cacheprovider -n "$pw" $durs > "$out/pytest.log" 2>&1
 echo "rc=$? wall=$(( $(date +%s) - t0 ))" > "$out/pytest.rc"
 # WP-51 (PD-51.9): the notebook tier, in one process, beside the
 # certification sessions (27nov2026).
