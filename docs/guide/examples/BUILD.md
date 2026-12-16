@@ -10,7 +10,7 @@ from its row: run make guide to rebuild its page.
 | brush-filter | 4939ca0bcef7f3a9062d7ba55cb40e8ab2396da9dc61ca79db8118bac157a9fc | ddd97071 |
 | distribution | e47b225dc574866103bc76587468075a0420bf4e35b9155b27c60baa4e904dbc | 5e06e85d |
 | effects | 78ba5e3a411867d952de34621186bd199101df88b2b161b21ccc18849e3eed8e | 94d72a4c |
-| explore | 8197511b4f78b384ae9d8525abf220fb029304d936afc363f610211df740648a | ba355590-dirty |
+| explore | 1c9df7d62cff384afc7c2513748252da9d5e728a6c6d73e567cc009e357913dd | 0cd40b9e |
 | filters | f409058c23faee75202e81f3d44437a60c740164aa9f69a572d98413db1e214d | ddd97071 |
 | first-dashboard | fd237d08ac941b4f84ec2a8d13506fbd63120f2c753fa79eaad7e12b4814db8b | ddd97071 |
 | forest | eab6b7b54e4fe076fb6fa6f886ab06c8adedfc1044b859e55265a34e4f74b5e0 | bb2e22d0 |
@@ -22,7 +22,7 @@ from its row: run make guide to rebuild its page.
 | kpi | e5fcbab303b33edef312e3baa6c804df517c3a3cd435281f8bfb1d90c9e564a7 | ddd97071 |
 | linked | cab5cb7231538991c6b4afc3303da7fca01411bca9ee5a9aa1ad6ba12c01d626 | ddd97071 |
 | model | bb1976ef72fc51c4a300e33f4c98584f8dfa649da0ea5c9bd2f30a9fd20698ff | a9c0b9ac |
-| networks-maps | 0b284436d803673161493f6d69b739234d2f612c0e1c19ad975c814263b57df8 | ba355590 |
+| networks-maps | 4b018652c5b8600f2634b76d57510107467997e1aace2fccfcf1820add9c2a72 | 0cd40b9e |
 | own-types | 4dc451e6c268a56685c0554a1cc5584c5d78638c5046244fafaada230e9f8d22 | d8af3535 |
 | quality | 2304bb6c6ba6aeb7670120137e710bbbf1affa3443a4bec86fcfc4ef14fdfe3b | 108c5dcb |
 | survival | 0a579ac596aa51d9549cb11439d1d60b849b6bf35dcfefaaaea721a112df9f15 | 45428412 |
