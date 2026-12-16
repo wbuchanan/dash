@@ -6827,7 +6827,7 @@ def _dash_embed_plan(spec, frame, masks, link_names, filters, csv=False):
             gq_t = _dash_embed_rows_of(gt, frame, masks)
             tplots = gt.get("plots") or []
         extra = [h for h in str(go.get("hover", "") or "").split()
-                 if h in need]
+                 + _dash_tool_click_var(go) if h in need]
         by_raw = str(go.get("by", "") or "").strip()
         if by_raw:
             extra += [v for v in _dash_parse_by(by_raw, warn=False)[0].split()

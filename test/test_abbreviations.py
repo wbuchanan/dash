@@ -410,6 +410,10 @@ _SHARED_SPELLINGS = {
     # WP-31 H2t: dash's own table, bare (TABLE) or table(...) (TABLE2),
     # written in full, so only the full name is shared.
     "table": ("table", "table2"),
+    # WP-60 60-07: dash's own tools, bare (OVERVIEW) or with a value
+    # (OVERVIEW2), written in full, so only the full name is shared.
+    "overview": ("overview", "overview2"),
+    "crosshair": ("crosshair", "crosshair2"),
 }
 
 

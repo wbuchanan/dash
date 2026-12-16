@@ -1291,7 +1291,9 @@ program define _dash_parse_graph_opts, sclass
         TLABEL2(string asis)      TTICK2(string asis)       TLINE2(string asis) ///
         TSCALE2(string asis)      TTITLE2(string asis)      CLEGend(string asis) ///
         PLEGend(string asis)      PCYCle(string)            TABLE ///
-        TABLE2(string asis) ///
+        TABLE2(string asis)       OVERVIEW                  OVERVIEW2(string) ///
+        CROSSHAIR                 CROSSHAIR2(string)        CLICK(string) ///
+        POLYSELECT ///
         * ///
     ]
     // END table syntax.graph
@@ -1397,7 +1399,8 @@ program define _dash_parse_graph_opts, sclass
         xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ttitle tline tlabel2 ///
         ttick2 tline2 tscale2 ttitle2 t1title t2title b1title b2title l1title ///
         l2title r1title r2title title2 subtitle2 zlabel ztitle zscale ztick zmlabel ///
-        zmtick nodraw play replace table
+        zmtick nodraw play replace table overview overview2 crosshair crosshair2 ///
+        click polyselect
     // END table return.graph.2
     mata: _dash_sret_copy(st_local("_sr_2"), "")
     sreturn local _pending  : copy local _dash_pending
@@ -1570,6 +1573,8 @@ program define _dash_parse_plot_opts, sclass
         TLABEL2(string asis)      TTICK2(string asis)       TLINE2(string asis) ///
         TSCALE2(string asis)      TTITLE2(string asis)      MANGle(string) ///
         BARBSize(string)          HEADlabel                 MWidth ///
+        OVERVIEW                  OVERVIEW2(string)         CROSSHAIR ///
+        CROSSHAIR2(string)        CLICK(string)             POLYSELECT ///
         * ///
     ]
     // END table syntax.plot
@@ -7403,7 +7408,8 @@ program define _dash_gk_list
         ytick xmtick ymtick xmlabel ymlabel tlabel ttick tmlabel tmtick tscale ///
         ttitle tline tlabel2 ttick2 tline2 tscale2 ttitle2 t1title t2title b1title ///
         b2title l1title l2title r1title r2title zlabel ztitle zscale ztick zmlabel ///
-        zmtick aspectplacement xoverhangs yoverhangs nodraw play replace table
+        zmtick aspectplacement xoverhangs yoverhangs nodraw play replace table ///
+        overview overview2 crosshair crosshair2 click polyselect
     // END table graph_keys
 end
 
@@ -13679,6 +13685,28 @@ program define _dash_browser_wanted, rclass
     return scalar open = `open'
 end
 
+
+// ============================================================
+// _dash_tools_refuse  -- refuse a tool option's value (WP-60 60-07)
+//
+// args: who (the command, for the message), why (_dash_tools_check's
+// word; "" refuses nothing), bad (the value or the variable).
+// ============================================================
+program define _dash_tools_refuse
+    version 19
+    args who why bad
+    if "`why'" == "" exit
+    if "`why'" == "var" {
+        mata: _dash_say("err", st_local("who") + ": click(open()): variable ", st_local("bad"), " not found")
+        exit 111
+    }
+    mata: _dash_say("err", st_local("who") + ": option `why'() incorrectly specified (got: ", st_local("bad"), ")")
+    if "`why'" == "overview" display as error "    overview() takes x or y, and height(#) from 5 to 50"
+    if "`why'" == "crosshair" display as error "    crosshair() takes x, y or both"
+    if "`why'" == "click" display as error "    click() takes highlight, filter, none or open(varname)"
+    exit 198
+end
+
 // ================================================================
 // _dash_registry_nodraw  — does any registered graph carry nodraw?
 //
@@ -15405,6 +15433,15 @@ program define _dash_imm_vars
     if "`_hvars'" != "" {
         local needed_vars : list needed_vars | _hvars
     }
+    // WP-60 60-07: the tools' values, and click(open())'s variable.
+    local _tl_var ""
+    local _tl_why ""
+    local _tl_bad ""
+    mata: _dash_tools_check(st_local("json_spec"), "_tl_var", "_tl_why", "_tl_bad")
+    _dash_tools_refuse "dash" "`_tl_why'" `"`macval(_tl_bad)'"'
+    if "`_tl_var'" != "" {
+        local needed_vars : list needed_vars | _tl_var
+    }
     local needed_vars = strtrim("`needed_vars'")
 
     // The literal family -- scatteri, pci, pcarrowi and function -- takes
@@ -16944,7 +16981,7 @@ end
 // ================================================================
 program define _dash_spec_checks
     version 19
-    mata: _dash_stg_get("brush cmdname filter filterposition layout link registry scheme tabs theme")
+    mata: _dash_stg_get("brush cmdname crosshair filter filterposition layout link registry scheme tabs theme")
     // ---- validate layout ----
     local _llen : length local layout
     if `_llen' == 0 local layout "auto"
@@ -17106,6 +17143,16 @@ program define _dash_spec_checks
         }
         mata: st_local("brush", strlower(strtrim(st_local("brush"))))
         local _dash_brush_json `","brush":"`brush'""'
+    }
+    // ---- crosshair(linked): one pair of lines across the page's
+    // graphs (WP-60 60-07); its record rides with brush()'s ----
+    if `: length local crosshair' > 0 {
+        mata: st_local("_chok", strofreal(strtrim(st_local("crosshair")) == "linked"))
+        if "`_chok'" != "1" {
+            display as error "`cmdname': crosshair() takes linked"
+            exit(198)
+        }
+        local _dash_brush_json `"`_dash_brush_json',"crosshair":"linked""'
     }
 
     // ---- validate the filter() groups: exclude() names, variable names ----
@@ -17382,6 +17429,16 @@ program define _dash_spec_vars
                     st_local("gname") + "': hover(): variable ", ///
                     st_local("_hv_bad"), " not found")
                 exit 111
+            }
+            // WP-60 60-07: the tools' values, and click(open())'s
+            // variable, which the page holds.
+            local _tl_var ""
+            local _tl_why ""
+            local _tl_bad ""
+            `_fpx' mata: _dash_tools_check(st_local("_qg_`k'"), "_tl_var", "_tl_why", "_tl_bad")
+            _dash_tools_refuse "`cmdname': graph '`gname''" "`_tl_why'" `"`macval(_tl_bad)'"'
+            if "`_tl_var'" != "" {
+                local all_vars : list all_vars | _tl_var
             }
             local _hv_show_`k' = 1
             if "`_hv_k'" != "" & "`csv'" == "" {
@@ -17745,6 +17802,12 @@ program define _dash_spec_master_json
         mata: _dash_frame_set("")
         mata: _dash_frame_set_all(0)
     }
+    // WP-60 60-07: a graph's click(filter) has the page keep the
+    // selected rows alone, as brush(filter) does.
+    mata: st_local("_tl_cf", strofreal(strpos(st_local("graphs_json"), `""click":"filter""') > 0))
+    if `_tl_cf' {
+        mata: st_local("_dash_brush_json", subinstr(subinstr(st_local("_dash_brush_json"), `","brush":"highlight""', ""), `","brush":"filter""', "") + `","brush":"filter""')
+    }
     local master_json `"{"graphs":[`graphs_json'],"kpis":[`kpis_json']`_im_part',"_dash_prefix":"`_dash_rp'","build_options":{"layout":"`_layout_esc'","link":"`_link_esc'","filter":"`filter_json'","theme":"`_theme_esc'","scheme":"`_scheme_esc'","session_scheme":"`_sess_scheme_esc'","scheme_dirs":`macval(_dash_sdirs)',"title":"`_title_esc'","subtitle":"`_subtitle_esc'","registry":"`registry'","tabs":"`_tabs_esc'","filter_position":"`_fpos_esc'","csv":"`_csv_flag'","level":"`_dash_lvl'","dp":"`_dash_dp'","adoarchive":"`c(adoarchive)'"`_dash_gsf',"formats":`_dash_fmt_json'`_dash_st_bo'`_dash_bcal_json',"limits":`_dash_lim_json'`_ds_json'`macval(_dts_json)'`_dash_fcols_bo'`_dash_brush_json'}"'
     mata: _dash_stg_put("master_json")
 end
@@ -17934,6 +17997,7 @@ program define _dash_prepare_spec, rclass
         FILTERPOSition(string)  ///
         CSV                     ///
         BRush(string)           ///
+        CROSSHAIR(string)       ///
     ]
     local filter : copy local _filter_parts
     if `_lkparts' > 0 local link : copy local _link_parts
@@ -17998,7 +18062,7 @@ program define _dash_prepare_spec, rclass
     local registry = "${dash_graph_registry}"
 
     // ---- The build's options checked: layout, tabs, filter position, theme and scheme, link, brush, filter (stage, ARCH-2) ----
-    mata: _dash_stg_put("brush cmdname filter filterposition layout link registry scheme tabs theme")
+    mata: _dash_stg_put("brush cmdname crosshair filter filterposition layout link registry scheme tabs theme")
     _dash_spec_checks
     mata: _dash_stg_get("_dash_brush_json _fvars brush filterposition layout tabs theme")
 
@@ -18333,6 +18397,7 @@ program define _dash_build
         FILTERPOSition(string)  ///
         CSV                     ///
         BRush(string)           ///
+        CROSSHAIR(string)       ///
     ]
     if `_lkparts' > 0 local link : copy local _link_parts
 

@@ -297,3 +297,9 @@ noback								184
 below								185												
 weight								186												
 wexp								187												_DASH_OPT_VAR_KEYS:4
+overview	OVERVIEW		244	98	89		2.47													
+overview2	OVERVIEW2	string	245	99	90		2.48													
+crosshair	CROSSHAIR		246	100	91		2.49													
+crosshair2	CROSSHAIR2	string	247	101	92		2.50													
+click	CLICK	string	248	102	93		2.51													
+polyselect	POLYSELECT		249	103	94		2.52													

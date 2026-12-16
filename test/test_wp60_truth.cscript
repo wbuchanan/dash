@@ -788,6 +788,101 @@ if inlist("`only'", "", "S06") & `: list posof "S06" in w60_run' {
 }
 * ==== end S06 ====
 
+* ==== S07 graph tools: overview, crosshair, polyselect and click() reach the page, on every family; crosshair(linked); the refusals (section 60-07) ====
+local only : env WP60_ONLY
+if inlist("`only'", "", "S07") & `: list posof "S07" in w60_run' {
+    display as text "S07 start " c(current_date) " " c(current_time)
+    capture dash clear
+    sysuse auto, clear
+    generate str40 site = "https://example.com/" + string(_n)
+    quietly datasignature
+    local s07_sig "`r(datasignature)'"
+
+    // ------------------------------------------------------------
+    // Q6007-1: each tool's model is in the page of a twoway graph, and
+    // click(open())'s variable is among the page's columns.  (The
+    // models' names as the page's document holds them.)
+    // ------------------------------------------------------------
+    capture noisily dash scatter price mpg, overview crosshair(x) polyselect click(open(site)) saving("`w60_work'/q60071a.html", replace)
+    _w60_expect Q6007-1 "(_rc == 0)" "the four tools on a scatter: rc `=_rc'"
+    foreach s07_n in `""name":"RangeTool""' `""name":"CrosshairTool""' `""name":"PolySelectTool""' `""name":"TapTool""' "dash_overview_strip" "https://example.com/74" {
+        cert_file_has "`w60_work'/q60071a.html", needle(`"`s07_n'"')
+        _w60_expect Q6007-1 "(r(found) == 1)" `"the page with the four tools lacks `s07_n'"'
+    }
+    capture noisily dash scatter price mpg, saving("`w60_work'/q60071b.html", replace)
+    foreach s07_n in `""name":"RangeTool""' `""name":"CrosshairTool""' `""name":"PolySelectTool""' `""name":"TapTool""' "https://example.com/74" {
+        cert_file_has "`w60_work'/q60071b.html", needle(`"`s07_n'"')
+        _w60_expect Q6007-1 "(r(found) == 0)" `"a scatter with no tool option has `s07_n' in its page"'
+    }
+    quietly datasignature
+    _w60_expect Q6007-1 `"("`r(datasignature)'" == "`s07_sig'")"' "a tool changed the data in memory"
+    _w60_done Q6007-1 "the tools reach a twoway graph's page, and only when typed"
+
+    // ------------------------------------------------------------
+    // Q6007-2: every family takes the tool options.
+    // ------------------------------------------------------------
+    local s07_cmds `" "graph bar price, over(foreign) crosshair click(none)" "graph dot price, over(foreign) overview(y, height(30))" "box price, over(foreign) crosshair(y)" "pie, over(rep78) click(none)" "matrix price mpg weight, crosshair polyselect" "histogram price, overview crosshair(both)" "heatmap price mpg, crosshair overview(x)" "line price mpg, sort overview click(highlight)" "'
+    foreach s07_c of local s07_cmds {
+        capture noisily dash `s07_c' saving("`w60_work'/q60072.html", replace)
+        _w60_expect Q6007-2 "(_rc == 0)" "dash `s07_c': rc `=_rc'"
+    }
+    _w60_done Q6007-2 "every family takes the tool options"
+
+    // ------------------------------------------------------------
+    // Q6007-3: dash build, crosshair(linked) and a graph's click(filter),
+    // which has the page keep the selected rows alone.
+    // ------------------------------------------------------------
+    capture dash clear
+    capture noisily dash scatter price mpg, name(q60073a) click(filter)
+    capture noisily dash scatter weight length, name(q60073b)
+    capture noisily dash build, saving("`w60_work'/q60073.html", replace) link(_all) crosshair(linked)
+    _w60_expect Q6007-3 "(_rc == 0)" "dash build, crosshair(linked): rc `=_rc'"
+    foreach s07_n in "dash_crosshair_line" "dash_brush_view" {
+        cert_file_has "`w60_work'/q60073.html", needle("`s07_n'")
+        _w60_expect Q6007-3 "(r(found) == 1)" "the built page lacks `s07_n'"
+    }
+    capture dash clear
+    capture noisily dash scatter price mpg, name(q60073a)
+    capture noisily dash scatter weight length, name(q60073b)
+    capture noisily dash build, saving("`w60_work'/q60073b.html", replace) link(_all)
+    foreach s07_n in "dash_crosshair_line" "dash_brush_view" {
+        cert_file_has "`w60_work'/q60073b.html", needle("`s07_n'")
+        _w60_expect Q6007-3 "(r(found) == 0)" "a page with neither option has `s07_n'"
+    }
+    _w60_done Q6007-3 "linked crosshairs and click(filter) reach a built page"
+
+    // ------------------------------------------------------------
+    // Q6007-4: the refusals.
+    // ------------------------------------------------------------
+    local s07_bad `" "198|overview(z)" "198|overview(x, height(80))" "198|overview(x, width(20))" "198|crosshair(q)" "198|crosshair(linked)" "198|click(what)" "198|click(open())" "198|click(open(1x))" "111|click(open(nosuchvar))" "'
+    foreach s07_c of local s07_bad {
+        gettoken s07_want s07_o : s07_c, parse("|")
+        gettoken s07_bar s07_o : s07_o, parse("|")
+        capture noisily dash scatter price mpg, `s07_o' saving("`w60_work'/q60074.html", replace)
+        _w60_expect Q6007-4 "(_rc == `s07_want')" "`s07_o': rc `=_rc', not `s07_want'"
+        capture noisily dash graph bar price, over(foreign) `s07_o' saving("`w60_work'/q60074.html", replace)
+        _w60_expect Q6007-4 "(_rc == `s07_want')" "graph bar, `s07_o': rc `=_rc', not `s07_want'"
+    }
+    capture confirm file "`w60_work'/q60074.html"
+    _w60_expect Q6007-4 "(_rc != 0)" "a refused tool option saved a page"
+    capture dash clear
+    capture noisily dash scatter price mpg, name(q60074a)
+    capture noisily dash build, saving("`w60_work'/q60074.html", replace) crosshair(both)
+    _w60_expect Q6007-4 "(_rc == 198)" "dash build, crosshair(both): rc `=_rc', not 198"
+    capture dash clear
+    capture noisily dash scatter price mpg, name(q60074a) click(open(nosuchvar))
+    capture noisily dash build, saving("`w60_work'/q60074.html", replace)
+    _w60_expect Q6007-4 "(_rc == 111)" "a registered graph's click(open(nosuchvar)) at dash build: rc `=_rc', not 111"
+    capture dash clear
+    _w60_done Q6007-4 "a tool option's bad value is refused"
+
+    foreach s07_f in q60071a q60071b q60072 q60073 q60073b {
+        capture erase "`w60_work'/`s07_f'.html"
+    }
+    display as text "S07 end " c(current_date) " " c(current_time)
+}
+* ==== end S07 ====
+
 * ==== append new blocks above this line ====
 
 // ----------------------------------------------------------------

@@ -3605,7 +3605,8 @@ class DashRenderer:
                 if pv not in seen and pv in df.columns:
                     seen.append(pv)
         hover_str = g_spec.get("graph_options", {}).get("hover", "").strip()
-        for hv in hover_str.split():
+        for hv in hover_str.split() + _dash_tool_click_var(
+                g_spec.get("graph_options", {})):
             if hv and hv not in seen and hv in df.columns:
                 seen.append(hv)
         if str(g_spec.get("graph_options", {}).get("table", "")
@@ -5756,6 +5757,8 @@ class DashRenderer:
         _dash_cmd_risk_place(fig, graph_opts)
         # A legend beside the plot under a title wider than the plot.
         _dash_side_legend_fit(fig, graph_opts)
+        # WP-60 60-07: the tools the graph asked for.
+        _dash_tools_apply(fig, graph_opts, source)
         return fig
 
     def _add_glyph(
@@ -8092,6 +8095,10 @@ class DashRenderer:
             # (_dash_graph_options_of).
             return _dash_graph_options_of(graphs, name)
 
+        # WP-60 60-07: crosshair(linked), one pair of lines for the page.
+        if str((self.master_spec.get("build_options") or {}).get(
+                "crosshair") or "").strip() == "linked":
+            _dash_tool_crosshair_link(list(self.figures.values()))
         # One cell per registered name, through the resolver the tab
         # panels and the generated app use as well.
         cells: list[Any] = [

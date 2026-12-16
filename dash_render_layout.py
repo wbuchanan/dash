@@ -2277,6 +2277,10 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
         _dash_fxy_size(figures[name], gopts_of(name) or {})
         # A graph's data table under its figure (WP-31 H2t).
         tbl = getattr(figures[name], "_dash_table", None)
+        # WP-60 60-07: its overview strip, under it (x) or beside it (y).
+        _ov = _dash_tool_overview_strip(figures[name])
+        if _ov and _ov[1] == "x":
+            tbl = (_ov[0],) + tuple(tbl or ())
         _nom = getattr(figures[name], "_dash_nominal_px", None)
         _gm = getattr(figures[name], "_dash_gmargin", None)
         # WP-42 CV-3: the figure and its colour key cell, the key inside
@@ -2422,11 +2426,18 @@ def _dash_layout_cell(name, figures, facet_map, kpi_divs, gopts_of,
             # WP-45 VF-4: a figure at its xsize()/ysize() box keeps its
             # size in a narrower cell, which scrolls sideways (the page
             # does not).
-            return column(_kw, *(tbl or ()),
+            _out = column(_kw, *(tbl or ()),
                           sizing_mode="stretch_width",
                           styles={"overflow-x": "auto", "max-width": "100%"})
-        return column(_cell, *tbl, sizing_mode="stretch_width") \
-            if tbl else _cell
+        else:
+            _out = column(_cell, *tbl, sizing_mode="stretch_width") \
+                if tbl else _cell
+        if _ov and _ov[1] == "y":
+            from bokeh.layouts import row
+            _out.styles = {**dict(_out.styles or {}), "flex": "1 1 0",
+                           "min-width": "0"}
+            _out = row(_out, _ov[0], sizing_mode="stretch_width")
+        return _out
     if name in kpi_divs:
         return kpi_divs[name]
     return (image_divs or {}).get(name)

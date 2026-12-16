@@ -668,6 +668,10 @@
 *!       out_macro; the first word that is not one into bad_macro, with
 *!       why_macro "name" or "var" (WP-29 P0.10).
 *!
+*!   _dash_tools_check(json_str, var_macro, why_macro, bad_macro)
+*!       Checks a graph's overview(), crosshair() and click() values; the
+*!       variable click(open()) names into var_macro (WP-60 60-07).
+*!
 *!   _dash_extract_qual_vars(json_str, out_macro)
 *!       The names a spec's "by" and "if_expr" hold, each once, into
 *!       out_macro.
@@ -5833,6 +5837,76 @@ void _dash_extract_hover_vars(string scalar json_str,
         out = out + (out == "" ? "" : " ") + w
     }
     st_local(out_macro, out)
+}
+
+
+// ============================================================
+// 6a2. GRAPH TOOL OPTIONS (WP-60 60-07)
+//     _dash_tools_check(json_str, var_macro, why_macro, bad_macro)
+//
+// Checks a spec's overview(), crosshair() and click() values and leaves
+// in var_macro the variable click(open(var)) names, which the page must
+// hold.  why_macro is "" when all is well, else "overview", "crosshair"
+// or "click" (a value the option does not take: bad_macro holds it) or
+// "var" (click(open())'s variable is not found: bad_macro holds it).
+// ============================================================
+void _dash_tools_check(string scalar json_str,
+                       string scalar var_macro,
+                       string scalar why_macro,
+                       string scalar bad_macro)
+{
+    string scalar v, w
+    real scalar   h
+
+    st_local(var_macro, "")
+    st_local(why_macro, "")
+    st_local(bad_macro, "")
+    _dash_json_get_str(json_str, "overview2", "_dtc_raw")
+    v = strtrim(stritrim(st_local("_dtc_raw")))
+    if (v != "") {
+        if (!ustrregexm(v, "^(x|y)? ?(, ?height\( ?([0-9]+(\.[0-9]+)?) ?\))?$")) {
+            st_local(why_macro, "overview")
+            st_local(bad_macro, v)
+            return
+        }
+        w = ustrregexs(3)
+        if (w != "") {
+            h = strtoreal(w)
+            if (h < 5 | h > 50) {
+                st_local(why_macro, "overview")
+                st_local(bad_macro, v)
+                return
+            }
+        }
+    }
+    _dash_json_get_str(json_str, "crosshair2", "_dtc_raw")
+    v = strtrim(stritrim(st_local("_dtc_raw")))
+    if (v != "" & v != "x" & v != "y" & v != "both") {
+        st_local(why_macro, "crosshair")
+        st_local(bad_macro, v)
+        return
+    }
+    _dash_json_get_str(json_str, "click", "_dtc_raw")
+    v = strtrim(stritrim(st_local("_dtc_raw")))
+    st_local("_dtc_raw", "")
+    if (v == "" | v == "highlight" | v == "filter" | v == "none") return
+    if (!ustrregexm(v, "^open\( ?([^ ()]+) ?\)$")) {
+        st_local(why_macro, "click")
+        st_local(bad_macro, v)
+        return
+    }
+    w = ustrregexs(1)
+    if (!_dash_is_varname(w)) {
+        st_local(why_macro, "click")
+        st_local(bad_macro, v)
+        return
+    }
+    if (_st_varindex(w, 0) >= .) {
+        st_local(why_macro, "var")
+        st_local(bad_macro, w)
+        return
+    }
+    st_local(var_macro, w)
 }
 
 

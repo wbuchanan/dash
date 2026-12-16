@@ -378,6 +378,10 @@ string matrix _dash_gmatrix_opts()
              "clwidth", "clw", "required", "1", "none" \
              "xvarformat", "xvarf", "required", "1", "value" \
              "yvarformat", "yvarf", "required", "1", "value")
+    t = t \ ("overview", "overview", "optional", "1", "graph" \
+             "crosshair", "crosshair", "optional", "1", "graph" \
+             "click", "click", "required", "1", "graph" \
+             "polyselect", "polyselect", "never", "1", "graph")
     // END table family_options.gmatrix
     return(t)
 }
@@ -507,7 +511,11 @@ string matrix _dash_family_opts(string scalar key)
                  "ysize", "ysiz", "required", "1", "graph" \
                  "ytick", "ytic", "required", "1", "gaxis")
         t = t \ ("ytitle", "yt", "required", "1", "gaxis" \
-                 "yvaroptions", "yvar", "required", "1", "value")
+                 "yvaroptions", "yvar", "required", "1", "value" \
+                 "overview", "overview", "optional", "1", "graph" \
+                 "crosshair", "crosshair", "optional", "1", "graph" \
+                 "click", "click", "required", "1", "graph" \
+                 "polyselect", "polyselect", "never", "1", "graph")
         // END table family_options.gbar
     }
     else if (key == "gbar.bar") {
@@ -749,7 +757,11 @@ string matrix _dash_family_opts(string scalar key)
                  "ysize", "ysiz", "required", "1", "graph" \
                  "ytick", "ytic", "required", "1", "gaxis")
         t = t \ ("ytitle", "yt", "required", "1", "gaxis" \
-                 "yvaroptions", "yvar", "required", "1", "value")
+                 "yvaroptions", "yvar", "required", "1", "value" \
+                 "overview", "overview", "optional", "1", "graph" \
+                 "crosshair", "crosshair", "optional", "1", "graph" \
+                 "click", "click", "required", "1", "graph" \
+                 "polyselect", "polyselect", "never", "1", "graph")
         // END table family_options.gdot
     }
     else if (key == "gdot.marker") {
@@ -876,6 +888,10 @@ string matrix _dash_family_opts(string scalar key)
                  "usescheme", "usescheme", "required", "1", "none" \
                  "xsize", "xsiz", "required", "1", "graph" \
                  "ysize", "ysiz", "required", "1", "graph")
+        t = t \ ("overview", "overview", "optional", "1", "graph" \
+                 "crosshair", "crosshair", "optional", "1", "graph" \
+                 "click", "click", "required", "1", "graph" \
+                 "polyselect", "polyselect", "never", "1", "graph")
         // END table family_options.gpie
     }
     else if (key == "gpie.pie") {
@@ -1059,7 +1075,11 @@ string matrix _dash_family_opts(string scalar key)
                  "ysize", "ysiz", "required", "1", "graph")
         t = t \ ("ytick", "ytic", "required", "1", "gaxis" \
                  "ytitle", "yt", "required", "1", "gaxis" \
-                 "yvaroptions", "yvar", "required", "1", "value")
+                 "yvaroptions", "yvar", "required", "1", "value" \
+                 "overview", "overview", "optional", "1", "graph" \
+                 "crosshair", "crosshair", "optional", "1", "graph" \
+                 "click", "click", "required", "1", "graph")
+        t = t \ ("polyselect", "polyselect", "never", "1", "graph")
         // END table family_options.gbox
     }
     else if (key == "gbox.box") {

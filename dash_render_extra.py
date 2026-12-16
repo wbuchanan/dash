@@ -2499,6 +2499,313 @@ def _map_map(self, fig, source, yvar, xvar, options, view=None, color_idx=0):
     return first
 
 
+# ---- Tools for exploring a graph (WP-60 60-07) ---------------------------------
+
+#: The glyphs a polygon select reaches (BokehJS hit-tests a drawn polygon
+#: against these alone).
+_DASH_POLY_GLYPHS = ("Scatter", "Circle", "Patches", "MultiPolygons")
+
+#: The tags of the tools' models.
+_DASH_TOOL_TAG = "dash_tool"
+
+
+def _dash_tool_words(text):
+    """``(first word, {suboption: value})`` of a tool option's text, as
+    ``x, height(30)``: lower case, blanks trimmed."""
+    head, _c, rest = str(text or "").partition(",")
+    subs = {m.group(1): m.group(2).strip() for m in
+            re.finditer(r"([a-z]+)\(([^()]*)\)", rest.lower())}
+    return head.strip().lower(), subs
+
+
+def _dash_tool_click_var(graph_opts):
+    """The variable ``click(open(var))`` names in *graph_opts*, as a list
+    (empty without one): a column the graph's rows must hold."""
+    go = graph_opts if isinstance(graph_opts, dict) else {}
+    m = re.fullmatch(r"open\(\s*(\S+)\s*\)",
+                     " ".join(str(go.get("click") or "").split()))
+    return [m.group(1)] if m else []
+
+
+def _dash_tool_crosshair(fig, which=""):
+    """Add a crosshair to *fig*: a line through the pointer up the graph
+    (``x``: it marks a value of x), across it (``y``) or both (the
+    default).  Returns the tool."""
+    from bokeh.models import CrosshairTool
+    which = str(which or "both").strip().lower()
+    tool = CrosshairTool(
+        dimensions={"x": "height", "y": "width"}.get(which, "both"),
+        line_color="#4d4d4d", line_alpha=0.8)
+    tool.tags = [_DASH_TOOL_TAG, "dash_crosshair"]
+    fig.add_tools(tool)
+    fig._dash_crosshair = tool
+    return tool
+
+
+def _dash_tool_crosshair_link(figs):
+    """One pair of crosshair lines for every graph of *figs* (``dash
+    build, crosshair(linked)``): the pointer over one graph draws its
+    lines across them all.  A graph with a crosshair of its own keeps its
+    direction; the others get both lines.  Returns the two lines."""
+    from bokeh.models import Span
+    across = Span(dimension="width", line_color="#4d4d4d", line_alpha=0.8)
+    up = Span(dimension="height", line_color="#4d4d4d", line_alpha=0.8)
+    for sp in (across, up):
+        sp.tags = [_DASH_TOOL_TAG, "dash_crosshair_line"]
+    for fig in figs:
+        tool = getattr(fig, "_dash_crosshair", None) \
+            or _dash_tool_crosshair(fig)
+        tool.overlay = (across, up)
+    return across, up
+
+
+def _dash_tool_polyselect(fig):
+    """Add a polygon select to *fig*: clicks draw a polygon's corners, a
+    double click closes it and selects what lies inside.  It reaches
+    markers and areas; a graph with neither gets a note and no tool."""
+    from bokeh.models import PolySelectTool
+    reach = [r for r in fig.renderers
+             if type(getattr(r, "glyph", None)).__name__ in _DASH_POLY_GLYPHS
+             and not _dash_is_swatch(r)]
+    if not reach:
+        _dash_warn_once(("tool", "polyselect", id(fig)),
+                        "dash: polyselect selects markers and areas: this "
+                        "graph draws neither, so it has no polygon select",
+                        stacklevel=3)
+        return None
+    tool = PolySelectTool(renderers=reach)
+    tool.tags = [_DASH_TOOL_TAG, "dash_polyselect"]
+    fig.add_tools(tool)
+    return tool
+
+
+#: The page script of ``click(open(var))``: the address of the row clicked
+#: (of a shape's first row), opened in a new tab when it is a web address.
+#: Anything else -- a ``javascript:`` address above all -- is not opened.
+_DASH_CLICK_OPEN_JS = """
+const s = cb_data.source;
+const i = s.selected.indices[0];
+if (i === undefined || i === null) return;
+let v = null;
+if (col in s.data) {
+    v = s.data[col][i];
+} else if (rows && (mem in s.data) && (col in rows.data)) {
+    const m = s.data[mem][i];
+    const rid = Array.isArray(m) || ArrayBuffer.isView(m) ? m[0] : m;
+    const at = Array.from(rows.data[rid_col] || []).indexOf(rid);
+    if (at >= 0) v = rows.data[col][at];
+}
+if (typeof v !== "string") return;
+v = v.trim();
+if (/^https?:\\/\\//i.test(v)) window.open(v, "_blank", "noopener,noreferrer");
+"""
+
+
+def _dash_tool_click(fig, text, source):
+    """What a click on *fig* does (``click()``): ``highlight`` selects the
+    thing clicked, as a box select does (a graph's default where it draws
+    shapes of counted rows); ``none`` takes the click away;
+    ``open(var)`` opens the address the row holds in *var* in a new tab;
+    ``filter`` selects, and the page keeps the selected rows alone (dash.ado
+    turns the page's brush(filter) on for it).  Returns the tap tools *fig*
+    is left with."""
+    from bokeh.models import CustomJS, TapTool
+    text = " ".join(str(text or "").split())
+    m = re.fullmatch(r"open\(\s*(\S+)\s*\)", text)
+    word = "open" if m else text.lower()
+    taps = [t for t in fig.toolbar.tools if isinstance(t, TapTool)]
+    if word == "none":
+        fig.toolbar.tools = [t for t in fig.toolbar.tools
+                             if not isinstance(t, TapTool)]
+        return []
+    if not taps:
+        mine = [r for r in fig.renderers
+                if getattr(r, "glyph", None) is not None
+                and not _dash_is_swatch(r)]
+        tap = TapTool(renderers=mine)
+        tap.tags = [_DASH_TOOL_TAG, "dash_click"]
+        fig.add_tools(tap)
+        taps = [tap]
+    if word == "open":
+        col = m.group(1)
+        rows = source if col in getattr(source, "data", {}) else None
+        if rows is None and not any(
+                col in r.data_source.data for t in taps
+                for r in (t.renderers if isinstance(t.renderers, list)
+                          else [])):
+            _dash_warn_once(("tool", "open", col),
+                            "dash: click(open(%s)): the graph's rows do not "
+                            "hold %s, so a click opens nothing" % (col, col),
+                            stacklevel=3)
+        cb = CustomJS(args={"col": col, "rows": rows,
+                            "mem": _DASH_RP + "_members",
+                            "rid_col": _ROW_ID_COLUMN},
+                      code=_dash_js_guarded(_DASH_CLICK_OPEN_JS))
+        cb.tags = ["dash_click_open"]
+        for t in taps:
+            t.callback = cb
+    return taps
+
+
+#: The page script that keeps an overview strip's plot region under its
+#: graph's: the strip's side borders are the graph's drawn ones.
+_DASH_OVERVIEW_JS = """
+const st = fig._dash_ov || (fig._dash_ov = {styles0: {}});
+st.run = () => {
+    let v = null;
+    try { v = Bokeh.index.find_one(fig); } catch (e) { v = null; }
+    if (v == null || v.frame == null || v.frame.bbox == null
+            || v.bbox == null) return;
+    const fb = v.frame.bbox, b = v.bbox;
+    if (!(fb.width > 0)) return;
+    if (along === "x") {
+        // The strip is as wide as the graph's plot region and starts
+        // where it starts on the page, wherever the graph sits in its
+        // cell.
+        let sv = null;
+        try { sv = Bokeh.index.find_one(strip); } catch (e) { sv = null; }
+        if (sv == null || sv.el == null || v.el == null) return;
+        const was = st.left || 0;
+        const base = sv.el.getBoundingClientRect().left - was;
+        const left = Math.round(v.el.getBoundingClientRect().left
+                                + fb.left - base);
+        const wide = Math.round(fb.width);
+        if (st.left !== left || strip.width !== wide) {
+            st.left = left;
+            strip.setv({width: wide, styles: Object.assign(
+                {}, st.styles0, {"margin-left": left + "px"})});
+        }
+    } else {
+        const t = Math.round(fb.top), u = Math.round(b.height - fb.bottom);
+        const h = Math.round(b.height);
+        if (strip.min_border_top !== t || strip.min_border_bottom !== u
+                || strip.height !== h)
+            strip.setv({min_border_top: t, min_border_bottom: u, height: h});
+    }
+};
+// The graph's drawn frame is final a moment after the change that
+// called this: read it then, and once more when the page has settled.
+for (const ms of [0, 120, 600]) setTimeout(() => st.run(), ms);
+"""
+
+
+def _dash_tool_overview(fig, text=""):
+    """Ask for an overview strip of *fig* (``overview[(x|y, height(#))]``):
+    a small copy of the graph's layers over the whole of one axis, with a
+    box the reader drags to move and size the graph's view of that axis.
+    ``height()`` is the strip's size across, in percent of the graph's
+    (5 to 50; 20).  The strip is built when the page is laid out
+    (:func:`_dash_tool_overview_strip`), after the axes are final."""
+    along, subs = _dash_tool_words(text)
+    try:
+        pct = float(subs.get("height") or 20.0)
+    except ValueError:
+        pct = 20.0
+    fig._dash_overview = {"along": "y" if along == "y" else "x",
+                          "pct": min(50.0, max(5.0, pct))}
+    return fig._dash_overview
+
+
+def _dash_tool_overview_strip(fig):
+    """``(strip, along)`` for a graph that asked for an overview, else
+    None.  The strip draws the graph's own layers from their own sources
+    (so a filter moves both), on ranges of its own that span the whole
+    graph as built; its range tool moves the graph's range."""
+    from bokeh.models import CustomJS, Range1d, RangeTool
+    from bokeh.plotting import figure
+    ask = getattr(fig, "_dash_overview", None)
+    if not isinstance(ask, dict):
+        return None
+    if getattr(fig, "_dash_overview_strip", None) is not None:
+        return fig._dash_overview_strip, ask["along"]
+    along = ask["along"]
+    main = fig.x_range if along == "x" else fig.y_range
+    other = fig.y_range if along == "x" else fig.x_range
+
+    def ends(rng):
+        try:
+            a, b = float(rng.start), float(rng.end)
+        except (TypeError, ValueError):
+            return None
+        return (a, b) if math.isfinite(a) and math.isfinite(b) else None
+    if ends(main) is None or ends(other) is None \
+            or not isinstance(main, Range1d):
+        _dash_warn_once(("tool", "overview", id(fig)),
+                        "dash: overview needs a numeric or date axis: this "
+                        "graph's is neither, so no strip is drawn",
+                        stacklevel=3)
+        return None
+    base = float(fig.height or 400)
+    size = max(40, int(round(base * ask["pct"] / 100.0)))
+    kw = dict(tools="", toolbar_location=None, min_border=0,
+              outline_line_color="#b3b3b3",
+              background_fill_color=fig.background_fill_color,
+              border_fill_color=fig.border_fill_color)
+    own, cross = Range1d(*ends(main)), Range1d(*ends(other))
+    if along == "x":
+        strip = figure(height=size, width=int(fig.width or 600),
+                       x_range=own, y_range=cross, **kw)
+    else:
+        strip = figure(width=size, height=int(base), x_range=cross,
+                       y_range=own, **kw)
+    for r in fig.renderers:
+        g = getattr(r, "glyph", None)
+        if g is None or _dash_is_swatch(r) \
+                or getattr(r, "x_range_name", "default") != "default" \
+                or getattr(r, "y_range_name", "default") != "default":
+            continue
+        strip.add_glyph(r.data_source, g, view=r.view,
+                        visible=r.visible, level=r.level)
+    for ax in list(strip.xaxis) + list(strip.yaxis):
+        ax.visible = False
+    for g in list(strip.xgrid) + list(strip.ygrid):
+        g.visible = False
+    tool = RangeTool(**{along + "_range": main})
+    tool.overlay.fill_color = "#0072B2"
+    tool.overlay.fill_alpha = 0.15
+    tool.tags = [_DASH_TOOL_TAG, "dash_overview"]
+    strip.add_tools(tool)
+    strip.name = "dash_overview_strip"
+    strip.tags = [_DASH_TOOL_TAG, "dash_overview_strip"]
+    cb = CustomJS(args={"fig": fig, "strip": strip, "along": along},
+                  code=_dash_js_guarded(_DASH_OVERVIEW_JS))
+    cb.tags = ["dash_overview_fit"]
+    for prop in ("inner_width", "inner_height", "outer_width",
+                 "outer_height"):
+        fig.js_on_change(prop, cb)
+    fig._dash_overview_strip = strip
+    return strip, along
+
+
+def _dash_tools_apply(fig, graph_opts, source):
+    """Give *fig* the tools its graph asked for (``crosshair``,
+    ``polyselect``, ``click()``, ``overview``), after its layers are
+    drawn.  An overview is not drawn for a by() graph's panels."""
+    go = graph_opts if isinstance(graph_opts, dict) else {}
+    if go.get("crosshair") or go.get("crosshair2"):
+        _dash_tool_crosshair(fig, go.get("crosshair2"))
+    if go.get("polyselect"):
+        _dash_tool_polyselect(fig)
+    if str(go.get("click") or "").strip():
+        _dash_tool_click(fig, go.get("click"), source)
+    if go.get("overview") or go.get("overview2"):
+        if str(go.get("by") or "").strip():
+            _dash_warn_once(("tool", "overview", "by"),
+                            "dash: overview is not drawn with by(): each "
+                            "panel has a view of its own", stacklevel=3)
+        elif getattr(fig, "_dash_fit_frame", None) is not None \
+                or getattr(fig, "_dash_gpie_frame", None) is not None:
+            # One scale across and up: a view of one axis alone is not
+            # this graph's to give.
+            _dash_warn_once(("tool", "overview", "fit"),
+                            "dash: overview is not drawn on a map, a "
+                            "network or a pie: the graph keeps one scale "
+                            "across and up", stacklevel=3)
+        else:
+            _dash_tool_overview(fig, go.get("overview2"))
+    return fig
+
+
 _DASH_EXTRA_TYPES = {"candlestick": _map_candlestick,
                      "network": _map_network, "map": _map_map,
                      "parallel": _map_parallel,
