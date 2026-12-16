@@ -684,6 +684,35 @@ if inlist("`only'", "", "S05") & `: list posof "S05" in w60_run' {
     capture dash clear
     capture noisily dash map v `s05_u' by(coast) saving("`w60_work'/q60053c.html", replace)
     _w60_expect Q6005-3 "(_rc == 0)" "by(): rc `=_rc'"
+    // (BUGS.md "dash map cannot build a page when a value or a
+    // coordinate lies between -1 and 1": .5 is no JSON number.)
+    preserve
+    clear
+    input _ID _X _Y
+    1 . .
+    1 -.6 .2
+    1 .7 .2
+    1 .7 .9
+    1 -.6 .2
+    2 . .
+    2 -.6 -.8
+    2 .7 -.8
+    2 .7 -.1
+    2 -.6 -.8
+    end
+    quietly save "`w60_work'/shpfrac.dta", replace
+    clear
+    input _ID vf latf lonf
+    1 .25 .5 .1
+    2 -.75 -.4 -.2
+    end
+    capture dash clear
+    capture noisily dash map vf using "`w60_work'/shpfrac.dta", id(_ID) clnumber(2) points(latf lonf) saving("`w60_work'/q60053f.html", replace)
+    _w60_expect Q6005-3 "(_rc == 0)" "a map of values and coordinates between -1 and 1: rc `=_rc'"
+    capture cert_file_has "`w60_work'/q60053f.html", needle("MultiPolygons")
+    _w60_expect Q6005-3 "(_rc == 0 & r(found) == 1)" "the page of fractions draws no areas"
+    capture dash clear
+    restore
     quietly datasignature
     _w60_expect Q6005-3 `"("`r(datasignature)'" == "`s05_sig'")"' "a map's page changed the data in memory"
     _w60_done Q6005-3 "a map saves a page, joins a filtered dashboard and takes by()"

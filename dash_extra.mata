@@ -299,14 +299,20 @@ string scalar _dash_net_jstr(string colvector s)
     return("[" + (rows(t) ? invtokens(t', ",") : "") + "]")
 }
 
-// _dash_net_jnum(x) -- a JSON array of numbers, null for a missing value.
-string scalar _dash_net_jnum(real colvector x)
+// _dash_net_jnum(x [, fmt]) -- a JSON array of numbers, null for a
+// missing value, written in fmt (%21.0g).  Stata writes .5 and -.5, which
+// JSON does not allow, so the zero is put back.
+string scalar _dash_net_jnum(real colvector x, | string scalar fmt)
 {
     string colvector t
     real colvector   k
 
     if (!rows(x)) return("[]")
-    t = strtrim(strofreal(x, "%21.0g"))
+    t = strtrim(strofreal(x, args() > 1 ? fmt : "%21.0g"))
+    k = selectindex(substr(t, 1, 1) :== ".")
+    if (rows(k)) t[k] = "0" :+ t[k]
+    k = selectindex(substr(t, 1, 2) :== "-.")
+    if (rows(k)) t[k] = "-0" :+ substr(t[k], 2, .)
     k = selectindex(x :>= .)
     if (rows(k)) t[k] = J(rows(k), 1, "null")
     return("[" + invtokens(t', ",") + "]")
@@ -739,8 +745,8 @@ void _dash_map_build(string scalar sf, string scalar idv, string scalar vv, stri
                 if (gap) {
                     if (r0) {
                         if (j - r0 >= 3) {
-                            rx = rx + (rx == "" ? "" : ",") + "[" + invtokens(strtrim(strofreal(S[|r0, 2 \ j - 1, 2|]', "%10.0g")), ",") + "]"
-                            ry = ry + (ry == "" ? "" : ",") + "[" + invtokens(strtrim(strofreal(S[|r0, 3 \ j - 1, 3|]', "%10.0g")), ",") + "]"
+                            rx = rx + (rx == "" ? "" : ",") + _dash_net_jnum(S[|r0, 2 \ j - 1, 2|], "%10.0g")
+                            ry = ry + (ry == "" ? "" : ",") + _dash_net_jnum(S[|r0, 3 \ j - 1, 3|], "%10.0g")
                             nv = nv + j - r0
                         }
                     }
