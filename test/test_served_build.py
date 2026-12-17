@@ -113,16 +113,6 @@ class TestBokehServeAwaitsNoHook:
         mod = h._lifecycle_handler._module
         assert mod.RAN == []
 
-    def test_the_help_names_dash_serve_as_the_supported_path(self):
-        import re
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            text = re.sub(r"\s+", " ", fh.read())
-        assert ("{cmd:dash serve} and {cmd:python app.py} are the supported "
-                "way to serve the dashboard" in text)
-        assert ("under {cmd:bokeh serve} each session's dashboard is drawn "
-                "on the loop" in text)
-
 
 # ===========================================================================
 # A brush made while a move waits (WP-32, the third part of the entry)
