@@ -874,12 +874,72 @@ def dress_pages(page_rows, out_dir, meta):
             fh.write(text)
 
 
+#: The card picture of a page of a graph type Stata does not have, under
+#: the gallery's folder: dash's own first graph of it (own_thumbs).
+OWN_THUMB = "svg/own-%s.png"
+#: The width, in px, an own page's card picture is taken at.
+OWN_THUMB_W = 440
+#: () => the box of the page's first graph: the figure nearest the top,
+#: then the left, of those the page has drawn.
+FIRST_FIGURE_JS = r"""() => {
+  const all = Bokeh.documents[0].all_models;
+  const boxes = [];
+  for (const m of all.values()) {
+    if (m.type !== "Figure") continue;
+    const v = Bokeh.index.find_one(m);
+    if (!v) continue;
+    const r = v.el.getBoundingClientRect();
+    if (r.width * r.height < 10000) continue;
+    boxes.push({x: r.left + window.scrollX, y: r.top + window.scrollY,
+                w: r.width, h: r.height});
+  }
+  boxes.sort((a, b) => a.y - b.y || a.x - b.x);
+  return boxes[0] || null;
+}"""
+
+
+def own_thumbs(gallery_dir, pages, probe=None):
+    """Take the card picture of each of *pages* that is a page of a graph
+    type Stata does not have (OWN_THUMB): its first graph as headless
+    Chrome draws it, OWN_THUMB_W px wide.  The paths written, under
+    *gallery_dir*."""
+    out, own = [], probe is None
+    todo = [p for p in pages if p in pages_index.OWN_PAGES
+            and os.path.exists(os.path.join(gallery_dir, p + ".html"))]
+    try:
+        for p in todo:
+            path = os.path.join(gallery_dir, p + ".html")
+            if probe is None:
+                probe = dash_run.CorpusProbe(path, timeout=300).__enter__()
+            probe.viewport(1300, 1000)
+            probe.navigate(path)
+            probe.eval_async(TWO_FRAMES_JS)
+            probe.eval_async("(%s)(%d, %d)" % (dash_run.QUIET_JS, dash_run.QUIET_MS,
+                                              dash_run.QUIET_MAX_S * 1000))
+            b = probe.eval_async("(%s)()" % FIRST_FIGURE_JS)
+            if not b:
+                raise RuntimeError("gallery: %s.html holds no drawn graph" % p)
+            msg = probe._send("Page.captureScreenshot", {
+                "format": "png", "captureBeyondViewport": True,
+                "clip": {"x": b["x"], "y": b["y"], "width": b["w"], "height": b["h"],
+                         "scale": OWN_THUMB_W / b["w"]}})
+            os.makedirs(os.path.join(gallery_dir, "svg"), exist_ok=True)
+            with open(os.path.join(gallery_dir, OWN_THUMB % p), "wb") as fh:
+                fh.write(base64.b64decode(msg["result"]["data"]))
+            out.append(OWN_THUMB % p)
+    finally:
+        if own and probe is not None:
+            probe.__exit__(None, None, None)
+    return out
+
+
 def family_cards(gallery_dir, path=None):
-    """{page: {"n": its examples, "svg": Stata's picture of the first one
+    """{page: {"n": its examples, "svg": the picture of the first one
     *gallery_dir* holds, or None}} of the family example list *path*
     (FAMILY_PATH), for the pages *gallery_dir* holds: corpus.json's
-    _meta.families, from which pages_index draws the families' cards.  A
-    page of a graph type Stata does not have has no picture."""
+    _meta.families, from which pages_index draws the families' cards.  The
+    picture is Stata's; a page of a graph type Stata does not have shows
+    dash's own (OWN_THUMB)."""
     cards = {}
     for r in family_rows(path or FAMILY_PATH):
         p = r["example"]["plottype"]
@@ -887,7 +947,7 @@ def family_cards(gallery_dir, path=None):
             continue
         card = cards.setdefault(p, {"n": 0, "svg": None})
         card["n"] += 1
-        svg = "svg/%s-twoway.svg" % r["id"]
+        svg = OWN_THUMB % p if _own(r) else "svg/%s-twoway.svg" % r["id"]
         if card["svg"] is None and os.path.exists(os.path.join(gallery_dir, svg)):
             card["svg"] = svg
     return cards
@@ -1263,6 +1323,7 @@ def _families(a, only):
     listed = corpus["_meta"].get("pages") or []
     corpus["_meta"]["pages"] = listed + [p for p in page_rows if p not in listed]
     write_corpus_json(corpus, a.gallery)
+    own_thumbs(a.gallery, list(page_rows))
     write_overviews(a.gallery)
     for name, s in load_s.items():
         size = os.path.getsize(os.path.join(a.gallery, name)) / 1e6
@@ -1284,10 +1345,15 @@ def main(argv=None):
     ap.add_argument("--families", action="store_true")
     ap.add_argument("--only", nargs="+", default=None, metavar="PAGE")
     ap.add_argument("--overviews", action="store_true")
+    ap.add_argument("--thumbs", action="store_true")
     a = ap.parse_args(argv)
-    if a.overviews:
+    if a.overviews or a.thumbs:
         if a.families or a.readme or a.skip_build or a.suggest_ids:
-            ap.error("--overviews takes --gallery alone")
+            ap.error("--overviews and --thumbs take --gallery alone")
+        if a.thumbs:
+            # The card pictures of dash's own graph types, taken afresh.
+            print("gallery: took %s" % ", ".join(
+                own_thumbs(a.gallery, pages_index.OWN_PAGES)))
         print("gallery: wrote %s" % ", ".join(write_overviews(a.gallery)))
         return 0
     if a.only is not None and not a.families:

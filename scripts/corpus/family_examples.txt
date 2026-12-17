@@ -30,12 +30,12 @@ graph bar (meanci) price, over(rep78) blabel(bar, cilower ciupper) scheme(stcolo
 graph bar price, over(rep78) over(foreign) blabel(bar, box margin(medium)) scheme(stcolor)
 graph bar price mpg, over(foreign) bar(1, lcolor(black) lwidth(thick)) bar(2, fintensity(50)) bargap(20) outergap(50) scheme(stcolor)
 graph bar price mpg, over(rep78) assecondcategory scheme(stcolor)
-graph bar price, over(rep78, axis(outergap(5) lcolor(red))) over(foreign, label(labcolor(red))) scheme(stcolor)
+graph bar price, over(rep78, axis(outergap(5) lcolor("213 94 0"))) over(foreign, label(labcolor("0 68 136"))) scheme(stcolor)
 graph bar price, over(rep78) blabel(bar, placement(e)) scheme(stcolor)
 graph bar price, over(rep78) blabel(bar, position(inside) placement(nw)) scheme(stcolor)
 graph bar price, over(rep78) blabel(bar, box width(12) height(6) justification(left) alignment(top)) scheme(stcolor)
 graph bar price, over(rep78) blabel(bar, box height(8)) scheme(stcolor)
-graph bar price, over(rep78, label(grid glcolor(red))) over(foreign, label(grid glwidth(thick))) scheme(stcolor)
+graph bar price, over(rep78, label(grid glcolor("213 94 0"))) over(foreign, label(grid glwidth(thick))) scheme(stcolor)
 graph bar price, over(rep78, axis(style(horizontal_default))) over(foreign) scheme(stcolor)
 graph bar price, over(rep78, axis(range(0 200))) scheme(stcolor)
 data: nlsw88
@@ -57,8 +57,8 @@ graph dot mpg, over(foreign) over(rep78) scheme(stcolor)
 graph dot mpg, over(foreign) over(rep78) asyvars scheme(stcolor)
 graph dot mpg, over(rep78) linetype(line) scheme(stcolor)
 graph dot mpg, over(rep78) linetype(rectangle) rwidth(1.5) scheme(stcolor)
-graph dot mpg, over(rep78) ndots(20) dots(mcolor(red)) scheme(stcolor)
-graph dot (mean) mpg trunk, over(rep78) marker(2, msymbol(D) mcolor(red)) scheme(stcolor)
+graph dot mpg, over(rep78) ndots(20) dots(mcolor("213 94 0")) scheme(stcolor)
+graph dot (mean) mpg trunk, over(rep78) marker(2, msymbol(D) mcolor("213 94 0")) scheme(stcolor)
 graph dot (mean) mpg trunk, over(rep78) linegap(40) scheme(stcolor)
 graph dot mpg, over(foreign) over(rep78) nofill missing scheme(stcolor)
 graph dot mpg, over(rep78) by(foreign) scheme(stcolor)
@@ -95,8 +95,8 @@ graph box price, over(rep78) outergap(50) scheme(stcolor)
 graph box price, over(rep78) title("t") ytitle("y") note("n") scheme(stcolor)
 graph box price, over(rep78, total) scheme(stcolor)
 graph box price, over(rep78, total) over(foreign) scheme(stcolor)
-graph box price, over(rep78) cwhiskers lines(lcolor(red) lwidth(thick)) scheme(stcolor)
-graph box price mpg, over(foreign) box(1, color(green)) box(2, lpattern(dash)) legend(pos(6)) scheme(stcolor)
+graph box price, over(rep78) cwhiskers lines(lcolor("213 94 0") lwidth(thick)) scheme(stcolor)
+graph box price mpg, over(foreign) box(1, color("0 68 136")) box(2, lpattern(dash)) legend(pos(6)) scheme(stcolor)
 graph box price [aw=weight], over(rep78) scheme(stcolor)
 graph box mpg, over(foreign) yreverse ytitle(m) scheme(stcolor)
 graph box price mpg, ascategory scheme(stcolor)
@@ -113,7 +113,7 @@ graph hbox price weight, over(rep78) scheme(stcolor)
 graph hbox price, over(foreign) over(rep78) asyvars scheme(stcolor)
 graph hbox price, by(foreign) scheme(stcolor)
 graph hbox price, over(rep78, total) scheme(stcolor)
-graph hbox price, over(rep78) medtype(cline) medline(lcolor(red)) scheme(stcolor)
+graph hbox price, over(rep78) medtype(cline) medline(lcolor("213 94 0")) scheme(stcolor)
 graph hbox price mpg, ascategory yvaroptions(total) scheme(stcolor)
 
 # graph pie
@@ -129,28 +129,28 @@ graph pie, over(rep78 foreign) scheme(stcolor)
 graph pie, over(rep78) angle0(45) noclockwise scheme(stcolor)
 graph pie [aw=trunk], over(rep78) scheme(stcolor)
 graph pie, over(rep78) pie(1, explode) pie(3, explode(10)) scheme(stcolor)
-graph pie, over(rep78) plabel(_all percent, color(magenta)) scheme(stcolor)
-graph pie, over(rep78) plabel(_all name, gap(10) color(magenta) size(large)) scheme(stcolor)
-graph pie price, over(rep78) plabel(_all sum, color(magenta) format(%9.0fc)) scheme(stcolor)
-graph pie, over(rep78) pie(1, explode) pie(3, explode(10)) plabel(_all name, color(magenta)) scheme(stcolor)
-graph pie, over(rep78) plabel(_all name, position(outside) color(magenta)) scheme(stcolor)
-graph pie, over(rep78) plabel(3 "ab" "c", box fcolor(magenta) margin(small)) scheme(stcolor)
-graph pie, over(rep78) plabel(_all percent, orientation(vertical) color(magenta)) scheme(stcolor)
-graph pie, over(rep78) plabel(_all percent, color(magenta)) plabel(3 "three", gap(15)) scheme(stcolor)
-graph pie, over(rep78) ptext(0 20 "east" 90 40 "north" "two", color(magenta)) scheme(stcolor)
-graph pie, over(rep78) ptext(30 30 "ab" "c", placement(e) color(magenta) size(large)) scheme(stcolor)
-graph pie, over(rep78) intensity(50) plabel(_all name, color(magenta)) scheme(stcolor)
-graph pie, over(rep78) intensity(*.5) plabel(_all name, color(magenta)) scheme(stcolor)
-graph pie, over(rep78) pie(3, color(magenta)) pie(1, color(cyan)) intensity(100) scheme(stcolor)
-graph pie, over(rep78) pie(3, color(magenta%50)) plabel(_all name, color(magenta)) scheme(stcolor)
-graph pie, over(rep78) line(lcolor(magenta) lwidth(thick)) scheme(stcolor)
-graph pie, over(rep78) line(lcolor(magenta) lwidth(vthick) lalign(center)) scheme(stcolor)
+graph pie, over(rep78) plabel(_all percent, color(black)) scheme(stcolor)
+graph pie, over(rep78) plabel(_all name, gap(10) color(black) size(large)) scheme(stcolor)
+graph pie price, over(rep78) plabel(_all sum, color(black) format(%9.0fc)) scheme(stcolor)
+graph pie, over(rep78) pie(1, explode) pie(3, explode(10)) plabel(_all name, color(black)) scheme(stcolor)
+graph pie, over(rep78) plabel(_all name, position(outside) color(black)) scheme(stcolor)
+graph pie, over(rep78) plabel(3 "ab" "c", box fcolor("213 94 0") margin(small)) scheme(stcolor)
+graph pie, over(rep78) plabel(_all percent, orientation(vertical) color(black)) scheme(stcolor)
+graph pie, over(rep78) plabel(_all percent, color(black)) plabel(3 "three", gap(15)) scheme(stcolor)
+graph pie, over(rep78) ptext(0 20 "east" 90 40 "north" "two", color(black)) scheme(stcolor)
+graph pie, over(rep78) ptext(30 30 "ab" "c", placement(e) color("0 68 136") size(large)) scheme(stcolor)
+graph pie, over(rep78) intensity(50) plabel(_all name, color(black)) scheme(stcolor)
+graph pie, over(rep78) intensity(*.5) plabel(_all name, color(black)) scheme(stcolor)
+graph pie, over(rep78) pie(3, color("0 68 136")) pie(1, color("213 94 0")) intensity(100) scheme(stcolor)
+graph pie, over(rep78) pie(3, color("0 68 136%50")) plabel(_all name, color(black)) scheme(stcolor)
+graph pie, over(rep78) line(lcolor("0 68 136") lwidth(thick)) scheme(stcolor)
+graph pie, over(rep78) line(lcolor("0 68 136") lwidth(vthick) lalign(center)) scheme(stcolor)
 graph pie, over(rep78) pcycle(2) scheme(stcolor)
 graph pie, over(rep78) by(foreign) scheme(stcolor)
-graph pie, over(rep78) by(foreign, total) plabel(_all percent, color(magenta)) scheme(stcolor)
+graph pie, over(rep78) by(foreign, total) plabel(_all percent, color(black)) scheme(stcolor)
 graph pie, over(rep78) by(foreign, rows(2) legend(off)) scheme(stcolor)
 graph pie price mpg, by(foreign) scheme(stcolor)
-graph pie, over(rep78) noclockwise angle0(45) pie(2, explode) plabel(_all percent, color(magenta)) scheme(stcolor)
+graph pie, over(rep78) noclockwise angle0(45) pie(2, explode) plabel(_all percent, color(black)) scheme(stcolor)
 
 # graph matrix
 data: auto
@@ -159,18 +159,18 @@ graph matrix price mpg, scheme(stcolor)
 graph matrix price mpg weight length, scheme(stcolor)
 graph matrix price mpg weight length turn displacement, scheme(stcolor)
 graph matrix price mpg weight, half scheme(stcolor)
-graph matrix price mpg weight, msymbol(Th) mcolor(magenta) msize(large) scheme(stcolor)
+graph matrix price mpg weight, msymbol(Th) mcolor("0 68 136") msize(large) scheme(stcolor)
 graph matrix price mpg weight [aw=trunk], scheme(stcolor)
 graph matrix price mpg weight, title("t") note("n") scheme(stcolor)
 graph matrix price mpg weight in 1/5, mlabel(make) scheme(stcolor)
-graph matrix price mpg weight, diagonal("Cost" . "Mass", fcolor(yellow) color(red) size(large)) scheme(stcolor)
-graph matrix price mpg weight, diagopts(lcolor(red) lwidth(thick) bmargin(large)) scheme(stcolor)
+graph matrix price mpg weight, diagonal("Cost" . "Mass", fcolor(yellow) color("0 68 136") size(large)) scheme(stcolor)
+graph matrix price mpg weight, diagopts(lcolor("213 94 0") lwidth(thick) bmargin(large)) scheme(stcolor)
 graph matrix price mpg weight, scale(1.5) title("t") note("n") scheme(stcolor)
 graph matrix price mpg weight, iscale(1) scheme(stcolor)
 graph matrix price mpg weight, iscale(*.5) scheme(stcolor)
 graph matrix price mpg weight, jitter(20) jitterseed(1) scheme(stcolor)
 graph matrix price mpg weight, maxes(ylabel(#5) xlabel(, grid)) scheme(stcolor)
-graph matrix price mpg weight, maxes(ylabel(#6, angle(45) labcolor(red)) xlabel(, format(%9.1f))) scheme(stcolor)
+graph matrix price mpg weight, maxes(ylabel(#6, angle(45) labcolor("0 68 136")) xlabel(, format(%9.1f))) scheme(stcolor)
 graph matrix price mpg weight, maxes(ymtick(##5) xtick(#10) xscale(off)) scheme(stcolor)
 graph matrix price mpg weight, ylabel(#5) xlabel(minmax) ymlabel(##2) yvarlabel("a" "b") tline(5000) scheme(stcolor)
 graph matrix price mpg weight, bmsymbol(X) msymbol(Oh) scheme(stcolor)
@@ -185,102 +185,102 @@ graph matrix price mpg weight, by(foreign, total) scheme(stcolor)
 data: auto
 
 # histogram
-histogram mpg, normal fcolor(magenta) lcolor(magenta) normopts(lcolor(cyan))
-histogram mpg, frequency normal kdensity addlabels normopts(lcolor(cyan)) kdenopts(lcolor(magenta))
+histogram mpg, normal fcolor("0 68 136") lcolor("0 68 136") normopts(lcolor("213 94 0"))
+histogram mpg, frequency normal kdensity addlabels normopts(lcolor("213 94 0")) kdenopts(lcolor("0 68 136"))
 histogram mpg, normal kdensity
-histogram mpg, by(foreign) normal fcolor(magenta) lcolor(magenta) normopts(lcolor(cyan))
-histogram mpg, horizontal normal addlabels fcolor(magenta) lcolor(magenta) normopts(lcolor(cyan))
-histogram mpg [fw=rep78], discrete percent normal fcolor(magenta) lcolor(magenta) normopts(lcolor(cyan))
+histogram mpg, by(foreign) normal fcolor("0 68 136") lcolor("0 68 136") normopts(lcolor("213 94 0"))
+histogram mpg, horizontal normal addlabels fcolor("0 68 136") lcolor("0 68 136") normopts(lcolor("213 94 0"))
+histogram mpg [fw=rep78], discrete percent normal fcolor("0 68 136") lcolor("0 68 136") normopts(lcolor("213 94 0"))
 histogram mpg, kdensity addplot(scatter foreign mpg)
-histogram mpg, by(foreign) percent addlabels fcolor(magenta) lcolor(magenta)
+histogram mpg, by(foreign) percent addlabels fcolor("0 68 136") lcolor("0 68 136")
 
 # kdensity
-kdensity mpg, lcolor(magenta) normal normopts(lcolor(cyan)) student(5)
+kdensity mpg, lcolor("0 68 136") normal normopts(lcolor("213 94 0")) student(5)
 kdensity mpg, normal
-kdensity mpg [iw=weight], lcolor(magenta) normal normopts(lcolor(cyan)) kernel(gaussian)
+kdensity mpg [iw=weight], lcolor("0 68 136") normal normopts(lcolor("213 94 0")) kernel(gaussian)
 
 # lowess
-lowess mpg weight, mcolor(cyan) lineopts(lcolor(magenta))
-lowess mpg weight, by(foreign) mcolor(cyan) rlopts(lcolor(magenta))
-lowess foreign mpg, logit adjust lineopts(lcolor(magenta))
-lowess mpg weight, mean bwidth(.4) mcolor(cyan) rlopts(lcolor(magenta)) addplot(lfit mpg weight)
+lowess mpg weight, mcolor("213 94 0") lineopts(lcolor("0 68 136"))
+lowess mpg weight, by(foreign) mcolor("213 94 0") rlopts(lcolor("0 68 136"))
+lowess foreign mpg, logit adjust lineopts(lcolor("0 68 136"))
+lowess mpg weight, mean bwidth(.4) mcolor("213 94 0") rlopts(lcolor("0 68 136")) addplot(lfit mpg weight)
 
 # lpoly
-lpoly mpg weight, ci mcolor(cyan) lineopts(lcolor(magenta))
+lpoly mpg weight, ci mcolor("213 94 0") lineopts(lcolor("0 68 136"))
 lpoly mpg weight, ci
-lpoly mpg weight, noscatter degree(1) lineopts(lcolor(magenta))
-lpoly mpg weight, ci noscatter level(90) ciopts(color(cyan)) lineopts(lcolor(magenta))
-lpoly mpg weight [aw=price], ci kernel(gaussian) n(20) ciopts(color(cyan)) lineopts(lcolor(magenta)) addplot(lfit mpg weight)
-lpoly mpg weight, ci var(4) bwidth(300) pwidth(400) ciopts(color(cyan)) lineopts(lcolor(magenta))
+lpoly mpg weight, noscatter degree(1) lineopts(lcolor("0 68 136"))
+lpoly mpg weight, ci noscatter level(90) ciopts(color("213 94 0")) lineopts(lcolor("0 68 136"))
+lpoly mpg weight [aw=price], ci kernel(gaussian) n(20) ciopts(color("213 94 0")) lineopts(lcolor("0 68 136")) addplot(lfit mpg weight)
+lpoly mpg weight, ci var(4) bwidth(300) pwidth(400) ciopts(color("213 94 0")) lineopts(lcolor("0 68 136"))
 lpoly mpg weight, ci xlabel(2000(1500)5000)
 lpoly mpg weight, kernel(gaussian) lineopts(lwidth(thick))
 
 # quantile
-quantile mpg, mcolor(magenta) rlopts(lcolor(cyan))
-quantile price if foreign, mcolor(magenta) rlopts(lcolor(cyan)) title(Foreign cars)
+quantile mpg, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+quantile price if foreign, mcolor("0 68 136") rlopts(lcolor("213 94 0")) title(Foreign cars)
 quantile mpg
 
 # qnorm
-qnorm mpg, mcolor(magenta) rlopts(lcolor(cyan))
-qnorm mpg, grid mcolor(magenta) rlopts(lcolor(cyan))
-qnorm price, grid mcolor(magenta) rlopts(lcolor(cyan))
-qnorm mpg, addplot(scatter mpg mpg, mcolor(stc3)) mcolor(magenta) rlopts(lcolor(cyan))
-qnorm mpg if foreign, mcolor(magenta) rlopts(lcolor(cyan))
+qnorm mpg, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+qnorm mpg, grid mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+qnorm price, grid mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+qnorm mpg, addplot(scatter mpg mpg, mcolor(stc3)) mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+qnorm mpg if foreign, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # pnorm
-pnorm mpg, mcolor(magenta) rlopts(lcolor(cyan))
-pnorm price, grid mcolor(magenta) rlopts(lcolor(cyan))
+pnorm mpg, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+pnorm price, grid mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # qchi
-qchi mpg, mcolor(magenta) rlopts(lcolor(cyan))
-qchi mpg, df(3) grid mcolor(magenta) rlopts(lcolor(cyan))
-qchi price, grid mcolor(magenta) rlopts(lcolor(cyan))
+qchi mpg, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+qchi mpg, df(3) grid mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+qchi price, grid mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # pchi
-pchi mpg, mcolor(magenta) rlopts(lcolor(cyan))
-pchi mpg, df(3) grid mcolor(magenta) rlopts(lcolor(cyan))
+pchi mpg, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+pchi mpg, df(3) grid mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # qqplot
-qqplot mpg trunk, mcolor(magenta) rlopts(lcolor(cyan))
-qqplot rep78 mpg, mcolor(magenta) rlopts(lcolor(cyan))
-qqplot trunk mpg if foreign, mcolor(magenta) rlopts(lcolor(cyan))
-qqplot mpg trunk, addplot(scatter mpg trunk, mcolor(stc3)) mcolor(magenta) rlopts(lcolor(cyan))
+qqplot mpg trunk, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+qqplot rep78 mpg, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+qqplot trunk mpg if foreign, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+qqplot mpg trunk, addplot(scatter mpg trunk, mcolor(stc3)) mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # symplot
-symplot mpg, mcolor(magenta) rlopts(lcolor(cyan))
-symplot price, mcolor(magenta) rlopts(lcolor(cyan))
+symplot mpg, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
+symplot price, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # spikeplot
-spikeplot mpg, lcolor(magenta)
-spikeplot mpg, round(5) root lcolor(magenta)
-spikeplot mpg [aw=weight], fraction lcolor(magenta)
-spikeplot mpg, by(foreign) lcolor(magenta)
-spikeplot mpg, addplot(scatter rep78 mpg, mcolor(cyan)) lcolor(magenta)
+spikeplot mpg, lcolor("0 68 136")
+spikeplot mpg, round(5) root lcolor("0 68 136")
+spikeplot mpg [aw=weight], fraction lcolor("0 68 136")
+spikeplot mpg, by(foreign) lcolor("0 68 136")
+spikeplot mpg, addplot(scatter rep78 mpg, mcolor("213 94 0")) lcolor("0 68 136")
 
 # dotplot
-dotplot mpg, over(foreign) mcolor(magenta)
-dotplot mpg, mcolor(magenta)
-dotplot mpg trunk turn, mcolor(magenta)
-dotplot mpg, over(foreign) mean bar mcolor(magenta)
-dotplot mpg, over(rep78) median mcolor(magenta)
-dotplot price, over(rep78) ny(20) center mcolor(magenta)
-dotplot mpg, over(rep78) incr(2) bounded mcolor(magenta)
-dotplot mpg, over(foreign) mean bar msymbol(Oh) mcolor(magenta)
+dotplot mpg, over(foreign) mcolor("0 68 136")
+dotplot mpg, mcolor("0 68 136")
+dotplot mpg trunk turn, mcolor("0 68 136")
+dotplot mpg, over(foreign) mean bar mcolor("0 68 136")
+dotplot mpg, over(rep78) median mcolor("0 68 136")
+dotplot price, over(rep78) ny(20) center mcolor("0 68 136")
+dotplot mpg, over(rep78) incr(2) bounded mcolor("0 68 136")
+dotplot mpg, over(foreign) mean bar msymbol(Oh) mcolor("0 68 136")
 
 # grmeanby
-grmeanby foreign rep78, summarize(mpg) mcolor(magenta) lcolor(cyan)
-grmeanby foreign rep78 headroom, summarize(mpg) mcolor(magenta) lcolor(cyan)
-grmeanby foreign rep78 [aw=weight], summarize(mpg) median mcolor(magenta) lcolor(cyan)
-grmeanby foreign rep78 if price > 4000, summarize(weight) mcolor(magenta) lcolor(cyan)
+grmeanby foreign rep78, summarize(mpg) mcolor("0 68 136") lcolor("213 94 0")
+grmeanby foreign rep78 headroom, summarize(mpg) mcolor("0 68 136") lcolor("213 94 0")
+grmeanby foreign rep78 [aw=weight], summarize(mpg) median mcolor("0 68 136") lcolor("213 94 0")
+grmeanby foreign rep78 if price > 4000, summarize(weight) mcolor("0 68 136") lcolor("213 94 0")
 
 # gladder
-gladder mpg, fcolor(magenta)
-gladder price, fraction bin(6) nonormal title(Ladder, color(cyan)) fcolor(magenta)
-gladder mpg in 1/50, percent kdensity fcolor(magenta)
+gladder mpg, fcolor("0 68 136")
+gladder price, fraction bin(6) nonormal title(Ladder, color("0 68 136")) fcolor("213 94 0")
+gladder mpg in 1/50, percent kdensity fcolor("0 68 136")
 
 # qladder
-qladder mpg, mcolor(magenta)
-qladder price, grid mcolor(magenta)
+qladder mpg, mcolor("0 68 136")
+qladder price, grid mcolor("0 68 136")
 
 # WP-55 (55-11): the graphs Stata draws from a fitted model or from
 # margins, a page each.  Every command is the Stata command of a judged
@@ -290,56 +290,56 @@ qladder price, grid mcolor(magenta)
 # rvfplot
 data: auto
 fit: quietly regress price mpg weight i.foreign
-rvfplot, mcolor(magenta) yline(0, lcolor(cyan))
+rvfplot, mcolor("0 68 136") yline(0, lcolor("213 94 0"))
 
 # rvpplot
 data: auto
 fit: quietly regress price mpg weight i.foreign
-rvpplot mpg, mcolor(magenta)
+rvpplot mpg, mcolor("0 68 136")
 
 # avplot
 data: auto
 fit: quietly regress price mpg weight i.foreign
-avplot mpg, mcolor(magenta) rlopts(lcolor(cyan))
+avplot mpg, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # avplots
 data: auto
 fit: quietly regress price mpg weight i.foreign
-avplots, mcolor(magenta) rlopts(lcolor(cyan))
+avplots, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # cprplot
 data: auto
 fit: quietly regress price mpg weight i.foreign
-cprplot mpg, lowess mcolor(magenta) lsopts(lcolor(cyan))
+cprplot mpg, lowess mcolor("0 68 136") lsopts(lcolor("213 94 0"))
 
 # acprplot
 data: auto
 fit: quietly regress price mpg weight i.foreign
-acprplot mpg, mspline mcolor(magenta) msopts(lcolor(cyan))
+acprplot mpg, mspline mcolor("0 68 136") msopts(lcolor("213 94 0"))
 
 # lvr2plot
 data: auto
 fit: quietly regress price mpg weight i.foreign
-lvr2plot, mcolor(magenta)
+lvr2plot, mcolor("0 68 136")
 
 # lroc
 data: auto
 fit: quietly logistic foreign mpg weight
-lroc, mcolor(magenta) lcolor(magenta) rlopts(lcolor(cyan))
+lroc, mcolor("0 68 136") lcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # lsens
 data: auto
 fit: quietly logistic foreign mpg weight
-lsens, mcolor(magenta cyan) lcolor(magenta cyan)
+lsens, mcolor("0 68 136" "213 94 0") lcolor("0 68 136" "213 94 0")
 
 # roctab
 data: auto
-roctab foreign mpg, graph plotopts(mcolor(magenta) lcolor(magenta)) rlopts(lcolor(cyan))
+roctab foreign mpg, graph plotopts(mcolor("0 68 136") lcolor("0 68 136")) rlopts(lcolor("213 94 0"))
 
 # roccomp
 data: auto
-roccomp foreign mpg weight, graph plot1opts(mcolor(magenta) lcolor(magenta)) plot2opts(mcolor(cyan) lcolor(cyan))
-roccomp foreign mpg weight, graph separate plot1opts(mcolor(magenta) lcolor(magenta)) plot2opts(mcolor(magenta) lcolor(magenta)) rlopts(lcolor(cyan))
+roccomp foreign mpg weight, graph plot1opts(mcolor("0 68 136") lcolor("0 68 136")) plot2opts(mcolor("213 94 0") lcolor("213 94 0"))
+roccomp foreign mpg weight, graph separate plot1opts(mcolor("0 68 136") lcolor("0 68 136")) plot2opts(mcolor("0 68 136") lcolor("0 68 136")) rlopts(lcolor("213 94 0"))
 
 # rocplot
 data: auto
@@ -350,70 +350,70 @@ fit: generate byte rating = mod(_n - 1, 5) + 1
 fit: generate int pop = real(word("33 6 6 11 2 3 2 2 11 33", _n))
 fit: quietly expand pop
 fit: quietly rocfit disease rating
-rocplot, confband plotopts(mcolor(magenta)) lineopts(lcolor(cyan))
+rocplot, confband plotopts(mcolor("0 68 136")) lineopts(lcolor("213 94 0"))
 
 # rocregplot
 data: auto
 fit: quietly rocreg foreign mpg, probit ml
-rocregplot, plot1opts(mcolor(magenta)) line1opts(lcolor(cyan))
+rocregplot, plot1opts(mcolor("0 68 136")) line1opts(lcolor("213 94 0"))
 
 # npgraph
 data: auto
 fit: quietly npregress kernel mpg weight
-npgraph, mcolor(magenta) lineopts(lcolor(cyan))
+npgraph, mcolor("0 68 136") lineopts(lcolor("213 94 0"))
 
 # fracplot
 data: auto
 fit: quietly fracpoly: regress mpg weight foreign
-fracplot, mcolor(magenta) lineopts(lcolor(cyan))
+fracplot, mcolor("0 68 136") lineopts(lcolor("213 94 0"))
 
 # fp plot
 data: auto
 fit: quietly fp <weight>: regress mpg <weight> foreign
-fp plot, residuals(none) lineopts(lcolor(magenta)) ciopts(color(cyan))
+fp plot, residuals(none) lineopts(lcolor("0 68 136")) ciopts(color("213 94 0"))
 
 # marginsplot
 data: auto
 fit: quietly regress price i.foreign##i.rep78 mpg
 fit: quietly margins foreign
-marginsplot, plotopts(lcolor(magenta) mcolor(magenta) msize(vlarge)) ciopts(lcolor(cyan))
+marginsplot, plotopts(lcolor("0 68 136") mcolor("0 68 136") msize(vlarge)) ciopts(lcolor("213 94 0"))
 data: auto
 fit: quietly regress price i.foreign##i.rep78 mpg
 fit: quietly margins foreign#rep78
-marginsplot, plot1opts(lcolor(magenta) mcolor(magenta)) plot2opts(lcolor(cyan) mcolor(cyan))
+marginsplot, plot1opts(lcolor("0 68 136") mcolor("0 68 136")) plot2opts(lcolor("213 94 0") mcolor("213 94 0"))
 data: auto
 fit: quietly regress price i.foreign##i.rep78 mpg
 fit: quietly margins, at(mpg=(15(5)35))
-marginsplot, plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+marginsplot, plotopts(lcolor("0 68 136") mcolor("0 68 136")) ciopts(lcolor("213 94 0"))
 data: auto
 fit: quietly regress price i.foreign##i.rep78 mpg
 fit: quietly margins foreign#rep78
-marginsplot, bydimension(foreign) plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+marginsplot, bydimension(foreign) plotopts(lcolor("0 68 136") mcolor("0 68 136")) ciopts(lcolor("213 94 0"))
 data: auto
 fit: quietly regress price i.foreign##i.rep78 mpg
 fit: quietly margins rep78
-marginsplot, horizontal plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
-marginsplot, noci plotopts(lcolor(magenta) mcolor(magenta))
+marginsplot, horizontal plotopts(lcolor("0 68 136") mcolor("0 68 136")) ciopts(lcolor("213 94 0"))
+marginsplot, noci plotopts(lcolor("0 68 136") mcolor("0 68 136"))
 data: auto
 fit: quietly regress price i.foreign##i.rep78 mpg
 fit: quietly margins, at(mpg=(15(5)35))
-marginsplot, recast(line) recastci(rarea) plotopts(lcolor(magenta)) ciopts(color(cyan))
+marginsplot, recast(line) recastci(rarea) plotopts(lcolor("0 68 136")) ciopts(color("213 94 0"))
 data: auto
 fit: quietly regress price i.foreign##i.rep78 mpg
 fit: quietly margins rep78
-marginsplot, recast(bar) plotopts(color(magenta)) ciopts(lcolor(cyan))
+marginsplot, recast(bar) plotopts(color("0 68 136")) ciopts(lcolor("213 94 0"))
 data: auto
 fit: quietly regress price i.foreign##i.rep78 mpg
 fit: quietly margins, dydx(mpg) at(rep78=(1(1)5))
-marginsplot, plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+marginsplot, plotopts(lcolor("0 68 136") mcolor("0 68 136")) ciopts(lcolor("213 94 0"))
 data: auto
 fit: quietly regress price i.foreign##i.rep78 mpg
 fit: quietly margins r.rep78, contrast
-marginsplot, plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+marginsplot, plotopts(lcolor("0 68 136") mcolor("0 68 136")) ciopts(lcolor("213 94 0"))
 data: auto
 fit: quietly regress price i.foreign##i.rep78 mpg
 fit: quietly margins rep78, pwcompare
-marginsplot, plotopts(lcolor(magenta) mcolor(magenta)) ciopts(lcolor(cyan))
+marginsplot, plotopts(lcolor("0 68 136") mcolor("0 68 136")) ciopts(lcolor("213 94 0"))
 
 # estat coefplot
 data: auto
@@ -438,62 +438,62 @@ estat waldplot
 # ac
 data: gnp96
 fit: tsset date
-ac D.gnp96, lcolor(magenta) mcolor(magenta) ciopts(color(cyan))
+ac D.gnp96, lcolor("0 68 136") mcolor("0 68 136") ciopts(color("213 94 0"))
 
 data: gnp96
 fit: tsset date
-ac D.gnp96, lags(10) level(90) lcolor(magenta) mcolor(magenta) ciopts(color(cyan))
+ac D.gnp96, lags(10) level(90) lcolor("0 68 136") mcolor("0 68 136") ciopts(color("213 94 0"))
 
 # pac
 data: gnp96
 fit: tsset date
-pac D.gnp96, lcolor(magenta) mcolor(magenta) ciopts(color(cyan))
+pac D.gnp96, lcolor("0 68 136") mcolor("0 68 136") ciopts(color("213 94 0"))
 
 data: gnp96
 fit: tsset date
-pac D.gnp96, srv lcolor(magenta) mcolor(magenta) srvopts(mcolor(cyan))
+pac D.gnp96, srv lcolor("0 68 136") mcolor("0 68 136") srvopts(mcolor("213 94 0"))
 
 # xcorr
 data: uslifeexp
 fit: tsset year
-xcorr D.le_male D.le_female, lcolor(magenta) mcolor(magenta)
+xcorr D.le_male D.le_female, lcolor("0 68 136") mcolor("0 68 136")
 
 # pergram
 data: gnp96
 fit: tsset date
-pergram D.gnp96, lcolor(magenta) mcolor(magenta)
+pergram D.gnp96, lcolor("0 68 136") mcolor("0 68 136")
 
 # cumsp
 data: gnp96
 fit: tsset date
-cumsp D.gnp96, lcolor(magenta) mcolor(magenta)
+cumsp D.gnp96, lcolor("0 68 136") mcolor("0 68 136")
 
 # wntestb
 data: gnp96
 fit: tsset date
-wntestb D.gnp96, mcolor(magenta)
+wntestb D.gnp96, mcolor("0 68 136")
 
 # xtline
 data: xtline1
 fit: xtset person day
-xtline calories, byopts(note("")) lcolor(magenta)
+xtline calories, byopts(note("")) lcolor("0 68 136")
 
 data: xtline1
 fit: xtset person day
-xtline calories, overlay plot1opts(lcolor(magenta)) plot2opts(lcolor(cyan))
+xtline calories, overlay plot1opts(lcolor("0 68 136")) plot2opts(lcolor("213 94 0"))
 
 # fcastgraph
 data: uslifeexp
 fit: tsset year
 fit: quietly var D.le_male D.le_female, lags(1/2)
 fit: quietly fcast compute f_, step(8)
-fcast graph f_D_le_male f_D_le_female, lcolor(magenta) ciopts(color(cyan))
+fcast graph f_D_le_male f_D_le_female, lcolor("0 68 136") ciopts(color("213 94 0"))
 
 data: uslifeexp
 fit: tsset year
 fit: quietly var D.le_male D.le_female, lags(1/2)
 fit: quietly fcast compute f_, step(8)
-fcast graph f_D_le_male f_D_le_female, observed lcolor(magenta) ciopts(color(cyan))
+fcast graph f_D_le_male f_D_le_female, observed lcolor("0 68 136") ciopts(color("213 94 0"))
 
 # irfgraph
 data: uslifeexp
@@ -502,7 +502,7 @@ fit: quietly var D.le_male D.le_female, lags(1/2)
 fit: quietly irf set "gallery_tsst", replace
 fit: quietly irf create o1, step(8) replace
 fit: quietly irf create o2, step(8) order(D.le_female D.le_male) replace
-irf graph oirf, irf(o1) plot1opts(lcolor(magenta)) ci1opts(color(cyan))
+irf graph oirf, irf(o1) plot1opts(lcolor("0 68 136")) ci1opts(color("213 94 0"))
 
 # irfcgraph
 data: uslifeexp
@@ -511,7 +511,7 @@ fit: quietly var D.le_male D.le_female, lags(1/2)
 fit: quietly irf set "gallery_tsst", replace
 fit: quietly irf create o1, step(8) replace
 fit: quietly irf create o2, step(8) order(D.le_female D.le_male) replace
-irf cgraph (o1 D.le_male D.le_female oirf, plot1opts(lcolor(magenta)) ci1opts(color(cyan))) (o1 D.le_female D.le_male irf, noci plot1opts(lcolor(magenta))) (o2 D.le_male D.le_male fevd, noci plot1opts(lcolor(magenta)))
+irf cgraph (o1 D.le_male D.le_female oirf, plot1opts(lcolor("0 68 136")) ci1opts(color("213 94 0"))) (o1 D.le_female D.le_male irf, noci plot1opts(lcolor("0 68 136"))) (o2 D.le_male D.le_male fevd, noci plot1opts(lcolor("0 68 136")))
 
 # irfograph
 data: uslifeexp
@@ -520,120 +520,120 @@ fit: quietly var D.le_male D.le_female, lags(1/2)
 fit: quietly irf set "gallery_tsst", replace
 fit: quietly irf create o1, step(8) replace
 fit: quietly irf create o2, step(8) order(D.le_female D.le_male) replace
-irf ograph (o1 D.le_male D.le_female oirf, ci lcolor(magenta) ciopts(color(cyan))) (o2 D.le_male D.le_female irf)
+irf ograph (o1 D.le_male D.le_female oirf, ci lcolor("0 68 136") ciopts(color("213 94 0"))) (o2 D.le_male D.le_female irf)
 
 # estatsbcusum
 data: gnp96
 fit: tsset date
 fit: quietly regress gnp96 L.gnp96
-estat sbcusum, lcolor(magenta) cbopts(color(cyan))
+estat sbcusum, lcolor("0 68 136") cbopts(color("213 94 0"))
 
 # estataroots
 data: gnp96
 fit: tsset date
 fit: quietly arima D.gnp96, ar(1/2) ma(1) nolog
-estat aroots, mcolor(magenta) rlopts(lcolor(cyan))
+estat aroots, mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # estatacplot
 data: gnp96
 fit: tsset date
 fit: quietly arima D.gnp96, ar(1/2) ma(1) nolog
-estat acplot, lcolor(magenta) mcolor(magenta) ciopts(lcolor(cyan))
+estat acplot, lcolor("0 68 136") mcolor("0 68 136") ciopts(lcolor("213 94 0"))
 
 # varstable
 data: uslifeexp
 fit: tsset year
 fit: quietly var D.le_male D.le_female, lags(1/2)
-varstable, graph mcolor(magenta) rlopts(lcolor(cyan))
+varstable, graph mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # vecstable
 data: uslifeexp
 fit: tsset year
 fit: quietly vec le_wmale le_wfemale, lags(2)
-vecstable, graph mcolor(magenta) rlopts(lcolor(cyan))
+vecstable, graph mcolor("0 68 136") rlopts(lcolor("213 94 0"))
 
 # stsgraph
 data: cancer
-sts graph, plotopts(lcolor(magenta))
+sts graph, plotopts(lcolor("0 68 136"))
 
 data: cancer
-sts graph, by(drug) ci plot1opts(lcolor(magenta))
+sts graph, by(drug) ci plot1opts(lcolor("0 68 136"))
 
 data: cancer
-sts graph, cumhaz by(drug) ci plot1opts(lcolor(magenta))
+sts graph, cumhaz by(drug) ci plot1opts(lcolor("0 68 136"))
 
 data: cancer
-sts graph, hazard plotopts(lcolor(magenta))
+sts graph, hazard plotopts(lcolor("0 68 136"))
 
 data: cancer
-sts graph, by(drug) atrisk plot1opts(lcolor(magenta))
+sts graph, by(drug) atrisk plot1opts(lcolor("0 68 136"))
 
 data: cancer
-sts graph, by(drug) risktable plot1opts(lcolor(magenta))
+sts graph, by(drug) risktable plot1opts(lcolor("0 68 136"))
 
 data: cancer
-sts graph, by(drug) risktable(, failevents color(red) title(At risk, size(small) color(blue))) plot1opts(lcolor(magenta))
+sts graph, by(drug) risktable(, failevents color("0 68 136") title(At risk, size(small) color(blue))) plot1opts(lcolor("0 68 136"))
 
 # ltable
 data: cancer
-ltable studytime died, graph plotregion(lcolor(magenta))
+ltable studytime died, graph plotregion(lcolor("0 68 136"))
 
 data: cancer
-ltable studytime died, graph by(drug) plotregion(lcolor(magenta))
+ltable studytime died, graph by(drug) plotregion(lcolor("0 68 136"))
 
 # stphplot
 data: cancer
-stphplot, by(drug) plotregion(lcolor(magenta))
+stphplot, by(drug) plotregion(lcolor("0 68 136"))
 
 # stcoxkm
 data: cancer
-stcoxkm, by(drug) plotregion(lcolor(magenta))
+stcoxkm, by(drug) plotregion(lcolor("0 68 136"))
 
 # strate
 data: cancer
-strate drug, graph plotregion(lcolor(magenta))
+strate drug, graph plotregion(lcolor("0 68 136"))
 
 # stci
 data: cancer
-stci, emean graph plotregion(lcolor(magenta))
+stci, emean graph plotregion(lcolor("0 68 136"))
 
 # stcurve
 data: cancer
 fit: quietly stcox age i.drug
-stcurve, survival plotregion(lcolor(magenta))
+stcurve, survival plotregion(lcolor("0 68 136"))
 
 data: cancer
 fit: quietly stcox age i.drug
-stcurve, survival at1(drug = 1) at2(drug = 2) at3(drug = 3) plotregion(lcolor(magenta))
+stcurve, survival at1(drug = 1) at2(drug = 2) at3(drug = 3) plotregion(lcolor("0 68 136"))
 
 # estatphtest
 data: cancer
 fit: quietly stcox age i.drug
-estat phtest, plot(age) plotregion(lcolor(magenta))
+estat phtest, plot(age) plotregion(lcolor("0 68 136"))
 
 # estatgofplot
 data: cancer
 fit: quietly stcox age i.drug
-estat gofplot, plotregion(lcolor(magenta))
+estat gofplot, plotregion(lcolor("0 68 136"))
 
 # stintphplot
 data: cancer
 fit: generate double ltime = cond(died, max(studytime - 3, .5), studytime)
 fit: generate double rtime = cond(died, studytime, .)
-stintphplot, interval(ltime rtime) by(drug) plotregion(lcolor(magenta))
+stintphplot, interval(ltime rtime) by(drug) plotregion(lcolor("0 68 136"))
 
 # stintcoxnp
 data: cancer
 fit: generate double ltime = cond(died, max(studytime - 3, .5), studytime)
 fit: generate double rtime = cond(died, studytime, .)
-stintcoxnp, interval(ltime rtime) by(drug) plotregion(lcolor(magenta))
+stintcoxnp, interval(ltime rtime) by(drug) plotregion(lcolor("0 68 136"))
 
 # tabodds
 data: auto
-tabodds foreign rep78, graph plotregion(lcolor(magenta))
+tabodds foreign rep78, graph plotregion(lcolor("0 68 136"))
 
 data: auto
-tabodds foreign rep78, ciplot plotregion(lcolor(magenta))
+tabodds foreign rep78, ciplot plotregion(lcolor("0 68 136"))
 
 # pkexamine
 data: auto
@@ -641,7 +641,7 @@ fit: clear
 fit: set obs 12
 fit: generate double time = real(word("0 .5 1 1.5 2 3 4 6 8 12 16 24", _n))
 fit: generate double conc = real(word("0 3.5 5.9 6.8 7 6.2 5.1 3.6 2.4 1.1 .5 .1", _n))
-pkexamine time conc, graph plotregion(lcolor(magenta))
+pkexamine time conc, graph plotregion(lcolor("0 68 136"))
 
 # WP-57a: the control charts, serrbar, cusum, the multivariate plots, the
 # meta-analysis plots, the power, precision and group-sequential graphs and
@@ -658,7 +658,7 @@ fit: generate int defects = real(word("4 7 3 5 9 2 6 4 8 5 3 12 6 4 5 7 2 6 5 4"
 fit: generate int rejects = real(word("6 9 4 7 12 5 8 6 10 7 5 16 8 6 7 9 4 8 7 6", _n))
 fit: generate int ssize = 100
 fit: generate int ssize2 = 80 + 10 * mod(_n, 4)
-cchart defects unit, lcolor(magenta) mcolor(magenta) clopts(lcolor(cyan))
+cchart defects unit, lcolor("0 68 136") mcolor("0 68 136") clopts(lcolor("213 94 0"))
 
 # pchart
 data: auto
@@ -669,7 +669,7 @@ fit: generate int defects = real(word("4 7 3 5 9 2 6 4 8 5 3 12 6 4 5 7 2 6 5 4"
 fit: generate int rejects = real(word("6 9 4 7 12 5 8 6 10 7 5 16 8 6 7 9 4 8 7 6", _n))
 fit: generate int ssize = 100
 fit: generate int ssize2 = 80 + 10 * mod(_n, 4)
-pchart rejects unit ssize, lcolor(magenta) mcolor(magenta) clopts(lcolor(cyan))
+pchart rejects unit ssize, lcolor("0 68 136") mcolor("0 68 136") clopts(lcolor("213 94 0"))
 
 data: auto
 fit: clear
@@ -679,7 +679,7 @@ fit: generate int defects = real(word("4 7 3 5 9 2 6 4 8 5 3 12 6 4 5 7 2 6 5 4"
 fit: generate int rejects = real(word("6 9 4 7 12 5 8 6 10 7 5 16 8 6 7 9 4 8 7 6", _n))
 fit: generate int ssize = 100
 fit: generate int ssize2 = 80 + 10 * mod(_n, 4)
-pchart rejects unit ssize2, stabilized lcolor(magenta) mcolor(magenta) clopts(lcolor(cyan))
+pchart rejects unit ssize2, stabilized lcolor("0 68 136") mcolor("0 68 136") clopts(lcolor("213 94 0"))
 
 # rchart
 data: auto
@@ -692,7 +692,7 @@ fit: generate double x3 = round(rnormal(10, 1), .01)
 fit: generate double x4 = round(rnormal(10, 1), .01)
 fit: generate double x5 = round(rnormal(10, 1), .01)
 fit: generate int sample = _n
-rchart x1-x5, mcolor(magenta) clopts(lcolor(cyan))
+rchart x1-x5, mcolor("0 68 136") clopts(lcolor("213 94 0"))
 
 # xchart
 data: auto
@@ -705,7 +705,7 @@ fit: generate double x3 = round(rnormal(10, 1), .01)
 fit: generate double x4 = round(rnormal(10, 1), .01)
 fit: generate double x5 = round(rnormal(10, 1), .01)
 fit: generate int sample = _n
-xchart x1-x5, mcolor(magenta) clopts(lcolor(cyan))
+xchart x1-x5, mcolor("0 68 136") clopts(lcolor("213 94 0"))
 
 data: auto
 fit: clear
@@ -717,7 +717,7 @@ fit: generate double x3 = round(rnormal(10, 1), .01)
 fit: generate double x4 = round(rnormal(10, 1), .01)
 fit: generate double x5 = round(rnormal(10, 1), .01)
 fit: generate int sample = _n
-xchart x1-x5, lower(9) upper(11) mcolor(magenta) clopts(lcolor(cyan))
+xchart x1-x5, lower(9) upper(11) mcolor("0 68 136") clopts(lcolor("213 94 0"))
 
 # shewhart
 data: auto
@@ -730,150 +730,150 @@ fit: generate double x3 = round(rnormal(10, 1), .01)
 fit: generate double x4 = round(rnormal(10, 1), .01)
 fit: generate double x5 = round(rnormal(10, 1), .01)
 fit: generate int sample = _n
-shewhart x1-x5, plotregion(lcolor(magenta))
+shewhart x1-x5, plotregion(lcolor("0 68 136"))
 
 # serrbar
 data: auto
 fit: collapse (mean) m = mpg (semean) s = mpg, by(rep78)
 fit: drop if missing(rep78)
-serrbar m s rep78, mvopts(mcolor(magenta)) lcolor(cyan)
+serrbar m s rep78, mvopts(mcolor("0 68 136")) lcolor("213 94 0")
 
 data: auto
 fit: collapse (mean) m = mpg (semean) s = mpg, by(rep78)
 fit: drop if missing(rep78)
-serrbar m s rep78, scale(2) mvopts(mcolor(magenta)) lcolor(cyan)
+serrbar m s rep78, scale(2) mvopts(mcolor("0 68 136")) lcolor("213 94 0")
 
 # cusum
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
-cusum foreign weight, lcolor(magenta)
+cusum foreign weight, lcolor("0 68 136")
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
-cusum foreign weight, yfit(mcat) lcolor(magenta)
+cusum foreign weight, yfit(mcat) lcolor("0 68 136")
 
 # screeplot
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: pca price mpg weight length turn
-screeplot, lcolor(magenta) mcolor(magenta)
+screeplot, lcolor("0 68 136") mcolor("0 68 136")
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: pca price mpg weight length turn
-screeplot, mean lcolor(magenta) mcolor(magenta) meanlopts(lcolor(cyan))
+screeplot, mean lcolor("0 68 136") mcolor("0 68 136") meanlopts(lcolor("213 94 0"))
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: pca price mpg weight length turn
-screeplot, ci lcolor(magenta) mcolor(magenta)
+screeplot, ci lcolor("0 68 136") mcolor("0 68 136")
 
 # loadingplot
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: pca price mpg weight length turn
-loadingplot, plotregion(lcolor(magenta))
+loadingplot, plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: pca price mpg weight length turn
-loadingplot, components(3) mcolor(magenta)
+loadingplot, components(3) mcolor("0 68 136")
 
 # scoreplot
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: pca price mpg weight length turn
-scoreplot, plotregion(lcolor(magenta))
+scoreplot, plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: pca price mpg weight length turn
-scoreplot, mlabel(make) plotregion(lcolor(magenta))
+scoreplot, mlabel(make) plotregion(lcolor("0 68 136"))
 
 # biplot
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: keep in 1/20
-biplot mpg weight length turn, std plotregion(lcolor(magenta))
+biplot mpg weight length turn, std plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: keep in 1/20
-biplot mpg weight length turn, std rowover(foreign) plotregion(lcolor(magenta))
+biplot mpg weight length turn, std rowover(foreign) plotregion(lcolor("0 68 136"))
 
 # cluster dendrogram
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: keep in 1/20
 fit: cluster wardslinkage price mpg weight, name(w)
-cluster dendrogram, plotregion(lcolor(magenta))
+cluster dendrogram, plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: keep in 1/20
 fit: cluster wardslinkage price mpg weight, name(w)
-cluster dendrogram w, cutnumber(5) showcount plotregion(lcolor(magenta))
+cluster dendrogram w, cutnumber(5) showcount plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: keep in 1/20
 fit: cluster wardslinkage price mpg weight, name(w)
-cluster dendrogram w, horizontal plotregion(lcolor(magenta))
+cluster dendrogram w, horizontal plotregion(lcolor("0 68 136"))
 
 # cabiplot
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: ca rep78 mcat
-cabiplot, plotregion(lcolor(magenta))
+cabiplot, plotregion(lcolor("0 68 136"))
 
 # caprojection
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: ca rep78 mcat
-caprojection, plotregion(lcolor(magenta))
+caprojection, plotregion(lcolor("0 68 136"))
 
 # mcaplot
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: mca foreign rep78 mcat
-mcaplot, plotregion(lcolor(magenta))
+mcaplot, plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: mca foreign rep78 mcat
-mcaplot, overlay plotregion(lcolor(magenta))
+mcaplot, overlay plotregion(lcolor("0 68 136"))
 
 # mcaprojection
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: mca foreign rep78 mcat
-mcaprojection, plotregion(lcolor(magenta))
+mcaprojection, plotregion(lcolor("0 68 136"))
 
 # mdsconfig
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: keep in 1/20
 fit: mds price mpg weight length, id(make) std
-mdsconfig, plotregion(lcolor(magenta))
+mdsconfig, plotregion(lcolor("0 68 136"))
 
 # mdsshepard
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: keep in 1/20
 fit: mds price mpg weight length, id(make) std
-mdsshepard, plotregion(lcolor(magenta))
+mdsshepard, plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: keep in 1/20
 fit: mds price mpg weight length, id(make) std
-mdsshepard, separate plotregion(lcolor(magenta))
+mdsshepard, separate plotregion(lcolor("0 68 136"))
 
 # procoverlay
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: procrustes (price mpg) (weight length)
-procoverlay, plotregion(lcolor(magenta))
+procoverlay, plotregion(lcolor("0 68 136"))
 
 # meta funnelplot
 data: auto
@@ -885,7 +885,7 @@ fit: generate double se = real(word(".12 .20 .25 .15 .09 .30 .22 .28 .11 .17 .19
 fit: generate double dose = real(word("10 20 30 10 20 30 10 20 30 10 20 30", _n))
 fit: generate byte grp = 1 + mod(_n, 2)
 fit: meta set es se, studylabel(study)
-meta funnelplot, plotregion(lcolor(magenta))
+meta funnelplot, plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: clear
@@ -896,7 +896,7 @@ fit: generate double se = real(word(".12 .20 .25 .15 .09 .30 .22 .28 .11 .17 .19
 fit: generate double dose = real(word("10 20 30 10 20 30 10 20 30 10 20 30", _n))
 fit: generate byte grp = 1 + mod(_n, 2)
 fit: meta set es se, studylabel(study)
-meta funnelplot, contours(1 5 10) plotregion(lcolor(magenta))
+meta funnelplot, contours(1 5 10) plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: clear
@@ -907,7 +907,7 @@ fit: generate double se = real(word(".12 .20 .25 .15 .09 .30 .22 .28 .11 .17 .19
 fit: generate double dose = real(word("10 20 30 10 20 30 10 20 30 10 20 30", _n))
 fit: generate byte grp = 1 + mod(_n, 2)
 fit: meta set es se, studylabel(study)
-meta funnelplot, by(grp) plotregion(lcolor(magenta))
+meta funnelplot, by(grp) plotregion(lcolor("0 68 136"))
 
 # meta labbeplot
 data: auto
@@ -918,7 +918,7 @@ fit: generate int n12 = real(word("38 42 60 35 41 70 39 36 58 43", _n))
 fit: generate int n21 = real(word("18 10 28 22 10 41 17 15 30 12", _n))
 fit: generate int n22 = real(word("32 40 52 28 40 59 33 35 50 38", _n))
 fit: meta esize n11 n12 n21 n22
-meta labbeplot, plotregion(lcolor(magenta))
+meta labbeplot, plotregion(lcolor("0 68 136"))
 
 # meta galbraithplot
 data: auto
@@ -930,7 +930,7 @@ fit: generate double se = real(word(".12 .20 .25 .15 .09 .30 .22 .28 .11 .17 .19
 fit: generate double dose = real(word("10 20 30 10 20 30 10 20 30 10 20 30", _n))
 fit: generate byte grp = 1 + mod(_n, 2)
 fit: meta set es se, studylabel(study)
-meta galbraithplot, plotregion(lcolor(magenta))
+meta galbraithplot, plotregion(lcolor("0 68 136"))
 
 # estat bubbleplot
 data: auto
@@ -943,66 +943,66 @@ fit: generate double dose = real(word("10 20 30 10 20 30 10 20 30 10 20 30", _n)
 fit: generate byte grp = 1 + mod(_n, 2)
 fit: meta set es se, studylabel(study)
 fit: meta regress dose
-estat bubbleplot, plotregion(lcolor(magenta))
+estat bubbleplot, plotregion(lcolor("0 68 136"))
 
 # power
 data: auto
-power twomeans 0 1, n(20(10)60) graph(plotregion(lcolor(magenta)))
+power twomeans 0 1, n(20(10)60) graph(plotregion(lcolor("0 68 136")))
 
 data: auto
-power twomeans 0 (0.5 1), n(20(10)60) graph(plotregion(lcolor(magenta)))
+power twomeans 0 (0.5 1), n(20(10)60) graph(plotregion(lcolor("0 68 136")))
 
 data: auto
-power twomeans 0 (0.5 1), n(20(10)60) sd(1 2) graph(bydimension(sd) plotregion(lcolor(magenta)))
+power twomeans 0 (0.5 1), n(20(10)60) sd(1 2) graph(bydimension(sd) plotregion(lcolor("0 68 136")))
 
 data: auto
-power twomeans 0 1, power(0.7(0.05)0.9) graph(plotregion(lcolor(magenta)))
+power twomeans 0 1, power(0.7(0.05)0.9) graph(plotregion(lcolor("0 68 136")))
 
 # ciwidth
 data: auto
-ciwidth onemean, n(10(10)50) probwidth(0.8 0.9) graph(plotregion(lcolor(magenta)))
+ciwidth onemean, n(10(10)50) probwidth(0.8 0.9) graph(plotregion(lcolor("0 68 136")))
 
 # gsdesign
 data: auto
-gsdesign onemean 0 0.5, graphbounds(plotregion(lcolor(magenta)))
+gsdesign onemean 0 0.5, graphbounds(plotregion(lcolor("0 68 136")))
 
 data: auto
-gsdesign onemean 0 0.5, nlooks(3) futility(obfleming) graphbounds(plotregion(lcolor(magenta)))
+gsdesign onemean 0 0.5, nlooks(3) futility(obfleming) graphbounds(plotregion(lcolor("0 68 136")))
 
 # gsbounds
 data: auto
-gsbounds, graphbounds(plotregion(lcolor(magenta)))
+gsbounds, graphbounds(plotregion(lcolor("0 68 136")))
 
 data: auto
-gsbounds, nlooks(3) futility(obfleming) graphbounds(plotregion(lcolor(magenta)))
+gsbounds, nlooks(3) futility(obfleming) graphbounds(plotregion(lcolor("0 68 136")))
 
 # coefpath
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: lasso linear price mpg weight length turn headroom trunk displacement gear_ratio, rseed(1)
-coefpath, plotregion(lcolor(magenta))
+coefpath, plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: lasso linear price mpg weight length turn headroom trunk displacement gear_ratio, rseed(1)
-coefpath, xunits(lnlambda) plotregion(lcolor(magenta))
+coefpath, xunits(lnlambda) plotregion(lcolor("0 68 136"))
 
 # cvplot
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: lasso linear price mpg weight length turn headroom trunk displacement gear_ratio, rseed(1)
-cvplot, plotregion(lcolor(magenta))
+cvplot, plotregion(lcolor("0 68 136"))
 
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: lasso linear price mpg weight length turn headroom trunk displacement gear_ratio, rseed(1)
-cvplot, se plotregion(lcolor(magenta))
+cvplot, se plotregion(lcolor("0 68 136"))
 
 # bicplot
 data: auto
 fit: generate byte mcat = 1 + (mpg > 18) + (mpg > 22) + (mpg > 28)
 fit: lasso linear price mpg weight length turn headroom trunk displacement gear_ratio, selection(bic)
-bicplot, plotregion(lcolor(magenta))
+bicplot, plotregion(lcolor("0 68 136"))
 
 # WP-57b: the treatment-effect, item-response, Bayesian and
 # model-averaging graphs.  Every command is the Stata command of a judged
@@ -1457,7 +1457,7 @@ data: sp500
 fit: keep in 1/60
 candlestick open high low close date
 candlestick open high low close date, nogaps
-candlestick open high low close date, ohlc upcolor(navy) downcolor(orange)
+candlestick open high low close date, ohlc upcolor(navy) downcolor("213 94 0")
 
 # ---- WP-60: networks and maps.  The links and the nodes are typed here;
 # ---- the maps are of the data of Stata's own examples of grmap.  No map

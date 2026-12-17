@@ -17,19 +17,19 @@
     "families": {
       "ac": {
         "n": 2,
-        "svg": "svg/family-ac-1c7da453-twoway.svg"
+        "svg": "svg/family-ac-ac11b2c8-twoway.svg"
       },
       "acprplot": {
         "n": 1,
-        "svg": "svg/family-acprplot-9fff6fe7-twoway.svg"
+        "svg": "svg/family-acprplot-f011647b-twoway.svg"
       },
       "avplot": {
         "n": 1,
-        "svg": "svg/family-avplot-ff7aa283-twoway.svg"
+        "svg": "svg/family-avplot-a8ccbecf-twoway.svg"
       },
       "avplots": {
         "n": 1,
-        "svg": "svg/family-avplots-2aab0c9d-twoway.svg"
+        "svg": "svg/family-avplots-bc03bdf8-twoway.svg"
       },
       "bayesgraph": {
         "n": 8,
@@ -37,11 +37,11 @@
       },
       "bicplot": {
         "n": 1,
-        "svg": "svg/family-bicplot-bac3752b-twoway.svg"
+        "svg": "svg/family-bicplot-f35aa026-twoway.svg"
       },
       "biplot": {
         "n": 2,
-        "svg": "svg/family-biplot-48fd0f1e-twoway.svg"
+        "svg": "svg/family-biplot-a2cd9c5a-twoway.svg"
       },
       "bmagraph": {
         "n": 4,
@@ -53,15 +53,15 @@
       },
       "cabiplot": {
         "n": 1,
-        "svg": "svg/family-cabiplot-0ba1df0f-twoway.svg"
+        "svg": "svg/family-cabiplot-063126a3-twoway.svg"
       },
       "candlestick": {
         "n": 3,
-        "svg": null
+        "svg": "svg/own-candlestick.png"
       },
       "caprojection": {
         "n": 1,
-        "svg": "svg/family-caprojection-a6a005d2-twoway.svg"
+        "svg": "svg/family-caprojection-e45eea1b-twoway.svg"
       },
       "categraph": {
         "n": 3,
@@ -69,51 +69,51 @@
       },
       "cchart": {
         "n": 1,
-        "svg": "svg/family-cchart-0b0cd042-twoway.svg"
+        "svg": "svg/family-cchart-36dc9216-twoway.svg"
       },
       "ciwidth": {
         "n": 1,
-        "svg": "svg/family-ciwidth-1767eb69-twoway.svg"
+        "svg": "svg/family-ciwidth-9070c226-twoway.svg"
       },
       "clusterdendrogram": {
         "n": 3,
-        "svg": "svg/family-clusterdendrogram-54acc06d-twoway.svg"
+        "svg": "svg/family-clusterdendrogram-c6447633-twoway.svg"
       },
       "coefpath": {
         "n": 2,
-        "svg": "svg/family-coefpath-fdedbc0f-twoway.svg"
+        "svg": "svg/family-coefpath-d9b5ffbc-twoway.svg"
       },
       "cprplot": {
         "n": 1,
-        "svg": "svg/family-cprplot-d790e2d3-twoway.svg"
+        "svg": "svg/family-cprplot-8eded740-twoway.svg"
       },
       "cumsp": {
         "n": 1,
-        "svg": "svg/family-cumsp-3fec33cc-twoway.svg"
+        "svg": "svg/family-cumsp-1033f221-twoway.svg"
       },
       "cusum": {
         "n": 2,
-        "svg": "svg/family-cusum-d5da0040-twoway.svg"
+        "svg": "svg/family-cusum-8f9b2766-twoway.svg"
       },
       "cvplot": {
         "n": 2,
-        "svg": "svg/family-cvplot-aa61aa4e-twoway.svg"
+        "svg": "svg/family-cvplot-8560ad10-twoway.svg"
       },
       "donut": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-donut.png"
       },
       "dotplot": {
         "n": 8,
-        "svg": "svg/family-dotplot-d9c2e252-twoway.svg"
+        "svg": "svg/family-dotplot-19af285d-twoway.svg"
       },
       "ellipse": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-ellipse.png"
       },
       "estatacplot": {
         "n": 1,
-        "svg": "svg/family-estatacplot-ed772eff-twoway.svg"
+        "svg": "svg/family-estatacplot-35b4e715-twoway.svg"
       },
       "estataggregation": {
         "n": 2,
@@ -121,7 +121,7 @@
       },
       "estataroots": {
         "n": 1,
-        "svg": "svg/family-estataroots-b5492f7f-twoway.svg"
+        "svg": "svg/family-estataroots-855ec79e-twoway.svg"
       },
       "estatatetplot": {
         "n": 2,
@@ -129,7 +129,7 @@
       },
       "estatbubbleplot": {
         "n": 1,
-        "svg": "svg/family-estatbubbleplot-a8ad2aa0-twoway.svg"
+        "svg": "svg/family-estatbubbleplot-b4bc9dc5-twoway.svg"
       },
       "estatcoefplot": {
         "n": 1,
@@ -141,7 +141,7 @@
       },
       "estatgofplot": {
         "n": 1,
-        "svg": "svg/family-estatgofplot-376f97b8-twoway.svg"
+        "svg": "svg/family-estatgofplot-86f4e751-twoway.svg"
       },
       "estatgrangerplot": {
         "n": 2,
@@ -149,11 +149,11 @@
       },
       "estatphtest": {
         "n": 1,
-        "svg": "svg/family-estatphtest-3c65ddaf-twoway.svg"
+        "svg": "svg/family-estatphtest-aa1f103d-twoway.svg"
       },
       "estatsbcusum": {
         "n": 1,
-        "svg": "svg/family-estatsbcusum-978d2763-twoway.svg"
+        "svg": "svg/family-estatsbcusum-f876c9bf-twoway.svg"
       },
       "estattrendplots": {
         "n": 2,
@@ -165,19 +165,19 @@
       },
       "fcastgraph": {
         "n": 2,
-        "svg": "svg/family-fcastgraph-af903f31-twoway.svg"
+        "svg": "svg/family-fcastgraph-40658198-twoway.svg"
       },
       "fpplot": {
         "n": 1,
-        "svg": "svg/family-fpplot-61611ed8-twoway.svg"
+        "svg": "svg/family-fpplot-5d2c4a43-twoway.svg"
       },
       "fracplot": {
         "n": 1,
-        "svg": "svg/family-fracplot-2fe31013-twoway.svg"
+        "svg": "svg/family-fracplot-1f3ca4d0-twoway.svg"
       },
       "gladder": {
         "n": 3,
-        "svg": "svg/family-gladder-545d147e-twoway.svg"
+        "svg": "svg/family-gladder-a4a9e66b-twoway.svg"
       },
       "graphbar": {
         "n": 29,
@@ -193,15 +193,15 @@
       },
       "grmeanby": {
         "n": 4,
-        "svg": "svg/family-grmeanby-003f09d9-twoway.svg"
+        "svg": "svg/family-grmeanby-b9c3117b-twoway.svg"
       },
       "gsbounds": {
         "n": 2,
-        "svg": "svg/family-gsbounds-6cde286d-twoway.svg"
+        "svg": "svg/family-gsbounds-c7672d81-twoway.svg"
       },
       "gsdesign": {
         "n": 2,
-        "svg": "svg/family-gsdesign-a312fe87-twoway.svg"
+        "svg": "svg/family-gsdesign-38d8f243-twoway.svg"
       },
       "hbar": {
         "n": 5,
@@ -213,27 +213,27 @@
       },
       "heatmap": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-heatmap.png"
       },
       "hexbin": {
         "n": 5,
-        "svg": null
+        "svg": "svg/own-hexbin.png"
       },
       "histogramcmd": {
         "n": 8,
-        "svg": "svg/family-histogramcmd-75c70455-twoway.svg"
+        "svg": "svg/family-histogramcmd-176e59b7-twoway.svg"
       },
       "irfcgraph": {
         "n": 1,
-        "svg": "svg/family-irfcgraph-c673bc6b-twoway.svg"
+        "svg": "svg/family-irfcgraph-9cb9a4bc-twoway.svg"
       },
       "irfgraph": {
         "n": 1,
-        "svg": "svg/family-irfgraph-cd62d9e6-twoway.svg"
+        "svg": "svg/family-irfgraph-c9a95a36-twoway.svg"
       },
       "irfograph": {
         "n": 1,
-        "svg": "svg/family-irfograph-35d50c7b-twoway.svg"
+        "svg": "svg/family-irfograph-59c49830-twoway.svg"
       },
       "irtgraph": {
         "n": 6,
@@ -241,7 +241,7 @@
       },
       "kdensitycmd": {
         "n": 3,
-        "svg": "svg/family-kdensitycmd-992b6a53-twoway.svg"
+        "svg": "svg/family-kdensitycmd-50e0020f-twoway.svg"
       },
       "latebaldensity": {
         "n": 1,
@@ -253,39 +253,39 @@
       },
       "loadingplot": {
         "n": 2,
-        "svg": "svg/family-loadingplot-1b5a35cb-twoway.svg"
+        "svg": "svg/family-loadingplot-dc2d9e95-twoway.svg"
       },
       "lowesscmd": {
         "n": 4,
-        "svg": "svg/family-lowesscmd-7bdc569f-twoway.svg"
+        "svg": "svg/family-lowesscmd-eeda570c-twoway.svg"
       },
       "lpolycmd": {
         "n": 8,
-        "svg": "svg/family-lpolycmd-09418a58-twoway.svg"
+        "svg": "svg/family-lpolycmd-2ed2c089-twoway.svg"
       },
       "lroc": {
         "n": 1,
-        "svg": "svg/family-lroc-7cb5f41f-twoway.svg"
+        "svg": "svg/family-lroc-7703ba2f-twoway.svg"
       },
       "lsens": {
         "n": 1,
-        "svg": "svg/family-lsens-804b8e18-twoway.svg"
+        "svg": "svg/family-lsens-20bfb0f5-twoway.svg"
       },
       "ltable": {
         "n": 2,
-        "svg": "svg/family-ltable-b9963844-twoway.svg"
+        "svg": "svg/family-ltable-e3f5af1e-twoway.svg"
       },
       "lvr2plot": {
         "n": 1,
-        "svg": "svg/family-lvr2plot-fc95fa66-twoway.svg"
+        "svg": "svg/family-lvr2plot-33913ae1-twoway.svg"
       },
       "map": {
         "n": 3,
-        "svg": null
+        "svg": "svg/own-map.png"
       },
       "marginsplot": {
         "n": 11,
-        "svg": "svg/family-marginsplot-a81d78cd-twoway.svg"
+        "svg": "svg/family-marginsplot-8b19af9f-twoway.svg"
       },
       "matrix": {
         "n": 22,
@@ -293,19 +293,19 @@
       },
       "mcaplot": {
         "n": 2,
-        "svg": "svg/family-mcaplot-58275b31-twoway.svg"
+        "svg": "svg/family-mcaplot-00e18c73-twoway.svg"
       },
       "mcaprojection": {
         "n": 1,
-        "svg": "svg/family-mcaprojection-0d97941c-twoway.svg"
+        "svg": "svg/family-mcaprojection-c078500f-twoway.svg"
       },
       "mdsconfig": {
         "n": 1,
-        "svg": "svg/family-mdsconfig-c9e25252-twoway.svg"
+        "svg": "svg/family-mdsconfig-c277274c-twoway.svg"
       },
       "mdsshepard": {
         "n": 2,
-        "svg": "svg/family-mdsshepard-ec30bee6-twoway.svg"
+        "svg": "svg/family-mdsshepard-b8fde948-twoway.svg"
       },
       "metaforestplot": {
         "n": 7,
@@ -313,43 +313,43 @@
       },
       "metafunnelplot": {
         "n": 3,
-        "svg": "svg/family-metafunnelplot-c1c65f6e-twoway.svg"
+        "svg": "svg/family-metafunnelplot-77bed8a6-twoway.svg"
       },
       "metagalbraithplot": {
         "n": 1,
-        "svg": "svg/family-metagalbraithplot-012adf9a-twoway.svg"
+        "svg": "svg/family-metagalbraithplot-e91ca4ea-twoway.svg"
       },
       "metalabbeplot": {
         "n": 1,
-        "svg": "svg/family-metalabbeplot-233c069d-twoway.svg"
+        "svg": "svg/family-metalabbeplot-6739f511-twoway.svg"
       },
       "network": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-network.png"
       },
       "npgraph": {
         "n": 1,
-        "svg": "svg/family-npgraph-5f6a5a3a-twoway.svg"
+        "svg": "svg/family-npgraph-5123e3ec-twoway.svg"
       },
       "pac": {
         "n": 2,
-        "svg": "svg/family-pac-72e7421f-twoway.svg"
+        "svg": "svg/family-pac-be6deb29-twoway.svg"
       },
       "parallel": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-parallel.png"
       },
       "pchart": {
         "n": 2,
-        "svg": "svg/family-pchart-39af4107-twoway.svg"
+        "svg": "svg/family-pchart-708fe809-twoway.svg"
       },
       "pchi": {
         "n": 2,
-        "svg": "svg/family-pchi-a447134f-twoway.svg"
+        "svg": "svg/family-pchi-19c68ca0-twoway.svg"
       },
       "pergram": {
         "n": 1,
-        "svg": "svg/family-pergram-330d1acc-twoway.svg"
+        "svg": "svg/family-pergram-bf971e9d-twoway.svg"
       },
       "pie": {
         "n": 33,
@@ -357,147 +357,147 @@
       },
       "pkexamine": {
         "n": 1,
-        "svg": "svg/family-pkexamine-b8699d3b-twoway.svg"
+        "svg": "svg/family-pkexamine-870b64ff-twoway.svg"
       },
       "pnorm": {
         "n": 2,
-        "svg": "svg/family-pnorm-5bb0912b-twoway.svg"
+        "svg": "svg/family-pnorm-864d3139-twoway.svg"
       },
       "power": {
         "n": 4,
-        "svg": "svg/family-power-bc1cc22f-twoway.svg"
+        "svg": "svg/family-power-40f7e691-twoway.svg"
       },
       "procoverlay": {
         "n": 1,
-        "svg": "svg/family-procoverlay-7571d61c-twoway.svg"
+        "svg": "svg/family-procoverlay-91283380-twoway.svg"
       },
       "qchi": {
         "n": 3,
-        "svg": "svg/family-qchi-d31910b9-twoway.svg"
+        "svg": "svg/family-qchi-81a1b4f4-twoway.svg"
       },
       "qladder": {
         "n": 2,
-        "svg": "svg/family-qladder-9b96175a-twoway.svg"
+        "svg": "svg/family-qladder-a2c4fc9f-twoway.svg"
       },
       "qnorm": {
         "n": 5,
-        "svg": "svg/family-qnorm-b7d20236-twoway.svg"
+        "svg": "svg/family-qnorm-ab57af64-twoway.svg"
       },
       "qqplot": {
         "n": 4,
-        "svg": "svg/family-qqplot-70c7d6bb-twoway.svg"
+        "svg": "svg/family-qqplot-bfa36858-twoway.svg"
       },
       "quantile": {
         "n": 3,
-        "svg": "svg/family-quantile-93e0e425-twoway.svg"
+        "svg": "svg/family-quantile-ff09489a-twoway.svg"
       },
       "radialbar": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-radialbar.png"
       },
       "rchart": {
         "n": 1,
-        "svg": "svg/family-rchart-f3a1a2fc-twoway.svg"
+        "svg": "svg/family-rchart-4cd20c70-twoway.svg"
       },
       "ridgeline": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-ridgeline.png"
       },
       "roccomp": {
         "n": 2,
-        "svg": "svg/family-roccomp-ea4af39e-twoway.svg"
+        "svg": "svg/family-roccomp-55014b50-twoway.svg"
       },
       "rocplot": {
         "n": 1,
-        "svg": "svg/family-rocplot-43d9876a-twoway.svg"
+        "svg": "svg/family-rocplot-7c1b5a30-twoway.svg"
       },
       "rocregplot": {
         "n": 1,
-        "svg": "svg/family-rocregplot-c760f641-twoway.svg"
+        "svg": "svg/family-rocregplot-f5f617d5-twoway.svg"
       },
       "roctab": {
         "n": 1,
-        "svg": "svg/family-roctab-1e107535-twoway.svg"
+        "svg": "svg/family-roctab-377e2260-twoway.svg"
       },
       "rvfplot": {
         "n": 1,
-        "svg": "svg/family-rvfplot-4ab52d71-twoway.svg"
+        "svg": "svg/family-rvfplot-9acf0995-twoway.svg"
       },
       "rvpplot": {
         "n": 1,
-        "svg": "svg/family-rvpplot-3826a29e-twoway.svg"
+        "svg": "svg/family-rvpplot-90f9e1eb-twoway.svg"
       },
       "scoreplot": {
         "n": 2,
-        "svg": "svg/family-scoreplot-d1c06b3c-twoway.svg"
+        "svg": "svg/family-scoreplot-a120f139-twoway.svg"
       },
       "screeplot": {
         "n": 3,
-        "svg": "svg/family-screeplot-0212ea0f-twoway.svg"
+        "svg": "svg/family-screeplot-fa362de8-twoway.svg"
       },
       "serrbar": {
         "n": 2,
-        "svg": "svg/family-serrbar-074930de-twoway.svg"
+        "svg": "svg/family-serrbar-42509b84-twoway.svg"
       },
       "shewhart": {
         "n": 1,
-        "svg": "svg/family-shewhart-b932e6bb-twoway.svg"
+        "svg": "svg/family-shewhart-d64ce031-twoway.svg"
       },
       "spikeplot": {
         "n": 5,
-        "svg": "svg/family-spikeplot-ea992482-twoway.svg"
+        "svg": "svg/family-spikeplot-b81c85b3-twoway.svg"
       },
       "stackarea": {
         "n": 3,
-        "svg": null
+        "svg": "svg/own-stackarea.png"
       },
       "stci": {
         "n": 1,
-        "svg": "svg/family-stci-94a6d320-twoway.svg"
+        "svg": "svg/family-stci-17cec9a7-twoway.svg"
       },
       "stcoxkm": {
         "n": 1,
-        "svg": "svg/family-stcoxkm-061b5f27-twoway.svg"
+        "svg": "svg/family-stcoxkm-937a728a-twoway.svg"
       },
       "stcurve": {
         "n": 2,
-        "svg": "svg/family-stcurve-eac4354c-twoway.svg"
+        "svg": "svg/family-stcurve-77ad6d37-twoway.svg"
       },
       "stintcoxnp": {
         "n": 1,
-        "svg": "svg/family-stintcoxnp-fe4980a5-twoway.svg"
+        "svg": "svg/family-stintcoxnp-039feac6-twoway.svg"
       },
       "stintphplot": {
         "n": 1,
-        "svg": "svg/family-stintphplot-a77d8535-twoway.svg"
+        "svg": "svg/family-stintphplot-ec103329-twoway.svg"
       },
       "stphplot": {
         "n": 1,
-        "svg": "svg/family-stphplot-3c8b9f4c-twoway.svg"
+        "svg": "svg/family-stphplot-0102bd81-twoway.svg"
       },
       "strate": {
         "n": 1,
-        "svg": "svg/family-strate-3458b9a0-twoway.svg"
+        "svg": "svg/family-strate-8f278e0d-twoway.svg"
       },
       "streamgraph": {
         "n": 3,
-        "svg": null
+        "svg": "svg/own-streamgraph.png"
       },
       "strip": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-strip.png"
       },
       "stsgraph": {
         "n": 7,
-        "svg": "svg/family-stsgraph-8d1ffe0a-twoway.svg"
+        "svg": "svg/family-stsgraph-370f5a6e-twoway.svg"
       },
       "symplot": {
         "n": 2,
-        "svg": "svg/family-symplot-26205fc3-twoway.svg"
+        "svg": "svg/family-symplot-6e3b3e12-twoway.svg"
       },
       "tabodds": {
         "n": 2,
-        "svg": "svg/family-tabodds-961f03b8-twoway.svg"
+        "svg": "svg/family-tabodds-c8cf76e8-twoway.svg"
       },
       "tebalancebox": {
         "n": 2,
@@ -513,39 +513,39 @@
       },
       "treemap": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-treemap.png"
       },
       "varstable": {
         "n": 1,
-        "svg": "svg/family-varstable-039248e2-twoway.svg"
+        "svg": "svg/family-varstable-3595882c-twoway.svg"
       },
       "vecstable": {
         "n": 1,
-        "svg": "svg/family-vecstable-78506907-twoway.svg"
+        "svg": "svg/family-vecstable-7442ab79-twoway.svg"
       },
       "violin": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-violin.png"
       },
       "waterfall": {
         "n": 4,
-        "svg": null
+        "svg": "svg/own-waterfall.png"
       },
       "wntestb": {
         "n": 1,
-        "svg": "svg/family-wntestb-48923990-twoway.svg"
+        "svg": "svg/family-wntestb-d064cd9d-twoway.svg"
       },
       "xchart": {
         "n": 2,
-        "svg": "svg/family-xchart-2c929fe5-twoway.svg"
+        "svg": "svg/family-xchart-0e7ab3cc-twoway.svg"
       },
       "xcorr": {
         "n": 1,
-        "svg": "svg/family-xcorr-9d51090c-twoway.svg"
+        "svg": "svg/family-xcorr-6a12968a-twoway.svg"
       },
       "xtline": {
         "n": 2,
-        "svg": "svg/family-xtline-27bec301-twoway.svg"
+        "svg": "svg/family-xtline-975d4983-twoway.svg"
       }
     },
     "generated": "23nov2026",

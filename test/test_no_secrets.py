@@ -163,6 +163,18 @@ _B64_URI = re.compile(r"data:[^,;]*;base64,([A-Za-z0-9+/=]{64,})")
 _B64_RUN = re.compile(r"[A-Za-z0-9+/=]{200,}")
 
 
+def _png_text(data):
+    """The bytes of a PNG that can hold text: every chunk but its pixels
+    (IDAT), which are compressed and match a pattern only by chance."""
+    out, at = [], 8
+    while at + 8 <= len(data):
+        n = int.from_bytes(data[at:at + 4], "big")
+        if data[at + 4:at + 8] != b"IDAT":
+            out.append(data[at + 4:at + 8 + n])
+        at += 12 + n
+    return b" ".join(out)
+
+
 def _gallery_texts():
     """(where, text) of every gallery file and of the README block, each base64
     payload decoded and added as its own text."""
@@ -174,7 +186,10 @@ def _gallery_texts():
             for f in sorted(files):
                 p = os.path.join(base, f)
                 with open(p, "rb") as fh:
-                    out.append((os.path.relpath(p, gdir), fh.read().decode("utf-8", "replace")))
+                    data = fh.read()
+                if f.endswith(".png"):  # a card's picture of dash's own graph
+                    data = _png_text(data)
+                out.append((os.path.relpath(p, gdir), data.decode("utf-8", "replace")))
     if os.path.exists(readme):
         with open(readme, encoding="utf-8", errors="replace") as fh:
             text = fh.read()

@@ -812,6 +812,11 @@ class TestOverviews:
         assert gallery.family_cards(str(g), str(fam)) == {
             "hbar": {"n": 2, "svg": "svg/%s-twoway.svg" % rows[1]["id"]},
             "treemap": {"n": 1, "svg": None}}
+        # Its card shows dash's own first graph once that is taken.
+        (g / "svg" / "own-treemap.png").write_bytes(b"png")
+        assert gallery.family_cards(str(g), str(fam))["treemap"] == {
+            "n": 1, "svg": "svg/own-treemap.png"}
+        (g / "svg" / "own-treemap.png").unlink()
         (g / "treemap.html").unlink()
         assert list(gallery.family_cards(str(g), str(fam))) == ["hbar"]
 
@@ -1286,7 +1291,9 @@ class TestMain:
             got = _tree(str(g))
             mine = {"%s.html" % p for p in pages} | {
                 "svg/%s-twoway.svg" % r["id"] for p in pages for r in want[p]
-                if not r["example"].get("own")}
+                if not r["example"].get("own")} | {
+                # (dash's own first graph, the card of a page of its own.)
+                gallery.OWN_THUMB % p for p in pages if p in gallery.pages_index.OWN_PAGES}
             # 16dec2026: the front page and the overview pages of the
             # families the gallery now holds are written again.
             from scripts import pages_index as pi
@@ -1301,10 +1308,11 @@ class TestMain:
             assert now["_meta"].pop("pages") == ["scatter"] + pages
             fams = now["_meta"].pop("families")
             assert {p: c["n"] for p, c in fams.items()} == {p: len(want[p]) for p in pages}
-            for p in pages:  # Stata's picture of one of the page's examples
-                assert (fams[p]["svg"] is None) == (p in gallery.OWN_PAGES), p
-                assert fams[p]["svg"] in [None] + [
-                    "svg/%s-twoway.svg" % r["id"] for r in want[p]], p
+            for p in pages:  # Stata's picture of one of the page's examples,
+                # or dash's own of a graph type Stata does not have
+                assert fams[p]["svg"] in (
+                    [gallery.OWN_THUMB % p] if p in gallery.OWN_PAGES
+                    else ["svg/%s-twoway.svg" % r["id"] for r in want[p]]), p
             corpus["_meta"].pop("pages", None)
             assert now == corpus
             out = capsys.readouterr().out
@@ -1443,8 +1451,10 @@ class TestTheCommittedGallery:
         theirs = {"%s.html" % p for p in family} | {
             "svg/%s-twoway.svg" % r["id"] for r in gallery.family_rows(gallery.FAMILY_PATH)
             if r["example"]["plottype"] in family
-            # (A graph type Stata does not have has no Stata picture.)
-            and not r["example"].get("own")}
+            # (A graph type Stata does not have has no Stata picture: its
+            # card shows dash's own first graph.)
+            and not r["example"].get("own")} | {
+            gallery.OWN_THUMB % p for p in family if p in pi.OWN_PAGES}
         got = {os.path.relpath(p, "docs/gallery") for p in _git_ls("docs/gallery")}
         assert got - theirs == want
         assert got & theirs in (set(), theirs)

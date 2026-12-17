@@ -786,7 +786,8 @@ q.addEventListener("input",run);run();})();"""
 
 def card_html(pt, card):
     """The card of the plot type *pt* (read_cards' entry *card*), a list
-    item: Stata's picture of one example, the command, and how many
+    item: Stata's picture of one example (dash's own of a graph type Stata
+    does not have), the command, and how many
     examples its page holds; the whole card opens the page, <pt>.html."""
     stata, dash = command_of(pt)
     n, parts = card["n"], card["parts"]
