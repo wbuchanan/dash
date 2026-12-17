@@ -820,6 +820,27 @@ class TestOverviews:
         (g / "treemap.html").unlink()
         assert list(gallery.family_cards(str(g), str(fam))) == ["hbar"]
 
+    def test_own_thumbs_takes_the_first_graph_of_dashs_own_pages(self, tmp_path):
+        g, _fam, _rows = _overview_gallery(tmp_path)
+        sent = []
+
+        class Probe:  # headless Chrome's stand-in
+            def viewport(self, w, h): pass
+            def navigate(self, path): sent.append(os.path.basename(path))
+            def eval_async(self, expr):
+                return {"x": 10, "y": 20, "w": 880, "h": 512} \
+                    if gallery.FIRST_FIGURE_JS in expr else None
+            def _send(self, method, args):
+                sent.append(args["clip"])
+                return {"result": {"data": base64.b64encode(b"png").decode()}}
+        # Only a page of a graph type Stata does not have, and only one the
+        # gallery holds; the first graph's box, scaled to the card's width.
+        assert gallery.own_thumbs(str(g), ["hbar", "treemap", "donut"], Probe()) == [
+            "svg/own-treemap.png"]
+        assert sent == ["treemap.html",
+                        {"x": 10, "y": 20, "width": 880, "height": 512, "scale": 0.5}]
+        assert (g / "svg" / "own-treemap.png").read_bytes() == b"png"
+
     def test_the_front_page_and_each_familys_page(self, tmp_path, monkeypatch):
         from scripts import pages_index as pi
         g, fam, rows = _overview_gallery(tmp_path)
