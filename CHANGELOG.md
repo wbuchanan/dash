@@ -2,6 +2,13 @@
 
 ## 0.11.0, 16dec2026
 
+### dash_setup and the help (17dec2026)
+
+- Fixed: an installed `dash_setup` could install nothing, stopping because `dash_requirements.txt` was not found. Stata installs a `.py` file in `PLUS/py/` and a `.txt` file under its letter, so the list was never beside the helper that read it. The hash-pinned lists are now held in `dash_setup_lib.py` itself, and no file is looked up (BUGS.md, test_requirements_lock.py).
+- `dash_setup, optional` installs every optional package; `optional(names)` still takes names.
+- `venv()`, `optional` and a notebook option go in one command: `dash_setup, venv("~/.dash/venv") optional notebook`.
+- `help dash_setup` and `help dash` are laid out as Stata's own help files are: Title, Syntax, Description, Options, Remarks under a list of headings, Examples, Stored results. Neither describes the served application, which is suspended; the README and the user's guide no longer do either. What the removed text said about a saved page is under *The saved page* in `help dash`.
+
 ### Notebooks share one copy of the plotting library
 
 - In a Jupyter notebook each graph is now drawn in the notebook's own page, and the notebook holds one copy of the plotting library and one copy of each piece of dash's own program text, which every graph shares. They are written in the output of the first cell that draws a graph, and again each time that cell is run. Before, every graph was a sealed frame holding its own copy of the library, about 1.2 MB a graph: the guide's example notebook of twelve graphs was 20.3 MB and is now 2.4 MB, and its graphs show in about half the time.

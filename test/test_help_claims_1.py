@@ -127,8 +127,10 @@ class TestTheSyntaxDiagram:
         declared = {full for _mn, full in
                     _syntax_options(_program_body(src, "_dash_build"))}
         declared.add("filter")
-        block = _between(_syntax(), "{ul:Build dashboard",
-                         "{ul:Launch Bokeh Server")
+        # server is declared and refused (the served application is
+        # suspended); the help does not show it.
+        declared.discard("server")
+        block = _between(_syntax(), "{ul:Build dashboard", "{ul:Clear")
         shown = set()
         for head, tail in re.findall(r"\{cmdab:([a-z]+):([a-z]*)", block):
             shown.add(head + tail)
@@ -139,26 +141,6 @@ class TestTheSyntaxDiagram:
                   "label", "_all", "asis"}
         assert declared - shown == set(), declared - shown
         assert shown - declared == set(), shown - declared
-
-    def test_the_serve_diagram_names_serves_own_options(self):
-        src = _read(_ADO)
-        own = {full for _mn, full in
-               _syntax_options(_program_body(src, "_dash_serve_spec"))}
-        # An empty set asserts nothing below: _syntax_options returns []
-        # when no line of the body begins with `syntax' (a `capture
-        # syntax', say), and the diagram was then held to nothing.
-        # Measured 24sep2026: specpath() and datapath() -- the plumbing
-        # every version declares -- and port(), nobrowser and timeout().
-        # The plumbing proves the declaration was read; the three are the
-        # floor of what it must yield, and any option added later is held
-        # to the diagram by the loop.
-        assert {"specpath", "datapath"} <= own, (
-            f"_dash_serve_spec's syntax statement was not read: {own}")
-        own -= {"specpath", "datapath", "*"}
-        assert {"port", "nobrowser", "timeout"} <= own, own
-        block = _between(_syntax(), "{ul:Launch Bokeh Server", "{ul:Clear")
-        for opt in own:
-            assert "{cmd:%s" % opt in block, opt
 
 
 # ===========================================================================
@@ -269,10 +251,10 @@ class TestThePlotTypesSection:
 class TestTheDifferencesSection:
 
 
-    def test_serve_is_among_the_new_subcommands(self):
+    def test_the_new_subcommands_are_named(self):
         item = _between(_differences(), "{ul:New subcommands.}",
                         "{ul:Where a graph-level option")
-        for sub in ("kpi", "build", "clear", "serve"):
+        for sub in ("kpi", "build", "clear"):
             assert "{cmd:dash %s}" % sub in item, sub
 
     def test_every_figure_is_promised_tooltips(self):

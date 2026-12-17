@@ -186,26 +186,12 @@ A dashboard takes the session's graph scheme, `c(scheme)`, so it looks like the 
 
 ## Saving, sharing and printing
 
-- A saved dashboard is one HTML file holding everything it needs. It opens offline, with no server or internet connection, so you can send it by email or put it on a website as it stands.
+- A saved dashboard is one HTML file holding everything it needs. It opens offline, with no internet connection, so you can send it by email or put it on a website as it stands.
 - A page holds only the observations some graph, KPI card or filter uses, after their `if` and `in`. Anyone who opens it can read them with the browser's View Source; with `csv`, it holds every observation of every variable it uses.
+- A saved page recomputes its KPI cards, kernel densities, histogram heights and fitted and smoothed lines in the browser as filters move.
 - A page can be shown inside another web page with an `<iframe>`, as this guide shows its examples.
 - `graph export` cannot write a dashboard, which is drawn in the browser. Use the toolbar's **Save**, **Save as SVG** and **Save dashboard** buttons.
 - Printing a dashboard from the browser prints it without the toolbars and filters. With `tabs()`, each tab prints on a page of its own.
-
-## Live dashboards with dash serve
-
-`dash serve` runs the dashboard on a Bokeh Server on your machine instead of writing a file, and Stata waits until you press Break. Moving a filter makes the server recompute every layer computed from the data, such as a histogram's bins, a fitted line or a smoother, and every KPI card that follows the filters. It takes `dash build`'s options, and reuses those of the last `dash build` that you do not restate:
-
-```stata
-sysuse auto, clear
-dash clear
-dash scatter mpg weight, name(s1) title("MPG vs Weight")
-dash kpi mean(mpg), title("Avg MPG") name(k1) fmt(%9.1f)
-dash build, saving(dashboard.html, replace) filter(foreign)
-dash serve, port(5006)
-```
-
-The served dashboard opens only through a link that holds a key made for each launch. `dash build, server` writes the app as a `.py` file instead, to run outside Stata with `python app.py`. A served dashboard cannot be shown on this site, which holds only saved pages. A saved page recomputes its KPI cards, kernel densities, histogram heights and fitted and smoothed lines in the browser as filters move.
 
 ## Accessibility
 

@@ -539,8 +539,7 @@ foreach f in dash dash_setup {
 // ----------------------------------------------------------------
 // THE PINNED LISTS
 // ----------------------------------------------------------------
-// special -- dash serve blocks Stata until Ctrl+C; see _hx_serve.
-_hx_pin special serve `"dash serve, port(5006)"'
+// special -- examples that are not run as written.
 // dash_setup.sthlp's Examples (17dec2026): each installs packages, makes
 // an environment or writes the notebook preference; the setup suites, the
 // notebook tests and test_wp60_truth.cscript run dash_setup.
@@ -569,7 +568,6 @@ _hx_pin expect 198 `"dash build, saving(d.html) scheme(nosuchthing) replace"'
 _hx_pin check titled `"dash (scatter mpg weight) (line mpg weight), title("G") name(g1)"'
 _hx_pin check titled `"dash (scatter mpg weight, title("A")) (line mpg weight), name(g2)"'
 _hx_pin check bygroups `"global dash_max_by_groups 250"'
-_hx_pin check pyapp `"dash build, saving(app.py) server replace"'
 
 // shown -- commands the help shows and does not present as examples to
 // type, each with the reason it is not run; see _hx_shown.
@@ -591,17 +589,12 @@ _hx_pin shown placeholder `"python set exec "/path/to/venv/bin/python", permanen
 //            copy of the package and the setup suites run dash_setup
 _hx_pin shown install `"net install dash, from("https://wbuchanan.github.io/dash")"'
 _hx_pin shown install `"dash_setup"'
-//   outside  run outside Stata, it starts the server; the app it runs is
-//            the one an example writes, which the pyapp check compiles
-_hx_pin shown outside `"python app.py"'
 //   described  a sentence's subject; an example runs the command itself
-_hx_pin shown described `"dash build, saving(app.py) server"'
 //   (WP-31 H2k) the weights sentence's dash kpi mean(mpg) [aw=weight];
 //   the example under it runs it, with its title() and name()
 _hx_pin shown described `"dash kpi mean(mpg) [aw=weight]"'
 //   fragment  not a command: a subcommand with an option, the start of a
 //             template, a kpi without its required title() and name()
-_hx_pin shown fragment `"dash build, server"'
 // Flipped (WP-31 B4b): `"dash scatter"' -- the inline fragment of the
 // contour refusal sentence ("dash scatter y x, colorvar(z)") -- is gone,
 // because contour and contourline are drawn and the help no longer shows

@@ -1132,7 +1132,7 @@ class TestTheWeightTable:
         A row is ``{synopt:<types>}<weights>{p_end}``; the types part holds
         ``{cmd:...}`` directives, so its end is found by matching braces.
         """
-        sec = _section("weights", "region_options")
+        sec = _section("weights", "scheme")
         # One entry per {synopt:...}{p_end}, its continuation lines joined.
         entries, cur = [], None
         for ln in sec.splitlines():

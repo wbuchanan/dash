@@ -99,7 +99,6 @@ PARTS = (
     ("Python names.", "the notebook's own names are left alone"),
     ("Size and data.", "clear outputs before sharing"),
     ("JupyterLab 4.0 to 4.4.", "Windowing mode to contentVisibility"),
-    ("dash serve.", "does not run in a notebook"),
     ("dash_setup in a notebook.", "installs into the notebook's own Python"),
     ("Limits.", "No flag prints the rewritten cell."),
     ("Where it was tested.", "tested on macOS with Stata, end to end, and "
@@ -262,7 +261,9 @@ class TestRewriteTable:
         listed = set(re.findall(
             r"\{cmd:(\w+)\}", _between(_section(), "dash's own subcommand "
                                        "words (", ")")))
-        assert listed == set(dm._DASH_SUBCOMMANDS)
+        # serve is left as typed too; the help does not name it while
+        # the served application is suspended.
+        assert listed == set(dm._DASH_SUBCOMMANDS) - {"serve"}
         for w in sorted(dm._DASH_SUBCOMMANDS):
             assert dm.rewrite_line("twoway " + w).text == "twoway " + w
         assert dm.rewrite_line("twoway").text == "twoway"

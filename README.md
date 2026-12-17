@@ -36,10 +36,8 @@ six options of its own, hover(), table and the four tools overview,
 crosshair, polyselect and click() (see `help dash`, dash's own options).
 
 A saved dashboard is one self-contained HTML file, with BokehJS embedded,
-that opens offline, without a server or an internet connection; it is
+that opens offline, without an internet connection; it is
 tested in Google Chrome.
-`dash serve` runs the dashboard on a Bokeh Server instead, and `dash build`
-with the `server` option writes such an app for you to launch.
 
 `dash` takes the place of `twoway` (on Stata 19 and later): write
 `dash scatter mpg weight` where you would write `twoway scatter mpg weight`.

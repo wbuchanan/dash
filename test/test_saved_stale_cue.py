@@ -1230,8 +1230,7 @@ class TestTheCueText:
         reachable through a fit drawn from Stata's points (estopts(),
         predopts(), estcmd(); D3) and a recast fit -- and the suffix table
         keeps its four kinds (WP-52 SE-5 added a graph family's groups);
-        the refitted set is the explicit eleven
-        (M16), and the help's table says a saved page refits fit lines."""
+        the refitted set is the explicit eleven (M16)."""
         for suffix in ("(unfiltered)", "(bins unfiltered)",
                        "(grid unfiltered)", "(groups unfiltered)"):
             assert suffix in dr._DASH_STALE_STATUS_HTML, suffix
@@ -1240,7 +1239,3 @@ class TestTheCueText:
         assert dr._DASH_JS_REFIT_TYPES == frozenset({
             "lfit", "qfit", "lfitci", "qfitci", "fpfit", "fpfitci",
             "lowess", "lpoly", "lpolyci", "mband", "mspline"})
-        with open(os.path.join(_HERE, "..", "dash.sthlp")) as fh:
-            help_text = fh.read()
-        assert re.search(r"\{col 5\}Fit-line recompute on filter\{col 38\}"
-                         r"Yes\{col 59\}Yes", help_text)

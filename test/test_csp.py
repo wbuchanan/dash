@@ -637,17 +637,3 @@ def bokeh_served(tmp_path_factory):
 # The help
 # ---------------------------------------------------------------------------
 
-class TestTheHelpSaysWhatIsSent:
-
-    def test_the_server_mode_section_names_the_policy_and_headers(self):
-        with open(os.path.join(_HERE, "..", "dash.sthlp"),
-                  encoding="utf-8") as fh:
-            h = fh.read()
-        i = h.index("{marker server_mode}")
-        sec = re.sub(r"\s+", " ", h[i:h.index("{marker examples}", i)])
-        assert "Content-Security-Policy in both modes" in sec
-        assert "{cmd:frame-ancestors 'none'}" in sec
-        for name, value in OTHER_HEADERS.items():
-            assert "{cmd:%s: %s}" % (name, value) in sec, name
-        assert "{cmd:bokeh serve app.py} sends none of these headers" in sec
-

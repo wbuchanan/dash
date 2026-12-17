@@ -86,22 +86,6 @@ class TestTheDotRow:
         assert "def map_dot(" in src and "def _dot_rows(" in src
 
 
-class TestTheRefusalLog:
-    def test_the_refusal_log_claim(self):
-        # Measured 18oct2026 (D-56.c): the served app's _RateLimiter logs a
-        # bound's refusals at most once per window (60 s), counting the
-        # ones it held back; the sentence states that rule.
-        src = _render()
-        assert '"        self._window = 60.0",' in src
-        assert "if last is not None and now - last < self._window:" in src
-        assert "more were refused since the last line" in src
-        para = _flat(_between(_help(), "{cmd:429 Too Many Requests}",
-                              "{ul:Recomputation.}"))
-        assert "at most once a minute" in para
-        assert "refused since its last line" in para
-        assert "logs each refusal" not in para
-
-
 class TestTheFrameRule:
     def test_an_iframe_sentence_exists_and_matches_the_csp(self):
         m = re.search(r"_DASH_CSP_STANDALONE = \((.*?)\n\)", _render(), re.S)
@@ -113,7 +97,6 @@ class TestTheFrameRule:
         i = h.index("{cmd:<iframe>}")
         para = h[h.rindex("{pstd}", 0, i):h.index("{pstd}", i)]
         assert "{cmd:frame-ancestors}" in para
-        assert "{cmd:X-Frame-Options: DENY}" in para
 
 
 class TestTheLinkQualifier:

@@ -1316,13 +1316,6 @@ def _flat(text):
     return re.sub(r"\s+", " ", text)
 
 
-def _independent_passage():
-    h = _help()
-    i = h.find("Running the generated .py file independently")
-    assert i >= 0
-    return h[i:i + 4000]
-
-
 class TestTheHelpDocumentsTheTempfiles:
 
 
@@ -1330,17 +1323,3 @@ class TestTheHelpDocumentsTheTempfiles:
         h = _flat(_help())
         assert "Stata erases its temporary copy" not in h
         assert "Stata erases the" not in h
-
-    def test_it_says_a_named_server_app_holds_the_data_and_is_0600(self):
-        both = _flat(_tempfiles_section() + _independent_passage())
-        for s in ("every observation", "0600", "replace", "symbolic link"):
-            assert s in both, s
-
-    def test_it_says_dash_serve_runs_the_text_it_checked(self):
-        sec = _flat(_tempfiles_section())
-        assert "hands the text to Python" in sec
-        assert "never run" in sec
-        assert "instant" not in sec
-        ind = _flat(_independent_passage())
-        assert "by its name" in ind
-        assert "imports modules from the folder" in ind

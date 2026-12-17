@@ -550,24 +550,6 @@ class TestKpisUnderFiltering:
 # update(brush)
 # ======================================================================
 
-def _help_table_cells(feature):
-    """``(saved page, served app)``: the two cells of *feature*'s row in
-    dash.sthlp's comparison of the two modes (Server Mode)."""
-    with open(os.path.join(_HERE, "..", "dash.sthlp"), encoding="utf-8",
-              errors="replace") as fh:
-        lines = [line.strip() for line in fh]
-    # The header names the columns: column 38 is the saved page's.
-    assert ("{col 5}{it:Feature}{col 38}{it:Saved page}"
-            "{col 59}{it:Served app}") in lines
-    rows = [line for line in lines
-            if line.startswith("{col 5}" + feature + "{col 38}")]
-    assert len(rows) == 1, (feature, rows)
-    m = re.fullmatch(r"\{col 5\}" + re.escape(feature)
-                     + r"\{col 38\}(.*?)\{col 59\}(.*)", rows[0])
-    assert m, rows[0]
-    return m.group(1), m.group(2)
-
-
 # BokehJS runs a CustomJS body as a strict-mode function whose parameters are
 # its args' names, then cb_obj and cb_data.  The selection callback's args
 # are the source brushed, the KPI configuration and the card Divs.
@@ -632,44 +614,21 @@ def _brushed_cards(dr, indices):
 
 class TestBrushUpdateIsRealOrDocumentedAsAbsent:
 
-    def test_the_help_and_the_code_agree(self, truth, auto):
-        """dash.sthlp says whether a saved page's card follows a brush, and
-        the saved page must do what it says.
-
-        This counted ``_kpi_update_modes'' in dash_render.py -- an attribute
-        assigned once and read by nothing, so the count said "not
-        implemented" -- and then asserted that the help said "not supported"
-        or "standalone", and the help says "standalone" in many places: it
-        could not fail.  Measured 24sep2026, it passed with the page's
-        selection callbacks never attached, and with the help's saved-page
-        cell for brushing set to No.
-
-        It now reads that cell -- the "Brush/lasso KPI update" row of the
-        comparison table -- and brushes the first thirty rows of sysuse auto
-        on a saved page, running the selection callback the page attaches.
-        A "Yes" must give Stata's mean of those rows (summarize mpg in 1/30),
-        and a "No" no callback at all.  What the served app's cell claims is
-        held by test_help_claims_4.py's TestTheUpdateModes::
-        test_the_served_app, which brushes the same thirty rows.
-        """
-        saved, _served = _help_table_cells("Brush/lasso KPI update")
-        assert saved in ("Yes", "No"), saved
+    def test_a_saved_card_follows_a_brush(self, truth, auto):
+        """A saved page's card with update(brush) follows a brush: brushing
+        the first thirty rows of sysuse auto, through the selection callback
+        the page attaches, gives Stata's mean of those rows (summarize mpg
+        in 1/30).  Measured 24sep2026, an earlier form of this test passed
+        with the page's selection callbacks never attached."""
         want = float(truth["brush"]["mean"]["value"])
         dr = _render_kpi(auto, stat="mean", var="mpg", fmt="%20.10f",
                          update="brush")
         cards = _brushed_cards(dr, range(30))
-        if saved == "Yes":
-            assert cards is not None, (
-                "the help says a saved page's card follows a brush; the page "
-                "attaches no selection callback")
-            assert len(cards) == 1, cards
-            assert float(cards[0]) == pytest.approx(want, rel=1e-9), (
-                "after brushing rows 1-30 the card shows %s; Stata's `%s' "
-                "gives %r" % (cards[0], truth["brush"]["mean"]["cmd"], want))
-        else:
-            assert cards is None, (
-                "the help says a saved page's card does not follow a brush; "
-                "the page follows one: %s" % cards)
+        assert cards is not None, "the page attaches no selection callback"
+        assert len(cards) == 1, cards
+        assert float(cards[0]) == pytest.approx(want, rel=1e-9), (
+            "after brushing rows 1-30 the card shows %s; Stata's `%s' "
+            "gives %r" % (cards[0], truth["brush"]["mean"]["cmd"], want))
 
 
 # ======================================================================

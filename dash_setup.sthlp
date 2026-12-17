@@ -8,6 +8,7 @@
 {viewerjumpto "Remarks" "dash_setup##remarks"}{...}
 {viewerjumpto "Examples" "dash_setup##examples"}{...}
 {viewerjumpto "Stored results" "dash_setup##results"}{...}
+{viewerjumpto "Author" "dash_setup##author"}{...}
 {title:Title}
 
 {p2colset 5 19 21 2}{...}
@@ -512,6 +513,23 @@ linked to it, {cmd:0} if not{p_end}
 
 {pstd}
 With a notebook option alone, nothing is stored.
+
+
+{marker author}{...}
+{title:Author}
+
+{pstd}
+{browse "https://github.com/wbuchanan":Billy Buchanan}{break}
+Sr Research Scientist{break}
+{browse "https://sagcorp.com":SAG Corporation}{p_end}
+
+{pstd}
+Report a bug or another issue, or ask for a feature, on the issues page of
+the GitHub repository:
+{browse "https://github.com/wbuchanan/dash/issues":https://github.com/wbuchanan/dash/issues}.
+Say which version of {cmd:dash} and of Stata you
+run, give the command that shows the problem, on {cmd:sysuse} data where
+you can, and copy the notes or error it printed.{p_end}
 
 
 {title:Also see}

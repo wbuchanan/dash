@@ -550,7 +550,7 @@ def test_help_documents_only_accepted_abbreviations(declarations, plot_decls,
     k0 = help_txt.index("{pstd}{ul:KPI card}")
     kpi_spans = ((k0, help_txt.index("{pstd}{ul:", k0 + 1)),
                  (help_txt.index("{marker kpi}"),
-                  help_txt.index("{marker server_mode}")))
+                  help_txt.index("{marker frames}")))
     bad, seen = [], set()
     for m in re.finditer(r"\{cmdab:([^}]*)\}", help_txt):
         tok = m.group(1)

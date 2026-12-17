@@ -609,7 +609,7 @@ def _smcl_text(text):
 
 def _scheme_row(name):
     """The scheme table's row for *name*, whitespace folded."""
-    sec = _help_between("{marker scheme}", "{marker unsupported}")
+    sec = _help_between("{marker scheme}", "{marker export}")
     m = re.search(r"\{synopt:\{cmd:%s\}\}(.*?)\{p_end\}" % re.escape(name),
                   sec, re.S)
     assert m, "no row for %s in the scheme table" % name
@@ -1293,7 +1293,7 @@ class TestTheUnitsAreStatas:
                 os.path.join(_SCHEMES, "dash-" + name + ".scheme"))}
             assert not [k for k in keys
                         if re.fullmatch(r"linewidth p\d+", k)], name
-        sec = _flat(_help_between("{marker scheme}", "{marker unsupported}"))
+        sec = _flat(_help_between("{marker scheme}", "{marker export}"))
         assert "line-width cycles" not in sec
         # ... and a user's `linewidth p#' reaches plot #'s line (S3 batch,
         # test/test_scheme_linewidth.py).

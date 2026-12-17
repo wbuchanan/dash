@@ -1093,8 +1093,7 @@ class TestTheHelp:
                 "{cmd:dash} builds the page;") in h
         assert ("Every count axis is asked so at build -- a {cmd:by()} panel "
                 "at its own count,") in h
-        assert ("so the served app opens with the same ticks and colour "
-                "keys. At most 256 ranges are asked a build; a page "
+        assert ("every colour key. At most 256 ranges are asked a build; a page "
                 "rendered outside Stata, and any range past that bound, use "
                 "the model.") in h
         assert ("asks Stata for it when the page is built, and after a "
@@ -1105,12 +1104,8 @@ class TestTheHelp:
                 "12,000 of Stata's answers") in h
         assert ("by {cmd:twoway}'s calendar rule, asked of Stata when the "
                 "page is built and modelled after a filter move,") in h
-        assert re.search(
-            r"Building a page inside Stata asks Stata's own tick routine for "
-            r"at most 256 axis ranges; any further range is ticked by the "
-            r"model\. \{cmd:dash serve\} and \{cmd:dash build, server\} draw "
-            r"the figures once more inside Stata to ask for them, which adds "
-            r"[0-9.]+ seconds to a served build of 1,000,000 observations "
-            r"\([0-9.]+ seconds in all\)", h)
+        assert ("Building a page inside Stata asks Stata's own tick routine for "
+                "at most 256 axis ranges; any further range is ticked by the "
+                "model.") in h
         assert h.count("follows a model of it fitted to 12,000") == 1
         assert "takes the model at once" not in h

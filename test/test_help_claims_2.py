@@ -263,39 +263,6 @@ class TestTheHelpSaysWhatWasMeasured:
                 "{cmd:lpattern()} and the sub-options") in v
 
 
-    def test_dash_serve_says_what_each_mode_recomputes(self):
-        """TestWhatTheServerRecomputes, TestWhatASavedPageRecomputes."""
-        s = _section("subcommands", "dashboard_options")
-        assert "Unlike standalone HTML, the server recalculates" not in s
-        assert ("every layer computed from the data -- a histogram's bins as "
-                "well as its bars") in s
-        # Flipped (WP-31 F1c): "its {cmd:lfit} and {cmd:qfit} lines".
-        # Flipped (WP-31 F1b): and lfitci and qfitci with their bands.
-        # Flipped (WP-31 F1d): and lpoly.
-        # Flipped (WP-31 F1e, F1f): and lpolyci, mband and mspline.
-        # Flipped (WP-31 F1g): and fpfit and fpfitci.
-        # Flipped (WP-31 B4c): and contour and contourline within the cap.
-        # Flipped (WP-31 H6 follow-up): and a default-grid histogram's bins;
-        # bins set by bin(), width(), start() or discrete are kept.
-        assert ("A saved dashboard recomputes those cards, its kernel density "
-                "curves, its histogram bar heights (and the bins of a "
-                "histogram on the default grid), its {cmd:lfit}, "
-                "{cmd:qfit}, {cmd:fpfit}, {cmd:lowess}, {cmd:lpoly}, "
-                "{cmd:mband} and {cmd:mspline} lines, its {cmd:lfitci}, "
-                "{cmd:qfitci}, {cmd:fpfitci} and {cmd:lpolyci} lines and "
-                "bands and, up to 1,000 distinct points, its {cmd:contour} "
-                "and {cmd:contourline} layers in the browser, and keeps its "
-                "other computed layers, and the bins a histogram's {cmd:bin()}, "
-                "{cmd:width()}, {cmd:start()} or {cmd:discrete} set, as they "
-                "were built") in " ".join(s.split())
-
-    def test_dash_serve_names_the_build_only_options(self):
-        """HC2-25c."""
-        s = _section("subcommands", "dashboard_options")
-        assert ("{cmd:saving()}, {cmd:replace} and {cmd:server}, which write "
-                "a file, are named in a note and ignored") in s
-
-
 # ===========================================================================
 # 1. Option values -- what the renderer does with what Stata lets through
 # ===========================================================================

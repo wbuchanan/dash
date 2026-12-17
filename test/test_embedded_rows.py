@@ -1462,7 +1462,6 @@ class TestTheHelpSaysSo:
         h = _help()
         assert ("That source holds the observations the group's graphs "
                 "draw") in h
-        assert "numbered as the saved page numbers them" in h
         # Flipped: the limit sentence is gone -- "A saved page may hold
         # fewer observations than the limit counts" described the cell
         # cap, which the maintainer removed (P4-3, WP-33 33-15).

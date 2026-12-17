@@ -1396,7 +1396,9 @@ void _hc_rendered_braces(string scalar fn)
     bad = ""
     while ((line = fget(fh)) != J(0, 0, "")) {
         if (!on & strtrim(line) == "Title") on = 1
-        if (on & strpos(line, "Option values.  A value is refused")) break
+        // The Options heading ends the slice (17dec2026: the options
+        // sections, which show literal braces, now follow the Description).
+        if (on & (strpos(line, "Option values.  A value is refused") | strtrim(line) == "Options")) break
         if (on) {
             n++
             if (strpos(line, "{") | strpos(line, "}")) {
