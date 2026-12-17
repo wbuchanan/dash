@@ -1171,8 +1171,13 @@ def stata_shell_line():
         try:
             # The vector pip_install_argv builds, without -P and the fixed
             # flags: a line to type, which may build from source on purpose.
-            cmd = shell_line([a for a in pip_install_argv(exe, [spec], ())
-                              if a not in _PIP_FIXED], windows)
+            argv = [a for a in pip_install_argv(exe, [spec], ())
+                    if a not in _PIP_FIXED]
+            if how == "upgrade":
+                # The package is installed and too old: -U (--upgrade)
+                # says the installed copy is to be replaced.
+                argv.insert(argv.index("install") + 1, "-U")
+            cmd = shell_line(argv, windows)
         except ValueError:
             cmd = 'pip install "%s" with the Python at %s' % (spec, exe)
         note = "In PowerShell, put & and a space before it." if windows else ""

@@ -526,7 +526,7 @@ _hon_has "`h20log'" "(below minimum 3.8)" h20below
 // Q27: the upgrade line names the interpreter Stata is linked to, never
 // a bare `python'.  WP-29 P0.19: quoted for the shell (the shlex oracle).
 // Flipped (WP-30 P1.30): dash_setup installs bokeh inside the verified window.
-python: import shlex, sfi, sys; sfi.Macro.setLocal("h20wantcmd", shlex.join([(sfi.SFIToolkit.macroExpand(chr(96) + "c(python_exec)'") or sys.executable), "-m", "pip", "install", "bokeh>=3.8,<3.10"]))
+python: import shlex, sfi, sys; sfi.Macro.setLocal("h20wantcmd", shlex.join([(sfi.SFIToolkit.macroExpand(chr(96) + "c(python_exec)'") or sys.executable), "-m", "pip", "install", "-U", "bokeh>=3.8,<3.10"]))
 _hon_has "`h20log'" `"`h20wantcmd'"' h20cmd
 _hon_has "`h20log'" "bokeh 2.4 (needs 3.8)" h20unmet
 _hon_has "`h20log'" "All dependencies are satisfied" h20ok
@@ -873,7 +873,7 @@ assert `h29m' == 1
 assert `h29rc' == 198
 _hon_has "`h29log'" "3.7.3 (below minimum 3.8)" h29below
 // Flipped (WP-30 P1.30): dash_setup installs bokeh inside the verified window.
-python: import shlex, sfi, sys; sfi.Macro.setLocal("h29wantcmd", shlex.join([(sfi.SFIToolkit.macroExpand(chr(96) + "c(python_exec)'") or sys.executable), "-m", "pip", "install", "bokeh>=3.8,<3.10"]))
+python: import shlex, sfi, sys; sfi.Macro.setLocal("h29wantcmd", shlex.join([(sfi.SFIToolkit.macroExpand(chr(96) + "c(python_exec)'") or sys.executable), "-m", "pip", "install", "-U", "bokeh>=3.8,<3.10"]))
 _hon_has "`h29log'" `"`h29wantcmd'"' h29cmd
 _hon_has "`h29log'" "Unmet:  bokeh 3.7.3 (needs 3.8)" h29unmet
 _hon_has "`h29log'" "All dependencies are satisfied" h29ok

@@ -101,7 +101,7 @@ class TestTheFloorIsTheTestedBaseline:
         sfi.SFIToolkit = types.SimpleNamespace(macroExpand=exp.__getitem__)
         monkeypatch.setitem(sys.modules, "sfi", sfi)
         lib.stata_shell_line()
-        want = "'/opt/My Python/bin/python3' -m pip install 'bokeh>=3.8'"
+        want = "'/opt/My Python/bin/python3' -m pip install -U 'bokeh>=3.8'"
         assert loc["pip_cmd"] == want
         assert "To upgrade: " + want in capsys.readouterr().out
 

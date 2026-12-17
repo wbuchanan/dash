@@ -6,6 +6,7 @@
 
 - Fixed: an installed `dash_setup` could install nothing, stopping because `dash_requirements.txt` was not found. Stata installs a `.py` file in `PLUS/py/` and a `.txt` file under its letter, so the list was never beside the helper that read it. The hash-pinned lists are now held in `dash_setup_lib.py` itself, and no file is looked up (BUGS.md, test_requirements_lock.py).
 - `dash_setup, optional` installs every optional package; `optional(names)` still takes names.
+- The line `dash_setup` prints under "To upgrade:" for a package below its minimum now has `-U`, so it says the installed copy is to be replaced (BUGS.md, test_setup_pep668.py).
 - `venv()`, `optional` and a notebook option go in one command: `dash_setup, venv("~/.dash/venv") optional notebook`.
 - `help dash_setup` and `help dash` are laid out as Stata's own help files are: Title, Syntax, Description, Options, Remarks under a list of headings, Examples, Stored results. Neither describes the served application, which is suspended; the README and the user's guide no longer do either. What the removed text said about a saved page is under *The saved page* in `help dash`.
 

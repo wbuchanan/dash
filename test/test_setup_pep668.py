@@ -774,7 +774,7 @@ class TestStataEntryPoints:
         fake_sfi["exec"] = "/opt/My Python/bin/python3"
         fake_sfi["local"].update(spec="bokeh>=3.8", how="upgrade")
         lib.stata_shell_line()
-        want = "'/opt/My Python/bin/python3' -m pip install 'bokeh>=3.8'"
+        want = "'/opt/My Python/bin/python3' -m pip install -U 'bokeh>=3.8'"
         assert fake_sfi["local"]["pip_cmd"] == want
         assert fake_sfi["local"]["pip_note"] == ""
         assert "To upgrade: " + want in capsys.readouterr().out

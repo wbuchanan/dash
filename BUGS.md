@@ -7366,6 +7366,12 @@
   - Suggested fix: Hold what is to be installed inside dash_setup's own code, so that no file is looked up.
   - Resolution: Fixed 17dec2026. The two locks' texts are held in dash_setup_lib.py (LOCK_TEXT, OPTIONAL_LOCK_TEXT; lock_text), written there by scripts/make_requirements_lock.py --embed from scripts/dash_requirements.txt and scripts/dash_optional.txt, which no longer ship. lock_install reads the text and no file. Pinned by test/test_requirements_lock.py::TestTheCommittedLock (test_it_is_well_formed, test_the_package_ships_it), which failed before.
 
+- [x] Title: dash_setup's upgrade line for a package below its minimum had no -U
+  - File Names and Line Numbers: dash_setup_lib.py stata_shell_line; dash_setup.ado _dash_pip_command (the "below minimum" branch)
+  - Description: Reported by the maintainer 17dec2026. When an installed package is older than dash needs, dash_setup prints "To upgrade:" and a pip line. The line was `python -m pip install 'numpy>=2.3,<2.5'`, with no -U (--upgrade), so it did not say that the installed copy is to be replaced.
+  - Suggested fix: Put -U in the line printed for an upgrade.
+  - Resolution: Fixed 17dec2026. stata_shell_line puts -U after `install` when the line is the upgrade line; the line printed for a missing package is unchanged. test_setup_pep668.py test_stata_shell_line_names_the_linked_interpreter_quoted and test_version_floor.py hold the line.
+
 - [x] Title: dash_setup's optional packages could only be installed by naming each one
   - File Names and Line Numbers: dash_setup.ado (the option reading before syntax; optional())
   - Description: Reported by the maintainer 17dec2026. `dash_setup, optional` was refused: optional() needed the name of each package, which a user has no reason to know.

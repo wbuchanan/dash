@@ -853,7 +853,7 @@ if `match' != 1 {
 assert `rc' == 198
 // Q27: the upgrade line names the interpreter Stata is linked to.
 // Flipped (WP-30 P1.30): dash_setup installs bokeh inside the verified window.
-python: _pep_oracle("pc21wantcmd", "-m", "pip", "install", "bokeh>=3.8,<3.10")
+python: _pep_oracle("pc21wantcmd", "-m", "pip", "install", "-U", "bokeh>=3.8,<3.10")
 foreach p in "2.4.3 (below minimum 3.8)" ///
     "Unmet:  bokeh 2.4.3 (needs 3.8)" {
     _pc_said "`p'"
