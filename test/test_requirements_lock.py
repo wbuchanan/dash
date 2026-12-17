@@ -22,7 +22,8 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB = os.path.join(ROOT, "dash_setup_lib.py")
-LOCK = os.path.join(ROOT, "dash_requirements.txt")
+LOCK = os.path.join(ROOT, "scripts", "dash_requirements.txt")
+OPTIONAL = os.path.join(ROOT, "scripts", "dash_optional.txt")
 GEN = os.path.join(ROOT, "scripts", "make_requirements_lock.py")
 ADO = os.path.join(ROOT, "dash_setup.ado")
 
@@ -69,8 +70,13 @@ class TestTheCommittedLock:
 
     def test_it_is_well_formed(self, lib):
         # The required packages' lock and the optional packages' (WP-60).
-        for path in (LOCK, lib.optional_lock_path()):
-            entries = lib.read_lock(_read(path))
+        # 17dec2026: dash_setup installs from the copies held inside
+        # dash_setup_lib.py (lock_text), which hold what the two files do:
+        # a file beside it was not found once dash was installed.
+        assert lib.lock_text() == _read(LOCK)
+        assert lib.lock_text(optional=True) == _read(OPTIONAL)
+        for text in (lib.lock_text(), lib.lock_text(optional=True)):
+            entries = lib.read_lock(text)
             assert entries
             for e in entries:
                 assert e["hashes"] and all(re.fullmatch(r"[0-9a-f]{64}", h)
@@ -102,7 +108,7 @@ class TestTheCommittedLock:
         # required package.
         opt = gen.optional_requirements(_read(ADO))
         assert opt == ["networkx>=3.4,<3.7"]
-        mine = lib.read_lock(_read(lib.optional_lock_path()))
+        mine = lib.read_lock(lib.lock_text(optional=True))
         assert [(e["name"], e["version"]) for e in mine] == sorted(
             gen.OPTIONAL_TESTED.items())
         assert len(lib.lock_lines(mine, opt, {})) == len(mine)
@@ -128,9 +134,12 @@ class TestTheCommittedLock:
             "%s==%s" % kv for kv in sorted(tested.items())) + "\n" in _read(LOCK)
 
     def test_the_package_ships_it(self):
+        # Inside dash_setup_lib.py, which Stata installs with dash's other
+        # Python files; no lock file is installed, so none can be missing.
         pkg = _read(os.path.join(ROOT, "dash.pkg"))
-        assert "f dash_requirements.txt" in pkg
-        assert "f dash_optional.txt" in pkg
+        assert "f dash_setup_lib.py" in pkg
+        assert "f dash_requirements.txt" not in pkg
+        assert "f dash_optional.txt" not in pkg
 
 
 # ===========================================================================
@@ -288,7 +297,7 @@ class TestDashSetupRequiresHashes:
         (argv, req, mode), = seen
         assert "--require-hashes" in argv and mode == "0o600"
         assert req.splitlines() == [e["line"] for e in lib.read_lock(
-            _read(lib.optional_lock_path()))]
+            lib.lock_text(optional=True))]
         assert req.startswith("networkx==") and req.count("==") == 1
 
     def test_the_user_retry_requires_hashes_too(self, lib, fake_sfi, monkeypatch):
@@ -310,11 +319,10 @@ class TestDashSetupRequiresHashes:
         run, seen = _recorder({})
         monkeypatch.setattr(lib, "run_child", run)
         rc, _out, err = lib.lock_install("/x/python", ["numpy>=2.3"], (3, 13),
-                                         lock=str(tmp_path / "none.txt"))
-        assert rc == 1 and "cannot read" in err and seen == []
-        (tmp_path / "bad.txt").write_text("numpy>=2.3\n")
+                                         lock="# nothing\n")
+        assert rc == 1 and "holds no requirement" in err and seen == []
         rc, _out, err = lib.lock_install("/x/python", ["numpy>=2.3"], (3, 13),
-                                         lock=str(tmp_path / "bad.txt"))
+                                         lock="numpy>=2.3\n")
         assert rc == 1 and "not a pinned, hashed requirement" in err and seen == []
 
     def test_an_unreadable_package_list_installs_nothing(self, lib, monkeypatch):
@@ -362,6 +370,17 @@ class TestTheGenerator:
             gen.ado_requirements(text.replace("max_miniracer", "max_minirace"))
         with pytest.raises(ValueError):
             gen.ado_requirements(text.replace("min_numpy", "min_nump"))
+
+    def test_embed_writes_both_locks_into_the_helper(self, gen, tmp_path):
+        p = tmp_path / "lib.py"
+        p.write_text("x = 1\n%s\nold\n%s\ny = 2\n" % (gen.EMBED_START, gen.EMBED_END))
+        gen.embed(str(p), "a==1 \\\n    --hash=sha256:%s\n" % _H, "b==2\n")
+        ns = {}
+        exec(p.read_text(), ns)
+        assert ns["LOCK_TEXT"] == "a==1 \\\n    --hash=sha256:%s\n" % _H
+        assert ns["OPTIONAL_LOCK_TEXT"] == "b==2\n" and (ns["x"], ns["y"]) == (1, 2)
+        with pytest.raises(ValueError):
+            gen.embed(str(p), 'a """ b', "")
 
     def test_target_markers(self, gen):
         every = [(p, n) for p in gen.PYTHONS for n, _t, _e in gen.PLATFORMS]

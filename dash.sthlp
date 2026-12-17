@@ -10669,8 +10669,8 @@ a suboption of {opt ttitle()}; a {opt tstyle()} other than
 These are all {cmd:dash} needs: no other program, package or service.  Run
 {helpb dash_setup} once before using {cmd:dash}.  It checks everything below
 and installs what it can -- the Python packages, each at the version and
-sha256 hash {cmd:dash_requirements.txt} pins
-({help dash_setup##lock:The hash-pinned lock}); a Python you install
+sha256 hash {cmd:dash_setup} pins
+({help dash_setup##lock:How packages are installed}); a Python you install
 yourself -- Stata finds it, or uses the one {cmd:python set exec} names:
 
 {phang2}{ul:Stata} -- Stata 19 or later; tested on StataNow 19.5 (MP), macOS

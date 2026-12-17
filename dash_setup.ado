@@ -12,8 +12,8 @@
 *!   (No Stata package: dash writes its data from Python and has not used
 *!   jsonio since 24sep2026, so it neither checks nor installs it.)
 *!
-*! Usage: dash_setup [, venv(path) | notebook | notebook(on) | nonotebook
-*!                      | optional(names)]
+*! Usage: dash_setup [, venv(path) optional[(names)]
+*!                      {notebook | notebook(on) | nonotebook}]
 *!
 *! Author:  (see dash.sthlp)
 *! Version: 0.11.0  16dec2026
@@ -36,8 +36,11 @@ program define dash_setup, rclass
     // option was given does syntax read the kept tokens; otherwise `0' is
     // syntax's as typed.  A token this reading cannot take leaves `0' as it
     // is, for syntax to refuse.
+    // 17dec2026: optional alone, for every optional package, is read off
+    // the same way (syntax cannot take optional and optional(names) both).
     local _ds_nb ""
     local _ds_nn 0
+    local _ds_oall 0
     local _ds_keep ""
     capture {
         _parse comma _ds_lhs _ds_rest : 0
@@ -56,6 +59,9 @@ program define dash_setup, rclass
                 local _ds_nb "remove"
                 local ++_ds_nn
             }
+            else if `"`macval(_ds_t)'"' == "optional" {
+                local ++_ds_oall
+            }
             else if `"`macval(_ds_t)'"' != "" {
                 local _ds_keep `"`macval(_ds_keep)' `macval(_ds_t)'"'
             }
@@ -64,12 +70,13 @@ program define dash_setup, rclass
     if _rc {
         local _ds_nb ""
         local _ds_nn 0
+        local _ds_oall 0
     }
     if `_ds_nn' > 1 {
         display as error "dash_setup: give one of notebook, notebook(on) and nonotebook."
         exit 198
     }
-    if `_ds_nn' == 1 {
+    if `_ds_nn' == 1 | `_ds_oall' > 0 {
         local 0 `"`macval(_ds_lhs)' , `macval(_ds_keep)'"'
     }
     syntax [, VENV(string) OPTIONAL(string)]
@@ -77,9 +84,18 @@ program define dash_setup, rclass
     // WP-60 60-02 (D142): optional(names) installs the named optional
     // packages after the required ones are checked.  Each name is one of
     // _dash_setup_optional's, in lower case; what was typed is never
-    // echoed.  It is given alone: venv() makes a Python and a notebook
-    // option writes a preference, and neither installs an optional package.
+    // echoed.  17dec2026: optional alone asks for every one of them, and
+    // either goes with venv() (the packages go into the environment) and
+    // with a notebook option, in one command.
     local opt_ask ""
+    if `_ds_oall' > 0 {
+        if `_ds_oall' > 1 | `"`macval(optional)'"' != "" {
+            display as error "dash_setup: give optional, for every optional package, or optional(names), not both."
+            exit 198
+        }
+        _dash_setup_optional
+        local opt_ask "`r(names)'"
+    }
     if `"`macval(optional)'"' != "" {
         _dash_setup_optional
         local _opt_all "`r(names)'"
@@ -93,20 +109,14 @@ program define dash_setup, rclass
             display as error "dash_setup: optional() takes the names of optional packages: `_opt_all'"
             exit 198
         }
-        if "`_ds_nb'" != "" | `"`macval(venv)'"' != "" {
-            display as error "dash_setup: optional() is given alone, without venv() or a notebook option."
-            exit 198
-        }
     }
 
-    // WP-51 NB-8: the notebook preference does the preference only: it
-    // writes or removes dash's IPython startup file (dash_setup_lib.py
-    // stata_notebook) and exits, with no dependency check and no pip.
+    // WP-51 NB-8: the notebook preference writes or removes dash's IPython
+    // startup file (dash_setup_lib.py stata_notebook).  Given alone it
+    // does that only and exits, with no dependency check and no pip.
+    // 17dec2026: given with venv() or optional it is done first, and the
+    // rest of the setup follows unless the preference could not be set.
     if "`_ds_nb'" != "" {
-        if `"`venv'"' != "" {
-            display as error "dash_setup: give one of notebook, notebook(on) and nonotebook."
-            exit 198
-        }
         _dash_setup_lib
         if r(ok) != 1 {
             local fail_items `" dash's own files (dash_setup_lib.py)"'
@@ -129,7 +139,9 @@ program define dash_setup, rclass
         local nb_mode "`_ds_nb'"
         local nb_rc 603
         python: import sys; sys.modules["_dash_setup_lib"].stata_notebook()
-        exit `nb_rc'
+        if `nb_rc' != 0 | (`"`macval(venv)'"' == "" & "`opt_ask'" == "") {
+            exit `nb_rc'
+        }
     }
 
     // Everything that went wrong, counted rather than merely displayed.
@@ -320,7 +332,15 @@ program define dash_setup, rclass
                 items(`"`fail_items'"') warnitems(`"`warn_items'"') ///
                 installed(`"`installed_now'"')
         }
-        _dash_setup_venv "`c_pymin'" "`min_bokeh'" "`min_numpy'" "`min_pandas'" "`max_bokeh'" "`max_numpy'" "`max_pandas'" "`min_miniracer'" "`max_miniracer'"
+        // The optional packages asked for go into the environment too.
+        local _vopt ""
+        if "`opt_ask'" != "" {
+            _dash_setup_optional
+            foreach pkg of local opt_ask {
+                local _vopt "`_vopt' `pkg'>=`r(min_`pkg')',<`r(max_`pkg')'"
+            }
+        }
+        _dash_setup_venv "`c_pymin'" "`min_bokeh'" "`min_numpy'" "`min_pandas'" "`max_bokeh'" "`max_numpy'" "`max_pandas'" "`min_miniracer'" "`max_miniracer'" "`_vopt'"
         local v_step "`r(step)'"
         local v_linked "`r(linked)'"
         local v_py `"`r(venv_python)'"'
@@ -781,7 +801,7 @@ program define dash_setup, rclass
         }
         else if !`_asked' {
             display as text "  `pkg' (optional) .. not installed"
-            display as text `"      for `_ofor_`pkg''; to install it: {bf:dash_setup, optional(`pkg')}"'
+            display as text `"      for `_ofor_`pkg''; to install it: {bf:dash_setup, optional}"'
         }
     }
     local opt_have : list retokenize opt_have
@@ -838,7 +858,8 @@ end
 // r(min_<name>), r(max_<name>) (the window; the ceiling is exclusive) and
 // r(for_<name>), what needs it.  scripts/make_requirements_lock.py
 // --optional reads the windows from these lines and writes
-// dash_optional.txt, the lock optional() installs from.  networkx's
+// dash_optional.txt, the lock optional installs from (--embed then
+// copies it into dash_setup_lib.py, where dash_setup reads it).  networkx's
 // layouts need numpy, which dash requires; its Kamada-Kawai layout needs
 // scipy as well, which dash does not install.
 // ================================================================
@@ -1497,7 +1518,8 @@ end
 // _dash_setup_venv  — create or reuse, install into and verify the venv
 //                     stata_venv_check held (WP-29 P0.19)
 // ================================================================
-// Syntax: _dash_setup_venv pymin minb minn minp maxb maxn maxp
+// Syntax: _dash_setup_venv pymin minb minn minp maxb maxn maxp minm maxm
+//         [vopt], the optional packages' requirements, if any were asked for
 // (maxb: bokeh's exclusive ceiling, WP-30 P1.30; maxn, maxp: numpy's and
 // pandas', WP-32 I3)
 // Returns r(step) ("" on success, else the step that failed: internal,
@@ -1507,7 +1529,7 @@ end
 // ================================================================
 program define _dash_setup_venv, rclass
     version 19
-    args pymin minb minn minp maxb maxn maxp minm maxm
+    args pymin minb minn minp maxb maxn maxp minm maxm vopt
     local venv_step "internal"
     python: import sys; sys.modules["_dash_setup_lib"].stata_venv()
     return local step "`venv_step'"

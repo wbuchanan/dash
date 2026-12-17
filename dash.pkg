@@ -144,8 +144,6 @@ f _dash_skip.ado
 f _dash_graph.ado
 f _dash_cmd.ado
 f _dash_extra.ado
-f dash_requirements.txt
-f dash_optional.txt
 f dash-economist.scheme
 f dash-s1color.scheme
 f dash-s1manual.scheme

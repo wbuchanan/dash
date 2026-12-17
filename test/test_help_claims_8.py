@@ -1673,14 +1673,6 @@ class TestDashSetupHelpMatchesTheAdo:
         with open(os.path.join(_ROOT, "dash.pkg"), encoding="utf-8") as fh:
             assert "packages and jsonio" not in fh.read()
 
-    def test_tornado_comes_with_bokeh(self):
-        import importlib.metadata as im
-        reqs = [r for r in (im.requires("bokeh") or [])
-                if r.lower().startswith("tornado")]
-        assert reqs, "bokeh no longer depends on tornado"
-        help_ = _flat(_read(_SETUP_HELP))
-        assert "Tornado is installed with Bokeh" in help_
-
 
 def _pkg_text():
     """dash.pkg's description as read: the text of its `d' lines."""

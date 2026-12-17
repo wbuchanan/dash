@@ -168,7 +168,7 @@ void _hx_pin_add(string scalar kind, string scalar value, string scalar text)
     real scalar i, ok
     if (rows(hx_pins) == 0 & cols(hx_pins) == 0) hx_pins = J(0, 3, "")
     ok = 0
-    if (kind == "special") ok = (value == "serve")
+    if (kind == "special") ok = (value == "serve" | value == "setup")
     if (kind == "expect")  ok = ustrregexm(value, "^[1-9][0-9]*$")
     if (kind == "check")   ok = (value == "titled" | value == "bygroups" | value == "pyapp")
     if (kind == "shown")   ok = (value == "outside" | value == "python" | value == "placeholder" | value == "fragment" | value == "described" | value == "install" | value == "recipe" | value == "notebook")
@@ -541,6 +541,16 @@ foreach f in dash dash_setup {
 // ----------------------------------------------------------------
 // special -- dash serve blocks Stata until Ctrl+C; see _hx_serve.
 _hx_pin special serve `"dash serve, port(5006)"'
+// dash_setup.sthlp's Examples (17dec2026): each installs packages, makes
+// an environment or writes the notebook preference; the setup suites, the
+// notebook tests and test_wp60_truth.cscript run dash_setup.
+_hx_pin special setup `"dash_setup"'
+_hx_pin special setup `"dash_setup, optional"'
+_hx_pin special setup `"dash_setup, optional(networkx)"'
+_hx_pin special setup `"dash_setup, venv("~/.dash/venv") optional notebook"'
+_hx_pin special setup `"dash_setup, notebook"'
+_hx_pin special setup `"dash_setup, notebook(on)"'
+_hx_pin special setup `"dash_setup, nonotebook"'
 
 // expect -- the help shows each of these refused, and prints the refusal.
 // Flipped (WP-31 C10c): yaxis(3) is drawn; the help's refusal example
@@ -568,9 +578,8 @@ _hx_pin check pyapp `"dash build, saving(app.py) server replace"'
 //                the python: pip recipes became these shell lines)
 _hx_pin shown placeholder `"python set exec "/path/to/python3", permanently"'
 // Flipped (WP-30 P1.30): the three pip lines carry bokeh's ceiling.
-// Flipped (WP-32 I3): and numpy's and pandas'; the fourth installs the lock.
+// Flipped (WP-32 I3): and numpy's and pandas'.
 _hx_pin shown placeholder `""/path/to/python3" -m pip install "bokeh>=3.8,<3.10" "numpy>=2.3,<2.5" "pandas>=2.3,<3.1" "mini-racer>=0.14,<0.15""'
-_hx_pin shown placeholder `""/path/to/python3" -m pip install --only-binary=:all: --require-hashes -r "/path/to/dash_requirements.txt""'
 _hx_pin shown placeholder `""/path/to/python3" -m pip install --index-url https://your.mirror/simple "bokeh>=3.8,<3.10""'
 _hx_pin shown placeholder `""/path/to/python3" -m pip install --upgrade "bokeh>=3.8,<3.10""'
 _hx_pin shown placeholder `""/path/to/python3" -m ensurepip --upgrade"'
@@ -762,6 +771,13 @@ forvalues g = 1/`hx_ng' {
             local bad 0
             local how "the served application is suspended"
             local ++hx_nsusp
+        }
+        else if "`hx_sp'" == "setup" {
+            // A dash_setup example is not run here: it installs packages,
+            // makes an environment or writes the notebook preference.
+            local bad 0
+            local how "special setup, run by the setup suites"
+            local ++hx_nspecial
         }
         else if "`hx_sp'" == "serve" {
             mata: _hx_filter_before(`g', `c')

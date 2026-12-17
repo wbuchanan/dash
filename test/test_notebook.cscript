@@ -508,13 +508,14 @@ assert r(count) == 2
 erase "`q4f'"
 display "Q5106-5 PASS: a startup file dash did not write is left as it is, r(602)"
 
-// Q5106-6: two notebook options, a notebook option with venv(), and an
-// argument to notebook other than on are refused, writing nothing.
+// Q5106-6: two notebook options, a notebook option with an optional
+// package that is none, and an argument to notebook other than on are
+// refused, writing nothing.
 local q6log "`nbwork'/q5106_6.log"
 log using "`q6log'", text replace name(q5106_6)
 capture noisily dash_setup, notebook nonotebook
 local q6a = _rc
-capture noisily dash_setup, notebook venv(x)
+capture noisily dash_setup, notebook optional(nosuchpackage)
 local q6b = _rc
 capture noisily dash_setup, notebook(off)
 local q6c = _rc
@@ -523,7 +524,7 @@ local q6d = _rc
 log close q5106_6
 assert `q6a' == 198 & `q6b' == 198 & `q6c' == 198 & `q6d' == 198
 cert_log_has "`q6log'", needle("dash_setup: give one of notebook, notebook(on) and nonotebook.")
-assert r(count) == 3
+assert r(count) == 2
 capture confirm file "`q4f'"
 assert _rc != 0
 display "Q5106-6 PASS: two notebook options, one with venv(), and notebook(off) are refused, r(198)"

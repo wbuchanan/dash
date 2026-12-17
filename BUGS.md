@@ -7360,6 +7360,24 @@
   - Suggested fix: Put the zero back, as _dash_json_number17 does.
   - Resolution: Fixed 16dec2026. _dash_net_jnum puts the zero back before the point and takes the format the rings are written in, so the rings pass through it too. test_wp60_truth.cscript Q6005-3 builds a page of two areas whose values, corners and points all lie between -1 and 1; it failed before the fix. The homicide-rate map of 1,412 counties builds and draws.
 
+- [x] Title: An installed dash_setup cannot install a package: dash_requirements.txt is not found
+  - File Names and Line Numbers: dash_setup_lib.py lock_path, optional_lock_path, lock_install; dash.pkg (f dash_requirements.txt, f dash_optional.txt)
+  - Description: Reported by the maintainer 17dec2026, installing dash on another machine: dash_setup stops because ado/plus/py/dash_requirements.txt is not found. dash_setup_lib.py looked for the two lock files beside itself. Stata installs a package's .py files in PLUS/py/ and every other file under the letter of its name (PLUS/d/), so in an installed copy the locks were never beside the helper, and no package could be installed. The suites ran from the repository, where every file is in one folder.
+  - Suggested fix: Hold what is to be installed inside dash_setup's own code, so that no file is looked up.
+  - Resolution: Fixed 17dec2026. The two locks' texts are held in dash_setup_lib.py (LOCK_TEXT, OPTIONAL_LOCK_TEXT; lock_text), written there by scripts/make_requirements_lock.py --embed from scripts/dash_requirements.txt and scripts/dash_optional.txt, which no longer ship. lock_install reads the text and no file. Pinned by test/test_requirements_lock.py::TestTheCommittedLock (test_it_is_well_formed, test_the_package_ships_it), which failed before.
+
+- [x] Title: dash_setup's optional packages could only be installed by naming each one
+  - File Names and Line Numbers: dash_setup.ado (the option reading before syntax; optional())
+  - Description: Reported by the maintainer 17dec2026. `dash_setup, optional` was refused: optional() needed the name of each package, which a user has no reason to know.
+  - Suggested fix: optional alone installs every optional package.
+  - Resolution: Fixed 17dec2026. optional alone asks for every row of _dash_setup_optional; optional(names) still takes names; the two together are r(198). Pinned by test/test_wp60_truth.cscript Q6002-1 and Q6002-3.
+
+- [x] Title: dash_setup's venv(), optional() and notebook options each needed a command of their own
+  - File Names and Line Numbers: dash_setup.ado (optional() "is given alone"; a notebook option with venv() refused); dash_setup_lib.py stata_venv
+  - Description: Reported by the maintainer 17dec2026. A private environment with the optional packages and the notebook preference took three commands and a restart between them: optional() was refused with venv() or a notebook option, and a notebook option with venv().
+  - Suggested fix: Take the three together in one command.
+  - Resolution: Fixed 17dec2026. `dash_setup, venv(path) optional notebook` is one command: the notebook preference is set first, the optional packages asked for are installed into the environment with the required ones (stata_venv, the local vopt), and the rest of the setup follows. A notebook option given alone still does that only. Pinned by test/test_wp60_truth.cscript Q6002-1 and test/test_notebook.cscript Q5106-6; tried by hand with `dash_setup, optional notebook` against a scratch IPython folder. A venv() run was not tried: it installs from PyPI.
+
 - [ ] Title: Under by(), xmlabel(##N) and ymlabel(##N) do not widen the axes as twoway's do
   - File Names and Line Numbers: dash_render_by.py (a by() panel's scale); dash_render_axes.py _dash_finish_minor_ticks
   - Description: Found 14dec2026 while fixing the unpainted minor labels (pairs ml-by4, ml-byr). `sysuse auto`, `twoway scatter price mpg, xmlabel(##2) ymlabel(##2) by(foreign)`: Stata's y axis runs 0 to 20,000 with labels every 5,000 and minor labels at 2,500 ... 17,500, and its x axis 0 to 40; dash's axes are the plain by() graph's (5,000 to 15,000 and 10 to 40) with the minor labels between those. A list (`ymlabel(7500)`) under by() matches Stata (pair ml-by: cannot be seen, D89), and the rule without by() matches too (pair ml-between). The rule Stata follows under by() is not measured yet.

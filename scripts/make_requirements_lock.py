@@ -61,6 +61,9 @@ except ImportError:  # pip's own copy, which every pip carries
     from pip._vendor.packaging.requirements import Requirement
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+#: The folder the two locks are kept in: this one.  They are the record
+#: dash_setup_lib.py's copies are written from (--embed); neither ships.
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 #: The Pythons the lock covers: _dash_pymin's to the newest released.
 PYTHONS = ("3.11", "3.12", "3.13", "3.14")
@@ -270,6 +273,32 @@ def render(entries, hashes, requirements, today, tested=None):
     return "\n".join(out) + "\n"
 
 
+#: The lines of dash_setup_lib.py between which embed writes the locks.
+EMBED_START = "# >>> the locks (scripts/make_requirements_lock.py --embed; do not edit)"
+EMBED_END = "# <<< the locks"
+
+
+def embed(lib_path, required, optional):
+    """Write the two locks' texts into dash_setup_lib.py between EMBED_START
+    and EMBED_END, as LOCK_TEXT and OPTIONAL_LOCK_TEXT: dash_setup installs
+    from them, so it needs no file beside it.  ValueError if a text cannot
+    be held in a raw string or the file lacks the two lines."""
+    quotes = '"' * 3
+    for text in (required, optional):
+        if quotes in text or text.endswith("\\"):
+            raise ValueError("a lock's text cannot be held in a raw string")
+    with open(lib_path, encoding="utf-8") as fh:
+        src = fh.read()
+    if src.count(EMBED_START) != 1 or src.count(EMBED_END) != 1:
+        raise ValueError("%s lacks the locks' two marker lines" % lib_path)
+    head, rest = src.split(EMBED_START)
+    tail = rest.split(EMBED_END)[1]
+    body = "\nLOCK_TEXT = r%s%s%s\n\nOPTIONAL_LOCK_TEXT = r%s%s%s\n" % (
+        quotes, required, quotes, quotes, optional, quotes)
+    with open(lib_path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(head + EMBED_START + body + EMBED_END + tail)
+
+
 def resolve(python_exe, python, tags, requirements):
     """pip's report for one target (network)."""
     with tempfile.TemporaryDirectory(prefix="dash_lock_") as work:
@@ -365,14 +394,25 @@ def optional_main(out):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--out", default=os.path.join(ROOT, "dash_requirements.txt"))
+    ap.add_argument("--out", default=os.path.join(HERE, "dash_requirements.txt"))
     ap.add_argument("--python", default=sys.executable,
                     help="the Python whose pip resolves (default: this one)")
     ap.add_argument("--optional", action="store_true",
                     help="write %s, the optional packages' lock, instead" % OPTIONAL_OUT)
+    ap.add_argument("--embed", action="store_true",
+                    help="copy the two locks into dash_setup_lib.py and stop "
+                         "(no network); run it after writing either lock")
     a = ap.parse_args(argv)
+    if a.embed:
+        texts = []
+        for name in ("dash_requirements.txt", OPTIONAL_OUT):
+            with open(os.path.join(HERE, name), encoding="utf-8") as fh:
+                texts.append(fh.read())
+        embed(os.path.join(ROOT, "dash_setup_lib.py"), *texts)
+        print("wrote the locks into dash_setup_lib.py")
+        return 0
     if a.optional:
-        return optional_main(os.path.join(ROOT, OPTIONAL_OUT))
+        return optional_main(os.path.join(HERE, OPTIONAL_OUT))
     with open(os.path.join(ROOT, "dash_setup.ado"), encoding="utf-8") as fh:
         requirements, pymin = ado_requirements(fh.read())
     if PYTHONS[0] != pymin:

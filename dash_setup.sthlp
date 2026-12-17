@@ -1,118 +1,54 @@
 {smcl}
 {* *! version 0.11.0  16dec2026}{...}
-{viewerjumpto "Syntax"      "dash_setup##syntax"}{...}
+{vieweralsosee "dash" "help dash"}{...}
+{vieweralsosee "[P] python" "help python"}{...}
+{viewerjumpto "Syntax" "dash_setup##syntax"}{...}
 {viewerjumpto "Description" "dash_setup##description"}{...}
 {viewerjumpto "Options" "dash_setup##options"}{...}
-{viewerjumpto "In a notebook" "dash_setup##kernel"}{...}
-{viewerjumpto "Dependencies" "dash_setup##dependencies"}{...}
-{viewerjumpto "Externally managed Pythons" "dash_setup##pep668"}{...}
-{viewerjumpto "Troubleshooting" "dash_setup##troubleshooting"}{...}
-{vieweralsosee "dash" "help dash"}{...}
-
+{viewerjumpto "Remarks" "dash_setup##remarks"}{...}
+{viewerjumpto "Examples" "dash_setup##examples"}{...}
+{viewerjumpto "Stored results" "dash_setup##results"}{...}
 {title:Title}
 
-{phang}
-{cmd:dash_setup} {hline 2} Install and verify dependencies for the {cmd:dash} command
+{p2colset 5 19 21 2}{...}
+{p2col:{cmd:dash_setup} {hline 2}}Install and verify what the {cmd:dash} command needs{p_end}
+{p2colreset}{...}
 
 
-{marker syntax}
+{marker syntax}{...}
 {title:Syntax}
 
-{p 8 17 2}
-{cmd:dash_setup} [{cmd:,} {opt venv(path)} | {opt optional(names)} | {opt notebook} | {opt notebook(on)} | {opt nonotebook}]
+{p 8 19 2}
+{cmd:dash_setup}
+[{cmd:,} {it:options}]
 
-{pstd}
-An option other than {opt venv()} and {opt optional()} is r(198), and an argument is r(101),
-unless it is one of the notebook options (see {help dash_setup##notebook:below}).
-{cmd:venv()} with nothing in it is the same as no option.
+{synoptset 22}{...}
+{synopthdr}
+{synoptline}
+{synopt:{opt venv(path)}}set up a Python virtual environment at {it:path}
+and install into it{p_end}
+{synopt:{opt optional}}also install every optional package{p_end}
+{synopt:{opt optional(names)}}also install the optional packages named{p_end}
+{synopt:{opt notebook}}load {cmd:dash}'s notebook magics in every new
+notebook kernel{p_end}
+{synopt:{opt notebook(on)}}the same, with the switch on{p_end}
+{synopt:{opt nonotebook}}stop loading them{p_end}
+{synoptline}
+{p2colreset}{...}
+{p 4 6 2}
+{opt venv()}, one of {opt optional} and {opt optional()}, and one of the
+three notebook options may be given together in one command.
 
 
-{marker description}
+{marker description}{...}
 {title:Description}
 
 {pstd}
-{cmd:dash_setup} checks that the software {helpb dash} needs is installed and
-reachable from Stata, and installs the parts it can: the Python packages.
-Run it once before you first use {cmd:dash}.  Running it
-again is safe: it installs only what is missing, and a package that is
-present but older than {cmd:dash} needs is reported, not upgraded.
-
-{pstd}
-{cmd:dash_setup} works through these steps in order:
-
-{phang2}1.  Python.  The Python {cmd:dash_setup} checks is the one Stata
-    runs: the one {cmd:python set exec} set ({cmd:c(python_exec)}), or,
-    with none set, the one Stata finds by itself the first time Python runs
-    (see {helpb python}).  Its version is compared with the 3.11 minimum,
-    numerically per component, so 3.10 is correctly newer than 3.9; a
-    version below 3.11 is reported as such and counted as unmet.  Python is
-    started to read its version; a first start that fails is tried once
-    more, and a Python that still cannot be started is reported with
-    Stata's own message and its path, and, on a Mac, a reminder that Stata
-    and Python must be built for the same processor (both arm64 or both
-    x86_64), r(198).
-
-{phang2}2.  {cmd:packaging}, which the version comparisons below use, is
-    installed with {cmd:pip} if it is missing.  If it cannot be installed,
-    versions are compared approximately and the run ends with a warning.
-
-{phang2}3.  The required Python packages.  Each missing one is installed
-    with {cmd:pip} from {cmd:dash_requirements.txt}, at the version and
-    hash it pins (see {help dash_setup##lock:The hash-pinned lock}),
-    which is at least its minimum version.  If that fails
-    for any reason but the two below, it is tried once more with
-    {cmd:--user}, except in a virtual environment or where the user site is
-    disabled, and a package installed there is found in the same run.  A
-    package that still cannot be imported stops the run, r(198).  An
-    installed package below its minimum is reported and counted as unmet,
-    with the command that upgrades it or, on an externally managed Python,
-    the way to set up a private environment instead.
-
-{phang2}4.  {cmd:dash}'s own files: {cmd:dash_render.py} must be found with
-    every {cmd:dash_render_}{it:name}{cmd:.py} file it runs beside it (a missing
-    one is named), and the renderer must be able to read a shipped scheme.
-
-{pstd}
-Before it runs {cmd:pip} for the first time, {cmd:dash_setup} inspects the
-linked Python once, in a separate process: whether it is externally
-managed, whether it has {cmd:pip}, and whether it is a virtual environment.
-On an externally managed Python, or one without {cmd:pip}, no {cmd:pip}
-command is run at all; see
-{help dash_setup##pep668:Externally managed Pythons} and
-{help dash_setup##troubleshooting:No pip}.
-
-{pstd}
-{cmd:pip} is always run as {cmd:c(python_exec)} {cmd:-m pip}, never as a
-bare {cmd:python} or {cmd:pip}; from a new private directory, not Stata's
-working directory; without Stata's {cmd:PYTHONPATH}; in Python's safe-path
-mode (3.11 and later); from wheels only, so no package's build script runs;
-without prompting; and with a time limit of 30 minutes per command.  Your
-own {cmd:pip} settings -- an index, a proxy -- still apply.
-
-{marker lock}{...}
-{pstd}
-{ul:The hash-pinned lock.}  Every install {cmd:dash_setup} runs, the
-{cmd:venv()} one included, is {cmd:pip install --require-hashes -r} over
-lines of {cmd:dash_requirements.txt}, shipped beside {cmd:dash_setup.ado}:
-each package {cmd:dash} needs, at the newest version its test suites run
-under, and each of their dependencies, pinned with {cmd:==} to one release and to the sha256 hash of every wheel of it, for
-Python 3.11, 3.12, 3.13 and 3.14 on five platforms: macOS arm64 and
-x86_64, Linux x86_64 and aarch64, and Windows x86_64 (the
-{cmd:# pythons:} and {cmd:# platforms:} lines at the top of
-{cmd:dash_requirements.txt}).  {cmd:pip} refuses a file whose hash is not
-listed, so the index cannot hand {cmd:dash_setup} anything else.  The
-lines are the missing package's and those of each dependency that is not
-installed: a package already installed is left as it is, and one whose
-installed version does not meet a missing package's needs makes {cmd:pip}
-stop, naming it, rather than replace it.  On another platform or Python
-there is no wheel to match and {cmd:pip} stops; this includes Python 3.15
-and later and Windows on ARM64, which the lock does not cover; install by
-hand as below.
-The lock is written by {cmd:scripts/make_requirements_lock.py} in
-{cmd:dash}'s source repository, never by hand; to regenerate it after the
-minimums change, or for a release, run
-{cmd:python3 scripts/make_requirements_lock.py} there (it reads PyPI, and
-installs nothing) and commit {cmd:dash_requirements.txt}.
+{cmd:dash_setup} checks that the software {helpb dash} needs is installed
+and can be reached from Stata, and installs the Python packages that are
+missing.  Run it once before you first use {cmd:dash}.  Running it again is
+safe: it installs only what is missing, and a package that is present but
+older than {cmd:dash} needs is reported, not upgraded.
 
 {pstd}
 The run ends with a summary.  It says {cmd:dash_setup complete} only when
@@ -121,7 +57,7 @@ otherwise it names what is unmet and exits with r(198), so a do-file that
 runs {cmd:dash_setup} stops there.
 
 
-{marker options}
+{marker options}{...}
 {title:Options}
 
 {phang}
@@ -130,9 +66,9 @@ the packages {cmd:dash} needs, for a Python that refuses {cmd:pip}
 installs.  {it:path} may be relative to the working directory and may start
 with {cmd:~}.  {cmd:dash_setup} creates the environment with the linked
 Python's {cmd:venv} module, or reuses one already at {it:path}; installs
-packaging, bokeh, numpy, pandas and mini-racer from the hash-pinned lock (see
-{help dash_setup##lock:The hash-pinned lock}) into it; checks their versions, and that {cmd:dash}'s
-schemes can be read, inside it; and prints
+packaging, bokeh, numpy, pandas and mini-racer into it, and the optional
+packages asked for with {opt optional} or {opt optional()}; checks their
+versions, and that {cmd:dash}'s schemes can be read, inside it; and prints
 the command that links Stata to it, such as
 
 {phang2}{cmd:python set exec "/path/to/venv/bin/python", permanently}
@@ -152,33 +88,37 @@ character, is refused before anything runs, r(198); so is a linked Python
 below 3.11, or a reused environment whose Python is.  Missing directories
 above {it:path} inside your home directory are created, readable by you
 alone.  If a step fails, {cmd:dash_setup} names it and leaves the
-environment in place; you may delete it.
+environment in place; you may delete it.  {cmd:venv()} with nothing in it
+is the same as no option.
 
 {marker optional}{...}
 {phang}
-{opt optional(names)} also installs the optional packages named, after the
-required ones are checked: see {help dash_setup##optionalpkgs:Optional packages}
-for the names.  Each is installed only when it is missing, from a
-hash-pinned lock of its own ({cmd:dash_optional.txt}, beside
-{cmd:dash_setup.ado}) and under the same rules as a required package.  A
-name that is not in the list is r(198).  {opt optional()} is given alone,
-without {opt venv()} or a notebook option; for a private environment, link
-Stata to it first and then type {cmd:dash_setup, optional(}{it:names}{cmd:)}.
+{opt optional} also installs every optional package, after the required
+ones are checked; see {help dash_setup##optionalpkgs:Optional packages}.
+Each is installed only when it is missing, at a pinned version and hash and
+under the same rules as a required package.  With {opt venv()} the packages
+go into the environment.
+
+{phang}
+{opt optional(names)} does the same for the optional packages named, in
+lower case and separated by spaces.  A name that is not in the list is
+r(198).  {opt optional} and {opt optional()} may not be given together.
 
 {marker notebook}{...}
 {phang}
 {opt notebook}, {opt notebook(on)} and {opt nonotebook} set {cmd:dash}'s
-notebook preference, one at a time and never with {opt venv()} (r(198)).
-They write or remove one file and do nothing else: they check no
-dependency and install nothing.  {opt notebook} writes the IPython startup file
+notebook preference; give one at a time.  Given with no other option, they
+write or remove one file and do nothing else: they check no dependency and
+install nothing.  Given with {opt venv()}, {opt optional} or
+{opt optional()}, the preference is set first and the rest of the setup
+follows.  {opt notebook} writes the IPython startup file
 {cmd:60-dash-notebook.py} in {cmd:profile_default/startup} under the folder
 {cmd:IPYTHONDIR} names, else under {cmd:~/.ipython}, with the absolute
 paths of {cmd:dash_magic.py} and of the file itself written into it, so
 that every new notebook kernel loads {cmd:dash}'s notebook magics,
 {cmd:%dash} and {cmd:%%dash}; {opt notebook(on)} writes it with the switch
 on, so that every {cmd:%%stata} cell's twoway graphs are drawn by
-{cmd:dash}; and
-{opt nonotebook} removes it.  They print one line each:
+{cmd:dash}; and {opt nonotebook} removes it.  They print one line each:
 
 {p 8 8 2}
 dash_setup: every new notebook kernel loads %dash and %%dash ({it:file}).
@@ -213,13 +153,109 @@ and prints one line under an IPython older than 8, when the
 {cmd:dash_magic.py} it names is gone, or when loading fails; see
 {help dash##notebooks:Jupyter notebooks}.
 
-{phang2}{cmd:dash_setup, notebook}{p_end}
-{phang2}{cmd:dash_setup, notebook(on)}{p_end}
-{phang2}{cmd:dash_setup, nonotebook}{p_end}
+
+{marker remarks}{...}
+{title:Remarks}
+
+{pstd}
+Remarks are presented under the following headings:
+
+            {help dash_setup##steps:What dash_setup checks}
+            {help dash_setup##lock:How packages are installed}
+            {help dash_setup##kernel:In a notebook}
+            {help dash_setup##dependencies:Requirements}
+            {help dash_setup##optionalpkgs:Optional packages}
+            {help dash_setup##pep668:Externally managed Pythons}
+            {help dash_setup##troubleshooting:Troubleshooting}
+
+
+{marker steps}{...}
+{title:What dash_setup checks}
+
+{pstd}
+{cmd:dash_setup} works through these steps in order:
+
+{phang2}1.  Python.  The Python {cmd:dash_setup} checks is the one Stata
+    runs: the one {cmd:python set exec} set ({cmd:c(python_exec)}), or,
+    with none set, the one Stata finds by itself the first time Python runs
+    (see {helpb python}).  Its version is compared with the 3.11 minimum,
+    numerically per component, so 3.10 is correctly newer than 3.9; a
+    version below 3.11 is reported as such and counted as unmet.  Python is
+    started to read its version; a first start that fails is tried once
+    more, and a Python that still cannot be started is reported with
+    Stata's own message and its path, and, on a Mac, a reminder that Stata
+    and Python must be built for the same processor (both arm64 or both
+    x86_64), r(198).
+
+{phang2}2.  {cmd:packaging}, which the version comparisons below use, is
+    installed with {cmd:pip} if it is missing.  If it cannot be installed,
+    versions are compared approximately and the run ends with a warning.
+
+{phang2}3.  The required Python packages.  Each missing one is installed
+    with {cmd:pip}, at the version and hash {cmd:dash_setup} pins (see
+    {help dash_setup##lock:How packages are installed}),
+    which is at least its minimum version.  If that fails
+    for any reason but the two below, it is tried once more with
+    {cmd:--user}, except in a virtual environment or where the user site is
+    disabled, and a package installed there is found in the same run.  A
+    package that still cannot be imported stops the run, r(198).  An
+    installed package below its minimum is reported and counted as unmet,
+    with the command that upgrades it or, on an externally managed Python,
+    the way to set up a private environment instead.
+
+{phang2}4.  The optional packages.  Each is reported; one asked for with
+    {opt optional} or {opt optional()} and missing is installed.
+
+{phang2}5.  {cmd:dash}'s own files: {cmd:dash_render.py} must be found with
+    every {cmd:dash_render_}{it:name}{cmd:.py} file it runs beside it (a missing
+    one is named), and the renderer must be able to read a shipped scheme.
+
+{pstd}
+Before it runs {cmd:pip} for the first time, {cmd:dash_setup} inspects the
+linked Python once, in a separate process: whether it is externally
+managed, whether it has {cmd:pip}, and whether it is a virtual environment.
+On an externally managed Python, or one without {cmd:pip}, no {cmd:pip}
+command is run at all; see
+{help dash_setup##pep668:Externally managed Pythons} and
+{help dash_setup##troubleshooting:No pip}.
+
+
+{marker lock}{...}
+{title:How packages are installed}
+
+{pstd}
+{cmd:pip} is always run as {cmd:c(python_exec)} {cmd:-m pip}, never as a
+bare {cmd:python} or {cmd:pip}; from a new private directory, not Stata's
+working directory; without Stata's {cmd:PYTHONPATH}; in Python's safe-path
+mode (3.11 and later); from wheels only, so no package's build script runs;
+without prompting; and with a time limit of 30 minutes per command.  Your
+own {cmd:pip} settings -- an index, a proxy -- still apply.
+
+{pstd}
+The list of what to install is built into {cmd:dash_setup}; it reads no
+requirements file.  The list holds each package {cmd:dash} needs, at the
+newest version its test suites run under, and each of their dependencies,
+pinned with {cmd:==} to one release and to the sha256 hash of every wheel
+of it, for Python 3.11, 3.12, 3.13 and 3.14 on five platforms: macOS arm64
+and x86_64, Linux x86_64 and aarch64, and Windows x86_64.  Every install
+{cmd:dash_setup} runs, the {opt venv()} one included, is
+{cmd:pip install --require-hashes} over lines of that list.  {cmd:pip}
+refuses a file whose hash is not listed, so the index cannot hand
+{cmd:dash_setup} anything else.  The lines are the missing package's and
+those of each dependency that is not installed: a package already installed
+is left as it is, and one whose installed version does not meet a missing
+package's needs makes {cmd:pip} stop, naming it, rather than replace it.
+On another platform or Python there is no wheel to match and {cmd:pip}
+stops; this includes Python 3.15 and later and Windows on ARM64, which the
+list does not cover; install by hand as shown under
+{help dash_setup##dependencies:Requirements}.
+
 
 {marker kernel}{...}
+{title:In a notebook}
+
 {pstd}
-{ul:In a notebook.}  Run from a notebook cell, {cmd:dash_setup} checks and
+Run from a notebook cell, {cmd:dash_setup} checks and
 installs into the notebook's own Python, the kernel's, whatever
 {cmd:c(python_exec)} says, and names it in place of the line naming the
 Python Stata found:
@@ -240,8 +276,8 @@ minimum, its advice is to start the notebook on another kernel and run
 {help dash##notebooks:Jupyter notebooks}.
 
 
-{marker dependencies}
-{title:Dependencies}
+{marker dependencies}{...}
+{title:Requirements}
 
 {pstd}{ul:Stata}
 
@@ -280,20 +316,6 @@ any of them {cmd:dash} cannot draw anything at all:
 statistical layer is computed with {cmd:numpy} -- so {cmd:dash_setup}
 neither installs nor checks them.
 
-{marker optionalpkgs}{...}
-{pstd}{ul:Optional packages}.  One package is used by some features only,
-and {cmd:dash} draws everything else without it:
-
-{synoptset 20 tabbed}{...}
-{synopt:{opt networkx}}3.4 or later, before 3.7: the layouts of
-{cmd:dash network} that {cmd:dash} does not compute itself{p_end}
-{synoptline}
-
-{pstd}{cmd:dash_setup} reports whether each is installed and installs none
-unless asked: {cmd:dash_setup, optional(networkx)}.  A feature that needs a
-package that is missing stops with r(198) and names that command.  The
-names that are installed are returned in {cmd:r(optional)}.
-
 {pstd}{cmd:dash_setup} also installs {cmd:packaging}, before the packages
 above, because the version comparisons use it.
 
@@ -313,7 +335,9 @@ environment, and stops.
 3.8 and 3.9: its test suites, and a browser check that text from your data
 -- a variable label in an axis title, a legend or a tooltip -- is drawn as
 text.  A patch release of either is covered.  {cmd:dash_setup} installs
-{cmd:bokeh>=3.8,<3.10}.  A bokeh at or above 3.10 that you already have is
+{cmd:bokeh>=3.8,<3.10}.  A bokeh below 3.8 that you already have is
+reported as an unmet requirement -- it is not upgraded for you -- and the
+run ends with r(198).  A bokeh at or above 3.10 that you already have is
 reported as outside the verified range, a warning, and is never changed:
 something else in that Python may need it.  On an externally managed
 Python the way to set up a private environment is printed instead of a
@@ -322,10 +346,10 @@ Python the way to set up a private environment is printed instead of a
 {pstd}{ul:numpy's and pandas' ceilings.}  {cmd:dash_setup} installs
 {cmd:numpy>=2.3,<2.5} and {cmd:pandas>=2.3,<3.1}: each ceiling is the minor
 after the newest version {cmd:dash}'s test suites run under (numpy 2.4.3
-and pandas 3.0.1), and the hash-pinned lock pins those versions, with
+and pandas 3.0.1), and {cmd:dash_setup}'s list pins those versions, with
 bokeh 3.9.0.  A numpy or pandas at or above its ceiling that you already
 have is left as it is and not reported; only bokeh's ceiling is reported.
-{cmd:mini-racer} is installed as {cmd:mini-racer>=0.14,<0.15}, the lock
+{cmd:mini-racer} is installed as {cmd:mini-racer>=0.14,<0.15}, the list
 pinning 0.14.1, the version the suites run under, and an installed
 mini-racer at or above 0.15 is treated the same way.
 
@@ -337,13 +361,8 @@ reads like this, with that path in place of {it:/path/to/python3}:
 
 {phang2}{cmd:"/path/to/python3" -m pip install "bokeh>=3.8,<3.10" "numpy>=2.3,<2.5" "pandas>=2.3,<3.1" "mini-racer>=0.14,<0.15"}
 
-{pstd}That line installs by version, not by hash.  For the hash-checked
-install {cmd:dash_setup} runs, name the lock instead (it installs every
-package in it, replacing any installed at another version):
-
-{phang2}{cmd:"/path/to/python3" -m pip install --only-binary=:all: --require-hashes -r "/path/to/dash_requirements.txt"}
-
-{pstd}The double quotes matter: without them a shell reads {cmd:>} as a
+{pstd}That line installs by version, not by hash.  The double quotes
+matter: without them a shell reads {cmd:>} as a
 redirection, installs bokeh unpinned and writes a file named {cmd:=3.8}.
 The line runs as written in a macOS or Linux shell and in Windows Command
 Prompt; in PowerShell, put {cmd:&} and a space before it.
@@ -354,19 +373,26 @@ Prompt; in PowerShell, put {cmd:&} and a space before it.
 longer uses {cmd:jsonio}, so {cmd:dash_setup} neither checks nor installs
 it.
 
-{pstd}{ul:Bokeh Server / Tornado}
 
-{phang2}The {cmd:dash serve} subcommand and the {cmd:server} option of
-{cmd:dash build} use the Bokeh Server, which runs on the Tornado web
-framework.  Tornado is installed with Bokeh, which depends on it, so no
-separate installation is needed and {cmd:dash_setup} does not check it.
-{cmd:dash_setup} reports the installed bokeh version; one below 3.8 is
-reported as an unmet requirement -- it is not upgraded for you -- and the
-run ends with r(198); one at or above 3.10 is reported as outside the
-verified range, a warning, and left as it is.
+{marker optionalpkgs}{...}
+{title:Optional packages}
+
+{pstd}One package is used by some features only,
+and {cmd:dash} draws everything else without it:
+
+{synoptset 20 tabbed}{...}
+{synopt:{opt networkx}}3.4 or later, before 3.7: the layouts of
+{cmd:dash network} that {cmd:dash} does not compute itself{p_end}
+{synoptline}
+
+{pstd}{cmd:dash_setup} reports whether each is installed and installs none
+unless asked: {cmd:dash_setup, optional}.  A feature that needs a
+package that is missing stops with r(198) and names the command that
+installs it.  The names that are installed are returned in
+{cmd:r(optional)}.
 
 
-{marker pep668}
+{marker pep668}{...}
 {title:Externally managed Pythons}
 
 {pstd}
@@ -394,7 +420,7 @@ below the minimum too, so {cmd:dash_setup} does not suggest one: link Stata
 to Python 3.11 or later instead.
 
 
-{marker troubleshooting}
+{marker troubleshooting}{...}
 {title:Troubleshooting}
 
 {pstd}{ul:Python not found}
@@ -437,6 +463,55 @@ packages using your organization's package mirror or a pre-downloaded wheel:
 {phang2}Upgrade a specific package, unless the Python is externally managed (see above):
 
 {phang2}{cmd:"/path/to/python3" -m pip install --upgrade "bokeh>=3.8,<3.10"}
+
+
+{marker examples}{...}
+{title:Examples}
+
+{pstd}Check what {cmd:dash} needs and install the Python packages that are
+missing{p_end}
+{phang2}{cmd:. dash_setup}{p_end}
+
+{pstd}The same, and install every optional package{p_end}
+{phang2}{cmd:. dash_setup, optional}{p_end}
+
+{pstd}Install one optional package by name{p_end}
+{phang2}{cmd:. dash_setup, optional(networkx)}{p_end}
+
+{pstd}Set up a private Python environment holding the required and the
+optional packages, and load {cmd:dash}'s notebook magics in every new
+notebook kernel, in one command{p_end}
+{phang2}{cmd:. dash_setup, venv("~/.dash/venv") optional notebook}{p_end}
+
+{pstd}Set the notebook preference only{p_end}
+{phang2}{cmd:. dash_setup, notebook}{p_end}
+{phang2}{cmd:. dash_setup, notebook(on)}{p_end}
+{phang2}{cmd:. dash_setup, nonotebook}{p_end}
+
+
+{marker results}{...}
+{title:Stored results}
+
+{pstd}
+{cmd:dash_setup} stores the following in {cmd:r()}:
+
+{synoptset 26 tabbed}{...}
+{p2col 5 26 30 2: Macros}{p_end}
+{synopt:{cmd:r(optional)}}the optional packages that are installed{p_end}
+{synopt:{cmd:r(python)}}the Python that was inspected, when {cmd:pip} was
+needed or {opt venv()} was given{p_end}
+{synopt:{cmd:r(externally_managed)}}{cmd:1} if that Python is externally
+managed, {cmd:0} if not{p_end}
+{synopt:{cmd:r(hint_cmd)}}the command {cmd:dash_setup} last suggested, if
+any{p_end}
+{synopt:{cmd:r(venv_python)}}with {opt venv()}, the environment's
+Python{p_end}
+{synopt:{cmd:r(venv_linked)}}with {opt venv()}, {cmd:1} if Stata is already
+linked to it, {cmd:0} if not{p_end}
+{p2colreset}{...}
+
+{pstd}
+With a notebook option alone, nothing is stored.
 
 
 {title:Also see}

@@ -295,13 +295,16 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w60_run' {
         capture dash_setup, optional(`s02_o')
         _w60_expect Q6002-1 "(_rc == 198)" "dash_setup, optional(`s02_o'): rc `=_rc', not 198"
     }
-    capture dash_setup, optional(networkx) venv("`w60_work'/v")
-    _w60_expect Q6002-1 "(_rc == 198)" "optional() with venv(): rc `=_rc', not 198"
-    capture dash_setup, optional(networkx) notebook
-    _w60_expect Q6002-1 "(_rc == 198)" "optional() with notebook: rc `=_rc', not 198"
+    // 17dec2026: optional alone asks for every optional package; it is
+    // not given with optional(names).  A refused name stops the command
+    // before venv() makes a folder.
+    capture dash_setup, optional optional(networkx)
+    _w60_expect Q6002-1 "(_rc == 198)" "optional with optional(): rc `=_rc', not 198"
+    capture dash_setup, optional(nosuchpackage) venv("`w60_work'/v")
+    _w60_expect Q6002-1 "(_rc == 198)" "a refused optional() with venv(): rc `=_rc', not 198"
     capture confirm file "`w60_work'/v"
     _w60_expect Q6002-1 "(_rc != 0)" "a refused optional() made a folder"
-    _w60_done Q6002-1 "optional() takes the table's names alone and is given alone"
+    _w60_done Q6002-1 "optional() takes the table's names alone; optional takes them all"
 
     // ------------------------------------------------------------
     // Q6002-2: a feature that needs a package passes when it is there
@@ -327,8 +330,10 @@ if inlist("`only'", "", "S02") & `: list posof "S02" in w60_run' {
     _w60_expect Q6002-3 `"(`s02_rc' == 0 & "`s02_opt'" == "`s02_has'")"' "dash_setup: rc `s02_rc' r(optional) [`s02_opt'], networkx found [`s02_has']"
     if "`s02_has'" != "" {
         // (Only where it is there already: a test installs nothing.)
-        capture quietly dash_setup, optional(networkx)
-        _w60_expect Q6002-3 `"(_rc == 0 & "`r(optional)'" == "networkx")"' "optional(networkx) where it is installed: rc `=_rc' [`r(optional)']"
+        foreach s02_o in "optional(networkx)" "optional" {
+            capture quietly dash_setup, `s02_o'
+            _w60_expect Q6002-3 `"(_rc == 0 & "`r(optional)'" == "networkx")"' "`s02_o' where it is installed: rc `=_rc' [`r(optional)']"
+        }
     }
     _w60_done Q6002-3 "dash_setup reports the optional packages it finds"
 

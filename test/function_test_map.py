@@ -2280,9 +2280,7 @@ SETUP_FUNCTIONS = {
     "_spec_window": "test/test_requirements_lock.py::TestLockLines::test_a_lock_older_than_dash_setup_is_refused",
     "_in_window": "test/test_requirements_lock.py::TestLockLines::test_an_installed_requirement_inside_its_window_is_left",
     "lock_lines": "test/test_requirements_lock.py::TestLockLines::test_the_requirement_and_each_missing_dependency",
-    "lock_path": "test/test_requirements_lock.py::TestDashSetupRequiresHashes::test_stata_pip_installs_from_the_lock",
-    # WP-60 60-02: the optional packages' lock.
-    "optional_lock_path": "test/test_requirements_lock.py::TestDashSetupRequiresHashes::test_stata_pip_installs_from_the_lock",
+    "lock_text": "test/test_requirements_lock.py::TestTheCommittedLock::test_it_is_well_formed",
     "installed_dists": "test/test_requirements_lock.py::TestDashSetupRequiresHashes::test_an_unreadable_package_list_installs_nothing",
     "pip_lock_argv": "test/test_requirements_lock.py::TestDashSetupRequiresHashes::test_stata_pip_installs_from_the_lock",
     "lock_install": "test/test_requirements_lock.py::TestDashSetupRequiresHashes::test_without_a_lock_nothing_is_installed",
